@@ -16,3 +16,9 @@ data/*.tmp
 data/dev-tls/
 
 docs/.vitepress/cache/
+
+# Personal agent settings; shared hooks live in .claude/settings.json.
+.claude/settings.local.json
+
+# Engine binaries the impeccable launcher downloads and verifies on demand.
+**/skills/impeccable/scripts/bin/
