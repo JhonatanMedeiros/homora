@@ -14,6 +14,11 @@
 
 * synchronize proposal updates ([#389](https://github.com/JhonatanMedeiros/homora/issues/389)) ([055bd6a](https://github.com/JhonatanMedeiros/homora/commit/055bd6aedec22a7ed3537f48c771164a94225813))
 
+### Upgrade notes
+
+- Back up the database before upgrading to 0.7.0. Migrations 0053–0054 add saved Summary layouts and seed eleven Summary widgets per page. Homora versions before 0.7.0 may show these widget types as unsupported; plan before downgrading.
+- Configuration exports use format version 7; older exports remain importable. The Summary is now the home route, with service cards at `/services`; the sidebar and Ctrl/⌘ B shortcut are removed. Review custom CSS that depends on the previous shell.
+
 ## [0.6.0](https://github.com/JhonatanMedeiros/homora/compare/v0.5.0...v0.6.0) (2026-11-27)
 
 
