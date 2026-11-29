@@ -115,7 +115,7 @@ function Reading({
     );
   if (scopes.loading || result.loading || !result.data)
     return (
-      <div role="status" aria-label={t('common.loading')} className="space-y-2">
+      <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-2">
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-2 w-full" />
         <Skeleton className="h-12 w-full" />
@@ -148,7 +148,7 @@ function Reading({
     .filter((item) => item.key !== 'maintenance' || item.count > 0)
     .filter((item) => item.key !== 'unmeasured' || config.showUnmeasured);
   return (
-    <div className="space-y-3 text-sm">
+    <div className="flex flex-col gap-3 text-sm">
       {result.error && <p role="alert">{t('summary.error')}</p>}
       {result.stale && <p className="text-muted-foreground">{t('summary.stale')}</p>}
       {data.total === 0 ? (
@@ -235,7 +235,7 @@ function ScopeEditor({
 }) {
   const scopes = useScopes(monitoring.readScopes);
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <label className="flex min-h-11 items-center gap-2">
         <Checkbox
           checked={config.showUnmeasured}
@@ -245,8 +245,8 @@ function ScopeEditor({
       </label>
       {scopes.error && <p role="alert">{t('summary.error')}</p>}
       {(['groups', 'pages'] as const).map((kind) => (
-        <fieldset key={kind} className="space-y-1">
-          <legend className="font-medium">{t(`summary.${kind}`)}</legend>
+        <fieldset key={kind} className="flex flex-col gap-1">
+          <legend className="mb-1 font-medium">{t(`summary.${kind}`)}</legend>
           <p className="text-xs text-muted-foreground">{t('summary.all')}</p>
           {[
             ...scopes[kind],

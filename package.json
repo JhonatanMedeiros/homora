@@ -20,6 +20,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "check": "node scripts/check.mjs",
+    "check:changed": "node scripts/check-changed.mjs",
     "prepare": "husky",
     "backup": "node scripts/backup.mjs",
     "auth:reset": "node scripts/auth-reset.mjs",

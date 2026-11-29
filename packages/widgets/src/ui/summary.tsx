@@ -91,7 +91,7 @@ function Editor({
   const { t } = useWidgetHost();
   const { choices, failed, loading } = useChoices(options);
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {failed && (
         <p role="alert" className="text-sm text-destructive">
           {t('summaryOptions.error')}
@@ -104,8 +104,8 @@ function Editor({
         // A chosen name that no longer exists stays listed, so it can be seen and unchecked.
         const names = [...new Set([...offered, ...chosen])];
         return (
-          <fieldset key={option} className="space-y-1">
-            <legend className="font-medium">{t(`summaryOptions.${option}`)}</legend>
+          <fieldset key={option} className="flex flex-col gap-1">
+            <legend className="mb-1 font-medium">{t(`summaryOptions.${option}`)}</legend>
             <p className="text-xs text-muted-foreground">{t('summaryOptions.all')}</p>
             {names.map((name) => (
               <label key={name} className="flex min-h-11 items-center gap-2 break-all">

@@ -48,9 +48,9 @@ function stateBadgeVariant(state: MonitoringState) {
 function bucketClass(status: 'up' | 'down' | 'partial' | 'unknown'): string {
   switch (status) {
     case 'up':
-      return 'bg-emerald-500';
+      return 'bg-success';
     case 'partial':
-      return 'bg-amber-500';
+      return 'bg-warning';
     case 'down':
       return 'bg-destructive';
     case 'unknown':
