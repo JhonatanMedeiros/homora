@@ -20,7 +20,13 @@ The shared setup (Node, pnpm, dependencies and the Turborepo cache) lives in `.g
 
 Every project command in the workflow runs through `scripts/ci/budget.mjs`, which fails the step when it exceeds its budget (and kills it at three times the budget if it hangs). The budgets are regression guards, set above what the hosted runners measure today so that only a real slowdown turns the build red. Do not raise a budget to make a build pass: find out what got slower. The job limits (`timeout-minutes`) bound the whole job, setup included.
 
-Locally, the pre-push hook (`.husky/pre-push`, `scripts/pre-push.mjs`) runs formatting, lint and types on what the push changes. It reports its time and aims at 9 seconds; it does not fail on time. Use `git push --no-verify` to skip it for one push; CI runs the same checks.
+Locally, the pre-push hook (`.husky/pre-push`, `scripts/pre-push.mjs`) runs formatting, lint and types on what the push changes. It reports its time and aims at 9 seconds; it does not fail on time. Do not skip it with `git push --no-verify`: CI runs the same checks, so fix what it reports. While working, `pnpm check:changed` runs these checks plus the tests your diff can reach, and prints only failures.
+
+## Local check for a branch
+
+`pnpm check:changed` (`scripts/check-changed.mjs`) runs formatting, lint and types on what the branch changes since it left `origin/main` (pass `--base <ref>` for another base), then every script test and the tests selected by `scripts/ci/select-tests.mjs`. It prints only failures. It does not build the applications or the documentation site.
+
+The script tests also guard conventions: `agent-docs.test.mjs` checks the agent instructions (links, `AGENTS.md` and `CLAUDE.md` pairs, length) and `design-tokens.test.mjs` rejects palette colors and `space-*` utilities in product code.
 
 ## Which tests run
 

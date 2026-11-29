@@ -64,6 +64,7 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   defined in `src/style.css` and documented in `DESIGN.md`. Do not use hardcoded colors,
   `space-*` utilities, inline ad-hoc CSS per screen, or legacy generic utility classes.
   `className` is for layout, not for overriding component colors or typography.
+  `scripts/test/design-tokens.test.mjs` fails on Tailwind palette colors and `space-*` utilities.
 - Forms use `FieldGroup`/`Field`; alerts use `Alert`; empty states use `Empty`;
   service status always uses `StatusLight` (light, text, and color). Theming is driven by
   the `dark` class on `<html>` (`useTheme`).
@@ -141,6 +142,7 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
 
 ## Testing and Documentation
 
+- See [test anti-patterns](agent-refs/test-antipatterns.md) for tests that are not worth keeping.
 - Test observable behavior. Cover pure rules with unit tests, routes with temporary
   databases, and integrations with mocked network transports; test migrations independently.
   Do not depend on live networks or external infrastructure in standard test suites.

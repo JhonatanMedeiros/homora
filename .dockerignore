@@ -23,4 +23,6 @@ docs
 .codex
 .hermes
 .impeccable
+**/AGENTS.md
+**/CLAUDE.md
 vercel.json

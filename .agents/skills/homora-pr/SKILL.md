@@ -29,7 +29,7 @@ Commit, push and open or edit a PR only when the user asked for it. Never merge 
 ## 3. Validate
 
 - Run `pnpm check` and `pnpm build`; add `pnpm docs:build` if `docs/` changed. For a small change,
-  targeted tests are acceptable: say which ran and which did not.
+  `pnpm check:changed` is acceptable: say what ran and what did not.
 - Fix failures. Never use `--no-verify`, retry or skip a test, widen a timeout or raise a CI budget
   to get a green result.
 
@@ -42,8 +42,9 @@ Commit, push and open or edit a PR only when the user asked for it. Never merge 
 - The commit message on `main` drives the changelog. With a single commit, a squash merge may use
   that commit's subject instead of the PR title, so keep both aligned.
 - Fill every section of [the PR template](../../../.github/pull_request_template.md): problem and
-  solution; checks run with their results and what was not verified; compatibility, documentation,
-  and screenshots with synthetic data for visible UI changes. Link the issue (`Closes #N`).
+  solution; before and after screenshots with synthetic data for visible changes; checks run with
+  their results and what was not verified; compatibility, data and documentation; risk and
+  rollback. Link the issue (`Closes #N`).
 - Check for an existing PR (`gh pr view`) before creating one. Without push access, push to the
   user's fork.
 
