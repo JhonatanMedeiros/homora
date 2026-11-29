@@ -20,6 +20,13 @@ pnpm docs:preview
 
 The static output is written to `docs/.vitepress/dist`. The configuration and navigation are in `docs/.vitepress/config.mts`; the theme is in `docs/.vitepress/theme/`. Add new pages to the appropriate sidebar section and use relative Markdown links where practical, so documents also work on GitHub. Check links, screenshots, and any claims about product behavior against the implementation.
 
+## Writing rules
+
+- English is the default and `docs/pt-BR/` holds the Portuguese guides. When behavior or instructions change, update both, or clearly record what remains untranslated. Label links to English-only references.
+- Keep documentation focused on Homora. Name other dashboard projects only to explain compatibility, such as supported import formats or Docker labels, not to compare products.
+- The home page checks GitHub for the latest public stable release. Do not replace it with a hard-coded version, a source checkout version or a Docker tag, and keep the link to releases for when no version can be determined.
+- After changing content, navigation, theme or configuration, run `pnpm docs:build`; use `pnpm docs:dev` or `pnpm docs:preview` to review. Check links in both languages where affected, and describe any hosting or release behavior you did not verify.
+
 ## Languages and releases
 
 English is the default. The language menu also opens the Portuguese site at `docs/pt-BR/`; its user guides cover the main workflows and link to the detailed English references. When changing product behavior, update both language versions or explicitly record any remaining translation work. Links to English-only technical references are labeled. The language menu returns to the selected language's home page so that untranslated pages do not lead to missing routes.

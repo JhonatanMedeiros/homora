@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!AGENTS.md", "!CLAUDE.md"],
       "outputs": ["dist/**"]
     },
     "dev": {

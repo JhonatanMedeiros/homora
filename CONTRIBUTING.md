@@ -22,10 +22,17 @@ pnpm build
 `pnpm check` runs lint (oxlint), formatting (oxfmt) and types (TypeScript 7) in parallel, then the tests. Git
 hooks (installed by `pnpm install`) format and lint staged files on commit and check what you push in a few seconds
 before `git push`; see [maintaining CI](docs/maintainers/ci.md) for the checks the pull request runs.
+While working, `pnpm check:changed` checks only what your branch changes and prints only failures.
 
 For local development, copy `.env.example` to `.env` if you need to customize
 ports or database path, then run `pnpm dev`. Backup tests use temporary files;
 do not use personal data or production databases in tests.
+
+## Instructions for AI agents
+
+[AGENTS.md](AGENTS.md) holds the shared rules. Some directories add their own `AGENTS.md`, with a
+`CLAUDE.md` beside it that only imports it; keep both together. Longer topics live in
+`docs/agent-refs/`. `scripts/test/agent-docs.test.mjs` checks their links, pairs and length.
 
 ## AI agent skills
 
@@ -61,8 +68,8 @@ point the agent to its `SKILL.md`. When a documented process changes, update the
 - Use `deps:` for dependency updates and `security:` for security changes so
   they appear in the corresponding release notes.
 
-Pull requests should explain the problem, summarize the solution, and list
-the checks executed along with known limitations. There is no guaranteed review
+Pull requests follow the [template](.github/pull_request_template.md): problem and solution,
+screenshots, validation with known limitations, compatibility and data, and risk and rollback. There is no guaranteed review
 turnaround while the project is in early development.
 
 Maintainers can find the versioning and publication workflow in [the release guide](docs/maintainers/releases.md).
