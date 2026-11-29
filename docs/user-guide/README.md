@@ -30,6 +30,7 @@ showcase; this guide is the manual.
 | [Docker discovery](docker-discovery.md)                                      | Container labels, remote agents, restricted Docker proxy, troubleshooting                           |
 | [AI agents and MCP](agents-and-mcp.md)                                       | Agent tokens, scopes, proposals, review, stdio and HTTP setup                                       |
 | [Appearance and personalization](appearance.md)                              | Theme, language, accent, backgrounds, custom CSS, safe mode, pages                                  |
+| [Phone and watch apps](phone-and-watch.md)                                   | Read-only Android and Wear OS apps, widgets, tile and complication                                  |
 
 ## Running Homora
 

@@ -254,6 +254,7 @@ O site inclui guias em português e referências detalhadas em inglês.
 | [Import, export and backup](docs/user-guide/import-export-backup.md)              | Importar, exportar, fazer backup e restaurar.                                                   |
 | [Accounts and security](docs/user-guide/accounts-and-security.md)                 | Sessões, verificação em duas etapas, passkeys e recuperação de conta.                           |
 | [Deployment and upgrades](docs/user-guide/deployment.md)                          | Docker, proxy reverso HTTPS, variáveis de ambiente e atualizações.                              |
+| [Apps de celular e relógio](docs/pt-BR/user-guide/phone-and-watch.md)             | Apps de status para Android e Wear OS, compilados a partir de `clients/`.                       |
 | [Use cases](docs/user-guide/use-cases.md)                                         | Receitas passo a passo para objetivos comuns de homelab.                                        |
 
 **Referência e projeto**

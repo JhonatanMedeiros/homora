@@ -71,6 +71,9 @@ import { createMonitoringTrustStore } from './monitoring/index.js';
 import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
 import { createWeatherService } from './weather/index.js';
 import { registerWeatherRoutes } from './routes/weather.js';
+import { createDeviceStore, deviceStatus } from './devices.js';
+import { registerDeviceRoutes } from './routes/devices.js';
+import { DEVICE_STATUS_PATH } from '@homora/shared';
 
 export const HEALTH_PATH = '/api/health';
 /** The monitor ticks every 10 seconds; this many without a finished cycle means it stopped. */
@@ -276,6 +279,8 @@ export function createApp(
       // The one anonymous exception: exact path, read-only.
       !(request.method === 'GET' && path === PUBLIC_STATUS_PATH) &&
       !(request.method === 'GET' && path === HEALTH_PATH) &&
+      // Checks the device token itself instead of the web session.
+      !(request.method === 'GET' && path === DEVICE_STATUS_PATH) &&
       !(await auth.session(request.headers))
     )
       return reply.code(401).send(errorBody('auth-required'));
@@ -440,6 +445,19 @@ export function createApp(
   registerDiscoveryRoutes(app, configuration, serviceMonitor, dockerSource);
   registerDockerPushRoutes(app, createDockerPush(sqlite), configuration, serviceMonitor, auth);
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
+
+  registerDeviceRoutes(
+    app,
+    createDeviceStore(sqlite),
+    () =>
+      deviceStatus(
+        configuration.listServices(),
+        measurement.present(serviceMonitor.snapshot()),
+        incidents.open(),
+      ),
+    auth,
+    audit,
+  );
 
   app.setErrorHandler(sendSanitizedError);
   app.setNotFoundHandler((_request, reply) => reply.code(404).send(errorBody('not-found')));

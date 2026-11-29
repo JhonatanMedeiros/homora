@@ -74,6 +74,8 @@ const TITLES = new Set<string>([
   'agent-update-scopes',
   'agent-revoke',
   'agent-rotate',
+  'device-create',
+  'device-revoke',
 ]);
 
 /** Translation key for the event title; unknown actions fall back to a generic label. */

@@ -1,0 +1,64 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { DeviceSettings } from './device-settings';
+import { setLocale } from '@/i18n';
+
+afterEach(cleanup);
+
+const device = { id: 'a1', name: 'Watch', createdAt: 1_700_000_000_000, lastUsedAt: null };
+const ok = (body: unknown) => ({ ok: true, json: async () => body });
+
+it('shows a new token once and hides it when done', async () => {
+  setLocale('en');
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(ok({ devices: [] }))
+    .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
+    .mockResolvedValueOnce(ok({ devices: [device] }));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<DeviceSettings />);
+  await screen.findByText('No device has access.');
+  fireEvent.change(screen.getByLabelText('Device name'), { target: { value: 'Watch' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
+  expect(((await screen.findByLabelText('Device token')) as HTMLInputElement).value).toBe(
+    'hmd_example',
+  );
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ name: 'Watch' });
+  await screen.findByText(/Never used/);
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  expect(screen.queryByLabelText('Device token')).toBeNull();
+});
+
+it('revokes a device only after confirmation', async () => {
+  setLocale('en');
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(ok({ devices: [device] }))
+    .mockResolvedValueOnce(ok(null))
+    .mockResolvedValueOnce(ok({ devices: [] }));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<DeviceSettings />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Revoke' }));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const dialog = screen.getByRole('alertdialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Revoke' }));
+  await waitFor(() => expect(screen.getByText('No device has access.')).toBeTruthy());
+  expect(fetchMock.mock.calls[1]).toEqual(['/api/devices/a1', { method: 'DELETE' }]);
+});
+
+it('explains why a token could not be created', async () => {
+  setLocale('en');
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValueOnce(ok({ devices: [] }))
+      .mockResolvedValueOnce({ ok: false, json: async () => ({ code: 'device-limit' }) }),
+  );
+  render(<DeviceSettings />);
+  await screen.findByText('No device has access.');
+  fireEvent.change(screen.getByLabelText('Device name'), { target: { value: 'Watch' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('maximum 20');
+});

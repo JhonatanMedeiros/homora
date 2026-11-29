@@ -71,6 +71,7 @@ export default defineConfig({
               },
               { text: 'Conta e segurança', link: '/pt-BR/user-guide/accounts-and-security' },
               { text: 'Logs e verificação de saúde', link: '/pt-BR/user-guide/logs' },
+              { text: 'Celular e relógio', link: '/pt-BR/user-guide/phone-and-watch' },
             ],
           },
           {
@@ -220,6 +221,7 @@ export default defineConfig({
           { text: 'Import, export and backup', link: '/user-guide/import-export-backup' },
           { text: 'Accounts and security', link: '/user-guide/accounts-and-security' },
           { text: 'Runtime logs', link: '/user-guide/logs' },
+          { text: 'Phone and watch', link: '/user-guide/phone-and-watch' },
         ],
       },
       {

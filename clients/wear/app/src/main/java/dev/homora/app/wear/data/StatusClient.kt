@@ -1,0 +1,58 @@
+package dev.homora.app.wear.data
+
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+enum class Failure { UNAUTHORIZED, UNREACHABLE, INVALID_ANSWER, RATE_LIMITED }
+
+sealed interface FetchResult {
+    data class Success(val status: Status, val body: String) : FetchResult
+
+    data class Failed(val failure: Failure) : FetchResult
+}
+
+private const val STATUS_PATH = "/api/device/status"
+private const val TIMEOUT_MS = 8_000
+private const val MAX_BYTES = 1_000_000
+
+/** Blocking: call it away from the main thread. */
+fun fetchStatus(connection: Connection): FetchResult {
+    var http: HttpURLConnection? = null
+    return try {
+        http = (URL(connection.url + STATUS_PATH).openConnection() as HttpURLConnection).apply {
+            connectTimeout = TIMEOUT_MS
+            readTimeout = TIMEOUT_MS
+            // A redirect could carry the token somewhere else.
+            instanceFollowRedirects = false
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer ${connection.token}")
+        }
+        when (http.responseCode) {
+            200 -> {
+                val body = http.inputStream.use { it.readNBytesCompat(MAX_BYTES) }.decodeToString()
+                parseStatus(body)?.let { FetchResult.Success(it, body) }
+                    ?: FetchResult.Failed(Failure.INVALID_ANSWER)
+            }
+            401 -> FetchResult.Failed(Failure.UNAUTHORIZED)
+            429 -> FetchResult.Failed(Failure.RATE_LIMITED)
+            else -> FetchResult.Failed(Failure.UNREACHABLE)
+        }
+    } catch (_: IOException) {
+        FetchResult.Failed(Failure.UNREACHABLE)
+    } finally {
+        http?.disconnect()
+    }
+}
+
+/** `InputStream.readNBytes` only exists from Android 13. */
+private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8_192)
+    while (out.size() < limit) {
+        val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
+        if (read < 0) break
+        out.write(buffer, 0, read)
+    }
+    return out.toByteArray()
+}

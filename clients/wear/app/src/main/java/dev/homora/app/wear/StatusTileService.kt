@@ -1,0 +1,142 @@
+package dev.homora.app.wear
+
+import androidx.concurrent.futures.CallbackToFutureAdapter
+import androidx.wear.protolayout.ActionBuilders
+import androidx.wear.protolayout.ColorBuilders.argb
+import androidx.wear.protolayout.DimensionBuilders.degrees
+import androidx.wear.protolayout.DimensionBuilders.dp
+import androidx.wear.protolayout.DimensionBuilders.expand
+import androidx.wear.protolayout.DimensionBuilders.sp
+import androidx.wear.protolayout.LayoutElementBuilders
+import androidx.wear.protolayout.ModifiersBuilders
+import androidx.wear.protolayout.ResourceBuilders
+import androidx.wear.protolayout.TimelineBuilders
+import androidx.wear.tiles.RequestBuilders
+import androidx.wear.tiles.TileBuilders
+import androidx.wear.tiles.TileService
+import com.google.common.util.concurrent.ListenableFuture
+import dev.homora.app.wear.data.Availability
+import dev.homora.app.wear.data.Repository
+import dev.homora.app.wear.data.Snapshot
+import dev.homora.app.wear.data.Status
+import dev.homora.app.wear.ui.MainActivity
+import java.util.concurrent.Executors
+
+private const val RESOURCES_VERSION = "1"
+private const val FRESHNESS_MS = 15 * 60_000L
+private const val OK = 0xFF54D08B.toInt()
+private const val DOWN = 0xFFFF6159.toInt()
+private const val INK = 0xFFF0EDE8.toInt()
+private const val MUTED = 0xFFA49D96.toInt()
+private val executor = Executors.newSingleThreadExecutor()
+
+/** A ring with the share of each state, the online count and the first problem. */
+class StatusTileService : TileService() {
+    override fun onTileRequest(
+        requestParams: RequestBuilders.TileRequest,
+    ): ListenableFuture<TileBuilders.Tile> = CallbackToFutureAdapter.getFuture { completer ->
+        executor.execute {
+            runCatching {
+                val repository = Repository(this)
+                val connected = repository.connection() != null
+                tile(connected, repository.refresh(maxAgeMs = 60_000))
+            }.onSuccess(completer::set).onFailure(completer::setException)
+        }
+        "Homora status tile"
+    }
+
+    override fun onTileResourcesRequest(
+        requestParams: RequestBuilders.ResourcesRequest,
+    ): ListenableFuture<ResourceBuilders.Resources> = CallbackToFutureAdapter.getFuture { completer ->
+        completer.set(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
+        "Homora tile resources"
+    }
+
+    private fun tile(connected: Boolean, snapshot: Snapshot): TileBuilders.Tile {
+        val status = snapshot.current(System.currentTimeMillis())
+        val open = ModifiersBuilders.Clickable.Builder()
+            .setId("open")
+            .setOnClick(
+                ActionBuilders.LaunchAction.Builder()
+                    .setAndroidActivity(
+                        ActionBuilders.AndroidActivity.Builder()
+                            .setPackageName(packageName)
+                            .setClassName(MainActivity::class.java.name)
+                            .build(),
+                    )
+                    .build(),
+            )
+            .build()
+        val column = LayoutElementBuilders.Column.Builder()
+            .addContent(text(getString(R.string.app_name), 14f, MUTED))
+        if (status == null) {
+            val message = if (connected) R.string.tile_no_data else R.string.tile_connect
+            column.addContent(text(getString(message), 16f, INK))
+        } else {
+            column
+                .addContent(text("${status.online}/${status.total}", 40f, INK))
+                .addContent(text(getString(R.string.online), 14f, MUTED))
+                .addContent(text(headline(status), 16f, if (status.offline > 0) DOWN else INK))
+        }
+        val root = LayoutElementBuilders.Box.Builder()
+            .setWidth(expand())
+            .setHeight(expand())
+            .setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(open).build())
+        if (status != null && status.total > 0) root.addContent(ring(status))
+        root.addContent(column.build())
+        return TileBuilders.Tile.Builder()
+            .setResourcesVersion(RESOURCES_VERSION)
+            .setFreshnessIntervalMillis(FRESHNESS_MS)
+            .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(root.build()))
+            .build()
+    }
+
+    private fun headline(status: Status): String {
+        val first = status.services.firstOrNull { it.availability == Availability.UNAVAILABLE }
+        return when {
+            status.offline == 1 && first != null -> getString(R.string.one_offline, first.name)
+            status.offline > 0 -> getString(R.string.many_offline, status.offline)
+            status.total == 0 -> getString(R.string.no_services)
+            status.unknown > 0 -> getString(R.string.some_unknown, status.unknown)
+            else -> getString(R.string.all_online)
+        }
+    }
+
+    private fun ring(status: Status): LayoutElementBuilders.Arc {
+        val arc = LayoutElementBuilders.Arc.Builder()
+            .setAnchorAngle(degrees(0f))
+            .setAnchorType(LayoutElementBuilders.ARC_ANCHOR_START)
+        listOf(status.online to OK, status.offline to DOWN, status.unknown to MUTED)
+            .filter { it.first > 0 }
+            .forEach { (count, color) ->
+                arc.addContent(
+                    LayoutElementBuilders.ArcLine.Builder()
+                        .setLength(degrees(360f * count / status.total))
+                        .setThickness(dp(7f))
+                        .setColor(argb(color))
+                        .build(),
+                )
+            }
+        return arc.build()
+    }
+
+    private fun text(value: String, size: Float, color: Int) =
+        LayoutElementBuilders.Text.Builder()
+            .setText(value)
+            .setMaxLines(1)
+            .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE)
+            .setFontStyle(
+                LayoutElementBuilders.FontStyle.Builder()
+                    .setSize(sp(size))
+                    .setColor(argb(color))
+                    .build(),
+            )
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(
+                        ModifiersBuilders.Padding.Builder().setStart(dp(24f)).setEnd(dp(24f)).build(),
+                    )
+                    .build(),
+            )
+            .build()
+}

@@ -15,6 +15,7 @@ propostas
 # Not needed to build the images. Excluding them keeps documentation, workflow and agent
 # edits from invalidating the build layers and shrinks the context sent to the builder.
 docs
+clients
 .github
 .husky
 .agent

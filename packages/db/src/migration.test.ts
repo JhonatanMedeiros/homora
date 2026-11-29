@@ -1290,6 +1290,8 @@ it('adds the page widget size without changing existing rows', () => {
         .prepare('INSERT INTO __drizzle_migrations(hash,created_at) VALUES(?,?)')
         .run(migration.hash, migration.folderMillis);
     }
+    // A later migration seeds the Summary widgets, which would take the same ids.
+    old.exec('DELETE FROM page_widgets');
     old.exec(
       "INSERT INTO page_widgets(id,page_id,type,name,config,version,position) VALUES(7,1,'clock','Existing','{}',1,3)",
     );

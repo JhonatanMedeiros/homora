@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Homora</string>
+    <string name="complication_label">Serviços fora do ar</string>
+    <string name="services">Serviços</string>
+    <string name="summary_online">%1$d de %2$d no ar</string>
+    <string name="online">no ar</string>
+    <string name="offline">fora do ar</string>
+    <string name="unknown">desconhecido</string>
+    <string name="maintenance">manutenção</string>
+    <string name="offline_since">fora do ar desde %1$s</string>
+    <string name="no_services">Nenhum serviço ainda</string>
+    <string name="loading">Carregando</string>
+    <string name="refresh">Atualizar</string>
+    <string name="open">Abrir</string>
+    <string name="connect_title">Conectar</string>
+    <string name="connect_hint">Envie a conexão pelo Homora do celular ou digite aqui.</string>
+    <string name="server">Endereço do servidor</string>
+    <string name="token">Token do dispositivo</string>
+    <string name="save">Conectar</string>
+    <string name="type_here">Digitar aqui</string>
+    <string name="forget">Desconectar</string>
+    <string name="forget_confirm">Toque de novo para desconectar</string>
+    <string name="invalid_server">Use um endereço HTTPS.</string>
+    <string name="invalid_token">O token começa com hmd_.</string>
+    <string name="failure_unauthorized">Token recusado</string>
+    <string name="failure_unreachable">Servidor inacessível</string>
+    <string name="failure_invalid">Resposta inesperada</string>
+    <string name="failure_rate">Muitas solicitações</string>
+    <string name="stale">Última resposta: %1$s</string>
+    <string name="updated">Atualizado %1$s</string>
+    <string name="one_offline">%1$s fora do ar</string>
+    <string name="many_offline">%1$d fora do ar</string>
+    <string name="all_online">Tudo no ar</string>
+    <string name="some_unknown">%1$d desconhecidos</string>
+    <string name="tile_connect">Abra para conectar</string>
+    <string name="tile_no_data">Sem dados atuais</string>
+</resources>

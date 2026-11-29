@@ -18,7 +18,8 @@ People who self-host services need a central place to aggregate links, monitor a
 
 Responsive dashboard, editable groups and cards, search, availability checks, read-only Proxmox integration, MCP proposals for configuration changes, access authentication, and action audit history. The UI must remain fully usable without an agent and without Proxmox.
 
-Outside MVP: restarting VMs, automated service installation, unrestricted network discovery, third-party plugins, multi-user support, native mobile app, and marketplace.
+Outside MVP: restarting VMs, automated service installation, unrestricted network discovery, third-party plugins, multi-user support, and marketplace. Native Android and Wear OS apps were also outside the
+first scope; since then, read-only status apps exist ([ADR 0034](decisions/0034-device-apps.md)).
 
 ## Acceptance Criteria
 

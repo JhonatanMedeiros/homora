@@ -22,6 +22,7 @@ import { en as checks } from './messages/checks.js';
 import { en as probes } from './messages/probes.js';
 import { en as home } from './messages/home.js';
 import { en as summaryGrid } from './messages/summary-grid.js';
+import { en as devices } from './messages/devices.js';
 
 /** Source of truth for translation keys: every language must provide these exact keys. */
 export const en = {
@@ -49,5 +50,6 @@ export const en = {
   ...pageWidgets,
   ...home,
   ...summaryGrid,
+  ...devices,
 } as const;
 export type MessageKey = keyof typeof en;

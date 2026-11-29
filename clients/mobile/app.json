@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Homora",
+    "slug": "homora",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "dev.homora.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0d0b",
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "HomoraServices",
+              "displayName": "Homora services",
+              "description": "Services that need attention, then the others.",
+              "supportedFamilies": ["systemMedium"],
+              "ios": null,
+              "android": {
+                "minWidth": 250,
+                "minHeight": 140,
+                "targetCellWidth": 4,
+                "targetCellHeight": 3,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "HomoraSummary",
+              "displayName": "Homora summary",
+              "description": "How many services are online and offline.",
+              "supportedFamilies": ["systemSmall"],
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-secure-store",
+      "expo-background-task",
+      "./plugins/with-shared-signing"
+    ],
+    "platforms": ["android"]
+  }
+}

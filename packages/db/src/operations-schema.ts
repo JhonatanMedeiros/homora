@@ -113,3 +113,15 @@ export const serviceDependencies = sqliteTable(
     check('service_dependencies_no_self', sql`${table.serviceId} <> ${table.dependsOnId}`),
   ],
 );
+
+/**
+ * Read-only credentials of the phone and watch apps (ADR 0034). Only the hash of the token is
+ * stored; revoking a device deletes its row.
+ */
+export const deviceTokens = sqliteTable('device_tokens', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  createdAt: integer('created_at').notNull(),
+  lastUsedAt: integer('last_used_at'),
+});

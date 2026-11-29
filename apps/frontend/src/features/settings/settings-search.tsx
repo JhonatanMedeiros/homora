@@ -29,6 +29,7 @@ const entries: { section: SettingsSection; label: MessageKey }[] = [
   { section: 'alerts', label: 'notifications.telegram' },
   { section: 'alerts', label: 'settings.monitoring.allowPrivate' },
   { section: 'alerts', label: 'settings.trust.title' },
+  { section: 'devices', label: 'devices.title' },
   { section: 'public', label: 'settings.section.public' },
   { section: 'backup', label: 'settings.section.backup' },
 ];
@@ -36,7 +37,7 @@ const entries: { section: SettingsSection; label: MessageKey }[] = [
 const fold = (value: string) =>
   value
     .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
+    .replaceAll(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
 /** Type a few letters, jump to the tab that has the setting. */

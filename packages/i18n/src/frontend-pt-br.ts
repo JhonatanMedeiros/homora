@@ -23,6 +23,7 @@ import { ptBR as checks } from './messages/checks.js';
 import { ptBR as probes } from './messages/probes.js';
 import { ptBR as home } from './messages/home.js';
 import { ptBR as summaryGrid } from './messages/summary-grid.js';
+import { ptBR as devices } from './messages/devices.js';
 
 export const ptBR: Record<MessageKey, string> = {
   ...core,
@@ -49,4 +50,5 @@ export const ptBR: Record<MessageKey, string> = {
   ...pageWidgets,
   ...home,
   ...summaryGrid,
+  ...devices,
 };

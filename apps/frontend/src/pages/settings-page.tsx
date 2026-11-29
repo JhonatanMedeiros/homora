@@ -14,6 +14,7 @@ import { SettingsSearch } from '@/features/settings/settings-search';
 import { AlertsSettings } from '@/features/settings/alerts-settings';
 import { HomeSettings } from '@/features/settings/home-settings';
 import { InterfaceSettings } from '@/features/settings/interface-settings';
+import { DeviceSettings } from '@/features/settings/device-settings';
 import { TopBarSettings } from '@/features/settings/top-bar-settings';
 import {
   isSettingsSection,
@@ -91,6 +92,7 @@ export function SettingsPage({ onImported }: { onImported: () => void | Promise<
         {current === 'home' && <HomeSettings onChanged={onImported} />}
         {current === 'topbar' && <TopBarSettings />}
         {current === 'alerts' && <AlertsSettings />}
+        {current === 'devices' && <DeviceSettings />}
         {current === 'public' && <PublicStatusSettings />}
         {current === 'backup' && <ConfigTransfer onImported={onImported} />}
       </div>

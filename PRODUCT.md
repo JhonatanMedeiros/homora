@@ -40,7 +40,7 @@ integrations: read-only Proxmox and experimental read connections. MCP supports 
 - Agent proposals approved or rejected via the UI; credentials never
   appear in the browser.
 - Interface in English and Brazilian Portuguese, fully usable with keyboard and on small screens.
-- Outside MVP: restarting VMs, multi-user support, native app, third-party plugins.
+- Outside MVP: restarting VMs, multi-user support, third-party plugins. The Android and Wear OS apps in `clients/` only read status (ADR 0034).
 
 ## Brand Commitments
 

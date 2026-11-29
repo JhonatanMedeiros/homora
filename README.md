@@ -248,6 +248,7 @@ language menu), or run it locally with `pnpm docs:dev` ([details](docs/maintaine
 | [Accounts and security](docs/user-guide/accounts-and-security.md)                 | Sessions, two-step verification, passkeys, OIDC and account recovery.           |
 | [Deployment and upgrades](docs/user-guide/deployment.md)                          | Docker, HTTPS reverse proxy, environment variables and upgrades.                |
 | [Logs and health checks](docs/user-guide/logs.md)                                 | JSON logs, `HOMORA_LOG_LEVEL`, what is never logged and `/api/health`.          |
+| [Phone and watch apps](docs/user-guide/phone-and-watch.md)                        | Android and Wear OS status apps, built from `clients/`.                         |
 | [Use cases](docs/user-guide/use-cases.md)                                         | Step-by-step recipes for common homelab goals.                                  |
 
 **Reference and project**
