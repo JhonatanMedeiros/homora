@@ -52,6 +52,8 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'page-widget-move',
     'page-widget-create',
     'page-widget-delete',
+    'device-create',
+    'device-revoke',
   ],
   proposal: [
     'proposal',

@@ -2430,3 +2430,14 @@ page are computed, and one backend module writes page widgets. Validation: tests
 import, grid editing and widget placement; an upgraded synthetic database, a new installation that imported its export,
 and a manual pass in a development server at desktop, tablet and phone widths in both themes. Not verified: physical
 touch devices, screen readers, real infrastructure and independent users.
+
+### Phone and watch apps
+
+Read-only Android and Wear OS apps show whether services are up: a phone app with two home screen widgets, and a watch
+app with a tile and a complication. Settings › Devices issues revocable device tokens that open only `GET
+/api/device/status`, and an additive migration creates `device_tokens` ([ADR 0034](decisions/0034-device-apps.md), [user
+guide](user-guide/phone-and-watch.md)). Verified on 2026-11-29 on software-emulated Android 15 (phone) and Wear OS 4
+(round) against a local server with synthetic data: connecting, the service list, a refused token, sending with no watch
+connected, both widgets, the watch app and the tile. Pending: validation on physical devices, the phone-to-watch
+transfer between paired devices, the complication on a watch face, background refresh over time, a CI job for
+`clients/`, and distribution of signed builds.

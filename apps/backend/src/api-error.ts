@@ -22,6 +22,7 @@ export const ERROR_MESSAGES = {
   'invalid-page-name': 'Provide a page name with 1 to 40 characters.',
   'page-exists': 'A page with this name already exists.',
   'page-limit': 'Homora supports up to 12 pages.',
+  'device-limit': 'Remove a device before adding another (maximum 20).',
   'page-not-found': 'Page not found.',
   'page-last': 'The last page cannot be deleted.',
   'page-move-required': 'Choose the page that receives this page’s groups.',

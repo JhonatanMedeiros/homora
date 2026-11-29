@@ -6,6 +6,7 @@ export * from './dependencies.js';
 export * from './evidence.js';
 export * from './hosts.js';
 export * from './monitoring.js';
+export * from './devices.js';
 export * from './pages.js';
 export * from './probes.js';
 export * from './service-links.js';

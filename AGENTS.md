@@ -69,6 +69,8 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 - `packages/`: `ui` (shadcn primitives), `db` (SQLite schema and migrations), `shared` (contracts
   and validation), `utils`, `integrations` (SDK), `widgets` (local widgets), `i18n`, `icons`.
 - `scripts/`: backup, scaffolding, CI and their tests.
+- `clients/`: Android and Wear OS apps, outside the pnpm workspace; root commands do not build them
+  (see [clients/README.md](clients/README.md)).
 
 ## Read when
 

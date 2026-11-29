@@ -1,9 +1,18 @@
 import type { MessageKey } from '@/i18n';
-import { Bell, Download, Globe, Home, Keyboard, Palette, type LucideIcon } from 'lucide-react';
+import {
+  Bell,
+  Download,
+  Globe,
+  Home,
+  Keyboard,
+  Palette,
+  Watch,
+  type LucideIcon,
+} from 'lucide-react';
 
 /** Subpages of Settings. Each one is a route of its own so it can be linked and reached from the palette. */
 export const settingsSections: {
-  id: 'appearance' | 'home' | 'topbar' | 'alerts' | 'public' | 'backup';
+  id: 'appearance' | 'home' | 'topbar' | 'alerts' | 'devices' | 'public' | 'backup';
   icon: LucideIcon;
   title: MessageKey;
   description: MessageKey;
@@ -31,6 +40,12 @@ export const settingsSections: {
     icon: Bell,
     title: 'settings.section.alerts',
     description: 'settings.section.alertsHint',
+  },
+  {
+    id: 'devices',
+    icon: Watch,
+    title: 'settings.section.devices',
+    description: 'settings.section.devicesHint',
   },
   {
     id: 'public',
