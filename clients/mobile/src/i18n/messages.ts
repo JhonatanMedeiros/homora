@@ -1,7 +1,18 @@
-import type { FetchFailure } from './api.ts';
+import type { FetchFailure } from '../data/api.ts';
 
 const en = {
   appName: 'Homora',
+  services: 'Services',
+  settings: 'Settings',
+  connection: 'Connection',
+  watch: 'Watch',
+  watchHint: 'The watch receives the address and the token of this phone.',
+  appearance: 'Appearance',
+  themeSystem: 'System',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  about: 'About',
+  version: 'Version {version}',
   connectTitle: 'Connect to your server',
   connectHint: 'Create a device token in Homora, under Settings › Devices.',
   serverLabel: 'Server address',
@@ -48,6 +59,17 @@ export type MessageKey = keyof typeof en;
 
 const ptBR: Record<MessageKey, string> = {
   appName: 'Homora',
+  services: 'Serviços',
+  settings: 'Ajustes',
+  connection: 'Conexão',
+  watch: 'Relógio',
+  watchHint: 'O relógio recebe o endereço e o token deste celular.',
+  appearance: 'Aparência',
+  themeSystem: 'Sistema',
+  themeLight: 'Claro',
+  themeDark: 'Escuro',
+  about: 'Sobre',
+  version: 'Versão {version}',
   connectTitle: 'Conecte ao seu servidor',
   connectHint: 'Crie um token de dispositivo no Homora, em Configurações › Dispositivos.',
   serverLabel: 'Endereço do servidor',

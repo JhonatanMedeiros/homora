@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogs, translator } from './messages.ts';
+import { catalogs, translator } from '../../i18n/messages.ts';
 import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
-import { headline, stateText, widgetMessage, widgetProps, WIDGET_ROWS } from './view.ts';
+import { headline, stateText } from './view.ts';
 
 const t = translator('en-US');
 const service = (id: number, extra: Partial<DeviceServiceStatus> = {}): DeviceServiceStatus => ({
@@ -58,25 +58,6 @@ test('says the state in words', () => {
     stateText(service(1, { status: 'unknown', maintenance: true }), t, time),
     'maintenance',
   );
-});
-
-test('limits the widget rows and counts the hidden ones', () => {
-  const props = widgetProps(
-    status(Array.from({ length: 6 }, (_, index) => service(index + 1))),
-    t,
-    () => '10:00',
-  );
-  assert.equal(props.rows.length, WIDGET_ROWS);
-  assert.equal(props.more, '+ 2 more');
-  assert.equal(props.online, '6/6');
-  assert.equal(props.palette?.card, '#181513');
-  assert.equal(props.palette?.ok, '#56d089');
-});
-
-test('drops old numbers when a refresh fails', () => {
-  const props = widgetMessage('Could not reach the server.', '10:00', t);
-  assert.deepEqual([props.online, props.offline, props.rows], ['–', '–', []]);
-  assert.equal(props.palette?.down, '#ff645f');
 });
 
 test('keeps the same placeholders in both languages', () => {

@@ -1,15 +1,12 @@
 import * as SecureStore from 'expo-secure-store';
 import type { Connection } from './api';
+import { parseConnections, serializeConnections } from './connections';
 
 const KEY = 'homora-connection';
 
 export async function loadConnection(): Promise<Connection | null> {
   try {
-    const value: unknown = JSON.parse((await SecureStore.getItemAsync(KEY)) ?? 'null');
-    const connection = value as Partial<Connection> | null;
-    return typeof connection?.url === 'string' && typeof connection.token === 'string'
-      ? { url: connection.url, token: connection.token }
-      : null;
+    return parseConnections(await SecureStore.getItemAsync(KEY))[0] ?? null;
   } catch {
     // An unreadable entry (for example after restoring the phone) asks to connect again.
     return null;
@@ -17,6 +14,6 @@ export async function loadConnection(): Promise<Connection | null> {
 }
 
 export const saveConnection = (connection: Connection) =>
-  SecureStore.setItemAsync(KEY, JSON.stringify(connection));
+  SecureStore.setItemAsync(KEY, serializeConnections([connection]));
 
 export const clearConnection = () => SecureStore.deleteItemAsync(KEY);

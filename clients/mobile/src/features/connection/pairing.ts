@@ -1,5 +1,5 @@
 import { readDevicePairing } from '@homora/device-contract';
-import { normalizeServerUrl, type Connection } from './api.ts';
+import { normalizeServerUrl, type Connection } from '../../data/api.ts';
 
 /** Reads the QR code of Settings › Devices, keeping only an address this app accepts. */
 export function parsePairing(text: string, allowLocalHttp: boolean): Connection | null {

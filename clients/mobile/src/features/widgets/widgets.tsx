@@ -8,26 +8,29 @@ import {
   paddingAll,
   width,
 } from '@expo/ui/jetpack-compose/modifiers';
-import { createWidget } from 'expo-widgets';
-import type { WidgetProps } from './view';
+import { createWidget, type WidgetEnvironment } from 'expo-widgets';
+import type { WidgetProps } from './props';
 
-// A widget layout is serialized and runs on its own: it can use only its props and the imported
-// components, never values from this file. The refresh task passes the shared palette as props.
+// A widget layout is serialized and runs on its own: it can use only its props, its environment and
+// the imported components, never values from this file. That is why each layout picks its palette
+// itself, from the ones the refresh passes as props.
 
-function ServicesLayout(props: WidgetProps) {
+function ServicesLayout(props: WidgetProps, environment: WidgetEnvironment) {
   'widget';
-  const ink = props.palette?.ink ?? 'white';
-  const muted = props.palette?.muted ?? 'gray';
+  const scheme = props.theme === 'light' || props.theme === 'dark' ? props.theme : undefined;
+  const palette = props.palettes?.[scheme ?? environment?.colorScheme ?? 'dark'];
+  const ink = palette?.ink ?? 'white';
+  const muted = palette?.muted ?? 'gray';
   const tones = {
-    available: props.palette?.ok ?? 'green',
-    unavailable: props.palette?.down ?? 'red',
+    available: palette?.ok ?? 'green',
+    unavailable: palette?.down ?? 'red',
     unknown: muted,
   };
   return (
     <Column
       modifiers={[
         fillMaxSize(),
-        background(props.palette?.card ?? 'black'),
+        background(palette?.card ?? 'black'),
         cornerRadius(24),
         paddingAll(12),
       ]}
@@ -68,15 +71,17 @@ function ServicesLayout(props: WidgetProps) {
   );
 }
 
-function SummaryLayout(props: WidgetProps) {
+function SummaryLayout(props: WidgetProps, environment: WidgetEnvironment) {
   'widget';
-  const ink = props.palette?.ink ?? 'white';
-  const muted = props.palette?.muted ?? 'gray';
+  const scheme = props.theme === 'light' || props.theme === 'dark' ? props.theme : undefined;
+  const palette = props.palettes?.[scheme ?? environment?.colorScheme ?? 'dark'];
+  const ink = palette?.ink ?? 'white';
+  const muted = palette?.muted ?? 'gray';
   return (
     <Column
       modifiers={[
         fillMaxSize(),
-        background(props.palette?.card ?? 'black'),
+        background(palette?.card ?? 'black'),
         cornerRadius(24),
         paddingAll(12),
       ]}
@@ -84,11 +89,11 @@ function SummaryLayout(props: WidgetProps) {
       <Text color={ink} style={{ fontSize: 28, fontWeight: 'bold' }}>
         {props.online ?? '–'}
       </Text>
-      <Text color={props.palette?.ok ?? 'green'} style={{ fontSize: 13 }}>
+      <Text color={palette?.ok ?? 'green'} style={{ fontSize: 13 }}>
         {`■ ${props.onlineLabel ?? 'online'}`}
       </Text>
       <Spacer modifiers={[height(8), width(1)]} />
-      <Text color={props.palette?.down ?? 'red'} style={{ fontSize: 13 }}>
+      <Text color={palette?.down ?? 'red'} style={{ fontSize: 13 }}>
         {`■ ${props.offline ?? '–'} ${props.offlineLabel ?? 'offline'}`}
       </Text>
       <Text color={muted} maxLines={2} style={{ fontSize: 11 }}>
@@ -98,17 +103,19 @@ function SummaryLayout(props: WidgetProps) {
   );
 }
 
-function CompactLayout(props: WidgetProps) {
+function CompactLayout(props: WidgetProps, environment: WidgetEnvironment) {
   'widget';
-  const ink = props.palette?.ink ?? 'white';
-  const muted = props.palette?.muted ?? 'gray';
+  const scheme = props.theme === 'light' || props.theme === 'dark' ? props.theme : undefined;
+  const palette = props.palettes?.[scheme ?? environment?.colorScheme ?? 'dark'];
+  const ink = palette?.ink ?? 'white';
+  const muted = palette?.muted ?? 'gray';
   // One cell fits two short lines: the count, then what needs attention.
   const down = props.offline !== '0' && props.offline !== '–';
   return (
     <Column
       modifiers={[
         fillMaxSize(),
-        background(props.palette?.card ?? 'black'),
+        background(palette?.card ?? 'black'),
         cornerRadius(20),
         paddingAll(8),
       ]}
@@ -122,7 +129,7 @@ function CompactLayout(props: WidgetProps) {
         </Text>
       ) : (
         <Text
-          color={down ? (props.palette?.down ?? 'red') : (props.palette?.ok ?? 'green')}
+          color={down ? (palette?.down ?? 'red') : (palette?.ok ?? 'green')}
           maxLines={2}
           style={{ fontSize: 11 }}
         >
