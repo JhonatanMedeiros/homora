@@ -1,6 +1,6 @@
 # ADR 0036: Read-only Docker container state
 
-**Status:** Accepted (design only; not implemented).
+**Status:** Accepted — implemented; validation against a real Docker daemon pending.
 
 **Date:** 2026-11-30
 
@@ -151,14 +151,14 @@ Storage is one additive table keyed by source (and one row for the local setting
 
 ## Consequences
 
-- No code, migration, endpoint or permission is added by this record.
+- An additive migration creates `docker_push_state`; no Docker permission is added.
 - The agent and backend each map Docker values, because the agent is a standalone file; shared fixtures must test both.
 - Multiple users (issue #161) must decide who may see container names before sharing this source.
 
 ## Implementation slice
 
-One reviewable delivery, with commits in this order: contract and mapping; local source, setting and read endpoint;
-widget in English and Portuguese; remote endpoint, table and agent; documentation.
+One pull request: contract and mapping; local source, setting and read endpoint; widget in English and Portuguese;
+remote endpoint, table and agent; documentation.
 
 Validation required:
 

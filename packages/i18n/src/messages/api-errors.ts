@@ -17,6 +17,7 @@ export const en = {
   'apiError.source-limit': 'Remove a source before adding another (maximum 10).',
   'apiError.discovery-stale': 'The inventory is unavailable or changed. Review it again.',
   'apiError.discovery-disabled': 'Docker discovery is not enabled.',
+  'apiError.docker-state-disabled': 'Container state is not enabled for this source.',
   'apiError.docker-unavailable':
     'Could not read the Docker containers. Check HOMORA_DOCKER_HOST and the proxy.',
   'apiError.docker-invalid-response': 'Docker returned an unexpected response.',
@@ -136,6 +137,7 @@ export const ptBR = {
   'apiError.source-limit': 'Remova uma fonte antes de adicionar outra (máximo de 10).',
   'apiError.discovery-stale': 'O inventário está indisponível ou mudou. Revise novamente.',
   'apiError.discovery-disabled': 'A descoberta Docker não está ativada.',
+  'apiError.docker-state-disabled': 'O estado dos containers não está ativado nesta fonte.',
   'apiError.docker-unavailable':
     'Não foi possível ler os contêineres do Docker. Confira HOMORA_DOCKER_HOST e o proxy.',
   'apiError.docker-invalid-response': 'O Docker devolveu uma resposta inesperada.',

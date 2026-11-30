@@ -16,6 +16,26 @@ type Preview = {
   plan: Plan;
 };
 
+/** Sources and, for those sharing it, when their container state last arrived. */
+async function fetchSources(signal?: AbortSignal): Promise<PushSource[]> {
+  const [response, stateResponse] = await Promise.all([
+    fetch('/api/discovery/sources', { signal }),
+    fetch('/api/discovery/state', { signal }),
+  ]);
+  if (!response.ok || !stateResponse.ok) throw new Error();
+  const data = await response.json();
+  const settings = await stateResponse.json();
+  const shared = new Map<string, { receivedAt: number | null }>(
+    (Array.isArray(settings.sources) ? settings.sources : []).map(
+      (item: { id: string; receivedAt: number | null }) => [item.id, item],
+    ),
+  );
+  return (Array.isArray(data.sources) ? data.sources : []).map((source: PushSource) => ({
+    ...source,
+    state: shared.get(source.id),
+  }));
+}
+
 /** Loads remote discovery state and coordinates reviewable source/inventory actions. */
 export function usePushSources(onImported: () => void | Promise<void>) {
   const [sources, setSources] = useState<PushSource[]>([]);
@@ -30,20 +50,13 @@ export function usePushSources(onImported: () => void | Promise<void>) {
   const [message, setMessage] = useState('');
 
   const load = useCallback(async () => {
-    const response = await fetch('/api/discovery/sources');
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    setSources(Array.isArray(data.sources) ? data.sources : []);
+    setSources(await fetchSources());
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/discovery/sources', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return response.json();
-      })
-      .then((data) => setSources(Array.isArray(data.sources) ? data.sources : []))
+    fetchSources(controller.signal)
+      .then(setSources)
       .catch(() => {
         if (!controller.signal.aborted) setError(t('push.failed'));
       });
@@ -90,6 +103,13 @@ export function usePushSources(onImported: () => void | Promise<void>) {
       }
       setConfirm(null);
       setPreview(null);
+      await load();
+    });
+  }
+
+  async function setSharing(source: PushSource, enabled: boolean) {
+    await run(async () => {
+      await call(`/api/discovery/sources/${source.id}/state`, 'PUT', { enabled });
       await load();
     });
   }
@@ -166,6 +186,7 @@ export function usePushSources(onImported: () => void | Promise<void>) {
     load,
     run,
     change,
+    setSharing,
     review,
     createSource,
     reviewing,

@@ -1,3 +1,4 @@
+import { widgetUI as widgetDockerContainers } from '@homora/widgets/docker-containers/ui';
 import { widgetUI as widgetHealthchecksJobs } from '@homora/widgets/healthchecks-jobs/ui';
 import { widgetUI as widgetHomeAssistantEntities } from '@homora/widgets/home-assistant-entities/ui';
 import { widgetUI as widgetCoolifyResources } from '@homora/widgets/coolify-resources/ui';
@@ -49,6 +50,7 @@ const widgets = {
   'coolify-resources': widgetCoolifyResources,
   'home-assistant-entities': widgetHomeAssistantEntities,
   'healthchecks-jobs': widgetHealthchecksJobs,
+  'docker-containers': widgetDockerContainers,
 } satisfies Record<LocalWidgetType, WidgetUI>;
 export function getWidgetUI(type: string): WidgetUI | undefined {
   return Object.hasOwn(widgets, type) ? widgets[type as LocalWidgetType] : undefined;

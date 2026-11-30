@@ -74,6 +74,16 @@ export const en = {
   'push.refresh': 'Refresh sources',
   'push.review': 'Review suggestions',
   'push.revoke': 'Revoke token',
+  'dockerState.local': 'Share container state with widgets',
+  'dockerState.localHint':
+    'Lets the Docker containers widget show the names, state and healthcheck of every container on this host, stopped ones included. Label a container homora.state=false to leave it out.',
+  'dockerState.turnOn': 'Turn on container state',
+  'dockerState.turnOff': 'Turn off container state',
+  'dockerState.remoteLast': 'Container state received {time}',
+  'dockerState.remoteWaiting': 'Container state on, nothing received yet',
+  'dockerState.agentHint':
+    'To share container state, also turn it on for the source and start the agent with HOMORA_AGENT_SHARE_STATE=true.',
+  'dockerState.failed': 'Could not read or save the container state setting.',
   'push.confirmRevoke': 'Confirm revocation',
   'push.revokeBody': 'The agent will stop publishing immediately. Revocation cannot be undone.',
   'push.rotateBody':
@@ -315,6 +325,16 @@ export const ptBR: Record<keyof typeof en, string> = {
   'push.refresh': 'Atualizar fontes',
   'push.review': 'Revisar sugestões',
   'push.revoke': 'Revogar token',
+  'dockerState.local': 'Compartilhar o estado dos containers com widgets',
+  'dockerState.localHint':
+    'Permite que o widget de containers Docker mostre nomes, estado e healthcheck de todos os containers deste host, inclusive os parados. Use a label homora.state=false para deixar um de fora.',
+  'dockerState.turnOn': 'Ligar estado dos containers',
+  'dockerState.turnOff': 'Desligar estado dos containers',
+  'dockerState.remoteLast': 'Estado dos containers recebido em {time}',
+  'dockerState.remoteWaiting': 'Estado dos containers ligado, nada recebido ainda',
+  'dockerState.agentHint':
+    'Para compartilhar o estado dos containers, ligue-o também na fonte e inicie o agente com HOMORA_AGENT_SHARE_STATE=true.',
+  'dockerState.failed': 'Não foi possível ler ou salvar a opção de estado dos containers.',
   'push.confirmRevoke': 'Confirmar revogação',
   'push.revokeBody': 'O agente deixará de enviar imediatamente. A revogação não pode ser desfeita.',
   'push.rotateBody':

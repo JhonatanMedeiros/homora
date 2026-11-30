@@ -2447,8 +2447,11 @@ secrets.
 
 ### Docker container state visibility (#356)
 
-Design only: [ADR 0036](decisions/0036-docker-container-state.md) (accepted) records the current local, proxy and agent
-access, a per-source opt-in, separate runtime and healthcheck values, source freshness, limits, the minimal contract, a
-versioned remote endpoint and one implementation slice. Docker behavior was read from the official API specification,
-history and daemon source on 2026-11-30. Nothing is implemented, and no Docker daemon was queried. Pending:
-implementation and validation against an authorized daemon.
+[ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and
+healthcheck values, source freshness, limits and a versioned remote endpoint. Implemented on 2026-11-30: the opt-in local
+source, `POST /docker-push/state` with the `HOMORA_AGENT_SHARE_STATE` agent setting, an additive `docker_push_state`
+table, the **Docker containers** page widget in English and Portuguese, and the user guide. Verified with automated tests
+and, in a browser against a temporary database, a simulated Docker daemon and the real agent over HTTPS with a temporary
+certificate: both opt-ins, local and remote widgets, a 360 px screen, the dark theme and opening the stopped list by
+keyboard. Pending: validation against an authorized real daemon (including Engine versions before 29), separate hosts,
+the packaged agent image, physical devices and screen readers.

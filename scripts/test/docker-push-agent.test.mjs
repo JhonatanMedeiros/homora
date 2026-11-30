@@ -1,6 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectInventory, publish } from '../docker-push-agent.mjs';
+import { readFileSync as readSync } from 'node:fs';
+import { selectInventory, selectState, publish, publishState } from '../docker-push-agent.mjs';
+
+test('maps container state exactly like the application and drops everything else', () => {
+  const fixture = JSON.parse(
+    readSync(
+      new URL('../../packages/widgets/src/docker-state.fixture.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const result = selectState(fixture.input);
+  assert.deepEqual(result, { version: 1, ...fixture.expected });
+  assert.equal(JSON.stringify(result).includes('secret'), false);
+  assert.equal(JSON.stringify(result).includes('private'), false);
+  const many = Array.from({ length: 1001 }, (_, n) => ({
+    Id: n.toString(16).padStart(64, '0'),
+    State: 'exited',
+  }));
+  assert.equal(selectState(many).truncated, true);
+  assert.equal(selectState(many).containers.length, 1000);
+  assert.equal(selectState([null, many[0], many[0]]).incomplete, true);
+  assert.throws(() => selectState({}));
+});
+
+test('publishes state only to a verified HTTPS origin', async () => {
+  await assert.rejects(publishState('http://example.test', 'a'.repeat(64), selectState([])));
+});
 
 test('sends only discovery labels, strips environment and unrelated labels', () => {
   const result = selectInventory([
@@ -32,7 +58,7 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
   const { execFileSync } = await import('node:child_process');
   const { createServer: createHttp } = await import('node:http');
   const { createServer: createHttps } = await import('node:https');
-  const { collect } = await import('../docker-push-agent.mjs');
+  const { collect, collectState } = await import('../docker-push-agent.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'homora-agent-test-'));
   try {
     try {
@@ -75,12 +101,14 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
     });
     await new Promise((resolve) => docker.listen(join(dir, 'docker.sock'), resolve));
     let received;
+    let path;
     const tls = createHttps(
       { key: readFileSync(join(dir, 'key')), cert: readFileSync(join(dir, 'cert')) },
       async (req, res) => {
         let raw = '';
         for await (const chunk of req) raw += chunk;
         received = { auth: req.headers.authorization, body: JSON.parse(raw) };
+        path = req.url;
         res.writeHead(204);
         res.end();
       },
@@ -94,6 +122,12 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
       assert.equal(received.auth, `Bearer ${'a'.repeat(64)}`);
       assert.equal(JSON.stringify(received.body).includes('secret'), false);
       assert.equal(received.body.containers.length, 1);
+      assert.equal(path, '/docker-push/inventory');
+      const state = await collectState(join(dir, 'docker.sock'));
+      await publishState(origin, 'a'.repeat(64), state, readFileSync(join(dir, 'cert')));
+      assert.equal(path, '/docker-push/state');
+      assert.equal(received.body.version, 1);
+      assert.equal(JSON.stringify(received.body).includes('secret'), false);
     } finally {
       await Promise.all([
         new Promise((resolve) => docker.close(resolve)),

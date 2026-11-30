@@ -8,7 +8,7 @@ const [address, prefix, ...extra] = proxy.split('/');
 const family = isIP(address);
 if (
   !family ||
-  extra.length ||
+  extra.length > 0 ||
   (prefix !== undefined && (!/^\d+$/.test(prefix) || Number(prefix) > (family === 4 ? 32 : 128)))
 ) {
   console.error('HOMORA_TRUSTED_PROXY must be an IP address or CIDR.');
@@ -43,7 +43,7 @@ http {
       proxy_set_header X-Real-IP $remote_addr;
       proxy_set_header X-Forwarded-For $remote_addr;
     }
-    location ~ ^/(api/|mcp$|docker-push/inventory$) {
+    location ~ ^/(api/|mcp$|docker-push/(inventory|state)$) {
       client_max_body_size 1m;
       proxy_pass http://127.0.0.1:3000;
       proxy_set_header Host $http_host;

@@ -1,6 +1,7 @@
 import { SectionTitle } from '@/components/section-title';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { t } from '@/i18n';
+import { LocalContainerState } from './local-container-state';
 import { LocalDiscovery } from './local-discovery';
 import { PushSources } from './push-sources';
 
@@ -25,6 +26,7 @@ export function Discovery({ onImported }: { onImported: () => void | Promise<voi
         <TabsContent value="local" className="flex flex-col gap-4 pt-2">
           <p className="max-w-[65ch] text-sm text-muted-foreground">{t('discovery.hint')}</p>
           <LocalDiscovery onImported={onImported} />
+          <LocalContainerState />
         </TabsContent>
         <TabsContent value="remote" className="flex flex-col gap-4 pt-2">
           <PushSources onImported={onImported} />

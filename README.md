@@ -100,6 +100,8 @@ New here? Follow [Getting started](docs/user-guide/getting-started.md), a ten-mi
   affected when a host goes down. Homora never writes to Proxmox.
 - **Docker discovery:** suggests cards from container labels, locally or from remote hosts. Nothing is added without
   your review.
+- **Docker container state:** an opt-in, read-only widget shows unhealthy, restarting and dead containers, locally or
+  from remote hosts.
 
 ### Delegate to AI agents, safely
 

@@ -1,5 +1,6 @@
 import { registerWidgetMonitoringRoutes } from './routes/widget-monitoring.js';
 import { registerWidgetSourceRoutes } from './routes/widget-sources.js';
+import { createDockerStateReader, resolveWidgetSource } from './host-widget-sources.js';
 import { registerPageWidgetRoutes } from './routes/page-widgets.js';
 import { registerSummaryLayoutRoutes } from './routes/summary-layouts.js';
 import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
@@ -40,7 +41,7 @@ import { createTagStore } from './service-tags.js';
 import { registerServiceTagRoutes } from './routes/service-tags.js';
 import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
 import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
-import { createDockerPush } from './discovery/index.js';
+import { createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
 import { registerMcpHttp } from './mcp/http.js';
 import { createPublicStatus } from './public-status.js';
@@ -76,6 +77,8 @@ import { registerDeviceRoutes } from './routes/devices.js';
 import { DEVICE_STATUS_PATH } from '@homora/shared';
 
 export const HEALTH_PATH = '/api/health';
+/** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
+const DOCKER_AGENT_PATHS = new Set(['/docker-push/inventory', '/docker-push/state']);
 /** The monitor ticks every 10 seconds; this many without a finished cycle means it stopped. */
 const MONITOR_STALE_MS = 120_000;
 
@@ -262,7 +265,7 @@ export function createApp(
     reply.header('Cache-Control', 'no-store').header('X-Content-Type-Options', 'nosniff');
     if (
       request.url.split('?')[0] !== '/mcp' &&
-      request.url.split('?')[0] !== '/docker-push/inventory' &&
+      !DOCKER_AGENT_PATHS.has(request.url.split('?')[0]!) &&
       !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
       !allowedOrigins.has(request.headers.origin ?? '')
     )
@@ -406,11 +409,12 @@ export function createApp(
     () => monitoringTrust.read().trust?.hash,
     observations,
   );
+  const dockerState = createDockerState(sqlite, dockerSource);
   const widgetSourceCache = registerWidgetSourceRoutes(
     app,
     undefined,
     Date.now,
-    undefined,
+    resolveWidgetSource(createDockerStateReader(dockerState.read)),
     (id, operation, params) => connections.widgetQuery(id, operation, params),
   );
   invalidateIntegrationWidgetCache = widgetSourceCache.invalidateIntegration;
@@ -443,7 +447,14 @@ export function createApp(
     customCss,
   });
   registerDiscoveryRoutes(app, configuration, serviceMonitor, dockerSource);
-  registerDockerPushRoutes(app, createDockerPush(sqlite), configuration, serviceMonitor, auth);
+  registerDockerPushRoutes(
+    app,
+    createDockerPush(sqlite),
+    configuration,
+    serviceMonitor,
+    auth,
+    dockerState,
+  );
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
 
   registerDeviceRoutes(

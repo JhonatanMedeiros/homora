@@ -108,6 +108,14 @@ These widgets use the checks Homora already runs, so they need no connection and
 
 Most monitoring widgets can be limited to chosen pages or groups.
 
+## Docker
+
+| Widget                | What it shows                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| **Docker containers** | Containers that are unhealthy, restarting or dead, with stopped ones listed apart. |
+
+It needs no connection, but [container state](docker-discovery.md#container-state) must be turned on for the source.
+
 ## Make your own
 
 Missing a tool? Anyone can add an integration or a widget. Start with

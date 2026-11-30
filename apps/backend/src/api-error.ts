@@ -38,6 +38,7 @@ export const ERROR_MESSAGES = {
   'source-limit': 'Remove a source before adding another (maximum 10).',
   'discovery-stale': 'The inventory is unavailable or changed. Review it again.',
   'discovery-disabled': 'Docker discovery is not enabled.',
+  'docker-state-disabled': 'Container state is not enabled for this source.',
   'docker-unavailable':
     'Could not read the Docker containers. Check HOMORA_DOCKER_HOST and the proxy.',
   'docker-invalid-response': 'Docker returned an unexpected response.',

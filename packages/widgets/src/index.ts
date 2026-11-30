@@ -96,10 +96,31 @@ export function definePresenter<Input, Output>(
   return presenter;
 }
 
-import { isInternalSource } from './monitoring.js';
+import { isInternalSource } from './internal-source.js';
+export { isInternalSource } from './internal-source.js';
+export {
+  DOCKER_STATE_DEFAULT_LIMIT,
+  DOCKER_STATE_LABEL,
+  DOCKER_STATE_MAX_CONTAINERS,
+  DOCKER_STATE_MAX_LIMIT,
+  DOCKER_STATE_MAX_NAME,
+  dockerHealthStates,
+  dockerRunStates,
+  dockerStateSource,
+  needsDockerAttention,
+  readDockerContainers,
+  summarizeDockerState,
+} from './docker-state.js';
+export type {
+  DockerContainerState,
+  DockerHealth,
+  DockerRunState,
+  DockerSourceStatus,
+  DockerStateReading,
+  DockerStateSnapshot,
+} from './docker-state.js';
 export {
   availabilityRanges,
-  isInternalSource,
   monitoringSources,
   monitoringIncidentReasons,
   orderMonitoringProblems,

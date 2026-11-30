@@ -57,6 +57,7 @@ it('upgrades the monitoring view without changing cards, probes or history', asy
       DROP TABLE service_identities;
       DROP TABLE oidc_settings;
       DELETE FROM page_widgets WHERE type LIKE 'summary-%';
+      DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
@@ -108,7 +109,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const latest = sqlite
       // Three migrations follow the one that creates `oidc_settings`; all four are undone.
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 3',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 4',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -116,6 +117,7 @@ it('adds the sign-in provider settings without touching the account or its links
       INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt) VALUES('a','subject','oidc-0123456789abcdef','u','2026-01-01','2026-01-01');
       DROP TABLE oidc_settings;
       DELETE FROM page_widgets WHERE type LIKE 'summary-%';
+      DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
@@ -125,7 +127,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(4);
+      expect(upgraded.migrations.appliedNow).toBe(5);
       expect(db.prepare('SELECT providerId, userId FROM account').get()).toEqual({
         providerId: 'oidc-0123456789abcdef',
         userId: 'u',
@@ -222,13 +224,14 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     // The layout tables, the Summary widgets and every later migration are undone.
     const before = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 2',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 3',
       )
       .get() as { at: number };
     sqlite.exec(`
       DELETE FROM page_widgets;
       INSERT INTO pages(id,name,position) VALUES(9,'Lab',1);
       INSERT INTO page_widgets(id,page_id,type,name,config,version,size,position) VALUES(7,(SELECT id FROM pages LIMIT 1),'clock','Kitchen','{}',1,'wide',3);
+      DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
@@ -238,7 +241,7 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(3);
+      expect(upgraded.migrations.appliedNow).toBe(4);
       expect(db.prepare('SELECT id,name,size,position FROM page_widgets WHERE id=7').get()).toEqual(
         { id: 7, name: 'Kitchen', size: 'wide', position: 3 },
       );
@@ -278,13 +281,16 @@ it('adds device tokens without touching existing monitors', async () => {
   try {
     const first = createDatabase(path);
     const sqlite = getSqliteHandle(first.db);
-    // Only the newest migration, which creates `device_tokens`, is undone.
+    // The migration that creates `device_tokens`, and the ones after it, are undone.
     const latest = sqlite
-      .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1')
+      .prepare(
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 1',
+      )
       .get() as { at: number };
     sqlite.exec(`
       INSERT INTO monitors(id,name) VALUES(101,'card');
       INSERT INTO services(id,url,category,description) VALUES (101,'https://example.test/','Media','');
+      DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
       DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
     `);
@@ -292,9 +298,52 @@ it('adds device tokens without touching existing monitors', async () => {
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(upgraded.migrations.appliedNow).toBe(2);
       expect(db.prepare('SELECT name FROM monitors WHERE id=101').get()).toEqual({ name: 'card' });
       expect(db.prepare('SELECT COUNT(*) AS n FROM device_tokens').get()).toEqual({ n: 0 });
+      expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    } finally {
+      upgraded.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it('adds opt-in container state without touching existing Docker sources', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'homora-state-migration-'));
+  const path = join(directory, 'test.sqlite');
+  try {
+    const first = createDatabase(path);
+    const sqlite = getSqliteHandle(first.db);
+    // Only the newest migration, which creates `docker_push_state`, is undone.
+    const latest = sqlite
+      .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1')
+      .get() as { at: number };
+    sqlite.exec(`
+      INSERT INTO docker_push_sources(id,name,token_hash,created_at,received_at,inventory_version,inventory) VALUES('s','NAS','hash',1,2,3,'{"containers":[]}');
+      DROP TABLE docker_push_state;
+      DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
+    `);
+    first.close();
+    const upgraded = createDatabase(path);
+    try {
+      const db = getSqliteHandle(upgraded.db);
+      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(
+        db
+          .prepare('SELECT name,inventory_version AS version,inventory FROM docker_push_sources')
+          .get(),
+      ).toEqual({ name: 'NAS', version: 3, inventory: '{"containers":[]}' });
+      // Nothing is turned on by the upgrade.
+      expect(db.prepare('SELECT COUNT(*) AS n FROM docker_push_state').get()).toEqual({ n: 0 });
+      db.exec(
+        "INSERT INTO docker_push_state(source_id) VALUES('s'); DELETE FROM docker_push_sources",
+      );
+      expect(db.prepare('SELECT COUNT(*) AS n FROM docker_push_state').get()).toEqual({ n: 0 });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     } finally {
       upgraded.close();

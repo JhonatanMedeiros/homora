@@ -112,6 +112,14 @@ Estes widgets usam as verificações que o Homora já executa, então não preci
 
 A maioria dos widgets de monitoramento pode ser limitada a páginas ou grupos escolhidos.
 
+## Docker
+
+| Widget                | O que mostra                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| **Containers Docker** | Containers com healthcheck falhando, reiniciando ou mortos, com os parados listados à parte. |
+
+Não precisa de conexão, mas o [estado dos containers](docker-discovery.md#estado-dos-containers) precisa estar ligado na fonte.
+
 ## Crie o seu
 
 Falta uma ferramenta? Qualquer pessoa pode adicionar uma integração ou um widget. Comece por

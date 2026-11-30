@@ -116,7 +116,10 @@ export function createDockerPush(sqlite: DatabaseSync) {
           sqlite
             .prepare('UPDATE docker_push_sources SET revoked=1 WHERE id=? AND revoked=0')
             .run(id).changes === 1;
-        if (changed) record(sqlite, actor, 'docker-source-revoke', id);
+        if (changed) {
+          sqlite.prepare('DELETE FROM docker_push_state WHERE source_id=?').run(id);
+          record(sqlite, actor, 'docker-source-revoke', id);
+        }
         return changed;
       });
     },
@@ -174,12 +177,17 @@ export function createDockerPush(sqlite: DatabaseSync) {
           )
           .run(digest(token), id);
         if (result.changes !== 1) return null;
+        // The source stays enabled for container state; what the old token sent is discarded.
+        sqlite
+          .prepare('UPDATE docker_push_state SET payload=NULL,received_at=NULL WHERE source_id=?')
+          .run(id);
         record(sqlite, actor, 'docker-source-rotate', id);
         return token;
       });
     },
     remove(id: string, actor?: Actor) {
       return transaction(sqlite, () => {
+        sqlite.prepare('DELETE FROM docker_push_state WHERE source_id=?').run(id);
         const changed =
           sqlite.prepare('DELETE FROM docker_push_sources WHERE id=?').run(id).changes === 1;
         if (changed) record(sqlite, actor, 'docker-source-remove', id);

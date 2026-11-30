@@ -129,3 +129,26 @@ it('requires an explicit dialog before rotating and cannot rotate a revoked sour
   );
   expect(await screen.findByText('new-synthetic-token')).toBeTruthy();
 });
+
+it('turns container state on for one remote source and shows that nothing arrived yet', async () => {
+  setLocale('en');
+  const id = 'b'.repeat(32);
+  let shared = false;
+  const request = vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'PUT') shared = true;
+    const body =
+      url === '/api/discovery/state'
+        ? { sources: shared ? [{ id, receivedAt: null }] : [] }
+        : { sources: [{ id, name: 'NAS', revoked: 0, receivedAt: null, stale: false }] };
+    return { ok: true, status: init?.method === 'PUT' ? 204 : 200, json: async () => body };
+  });
+  vi.stubGlobal('fetch', request);
+  render(<PushSources onImported={vi.fn()} />);
+  fireEvent.keyDown(await screen.findByRole('button', { name: /NAS/ }), { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Turn on container state' }));
+  expect(await screen.findByText('Container state on, nothing received yet')).toBeTruthy();
+  expect(request).toHaveBeenCalledWith(
+    `/api/discovery/sources/${id}/state`,
+    expect.objectContaining({ method: 'PUT', body: '{"enabled":true}' }),
+  );
+});
