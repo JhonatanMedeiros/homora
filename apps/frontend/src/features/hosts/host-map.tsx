@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Service } from '@homora/shared';
 import { HostPicker } from '@/features/hosts/host-picker';
 import { dependsOn, upstreamChain, usedBy, type Dependency } from '@/features/hosts/dependencies';
@@ -125,15 +125,18 @@ export function HostMap({
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
   const search = useRef<HTMLInputElement>(null);
 
-  const healthOf = (service: Service) =>
-    serviceHealth(statuses[service.id], blockedIds.has(service.id));
+  const healthOf = useCallback(
+    (service: Service) => serviceHealth(statuses[service.id], blockedIds.has(service.id)),
+    [statuses, blockedIds],
+  );
   const problemsFirst = filter === 'problems' || preferences.problemsFirst;
-  const compare = problemsFirst ? healthCompare(healthOf) : undefined;
+  const compare = useMemo(
+    () => (problemsFirst ? healthCompare(healthOf) : undefined),
+    [problemsFirst, healthOf],
+  );
   const model = useMemo(
     () => buildHostView(services, connections, inventories, compare),
-    // healthOf and compare derive from these two.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [services, connections, inventories, statuses, blockedIds, problemsFirst],
+    [services, connections, inventories, compare],
   );
   const editing = useHostMapEditing({ edit, services, model });
   const suggestions = useHostMapSuggestions(services);
@@ -159,6 +162,8 @@ export function HostMap({
         };
       })()
     : baseView;
+  // The collapsed set is rebuilt on each render, so the layout depends on its contents.
+  const collapsedKey = [...baseView.collapsed].join('\n');
   const layout = useMemo(() => {
     if (byGroup) {
       const ordered = compare ? [...services].sort(compare) : services;
@@ -167,13 +172,11 @@ export function HostMap({
     // The window minus the map's header, toolbar and zoom bar.
     return layoutForViewport(
       model,
-      { collapsed: baseView.collapsed },
+      { collapsed: new Set(collapsedKey.split('\n')) },
       window.innerWidth - 48,
       window.innerHeight - 200,
     );
-    // The collapsed set is rebuilt each render; its contents are what matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [byGroup, model, services, [...baseView.collapsed].join('|'), problemsFirst, statuses]);
+  }, [byGroup, compare, services, model, collapsedKey]);
 
   const { viewport, content, moved, zoom, setZoom, visible, fit, reset, panTo, reveal, ...pan } =
     useHostMapViewport(layout);
