@@ -1,0 +1,101 @@
+name: Apps
+# Tests and builds the phone and watch apps. Called by CI and by the release of the apps.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit or tag to build; empty builds the commit of the caller
+        type: string
+        default: ''
+      version:
+        description: Version of the apps; empty keeps the development version
+        type: string
+        default: ''
+      version-code:
+        description: Android version code that matches the version
+        type: string
+        default: ''
+permissions:
+  contents: read
+env:
+  HOMORA_VERSION: ${{ inputs.version }}
+  HOMORA_VERSION_CODE: ${{ inputs.version-code }}
+jobs:
+  phone:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: clients/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: clients/mobile/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          # The Android project is generated, so its dependencies follow these files.
+          cache-dependency-path: |
+            clients/mobile/package-lock.json
+            clients/mobile/modules/*/android/build.gradle
+      - run: npm ci
+      - run: npm test
+      - run: npm run type-check
+      # Signs this build only. Releases are signed again with the project key in release-apps.yml,
+      # so that key never reaches a job that runs build tools and their dependencies.
+      - name: Create a throwaway signing key
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+      - run: npm run prebuild
+      - run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
+        working-directory: clients/mobile/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-phone
+          path: clients/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  watch:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: clients/wear
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            clients/wear/**/*.gradle.kts
+            clients/wear/gradle/wrapper/gradle-wrapper.properties
+      # Signs this build only. Releases are signed again with the project key in release-apps.yml,
+      # so that key never reaches a job that runs build tools and their dependencies.
+      - name: Create a throwaway signing key
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+      - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-watch
+          path: clients/wear/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 3

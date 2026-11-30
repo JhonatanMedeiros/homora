@@ -92,12 +92,46 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,scope=${{ matrix.target }},mode=max
 
+  # Building the Android apps takes minutes, so it runs only when they can be affected.
+  changes:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    outputs:
+      apps: ${{ steps.diff.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          files=$(git diff --name-only "$BASE...HEAD")
+          if grep -qE '^(clients/|\.github/workflows/(ci|clients)\.yml$|\.nvmrc$)' <<< "$files"; then
+            echo 'apps=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'apps=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  apps:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
+    uses: ./.github/workflows/clients.yml
+
   # The one check to require in branch protection: it passes only when everything above passed.
   validate:
     if: ${{ always() && github.event_name != 'push' }}
-    needs: [static, test, build, docker]
+    needs: [static, test, build, docker, changes, apps]
     runs-on: ubuntu-26.04
     steps:
-      - run: |
-          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }}"
-          test "${{ needs.static.result }}${{ needs.test.result }}${{ needs.build.result }}${{ needs.docker.result }}" = "successsuccesssuccesssuccess"
+      - env:
+          # Skipped is a pass only when the apps were found to be unaffected.
+          APPS_OK: >-
+            ${{ needs.apps.result == 'success' ||
+            (needs.apps.result == 'skipped' && needs.changes.outputs.apps == 'false') }}
+        run: |
+          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }} changes=${{ needs.changes.result }} apps=${{ needs.apps.result }}"
+          test "${{ needs.static.result }}${{ needs.test.result }}${{ needs.build.result }}${{ needs.docker.result }}${{ needs.changes.result }}" = "successsuccesssuccesssuccesssuccess"
+          test "$APPS_OK" = "true"

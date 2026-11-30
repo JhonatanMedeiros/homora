@@ -1,7 +1,7 @@
 # Apps de celular e relógio
 
 O Homora tem dois apps Android pequenos que respondem uma pergunta: meus serviços estão no ar? Eles são **somente
-leitura**, e você mesmo compila e instala; não estão em nenhuma loja.
+leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
 | App                              | Mostra                                                                                   |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -14,6 +14,20 @@ leitura**, e você mesmo compila e instala; não estão em nenhuma loja.
 - Um endereço **HTTPS** do servidor que o celular e o relógio alcancem, com um certificado em que o Android já confie.
   HTTP puro e certificados autoassinados são recusados. Veja [implantação](deployment.md); um endereço alcançável não
   torna, por si só, uma instalação segura para exposição.
+
+## Instalar
+
+Uma [release](https://github.com/JhonatanMedeiros/homora/releases) pode incluir dois arquivos,
+`homora-phone-<versão>.apk` (celulares ARM de 64 bits) e `homora-watch-<versão>.apk`. Nas releases sem eles, instale
+[compilando os apps](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md) (em inglês).
+
+- **Celular:** baixe o arquivo do celular no próprio aparelho, abra-o e permita a instalação quando o Android pedir.
+- **Relógio:** ative a depuração sem fio no relógio e instale o arquivo do relógio a partir de um computador com
+  `adb install -r homora-watch-<versão>.apk`.
+
+Para atualizar, instale o arquivo novo por cima do app atual; a conexão é mantida. Uma ferramenta que acompanha releases
+do GitHub, como o Obtainium, pode avisar de versões novas. O Android recusa uma atualização assinada com outra chave: se
+você instalou uma compilação própria, desinstale-a uma vez, do celular e do relógio, e conecte de novo.
 
 ## Conectar
 
@@ -48,12 +62,12 @@ Para alertas imediatos, use as [notificações](notifications-and-status-page.md
 
 ## Problemas
 
-| Mensagem                            | O que verificar                                                                     |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| O servidor recusou este token       | O token foi revogado ou copiado incompleto. Crie outro.                             |
-| Não foi possível acessar o servidor | Endereço, rede ou VPN e certificado. Abra o endereço no navegador do celular.       |
-| Resposta inesperada                 | O endereço aponta para outro lugar, ou o servidor é mais antigo que o app.          |
-| Falha ao enviar ao relógio          | Relógio pareado e conectado, app instalado nele, ambos assinados com a mesma chave. |
+| Mensagem                            | O que verificar                                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| O servidor recusou este token       | O token foi revogado ou copiado incompleto. Crie outro.                                         |
+| Não foi possível acessar o servidor | Endereço, rede ou VPN e certificado. Abra o endereço no navegador do celular.                   |
+| Resposta inesperada                 | O endereço aponta para outro lugar, ou o servidor é mais antigo que o app.                      |
+| Falha ao enviar ao relógio          | Relógio pareado e conectado, app instalado nele, ambos da mesma release ou chave de assinatura. |
 
 Para compilar e instalar os apps, siga o
 [`clients/README.md`](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md) (em inglês).

@@ -9,6 +9,9 @@ Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.
 | `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, one local Kotlin module |
 | `wear/`   | Watch app, tile, complication                     | Kotlin, Compose for Wear OS                        |
 
+CI tests and builds both apps when a pull request touches this folder. Releases attach signed APKs; see the
+[release guide](../docs/maintainers/releases.md#phone-and-watch-apps). The steps below build them yourself.
+
 ## Requirements
 
 - Node from [`.nvmrc`](../.nvmrc) and npm.

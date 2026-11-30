@@ -34,6 +34,32 @@ Each image carries the standard `org.opencontainers.image.*` labels. `version` (
 
 The release is created as a draft (`draft` and `force-tag-creation` in `release-please-config.json`): the tag must exist immediately because the image workflow checks it out, and GitHub only creates a draft's tag when it is published. The publication of the draft by `publish-release` has not run on GitHub yet; the first release after this change validates it. If it does not publish, use the manual command above.
 
+## Phone and watch apps
+
+The `apps` job of **Prepare release** calls the **Release apps** workflow, which builds both Android apps from the tag,
+signs them with the project key and attaches `homora-phone-<version>.apk` and `homora-watch-<version>.apk` to the draft.
+The app version is the release version. The build runs with a throwaway key; only the signing step sees the project key.
+
+The apps never block a release: `publish-release` waits for them but requires only the images. If they fail, fix the cause
+and run **Release apps** manually with the tag; it also attaches APKs to a published release, unless the repository makes
+releases immutable. A tag that predates these workflows cannot be built by them. The signing and attaching steps have not
+run on GitHub yet; the first release with the secrets set validates them.
+
+### Create the signing key
+
+Once, outside the repository, with a password you keep in a password manager:
+
+```sh
+keytool -genkeypair -keystore homora-release.p12 -storetype PKCS12 -alias homora \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Homora"
+base64 -w0 homora-release.p12 | gh secret set HOMORA_KEYSTORE_BASE64
+gh secret set HOMORA_KEYSTORE_PASSWORD   # asks for the value
+```
+
+Keep a backup of `homora-release.p12` and of its password. Android installs an update only when it has the same key, so
+losing it forces everyone to uninstall the apps, and whoever obtains it can sign updates that installed apps accept.
+Without the two secrets the workflow warns and attaches no APK.
+
 ## Workspace packages
 
 Release Please uses `release-type: "simple"` and does not expand globs in `extra-files`, so every `apps/*/package.json` and `packages/*/package.json` that declares a `version` field must be listed explicitly in `release-please-config.json` under `packages["."]["extra-files"]`.

@@ -46,11 +46,24 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       tag: ${{ needs.prepare.outputs.tag_name }}
+  apps:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-apps.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag_name }}
+    secrets:
+      HOMORA_KEYSTORE_BASE64: ${{ secrets.HOMORA_KEYSTORE_BASE64 }}
+      HOMORA_KEYSTORE_PASSWORD: ${{ secrets.HOMORA_KEYSTORE_PASSWORD }}
   # The release is created as a draft so that nobody sees it before its images exist; it is
   # published only after both images were pushed and verified. If an image job fails, the draft
-  # stays: rerun the Release workflow for the tag, then publish the draft by hand.
+  # stays: rerun the Release workflow for the tag, then publish the draft by hand. The apps are
+  # waited for but do not block: if they fail, run Release apps for the tag afterwards.
   publish-release:
-    needs: [prepare, images]
+    needs: [prepare, images, apps]
+    if: ${{ !cancelled() && needs.images.result == 'success' }}
     runs-on: ubuntu-26.04
     permissions:
       contents: write
