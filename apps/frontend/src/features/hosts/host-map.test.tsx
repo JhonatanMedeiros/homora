@@ -181,15 +181,15 @@ it('assesses guest impact from all explicitly linked services', async () => {
   ).toBeTruthy();
 });
 
-it('keeps zoom between 60% and 120%', () => {
+it('keeps zoom between 35% and 160%', () => {
   setup();
   const out = screen.getByRole('button', { name: 'Zoom out' }) as HTMLButtonElement;
   const zoomIn = screen.getByRole('button', { name: 'Zoom in' }) as HTMLButtonElement;
-  for (let i = 0; i < 8; i++) fireEvent.click(out);
-  expect(screen.getByText('Zoom 60%')).toBeTruthy();
+  for (let i = 0; i < 10; i++) fireEvent.click(out);
+  expect(screen.getByText('Zoom 35%')).toBeTruthy();
   expect(out.disabled).toBe(true);
-  for (let i = 0; i < 12; i++) fireEvent.click(zoomIn);
-  expect(screen.getByText('Zoom 120%')).toBeTruthy();
+  for (let i = 0; i < 16; i++) fireEvent.click(zoomIn);
+  expect(screen.getByText('Zoom 160%')).toBeTruthy();
   expect(zoomIn.disabled).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
   expect(screen.getByText('Zoom 100%')).toBeTruthy();

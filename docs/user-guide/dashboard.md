@@ -190,8 +190,9 @@ one, and flags those that a failing dependency may affect.
 ### Service map
 
 The map answers four questions in order: is everything fine, where is the problem, what depends on it, and how do I
-place the services that have no host. It is read-only: nothing here restarts a guest or a service, opens logs, or
-changes Proxmox. The only things it saves are Homora's own host links and the **External** mark.
+place the services that have no host. It is read-only toward your infrastructure: nothing here restarts a guest or a
+service, opens logs, or changes Proxmox. It only saves Homora's own data: host links, the **External** mark,
+dependencies and, in this browser, where you placed the boxes.
 
 ![Service map](../screenshots/host-map.png)
 
@@ -205,12 +206,27 @@ changes Proxmox. The only things it saves are Homora's own host links and the **
   a failing service or a stopped guest gets an _x/y online_ chip, and the chevron collapses it to its header.
 - **Services.** Each tile has the service icon, its name, a status light and, when healthy, the latency. The state is
   always written in words too, never shown by color alone.
-- **Connections.** Arrows point from a service to what it depends on. Selecting a service highlights its chain, and an
-  arrow turns red when what it points to is down.
-- **Minimap and zoom.** When part of the map is off screen, a small map in the corner shows the part you are looking at; press
-  or drag on it to move.
-  **Fit** and **Reset** sit beside the zoom buttons, and the map fits itself when it opens, shrinking when it
-  would not fit or growing up to 120 % on a wide screen.
+- **Connections.** Arrows point from a service to what it depends on. Pointing at or selecting a service highlights
+  its direct connections and fades the others; an arrow turns red and dashed when what it points to is down.
+- **Minimap and zoom.** When part of the map is off screen, a small map in the corner shows the part you are looking at;
+  press or drag on it to move. Zoom from 35 % to 160 % with the buttons, or hold **Ctrl** (**Cmd** on a Mac) and use the
+  wheel, which also covers a trackpad pinch. **Fit** shows everything and **Reset** returns to 100 %. When it opens, the
+  map fits itself between 60 % and 120 %.
+
+#### Arranging and connecting
+
+- **Move boxes.** Drag a host or group by its header, or focus its handle and use the arrow keys (with **Shift** for
+  larger steps). **Undo move** (or **Ctrl/Cmd Z**) takes a move back and **Auto arrange** returns to the automatic
+  layout. Positions are saved in this browser only, separately for **Host** and **Group**: they are not part of backups
+  or exports. A box added later appears below the ones you arranged. A box that grows, for example when a guest is
+  expanded, may overlap its neighbor until you move it.
+- **Record a dependency.** Drag the **+** on the edge of a service onto the service it depends on. Clicking the **+**, or
+  **Add dependency** in the details, lets you choose the second service with a click or the keyboard.
+- **Shortcuts.** Right click a service (long press, or the context menu key) to open it, copy its address, see its
+  details, add a dependency or edit it. **New service** is at the top of the map.
+- **Details.** The panel has two tabs: **Overview** and **Dependencies**.
+
+Without a host connection the map opens grouped by your groups. On phones it cannot be arranged or changed.
 
 #### Finding a problem
 
@@ -222,7 +238,7 @@ and in the details panel. When nothing is wrong, the map says so.
 
 Select a tile to open the details on the right (a sheet at the bottom on narrow windows). For a failing service the
 panel opens with **Needs attention**: the reason of the last check, how long it has been down and why (host offline,
-guest stopped, service not responding). It also shows uptime, where it runs, **Reached through** (the chain of
+guest stopped, service not responding). It also shows uptime, where it runs, **Reached through** on the **Dependencies** tab (the chain of
 dependencies in front of it) and read-only actions: **Open service**, **Open card in Services**, **Change host** and
 **See uptime and incidents**. Selecting a guest shows its load and its services.
 

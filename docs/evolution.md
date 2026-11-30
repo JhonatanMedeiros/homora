@@ -2455,3 +2455,15 @@ and, in a browser against a temporary database, a simulated Docker daemon and th
 certificate: both opt-ins, local and remote widgets, a 360 px screen, the dark theme and opening the stopped list by
 keyboard. Pending: validation against an authorized real daemon (including Engine versions before 29), separate hosts,
 the packaged agent image, physical devices and screen readers.
+
+### Service map canvas (2026-11-30)
+
+Containers can be arranged (saved in the browser, with undo and automatic layout), dependencies can be recorded by
+dragging between tiles, connections are highlighted, zoom goes from 35 % to 160 % including Ctrl or Cmd with the wheel,
+services have a context menu, the details panel has tabs, the map has a **New service** button and opens grouped by
+group without a host connection ([ADR 0008](decisions/0008-service-to-host-map.md)). Verified with automated tests and,
+in headless Chromium against the development demo data, dragging to connect and to move, the context menu, the tabs,
+Ctrl and wheel zoom in the light theme, plus the default and problem views in the dark theme and the phone notice. The
+two map screenshots were retaken. Moving a box by its handle with the mouse and the arrow keys was checked too. Pending:
+the rest of keyboard use in a real browser, other browsers, touch devices, a large map, screen readers. Not included: reviewing pending changes and agent proposals on the canvas, server-side positions and
+metric layers.

@@ -112,12 +112,12 @@ it('visits services in the same order as the Host view', () => {
   expect(focusOrder(layoutMap(host))).toEqual(expected);
 });
 
-it('handles an empty model and bounds the zoom between 0.6 and 1.2', () => {
+it('handles an empty model and bounds the zoom, and picks a readable one on its own', () => {
   const empty = layoutMap(buildHostView([], connections, inventories));
   expect(empty).toEqual({ width: 0, height: 0, containers: [] });
   expect(fitZoom(empty, 800, 600)).toBe(ZOOM.default);
-  expect(clampZoom(0.1)).toBe(0.6);
-  expect(clampZoom(9)).toBe(1.2);
+  expect(clampZoom(0.1)).toBe(0.35);
+  expect(clampZoom(9)).toBe(1.6);
   const layout = layoutMap(model());
   expect(fitZoom(layout, 100, 100)).toBe(0.6);
   expect(fitZoom(layout, 100_000, 100_000)).toBe(1.2);

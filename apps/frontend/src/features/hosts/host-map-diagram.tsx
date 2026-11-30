@@ -1,7 +1,7 @@
 import { HostAddress } from '@/components/host-address';
-import type { ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import type { Service } from '@homora/shared';
-import { ChevronDown, ChevronRight, Container, Server } from 'lucide-react';
+import { ChevronDown, ChevronRight, Container, GripVertical, Plus, Server } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
@@ -22,6 +22,11 @@ import {
 } from '@/features/hosts/host-health';
 import { HealthSummary, LoadMeters, NodeStateBadge } from '@/features/hosts/host-map-parts';
 import type { Dependency } from '@/features/hosts/dependencies';
+import { edgePath, mapEdges } from '@/features/hosts/map-edges';
+import { HostMapEdges } from '@/features/hosts/host-map-edges';
+import { HostMapTileMenu } from '@/features/hosts/host-map-tile-menu';
+import { useContainerDrag, type ContainerMoves } from '@/features/hosts/use-container-drag';
+import { useLinkDrag } from '@/features/hosts/use-link-drag';
 import type { ServiceStatus } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
 import { cn } from '@homora/ui/lib/utils';
@@ -64,9 +69,11 @@ type Props = {
   onDropOver: (key: string) => void;
   onDropLeave: (key: string) => void;
   onDropClear: () => void;
+  /** Absent when the map cannot be arranged (phones). */
+  moves?: ContainerMoves;
+  onStartPicking: (serviceId: number) => void;
+  onEdit: (service: Service) => void;
 };
-
-type Edge = { key: string; d: string; active: boolean; broken: boolean };
 
 const guestState = (status: string) =>
   status === 'running'
@@ -102,6 +109,9 @@ export function HostMapDiagram({
   onDropOver,
   onDropLeave,
   onDropClear,
+  moves,
+  onStartPicking,
+  onEdit,
 }: Props) {
   const placed = new Map(
     layout.containers
@@ -111,31 +121,36 @@ export function HostMapDiagram({
       ])
       .map((item) => [item.service.id, item]),
   );
-  const edges: Edge[] = showConnections
-    ? dependencies.flatMap((dependency) => {
-        const from = placed.get(dependency.serviceId);
-        const to = placed.get(dependency.dependsOnId);
-        if (!from || !to) return [];
-        const right = to.x >= from.x + from.w;
-        const x1 = right ? from.x + from.w : from.x;
-        const x2 = right ? to.x - 2 : to.x + to.w + 2;
-        const y1 = from.y + from.h / 2;
-        const y2 = to.y + to.h / 2;
-        const bend = Math.max(40, Math.abs(x2 - x1) / 2);
-        const direction = right ? 1 : -1;
-        return [
-          {
-            key: `${dependency.serviceId}-${dependency.dependsOnId}`,
-            d: `M${x1} ${y1} C ${x1 + direction * bend} ${y1}, ${x2 - direction * bend} ${y2}, ${x2} ${y2}`,
-            active:
-              selection?.kind === 'service' &&
-              (selection.id === dependency.serviceId || selection.id === dependency.dependsOnId),
-            // The arrow points at what the service needs: red when that is down.
-            broken: healthOf(to.service) === 'down',
-          },
-        ];
-      })
+  const diagram = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const containerDrag = useContainerDrag(layout, zoom, moves);
+  const linkDrag = useLinkDrag(diagram, zoom, (from, to) => {
+    const service = services.find((item) => item.id === from);
+    if (service) onPick(service, to);
+  });
+  const edges = showConnections
+    ? mapEdges(placed, dependencies).map((edge) => ({
+        ...edge,
+        // The arrow points at what the service needs: red when that is down.
+        broken: healthOf(placed.get(edge.dependsOnId)!.service) === 'down',
+      }))
     : [];
+  const focus =
+    linkDrag.draft?.from ?? hovered ?? (selection?.kind === 'service' ? selection.id : null);
+  const related = new Set(
+    edges.flatMap((edge) =>
+      edge.serviceId === focus
+        ? [edge.dependsOnId]
+        : edge.dependsOnId === focus
+          ? [edge.serviceId]
+          : [],
+    ),
+  );
+  const draftFrom = linkDrag.draft && placed.get(linkDrag.draft.from);
+  const draftPath =
+    linkDrag.draft && draftFrom
+      ? edgePath(draftFrom, { x: linkDrag.draft.x, y: linkDrag.draft.y, w: 0, h: 0 })
+      : null;
 
   const renderService = (item: MapService, parentX = 0, parentY = 0, loose = false) => {
     const { service } = item;
@@ -148,9 +163,13 @@ export function HostMapDiagram({
     const note = loose ? noteOf(service) : null;
     const latency = statuses[service.id]?.latencyMs;
     const healthy = health === 'ok' && status.state !== 'maintenance';
-    return (
+    const tile = (
       <Button
-        key={service.id}
+        data-service-id={service.id}
+        onPointerEnter={() => setHovered(service.id)}
+        onPointerLeave={() => setHovered(null)}
+        onFocus={() => setHovered(service.id)}
+        onBlur={() => setHovered(null)}
         type="button"
         variant="outline"
         aria-pressed={selected}
@@ -182,6 +201,7 @@ export function HostMapDiagram({
         className={cn(
           'absolute z-20 flex items-center justify-between gap-2 px-2 text-left text-xs',
           selected && 'border-primary ring-2 ring-primary',
+          related.has(service.id) && 'border-primary',
           found && !selected && 'border-primary',
           dimmed && 'border-dashed bg-transparent text-muted-foreground',
           !healthy && !dimmed && health === 'down' && 'border-destructive/60',
@@ -226,6 +246,45 @@ export function HostMapDiagram({
           />
         </span>
       </Button>
+    );
+    // The handle sits on the tile's edge, so it stays while the pointer moves from one to the other.
+    const offered = hovered === service.id || selected || linkDrag.draft?.from === service.id;
+    return (
+      <Fragment key={service.id}>
+        <HostMapTileMenu
+          service={service}
+          canEdit={canEdit}
+          onDetails={() => onSelect({ kind: 'service', id: service.id })}
+          onAddDependency={() => onStartPicking(service.id)}
+          onEdit={() => onEdit(service)}
+        >
+          {tile}
+        </HostMapTileMenu>
+        {canEdit && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            // A pointer shortcut: "Add dependency" in the details is the keyboard way.
+            tabIndex={-1}
+            aria-label={t('map.connect', { name: service.name })}
+            title={t('map.connect', { name: service.name })}
+            {...linkDrag.handleProps(service.id)}
+            onPointerEnter={() => setHovered(service.id)}
+            onPointerLeave={() => setHovered(null)}
+            onClick={() => {
+              if (!linkDrag.dragged.current) onStartPicking(service.id);
+            }}
+            style={{ left: item.x - parentX + item.w - 9, top: item.y - parentY + item.h / 2 - 9 }}
+            className={cn(
+              'absolute z-30 size-[18px] cursor-crosshair touch-none rounded-full p-0 pointer-coarse:hidden [&_svg]:size-3',
+              !offered && 'pointer-events-none opacity-0',
+            )}
+          >
+            <Plus />
+          </Button>
+        )}
+      </Fragment>
     );
   };
 
@@ -399,9 +458,28 @@ export function HostMapDiagram({
       >
         <div
           style={{ height: MAP.nodeHeader }}
-          className="absolute inset-x-3 top-0 flex items-center justify-between gap-3"
+          data-map-grip={moves ? '' : undefined}
+          {...containerDrag.headerProps(container.id)}
+          className={cn(
+            'absolute inset-x-3 top-0 flex items-center justify-between gap-3',
+            moves && 'left-5 cursor-move select-none',
+          )}
         >
-          <h3 className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+          {moves && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              data-map-grip=""
+              aria-label={t('map.move', { name: title })}
+              title={t('map.moveHint')}
+              onKeyDown={containerDrag.onGripKeyDown(container.id)}
+              className="absolute top-1/2 -left-4.5 h-7 w-4 shrink-0 -translate-y-1/2 cursor-move touch-none p-0 text-muted-foreground pointer-coarse:static pointer-coarse:size-11 pointer-coarse:translate-y-0"
+            >
+              <GripVertical />
+            </Button>
+          )}
+          <h3 className="mr-auto flex min-w-0 flex-col gap-1 text-sm font-semibold">
             <span className="flex items-center gap-2">
               <span className="truncate">{title}</span>
               {node && <NodeStateBadge state={nodeSummary(node, healthOf).state} />}
@@ -441,6 +519,7 @@ export function HostMapDiagram({
   return (
     <div style={{ width: layout.width * zoom, height: layout.height * zoom }} className="shrink-0">
       <div
+        ref={diagram}
         style={{
           width: layout.width,
           height: layout.height,
@@ -449,40 +528,14 @@ export function HostMapDiagram({
         }}
         className="relative"
       >
-        {edges.length > 0 && (
-          <svg
-            aria-hidden="true"
+        {(edges.length > 0 || draftPath) && (
+          <HostMapEdges
             width={layout.width}
             height={layout.height}
-            className="pointer-events-none absolute top-0 left-0 z-10 overflow-visible text-accent-text"
-          >
-            <defs>
-              <marker
-                id="map-arrow"
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M1 1 9 5 1 9z" fill="currentColor" />
-              </marker>
-            </defs>
-            {edges.map((edge) => (
-              <path
-                key={edge.key}
-                d={edge.d}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={edge.active ? 2.5 : 1.5}
-                strokeOpacity={edge.active ? 1 : 0.55}
-                strokeDasharray="6 5"
-                markerEnd="url(#map-arrow)"
-                className={edge.broken ? 'text-destructive' : undefined}
-              />
-            ))}
-          </svg>
+            edges={edges}
+            focus={focus}
+            draft={draftPath}
+          />
         )}
         {layout.containers.map(renderContainer)}
       </div>

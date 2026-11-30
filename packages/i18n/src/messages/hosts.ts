@@ -204,7 +204,7 @@ export const en = {
   'map.groupBy.group': 'Group',
   'map.connections': 'Connections',
   'map.collapseHealthy': 'Collapse healthy',
-  'map.legend.dependsOn': 'Arrow: depends on',
+  'map.legend.dependsOn': 'Arrow: depends on. Dashed red: what it needs is down.',
   'map.noMatches': 'Nothing matches “{query}”.',
   'map.noProblems': 'No problems right now. Everything that is monitored is working.',
   'map.partial':
@@ -240,6 +240,18 @@ export const en = {
   'map.panel.guestServices_one': '{count} service',
   'map.panel.load': 'Load',
   'map.panel.problemsFirst': 'Problems first',
+  'map.canvasGroup': 'Map of services by group',
+  'map.autoArrange': 'Auto arrange',
+  'map.undoMove': 'Undo move',
+  'map.newService': 'New service',
+  'map.move': 'Move {name}',
+  'map.moveHint': 'Drag, or use the arrow keys. Hold Shift for larger steps.',
+  'map.connect': 'Drag from {name} to a service it depends on',
+  'map.menu.copy': 'Copy address',
+  'map.menu.details': 'See details',
+  'map.panel.tabs': 'Sections of the details',
+  'map.panel.overview': 'Overview',
+  'map.panel.dependencies': 'Dependencies',
 } as const;
 
 export const ptBR: Record<keyof typeof en, string> = {
@@ -452,7 +464,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'map.groupBy.group': 'Grupo',
   'map.connections': 'Conexões',
   'map.collapseHealthy': 'Recolher saudáveis',
-  'map.legend.dependsOn': 'Seta: depende de',
+  'map.legend.dependsOn': 'Seta: depende de. Tracejado vermelho: a dependência está fora do ar.',
   'map.noMatches': 'Nada corresponde a “{query}”.',
   'map.noProblems': 'Nenhum problema agora. Tudo o que é monitorado está funcionando.',
   'map.partial':
@@ -488,4 +500,16 @@ export const ptBR: Record<keyof typeof en, string> = {
   'map.panel.guestServices_one': '{count} serviço',
   'map.panel.load': 'Carga',
   'map.panel.problemsFirst': 'Problemas primeiro',
+  'map.canvasGroup': 'Mapa de serviços por grupo',
+  'map.autoArrange': 'Organizar',
+  'map.undoMove': 'Desfazer movimento',
+  'map.newService': 'Novo serviço',
+  'map.move': 'Mover {name}',
+  'map.moveHint': 'Arraste ou use as setas do teclado. Com Shift, os passos são maiores.',
+  'map.connect': 'Arraste de {name} até um serviço do qual ele depende',
+  'map.menu.copy': 'Copiar endereço',
+  'map.menu.details': 'Ver detalhes',
+  'map.panel.tabs': 'Seções dos detalhes',
+  'map.panel.overview': 'Visão geral',
+  'map.panel.dependencies': 'Dependências',
 };

@@ -1,4 +1,4 @@
-import { Minus, Plus, RotateCcw, Scan } from 'lucide-react';
+import { LayoutGrid, Minus, Plus, RotateCcw, Scan, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { HostMapMinimap } from '@/features/hosts/host-map-minimap';
 import { ZOOM, clampZoom, type MapLayout } from '@/features/hosts/map-layout';
@@ -14,6 +14,13 @@ type Props = {
   visible: VisibleRect | null;
   problemIds: ReadonlySet<string>;
   onPan: (x: number, y: number) => void;
+  /** Undo and automatic layout for a map the user can arrange; absent when it cannot be. */
+  arrangement?: {
+    arranged: boolean;
+    canUndo: boolean;
+    undo: () => void;
+    reset: () => void;
+  };
 };
 
 /** Zoom, Fit and Reset in the floating bar, and the minimap in the bottom-left corner. */
@@ -26,6 +33,7 @@ export function HostMapControls({
   visible,
   problemIds,
   onPan,
+  arrangement,
 }: Props) {
   return (
     <>
@@ -75,6 +83,31 @@ export function HostMapControls({
           <RotateCcw data-icon="inline-start" />
           {t('map.reset')}
         </Button>
+        {arrangement && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!arrangement.arranged}
+              onClick={arrangement.reset}
+            >
+              <LayoutGrid data-icon="inline-start" />
+              {t('map.autoArrange')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!arrangement.canUndo}
+              aria-keyshortcuts="Control+Z Meta+Z"
+              onClick={arrangement.undo}
+            >
+              <Undo2 data-icon="inline-start" />
+              {t('map.undoMove')}
+            </Button>
+          </>
+        )}
       </div>
     </>
   );

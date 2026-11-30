@@ -4,6 +4,7 @@ import { HostPicker } from '@/features/hosts/host-picker';
 import { dependsOn, upstreamChain, usedBy, type Dependency } from '@/features/hosts/dependencies';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
+import { cn } from '@homora/ui/lib/utils';
 import {
   HostMapDiagram,
   type HostMapSelection,
@@ -27,6 +28,8 @@ import { useHostMapViewport } from '@/features/hosts/use-host-map-viewport';
 import { useHostMapEditing, type MapEdit } from '@/features/hosts/use-host-map-editing';
 import { useHostMapSuggestions } from '@/features/hosts/use-host-map-suggestions';
 import { useMapConnections } from '@/features/hosts/use-host-map-prefs';
+import { useHostMapArrangement } from '@/features/hosts/use-host-map-arrangement';
+import { arrangeLayout } from '@/features/hosts/map-arrange';
 import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
 import {
   groupTileView,
@@ -67,6 +70,7 @@ type Props = {
   onHome?: () => void;
   onOpenCard: (service: Service) => void;
   onChangeHost: (service: Service) => void;
+  onAddService?: () => void;
 };
 
 const IMPACT_TEXT = {
@@ -111,6 +115,7 @@ export function HostMap({
   onChangeHost,
   pageName,
   downSince,
+  onAddService,
 }: Props) {
   const mobile = useIsMobile();
   const preferences = useViewPreferences();
@@ -120,7 +125,12 @@ export function HostMap({
   const [dropOver, setDropOver] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<MapFilter>('all');
-  const [groupBy, setGroupBy] = useState<MapGroupBy>('host');
+  const [chosenGroupBy, setGroupBy] = useState<MapGroupBy | null>(null);
+  // Without a host inventory, grouping by host would put every service in one "Not linked" box.
+  const groupBy =
+    chosenGroupBy ??
+    (connections.length === 0 && edit?.connectionsLoaded !== false ? 'group' : 'host');
+  const arrangement = useHostMapArrangement(groupBy);
   const [connectionsOn, setConnectionsOn] = useMapConnections();
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
   const search = useRef<HTMLInputElement>(null);
@@ -164,7 +174,7 @@ export function HostMap({
     : baseView;
   // The collapsed set is rebuilt on each render, so the layout depends on its contents.
   const collapsedKey = [...baseView.collapsed].join('\n');
-  const layout = useMemo(() => {
+  const automatic = useMemo(() => {
     if (byGroup) {
       const ordered = compare ? [...services].sort(compare) : services;
       return layoutGroups(ordered, [...new Set(services.map((service) => service.category))]);
@@ -177,6 +187,10 @@ export function HostMap({
       window.innerHeight - 200,
     );
   }, [byGroup, compare, services, model, collapsedKey]);
+  const layout = useMemo(
+    () => arrangeLayout(automatic, arrangement.positions),
+    [automatic, arrangement.positions],
+  );
 
   const { viewport, content, moved, zoom, setZoom, visible, fit, reset, panTo, reveal, ...pan } =
     useHostMapViewport(layout);
@@ -240,6 +254,23 @@ export function HostMap({
 
   // On phones the map is read-only even when opened anyway.
   const canEdit = Boolean(edit) && !mobile;
+  const arranged = arrangement.positions !== null;
+  const moves = mobile
+    ? undefined
+    : {
+        // The automatic layout is centred in the canvas; an arranged one starts at its corner.
+        offset: () => {
+          const diagram = content.current;
+          const frame = diagram?.parentElement;
+          if (arranged || !diagram || !frame) return { x: 0, y: 0 };
+          const padding = Number.parseFloat(getComputedStyle(frame).paddingLeft) || 0;
+          const space =
+            diagram.getBoundingClientRect().left - frame.getBoundingClientRect().left - padding;
+          return { x: Math.max(0, space) / zoom, y: 0 };
+        },
+        preview: arrangement.preview,
+        commit: arrangement.commit,
+      };
   if (mobile && !openAnyway)
     return (
       <Alert>
@@ -387,7 +418,14 @@ export function HostMap({
       data-homora="host-map"
       className="fixed inset-0 z-40 flex flex-col bg-background"
       onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
+        const typing = (event.target as HTMLElement).closest('input, textarea');
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !typing) {
+          event.preventDefault();
+          arrangement.undo();
+          return;
+        }
+        // An open menu handles its own Escape.
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
         if (editing.picking === null) {
           setSelection(null);
         } else {
@@ -400,6 +438,7 @@ export function HostMap({
         onHome={onHome}
         onRefresh={onRefresh}
         onListView={onListView}
+        onAddService={onAddService}
       />
       <HostMapToolbar
         ref={search}
@@ -460,7 +499,7 @@ export function HostMap({
         <div
           ref={viewport}
           role="region"
-          aria-label={t('map.canvas')}
+          aria-label={t(byGroup ? 'map.canvasGroup' : 'map.canvas')}
           tabIndex={0}
           onPointerDown={pan.onPointerDown}
           onPointerMove={pan.onPointerMove}
@@ -469,12 +508,16 @@ export function HostMap({
           onClick={(event) => {
             // A click on the empty canvas closes the details; a pan or a click on a tile does not.
             if (moved.current) return;
-            if ((event.target as HTMLElement).closest('button, a')) return;
+            const target = event.target as HTMLElement;
+            // Menus are portals: their clicks reach React here although they are not on the canvas.
+            if (!event.currentTarget.contains(target)) return;
+            if (target.closest('button, a, [data-map-grip]')) return;
             setSelection(null);
           }}
           className="absolute inset-0 cursor-grab overflow-auto bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-[size:22px_22px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <div className="w-max min-w-full p-6 pb-28">
+          {/* Extra room around an arranged map, to drag containers further out. */}
+          <div className={cn('w-max min-w-full p-6 pb-28', arranged && 'pr-[40vw] pb-[40vh]')}>
             {nothingToShow && (
               <p
                 role="status"
@@ -485,7 +528,7 @@ export function HostMap({
                   : t('map.noMatches', { query: query.trim() })}
               </p>
             )}
-            <div ref={content} className="mx-auto w-fit">
+            <div ref={content} className={cn('w-fit', !arranged && 'mx-auto')}>
               <HostMapDiagram
                 layout={layout}
                 zoom={zoom}
@@ -515,6 +558,9 @@ export function HostMap({
                 onDropOver={setDropOver}
                 onDropLeave={(key) => setDropOver((current) => (current === key ? null : current))}
                 onDropClear={() => setDropOver(null)}
+                moves={moves}
+                onStartPicking={editing.setPicking}
+                onEdit={onChangeHost}
               />
             </div>
           </div>
@@ -528,6 +574,7 @@ export function HostMap({
           visible={visible}
           problemIds={problemIds}
           onPan={panTo}
+          arrangement={mobile ? undefined : arrangement}
         />
         {selection && (selectedService || selectedGuest) && (
           <HostMapSelectionPanel

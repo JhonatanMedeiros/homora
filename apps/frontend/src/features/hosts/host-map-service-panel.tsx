@@ -3,6 +3,7 @@ import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router';
 import type { Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusMeta } from '@/features/dashboard/service-card-common';
 import { CardWidgets } from '@/components/card-widgets';
@@ -91,6 +92,8 @@ export function HostMapServicePanel({
   });
   const troubled = view.state === 'unavailable' || view.state === 'degraded';
   const [editingHost, setEditingHost] = useState(false);
+  // Kept while following dependencies from one service to the next.
+  const [tab, setTab] = useState('overview');
   const inRouter = useInRouterContext();
   const label = 'text-xs font-medium text-muted-foreground';
   return (
@@ -123,247 +126,269 @@ export function HostMapServicePanel({
           <ServiceLinksMenu service={service} align="start" />
         </div>
       </div>
-      {service.description && (
-        <p className="text-sm text-muted-foreground">{service.description}</p>
-      )}
-      {troubled && !view.blocked && (
-        <div
-          role="alert"
-          className="flex flex-col gap-1 rounded-lg border border-destructive/60 bg-destructive/10 p-3 text-sm"
-        >
-          <span className="flex items-center gap-1.5 font-semibold text-destructive">
-            <TriangleAlert aria-hidden="true" className="size-4" />
-            {t('map.panel.alert')}
-          </span>
-          {view.note && <p>{view.note}</p>}
-          {impact && <p className="text-muted-foreground">{impact}</p>}
-        </div>
-      )}
-      {(view.note || view.meta || view.tag) && !troubled && (
-        <div className="flex flex-col gap-1 text-sm">
-          <StatusMeta tag={view.tag} meta={view.meta} title={view.title} />
-          {view.note && <p className="text-muted-foreground">{view.note}</p>}
-        </div>
-      )}
-      <CardWidgets widgets={widgets ?? []} />
-      <ServiceUptime
-        service={service}
-        summary={uptime}
-        monitor={monitor}
-        range={uptimeRange ?? '24h'}
-        onRangeChange={onUptimeRangeChange ?? (() => {})}
-      />
-      {tags && tags.length > 0 && (
-        <ul aria-label={t('form.tags')} className="flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <li key={tag} className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
-      {page && (
-        <div className="flex flex-col gap-1">
-          <span className={label}>{t('pages.title')}</span>
-          <p className="text-sm break-words">{page}</p>
-        </div>
-      )}
-      {suggestion && (
-        <div className="flex flex-col gap-2 rounded-lg border border-primary/50 bg-accent/40 p-3 text-sm">
-          <span className="font-semibold">
-            {t(suggestion.strong ? 'map.suggest.strong' : 'map.suggest.medium')}: {suggestion.guest}
-          </span>
-          {suggestion.ambiguous && (
-            <p className="text-muted-foreground">{t('hosts.suggest.ambiguous')}</p>
+      <Tabs value={tab} onValueChange={setTab} className="gap-4">
+        <TabsList aria-label={t('map.panel.tabs')} className="w-full pointer-coarse:h-12!">
+          <TabsTrigger value="overview">{t('map.panel.overview')}</TabsTrigger>
+          <TabsTrigger value="dependencies">
+            {t('map.panel.dependencies')}
+            <span className="font-mono text-xs tabular-nums">
+              {dependsOnList.length + usedByList.length}
+            </span>
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" className="flex flex-col gap-4">
+          {service.description && (
+            <p className="text-sm text-muted-foreground">{service.description}</p>
           )}
-          {suggestion.evidence.length > 0 && (
-            <ul aria-label={t('map.suggest.evidence')} className="text-xs text-muted-foreground">
-              {suggestion.evidence.map((line) => (
-                <li key={line}>{line}</li>
+          {troubled && !view.blocked && (
+            <div
+              role="alert"
+              className="flex flex-col gap-1 rounded-lg border border-destructive/60 bg-destructive/10 p-3 text-sm"
+            >
+              <span className="flex items-center gap-1.5 font-semibold text-destructive">
+                <TriangleAlert aria-hidden="true" className="size-4" />
+                {t('map.panel.alert')}
+              </span>
+              {view.note && <p>{view.note}</p>}
+              {impact && <p className="text-muted-foreground">{impact}</p>}
+            </div>
+          )}
+          {(view.note || view.meta || view.tag) && !troubled && (
+            <div className="flex flex-col gap-1 text-sm">
+              <StatusMeta tag={view.tag} meta={view.meta} title={view.title} />
+              {view.note && <p className="text-muted-foreground">{view.note}</p>}
+            </div>
+          )}
+          <CardWidgets widgets={widgets ?? []} />
+          <ServiceUptime
+            service={service}
+            summary={uptime}
+            monitor={monitor}
+            range={uptimeRange ?? '24h'}
+            onRangeChange={onUptimeRangeChange ?? (() => {})}
+          />
+          {tags && tags.length > 0 && (
+            <ul aria-label={t('form.tags')} className="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  {tag}
+                </li>
               ))}
             </ul>
           )}
-          {canEdit && (
-            <div className="flex flex-wrap gap-2">
+          {page && (
+            <div className="flex flex-col gap-1">
+              <span className={label}>{t('pages.title')}</span>
+              <p className="text-sm break-words">{page}</p>
+            </div>
+          )}
+          {suggestion && (
+            <div className="flex flex-col gap-2 rounded-lg border border-primary/50 bg-accent/40 p-3 text-sm">
+              <span className="font-semibold">
+                {t(suggestion.strong ? 'map.suggest.strong' : 'map.suggest.medium')}:{' '}
+                {suggestion.guest}
+              </span>
+              {suggestion.ambiguous && (
+                <p className="text-muted-foreground">{t('hosts.suggest.ambiguous')}</p>
+              )}
+              {suggestion.evidence.length > 0 && (
+                <ul
+                  aria-label={t('map.suggest.evidence')}
+                  className="text-xs text-muted-foreground"
+                >
+                  {suggestion.evidence.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
+              {canEdit && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="pointer-coarse:h-11"
+                    onClick={onLinkSuggestion}
+                  >
+                    {t('map.suggest.link', { guest: suggestion.guest })}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="pointer-coarse:h-11"
+                    onClick={onDismissSuggestion}
+                  >
+                    {t('map.suggest.dismiss')}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className={label}>{t('map.panel.runsOn')}</span>
               <Button
                 type="button"
+                variant="link"
                 size="sm"
-                className="pointer-coarse:h-11"
-                onClick={onLinkSuggestion}
+                className="h-auto p-0 text-xs pointer-coarse:min-h-11"
+                onClick={() => (hostEditor ? setEditingHost((open) => !open) : onChangeHost())}
               >
-                {t('map.suggest.link', { guest: suggestion.guest })}
+                {editingHost ? t('dependencies.cancel') : t('map.panel.changeHost')}
               </Button>
+            </div>
+            <p className="text-sm break-words">{runsOn}</p>
+            {editingHost && hostEditor}
+          </div>
+          {impact && (
+            <div className="flex flex-col gap-1">
+              <span className={label}>{t('map.panel.affectedBy')}</span>
+              <p className="text-sm">{impact}</p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm" className="pointer-coarse:h-11">
+              <a
+                href={service.url}
+                target={service.openTarget === 'same-tab' ? undefined : '_blank'}
+                rel="noopener noreferrer"
+              >
+                {t('map.panel.openService')}
+              </a>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="pointer-coarse:h-11"
+              onClick={onOpenCard}
+            >
+              {t('map.panel.openCard')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="pointer-coarse:h-11"
+              onClick={onChangeHost}
+            >
+              {t('common.edit')}
+            </Button>
+            {canEdit && !service.host && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="pointer-coarse:h-11"
-                onClick={onDismissSuggestion}
+                onClick={() => onMarkExternal(!external)}
               >
-                {t('map.suggest.dismiss')}
+                {t(external ? 'map.external.unmark' : 'map.external.mark')}
               </Button>
-            </div>
+            )}
+          </div>
+          {inRouter && (
+            <Link
+              to={`/services/${service.id}`}
+              className="w-fit rounded-sm text-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t('map.panel.uptimeLink')}
+            </Link>
           )}
-        </div>
-      )}
-      {chain.length > 1 && (
-        <div className="flex flex-col gap-1">
-          <span className={label}>{t('map.panel.reachedThrough')}</span>
-          <ol className="flex flex-wrap items-center gap-x-1.5 text-sm">
-            {chain.map((item, index) => (
-              <li key={item.id} className="flex items-center gap-1.5">
-                {index > 0 && <span aria-hidden="true">→</span>}
-                <Button
-                  type="button"
-                  variant="link"
-                  className="h-auto p-0 pointer-coarse:min-h-11"
-                  aria-current={item.id === service.id ? 'true' : undefined}
-                  onClick={() => onSelect(item.id)}
-                >
-                  {item.name}
-                </Button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className={label}>{t('map.panel.runsOn')}</span>
-          <Button
-            type="button"
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-xs pointer-coarse:min-h-11"
-            onClick={() => (hostEditor ? setEditingHost((open) => !open) : onChangeHost())}
-          >
-            {editingHost ? t('dependencies.cancel') : t('map.panel.changeHost')}
-          </Button>
-        </div>
-        <p className="text-sm break-words">{runsOn}</p>
-        {editingHost && hostEditor}
-      </div>
-      {impact && (
-        <div className="flex flex-col gap-1">
-          <span className={label}>{t('map.panel.affectedBy')}</span>
-          <p className="text-sm">{impact}</p>
-        </div>
-      )}
-      {(dependsOnList.length > 0 || canEdit) && (
-        <div className="flex flex-col gap-1">
-          <span
-            className={label}
-          >{`${t('dependencies.title')} (${t('dependencies.manual')})`}</span>
-          {dependsOnList.length > 0 && (
-            <ul className="flex flex-col gap-0.5">
-              {dependsOnList.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-2">
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="h-auto p-0 pointer-coarse:min-h-11"
-                    onClick={() => onSelect(item.id)}
-                  >
-                    {item.name}
-                  </Button>
-                  {canEdit && (
+        </TabsContent>
+        <TabsContent value="dependencies" className="flex flex-col gap-4">
+          {chain.length > 1 && (
+            <div className="flex flex-col gap-1">
+              <span className={label}>{t('map.panel.reachedThrough')}</span>
+              <ol className="flex flex-wrap items-center gap-x-1.5 text-sm">
+                {chain.map((item, index) => (
+                  <li key={item.id} className="flex items-center gap-1.5">
+                    {index > 0 && <span aria-hidden="true">→</span>}
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="size-7 pointer-coarse:size-11"
-                      aria-label={t('dependencies.remove', { name: item.name })}
-                      onClick={() => onRemoveDependency(item.id)}
+                      variant="link"
+                      className="h-auto p-0 pointer-coarse:min-h-11"
+                      aria-current={item.id === service.id ? 'true' : undefined}
+                      onClick={() => onSelect(item.id)}
                     >
-                      <X />
+                      {item.name}
                     </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
-          {canEdit && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-fit border-dashed"
-              onClick={onAddDependency}
-            >
-              <Plus data-icon="inline-start" />
-              {t('dependencies.add')}
-            </Button>
-          )}
-        </div>
-      )}
-      {usedByList.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <span className={label}>{t('dependencies.usedBy')}</span>
-          <ul className="flex flex-wrap gap-x-3">
-            {usedByList.map((item) => (
-              <li key={item.id}>
+          {(dependsOnList.length > 0 || canEdit) && (
+            <div className="flex flex-col gap-1">
+              <span
+                className={label}
+              >{`${t('dependencies.title')} (${t('dependencies.manual')})`}</span>
+              {dependsOnList.length > 0 && (
+                <ul className="flex flex-col gap-0.5">
+                  {dependsOnList.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2">
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 pointer-coarse:min-h-11"
+                        onClick={() => onSelect(item.id)}
+                      >
+                        {item.name}
+                      </Button>
+                      {canEdit && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="size-7 pointer-coarse:size-11"
+                          aria-label={t('dependencies.remove', { name: item.name })}
+                          onClick={() => onRemoveDependency(item.id)}
+                        >
+                          <X />
+                        </Button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canEdit && (
                 <Button
                   type="button"
-                  variant="link"
-                  className="h-auto p-0 pointer-coarse:min-h-11"
-                  onClick={() => onSelect(item.id)}
+                  variant="outline"
+                  size="sm"
+                  className="w-fit border-dashed"
+                  onClick={onAddDependency}
                 >
-                  {item.name}
+                  <Plus data-icon="inline-start" />
+                  {t('dependencies.add')}
                 </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <ImpactConsultation roots={[service]} services={impactServices} onSelect={onSelect} />
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm" className="pointer-coarse:h-11">
-          <a
-            href={service.url}
-            target={service.openTarget === 'same-tab' ? undefined : '_blank'}
-            rel="noopener noreferrer"
-          >
-            {t('map.panel.openService')}
-          </a>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="pointer-coarse:h-11"
-          onClick={onOpenCard}
-        >
-          {t('map.panel.openCard')}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="pointer-coarse:h-11"
-          onClick={onChangeHost}
-        >
-          {t('common.edit')}
-        </Button>
-        {canEdit && !service.host && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="pointer-coarse:h-11"
-            onClick={() => onMarkExternal(!external)}
-          >
-            {t(external ? 'map.external.unmark' : 'map.external.mark')}
-          </Button>
-        )}
-      </div>
-      {inRouter && (
-        <Link
-          to={`/services/${service.id}`}
-          className="w-fit rounded-sm text-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {t('map.panel.uptimeLink')}
-        </Link>
-      )}
+              )}
+            </div>
+          )}
+          {usedByList.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className={label}>{t('dependencies.usedBy')}</span>
+              <ul className="flex flex-wrap gap-x-3">
+                {usedByList.map((item) => (
+                  <li key={item.id}>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 pointer-coarse:min-h-11"
+                      onClick={() => onSelect(item.id)}
+                    >
+                      {item.name}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <ImpactConsultation roots={[service]} services={impactServices} onSelect={onSelect} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
