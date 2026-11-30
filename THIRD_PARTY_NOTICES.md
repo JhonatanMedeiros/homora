@@ -19,6 +19,8 @@ package in `node_modules`.
 ## Icons
 
 Icons `lucide:name` come from the `lucide-react` package (ISC license), listed above.
+Their drawings are also copied into `packages/icons/src/lucide.ts`, which the Android phone app
+includes together with the logos below.
 Icons provided by URL are the responsibility of the user configuring them.
 
 `brand:name` logos (164 SVG files in `packages/icons/assets`)

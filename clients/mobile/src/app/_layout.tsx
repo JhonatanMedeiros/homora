@@ -9,6 +9,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ServerProvider, useServer } from '../data/ServerProvider';
 import { ThemeProvider, useTheme } from '../ui/theme';
 
+/** A link straight to a screen keeps the tabs under it, so that Back stays in the app. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 function Screens() {
   const { connection } = useServer();
   const { colors, dark } = useTheme();
@@ -34,6 +37,7 @@ function Screens() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={connection !== null}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="service/[id]" />
           </Stack.Protected>
           <Stack.Protected guard={connection === null}>
             <Stack.Screen name="connect" />

@@ -16,7 +16,7 @@ export function stateText(
   formatTime: (iso: string) => string,
 ) {
   if (service.maintenance) return t('maintenance');
-  if (service.status === 'available') return t('online');
+  if (service.status === 'available') return t(service.degraded ? 'degraded' : 'online');
   if (service.status === 'unknown') return t('unknown');
   return service.downSince ? t('downSince', { time: formatTime(service.downSince) }) : t('offline');
 }

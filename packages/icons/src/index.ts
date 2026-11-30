@@ -170,3 +170,11 @@ export const BRAND_ICON_NAMES = [
   'zerotier',
   'zigbee2mqtt',
 ] as const;
+
+/** Brand marks drawn in near-black, which need a light backing on a dark background. */
+export const DARK_BRAND_ICON_NAMES: ReadonlySet<string> = new Set(
+  (
+    'authelia cockpit frigate github heimdall jackett matrix mattermost miniflux minio ' +
+    'mosquitto ollama paperless-ngx portainer stash tailscale vaultwarden wallabag'
+  ).split(' '),
+);

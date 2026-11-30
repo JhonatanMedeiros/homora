@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./lucide": {
+      "types": "./dist/lucide.d.ts",
+      "default": "./dist/lucide.js"
+    },
     "./assets/*": "./assets/*"
   },
   "scripts": {

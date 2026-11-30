@@ -1,41 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { translator } from '../../i18n/messages.ts';
-import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
-import { widgetMessage, widgetProps, WIDGET_ROWS } from './props.ts';
+import { service, status } from '../services/test-status.ts';
+import { widgetMessage, widgetProps, WIDGET_ROWS, type WidgetChoices } from './props.ts';
 
 const t = translator('en-US');
-const service = (id: number, extra: Partial<DeviceServiceStatus> = {}): DeviceServiceStatus => ({
-  id,
-  name: `Service ${id}`,
-  status: 'available',
-  maintenance: false,
-  lastCheckedAt: null,
-  downSince: null,
-  latencyMs: null,
-  degraded: false,
-  groupId: null,
-  position: 0,
-  pinned: false,
-  pinnedPosition: null,
-  icon: '',
-  url: null,
-  links: [],
+const choices = (extra: Partial<WidgetChoices> = {}): WidgetChoices => ({
+  theme: 'system',
+  scope: { kind: 'all' },
+  favorites: new Set(),
   ...extra,
-});
-const status = (services: DeviceServiceStatus[]): DeviceStatus => ({
-  version: 1,
-  generatedAt: '2026-01-01T10:00:00.000Z',
-  features: [],
-  groups: [],
-  summary: {
-    total: services.length,
-    online: services.filter((item) => item.status === 'available').length,
-    offline: services.filter((item) => item.status === 'unavailable').length,
-    unknown: services.filter((item) => item.status === 'unknown').length,
-    degraded: 0,
-  },
-  services,
 });
 
 test('limits the widget rows and counts the hidden ones', () => {
@@ -43,7 +17,7 @@ test('limits the widget rows and counts the hidden ones', () => {
     status(Array.from({ length: 6 }, (_, index) => service(index + 1))),
     t,
     () => '10:00',
-    'system',
+    choices(),
   );
   assert.equal(props.rows.length, WIDGET_ROWS);
   assert.equal(props.more, '+ 2 more');
@@ -61,4 +35,38 @@ test('carries both palettes and the chosen theme', () => {
 test('drops old numbers when a refresh fails', () => {
   const props = widgetMessage('Could not reach the server.', '10:00', t, 'system');
   assert.deepEqual([props.online, props.offline, props.rows], ['–', '–', []]);
+});
+
+const home = status(
+  [service(1, { groupId: 7, status: 'unavailable' }), service(2, { groupId: 7 }), service(3)],
+  { groups: [{ id: 7, name: 'Media' }] },
+);
+const shown = (extra: Partial<WidgetChoices>) => {
+  const props = widgetProps(home, t, () => '10:00', choices(extra));
+  return [props.title, props.online, props.offline, props.rows.map((row) => row.name)];
+};
+
+test('shows and counts only the chosen group or favorites', () => {
+  assert.deepEqual(shown({ scope: { kind: 'group', id: 7 } }), [
+    'Media',
+    '1/2',
+    '1',
+    ['Service 1', 'Service 2'],
+  ]);
+  assert.deepEqual(shown({ scope: { kind: 'favorites' }, favorites: new Set([3]) }), [
+    'Favorites',
+    '1/1',
+    '0',
+    ['Service 3'],
+  ]);
+  assert.equal(shown({ scope: { kind: 'group', id: 99 } })[1], '2/3');
+  const none = widgetProps(home, t, () => '10:00', choices({ scope: { kind: 'favorites' } }));
+  assert.equal(none.message, 'No favorites yet');
+});
+
+test('links the widget to the app and each row to its service', () => {
+  const props = widgetProps(home, t, () => '10:00', choices());
+  assert.equal(props.link, 'open:homora://');
+  assert.equal(props.rows[2]?.link, 'open:homora://service/3');
+  assert.equal(widgetMessage('x', '', t, 'system').link, 'open:homora://');
 });

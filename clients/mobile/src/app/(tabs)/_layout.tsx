@@ -1,12 +1,15 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { t } from '../../i18n/i18n';
-import { ServicesIcon, SettingsIcon } from '../../ui/icons';
+import { IncidentsIcon, ServicesIcon, SettingsIcon } from '../../ui/icons';
 import { useTheme } from '../../ui/theme';
 
 type TabIcon = { color: unknown; size: number };
 
 const servicesIcon = ({ color, size }: TabIcon) => (
   <ServicesIcon color={String(color)} size={size} />
+);
+const incidentsIcon = ({ color, size }: TabIcon) => (
+  <IncidentsIcon color={String(color)} size={size} />
 );
 const settingsIcon = ({ color, size }: TabIcon) => (
   <SettingsIcon color={String(color)} size={size} />
@@ -30,6 +33,13 @@ export default function TabsLayout() {
         options={{
           title: t('services'),
           tabBarIcon: servicesIcon,
+        }}
+      />
+      <Tabs.Screen
+        name="incidents"
+        options={{
+          title: t('incidentsTab'),
+          tabBarIcon: incidentsIcon,
         }}
       />
       <Tabs.Screen

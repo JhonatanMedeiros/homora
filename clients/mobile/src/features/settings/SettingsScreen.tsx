@@ -1,13 +1,14 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
 import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { wearSync } from '../../../modules/wear-sync';
 import { useServer } from '../../data/ServerProvider';
-import { THEMES, type ThemePreference } from '../../data/theme-preference';
+import { loadPreferences, savePreferences } from '../../data/preferences';
+import { THEMES, type ThemePreference, type WidgetScope } from '../../data/preference-values';
 import { t } from '../../i18n/i18n';
 import type { MessageKey } from '../../i18n/messages';
-import { Button } from '../../ui/components';
+import { Button, Choices } from '../../ui/components';
 import { useStyles, useTheme } from '../../ui/theme';
 import { refreshWidgets } from '../widgets/background';
 
@@ -15,6 +16,14 @@ const THEME_LABELS: Record<ThemePreference, MessageKey> = {
   system: 'themeSystem',
   light: 'themeLight',
   dark: 'themeDark',
+};
+
+const scopeValue = (scope: WidgetScope) =>
+  scope.kind === 'group' ? `group:${scope.id}` : scope.kind;
+
+const scopeOf = (value: string): WidgetScope => {
+  if (value.startsWith('group:')) return { kind: 'group', id: Number(value.slice(6)) };
+  return { kind: value === 'favorites' ? 'favorites' : 'all' };
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -30,13 +39,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function SettingsScreen() {
-  const { connection, disconnect } = useServer();
+  const { connection, status, disconnect } = useServer();
   const { preference, setPreference } = useTheme();
   const styles = useStyles(makeStyles);
   const [notice, setNotice] = useState('');
+  const [scope, setScope] = useState(() => loadPreferences().widgets);
+  const groups = status?.groups ?? [];
 
   function choose(theme: ThemePreference) {
     setPreference(theme);
+    void refreshWidgets().catch((error: unknown) => console.warn(error));
+  }
+
+  function chooseWidgets(value: string) {
+    const scope = scopeOf(value);
+    savePreferences({ widgets: scope });
+    setScope(scope);
     void refreshWidgets().catch((error: unknown) => console.warn(error));
   }
 
@@ -82,28 +100,25 @@ export function SettingsScreen() {
         </Section>
       ) : null}
       <Section title={t('appearance')}>
-        <View
-          accessibilityLabel={t('appearance')}
-          accessibilityRole="radiogroup"
-          style={styles.choices}
-        >
-          {THEMES.map((theme) => {
-            const chosen = theme === preference;
-            return (
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ checked: chosen }}
-                key={theme}
-                onPress={() => choose(theme)}
-                style={[styles.choice, chosen && styles.chosen]}
-              >
-                <Text style={[styles.choiceLabel, chosen && styles.chosenLabel]}>
-                  {t(THEME_LABELS[theme])}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Choices
+          label={t('appearance')}
+          options={THEMES.map((theme) => ({ value: theme, label: t(THEME_LABELS[theme]) }))}
+          value={preference}
+          onChange={choose}
+        />
+      </Section>
+      <Section title={t('widgets')}>
+        <Text style={styles.muted}>{t('widgetsHint')}</Text>
+        <Choices
+          label={t('widgets')}
+          options={[
+            { value: 'all', label: t('filterAll') },
+            { value: 'favorites', label: t('filterFavorites') },
+            ...groups.map((group) => ({ value: `group:${group.id}`, label: group.name })),
+          ]}
+          value={scopeValue(scope)}
+          onChange={chooseWidgets}
+        />
       </Section>
       <Section title={t('about')}>
         <Text style={styles.text}>
@@ -130,18 +145,4 @@ const makeStyles = (colors: NativeColors) =>
     },
     text: { color: colors.ink, fontSize: layout.type.body },
     muted: { color: colors.muted, fontSize: layout.type.body },
-    choices: { flexDirection: 'row', gap: layout.spacing.sm },
-    choice: {
-      flex: 1,
-      minHeight: layout.control.touch,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    // The border and the weight change too, so the choice does not depend on color.
-    chosen: { borderWidth: 2, borderColor: colors.ink },
-    choiceLabel: { color: colors.muted, fontSize: layout.type.body },
-    chosenLabel: { color: colors.ink, fontWeight: '700' },
   });

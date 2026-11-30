@@ -44,11 +44,12 @@ jobs:
           # The Android project is generated, so its dependencies follow these files.
           cache-dependency-path: |
             pnpm-lock.yaml
+            patches/**
             clients/mobile/modules/*/android/build.gradle
       - run: pnpm install --frozen-lockfile
         working-directory: .
-      # The phone app imports the compiled contract.
-      - run: pnpm --filter @homora/device-contract build
+      # The phone app imports the compiled contract and icon catalog.
+      - run: pnpm --filter @homora/device-contract --filter @homora/icons build
         working-directory: .
       - run: pnpm test
       - run: pnpm type-check

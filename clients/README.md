@@ -37,7 +37,8 @@ Changing the key later requires uninstalling the apps first. Use the same comput
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @homora/device-contract build   # repeat after changing the contract
+# The phone imports these compiled; repeat after changing them.
+pnpm --filter @homora/device-contract --filter @homora/icons build
 pnpm --filter homora-mobile test
 pnpm --filter homora-mobile type-check
 cd clients/mobile
@@ -49,6 +50,10 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 Add `-PreactNativeArchitectures=arm64-v8a` for a smaller APK for a current phone.
 The phone pins `react-dom` as a development peer for Expo tooling, matching its React version even
 though the app itself renders native views.
+
+The workspace patches `expo-widgets` (`patches/`) so that a widget tap can open the app. When updating that package,
+redo the patch with `pnpm patch` or drop it if the library supports links
+([ADR 0038](../docs/decisions/0038-phone-app-architecture.md)).
 
 ## Watch
 

@@ -3,7 +3,7 @@ import * as SystemUI from 'expo-system-ui';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import { loadPreferences, savePreferences } from '../data/preferences';
-import type { ThemePreference } from '../data/theme-preference';
+import type { ThemePreference } from '../data/preference-values';
 
 type Theme = {
   colors: NativeColors;

@@ -1,4 +1,13 @@
-import { DEVICE_STATUS_PATH, parseDeviceStatus, type DeviceStatus } from '@homora/device-contract';
+import {
+  DEVICE_INCIDENTS_PATH,
+  DEVICE_STATUS_PATH,
+  deviceServicePath,
+  parseDeviceIncidents,
+  parseDeviceServiceDetail,
+  parseDeviceStatus,
+  type DeviceRange,
+  type DeviceStatus,
+} from '@homora/device-contract';
 
 const TIMEOUT_MS = 10_000;
 /** The computer that runs the Android emulator, and the device itself. */
@@ -9,6 +18,11 @@ export type Connection = { url: string; token: string };
 export type FetchFailure = 'unauthorized' | 'unreachable' | 'invalid-answer' | 'rate-limited';
 
 export type FetchResult = { ok: true; status: DeviceStatus } | { ok: false; failure: FetchFailure };
+
+/** The answer of a read besides the status. `not-found`: the server has nothing at that address. */
+export type DeviceAnswer<T> =
+  | { ok: true; value: T }
+  | { ok: false; failure: FetchFailure | 'not-found' };
 
 /**
  * Turns what a person typed into the server's base address, or null when it cannot be used.
@@ -32,25 +46,51 @@ export function normalizeServerUrl(input: string, allowLocalHttp: boolean): stri
   return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, '')}`;
 }
 
-export async function fetchStatus(
+async function ask<T>(
   connection: Connection,
-  request: typeof fetch = fetch,
-): Promise<FetchResult> {
+  path: string,
+  parse: (body: unknown) => T | null,
+  request: typeof fetch,
+): Promise<DeviceAnswer<T>> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
-    const response = await request(`${connection.url}${DEVICE_STATUS_PATH}`, {
+    const response = await request(`${connection.url}${path}`, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${connection.token}` },
       signal: abort.signal,
     });
     if (response.status === 401) return { ok: false, failure: 'unauthorized' };
+    if (response.status === 404) return { ok: false, failure: 'not-found' };
     if (response.status === 429) return { ok: false, failure: 'rate-limited' };
     if (!response.ok) return { ok: false, failure: 'unreachable' };
-    const status = parseDeviceStatus(await response.json().catch(() => null));
-    return status ? { ok: true, status } : { ok: false, failure: 'invalid-answer' };
+    const value = parse(await response.json().catch(() => null));
+    return value ? { ok: true, value } : { ok: false, failure: 'invalid-answer' };
   } catch {
     return { ok: false, failure: 'unreachable' };
   } finally {
     clearTimeout(timer);
   }
 }
+
+export async function fetchStatus(
+  connection: Connection,
+  request: typeof fetch = fetch,
+): Promise<FetchResult> {
+  const answer = await ask(connection, DEVICE_STATUS_PATH, parseDeviceStatus, request);
+  if (answer.ok) return { ok: true, status: answer.value };
+  // Without the status route there is no Homora behind the address.
+  return {
+    ok: false,
+    failure: answer.failure === 'not-found' ? 'unreachable' : answer.failure,
+  };
+}
+
+export const fetchServiceDetail = (
+  connection: Connection,
+  id: number,
+  range: DeviceRange,
+  request: typeof fetch = fetch,
+) => ask(connection, deviceServicePath(id, range), parseDeviceServiceDetail, request);
+
+export const fetchIncidents = (connection: Connection, request: typeof fetch = fetch) =>
+  ask(connection, DEVICE_INCIDENTS_PATH, parseDeviceIncidents, request);

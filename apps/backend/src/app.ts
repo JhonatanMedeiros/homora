@@ -72,9 +72,19 @@ import { createMonitoringTrustStore } from './monitoring/index.js';
 import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
 import { createWeatherService } from './weather/index.js';
 import { registerWeatherRoutes } from './routes/weather.js';
-import { createDeviceStore, deviceStatus } from './devices/index.js';
+import {
+  createDeviceStore,
+  DEVICE_INCIDENT_LIMIT,
+  deviceIncidents,
+  deviceServiceDetail,
+  deviceStatus,
+} from './devices/index.js';
 import { registerDeviceRoutes } from './routes/devices.js';
-import { DEVICE_READ_PATHS } from '@homora/device-contract';
+import {
+  DEVICE_INCIDENT_DAYS,
+  DEVICE_READ_PATHS,
+  DEVICE_TIMELINE_LIMIT,
+} from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
@@ -461,16 +471,48 @@ export function createApp(
   registerDeviceRoutes(
     app,
     createDeviceStore(sqlite),
-    () =>
-      deviceStatus({
-        services: configuration.listServices(),
-        groups: configuration.listGroups(),
-        pages: configuration.listPages(),
-        states: measurement.present(serviceMonitor.snapshot()),
-        incidents: incidents.open(),
-        settings: incidents.settings(),
-        pins: { ids: attention.pinnedIds(), order: attention.pinnedOrder() },
-      }),
+    {
+      status: () =>
+        deviceStatus({
+          services: configuration.listServices(),
+          groups: configuration.listGroups(),
+          pages: configuration.listPages(),
+          states: measurement.present(serviceMonitor.snapshot()),
+          incidents: incidents.open(),
+          settings: incidents.settings(),
+          pins: { ids: attention.pinnedIds(), order: attention.pinnedOrder() },
+        }),
+      incidents: () => {
+        const now = Date.now();
+        return deviceIncidents(
+          {
+            services: configuration.listServices(),
+            incidents: incidents.ofCardsSince(
+              now - DEVICE_INCIDENT_DAYS * 24 * 3_600_000,
+              DEVICE_TIMELINE_LIMIT + 1,
+            ),
+            maintenance: maintenance.upcoming(now),
+          },
+          now,
+        );
+      },
+      service: (id, range) => {
+        if (!configuration.listServices().some((service) => service.id === id)) return null;
+        const now = Date.now();
+        const uptime = observations.uptime(range, now, id)[id];
+        if (!uptime) return null;
+        return deviceServiceDetail(
+          {
+            serviceId: id,
+            range,
+            uptime,
+            latency: observations.latency(id, range, now),
+            incidents: incidents.list(id, DEVICE_INCIDENT_LIMIT).incidents,
+          },
+          now,
+        );
+      },
+    },
     auth,
     audit,
   );

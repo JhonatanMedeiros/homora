@@ -1,3 +1,6 @@
+import { DEVICE_INCIDENTS_PATH } from './incidents.js';
+import { DEVICE_SERVICE_PATH } from './service-detail.js';
+
 /**
  * `GET /api/device/status`. The version stays 1 while fields are only added: installed apps are
  * updated on their own schedule, so a newer server must keep answering what an older app reads,
@@ -6,7 +9,11 @@
 export const DEVICE_STATUS_PATH = '/api/device/status';
 
 /** Every path a device token can read. The server opens exactly these without a web session. */
-export const DEVICE_READ_PATHS: readonly string[] = [DEVICE_STATUS_PATH];
+export const DEVICE_READ_PATHS: readonly string[] = [
+  DEVICE_STATUS_PATH,
+  DEVICE_SERVICE_PATH,
+  DEVICE_INCIDENTS_PATH,
+];
 
 /** The watch app reads at most 1 MB; the server leaves out optional data to stay below this. */
 export const DEVICE_STATUS_MAX_BYTES = 900_000;
@@ -14,10 +21,11 @@ export const DEVICE_STATUS_MAX_BYTES = 900_000;
 export type Availability = 'available' | 'unavailable' | 'unknown';
 
 /**
- * What the server can answer beyond the first version of the contract. `cards`: groups, favorites,
- * degraded state, icons and addresses.
+ * What the server can answer beyond the first version of the contract; an app ignores the names it
+ * does not know. `cards`: groups, favorites, degraded state, icons and addresses. `service-detail`:
+ * availability, latency and incidents of one service. `incidents`: outages and maintenance of all.
  */
-export const DEVICE_FEATURES = ['cards'] as const;
+export const DEVICE_FEATURES = ['cards', 'service-detail', 'incidents'] as const;
 export type DeviceFeature = (typeof DEVICE_FEATURES)[number];
 
 /** Groups come in the order of the web: by page, then by the group's place on it. */
