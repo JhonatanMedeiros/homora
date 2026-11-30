@@ -37,7 +37,8 @@ Changing the key later requires uninstalling the apps first. Use the same comput
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @homora/device-contract build   # repeat after changing the contract
+# The phone imports these compiled; repeat after changing them.
+pnpm --filter @homora/device-contract --filter @homora/icons build
 pnpm --filter homora-mobile test
 pnpm --filter homora-mobile type-check
 cd clients/mobile

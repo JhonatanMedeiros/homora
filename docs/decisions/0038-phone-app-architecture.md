@@ -22,6 +22,10 @@ only.
 - **The last answer is stored** in the app's private files, excluded from Android backup, with the address of its server.
   It is shown with its time while a new one is missing, and erased on disconnect and when the token is refused. It holds
   names, state and service addresses, never the token, which stays in the Android Keystore-backed store.
+- **Favorites belong to the phone.** They are stored as service ids with the address of their server, start from the web
+  pins and are never sent back.
+- **Icons travel inside the app.** Brand logos are bundled assets drawn with `expo-image`; `lucide:name` icons are
+  generated data drawn with `react-native-svg`. An image address is requested only from the connected server.
 - **Connections are stored as a list**, showing the first. The single object stored by 0.8 is read as a list of one.
 - **A theme provider** supplies the shared design tokens ([ADR 0035](0035-cross-platform-design.md)). The choice is
   system, light or dark and applies to native dialogs. Widgets receive both palettes and the choice, because their layout
@@ -30,7 +34,7 @@ only.
 
 ## Consequences
 
-- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system` and
+- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system`, `expo-image` and
   `expo-system-ui`.
 - A widget following the system theme may keep the previous colors until its next refresh.
 - Choosing a theme asks the server again, so widgets never redraw old numbers as current.

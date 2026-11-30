@@ -1,5 +1,5 @@
 import { layout, type ButtonVariant, type NativeColors } from '@homora/design-tokens';
-import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useStyles, useTheme } from './theme';
 
 /** Same named variants as the web Button; native controls keep a 48dp touch target. */
@@ -46,6 +46,39 @@ export function Input(props: TextInputProps) {
   );
 }
 
+/** One choice among a few, always visible. */
+export function Choices<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const styles = useStyles(makeStyles);
+  return (
+    <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.choices}>
+      {options.map((option) => {
+        const chosen = option.value === value;
+        return (
+          <Pressable
+            accessibilityRole="radio"
+            accessibilityState={{ checked: chosen }}
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            style={[styles.choice, chosen && styles.chosen]}
+          >
+            <Text style={[styles.choiceLabel, chosen && styles.chosenLabel]}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     button: {
@@ -78,4 +111,19 @@ const makeStyles = (colors: NativeColors) =>
       color: colors.ink,
       fontSize: layout.type.body,
     },
+    choices: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.spacing.sm },
+    choice: {
+      flexGrow: 1,
+      minHeight: layout.control.touch,
+      paddingHorizontal: layout.spacing.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: layout.radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    // The border and the weight change too, so the choice does not depend on color.
+    chosen: { borderWidth: 2, borderColor: colors.ink },
+    choiceLabel: { color: colors.muted, fontSize: layout.type.body },
+    chosenLabel: { color: colors.ink, fontWeight: '700' },
   });

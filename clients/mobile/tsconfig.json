@@ -1,6 +1,8 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    // Hermes lacks the newer array methods, such as `toSorted`; they fail only on a device.
+    "lib": ["DOM", "ES2022"],
     "strict": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,

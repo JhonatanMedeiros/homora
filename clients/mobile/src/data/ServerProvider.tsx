@@ -18,6 +18,7 @@ import {
 } from '../features/widgets/background';
 import type { Connection, FetchFailure } from './api';
 import { clearAnswer, loadAnswer } from './cache';
+import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
 import { clearConnection, loadConnection, saveConnection } from './storage';
 import { syncStatus } from './sync';
 
@@ -34,6 +35,9 @@ type Server = {
   status: DeviceStatus | null;
   /** Why the latest attempt failed, if it did. */
   failure: FetchFailure | null;
+  /** Favorites chosen on this phone; null while the pins of the web are used. */
+  favorites: readonly number[] | null;
+  setFavorites: (ids: number[]) => void;
   refresh: () => Promise<void>;
   connect: (connection: Connection) => Promise<void>;
   disconnect: () => Promise<void>;
@@ -51,10 +55,12 @@ export function ServerProvider({ children }: { children: ReactNode }) {
   const [connection, setConnection] = useState<Connection | null | undefined>(undefined);
   const [status, setStatus] = useState<DeviceStatus | null>(null);
   const [failure, setFailure] = useState<FetchFailure | null>(null);
+  const [favorites, setChosenFavorites] = useState<readonly number[] | null>(null);
 
   useEffect(() => {
     void loadConnection().then((stored) => {
       setStatus(stored ? loadAnswer(stored.url) : null);
+      setChosenFavorites(stored ? loadFavorites(stored.url) : null);
       setConnection(stored);
       if (stored) void attempt(startBackgroundRefresh());
       else {
@@ -94,6 +100,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     await saveConnection(value);
     setStatus(null);
     setFailure(null);
+    setChosenFavorites(loadFavorites(value.url));
     setConnection(value);
     void attempt(startBackgroundRefresh());
     void attempt(wearSync?.send(value.url, value.token));
@@ -103,17 +110,37 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     await clearConnection();
     // After the connection, so that an answer still arriving cannot write it again.
     clearAnswer();
+    clearFavorites();
     setStatus(null);
     setFailure(null);
+    setChosenFavorites(null);
     setConnection(null);
     clearWidgets();
     void attempt(stopBackgroundRefresh());
     void attempt(wearSync?.clear());
   }, []);
 
+  const setFavorites = useCallback(
+    (ids: number[]) => {
+      if (!connection) return;
+      saveFavorites(connection.url, ids);
+      setChosenFavorites(ids);
+    },
+    [connection],
+  );
+
   const value = useMemo(
-    () => ({ connection, status, failure, refresh, connect, disconnect }),
-    [connection, status, failure, refresh, connect, disconnect],
+    () => ({
+      connection,
+      status,
+      failure,
+      favorites,
+      setFavorites,
+      refresh,
+      connect,
+      disconnect,
+    }),
+    [connection, status, failure, favorites, setFavorites, refresh, connect, disconnect],
   );
   return <ServerContext value={value}>{children}</ServerContext>;
 }

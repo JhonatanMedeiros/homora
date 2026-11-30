@@ -3,10 +3,10 @@
 O Homora tem dois apps Android pequenos que respondem uma pergunta: meus serviços estão no ar? Eles são **somente
 leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
-| App                              | Mostra                                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| Celular (Android)                | Lista de serviços com o estado e três widgets de tela inicial (lista, resumo e compacto) |
-| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e uma complicação no mostrador                        |
+| App                              | Mostra                                                            |
+| -------------------------------- | ----------------------------------------------------------------- |
+| Celular (Android)                | Cards que abrem cada serviço e três widgets de tela inicial       |
+| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e uma complicação no mostrador |
 
 ## Antes de começar
 
@@ -23,8 +23,8 @@ verificação, configurações de verificação, detalhes de falha, descrições
 de um endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o que
-você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. Os apps
-atuais mostram nomes e estado; os demais dados são para as próximas funções.
+você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O app do
+relógio mostra somente nomes e estado.
 
 ## Instalar
 
@@ -52,12 +52,28 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
 O app do celular tem duas seções na parte de baixo: **Serviços** e **Ajustes**. Em Ajustes ficam o endereço do
 servidor, **Enviar ao relógio**, **Desconectar**, o tema e a versão do app.
 
-**Desconectar** no celular apaga a conexão e a última resposta do celular e a conexão do relógio; um relógio fora de
+**Desconectar** no celular apaga a conexão, a última resposta e os seus favoritos do celular e a conexão do relógio; um relógio fora de
 alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
 o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
+## Serviços no celular
+
+A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmos grupos da web.
+
+- **Abrir um serviço:** toque no card. Ele abre no navegador do celular, usando o endereço do card, que o celular
+  precisa alcançar (para um endereço local, pela rede de casa ou por uma VPN). Só endereços `http` e `https` abrem.
+- **Encontrar:** busque pelo nome ou filtre por **Precisa de atenção** (fora do ar, desconhecido, em manutenção ou
+  degradado) e **Favoritos**.
+- **Favoritos:** toque na estrela de um card. Até você mudar algum, os favoritos são os serviços fixados na web. Eles
+  ficam neste celular e não mudam nada no servidor.
+- **Ícones:** logos e ícones embutidos vêm com o app, e emoji e texto são desenhados como estão. Um endereço de imagem
+  só é carregado quando está no seu servidor Homora; caso contrário aparece a primeira letra, para que nenhum outro
+  site descubra o que você executa.
+
+Com um servidor Homora mais antigo, o celular mostra somente nomes e estado.
 
 ## Tema
 

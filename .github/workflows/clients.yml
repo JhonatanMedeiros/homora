@@ -47,8 +47,8 @@ jobs:
             clients/mobile/modules/*/android/build.gradle
       - run: pnpm install --frozen-lockfile
         working-directory: .
-      # The phone app imports the compiled contract.
-      - run: pnpm --filter @homora/device-contract build
+      # The phone app imports the compiled contract and icon catalog.
+      - run: pnpm --filter @homora/device-contract --filter @homora/icons build
         working-directory: .
       - run: pnpm test
       - run: pnpm type-check

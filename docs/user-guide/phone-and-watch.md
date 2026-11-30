@@ -3,10 +3,10 @@
 Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in any
 store: you install their APK files yourself.
 
-| App                        | Shows                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------- |
-| Phone (Android)            | Service list with state, and three home screen widgets (list, summary and compact) |
-| Watch (Wear OS 3 or newer) | Service list, a tile and a watch face complication                                 |
+| App                        | Shows                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
+| Phone (Android)            | Service cards that open each service, and three home screen widgets |
+| Watch (Wear OS 3 or newer) | Service list, a tile and a watch face complication                  |
 
 ## Before you start
 
@@ -23,8 +23,7 @@ check addresses, check settings, failure details, descriptions or passwords, and
 address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
-and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The current apps show names and state;
-the other data is for features that follow.
+and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows only names and state.
 
 ## Install
 
@@ -52,12 +51,28 @@ of your own, uninstall it once, from the phone and the watch, and connect again.
 The phone app has two sections at the bottom: **Services** and **Settings**. Settings has the server address, **Send to
 watch**, **Disconnect**, the theme and the app version.
 
-**Disconnect** on the phone erases the connection and the last answer from the phone and the connection from the watch; a
+**Disconnect** on the phone erases the connection, the last answer and your favorites from the phone and the connection from the watch; a
 watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke its
 token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
+## Services on the phone
+
+The **Services** section shows a summary and a card for each service, in the same groups as the web.
+
+- **Open a service:** tap its card. It opens in the phone's browser, using the address of the card, which the phone
+  must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https` addresses open.
+- **Find:** search by name, or filter by **Needs attention** (offline, unknown, in maintenance or degraded) and
+  **Favorites**.
+- **Favorites:** tap the star of a card. Until you change one, the favorites are the services pinned in the web. They
+  stay on this phone and change nothing on the server.
+- **Icons:** logos and built-in icons come with the app, and emoji and text are drawn as they are. An image address
+  is loaded only when it is on your Homora server; otherwise the first letter is shown, so that no other site learns
+  what you run.
+
+With an older Homora server the phone shows names and state only.
 
 ## Theme
 

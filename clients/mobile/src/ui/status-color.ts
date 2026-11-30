@@ -1,5 +1,11 @@
 import type { NativeColors } from '@homora/design-tokens';
-import type { Availability } from '@homora/device-contract';
+import type { DeviceServiceStatus } from '@homora/device-contract';
 
-export const statusColor = (colors: NativeColors, status: Availability) =>
-  status === 'available' ? colors.ok : status === 'unavailable' ? colors.down : colors.muted;
+export const statusColor = (
+  colors: NativeColors,
+  { status, degraded }: Pick<DeviceServiceStatus, 'status' | 'degraded'>,
+) => {
+  if (status === 'unavailable') return colors.down;
+  if (status === 'unknown') return colors.muted;
+  return degraded ? colors.warn : colors.ok;
+};
