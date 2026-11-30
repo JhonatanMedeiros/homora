@@ -3,6 +3,11 @@
 ## [0.8.0](https://github.com/JhonatanMedeiros/homora/compare/v0.7.0...v0.8.0) (2026-11-30)
 
 
+### Upgrade notes
+
+Migration 0055 adds the `device_tokens` table and preserves existing data.
+
+
 ### 🚀 New features
 
 * add Android phone and Wear OS status apps ([#398](https://github.com/JhonatanMedeiros/homora/issues/398)) ([a73294d](https://github.com/JhonatanMedeiros/homora/commit/a73294d0e54c0c781980c9e9d737463f47e25c2b))
