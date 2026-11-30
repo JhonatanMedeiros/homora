@@ -6,7 +6,7 @@ import { formatTime, t } from './i18n';
 import { failureKey } from './messages';
 import { loadConnection } from './storage';
 import { widgetMessage, widgetProps, type WidgetProps } from './view';
-import { servicesWidget, summaryWidget } from './widgets';
+import { compactWidget, servicesWidget, summaryWidget } from './widgets';
 
 const TASK = 'homora-widget-refresh';
 /** The shortest period Android allows; the system may delay it to save battery. */
@@ -17,6 +17,7 @@ function draw(props: WidgetProps) {
   try {
     servicesWidget.updateSnapshot(props);
     summaryWidget.updateSnapshot(props);
+    compactWidget.updateSnapshot(props);
   } catch (error) {
     // The app keeps working when a widget cannot be drawn.
     console.warn('Could not update the widgets', error);

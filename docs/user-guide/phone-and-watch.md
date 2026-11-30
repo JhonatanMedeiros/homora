@@ -3,10 +3,10 @@
 Homora has two small Android apps that answer one question: are my services up? They are **read only**, and you build and
 install them yourself; they are not in any store.
 
-| App                        | Shows                                                                   |
-| -------------------------- | ----------------------------------------------------------------------- |
-| Phone (Android)            | Service list with state, and two home screen widgets (list and summary) |
-| Watch (Wear OS 3 or newer) | Service list, a tile and a watch face complication                      |
+| App                        | Shows                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| Phone (Android)            | Service list with state, and three home screen widgets (list, summary and compact) |
+| Watch (Wear OS 3 or newer) | Service list, a tile and a watch face complication                                 |
 
 ## Before you start
 
@@ -17,8 +17,10 @@ install them yourself; they are not in any store.
 
 ## Connect
 
-1. In Homora, open **Settings › Devices**, name the device and select **Create token**. Copy the token: it is shown once.
-2. In the phone app, type the server address, paste the token and select **Connect**.
+1. In Homora, open **Settings › Devices**, name the device and select **Create token**. The token and its QR code are
+   shown once. The code appears only when Homora is open over HTTPS.
+2. In the phone app, tap **Scan QR code** and point at the screen. Without the code, type the server address, paste the
+   token and select **Connect**.
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
@@ -26,9 +28,13 @@ install them yourself; they are not in any store.
 reconnects to the phone. To cut access of a lost device, revoke its
 token in **Settings › Devices**.
 
+The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
+services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
 ## Add the widgets, tile and complication
 
-- **Widgets:** long-press the phone's home screen, open Widgets and choose Homora.
+- **Widgets:** long-press the phone's home screen, open Widgets and choose Homora. The compact one fits a
+  single cell; hold a placed widget to resize it. Smaller sizes show less.
 - **Tile:** on the watch, add a tile and choose Homora.
 - **Complication:** edit the watch face, pick a slot and choose **Services offline**. The watch face decides which slots
   and shapes exist.

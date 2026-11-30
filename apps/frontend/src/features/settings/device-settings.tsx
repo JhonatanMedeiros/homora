@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DEVICE_NAME_MAX, type Device, type IssuedDevice } from '@homora/shared';
+import { DEVICE_NAME_MAX, devicePairing, type Device, type IssuedDevice } from '@homora/shared';
 import { Plus, Smartphone } from 'lucide-react';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import {
@@ -16,6 +16,7 @@ import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { CopyButton } from '@/components/copy-button';
+import { QrCode } from '@/components/qr-code';
 import { SectionTitle } from '@/components/section-title';
 import { SectionSkeleton } from '@/components/skeletons';
 import { formatDateTime, t } from '@/i18n';
@@ -135,6 +136,18 @@ export function DeviceSettings() {
             className="font-mono"
             onFocus={(event) => event.currentTarget.select()}
           />
+          {/* The apps refuse plain HTTP, so a code with such an address would be of no use. */}
+          {window.location.protocol === 'https:' ? (
+            <div className="flex flex-col items-start gap-2">
+              <p className="text-sm text-muted-foreground">{t('devices.qrHint')}</p>
+              <QrCode
+                value={devicePairing(window.location.origin, issued.token)}
+                label={t('devices.qrLabel')}
+              />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('devices.qrNeedsHttps')}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             <CopyButton
               text={issued.token}

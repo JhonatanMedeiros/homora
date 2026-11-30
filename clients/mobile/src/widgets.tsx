@@ -20,7 +20,7 @@ function ServicesLayout(props: WidgetProps) {
   const muted = '#a49d96';
   const tones = { available: '#54d08b', unavailable: '#ff6159', unknown: '#a49d96' };
   return (
-    <Column modifiers={[fillMaxSize(), background('#181614'), cornerRadius(24), paddingAll(16)]}>
+    <Column modifiers={[fillMaxSize(), background('#181614'), cornerRadius(24), paddingAll(12)]}>
       <Row modifiers={[fillMaxWidth()]}>
         <Text color={ink} style={{ fontSize: 16, fontWeight: 'bold' }}>
           {`${props.title ?? 'Homora'}  `}
@@ -62,7 +62,7 @@ function SummaryLayout(props: WidgetProps) {
   const ink = '#f0ede8';
   const muted = '#a49d96';
   return (
-    <Column modifiers={[fillMaxSize(), background('#181614'), cornerRadius(24), paddingAll(16)]}>
+    <Column modifiers={[fillMaxSize(), background('#181614'), cornerRadius(24), paddingAll(12)]}>
       <Text color={ink} style={{ fontSize: 28, fontWeight: 'bold' }}>
         {props.online ?? '–'}
       </Text>
@@ -80,5 +80,32 @@ function SummaryLayout(props: WidgetProps) {
   );
 }
 
+function CompactLayout(props: WidgetProps) {
+  'widget';
+  const ink = '#f0ede8';
+  const muted = '#a49d96';
+  // One cell fits two short lines: the count, then what needs attention.
+  const down = props.offline !== '0' && props.offline !== '–';
+  return (
+    <Column modifiers={[fillMaxSize(), background('#181614'), cornerRadius(20), paddingAll(8)]}>
+      <Text color={ink} maxLines={1} style={{ fontSize: 20, fontWeight: 'bold' }}>
+        {props.online ?? '–'}
+      </Text>
+      {props.message ? (
+        <Text color={muted} maxLines={2} style={{ fontSize: 10 }}>
+          {props.message}
+        </Text>
+      ) : (
+        <Text color={down ? '#ff6159' : '#54d08b'} maxLines={2} style={{ fontSize: 11 }}>
+          {down
+            ? `■ ${props.offline} ${props.offlineLabel ?? 'offline'}`
+            : `■ ${props.onlineLabel ?? 'online'}`}
+        </Text>
+      )}
+    </Column>
+  );
+}
+
 export const servicesWidget = createWidget<WidgetProps>('HomoraServices', ServicesLayout);
 export const summaryWidget = createWidget<WidgetProps>('HomoraSummary', SummaryLayout);
+export const compactWidget = createWidget<WidgetProps>('HomoraCompact', CompactLayout);

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { qrScanner } from '../modules/qr-scanner';
 import { fetchStatus, isTokenShaped, normalizeServerUrl, type Connection } from './api';
 import { t } from './i18n';
 import { failureKey } from './messages';
+import { parsePairing } from './pairing';
 import { colors } from './theme';
 import { Button } from './ui';
 
@@ -12,18 +14,40 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function connect() {
-    const url = normalizeServerUrl(server, __DEV__);
-    if (!url) return setError(t('invalidServer'));
-    if (!isTokenShaped(token.trim())) return setError(t('invalidToken'));
+  // Saved only after the server accepts it, so a typo never becomes the stored connection.
+  async function verify(connection: Connection) {
     setError('');
     setBusy(true);
-    const connection = { url, token: token.trim() };
-    // Saved only after the server accepts it, so a typo never becomes the stored connection.
     const result = await fetchStatus(connection);
     setBusy(false);
     if (result.ok) onConnected(connection);
     else setError(t(failureKey[result.failure]));
+  }
+
+  function connect() {
+    const url = normalizeServerUrl(server, __DEV__);
+    if (!url) return setError(t('invalidServer'));
+    if (!isTokenShaped(token.trim())) return setError(t('invalidToken'));
+    void verify({ url, token: token.trim() });
+  }
+
+  async function scan() {
+    setError('');
+    let text: string | null | undefined;
+    try {
+      text = await qrScanner?.scan();
+    } catch (cause) {
+      console.warn(cause);
+      return setError(t('scannerFailed'));
+    }
+    // The person closed the scanner.
+    if (!text) return;
+    const connection = parsePairing(text, __DEV__);
+    if (!connection) return setError(t('invalidQr'));
+    // Fills the fields too, so the address can be seen and corrected if the server refuses it.
+    setServer(connection.url);
+    setToken(connection.token);
+    await verify(connection);
   }
 
   return (
@@ -32,6 +56,9 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
         {t('connectTitle')}
       </Text>
       <Text style={styles.hint}>{t('connectHint')}</Text>
+      {qrScanner ? (
+        <Button primary disabled={busy} label={t('scanQr')} onPress={() => void scan()} />
+      ) : null}
       <View style={styles.field}>
         <Text style={styles.label}>{t('serverLabel')}</Text>
         <TextInput
@@ -65,7 +92,7 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
           {error}
         </Text>
       ) : null}
-      <Button primary disabled={busy} label={t('connect')} onPress={() => void connect()} />
+      <Button primary={!qrScanner} disabled={busy} label={t('connect')} onPress={connect} />
     </ScrollView>
   );
 }
