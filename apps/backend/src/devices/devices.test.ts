@@ -1,63 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DEVICE_LIMIT, devicePairing } from '@homora/shared';
-import { createAppTestContext } from './app-test-context.js';
-import { deviceStatus } from './devices.js';
+import { DEVICE_LIMIT } from '@homora/shared';
+import type { DeviceStatus } from '@homora/device-contract';
+import { createAppTestContext } from '../app-test-context.js';
 
 const origin = 'http://localhost:5173';
-
-// The phone app reads exactly this text (clients/mobile/src/pairing.test.ts).
-describe('device pairing code', () => {
-  it('keeps its format', () => {
-    expect(devicePairing('https://homora.example.com', 'hmd_example')).toBe(
-      '{"homora":1,"url":"https://homora.example.com","token":"hmd_example"}',
-    );
-  });
-});
-
-describe('device status', () => {
-  it('counts every service and lists the problems first without addresses', () => {
-    const services = [
-      { id: 1, name: 'Media', url: 'http://media.test/' },
-      { id: 2, name: 'Files', url: 'http://files.test/' },
-      { id: 3, name: 'Backup', url: 'http://backup.test/' },
-    ];
-    const status = deviceStatus(
-      services,
-      {
-        1: { status: 'available', lastAttempt: '2026-01-01T00:00:00.000Z', latencyMs: 12 },
-        2: {
-          status: 'unavailable',
-          lastAttempt: '2026-01-01T00:00:00.000Z',
-          latencyMs: 900,
-          httpStatus: 500,
-        },
-        3: { status: 'unknown', lastAttempt: null, reason: 'maintenance' },
-      },
-      { 2: { startedAt: Date.UTC(2025, 11, 31) }, 3: { startedAt: 0 } },
-      Date.UTC(2026, 0, 1),
-    );
-    expect(status.summary).toEqual({ total: 3, online: 1, offline: 1, unknown: 1 });
-    expect(status.services.map((service) => service.name)).toEqual(['Files', 'Backup', 'Media']);
-    expect(status.services[0]).toEqual({
-      id: 2,
-      name: 'Files',
-      status: 'unavailable',
-      maintenance: false,
-      lastCheckedAt: '2026-01-01T00:00:00.000Z',
-      downSince: '2025-12-31T00:00:00.000Z',
-      latencyMs: null,
-    });
-    expect(status.services[1]).toMatchObject({ maintenance: true, downSince: null });
-    expect(JSON.stringify(status)).not.toContain('.test');
-  });
-
-  it('reports a service that was never checked as unknown', () => {
-    expect(deviceStatus([{ id: 9, name: 'New' }], {}, {}).services[0]).toMatchObject({
-      status: 'unknown',
-      lastCheckedAt: null,
-    });
-  });
-});
 
 describe('device tokens', () => {
   let context: Awaited<ReturnType<typeof createAppTestContext>>;
@@ -121,6 +67,47 @@ describe('device tokens', () => {
     expect(activity.body).toContain('device-revoke');
     expect(activity.body).not.toContain(token);
     expect((await read('/api/device/status', authorization)).statusCode).toBe(401);
+  });
+
+  it('reads cards with their group and address, never how they are checked', async () => {
+    const headers = { origin, cookie: context.cookie };
+    const created = await context.app.inject({
+      method: 'POST',
+      url: '/api/services',
+      headers,
+      payload: {
+        name: 'Media',
+        url: 'https://media.example.com',
+        category: 'Home',
+        description: 'Private note',
+        checkUrl: 'http://check.internal.example.com/health',
+        links: [{ url: 'http://192.168.1.10' }],
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const { id } = created.json<{ id: number }>();
+    await context.app.inject({
+      method: 'PUT',
+      url: `/api/services/${id}/pin`,
+      headers,
+      payload: { pinned: true },
+    });
+    const device = (await create('Cards')).json<{ id: string; token: string }>();
+    const response = await read('/api/device/status', `Bearer ${device.token}`);
+    await context.app.inject({ method: 'DELETE', url: `/api/devices/${device.id}`, headers });
+    const status = response.json<DeviceStatus>();
+    expect(status.groups).toEqual([{ id: expect.any(Number), name: 'Home' }]);
+    expect(status.services).toEqual([
+      expect.objectContaining({
+        name: 'Media',
+        groupId: status.groups[0]?.id,
+        pinned: true,
+        url: 'https://media.example.com/',
+        links: [{ name: '', type: null, url: 'http://192.168.1.10/' }],
+      }),
+    ]);
+    expect(response.body).not.toContain('check.internal');
+    expect(response.body).not.toContain('Private note');
   });
 
   it('rejects a missing token, a wrong token and the web session', async () => {

@@ -15,6 +15,17 @@ leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
   HTTP puro e certificados autoassinados são recusados. Veja [implantação](deployment.md); um endereço alcançável não
   torna, por si só, uma instalação segura para exposição.
 
+## O que um token de dispositivo lê
+
+Um token lê, sem poder alterar, os nomes dos serviços, o estado (inclusive os lentos), manutenções e incidentes em
+andamento, grupos, favoritos, ícones e os **endereços** de cada card e dos links extras. Ele não lê endereços de
+verificação, configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro
+de um endereço é removido.
+
+Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o que
+você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. Os apps
+atuais mostram nomes e estado; os demais dados são para as próximas funções.
+
 ## Instalar
 
 Uma [release](https://github.com/JhonatanMedeiros/homora/releases) pode incluir dois arquivos,

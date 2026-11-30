@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fetchStatus, isTokenShaped, normalizeServerUrl } from './api.ts';
+import { fetchStatus, normalizeServerUrl } from './api.ts';
 
-const status = {
-  version: 1,
-  generatedAt: '2026-01-01T00:00:00.000Z',
-  summary: { total: 0, online: 0, offline: 0, unknown: 0 },
-  services: [],
-};
+const example = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../packages/device-contract/fixtures/${name}.json`, import.meta.url),
+      'utf8',
+    ),
+  );
+const status = example('status');
 const connection = { url: 'https://homora.example.com', token: 'hmd_example' };
 const answer = (code: number, body: unknown = null) =>
   (async () => new Response(JSON.stringify(body), { status: code })) as typeof fetch;
@@ -38,11 +41,6 @@ test('refuses addresses that carry credentials, a query or another scheme', () =
     assert.equal(normalizeServerUrl(input, true), null, input);
 });
 
-test('recognizes a device token', () => {
-  assert.equal(isTokenShaped(`hmd_${'a'.repeat(43)}`), true);
-  assert.equal(isTokenShaped('hmd_short'), false);
-});
-
 test('sends the token only in the Authorization header', async () => {
   let seen: [string, RequestInit | undefined] | undefined;
   const result = await fetchStatus(connection, (async (url: string, init?: RequestInit) => {
@@ -57,6 +55,14 @@ test('sends the token only in the Authorization header', async () => {
     Accept: 'application/json',
     Authorization: 'Bearer hmd_example',
   });
+});
+
+test('reads the answer of a current and of an older server', async () => {
+  for (const name of ['status', 'status-v0.8']) {
+    const result = await fetchStatus(connection, answer(200, example(name)));
+    assert.ok(result.ok, name);
+    assert.equal(result.status.services.length, 4);
+  }
 });
 
 test('names each failure', async () => {

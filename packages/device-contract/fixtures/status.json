@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "features": ["cards"],
+  "summary": {
+    "total": 4,
+    "online": 2,
+    "offline": 1,
+    "unknown": 1,
+    "degraded": 1
+  },
+  "groups": [
+    {
+      "id": 1,
+      "name": "Storage"
+    },
+    {
+      "id": 2,
+      "name": "Media"
+    }
+  ],
+  "services": [
+    {
+      "id": 2,
+      "name": "Files",
+      "status": "unavailable",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": "2025-12-31T00:00:00.000Z",
+      "latencyMs": null,
+      "degraded": false,
+      "groupId": 1,
+      "position": 0,
+      "pinned": false,
+      "pinnedPosition": null,
+      "icon": "lucide:folder",
+      "url": "https://files.example.com/",
+      "links": []
+    },
+    {
+      "id": 4,
+      "name": "Backup",
+      "status": "unknown",
+      "maintenance": true,
+      "lastCheckedAt": null,
+      "downSince": null,
+      "latencyMs": null,
+      "degraded": false,
+      "groupId": 1,
+      "position": 1,
+      "pinned": false,
+      "pinnedPosition": null,
+      "icon": "",
+      "url": "https://backup.example.com/",
+      "links": []
+    },
+    {
+      "id": 1,
+      "name": "Media",
+      "status": "available",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": null,
+      "latencyMs": 12,
+      "degraded": false,
+      "groupId": 2,
+      "position": 0,
+      "pinned": true,
+      "pinnedPosition": 0,
+      "icon": "brand:jellyfin",
+      "url": "https://media.example.com/",
+      "links": [
+        {
+          "name": "",
+          "type": "LAN",
+          "url": "http://192.168.1.10:8096/"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Photos",
+      "status": "available",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": null,
+      "latencyMs": 1500,
+      "degraded": true,
+      "groupId": 2,
+      "position": 1,
+      "pinned": false,
+      "pinnedPosition": null,
+      "icon": "📷",
+      "url": "https://photos.example.com/",
+      "links": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { nativeDark } from '@homora/design-tokens';
 import type { Translate } from './messages.ts';
-import type { DeviceStatus, ServiceStatus } from './status.ts';
+import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
 
 export function headline(status: DeviceStatus, t: Translate) {
   const { total, offline, unknown } = status.summary;
@@ -12,7 +12,7 @@ export function headline(status: DeviceStatus, t: Translate) {
 
 /** The state in words: the light is never alone. */
 export function stateText(
-  service: ServiceStatus,
+  service: DeviceServiceStatus,
   t: Translate,
   formatTime: (iso: string) => string,
 ) {
@@ -22,7 +22,7 @@ export function stateText(
   return service.downSince ? t('downSince', { time: formatTime(service.downSince) }) : t('offline');
 }
 
-export type WidgetRow = { name: string; state: string; tone: ServiceStatus['status'] };
+export type WidgetRow = { name: string; state: string; tone: DeviceServiceStatus['status'] };
 
 /** Everything a home screen widget draws. Its layout runs alone, so the words travel with it. */
 export type WidgetPalette = Pick<

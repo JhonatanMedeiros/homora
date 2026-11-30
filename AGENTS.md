@@ -75,7 +75,7 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 - `apps/frontend` (React, Vite, Tailwind v4, shadcn/ui) and `apps/backend` (Fastify API, Proxmox,
   MCP).
 - `packages/`: `ui` (shadcn primitives), `db` (SQLite schema and migrations), `shared` (contracts
-  and validation), `utils`, `integrations` (SDK), `widgets` (local widgets), `i18n`, `icons`.
+  and validation), `device-contract` (what the device apps read), `utils`, `integrations` (SDK), `widgets` (local widgets), `i18n`, `icons`.
 - `scripts/`: backup, scaffolding, CI and their tests.
 - `clients/`: Android phone app (pnpm workspace) and Wear OS app (Gradle); root commands do not build APKs
   (see [clients/README.md](clients/README.md)).

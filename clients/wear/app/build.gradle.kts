@@ -52,6 +52,13 @@ android {
     }
 }
 
+// The unit tests read the contract examples that the server and phone tests also read.
+val contractExamples = rootProject.layout.projectDirectory.dir("../../packages/device-contract/fixtures")
+tasks.withType<Test>().configureEach {
+    inputs.dir(contractExamples)
+    systemProperty("homora.contract", contractExamples.asFile.absolutePath)
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.compose.ui:ui")

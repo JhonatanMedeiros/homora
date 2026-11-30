@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "summary": {
+    "total": 4,
+    "online": 2,
+    "offline": 1,
+    "unknown": 1
+  },
+  "services": [
+    {
+      "id": 2,
+      "name": "Files",
+      "status": "unavailable",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": "2025-12-31T00:00:00.000Z",
+      "latencyMs": null
+    },
+    {
+      "id": 4,
+      "name": "Backup",
+      "status": "unknown",
+      "maintenance": true,
+      "lastCheckedAt": null,
+      "downSince": null,
+      "latencyMs": null
+    },
+    {
+      "id": 1,
+      "name": "Media",
+      "status": "available",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": null,
+      "latencyMs": 12
+    },
+    {
+      "id": 3,
+      "name": "Photos",
+      "status": "available",
+      "maintenance": false,
+      "lastCheckedAt": "2026-01-01T00:00:00.000Z",
+      "downSince": null,
+      "latencyMs": 1500
+    }
+  ]
+}

@@ -6,14 +6,14 @@ import type { Connection } from './api';
 import { formatTime, t } from './i18n';
 import { failureKey } from './messages';
 import { refresh } from './refresh';
-import type { DeviceStatus, ServiceStatus } from './status';
+import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
 import { colors, statusColor } from './theme';
 import { Button } from './ui';
 import { headline, stateText } from './view';
 
 const POLL_MS = 30_000;
 
-function ServiceRow({ service }: { service: ServiceStatus }) {
+function ServiceRow({ service }: { service: DeviceServiceStatus }) {
   const unknown = service.status === 'unknown';
   return (
     <View

@@ -12,9 +12,14 @@ what was chosen to be public. A native app had been left out of the first produc
 
 - **A third credential, with one use.** A person creates a device token under Settings › Devices. It is shown once, only
   its SHA-256 hash is stored, it can be revoked at any time, and at most 20 exist.
-- **One endpoint.** `GET /api/device/status` is the only path the token opens. It answers with service names, state,
-  maintenance, last check, start of the open incident and latency, never with addresses, check settings, failure details
-  or credentials. The contract carries a version. The route is rate limited. The web session does not open it.
+- **Listed read routes only.** The token opens the paths named in the device contract, today only
+  `GET /api/device/status`. It answers with service names, state, maintenance, last check, start of the open incident,
+  latency, degraded state, groups, favorites, icons, and the card address and extra links of each service. It never
+  carries check addresses, check settings, failure details, descriptions or credentials; addresses are limited to `http`
+  and `https` with any user and password removed. Routes are rate limited. The web session does not open them.
+- **Addresses for every token.** The apps exist to see and open services, so there is no per-device permission, and
+  tokens created before addresses were added receive them too (decided on 2026-11-30; until then the status carried no
+  address). Release notes and the user guide say that a leaked token reveals the addresses.
 - **Pairing by QR code.** The page that shows a new token also shows it as a QR code with the server address, only when
   opened over HTTPS. The content is versioned and is not a link, so a camera app cannot open it and no other app can claim
   it. The phone reads it with the Google Play services code scanner, which needs no camera permission in the app; phones
@@ -29,8 +34,8 @@ what was chosen to be public. A native app had been left out of the first produc
   which the Wearable Data Layer requires to pass the connection from the phone to the watch. The watch also accepts it
   typed, and then reaches the server on its own.
 - **Build boundaries.** The phone lives in the pnpm workspace and shares its lockfile; the watch uses Gradle independently.
-  Both APKs have separate build steps and CI jobs. The small status contract is copied into each app; the version field
-  makes an incompatible change visible.
+  Both APKs have separate build steps and CI jobs. The status contract is shared as described in
+  [ADR 0037](0037-device-contract.md).
 - **Freshness is bounded and visible.** Android decides when background work runs. Widgets are refreshed about every 15
   minutes or when the app is open, and show the time of their data. The tile and the complication show no numbers older
   than 20 minutes.
@@ -38,6 +43,8 @@ what was chosen to be public. A native app had been left out of the first produc
 ## Consequences
 
 - A lost phone or watch is handled by revoking its token. A phone and its watch may share one token.
+- A leaked token shows what runs and where. Reaching those addresses still depends on the network and on each service's
+  own authentication.
 - Building the apps needs a JDK and the Android SDK; the repository's `pnpm check` does not build or test them.
 - There is no store distribution. Releases attach APKs signed with a project key, which a separate job applies after the
   build, so the key never reaches build tools or their dependencies. People can still build the apps themselves.

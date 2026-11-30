@@ -37,6 +37,7 @@ Changing the key later requires uninstalling the apps first. Use the same comput
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm --filter @homora/device-contract build   # repeat after changing the contract
 pnpm --filter homora-mobile test
 pnpm --filter homora-mobile type-check
 cd clients/mobile
@@ -70,6 +71,12 @@ cd clients/wear && ./gradlew :app:installDebug
 
 Passing the connection between two emulators requires pairing them (Android Studio's device manager). Without pairing,
 type the address and token on the watch.
+
+## Shared contract
+
+What the server answers to the apps is defined in
+[`@homora/device-contract`](../packages/device-contract/README.md). The phone imports it; the watch reads it with its own
+Kotlin code, tested with the same JSON examples.
 
 ## Shared design
 
