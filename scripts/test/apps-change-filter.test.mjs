@@ -11,6 +11,9 @@ test('Android CI runs for the phone, its shared tokens, and its workflow', () =>
   for (const path of [
     'clients/mobile/src/ui.tsx',
     'packages/design-tokens/tokens.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    'package.json',
     '.github/workflows/clients.yml',
     '.nvmrc',
   ])

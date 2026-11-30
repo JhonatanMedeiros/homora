@@ -1,6 +1,6 @@
 /**
  * The contract of `GET /api/device/status` (see `packages/shared/src/devices.ts` and ADR 0034).
- * This app is built outside the pnpm workspace, so the types are copied here.
+ * The phone and watch keep this small versioned contract locally (ADR 0034).
  */
 export type Availability = 'available' | 'unavailable' | 'unknown';
 

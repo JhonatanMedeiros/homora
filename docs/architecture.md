@@ -401,8 +401,7 @@ inbox is not an audit log. The frontend polls the authenticated API every minute
 ## Shared UI primitives
 
 `@homora/design-tokens` supplies the shared semantic color roles for web and Android. Its JSON
-source generates CSS for the web and sRGB values for React Native, plus shared layout and type roles. The phone installs it
-through a local npm dependency; it remains outside the pnpm app workspace. Platform-specific
+source generates CSS for the web and sRGB values for React Native, plus shared layout and type roles. The phone consumes it through the pnpm workspace. Platform-specific
 components and behavior remain separate. Android widgets serialize their layouts and receive the palette in each snapshot. See [shared design tokens](https://github.com/JhonatanMedeiros/homora/blob/main/packages/design-tokens/README.md) for the update
 workflow and current limitations.
 

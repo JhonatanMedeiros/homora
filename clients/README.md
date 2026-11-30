@@ -1,20 +1,19 @@
 # Homora apps for Android and Wear OS
 
 Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
-[ADR 0034](../docs/decisions/0034-device-apps.md). They are outside the pnpm workspace: `pnpm install`, `pnpm check` and
-`pnpm build` at the root do not build them.
+[ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a pnpm workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
 
 | Folder    | App                                               | Stack                                              |
 | --------- | ------------------------------------------------- | -------------------------------------------------- |
 | `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, one local Kotlin module |
 | `wear/`   | Watch app, tile, complication                     | Kotlin, Compose for Wear OS                        |
 
-CI tests and builds both apps when a pull request touches this folder. Releases attach signed APKs; see the
+CI tests and builds both apps when a pull request touches this folder, shared design tokens, or root workspace configuration. Releases attach signed APKs; see the
 [release guide](../docs/maintainers/releases.md#phone-and-watch-apps). The steps below build them yourself.
 
 ## Requirements
 
-- Node from [`.nvmrc`](../.nvmrc) and npm.
+- Node from [`.nvmrc`](../.nvmrc) and the pnpm version in the root `package.json`.
 - JDK 17, with `JAVA_HOME` set.
 - Android SDK with `ANDROID_HOME` set. Gradle downloads missing platforms once their licenses are accepted
   (`sdkmanager --licenses`).
@@ -37,16 +36,18 @@ Changing the key later requires uninstalling the apps first. Use the same comput
 ## Phone
 
 ```sh
+pnpm install --frozen-lockfile
+pnpm --filter homora-mobile test
+pnpm --filter homora-mobile type-check
 cd clients/mobile
-npm ci
-npm test
-npm run type-check
-npm run prebuild                     # generates android/, which is not committed
+pnpm prebuild --no-install        # generates android/, which is not committed
 cd android && ./gradlew :app:assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 Add `-PreactNativeArchitectures=arm64-v8a` for a smaller APK for a current phone.
+The phone pins `react-dom` as a development peer for Expo tooling, matching its React version even
+though the app itself renders native views.
 
 ## Watch
 
@@ -63,7 +64,7 @@ Release builds require HTTPS. Debug builds also accept `http://10.0.2.2:<port>`,
 emulator. Start Homora with `pnpm dev`, create a token under Settings › Devices, then:
 
 ```sh
-cd clients/mobile && npm run android                 # debug build and Metro
+cd clients/mobile && pnpm android                 # debug build and Metro
 cd clients/wear && ./gradlew :app:installDebug
 ```
 
@@ -72,7 +73,6 @@ type the address and token on the watch.
 
 ## Shared design
 
-The phone installs `@homora/design-tokens` from `packages/design-tokens` through its npm lockfile.
-After changing the package path or dependencies, run `npm install` in `clients/mobile` and commit
-the lockfile. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
+The phone consumes `@homora/design-tokens` as a pnpm workspace dependency. After changing
+dependencies, run `pnpm install` from the repository root and commit `pnpm-lock.yaml`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
 platform-specific components and the widget limitation. The phone currently uses the dark theme.
