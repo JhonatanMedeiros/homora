@@ -22,6 +22,12 @@
         { "type": "json", "path": "apps/backend/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "apps/frontend/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "packages/db/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/design-tokens/package.json", "jsonpath": "$.version" },
+        {
+          "type": "json",
+          "path": "clients/mobile/package-lock.json",
+          "jsonpath": "$[\"packages\"][\"../../packages/design-tokens\"].version"
+        },
         { "type": "json", "path": "packages/i18n/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "packages/icons/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "packages/integrations/package.json", "jsonpath": "$.version" },

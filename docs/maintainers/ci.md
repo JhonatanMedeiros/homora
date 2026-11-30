@@ -10,7 +10,7 @@ Pull requests to `main` (and the merge queue, if one is enabled) run the workflo
 | `test`     | Three parallel shards: compile the workspace packages (`scripts/ci/build-packages.mjs`), then `scripts/ci/run-tests.mjs N/3`                                             | 20 s, 120 s, 30 s |
 | `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                       | 60 s, 40 s        |
 | `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel                                                                                                     | job limit: 8 min  |
-| `changes`  | Finds whether the pull request touches `clients/`, `.nvmrc`, `ci.yml` or `clients.yml`                                                                                   | job limit: 2 min  |
+| `changes`  | Finds whether the pull request touches `clients/`, `packages/design-tokens/`, `.nvmrc`, `ci.yml` or `clients.yml`                                                        | job limit: 2 min  |
 | `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                           | job limits below  |
 | `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it                                                                  | -                 |
 

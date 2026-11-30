@@ -27,7 +27,7 @@ are documented in [architecture](architecture.md).
 
 ## Interface (Frontend)
 
-Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@homora/ui/lib/utils`. The frontend and UI package have separate `components.json` files; run the CLI from the frontend and review its destinations and dependencies. Tokens remain in the frontend stylesheet.
+Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@homora/ui/lib/utils`. The frontend and UI package have separate `components.json` files; run the CLI from the frontend and review its destinations and dependencies. Shared web and phone colors and layout roles live in `packages/design-tokens/tokens.json`; regenerate its CSS and native JSON after changes. Web-only tokens remain in the frontend stylesheet. See `packages/design-tokens/README.md`.
 
 - The UI is built with React, Tailwind CSS v4, and shadcn/ui (Radix primitives,
   `new-york` style, lucide icons). `apps/frontend/components.json` configures the CLI;

@@ -1,0 +1,15 @@
+{
+  "name": "@homora/design-tokens",
+  "version": "0.7.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.cjs",
+  "types": "index.d.ts",
+  "files": [
+    "index.cjs",
+    "index.d.ts",
+    "tokens.json",
+    "tokens.css",
+    "native.json"
+  ]
+}

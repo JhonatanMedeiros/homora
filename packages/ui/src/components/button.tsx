@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { ButtonVariant } from '@homora/design-tokens';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@homora/ui/lib/utils';
 import { Slot } from 'radix-ui';
@@ -15,7 +16,7 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-accent-text underline-offset-4 hover:underline',
-      },
+      } satisfies Record<ButtonVariant, string>,
       size: {
         default: 'h-10 px-4 py-2 has-[>svg]:px-3 pointer-coarse:min-h-11',
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",

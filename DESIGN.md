@@ -90,7 +90,7 @@ components:
 
 A house at night. Surfaces are warm neutrals separated by 1px lines, never shadows. A single ember accent marks what you can act on: the primary button, the focus ring, the active item. Every service has a window light: lit green when it is up, red when it is down, an empty ring when unknown. Status is the identity, so the logo is a house with one lit window and the status light is the same shape of idea.
 
-Dark is the intended default; light is a complete, supported theme. Both are defined in `src/style.css` (OKLCH is the normative source) and switched by the `dark` class on `<html>`.
+Dark is the intended default; light is a complete, supported theme. Shared color roles are defined in `packages/design-tokens/tokens.json` (OKLCH, with native sRGB generated from it); the frontend maps them in `apps/frontend/src/style.css` and switched by the `dark` class on `<html>`.
 
 ## Colors
 

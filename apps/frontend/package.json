@@ -10,6 +10,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
+    "@homora/design-tokens": "workspace:*",
     "@homora/i18n": "workspace:*",
     "@homora/icons": "workspace:*",
     "@homora/integrations": "workspace:*",

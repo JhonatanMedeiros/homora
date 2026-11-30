@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { layout } from '@homora/design-tokens';
 import { Alert, AppState, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { wearSync } from '../modules/wear-sync';
 import type { Connection } from './api';
@@ -157,14 +158,16 @@ export function StatusScreen({
       }
       ListFooterComponent={
         <View style={styles.footer}>
-          <Button label={t('refresh')} onPress={() => void load()} />
-          {wearSync ? <Button label={t('sendToWatch')} onPress={() => void sendToWatch()} /> : null}
+          <Button variant="outline" label={t('refresh')} onPress={() => void load()} />
+          {wearSync ? (
+            <Button variant="outline" label={t('sendToWatch')} onPress={() => void sendToWatch()} />
+          ) : null}
           {notice ? (
             <Text accessibilityLiveRegion="polite" style={styles.muted}>
               {notice}
             </Text>
           ) : null}
-          <Button label={t('disconnect')} onPress={confirmDisconnect} />
+          <Button variant="outline" label={t('disconnect')} onPress={confirmDisconnect} />
         </View>
       }
     />
@@ -172,13 +175,13 @@ export function StatusScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 16, gap: 8 },
+  screen: { padding: layout.spacing.lg, gap: layout.spacing.sm },
   header: { gap: 12 },
-  title: { color: colors.ink, fontSize: 24, fontWeight: '600' },
+  title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
   card: {
     gap: 12,
     padding: 16,
-    borderRadius: 14,
+    borderRadius: layout.radius.xl,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -186,7 +189,7 @@ const styles = StyleSheet.create({
   headline: { color: colors.ink, fontSize: 18, fontWeight: '600' },
   figures: { flexDirection: 'row', gap: 8 },
   figure: { flex: 1, gap: 2 },
-  number: { fontSize: 28, fontFamily: 'monospace' },
+  number: { fontSize: 28, fontFamily: layout.font.nativeMono },
   muted: { color: colors.muted, fontSize: 13 },
   error: { color: colors.down, fontSize: 14 },
   section: { color: colors.muted, fontSize: 14, fontWeight: '500', marginTop: 8 },
@@ -194,9 +197,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 48,
+    minHeight: layout.control.touch,
     padding: 12,
-    borderRadius: 8,
+    borderRadius: layout.radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,

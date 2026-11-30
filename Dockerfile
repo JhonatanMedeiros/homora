@@ -11,6 +11,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
 COPY packages/db/package.json ./packages/db/package.json
+COPY packages/design-tokens/package.json ./packages/design-tokens/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
 COPY packages/integrations/package.json ./packages/integrations/package.json
 COPY packages/icons/package.json ./packages/icons/package.json

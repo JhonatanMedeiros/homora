@@ -69,3 +69,10 @@ cd clients/wear && ./gradlew :app:installDebug
 
 Passing the connection between two emulators requires pairing them (Android Studio's device manager). Without pairing,
 type the address and token on the watch.
+
+## Shared design
+
+The phone installs `@homora/design-tokens` from `packages/design-tokens` through its npm lockfile.
+After changing the package path or dependencies, run `npm install` in `clients/mobile` and commit
+the lockfile. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
+platform-specific components and the widget limitation. The phone currently uses the dark theme.

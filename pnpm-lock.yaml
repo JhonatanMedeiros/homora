@@ -304,6 +304,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 5.3.0
         version: 5.3.0
+      '@homora/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       '@homora/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -412,6 +415,8 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
+  packages/design-tokens: {}
+
   packages/i18n:
     devDependencies:
       typescript:
@@ -461,6 +466,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@homora/design-tokens':
+        specifier: workspace:*
+        version: link:../design-tokens
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1

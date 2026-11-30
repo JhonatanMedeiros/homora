@@ -1,3 +1,4 @@
+import { nativeDark } from '@homora/design-tokens';
 import type { Translate } from './messages.ts';
 import type { DeviceStatus, ServiceStatus } from './status.ts';
 
@@ -24,7 +25,13 @@ export function stateText(
 export type WidgetRow = { name: string; state: string; tone: ServiceStatus['status'] };
 
 /** Everything a home screen widget draws. Its layout runs alone, so the words travel with it. */
+export type WidgetPalette = Pick<
+  import('@homora/design-tokens').NativeColors,
+  'ink' | 'muted' | 'card' | 'ok' | 'down'
+>;
+
 export type WidgetProps = {
+  palette?: WidgetPalette;
   title: string;
   message: string;
   updated: string;
@@ -39,6 +46,7 @@ export type WidgetProps = {
 export const WIDGET_ROWS = 4;
 
 const empty = (message: string, updated: string, t: Translate): WidgetProps => ({
+  palette: nativeDark,
   title: t('appName'),
   message,
   updated,

@@ -58,11 +58,14 @@ test('limits the widget rows and counts the hidden ones', () => {
   assert.equal(props.rows.length, WIDGET_ROWS);
   assert.equal(props.more, '+ 2 more');
   assert.equal(props.online, '6/6');
+  assert.equal(props.palette?.card, '#181513');
+  assert.equal(props.palette?.ok, '#56d089');
 });
 
 test('drops old numbers when a refresh fails', () => {
   const props = widgetMessage('Could not reach the server.', '10:00', t);
   assert.deepEqual([props.online, props.offline, props.rows], ['–', '–', []]);
+  assert.equal(props.palette?.down, '#ff645f');
 });
 
 test('rejects answers that are not the contract', () => {
