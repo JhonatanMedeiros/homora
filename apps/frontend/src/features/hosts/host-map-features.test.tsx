@@ -129,7 +129,7 @@ it('has a toolbar with search, filters with counts, grouping and the display swi
   );
   expect(within(bar).getByRole('switch', { name: 'Connections' })).toBeTruthy();
   expect(within(bar).getByRole('switch', { name: 'Collapse healthy' })).toBeTruthy();
-  expect(within(bar).getByText('Arrow: depends on')).toBeTruthy();
+  expect(within(bar).getByText(/^Arrow: depends on/)).toBeTruthy();
 });
 
 it('shows state, a health summary and load meters on hosts and guests, with the state in words', () => {
@@ -209,6 +209,7 @@ it('collapses healthy guests with the saved preference and lets a hand choice wi
 it('groups by dashboard group with the same tiles', () => {
   setup();
   fireEvent.click(screen.getByRole('radio', { name: 'Group' }));
+  const canvas = () => screen.getByRole('region', { name: 'Map of services by group' });
   expect(within(canvas()).getByRole('region', { name: 'Home' })).toBeTruthy();
   const media = within(canvas()).getByRole('region', { name: 'Media' });
   expect(within(media).getByRole('button', { name: /^jellyfin, / })).toBeTruthy();
@@ -374,6 +375,7 @@ it('shows a calm panel for a healthy service, with where it runs and what it is 
   const panel = screen.getByRole('complementary', { name: 'Details' });
   expect(within(panel).queryByRole('alert')).toBeNull();
   expect(within(panel).getByText('media · on pve1')).toBeTruthy();
+  fireEvent.mouseDown(within(panel).getByRole('tab', { name: /^Dependencies/ }), { button: 0 });
   const chain = within(panel).getByText('Reached through').parentElement!;
   expect(
     within(chain)

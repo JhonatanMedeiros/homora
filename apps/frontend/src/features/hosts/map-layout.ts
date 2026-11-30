@@ -22,7 +22,9 @@ export const MAP = {
   guestColumns: 2,
   minGuestW: 208,
 } as const;
-export const ZOOM = { min: 0.6, max: 1.2, step: 0.1, default: 1 } as const;
+export const ZOOM = { min: 0.35, max: 1.6, step: 0.1, default: 1 } as const;
+/** The range the map picks on its own: below it tiles are hard to read. */
+export const AUTO_ZOOM = { min: 0.6, max: 1.2 } as const;
 
 export type MapRect = { x: number; y: number; w: number; h: number };
 export type MapService = MapRect & { service: Service };
@@ -221,11 +223,16 @@ export function layoutGroups(services: Service[], order: string[] = []): MapLayo
   return flow(names.map((name) => layoutLoose('group', byGroup.get(name)!, `group:${name}`, name)));
 }
 
-/** Zoom that makes the whole map fit a viewport, within the allowed range. */
-export function fitZoom(layout: MapLayout, viewportWidth: number, viewportHeight: number) {
-  if (!layout.width || !layout.height || viewportWidth <= 0 || viewportHeight <= 0)
-    return ZOOM.default;
-  return clampZoom(Math.min(viewportWidth / layout.width, viewportHeight / layout.height));
+/** Zoom that makes an area of the map fit a viewport, within `range`. */
+export function fitZoom(
+  area: { width: number; height: number },
+  viewportWidth: number,
+  viewportHeight: number,
+  range: { min: number; max: number } = AUTO_ZOOM,
+) {
+  if (!area.width || !area.height || viewportWidth <= 0 || viewportHeight <= 0) return ZOOM.default;
+  const zoom = Math.min(viewportWidth / area.width, viewportHeight / area.height);
+  return clampZoom(Math.min(range.max, Math.max(range.min, zoom)));
 }
 
 const ROW_WIDTHS = [MAP.rowWidth, 1100, 1350, 2100, 2500];

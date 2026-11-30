@@ -7,12 +7,15 @@ import {
   type PointerEvent,
 } from 'react';
 import type { MapLayout, MapRect } from '@/features/hosts/map-layout';
-import { ZOOM, fitZoom } from '@/features/hosts/map-layout';
+import { AUTO_ZOOM, ZOOM, clampZoom, fitZoom } from '@/features/hosts/map-layout';
+import { layoutBounds } from '@/features/hosts/map-arrange';
 
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
+/** How fast Ctrl or Cmd with the wheel (and a trackpad pinch) changes the zoom. */
+const WHEEL_ZOOM = 0.002;
 /** Space the canvas keeps around the diagram (padding) and under it (the floating toolbar). */
 const FIT_SIDE = 48;
 const FIT_VERTICAL = 120;
@@ -47,15 +50,27 @@ export function useHostMapViewport(layout: MapLayout) {
       top,
       behavior: smooth && !reducedMotion() ? 'smooth' : 'auto',
     });
-  const fitValue = useCallback(() => {
-    const box = viewport.current;
-    return box
-      ? fitZoom(layout, box.clientWidth - FIT_SIDE, box.clientHeight - FIT_VERTICAL)
-      : ZOOM.default;
-  }, [layout]);
+  const fitValue = useCallback(
+    (range: { min: number; max: number } = AUTO_ZOOM) => {
+      const box = viewport.current;
+      const area = layoutBounds(layout);
+      return box
+        ? fitZoom(
+            { width: area.w, height: area.h },
+            box.clientWidth - FIT_SIDE,
+            box.clientHeight - FIT_VERTICAL,
+            range,
+          )
+        : ZOOM.default;
+    },
+    [layout],
+  );
+  /** Shows everything, going smaller than the map would pick on its own if it has to. */
   const fit = () => {
-    setZoom(fitValue());
-    scrollTo(0, 0);
+    const next = fitValue({ min: ZOOM.min, max: AUTO_ZOOM.max });
+    const area = layoutBounds(layout);
+    setZoom(next);
+    scrollTo(area.x * next, area.y * next);
   };
   const reset = () => {
     setZoom(ZOOM.default);
@@ -102,6 +117,44 @@ export function useHostMapViewport(layout: MapLayout) {
     };
   }, [measure, layout]);
 
+  // Ctrl or Cmd with the wheel zooms around the pointer. The listener cannot be passive, or the
+  // browser would zoom the whole page as well.
+  const anchor = useRef<{ x: number; y: number; clientX: number; clientY: number } | null>(null);
+  const zoomNow = useRef(zoom);
+  useLayoutEffect(() => {
+    zoomNow.current = zoom;
+    const point = anchor.current;
+    const box = viewport.current;
+    const origin = content.current?.getBoundingClientRect();
+    anchor.current = null;
+    if (!point || !box || !origin) return;
+    box.scrollLeft += origin.left + point.x * zoom - point.clientX;
+    box.scrollTop += origin.top + point.y * zoom - point.clientY;
+  }, [zoom]);
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const origin = content.current?.getBoundingClientRect();
+      const current = zoomNow.current;
+      const next = clampZoom(current * Math.exp(-event.deltaY * WHEEL_ZOOM));
+      if (!origin || next === current) return;
+      anchor.current = {
+        x: (event.clientX - origin.left) / current,
+        y: (event.clientY - origin.top) / current,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      };
+      zoomNow.current = next;
+      setZoom(next);
+    };
+    box.addEventListener('wheel', onWheel, { passive: false });
+    return () => box.removeEventListener('wheel', onWheel);
+    // The viewport element can appear after the first render, together with a layout.
+  }, [layout]);
+
   /** Centres the viewport on a point of the diagram (map units). */
   const panTo = (x: number, y: number) => {
     const box = viewport.current;
@@ -139,8 +192,10 @@ export function useHostMapViewport(layout: MapLayout) {
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const box = viewport.current;
-    if (!box || event.pointerType !== 'mouse' || (event.target as HTMLElement).closest('button'))
-      return;
+    const target = event.target as HTMLElement;
+    if (!box || event.pointerType !== 'mouse' || event.button > 0) return;
+    // Menus are portals: their events reach React here although they are not on the canvas.
+    if (!box.contains(target) || target.closest('button, [data-map-grip]')) return;
     moved.current = false;
     drag.current = {
       x: event.clientX,

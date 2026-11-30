@@ -95,6 +95,9 @@ function setup(over: { readOnly?: boolean; fail?: string | null } = {}) {
 }
 const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
 const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, `) });
+/** Radix tabs switch on mouse down. */
+const showDependencies = () =>
+  fireEvent.mouseDown(screen.getByRole('tab', { name: /^Dependencies/ }), { button: 0 });
 
 it('drags an unlinked service onto a guest and links it with the same body as the form', async () => {
   const { edit } = setup();
@@ -149,6 +152,7 @@ it('unlinks from the panel and reports a failed change without pretending it wor
 it('records a dependency by picking another service, and Escape cancels picking', async () => {
   const { edit } = setup();
   fireEvent.click(tile('notes'));
+  showDependencies();
   fireEvent.click(screen.getByRole('button', { name: 'Add dependency' }));
   expect(screen.getByText('Pick the service that notes depends on.')).toBeTruthy();
   fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
@@ -162,6 +166,7 @@ it('records a dependency by picking another service, and Escape cancels picking'
 it('shows server errors for a dependency, such as a cycle', async () => {
   setup({ fail: 'This would create a circular dependency.' });
   fireEvent.click(tile('pihole'));
+  showDependencies();
   fireEvent.click(screen.getByRole('button', { name: 'Add dependency' }));
   fireEvent.click(tile('jellyfin'));
   expect(await screen.findByText('This would create a circular dependency.')).toBeTruthy();
@@ -170,6 +175,7 @@ it('shows server errors for a dependency, such as a cycle', async () => {
 it('shows Depends on and Used by, labelled manual, and removes a dependency', async () => {
   const { edit } = setup();
   fireEvent.click(tile('jellyfin'));
+  showDependencies();
   const panel = screen.getByRole('complementary', { name: 'Details' });
   expect(within(panel).getByText('Depends on (manual dependency)')).toBeTruthy();
   // Once under "Reached through" (pihole, then jellyfin) and once under "Depends on".
@@ -180,6 +186,7 @@ it('shows Depends on and Used by, labelled manual, and removes a dependency', as
   cleanup();
   setup();
   fireEvent.click(tile('pihole'));
+  showDependencies();
   const used = screen.getByRole('complementary', { name: 'Details' });
   expect(within(used).getByRole('button', { name: 'jellyfin' })).toBeTruthy();
   expect(within(used).queryByText('Reached through')).toBeNull();
@@ -191,8 +198,10 @@ it('is read-only on a phone and without edit access, keeping the form-based alte
   fireEvent.click(screen.getByRole('button', { name: 'Open the map anyway' }));
   expect(tile('notes').getAttribute('draggable')).toBe('false');
   fireEvent.click(tile('notes'));
+  showDependencies();
   expect(screen.queryByRole('button', { name: 'Add dependency' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Choose host' })).toBeNull();
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Overview' }), { button: 0 });
   fireEvent.click(screen.getByRole('button', { name: 'Change host' }));
   expect(phone.onChangeHost).toHaveBeenCalled();
   cleanup();

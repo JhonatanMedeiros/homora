@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { BrandMark } from '@/components/brand-mark';
 import { Button } from '@homora/ui/button';
 import type { HostConnection } from '@/features/hosts/hosts';
@@ -9,10 +9,11 @@ type Props = {
   onHome?: () => void;
   onRefresh: () => void;
   onListView: () => void;
+  onAddService?: () => void;
 };
 
 /** Breadcrumb and navigation actions for the full-screen host map. */
-export function HostMapHeader({ connections, onHome, onRefresh, onListView }: Props) {
+export function HostMapHeader({ connections, onHome, onRefresh, onListView, onAddService }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-sidebar px-4 py-1.5 text-sidebar-foreground">
       <BrandMark compact className="text-base" />
@@ -50,6 +51,12 @@ export function HostMapHeader({ connections, onHome, onRefresh, onListView }: Pr
         <ArrowLeft data-icon="inline-start" />
         {t('map.hostList')}
       </Button>
+      {onAddService && (
+        <Button type="button" size="sm" onClick={onAddService}>
+          <Plus data-icon="inline-start" />
+          {t('map.newService')}
+        </Button>
+      )}
     </header>
   );
 }

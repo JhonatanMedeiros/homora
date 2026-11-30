@@ -498,6 +498,7 @@ export function ServicesPage({
             blockedIds={blockedIds}
             onRefresh={() => hostData.connections.forEach((c) => void hostData.reload(c.id, true))}
             onListView={() => setArrange('host')}
+            onAddService={onAddService}
             onHome={() => {
               setArrange('group');
               navigate('/');

@@ -62,6 +62,20 @@ dependencies). The map manages only Homora's own data and never writes to Proxmo
   disk) read from the same `/cluster/resources` call, validated, and left out for an offline node or a stopped guest;
   they reach only the signed-in map, never MCP or the public status page.
 
+### Free arrangement and connecting on the canvas (2026-11-30)
+
+- Users can move **containers** (nodes, groups and the loose boxes), not individual guests or tiles. The automatic layout
+  stays the base; saved positions override it (`map-arrange.ts`), and a container without one goes below the arranged
+  ones. DOM and focus order do not change.
+- Positions are a per-browser preference in `localStorage` (`homora-map-positions-host` and `-group`), so there is no
+  migration and they are not exported. Keeping them on the server needs a new decision.
+- Dependencies can also be recorded by dragging a tile handle onto another tile. It uses the same endpoint, and
+  **Add dependency** remains the keyboard and single-pointer alternative.
+- Zoom is 0.35 to 1.6; the map picks 0.6 to 1.2 on its own. Without a host connection it opens grouped by group.
+- Still no map library: moving boxes, curved edges and one drag-to-connect gesture remain small in plain DOM and SVG.
+  Free movement of single tiles, edge routing around boxes or marquee selection would be reasons to revisit
+  `@xyflow/react`.
+
 ### Open decisions (defaults taken)
 
 1. DNS resolution as evidence: **implemented as above**, reusing the outbound policy; blocked means absent.
