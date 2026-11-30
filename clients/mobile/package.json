@@ -27,5 +27,10 @@
     "test": "node --test 'src/**/*.test.ts'"
   },
   "private": true,
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.1"
+    }
+  }
 }
