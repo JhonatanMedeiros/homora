@@ -14,8 +14,9 @@ android {
         applicationId = "dev.homora.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // A release build takes its version from the release.
+        versionCode = System.getenv("HOMORA_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("HOMORA_VERSION")?.ifEmpty { null } ?: "0.1.0"
     }
 
     signingConfigs {

@@ -1,7 +1,7 @@
 # Phone and watch apps
 
-Homora has two small Android apps that answer one question: are my services up? They are **read only**, and you build and
-install them yourself; they are not in any store.
+Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in any
+store: you install their APK files yourself.
 
 | App                        | Shows                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------- |
@@ -14,6 +14,20 @@ install them yourself; they are not in any store.
 - An **HTTPS** address of your server that the phone and the watch can reach, with a certificate Android already trusts.
   Plain HTTP and self-signed certificates are refused. See [deployment](deployment.md); a reachable address does not by
   itself make an installation safe to expose.
+
+## Install
+
+A [release](https://github.com/JhonatanMedeiros/homora/releases) may include two files, `homora-phone-<version>.apk`
+(64-bit ARM phones) and `homora-watch-<version>.apk`. Releases without them can be installed by
+[building the apps](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md).
+
+- **Phone:** download the phone file on the phone, open it and allow the installation when Android asks.
+- **Watch:** enable wireless debugging on the watch and install the watch file from a computer with
+  `adb install -r homora-watch-<version>.apk`.
+
+To update, install the newer file over the current app; the connection is kept. A tool that follows GitHub releases, such
+as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed a build
+of your own, uninstall it once, from the phone and the watch, and connect again.
 
 ## Connect
 
@@ -48,12 +62,12 @@ when the system redraws them and show no numbers older than 20 minutes. For imme
 
 ## Problems
 
-| Message                       | What to check                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| The server refused this token | The token was revoked or copied incompletely. Create another one.                      |
-| Could not reach the server    | Address, network or VPN, and certificate. Open the address in the phone's browser.     |
-| Unexpected answer             | The address points somewhere else, or the server is older than the app.                |
-| Send to watch fails           | Watch paired and connected, watch app installed, both built with the same signing key. |
+| Message                       | What to check                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| The server refused this token | The token was revoked or copied incompletely. Create another one.                           |
+| Could not reach the server    | Address, network or VPN, and certificate. Open the address in the phone's browser.          |
+| Unexpected answer             | The address points somewhere else, or the server is older than the app.                     |
+| Send to watch fails           | Watch paired and connected, watch app installed, both from the same release or signing key. |
 
 To build and install the apps, follow
 [`clients/README.md`](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md).

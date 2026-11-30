@@ -10,15 +10,23 @@ Pull requests to `main` (and the merge queue, if one is enabled) run the workflo
 | `test`     | Three parallel shards: compile the workspace packages (`scripts/ci/build-packages.mjs`), then `scripts/ci/run-tests.mjs N/3`                                             | 20 s, 120 s, 30 s |
 | `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                       | 60 s, 40 s        |
 | `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel                                                                                                     | job limit: 8 min  |
-| `validate` | Passes only when `static`, every `test` shard, `build` and every `docker` job pass                                                                                       | -                 |
+| `changes`  | Finds whether the pull request touches `clients/`, `.nvmrc`, `ci.yml` or `clients.yml`                                                                                   | job limit: 2 min  |
+| `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                           | job limits below  |
+| `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it                                                                  | -                 |
 
 The `main` ruleset requires a pull request and **only `validate`**. It aggregates everything else, so adding, splitting or renaming a job does not change the rule. `pnpm check` still runs lint, formatting and types in parallel, then the tests, locally and in the release workflow.
 
 The shared setup (Node, pnpm, dependencies and the Turborepo cache) lives in `.github/actions/setup`. The release workflow checks out a tag and does not use it, so that re-running the release of an older tag keeps working.
 
+## Android apps
+
+The `apps` jobs run Gradle, which has no step budget: the phone job is limited to 30 minutes and the watch job to 20, and
+their Gradle downloads are cached by `actions/setup-java`. They sign with a throwaway key. The release builds them again
+with the same workflow and then signs them; see [releases](releases.md#phone-and-watch-apps).
+
 ## Time budgets
 
-Every project command in the workflow runs through `scripts/ci/budget.mjs`, which fails the step when it exceeds its budget (and kills it at three times the budget if it hangs). The budgets are regression guards, set above what the hosted runners measure today so that only a real slowdown turns the build red. Do not raise a budget to make a build pass: find out what got slower. The job limits (`timeout-minutes`) bound the whole job, setup included.
+Every command of the pnpm workspace in the workflow runs through `scripts/ci/budget.mjs`, which fails the step when it exceeds its budget (and kills it at three times the budget if it hangs). The budgets are regression guards, set above what the hosted runners measure today so that only a real slowdown turns the build red. Do not raise a budget to make a build pass: find out what got slower. The job limits (`timeout-minutes`) bound the whole job, setup included.
 
 Locally, the pre-push hook (`.husky/pre-push`, `scripts/pre-push.mjs`) runs formatting, lint and types on what the push changes. It reports its time and aims at 9 seconds; it does not fail on time. Do not skip it with `git push --no-verify`: CI runs the same checks, so fix what it reports. While working, `pnpm check:changed` runs these checks plus the tests your diff can reach, and prints only failures.
 
