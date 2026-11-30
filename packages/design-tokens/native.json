@@ -1,0 +1,24 @@
+{
+  "light": {
+    "background": "#fbfaf7",
+    "card": "#ffffff",
+    "border": "#e0deda",
+    "ink": "#1a1512",
+    "muted": "#635c57",
+    "ember": "#ed8725",
+    "onEmber": "#201308",
+    "ok": "#006933",
+    "down": "#b71824"
+  },
+  "dark": {
+    "background": "#100e0c",
+    "card": "#181513",
+    "border": "#2e2b28",
+    "ink": "#f1eeea",
+    "muted": "#a39d98",
+    "ember": "#fb9f44",
+    "onEmber": "#201308",
+    "ok": "#56d089",
+    "down": "#ff645f"
+  }
+}

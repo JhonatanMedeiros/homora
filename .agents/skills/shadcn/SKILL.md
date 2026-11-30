@@ -7,7 +7,7 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 
 # shadcn/ui
 
-In Homora, run the CLI from `apps/frontend`; shared primitives belong in `packages/ui/src/components` and use `@homora/ui/<component>` imports. The shell sidebar stays in the app. Review generated destinations and dependencies; tokens remain in the frontend stylesheet.
+In Homora, run the CLI from `apps/frontend`; shared primitives belong in `packages/ui/src/components` and use `@homora/ui/<component>` imports. The shell sidebar stays in the app. Review generated destinations and dependencies; shared colors and layout roles live in `packages/design-tokens/tokens.json` and web-only tokens remain in the frontend stylesheet. Regenerate the token CSS and native JSON after changes as described in `packages/design-tokens/README.md`.
 
 A framework for building ui, components and design systems. Components are added as source code to the user's project via the CLI.
 

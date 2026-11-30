@@ -28,9 +28,9 @@ what was chosen to be public. A native app had been left out of the first produc
   tiles and complications are native surfaces. Both have the application id `dev.homora.app` and the same signing key,
   which the Wearable Data Layer requires to pass the connection from the phone to the watch. The watch also accepts it
   typed, and then reaches the server on its own.
-- **Outside the workspace.** The apps live in `clients/`, with their own dependency and build tools, so the web
-  application, its images and its CI budgets are unaffected. The small status contract is copied into each app; the
-  version field makes an incompatible change visible.
+- **Build boundaries.** The phone lives in the pnpm workspace and shares its lockfile; the watch uses Gradle independently.
+  Both APKs have separate build steps and CI jobs. The small status contract is copied into each app; the version field
+  makes an incompatible change visible.
 - **Freshness is bounded and visible.** Android decides when background work runs. Widgets are refreshed about every 15
   minutes or when the app is open, and show the time of their data. The tile and the complication show no numbers older
   than 20 minutes.

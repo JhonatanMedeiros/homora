@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { layout } from '@homora/design-tokens';
 import { qrScanner } from '../modules/qr-scanner';
 import { fetchStatus, isTokenShaped, normalizeServerUrl, type Connection } from './api';
 import { t } from './i18n';
 import { failureKey } from './messages';
 import { parsePairing } from './pairing';
 import { colors } from './theme';
-import { Button } from './ui';
+import { Button, Input } from './ui';
 
 export function ConnectScreen({ onConnected }: { onConnected: (value: Connection) => void }) {
   const [server, setServer] = useState('');
@@ -57,32 +58,28 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
       </Text>
       <Text style={styles.hint}>{t('connectHint')}</Text>
       {qrScanner ? (
-        <Button primary disabled={busy} label={t('scanQr')} onPress={() => void scan()} />
+        <Button disabled={busy} label={t('scanQr')} onPress={() => void scan()} />
       ) : null}
       <View style={styles.field}>
         <Text style={styles.label}>{t('serverLabel')}</Text>
-        <TextInput
+        <Input
           accessibilityLabel={t('serverLabel')}
           autoCapitalize="none"
           autoCorrect={false}
           inputMode="url"
           placeholder="https://homora.example.com"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
           value={server}
           onChangeText={setServer}
         />
       </View>
       <View style={styles.field}>
         <Text style={styles.label}>{t('tokenLabel')}</Text>
-        <TextInput
+        <Input
           accessibilityLabel={t('tokenLabel')}
           autoCapitalize="none"
           autoCorrect={false}
           secureTextEntry
           placeholder="hmd_…"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
           value={token}
           onChangeText={setToken}
         />
@@ -92,26 +89,21 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
           {error}
         </Text>
       ) : null}
-      <Button primary={!qrScanner} disabled={busy} label={t('connect')} onPress={connect} />
+      <Button
+        variant={qrScanner ? 'outline' : 'default'}
+        disabled={busy}
+        label={t('connect')}
+        onPress={connect}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 16, gap: 16 },
-  title: { color: colors.ink, fontSize: 24, fontWeight: '600' },
-  hint: { color: colors.muted, fontSize: 14 },
+  screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
+  title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
+  hint: { color: colors.muted, fontSize: layout.type.body },
   field: { gap: 6 },
-  label: { color: colors.ink, fontSize: 14, fontWeight: '500' },
-  input: {
-    minHeight: 48,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-    color: colors.ink,
-    fontSize: 15,
-  },
-  error: { color: colors.down, fontSize: 14 },
+  label: { color: colors.ink, fontSize: layout.type.body, fontWeight: '500' },
+  error: { color: colors.down, fontSize: layout.type.body },
 });

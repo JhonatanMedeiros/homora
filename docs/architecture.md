@@ -408,7 +408,12 @@ inbox is not an audit log. The frontend polls the authenticated API every minute
 
 ## Shared UI primitives
 
-`@homora/ui` owns shadcn primitives as source-only TSX exports, one subpath per component, with no barrel or build output. Vite and Vitest transpile the source and the frontend type-check includes it. The shell-specific sidebar and `use-mobile` remain in the frontend; revisit this if another consumer needs them. The shared Toaster receives its theme from the app. `cn` lives at `@homora/ui/lib/utils`, with no app re-export. Tokens remain in the frontend `style.css` and Tailwind scans package sources via `@source`. The app and package each have a shadcn `components.json`; see [Interface standards](standards.md#interface-frontend) for the CLI workflow. React and React DOM are peers; other primitive dependencies belong to the package. UI must not depend on apps or domain packages.
+`@homora/design-tokens` supplies the shared semantic color roles for web and Android. Its JSON
+source generates CSS for the web and sRGB values for React Native, plus shared layout and type roles. The phone consumes it through the pnpm workspace. Platform-specific
+components and behavior remain separate. Android widgets serialize their layouts and receive the palette in each snapshot. See [shared design tokens](https://github.com/JhonatanMedeiros/homora/blob/main/packages/design-tokens/README.md) for the update
+workflow and current limitations.
+
+`@homora/ui` owns shadcn primitives as source-only TSX exports, one subpath per component, with no barrel or build output. Vite and Vitest transpile the source and the frontend type-check includes it. The shell-specific sidebar and `use-mobile` remain in the frontend; revisit this if another consumer needs them. The shared Toaster receives its theme from the app. `cn` lives at `@homora/ui/lib/utils`, with no app re-export. The frontend `style.css` maps shared colors and owns web-only tokens; Tailwind scans package sources via `@source`. The app and package each have a shadcn `components.json`; see [Interface standards](standards.md#interface-frontend) for the CLI workflow. React and React DOM are peers; other primitive dependencies belong to the package. UI must not depend on apps or domain packages.
 
 The Summary arrangement is stored per page (`summary_layouts`, `summary_layout_items`): separate desktop and phone
 orders, replaced whole with a revision check. Nothing stored means the default, which the frontend derives, so new

@@ -44,6 +44,14 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 5. **Secrets:** credentials never reach the browser, MCP responses, logs, tests or commits. No
    personal data anywhere in the repository.
 
+## Shared web and phone colors
+
+- Edit `packages/design-tokens/tokens.json` for shared colors and layout roles, run
+  `node packages/design-tokens/generate.mjs`, and commit the generated CSS and native JSON.
+- Web shadcn and Android native controls remain platform-specific; the phone uses the dark palette.
+  Android home-screen widgets receive the palette in their serialized snapshot.
+  See `packages/design-tokens/README.md` before changing the palette.
+
 ## Security and product boundaries
 
 - The application is intended for local access. Do not present network exposure as secure without
@@ -69,7 +77,7 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 - `packages/`: `ui` (shadcn primitives), `db` (SQLite schema and migrations), `shared` (contracts
   and validation), `utils`, `integrations` (SDK), `widgets` (local widgets), `i18n`, `icons`.
 - `scripts/`: backup, scaffolding, CI and their tests.
-- `clients/`: Android and Wear OS apps, outside the pnpm workspace; root commands do not build them
+- `clients/`: Android phone app (pnpm workspace) and Wear OS app (Gradle); root commands do not build APKs
   (see [clients/README.md](clients/README.md)).
 
 ## Read when
