@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   devicePairing,
   isOpenableUrl,
+  deviceServicePath,
+  parseDeviceServiceDetail,
   parseDeviceStatus,
   readDevicePairing,
+  type DeviceServiceDetail,
   type DeviceStatus,
 } from './index.js';
 
@@ -74,6 +77,39 @@ describe('device status contract', () => {
     expect(isOpenableUrl('http://nas.local:8080/path?x=1')).toBe(true);
     for (const value of ['ftp://example.com', 'intent://x', 'https://a:b@example.com', '', 1])
       expect(isOpenableUrl(value)).toBe(false);
+  });
+});
+
+describe('service detail contract', () => {
+  const current = () => fixture('service-detail') as DeviceServiceDetail;
+
+  it('reads the answer of the current server unchanged', () => {
+    expect(parseDeviceServiceDetail(current())).toEqual(current());
+    expect(deviceServicePath(7, '30d')).toBe('/api/device/services/7?range=30d');
+  });
+
+  it('reads what it cannot understand as unknown, never as healthy', () => {
+    const detail = parseDeviceServiceDetail({
+      ...current(),
+      uptimePct: 'x',
+      latency: null,
+      slots: [{ status: 'great' }, null],
+      incidents: [{ id: 'x' }],
+    });
+    expect(detail).toMatchObject({
+      uptimePct: null,
+      latency: { p50Ms: null, p95Ms: null },
+      slots: [
+        { status: 'unknown', latencyMs: null },
+        { status: 'unknown', latencyMs: null },
+      ],
+      incidents: [],
+    });
+  });
+
+  it('refuses what is not the contract', () => {
+    for (const value of [null, { ...current(), range: '1y' }, { ...current(), slots: null }])
+      expect(parseDeviceServiceDetail(value)).toBeNull();
   });
 });
 

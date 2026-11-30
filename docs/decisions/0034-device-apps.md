@@ -12,11 +12,13 @@ what was chosen to be public. A native app had been left out of the first produc
 
 - **A third credential, with one use.** A person creates a device token under Settings › Devices. It is shown once, only
   its SHA-256 hash is stored, it can be revoked at any time, and at most 20 exist.
-- **Listed read routes only.** The token opens the paths named in the device contract, today only
-  `GET /api/device/status`. It answers with service names, state, maintenance, last check, start of the open incident,
-  latency, degraded state, groups, favorites, icons, and the card address and extra links of each service. It never
-  carries check addresses, check settings, failure details, descriptions or credentials; addresses are limited to `http`
-  and `https` with any user and password removed. Routes are rate limited. The web session does not open them.
+- **Listed read routes only.** The token opens the paths named in the device contract. `GET /api/device/status`
+  answers with service names, state, maintenance, last check, start of the open incident, latency, degraded state,
+  groups, favorites, icons, and the card address and extra links of each service. `GET /api/device/services/:id` adds the
+  availability and latency of one service over 24 hours, 7 days or 30 days, and when its latest incidents started and
+  ended. No route carries check addresses, check settings, failure details, descriptions or credentials; addresses are
+  limited to `http` and `https` with any user and password removed. Routes are rate limited. The web session does not
+  open them.
 - **Addresses for every token.** The apps exist to see and open services, so there is no per-device permission, and
   tokens created before addresses were added receive them too (decided on 2026-11-30; until then the status carried no
   address). Release notes and the user guide say that a leaked token reveals the addresses.

@@ -69,6 +69,52 @@ describe('device tokens', () => {
     expect((await read('/api/device/status', authorization)).statusCode).toBe(401);
   });
 
+  it('reads the detail of a card, and no web route about it', async () => {
+    const headers = { origin, cookie: context.cookie };
+    const { id } = (
+      await context.app.inject({
+        method: 'POST',
+        url: '/api/services',
+        headers,
+        payload: { name: 'Photos', url: 'https://photos.example.com', category: 'Home' },
+      })
+    ).json<{ id: number }>();
+    const device = (await create('Detail')).json<{ id: string; token: string }>();
+    const authorization = `Bearer ${device.token}`;
+    const detail = await read(`/api/device/services/${id}?range=7d`, authorization);
+    expect(detail.statusCode).toBe(200);
+    expect(detail.json()).toMatchObject({
+      serviceId: id,
+      range: '7d',
+      uptimePct: null,
+      incidents: [],
+    });
+    expect(detail.json().slots.every((slot: { status: string }) => slot.status === 'unknown')).toBe(
+      true,
+    );
+    expect(detail.body).not.toContain('photos.example.com');
+    expect((await read(`/api/device/services/${id}`, authorization)).json().range).toBe('24h');
+    expect((await read('/api/device/services/999999', authorization)).statusCode).toBe(404);
+    for (const url of [`/api/device/services/x`, `/api/device/services/${id}?range=1y`])
+      expect((await read(url, authorization)).statusCode).toBe(400);
+    for (const url of [
+      `/api/device/services/${id}/uptime`,
+      `/api/services/${id}/uptime`,
+      `/api/services/${id}/incidents`,
+    ])
+      expect((await read(url, authorization)).statusCode).toBe(401);
+    expect((await read(`/api/device/services/${id}`)).statusCode).toBe(401);
+    const session = await context.app.inject({
+      method: 'GET',
+      url: `/api/device/services/${id}`,
+      headers: { cookie: context.cookie },
+    });
+    expect(session.statusCode).toBe(401);
+    await context.app.inject({ method: 'DELETE', url: `/api/devices/${device.id}`, headers });
+    expect((await read(`/api/device/services/${id}`, authorization)).statusCode).toBe(401);
+    await context.app.inject({ method: 'DELETE', url: `/api/services/${id}`, headers });
+  });
+
   it('reads cards with their group and address, never how they are checked', async () => {
     const headers = { origin, cookie: context.cookie };
     const created = await context.app.inject({

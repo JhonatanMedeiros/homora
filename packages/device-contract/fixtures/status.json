@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
-  "features": ["cards"],
+  "features": ["cards", "service-detail"],
   "summary": {
     "total": 4,
     "online": 2,

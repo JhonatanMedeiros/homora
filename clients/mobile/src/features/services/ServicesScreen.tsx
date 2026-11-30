@@ -1,4 +1,5 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Pressable,
@@ -15,7 +16,7 @@ import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Choices, Input } from '../../ui/components';
 import { RefreshIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
-import { cardGroups, favoriteIds, FILTERS, rows, toggleFavorite, type Filter } from './cards';
+import { cardGroups, favoriteIds, FILTERS, rows, type Filter } from './cards';
 import { ServiceCard } from './ServiceCard';
 import { StatusSummary } from './StatusSummary';
 
@@ -29,7 +30,8 @@ const FILTER_LABELS: Record<Filter, MessageKey> = {
 const columnsFor = (width: number, fontScale: number) => (width / fontScale < 320 ? 1 : 2);
 
 export function ServicesScreen() {
-  const { connection, status, failure, favorites, setFavorites, refresh } = useServer();
+  const { connection, status, failure, favorites, refresh } = useServer();
+  const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
@@ -76,11 +78,10 @@ export function ServicesScreen() {
         <View style={styles.row}>
           {item.map((service) => (
             <ServiceCard
-              favorite={chosen.has(service.id)}
               key={service.id}
               serverUrl={connection?.url ?? ''}
               service={service}
-              onToggleFavorite={() => setFavorites(toggleFavorite(services, favorites, service.id))}
+              onShow={() => router.push(`/service/${service.id}`)}
             />
           ))}
           {/* Keeps the last card of an odd group as wide as the others. */}

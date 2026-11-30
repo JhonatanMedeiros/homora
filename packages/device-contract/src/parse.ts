@@ -5,14 +5,10 @@ import {
   type DeviceServiceStatus,
   type DeviceStatus,
 } from './status.js';
+import { isObject, listOf, numberOr } from './read-fields.js';
 
-type Fields = Record<string, unknown>;
-
-const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
 const isTime = (value: unknown): value is string | null =>
   value === null || typeof value === 'string';
-const numberOr = <T>(value: unknown, fallback: T) => (typeof value === 'number' ? value : fallback);
-const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** True for the only addresses an app may open: `http` or `https`, without user or password. */
 export function isOpenableUrl(value: unknown): value is string {

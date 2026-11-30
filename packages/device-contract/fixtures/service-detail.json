@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "generatedAt": "2026-01-02T00:00:00.000Z",
+  "serviceId": 2,
+  "range": "24h",
+  "uptimePct": 96.5,
+  "checks": 200,
+  "latency": {
+    "p50Ms": 14,
+    "p95Ms": 40
+  },
+  "start": "2026-01-01T00:00:00.000Z",
+  "slotMs": 21600000,
+  "slots": [
+    {
+      "status": "up",
+      "latencyMs": 12
+    },
+    {
+      "status": "partial",
+      "latencyMs": 30
+    },
+    {
+      "status": "down",
+      "latencyMs": null
+    },
+    {
+      "status": "unknown",
+      "latencyMs": null
+    }
+  ],
+  "incidents": [
+    {
+      "id": 2,
+      "startedAt": "2026-01-01T12:00:00.000Z",
+      "endedAt": null
+    },
+    {
+      "id": 1,
+      "startedAt": "2026-01-01T03:00:00.000Z",
+      "endedAt": "2026-01-01T03:10:00.000Z"
+    }
+  ]
+}

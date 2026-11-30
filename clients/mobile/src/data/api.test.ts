@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fetchStatus, normalizeServerUrl } from './api.ts';
+import { fetchServiceDetail, fetchStatus, normalizeServerUrl } from './api.ts';
 
 const example = (name: string): unknown =>
   JSON.parse(
@@ -80,4 +80,26 @@ test('names each failure', async () => {
     }) as typeof fetch),
     'unreachable',
   );
+});
+
+test('asks for the detail of one service and one period', async () => {
+  const detail = example('service-detail');
+  let asked = '';
+  const request = (async (url: string) => {
+    asked = url;
+    return new Response(JSON.stringify(detail));
+  }) as typeof fetch;
+  assert.deepEqual(await fetchServiceDetail(connection, 2, '7d', request), { ok: true, detail });
+  assert.equal(asked, `${connection.url}/api/device/services/2?range=7d`);
+});
+
+test('tells a removed service apart from a server that is not there', async () => {
+  assert.deepEqual(await fetchServiceDetail(connection, 2, '24h', answer(404)), {
+    ok: false,
+    failure: 'not-found',
+  });
+  assert.deepEqual(await fetchStatus(connection, answer(404)), {
+    ok: false,
+    failure: 'unreachable',
+  });
 });

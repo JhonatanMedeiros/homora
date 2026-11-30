@@ -3,6 +3,9 @@ import { translator } from './messages.ts';
 export const locale = Intl.DateTimeFormat().resolvedOptions().locale;
 export const t = translator(locale);
 
+export const formatPercent = (value: number) =>
+  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }).format(value / 100);
+
 /** Time of day, with the date when it is not today. */
 export function formatTime(iso: string, now: Date = new Date()) {
   const date = new Date(iso);

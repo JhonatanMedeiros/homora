@@ -18,9 +18,10 @@ leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 ## O que um token de dispositivo lê
 
 Um token lê, sem poder alterar, os nomes dos serviços, o estado (inclusive os lentos), manutenções e incidentes em
-andamento, grupos, favoritos, ícones e os **endereços** de cada card e dos links extras. Ele não lê endereços de
-verificação, configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro
-de um endereço é removido.
+andamento, grupos, favoritos, ícones, os **endereços** de cada card e dos links extras e o histórico de cada serviço:
+disponibilidade, latência e quando os últimos incidentes começaram e terminaram. Ele não lê endereços de verificação,
+configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um
+endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o que
 você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O app do
@@ -63,17 +64,21 @@ não pede permissão de câmera, e o primeiro uso pode levar um instante enquant
 
 A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmos grupos da web.
 
-- **Abrir um serviço:** toque no card. Ele abre no navegador do celular, usando o endereço do card, que o celular
+- **Abrir um serviço:** toque na seta do card. Ele abre no navegador do celular, usando o endereço do card, que o celular
   precisa alcançar (para um endereço local, pela rede de casa ou por uma VPN). Só endereços `http` e `https` abrem.
 - **Encontrar:** busque pelo nome ou filtre por **Precisa de atenção** (fora do ar, desconhecido, em manutenção ou
   degradado) e **Favoritos**.
-- **Favoritos:** toque na estrela de um card. Até você mudar algum, os favoritos são os serviços fixados na web. Eles
+- **Detalhes:** toque em um card para ver disponibilidade, latência e as últimas quedas em 24 horas, 7 dias ou
+  30 dias, os outros endereços e um botão que abre o serviço. Períodos sem verificações aparecem sem dados, nunca
+  como saudáveis.
+- **Favoritos:** toque em **Favorito** nos detalhes de um serviço. Até você mudar algum, os favoritos são os serviços fixados na web. Eles
   ficam neste celular e não mudam nada no servidor.
 - **Ícones:** logos e ícones embutidos vêm com o app, e emoji e texto são desenhados como estão. Um endereço de imagem
   só é carregado quando está no seu servidor Homora; caso contrário aparece a primeira letra, para que nenhum outro
   site descubra o que você executa.
 
-Com um servidor Homora mais antigo, o celular mostra somente nomes e estado.
+Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
+histórico, os detalhes avisam que o servidor precisa ser atualizado.
 
 ## Tema
 

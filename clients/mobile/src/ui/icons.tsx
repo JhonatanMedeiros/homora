@@ -30,3 +30,5 @@ export const RefreshIcon = icon(
 export const StarIcon = icon(
   'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z',
 );
+export const OpenIcon = icon('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6');
+export const BackIcon = icon('M19 12H5M11 18l-6-6 6-6');

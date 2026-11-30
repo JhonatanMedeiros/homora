@@ -18,9 +18,9 @@ store: you install their APK files yourself.
 ## What a device token can read
 
 A token reads, and cannot change, the names of your services, their state (including slow ones), maintenance and
-incidents in progress, groups, favorites, icons and the **addresses** of each card and its extra links. It does not read
-check addresses, check settings, failure details, descriptions or passwords, and a user or password written inside an
-address is removed.
+incidents in progress, groups, favorites, icons, the **addresses** of each card and its extra links, and the history of
+each service: availability, latency and when its latest incidents started and ended. It does not read check addresses,
+check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
 and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows only names and state.
@@ -62,17 +62,20 @@ services: the app asks for no camera permission, and the first use may need a mo
 
 The **Services** section shows a summary and a card for each service, in the same groups as the web.
 
-- **Open a service:** tap its card. It opens in the phone's browser, using the address of the card, which the phone
-  must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https` addresses open.
+- **Open a service:** tap the arrow on its card. It opens in the phone's browser, using the address of the card, which
+  the phone must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https` addresses open.
 - **Find:** search by name, or filter by **Needs attention** (offline, unknown, in maintenance or degraded) and
   **Favorites**.
-- **Favorites:** tap the star of a card. Until you change one, the favorites are the services pinned in the web. They
+- **Details:** tap a card to see availability, latency and the latest outages over 24 hours, 7 days or 30 days, its
+  other addresses and a button that opens it. Periods without checks show as without data, never as healthy.
+- **Favorites:** tap **Favorite** in the details of a service. Until you change one, the favorites are the services pinned in the web. They
   stay on this phone and change nothing on the server.
 - **Icons:** logos and built-in icons come with the app, and emoji and text are drawn as they are. An image address
   is loaded only when it is on your Homora server; otherwise the first letter is shown, so that no other site learns
   what you run.
 
-With an older Homora server the phone shows names and state only.
+With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
+details say that the server needs an update.
 
 ## Theme
 

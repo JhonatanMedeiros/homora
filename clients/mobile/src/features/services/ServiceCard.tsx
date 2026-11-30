@@ -2,7 +2,7 @@ import { layout, type NativeColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
-import { StarIcon } from '../../ui/icons';
+import { OpenIcon } from '../../ui/icons';
 import { ServiceIcon } from '../../ui/service-icon';
 import { statusColor } from '../../ui/status-color';
 import { useStyles, useTheme } from '../../ui/theme';
@@ -13,13 +13,11 @@ import { stateText } from './view';
 export function ServiceCard({
   service,
   serverUrl,
-  favorite,
-  onToggleFavorite,
+  onShow,
 }: {
   service: DeviceServiceStatus;
   serverUrl: string;
-  favorite: boolean;
-  onToggleFavorite: () => void;
+  onShow: () => void;
 }) {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
@@ -30,12 +28,9 @@ export function ServiceCard({
   return (
     <View style={[styles.card, service.status === 'unavailable' && { borderColor: colors.down }]}>
       <Pressable
-        accessible
-        accessibilityHint={url ? t('opensBrowser') : undefined}
         accessibilityLabel={[service.name, state, latency].filter(Boolean).join(', ')}
-        accessibilityRole={url ? 'link' : undefined}
-        disabled={!url}
-        onPress={url ? () => openAddress(url) : undefined}
+        accessibilityRole="button"
+        onPress={onShow}
         style={({ pressed }) => [styles.body, pressed && styles.pressed]}
       >
         <ServiceIcon
@@ -58,15 +53,17 @@ export function ServiceCard({
         </View>
         {latency ? <Text style={styles.latency}>{latency}</Text> : null}
       </Pressable>
-      <Pressable
-        accessibilityLabel={t(favorite ? 'removeFavorite' : 'addFavorite', { name: service.name })}
-        accessibilityRole="button"
-        accessibilityState={{ selected: favorite }}
-        onPress={onToggleFavorite}
-        style={styles.corner}
-      >
-        <StarIcon color={favorite ? colors.ember : colors.muted} filled={favorite} size={20} />
-      </Pressable>
+      {url ? (
+        <Pressable
+          accessibilityHint={t('opensBrowser')}
+          accessibilityLabel={t('openNamed', { name: service.name })}
+          accessibilityRole="link"
+          onPress={() => openAddress(url)}
+          style={({ pressed }) => [styles.corner, pressed && styles.pressed]}
+        >
+          <OpenIcon color={colors.muted} size={20} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
