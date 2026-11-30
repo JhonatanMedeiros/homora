@@ -1,9 +1,15 @@
 import { nativeDark, nativeLight, type NativeColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
-import type { ThemePreference } from '../../data/theme-preference.ts';
+import type { ThemePreference, WidgetScope } from '../../data/preference-values.ts';
 import type { Translate } from '../../i18n/messages.ts';
 
-export type WidgetRow = { name: string; state: string; tone: DeviceServiceStatus['status'] };
+export type WidgetRow = {
+  name: string;
+  state: string;
+  tone: DeviceServiceStatus['status'];
+  /** What a tap on the row asks of the app: `open:` followed by a link of this app. */
+  link: string;
+};
 
 export type WidgetPalette = Pick<NativeColors, 'ink' | 'muted' | 'card' | 'ok' | 'down'>;
 
@@ -11,6 +17,8 @@ export type WidgetPalette = Pick<NativeColors, 'ink' | 'muted' | 'card' | 'ok' |
 export type WidgetProps = {
   /** `system` follows the theme of the home screen. */
   theme: ThemePreference;
+  /** What a tap outside the rows asks of the app. */
+  link: string;
   palettes: { light: WidgetPalette; dark: WidgetPalette };
   title: string;
   message: string;
@@ -25,6 +33,15 @@ export type WidgetProps = {
 
 export const WIDGET_ROWS = 4;
 
+const OPEN_APP = 'open:homora://';
+
+/** The choices of this phone that decide how widgets look and what they show. */
+export type WidgetChoices = {
+  theme: ThemePreference;
+  scope: WidgetScope;
+  favorites: ReadonlySet<number>;
+};
+
 const empty = (
   message: string,
   updated: string,
@@ -32,6 +49,7 @@ const empty = (
   theme: ThemePreference,
 ): WidgetProps => ({
   theme,
+  link: OPEN_APP,
   palettes: { light: nativeLight, dark: nativeDark },
   title: t('appName'),
   message,
@@ -52,13 +70,33 @@ export const widgetMessage = (
   theme: ThemePreference,
 ) => empty(message, updated, t, theme);
 
+/** The services of the chosen scope. A group the server no longer has shows everything. */
+function scoped(status: DeviceStatus, t: Translate, { scope, favorites }: WidgetChoices) {
+  if (scope.kind === 'favorites')
+    return {
+      title: t('filterFavorites'),
+      none: t('noFavorites'),
+      services: status.services.filter((service) => favorites.has(service.id)),
+    };
+  const group =
+    scope.kind === 'group' ? status.groups.find((item) => item.id === scope.id) : undefined;
+  return {
+    title: group?.name ?? t('appName'),
+    none: t('noServices'),
+    services: group
+      ? status.services.filter((service) => service.groupId === group.id)
+      : status.services,
+  };
+}
+
 export function widgetProps(
   status: DeviceStatus,
   t: Translate,
   formatTime: (iso: string) => string,
-  theme: ThemePreference,
+  choices: WidgetChoices,
 ): WidgetProps {
-  const rows = status.services.slice(0, WIDGET_ROWS).map((service) => ({
+  const { title, none, services } = scoped(status, t, choices);
+  const rows = services.slice(0, WIDGET_ROWS).map((service) => ({
     name: service.name,
     state: service.maintenance
       ? t('maintenance')
@@ -70,17 +108,16 @@ export function widgetProps(
               : 'unknown',
         ),
     tone: service.status,
+    link: `${OPEN_APP}service/${service.id}`,
   }));
-  const hidden = status.services.length - rows.length;
+  const hidden = services.length - rows.length;
+  const count = (state: DeviceServiceStatus['status']) =>
+    services.filter((service) => service.status === state).length;
   return {
-    ...empty(
-      status.services.length > 0 ? '' : t('noServices'),
-      formatTime(status.generatedAt),
-      t,
-      theme,
-    ),
-    online: `${status.summary.online}/${status.summary.total}`,
-    offline: String(status.summary.offline),
+    ...empty(services.length > 0 ? '' : none, formatTime(status.generatedAt), t, choices.theme),
+    title,
+    online: `${count('available')}/${services.length}`,
+    offline: String(count('unavailable')),
     rows,
     more: hidden > 0 ? t('more', { count: hidden }) : '',
   };

@@ -168,6 +168,9 @@ overrides:
   vitepress>vite: 6.4.6
   '@esbuild-kit/core-utils>esbuild': 0.25.12
 
+patchedDependencies:
+  expo-widgets@58.0.30: 9f57a07658ab3e484565480db72162ceffacde3d65d8eb5e386332000db59d6b
+
 importers:
 
   .:
@@ -458,7 +461,7 @@ importers:
         version: 58.0.14(expo@58.1.0)(react-native@0.88.1)
       expo-widgets:
         specifier: ~58.0.30
-        version: 58.0.30(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)
+        version: 58.0.30(patch_hash=9f57a07658ab3e484565480db72162ceffacde3d65d8eb5e386332000db59d6b)(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -10780,7 +10783,7 @@ snapshots:
     optionalDependencies:
       '@babel/runtime': 7.29.13
       expo: 58.1.0(@babel/core@7.29.16)(@expo/metro-runtime@58.0.17)(expo-router@58.0.33)(expo-widgets@58.0.30)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
-      expo-widgets: 58.0.30(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)
+      expo-widgets: 58.0.30(patch_hash=9f57a07658ab3e484565480db72162ceffacde3d65d8eb5e386332000db59d6b)(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -11479,7 +11482,7 @@ snapshots:
       react-native: 0.88.1(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1)
       unimodules-app-loader: 58.0.2
 
-  expo-widgets@58.0.30(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0):
+  expo-widgets@58.0.30(patch_hash=9f57a07658ab3e484565480db72162ceffacde3d65d8eb5e386332000db59d6b)(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0):
     dependencies:
       '@expo/plist': 0.10.2
       '@expo/ui': 58.0.30(@babel/core@7.29.16)(expo@58.1.0)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)

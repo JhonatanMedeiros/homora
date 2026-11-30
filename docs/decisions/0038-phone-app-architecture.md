@@ -30,6 +30,12 @@ only.
 - **A theme provider** supplies the shared design tokens ([ADR 0035](0035-cross-platform-design.md)). The choice is
   system, light or dark and applies to native dialogs. Widgets receive both palettes and the choice, because their layout
   runs outside the app; with "system" they follow the home screen when they are next drawn.
+- **A widget tap opens the app through a patch of `expo-widgets`** (`patches/`). On Android, 58.0 offers only a button
+  that redraws the widget. The patch adds one case: a button whose target starts with `open:` starts this app, and only
+  this app, at that link. Rows link to their service and the rest of the widget to the app. The tap starts the app's
+  screens over: a link delivered to screens whose process Android had ended was lost.
+- **One widget choice per phone.** All, favorites or one group, chosen in Settings, applies to every widget:
+  `expo-widgets` offers no configuration per placed widget on Android.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences
@@ -37,4 +43,8 @@ only.
 - The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system`, `expo-image` and
   `expo-system-ui`.
 - A widget following the system theme may keep the previous colors until its next refresh.
-- Choosing a theme asks the server again, so widgets never redraw old numbers as current.
+- Choosing a theme, favorites or what widgets show asks the server again, so widgets never redraw old numbers as
+  current.
+- Updating `expo-widgets` requires checking the patch, and dropping it when the library can open links.
+- Widgets have no refresh button of their own: nothing runs the app from a widget tap without opening it. Opening the
+  app refreshes them.

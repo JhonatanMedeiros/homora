@@ -51,6 +51,10 @@ Add `-PreactNativeArchitectures=arm64-v8a` for a smaller APK for a current phone
 The phone pins `react-dom` as a development peer for Expo tooling, matching its React version even
 though the app itself renders native views.
 
+The workspace patches `expo-widgets` (`patches/`) so that a widget tap can open the app. When updating that package,
+redo the patch with `pnpm patch` or drop it if the library supports links
+([ADR 0038](../docs/decisions/0038-phone-app-architecture.md)).
+
 ## Watch
 
 ```sh

@@ -1,0 +1,47 @@
+diff --git a/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt b/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
+index 3df9e4a4d92155a00d3f5652d17d20be10bef1c1..6e22f74dc17f32e207d930615e4f97170a3f245c 100644
+--- a/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
++++ b/android/src/main/java/expo/modules/widgets/ExpoWidgetEmittableTree.kt
+@@ -295,8 +295,10 @@ private fun ImageContentScale.toGlanceContentScale(): ContentScale {
+ private fun ReadableMap.toPeekButton(converterContext: WidgetConverterContext, source: InteractionSource): Emittable {
+   val props = props<WidgetButtonProps>(converterContext)
+   val children = children()
+-  val action =
+-    props.target?.let { target -> WidgetInteraction(source, target).toGlanceAction(converterContext.applicationContext) }
++  val action = props.target?.let { target ->
++    openAppAction(converterContext.applicationContext, target)
++      ?: WidgetInteraction(source, target).toGlanceAction(converterContext.applicationContext)
++  }
+   val modifier = props.buttonModifier(converterContext)
+   val contentColor = props.contentColorProvider()
+   val textContent = children.textContent(converterContext) ?: props.label
+diff --git a/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt b/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
+index b0b6479c2292763fd18eaee78b5e8d2dc4234493..2c4d8374eeace42e7f401c8245776742f27e3147 100644
+--- a/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
++++ b/android/src/main/java/expo/modules/widgets/WidgetInteractionAction.kt
+@@ -5,6 +5,7 @@ import android.content.Intent
+ import android.net.Uri
+ import androidx.glance.action.Action
+ import androidx.glance.appwidget.action.actionSendBroadcast
++import androidx.glance.appwidget.action.actionStartActivity
+ import expo.modules.widgets.notifications.ExpoWidgetsNotificationReceiver
+ 
+ internal const val WIDGET_INTERACTION_ACTION = "expo.modules.widgets.ACTION_WIDGET_INTERACTION"
+@@ -52,6 +53,17 @@ internal fun WidgetInteraction.toGlanceAction(context: Context): Action {
+   return actionSendBroadcast(intent)
+ }
+ 
++// Homora patch: a button whose target is `open:<link>` opens this app at that link. Only this app can
++// receive it. The task starts over, because a link delivered to a task whose process Android ended
++// arrives before JavaScript listens and is lost.
++internal fun openAppAction(context: Context, target: String): Action? {
++  if (!target.startsWith("open:")) return null
++  val intent = Intent(Intent.ACTION_VIEW, Uri.parse(target.removePrefix("open:")))
++    .setPackage(context.packageName)
++    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
++  return actionStartActivity(intent)
++}
++
+ internal object WidgetsInteraction {
+   fun handle(context: Context, source: String, target: String) {
+     val layout = WidgetsLayoutRegistry.layout(context, source) ?: return

@@ -92,6 +92,12 @@ Under **Settings › Appearance** the phone app can follow the **System** theme 
 use the same choice. With **System**, a widget may keep the previous colors until its next refresh. The watch app is
 always dark.
 
+## Use the widgets
+
+Tap a service in the list widget to open its details; tap anywhere else on a widget to open the app, which also updates
+the widgets. Under **Settings › Widgets** choose what they show: all services, your favorites or one group. The choice
+applies to every widget on the phone. Widgets have no refresh button of their own.
+
 ## Add the widgets, tile and complication
 
 - **Widgets:** long-press the phone's home screen, open Widgets and choose Homora. The compact one fits a

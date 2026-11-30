@@ -13,6 +13,7 @@ test('Android CI runs for the phone, its shared tokens, and its workflow', () =>
     'packages/design-tokens/tokens.json',
     'packages/device-contract/fixtures/status.json',
     'packages/icons/src/index.ts',
+    'patches/expo-widgets@58.0.30.patch',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     'package.json',

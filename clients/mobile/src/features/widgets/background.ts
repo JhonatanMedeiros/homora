@@ -2,11 +2,13 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import type { FetchResult } from '../../data/api';
+import { loadFavorites } from '../../data/favorites';
 import { loadPreferences } from '../../data/preferences';
 import { loadConnection } from '../../data/storage';
 import { syncStatus } from '../../data/sync';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey } from '../../i18n/messages';
+import { favoriteIds } from '../services/cards';
 import { widgetMessage, widgetProps, type WidgetProps } from './props';
 import { compactWidget, servicesWidget, summaryWidget } from './widgets';
 
@@ -26,18 +28,14 @@ function draw(props: WidgetProps) {
   }
 }
 
-export function showOnWidgets(result: FetchResult) {
-  const { theme } = loadPreferences();
-  draw(
-    result.ok
-      ? widgetProps(result.status, t, formatTime, theme)
-      : widgetMessage(
-          t(failureKey[result.failure]),
-          formatTime(new Date().toISOString()),
-          t,
-          theme,
-        ),
-  );
+export function showOnWidgets(result: FetchResult, serverUrl: string) {
+  const { theme, widgets } = loadPreferences();
+  if (!result.ok)
+    return draw(
+      widgetMessage(t(failureKey[result.failure]), formatTime(new Date().toISOString()), t, theme),
+    );
+  const favorites = favoriteIds(result.status.services, loadFavorites(serverUrl));
+  draw(widgetProps(result.status, t, formatTime, { theme, scope: widgets, favorites }));
 }
 
 export const clearWidgets = () => draw(widgetMessage(t('openApp'), '', t, loadPreferences().theme));
@@ -47,7 +45,7 @@ export async function refreshWidgets() {
   const connection = await loadConnection();
   if (!connection) return clearWidgets();
   const result = await syncStatus(connection);
-  if (result) showOnWidgets(result);
+  if (result) showOnWidgets(result, connection.url);
   return result;
 }
 

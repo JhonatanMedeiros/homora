@@ -2457,6 +2457,16 @@ data: a connection stored by an earlier build surviving the update, the back ges
 connecting again, the dark choice surviving a restart, both themes in the app and the service list widget. Pending:
 physical devices, screen readers, the other two widgets in the light theme, and sending to a paired watch.
 
+On 2026-11-30 the phone app gained service cards with groups, favorites and search, a service detail, the history of
+incidents and maintenance, and widgets that open the app or a service and show all services, the favorites or one group
+([ADR 0038](decisions/0038-phone-app-architecture.md)). Two device routes were added. Verified with automated tests, a
+release build and a software-emulated Android 15 phone against a local server with synthetic data: the cards, a detail,
+the incidents list with an open outage and scheduled maintenance, a widget row opening its service with the app running
+and with its process ended, the widget background opening the app, and the list widget showing a group and the favorites
+in the light theme. Not included: a refresh button on widgets and a choice per placed widget, which `expo-widgets` does
+not support on Android. Pending: physical devices, screen readers, narrow screens and large text, taps on the summary
+and compact widgets, widgets placed by an earlier release, and background refresh over time.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

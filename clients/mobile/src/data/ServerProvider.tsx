@@ -12,6 +12,7 @@ import { AppState } from 'react-native';
 import { wearSync } from '../../modules/wear-sync';
 import {
   clearWidgets,
+  refreshWidgets,
   showOnWidgets,
   startBackgroundRefresh,
   stopBackgroundRefresh,
@@ -19,6 +20,7 @@ import {
 import type { Connection, FetchFailure } from './api';
 import { clearAnswer, loadAnswer } from './cache';
 import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
+import { savePreferences } from './preferences';
 import { clearConnection, loadConnection, saveConnection } from './storage';
 import { syncStatus } from './sync';
 
@@ -75,7 +77,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     if (!connection) return;
     const result = await syncStatus(connection);
     if (!result) return;
-    showOnWidgets(result);
+    showOnWidgets(result, connection.url);
     if (result.ok) setStatus(result.status);
     else if (result.failure === 'unauthorized') setStatus(null);
     setFailure(result.ok ? null : result.failure);
@@ -111,6 +113,8 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     // After the connection, so that an answer still arriving cannot write it again.
     clearAnswer();
     clearFavorites();
+    // A group belongs to the server being left.
+    savePreferences({ widgets: { kind: 'all' } });
     setStatus(null);
     setFailure(null);
     setChosenFavorites(null);
@@ -125,6 +129,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
       if (!connection) return;
       saveFavorites(connection.url, ids);
       setChosenFavorites(ids);
+      void attempt(refreshWidgets());
     },
     [connection],
   );

@@ -1,10 +1,11 @@
-import { Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { Button, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import {
   background,
   cornerRadius,
   fillMaxSize,
   fillMaxWidth,
   height,
+  padding,
   paddingAll,
   width,
 } from '@expo/ui/jetpack-compose/modifiers';
@@ -14,6 +15,9 @@ import type { WidgetProps } from './props';
 // A widget layout is serialized and runs on its own: it can use only its props, its environment and
 // the imported components, never values from this file. That is why each layout picks its palette
 // itself, from the ones the refresh passes as props.
+//
+// A tap is a `Button` whose `target` starts with `open:`, which the patched expo-widgets turns into
+// opening the app at that link (see patches/). Snapshots drawn by earlier versions carry no link.
 
 function ServicesLayout(props: WidgetProps, environment: WidgetEnvironment) {
   'widget';
@@ -27,47 +31,55 @@ function ServicesLayout(props: WidgetProps, environment: WidgetEnvironment) {
     unknown: muted,
   };
   return (
-    <Column
-      modifiers={[
-        fillMaxSize(),
-        background(palette?.card ?? 'black'),
-        cornerRadius(24),
-        paddingAll(12),
-      ]}
-    >
-      <Row modifiers={[fillMaxWidth()]}>
-        <Text color={ink} style={{ fontSize: 16, fontWeight: 'bold' }}>
-          {`${props.title ?? 'Homora'}  `}
-        </Text>
-        <Text color={muted} style={{ fontSize: 12 }}>
-          {props.updated ?? ''}
-        </Text>
-      </Row>
-      <Spacer modifiers={[height(8)]} />
-      {props.message ? (
-        <Text color={muted} style={{ fontSize: 14 }}>
-          {props.message}
-        </Text>
-      ) : null}
-      {(props.rows ?? []).map((row, index) => (
-        <Row key={`${index}`} modifiers={[fillMaxWidth()]}>
-          <Text color={tones[row.tone]} style={{ fontSize: 14 }}>
-            {'■ '}
+    <Button modifiers={[fillMaxSize()]} {...{ target: props.link ?? 'open:homora://' }}>
+      <Column
+        modifiers={[
+          fillMaxSize(),
+          background(palette?.card ?? 'black'),
+          cornerRadius(24),
+          paddingAll(12),
+        ]}
+      >
+        <Row modifiers={[fillMaxWidth()]}>
+          <Text color={ink} style={{ fontSize: 16, fontWeight: 'bold' }}>
+            {`${props.title ?? 'Homora'}  `}
           </Text>
-          <Text color={ink} maxLines={1} style={{ fontSize: 14 }}>
-            {`${row.name} · `}
-          </Text>
-          <Text color={tones[row.tone]} maxLines={1} style={{ fontSize: 14 }}>
-            {row.state}
+          <Text color={muted} style={{ fontSize: 12 }}>
+            {props.updated ?? ''}
           </Text>
         </Row>
-      ))}
-      {props.more ? (
-        <Text color={muted} style={{ fontSize: 12 }}>
-          {props.more}
-        </Text>
-      ) : null}
-    </Column>
+        <Spacer modifiers={[height(8)]} />
+        {props.message ? (
+          <Text color={muted} style={{ fontSize: 14 }}>
+            {props.message}
+          </Text>
+        ) : null}
+        {(props.rows ?? []).map((row, index) => (
+          <Button
+            key={`${index}`}
+            modifiers={[fillMaxWidth()]}
+            {...{ target: row.link ?? 'open:homora://' }}
+          >
+            <Row modifiers={[fillMaxWidth(), padding(0, 2, 0, 2)]}>
+              <Text color={tones[row.tone]} style={{ fontSize: 14 }}>
+                {'■ '}
+              </Text>
+              <Text color={ink} maxLines={1} style={{ fontSize: 14 }}>
+                {`${row.name} · `}
+              </Text>
+              <Text color={tones[row.tone]} maxLines={1} style={{ fontSize: 14 }}>
+                {row.state}
+              </Text>
+            </Row>
+          </Button>
+        ))}
+        {props.more ? (
+          <Text color={muted} style={{ fontSize: 12 }}>
+            {props.more}
+          </Text>
+        ) : null}
+      </Column>
+    </Button>
   );
 }
 
@@ -78,28 +90,30 @@ function SummaryLayout(props: WidgetProps, environment: WidgetEnvironment) {
   const ink = palette?.ink ?? 'white';
   const muted = palette?.muted ?? 'gray';
   return (
-    <Column
-      modifiers={[
-        fillMaxSize(),
-        background(palette?.card ?? 'black'),
-        cornerRadius(24),
-        paddingAll(12),
-      ]}
-    >
-      <Text color={ink} style={{ fontSize: 28, fontWeight: 'bold' }}>
-        {props.online ?? '–'}
-      </Text>
-      <Text color={palette?.ok ?? 'green'} style={{ fontSize: 13 }}>
-        {`■ ${props.onlineLabel ?? 'online'}`}
-      </Text>
-      <Spacer modifiers={[height(8), width(1)]} />
-      <Text color={palette?.down ?? 'red'} style={{ fontSize: 13 }}>
-        {`■ ${props.offline ?? '–'} ${props.offlineLabel ?? 'offline'}`}
-      </Text>
-      <Text color={muted} maxLines={2} style={{ fontSize: 11 }}>
-        {props.message || (props.updated ?? '')}
-      </Text>
-    </Column>
+    <Button modifiers={[fillMaxSize()]} {...{ target: props.link ?? 'open:homora://' }}>
+      <Column
+        modifiers={[
+          fillMaxSize(),
+          background(palette?.card ?? 'black'),
+          cornerRadius(24),
+          paddingAll(12),
+        ]}
+      >
+        <Text color={ink} style={{ fontSize: 28, fontWeight: 'bold' }}>
+          {props.online ?? '–'}
+        </Text>
+        <Text color={palette?.ok ?? 'green'} style={{ fontSize: 13 }}>
+          {`■ ${props.onlineLabel ?? 'online'}`}
+        </Text>
+        <Spacer modifiers={[height(8), width(1)]} />
+        <Text color={palette?.down ?? 'red'} style={{ fontSize: 13 }}>
+          {`■ ${props.offline ?? '–'} ${props.offlineLabel ?? 'offline'}`}
+        </Text>
+        <Text color={muted} maxLines={2} style={{ fontSize: 11 }}>
+          {props.message || (props.updated ?? '')}
+        </Text>
+      </Column>
+    </Button>
   );
 }
 
@@ -112,33 +126,35 @@ function CompactLayout(props: WidgetProps, environment: WidgetEnvironment) {
   // One cell fits two short lines: the count, then what needs attention.
   const down = props.offline !== '0' && props.offline !== '–';
   return (
-    <Column
-      modifiers={[
-        fillMaxSize(),
-        background(palette?.card ?? 'black'),
-        cornerRadius(20),
-        paddingAll(8),
-      ]}
-    >
-      <Text color={ink} maxLines={1} style={{ fontSize: 20, fontWeight: 'bold' }}>
-        {props.online ?? '–'}
-      </Text>
-      {props.message ? (
-        <Text color={muted} maxLines={2} style={{ fontSize: 10 }}>
-          {props.message}
+    <Button modifiers={[fillMaxSize()]} {...{ target: props.link ?? 'open:homora://' }}>
+      <Column
+        modifiers={[
+          fillMaxSize(),
+          background(palette?.card ?? 'black'),
+          cornerRadius(20),
+          paddingAll(8),
+        ]}
+      >
+        <Text color={ink} maxLines={1} style={{ fontSize: 20, fontWeight: 'bold' }}>
+          {props.online ?? '–'}
         </Text>
-      ) : (
-        <Text
-          color={down ? (palette?.down ?? 'red') : (palette?.ok ?? 'green')}
-          maxLines={2}
-          style={{ fontSize: 11 }}
-        >
-          {down
-            ? `■ ${props.offline} ${props.offlineLabel ?? 'offline'}`
-            : `■ ${props.onlineLabel ?? 'online'}`}
-        </Text>
-      )}
-    </Column>
+        {props.message ? (
+          <Text color={muted} maxLines={2} style={{ fontSize: 10 }}>
+            {props.message}
+          </Text>
+        ) : (
+          <Text
+            color={down ? (palette?.down ?? 'red') : (palette?.ok ?? 'green')}
+            maxLines={2}
+            style={{ fontSize: 11 }}
+          >
+            {down
+              ? `■ ${props.offline} ${props.offlineLabel ?? 'offline'}`
+              : `■ ${props.onlineLabel ?? 'online'}`}
+          </Text>
+        )}
+      </Column>
+    </Button>
   );
 }
 

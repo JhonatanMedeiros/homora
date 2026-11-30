@@ -94,6 +94,12 @@ Em **Ajustes › Aparência** o app do celular pode seguir o tema do **Sistema**
 widgets usam a mesma escolha. Com **Sistema**, um widget pode manter as cores anteriores até a próxima atualização. O
 app do relógio é sempre escuro.
 
+## Usar os widgets
+
+Toque em um serviço no widget de lista para abrir os detalhes; toque em qualquer outro ponto de um widget para abrir o
+app, o que também atualiza os widgets. Em **Ajustes › Widgets** escolha o que eles mostram: todos os serviços, os
+favoritos ou um grupo. A escolha vale para todos os widgets do celular. Os widgets não têm botão de atualizar próprio.
+
 ## Adicionar widgets, bloco e complicação
 
 - **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora. O compacto ocupa

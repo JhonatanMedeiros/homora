@@ -44,6 +44,7 @@ jobs:
           # The Android project is generated, so its dependencies follow these files.
           cache-dependency-path: |
             pnpm-lock.yaml
+            patches/**
             clients/mobile/modules/*/android/build.gradle
       - run: pnpm install --frozen-lockfile
         working-directory: .

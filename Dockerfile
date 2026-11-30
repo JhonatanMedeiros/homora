@@ -2,12 +2,17 @@
 FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS base
 WORKDIR /app
 RUN corepack enable
+# The images leave out the phone app, so the patches of its dependencies go unused here. Outside
+# Docker an unused patch stays an error, which catches an update that drops one.
+ENV pnpm_config_allow_unused_patches=true
 
 # Dependencies are installed in their own stage so the layer survives source edits.
 # Only the lockfile and the workspace manifests are copied here: changing application
 # code does not invalidate the install, which is the most expensive step of the build.
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# The install checks that every patch named by the workspace exists.
+COPY patches ./patches
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
 COPY packages/db/package.json ./packages/db/package.json
