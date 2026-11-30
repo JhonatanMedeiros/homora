@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.8.0](https://github.com/JhonatanMedeiros/homora/compare/v0.7.0...v0.8.0) (2026-11-30)
+
+
+### 🚀 New features
+
+* add Android phone and Wear OS status apps ([#398](https://github.com/JhonatanMedeiros/homora/issues/398)) ([a73294d](https://github.com/JhonatanMedeiros/homora/commit/a73294d0e54c0c781980c9e9d737463f47e25c2b))
+* pair the phone app by QR code and add smaller widgets ([#403](https://github.com/JhonatanMedeiros/homora/issues/403)) ([146e3d9](https://github.com/JhonatanMedeiros/homora/commit/146e3d9869c6939db00029b0cb6311da8ec7227c))
+* share design tokens across web and Android ([#405](https://github.com/JhonatanMedeiros/homora/issues/405)) ([740833b](https://github.com/JhonatanMedeiros/homora/commit/740833be35324e589209957d25ccc5e0b28c378a))
+* show Docker containers that need attention ([#406](https://github.com/JhonatanMedeiros/homora/issues/406)) ([8ea02c0](https://github.com/JhonatanMedeiros/homora/commit/8ea02c050f333c10327ab023d13a971dbb72273c))
+
+
+### 🔐 Security
+
+* **mobile:** override minimatch to fix GHSA-g3hv-75wg-m249 ([#402](https://github.com/JhonatanMedeiros/homora/issues/402)) ([355c0df](https://github.com/JhonatanMedeiros/homora/commit/355c0df0abd0fc4f09c7e72a7b5e431280292d39))
+
+
+### 🧩 Dependencies
+
+* bump @testing-library/jest-dom from 7.0.1 to 8.0.0 ([#395](https://github.com/JhonatanMedeiros/homora/issues/395)) ([dccf2b7](https://github.com/JhonatanMedeiros/homora/commit/dccf2b730c58bb13d4ebe22c38e28bb101d26c66))
+* bump the minor-and-patch group across 1 directory with 19 updates ([#400](https://github.com/JhonatanMedeiros/homora/issues/400)) ([584dfb3](https://github.com/JhonatanMedeiros/homora/commit/584dfb3298b07c7cf5d68f9eb981242d986184c0))
+* bump typescript from 6.0.3 to 7.0.2 ([#396](https://github.com/JhonatanMedeiros/homora/issues/396)) ([ba572dd](https://github.com/JhonatanMedeiros/homora/commit/ba572dd3ba0af8a50effd36c74f819ba7eb4198b))
+
+
+### 📝 Documentation
+
+* standardize agent instructions and add branch checks ([#399](https://github.com/JhonatanMedeiros/homora/issues/399)) ([851a7ee](https://github.com/JhonatanMedeiros/homora/commit/851a7ee50873b312c63ade1b63ec2dffbdda30be))
+* sync the integration and widget catalogs ([#407](https://github.com/JhonatanMedeiros/homora/issues/407)) ([fa65864](https://github.com/JhonatanMedeiros/homora/commit/fa6586464a07f97be42a19a0ae56777c657c5357))
+
 ## [0.7.0](https://github.com/JhonatanMedeiros/homora/compare/v0.6.0...v0.7.0) (2026-11-29)
 
 
