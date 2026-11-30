@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 private const val BODY = """
 {"version":1,"generatedAt":"2026-01-01T00:00:00.000Z",
@@ -28,6 +29,17 @@ class StatusTest {
         assertEquals(listOf("Files", "Media"), status.services.map { it.name })
         assertEquals(Availability.UNAVAILABLE, status.services[0].availability)
         assertNull(status.services[1].downSince)
+    }
+
+    // The server and phone tests read the same files.
+    @Test
+    fun readsTheAnswerOfCurrentAndOlderServers() {
+        for (name in listOf("status.json", "status-v0.8.json")) {
+            val status = parseStatus(File(System.getProperty("homora.contract"), name).readText())!!
+            assertEquals(4, status.total)
+            assertEquals(listOf("Files", "Backup", "Media", "Photos"), status.services.map { it.name })
+            assertEquals("2025-12-31T00:00:00.000Z", status.services[0].downSince)
+        }
     }
 
     @Test

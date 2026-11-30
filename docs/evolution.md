@@ -2445,6 +2445,11 @@ was added on 2026-11-30 and is not yet verified on a device. On 2026-11-30 a CI 
 signed APKs to releases were added; signing and attaching are pending validation on the first release with the signing
 secrets.
 
+On 2026-11-30 the device status gained degraded state, groups, favorites, icons and the addresses of each service, and
+its types moved to `@homora/device-contract` ([ADR 0037](decisions/0037-device-contract.md)). The apps do not show the
+new data yet. Verified with automated server, contract, phone and watch tests over the same JSON examples. Pending: the
+Homora 0.8.0 apps against the updated server on devices.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

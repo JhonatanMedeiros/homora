@@ -1,6 +1,5 @@
-import { parseDeviceStatus, type DeviceStatus } from './status.ts';
+import { DEVICE_STATUS_PATH, parseDeviceStatus, type DeviceStatus } from '@homora/device-contract';
 
-export const STATUS_PATH = '/api/device/status';
 const TIMEOUT_MS = 10_000;
 /** The computer that runs the Android emulator, and the device itself. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
@@ -33,8 +32,6 @@ export function normalizeServerUrl(input: string, allowLocalHttp: boolean): stri
   return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, '')}`;
 }
 
-export const isTokenShaped = (token: string) => /^hmd_[A-Za-z0-9_-]{20,}$/.test(token);
-
 export async function fetchStatus(
   connection: Connection,
   request: typeof fetch = fetch,
@@ -42,7 +39,7 @@ export async function fetchStatus(
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
-    const response = await request(`${connection.url}${STATUS_PATH}`, {
+    const response = await request(`${connection.url}${DEVICE_STATUS_PATH}`, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${connection.token}` },
       signal: abort.signal,
     });

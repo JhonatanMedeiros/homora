@@ -321,6 +321,8 @@ export function createIncidentStore(
     serviceExists(serviceId: number) {
       return db.prepare('SELECT 1 FROM monitors WHERE id=?').get(serviceId) !== undefined;
     },
+    /** Only services whose settings differ from the defaults. */
+    settings: readSettings,
     settingsOf(serviceId: number): MonitorSettings {
       return readSettings().get(serviceId) ?? DEFAULT_MONITOR_SETTINGS;
     },

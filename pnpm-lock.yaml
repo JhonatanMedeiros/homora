@@ -238,6 +238,9 @@ importers:
       '@homora/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@homora/device-contract':
+        specifier: workspace:*
+        version: link:../../packages/device-contract
       '@homora/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -408,6 +411,9 @@ importers:
       '@homora/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@homora/device-contract':
+        specifier: workspace:*
+        version: link:../../packages/device-contract
       expo:
         specifier: ~58.1.0
         version: 58.1.0(@babel/core@7.29.16)(expo-widgets@58.0.30)(react-dom@19.3.0)(react-native@0.88.1)(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
@@ -467,6 +473,15 @@ importers:
 
   packages/design-tokens: {}
 
+  packages/device-contract:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   packages/i18n:
     devDependencies:
       typescript:
@@ -500,6 +515,9 @@ importers:
 
   packages/shared:
     dependencies:
+      '@homora/device-contract':
+        specifier: workspace:*
+        version: link:../device-contract
       '@homora/icons':
         specifier: workspace:*
         version: link:../icons

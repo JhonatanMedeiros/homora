@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  devicePairing,
+  isOpenableUrl,
+  parseDeviceStatus,
+  readDevicePairing,
+  type DeviceStatus,
+} from './index.js';
+
+const fixture = (name: string): unknown =>
+  JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
+const current = () => fixture('status') as DeviceStatus;
+
+describe('device status contract', () => {
+  it('reads the answer of the current server unchanged', () => {
+    expect(parseDeviceStatus(current())).toEqual(current());
+  });
+
+  it('reads the answer of an older server, with nothing in the later fields', () => {
+    const status = parseDeviceStatus(fixture('status-v0.8'));
+    expect(status).toMatchObject({ features: [], groups: [], summary: { degraded: 0 } });
+    expect(status?.services[0]).toMatchObject({
+      name: 'Files',
+      status: 'unavailable',
+      degraded: false,
+      groupId: null,
+      pinned: false,
+      icon: '',
+      url: null,
+      links: [],
+    });
+  });
+
+  it('drops addresses an app must not open and features it does not know', () => {
+    const answer = current();
+    const status = parseDeviceStatus({
+      ...answer,
+      features: ['cards', 'actions'],
+      groups: [{ id: 'x' }, ...answer.groups],
+      services: [
+        {
+          ...answer.services[0],
+          url: 'javascript:alert(1)',
+          links: [
+            { name: 'a', url: 'https://user:secret@example.com/' },
+            { name: 'b', url: 'https://example.com/' },
+          ],
+        },
+      ],
+    });
+    expect(status?.features).toEqual(['cards']);
+    expect(status?.groups).toEqual(answer.groups);
+    expect(status?.services[0]).toMatchObject({
+      url: null,
+      links: [{ name: 'b', type: null, url: 'https://example.com/' }],
+    });
+  });
+
+  it('refuses what is not the contract', () => {
+    const answer = current();
+    for (const value of [
+      null,
+      'text',
+      { ...answer, version: 2 },
+      { ...answer, summary: {} },
+      { ...answer, services: [{ ...answer.services[0], status: 'degraded' }] },
+      { ...answer, services: [{ id: 1 }] },
+    ])
+      expect(parseDeviceStatus(value)).toBeNull();
+  });
+
+  it('opens only web addresses without credentials', () => {
+    expect(isOpenableUrl('http://nas.local:8080/path?x=1')).toBe(true);
+    for (const value of ['ftp://example.com', 'intent://x', 'https://a:b@example.com', '', 1])
+      expect(isOpenableUrl(value)).toBe(false);
+  });
+});
+
+describe('pairing code', () => {
+  const token = `hmd_${'a'.repeat(32)}`;
+
+  it('keeps its format', () => {
+    const text = devicePairing('https://homora.example.com', token);
+    expect(text).toBe(`{"homora":1,"url":"https://homora.example.com","token":"${token}"}`);
+    expect(readDevicePairing(text)).toEqual({ url: 'https://homora.example.com', token });
+  });
+
+  it('refuses other texts and later versions', () => {
+    for (const text of [
+      '',
+      'null',
+      'https://homora.example.com',
+      JSON.stringify({ homora: 2, url: 'https://x.example.com', token }),
+      JSON.stringify({ homora: 1, url: 1, token }),
+      devicePairing('https://homora.example.com', 'hmd_short'),
+    ])
+      expect(readDevicePairing(text)).toBeNull();
+  });
+});

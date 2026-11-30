@@ -15,6 +15,17 @@ store: you install their APK files yourself.
   Plain HTTP and self-signed certificates are refused. See [deployment](deployment.md); a reachable address does not by
   itself make an installation safe to expose.
 
+## What a device token can read
+
+A token reads, and cannot change, the names of your services, their state (including slow ones), maintenance and
+incidents in progress, groups, favorites, icons and the **addresses** of each card and its extra links. It does not read
+check addresses, check settings, failure details, descriptions or passwords, and a user or password written inside an
+address is removed.
+
+Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
+and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The current apps show names and state;
+the other data is for features that follow.
+
 ## Install
 
 A [release](https://github.com/JhonatanMedeiros/homora/releases) may include two files, `homora-phone-<version>.apk`

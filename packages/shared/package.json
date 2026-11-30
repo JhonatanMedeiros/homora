@@ -13,6 +13,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@homora/device-contract": "workspace:*",
     "@homora/integrations": "workspace:*",
     "@homora/icons": "workspace:*",
     "@homora/utils": "workspace:*"

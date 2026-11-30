@@ -7,7 +7,7 @@ const code = (fields: object) =>
   JSON.stringify({ homora: 1, url: 'https://homora.example.com', token, ...fields });
 
 test('reads the address and token of a pairing code', () => {
-  // Written as the server writes it (apps/backend/src/devices.test.ts).
+  // Written as the server writes it (packages/device-contract/src/contract.test.ts).
   const text = `{"homora":1,"url":"https://homora.example.com","token":"${token}"}`;
   assert.deepEqual(parsePairing(text, false), { url: 'https://homora.example.com', token });
 });

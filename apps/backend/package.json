@@ -11,6 +11,7 @@
     "mcp": "node dist/mcp-server.js"
   },
   "dependencies": {
+    "@homora/device-contract": "workspace:*",
     "@better-auth/passkey": "1.7.28",
     "@fastify/rate-limit": "^11.3.0",
     "@homora/db": "workspace:*",

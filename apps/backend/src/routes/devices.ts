@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
-import { DEVICE_NAME_MAX, DEVICE_STATUS_PATH, type DeviceStatus } from '@homora/shared';
+import { DEVICE_STATUS_PATH, type DeviceStatus } from '@homora/device-contract';
+import { DEVICE_NAME_MAX } from '@homora/shared';
 import type { createAuth } from '../auth.js';
 import type { AuditLog } from '../audit.js';
-import { DeviceLimitError, type createDeviceStore } from '../devices.js';
+import { DeviceLimitError, type createDeviceStore } from '../devices/index.js';
 import { errorBody, sendSanitizedError } from '../api-error.js';
 
 export const DEVICE_RATE_LIMIT = { max: 120, timeWindow: '1 minute' } as const;

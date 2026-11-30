@@ -1,4 +1,6 @@
-export type Availability = 'available' | 'unavailable' | 'unknown';
+import type { Availability } from '@homora/device-contract';
+
+export type { Availability };
 
 /** Health probe status reason from monitor; absent in responses from older versions. */
 export type StatusReason =

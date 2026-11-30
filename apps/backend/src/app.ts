@@ -72,9 +72,9 @@ import { createMonitoringTrustStore } from './monitoring/index.js';
 import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
 import { createWeatherService } from './weather/index.js';
 import { registerWeatherRoutes } from './routes/weather.js';
-import { createDeviceStore, deviceStatus } from './devices.js';
+import { createDeviceStore, deviceStatus } from './devices/index.js';
 import { registerDeviceRoutes } from './routes/devices.js';
-import { DEVICE_STATUS_PATH } from '@homora/shared';
+import { DEVICE_READ_PATHS } from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
@@ -282,8 +282,8 @@ export function createApp(
       // The one anonymous exception: exact path, read-only.
       !(request.method === 'GET' && path === PUBLIC_STATUS_PATH) &&
       !(request.method === 'GET' && path === HEALTH_PATH) &&
-      // Checks the device token itself instead of the web session.
-      !(request.method === 'GET' && path === DEVICE_STATUS_PATH) &&
+      // These check the device token themselves instead of the web session.
+      !(request.method === 'GET' && DEVICE_READ_PATHS.includes(path)) &&
       !(await auth.session(request.headers))
     )
       return reply.code(401).send(errorBody('auth-required'));
@@ -420,6 +420,7 @@ export function createApp(
   invalidateIntegrationWidgetCache = widgetSourceCache.invalidateIntegration;
   registerServiceMaintenanceRoutes(app, maintenance, serviceMonitor, auth, audit, sqlite);
   registerServiceTagRoutes(app, tagStore);
+  const attention = createServiceAttention(sqlite);
   registerServiceConfigurationRoutes(
     app,
     configuration,
@@ -428,7 +429,7 @@ export function createApp(
     publicStatus,
     auth,
     audit,
-    createServiceAttention(sqlite),
+    attention,
     measurement,
   );
   registerProbeRoutes(app, createProbeStore(sqlite), serviceMonitor, auth, audit);
@@ -461,11 +462,15 @@ export function createApp(
     app,
     createDeviceStore(sqlite),
     () =>
-      deviceStatus(
-        configuration.listServices(),
-        measurement.present(serviceMonitor.snapshot()),
-        incidents.open(),
-      ),
+      deviceStatus({
+        services: configuration.listServices(),
+        groups: configuration.listGroups(),
+        pages: configuration.listPages(),
+        states: measurement.present(serviceMonitor.snapshot()),
+        incidents: incidents.open(),
+        settings: incidents.settings(),
+        pins: { ids: attention.pinnedIds(), order: attention.pinnedOrder() },
+      }),
     auth,
     audit,
   );

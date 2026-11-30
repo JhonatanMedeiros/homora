@@ -47,6 +47,9 @@ jobs:
             clients/mobile/modules/*/android/build.gradle
       - run: pnpm install --frozen-lockfile
         working-directory: .
+      # The phone app imports the compiled contract.
+      - run: pnpm --filter @homora/device-contract build
+        working-directory: .
       - run: pnpm test
       - run: pnpm type-check
       # Signs this build only. Releases are signed again with the project key in release-apps.yml,
