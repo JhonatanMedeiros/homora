@@ -15,6 +15,10 @@ export const en = {
   'devices.once': 'Copy it now: it will not be shown again.',
   'devices.token': 'Device token',
   'devices.copy': 'Copy token',
+  'devices.qrHint':
+    'In the phone app, tap Scan QR code. Anyone who sees this code can use the token.',
+  'devices.qrLabel': 'QR code to connect the phone app',
+  'devices.qrNeedsHttps': 'Open Homora over HTTPS to connect the phone app with a QR code.',
   'devices.copyFailed': 'Could not copy. Select the token and copy it by hand.',
   'devices.done': 'Done',
   'devices.list': 'Devices with access',
@@ -51,6 +55,10 @@ export const ptBR: Record<keyof typeof en, string> = {
   'devices.once': 'Copie agora: ele não será mostrado novamente.',
   'devices.token': 'Token do dispositivo',
   'devices.copy': 'Copiar token',
+  'devices.qrHint':
+    'No app do celular, toque em Ler QR code. Quem vir este código pode usar o token.',
+  'devices.qrLabel': 'QR code para conectar o app do celular',
+  'devices.qrNeedsHttps': 'Abra o Homora por HTTPS para conectar o app do celular com um QR code.',
   'devices.copyFailed': 'Não foi possível copiar. Selecione o token e copie manualmente.',
   'devices.done': 'Concluir',
   'devices.list': 'Dispositivos com acesso',

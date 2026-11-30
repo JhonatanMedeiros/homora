@@ -7,6 +7,10 @@ const en = {
   serverLabel: 'Server address',
   tokenLabel: 'Device token',
   connect: 'Connect',
+  scanQr: 'Scan QR code',
+  invalidQr: 'This is not a Homora connection code. Create a token and scan its code.',
+  scannerFailed:
+    'Could not open the scanner. Wait a moment and try again, or type the address and token.',
   invalidServer: 'Use an HTTPS address, without user, query or fragment.',
   invalidToken: 'Paste the whole token. It starts with hmd_.',
   refresh: 'Refresh',
@@ -49,6 +53,10 @@ const ptBR: Record<MessageKey, string> = {
   serverLabel: 'Endereço do servidor',
   tokenLabel: 'Token do dispositivo',
   connect: 'Conectar',
+  scanQr: 'Ler QR code',
+  invalidQr: 'Este não é um código de conexão do Homora. Crie um token e leia o código dele.',
+  scannerFailed:
+    'Não foi possível abrir o leitor. Aguarde um instante e tente de novo, ou digite o endereço e o token.',
   invalidServer: 'Use um endereço HTTPS, sem usuário, consulta ou fragmento.',
   invalidToken: 'Cole o token inteiro. Ele começa com hmd_.',
   refresh: 'Atualizar',

@@ -17,6 +17,14 @@ export const DEVICE_NAME_MAX = 60;
 /** The only API path a device token can read. Native apps copy this contract (ADR 0034). */
 export const DEVICE_STATUS_PATH = '/api/device/status';
 
+/**
+ * What the QR code of a new token holds, so the phone app can connect without typing. It is not a
+ * link on purpose: a camera app cannot open it, and no other app can claim it. The phone app copies
+ * this contract.
+ */
+export const devicePairing = (url: string, token: string) =>
+  JSON.stringify({ homora: 1, url, token });
+
 export type DeviceServiceStatus = {
   id: number;
   name: string;

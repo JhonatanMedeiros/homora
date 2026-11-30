@@ -15,6 +15,10 @@ what was chosen to be public. A native app had been left out of the first produc
 - **One endpoint.** `GET /api/device/status` is the only path the token opens. It answers with service names, state,
   maintenance, last check, start of the open incident and latency, never with addresses, check settings, failure details
   or credentials. The contract carries a version. The route is rate limited. The web session does not open it.
+- **Pairing by QR code.** The page that shows a new token also shows it as a QR code with the server address, only when
+  opened over HTTPS. The content is versioned and is not a link, so a camera app cannot open it and no other app can claim
+  it. The phone reads it with the Google Play services code scanner, which needs no camera permission in the app; phones
+  without those services type the values.
 - **Read only.** The apps cannot acknowledge, mute or change anything. Actions would need their own permission and a new
   decision.
 - **HTTPS only.** Both apps refuse plain HTTP, except development builds reaching the local host. This does not make

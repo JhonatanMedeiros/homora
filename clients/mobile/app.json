@@ -28,10 +28,10 @@
               "supportedFamilies": ["systemMedium"],
               "ios": null,
               "android": {
-                "minWidth": 250,
-                "minHeight": 140,
+                "minWidth": 110,
+                "minHeight": 80,
                 "targetCellWidth": 4,
-                "targetCellHeight": 3,
+                "targetCellHeight": 2,
                 "resizeMode": "both"
               }
             },
@@ -42,10 +42,24 @@
               "supportedFamilies": ["systemSmall"],
               "ios": null,
               "android": {
-                "minWidth": 110,
-                "minHeight": 110,
+                "minWidth": 80,
+                "minHeight": 80,
                 "targetCellWidth": 2,
                 "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "HomoraCompact",
+              "displayName": "Homora compact",
+              "description": "Services online, in the smallest space.",
+              "supportedFamilies": ["systemSmall"],
+              "ios": null,
+              "android": {
+                "minWidth": 40,
+                "minHeight": 40,
+                "targetCellWidth": 1,
+                "targetCellHeight": 1,
                 "resizeMode": "both"
               }
             }
@@ -54,7 +68,8 @@
       ],
       "expo-secure-store",
       "expo-background-task",
-      "./plugins/with-shared-signing"
+      "./plugins/with-shared-signing",
+      "./plugins/with-widget-previews"
     ],
     "platforms": ["android"]
   }

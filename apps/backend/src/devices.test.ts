@@ -1,9 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DEVICE_LIMIT } from '@homora/shared';
+import { DEVICE_LIMIT, devicePairing } from '@homora/shared';
 import { createAppTestContext } from './app-test-context.js';
 import { deviceStatus } from './devices.js';
 
 const origin = 'http://localhost:5173';
+
+// The phone app reads exactly this text (clients/mobile/src/pairing.test.ts).
+describe('device pairing code', () => {
+  it('keeps its format', () => {
+    expect(devicePairing('https://homora.example.com', 'hmd_example')).toBe(
+      '{"homora":1,"url":"https://homora.example.com","token":"hmd_example"}',
+    );
+  });
+});
 
 describe('device status', () => {
   it('counts every service and lists the problems first without addresses', () => {

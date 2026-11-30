@@ -3,10 +3,10 @@
 O Homora tem dois apps Android pequenos que respondem uma pergunta: meus serviços estão no ar? Eles são **somente
 leitura**, e você mesmo compila e instala; não estão em nenhuma loja.
 
-| App                              | Mostra                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| Celular (Android)                | Lista de serviços com o estado e dois widgets de tela inicial (lista e resumo) |
-| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e uma complicação no mostrador              |
+| App                              | Mostra                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| Celular (Android)                | Lista de serviços com o estado e três widgets de tela inicial (lista, resumo e compacto) |
+| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e uma complicação no mostrador                        |
 
 ## Antes de começar
 
@@ -17,9 +17,10 @@ leitura**, e você mesmo compila e instala; não estão em nenhuma loja.
 
 ## Conectar
 
-1. No Homora, abra **Configurações › Dispositivos**, dê um nome ao aparelho e selecione **Criar token**. Copie o token:
-   ele é mostrado uma única vez.
-2. No app do celular, digite o endereço do servidor, cole o token e selecione **Conectar**.
+1. No Homora, abra **Configurações › Dispositivos**, dê um nome ao aparelho e selecione **Criar token**. O token e o QR
+   code dele são mostrados uma única vez. O código só aparece com o Homora aberto por HTTPS.
+2. No app do celular, toque em **Ler QR code** e aponte para a tela. Sem o código, digite o endereço do servidor, cole o
+   token e selecione **Conectar**.
 3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo. Também
    é possível digitar os dois valores no relógio.
 
@@ -27,9 +28,13 @@ leitura**, e você mesmo compila e instala; não estão em nenhuma loja.
 reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
 o token em **Configurações › Dispositivos**.
 
+O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
+não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
 ## Adicionar widgets, bloco e complicação
 
-- **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora.
+- **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora. O compacto ocupa
+  uma única célula; mantenha o dedo sobre um widget já colocado para redimensioná-lo. Tamanhos menores mostram menos.
 - **Bloco:** no relógio, adicione um bloco e escolha Homora.
 - **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. O mostrador define quais
   espaços e formatos existem.
