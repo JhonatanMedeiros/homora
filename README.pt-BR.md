@@ -106,6 +106,8 @@ card ao primeiro alerta.
   afetado quando um host cai. O Homora nunca escreve no Proxmox.
 - **Descoberta Docker:** sugere cards a partir de labels de contêineres, localmente ou em hosts remotos. Nada é
   adicionado sem a sua revisão.
+- **Estado dos containers Docker:** um widget opcional e somente leitura mostra containers com healthcheck falhando,
+  reiniciando ou mortos, localmente ou em hosts remotos.
 
 ### Delegar a agentes de IA, com segurança
 

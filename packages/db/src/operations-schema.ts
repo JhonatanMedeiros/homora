@@ -71,6 +71,16 @@ export const dockerPushSources = sqliteTable('docker_push_sources', {
   inventory: text('inventory'),
 });
 
+// Remote sources with container state turned on (ADR 0036): the row is the opt-in, and it holds
+// only the latest reading.
+export const dockerPushState = sqliteTable('docker_push_state', {
+  sourceId: text('source_id')
+    .primaryKey()
+    .references(() => dockerPushSources.id, { onDelete: 'cascade' }),
+  payload: text('payload'),
+  receivedAt: integer('received_at'),
+});
+
 /** Suggested hosts the user dismissed, so they do not return on every refresh (per card and guest). */
 export const hostSuggestionDismissals = sqliteTable(
   'host_suggestion_dismissals',

@@ -14,15 +14,6 @@ export const monitoringSources = {
   maintenance: { contract: 'homora:monitoring-maintenance', version: 1 },
 } as const satisfies Record<string, WidgetSource>;
 
-export function isInternalSource(source: WidgetSource | null): boolean {
-  return (
-    source !== null &&
-    Object.values(monitoringSources).some(
-      (candidate) => candidate.contract === source.contract && candidate.version === source.version,
-    )
-  );
-}
-
 export type MonitoringCounts = Record<MonitoringState, number>;
 export type MonitoringSummary = {
   generatedAt: number;

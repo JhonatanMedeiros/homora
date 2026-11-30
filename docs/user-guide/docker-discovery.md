@@ -136,8 +136,10 @@ docker run -d --name homora-discovery-agent --restart unless-stopped \
 | `HOMORA_AGENT_CA_FILE`       | For a private CA: path to its public certificate (mount it). Certificate validation stays on.    |
 | `HOMORA_AGENT_INTERVAL`      | 30–240 seconds (default 60). This leaves a nominal one-minute margin before the freshness limit. |
 | `HOMORA_AGENT_DOCKER_SOCKET` | Optional path of the Unix socket inside the container.                                           |
+| `HOMORA_AGENT_SHARE_STATE`   | `true` also publishes [container state](#container-state). Default `false`.                      |
 
-The agent posts to `/docker-push/inventory`, so a reverse proxy must forward that path (the bundled nginx does). Use a
+The agent posts to `/docker-push/inventory` (and, when sharing state, `/docker-push/state`), so a reverse proxy must
+forward those paths (the bundled nginx does). Use a
 private HTTPS reverse proxy as in [Deployment scenarios](deployment.md#deployment-scenarios); public exposure is not
 supported.
 
@@ -146,7 +148,7 @@ The agent only calls `GET /containers/json`, but a compromised agent with socket
 trusted images on trusted hosts, and never publish the Docker socket or proxy port.
 :::
 
-What the agent sends:
+What the agent sends for discovery:
 
 - Only container IDs, the first name and the supported labels; keep secrets out of labels.
 - At most 1,000 containers (reads up to 4 MiB from Docker, publishes up to 1 MiB). An oversized or invalid inventory
@@ -162,6 +164,55 @@ one source at a time; if anything changes before you confirm, review again. A ca
 `list_docker_push_sources` and `list_docker_push_suggestions` require `discovery:read`. `propose_docker_push_card` also
 requires `proposals:create` and still creates a proposal for human review. Revoking a source does not cancel a proposal
 already created from it.
+
+## Container state
+
+The **Docker containers** page widget shows which containers need attention. It is read-only: Homora never starts,
+stops, restarts or updates a container, and never reads logs or inspects one. It is separate from discovery and off by
+default, for each source.
+
+### Turn it on
+
+- **This host:** set up Docker access as in [Enable discovery](#enable-discovery), then switch on **Share container state
+  with widgets** under **Integrations → Docker discovery → This host**.
+- **A remote host:** open the source's menu and choose **Turn on container state**, and start its
+  [agent](#run-the-agent) with `-e HOMORA_AGENT_SHARE_STATE=true`. Nothing leaves the host unless both are done. Update
+  the agent image first: an older agent keeps publishing discovery only.
+
+Then add the widget to a page and choose the source. The widget saves the source by name, so renaming or recreating a
+source requires choosing it again.
+
+An enabled source covers **all** its containers, stopped ones included. To leave one out, label it
+`homora.state=false`; a remote agent never sends it, not even its name.
+
+### What the widget shows
+
+- **Needs attention:** a failing healthcheck, restarting or dead containers.
+- **Stopped and paused:** listed apart, because Docker's list does not say whether someone stopped them on purpose.
+- A running container without a healthcheck is shown as **No healthcheck** or, on Docker Engine versions older than 29
+  that do not say so, **Healthcheck not reported**. Neither means healthy.
+- A container that restarts between two readings can go unnoticed.
+
+| Condition      | Meaning                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| Unavailable    | The local Docker request failed or the answer was too large. Nothing is assumed about containers. |
+| Outdated       | A refresh failed; the widget keeps the last reading and says so.                                  |
+| No recent data | The remote agent has not reported for more than five minutes.                                     |
+| Nothing yet    | State is on, but the agent has not sent it. Check its version and `HOMORA_AGENT_SHARE_STATE`.     |
+
+### Data and limits
+
+For each container Homora keeps the ID, first name, state and healthcheck result; never images, commands, labels, ports,
+addresses, mounts or networks. Container names can reveal personal information: they appear to the signed-in
+administrator, and are not added to logs, exports, the public status page, MCP or the phone and watch apps. Container
+state does not create monitors, incidents or notifications.
+
+Only the latest reading of each source is kept; turning the source off, revoking or removing it deletes it, and rotating
+its token discards it. The local source is read only while a widget asks, at most every 30 seconds. A reading holds up
+to 1,000 containers; Docker answers are limited to 4 MiB and agent publications to 512 KiB.
+
+This uses the same `GET /containers/json` access as discovery, with `all=true`, so the restricted proxy needs no new
+permission. A custom reverse proxy in front of Homora must also forward `/docker-push/state` for remote agents.
 
 ## Verify and troubleshoot
 

@@ -75,6 +75,8 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'docker-source-rotate',
     'docker-source-revoke',
     'docker-source-remove',
+    'docker-state-enable',
+    'docker-state-disable',
   ],
 };
 const RESULTS_BY_OUTCOME: Record<AuditOutcome, readonly string[]> = {

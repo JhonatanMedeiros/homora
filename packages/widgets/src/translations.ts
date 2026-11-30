@@ -1,4 +1,8 @@
 import {
+  en as widgetDockerContainers,
+  ptBR as widgetDockerContainersPt,
+} from './widgets/docker-containers/messages.js';
+import {
   en as summaryWidgetMessages,
   ptBR as summaryWidgetMessagesPt,
 } from './summary-messages.js';
@@ -77,6 +81,7 @@ export const widgetEnglish = {
   ...widgetCoolifyResources,
   ...widgetHomeAssistantEntities,
   ...widgetHealthchecksJobs,
+  ...widgetDockerContainers,
 } as const;
 export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = {
   ...clockPt,
@@ -102,4 +107,5 @@ export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = {
   ...widgetCoolifyResourcesPt,
   ...widgetHomeAssistantEntitiesPt,
   ...widgetHealthchecksJobsPt,
+  ...widgetDockerContainersPt,
 };

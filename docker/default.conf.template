@@ -22,7 +22,7 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $remote_addr;
     }
-    location ~ ^/(api/|mcp$|docker-push/inventory$) {
+    location ~ ^/(api/|mcp$|docker-push/(inventory|state)$) {
         # Resolve the backend through Docker's embedded DNS instead of resolving it once
         # at startup: the container gets a new IP on every deploy, and a static upstream
         # keeps the dead address until nginx restarts.

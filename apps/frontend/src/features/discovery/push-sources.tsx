@@ -40,7 +40,7 @@ export function PushSources({ onImported }: { onImported: () => void | Promise<v
           {t('push.sourcesCount', { count: sources.length })}
           {sources.length >= MAX_SOURCES && ` · ${t('push.limit')}`}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
@@ -91,6 +91,7 @@ export function PushSources({ onImported }: { onImported: () => void | Promise<v
           busy={busy}
           onReview={(source) => void review(source)}
           onChange={(source, actionName) => setConfirm({ source, action: actionName })}
+          onState={(source, enabled) => void state.setSharing(source, enabled)}
         />
       )}
       <Collapsible className="rounded-lg border bg-card">
@@ -99,6 +100,7 @@ export function PushSources({ onImported }: { onImported: () => void | Promise<v
         </CollapsibleTrigger>
         <CollapsibleContent className="flex flex-col gap-3 px-4 pb-4">
           <p className="text-sm text-muted-foreground">{t('push.setupHint')}</p>
+          <p className="text-sm text-muted-foreground">{t('dockerState.agentHint')}</p>
           <pre className="overflow-x-auto rounded-md border bg-background p-3 font-mono text-xs">
             {agentCommand(window.location.origin)}
           </pre>

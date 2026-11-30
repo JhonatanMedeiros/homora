@@ -2444,3 +2444,14 @@ widget size limits were lowered and a compact widget added, both later confirmed
 was added on 2026-11-30 and is not yet verified on a device. On 2026-11-30 a CI job for `clients/` and the attachment of
 signed APKs to releases were added; signing and attaching are pending validation on the first release with the signing
 secrets.
+
+### Docker container state visibility (#356)
+
+[ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and
+healthcheck values, source freshness, limits and a versioned remote endpoint. Implemented on 2026-11-30: the opt-in local
+source, `POST /docker-push/state` with the `HOMORA_AGENT_SHARE_STATE` agent setting, an additive `docker_push_state`
+table, the **Docker containers** page widget in English and Portuguese, and the user guide. Verified with automated tests
+and, in a browser against a temporary database, a simulated Docker daemon and the real agent over HTTPS with a temporary
+certificate: both opt-ins, local and remote widgets, a 360 px screen, the dark theme and opening the stopped list by
+keyboard. Pending: validation against an authorized real daemon (including Engine versions before 29), separate hosts,
+the packaged agent image, physical devices and screen readers.

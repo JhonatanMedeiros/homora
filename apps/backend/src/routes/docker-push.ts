@@ -9,12 +9,13 @@ import {
   parseDocker,
   toOverrides,
 } from '../discovery/index.js';
-import type { createDockerPush } from '../discovery/index.js';
+import type { createDockerPush, createDockerState } from '../discovery/index.js';
 import type { createServiceConfiguration } from '../service-configuration.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import type { createAuth } from '../auth.js';
 
 const createSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
+const stateSettingSchema = z.object({ enabled: z.boolean() }).strict();
 const idSchema = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/) }).strict();
 const importSchema = z
   .object({
@@ -40,12 +41,33 @@ export function registerDockerPushRoutes(
   configuration: ReturnType<typeof createServiceConfiguration>,
   monitor: ReturnType<typeof createServiceMonitor>,
   auth: ReturnType<typeof createAuth>,
+  state: ReturnType<typeof createDockerState>,
 ) {
   const actor = async (request: { headers: Parameters<typeof auth.session>[0]; ip: string }) => {
     const session = await auth.session(request.headers);
     return session ? { id: `user:${session.userId}`, ipAddress: request.ip } : null;
   };
   app.get('/api/discovery/sources', async () => ({ sources: push.list() }));
+  app.get('/api/discovery/state', async () => state.settings());
+  app.put('/api/discovery/state', async (request, reply) => {
+    const body = stateSettingSchema.safeParse(request.body);
+    if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
+    const who = await actor(request);
+    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    if (!state.setLocal(body.data.enabled, who))
+      return reply.code(409).send(errorBody('discovery-disabled'));
+    return reply.code(204).send();
+  });
+  app.put('/api/discovery/sources/:id/state', async (request, reply) => {
+    const params = idSchema.safeParse(request.params);
+    const body = stateSettingSchema.safeParse(request.body);
+    if (!params.success || !body.success) return reply.code(400).send(errorBody('invalid-data'));
+    const who = await actor(request);
+    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    if (!state.setRemote(params.data.id, body.data.enabled, who))
+      return reply.code(404).send(errorBody('not-found'));
+    return reply.code(204).send();
+  });
   app.post('/api/discovery/sources', async (request, reply) => {
     const body = createSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
@@ -164,24 +186,34 @@ export function registerDockerPushRoutes(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-attempts'));
       return sendSanitizedError(error, request, reply);
     });
-    scope.post(
-      '/docker-push/inventory',
-      {
-        bodyLimit: 1024 * 1024,
-        onRequest: async (request, reply) => {
-          if (request.headers.origin) return reply.code(403).send(errorBody('origin-not-allowed'));
-          if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? ''))
-            return reply.code(415).send(errorBody('invalid-data'));
+    const agentRoute = (
+      path: string,
+      bodyLimit: number,
+      accept: (token: string, body: unknown) => 'ok' | 'unauthorized' | 'invalid' | 'disabled',
+    ) =>
+      scope.post(
+        path,
+        {
+          bodyLimit,
+          onRequest: async (request, reply) => {
+            if (request.headers.origin)
+              return reply.code(403).send(errorBody('origin-not-allowed'));
+            if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? ''))
+              return reply.code(415).send(errorBody('invalid-data'));
+          },
         },
-      },
-      async (request, reply) => {
-        const token =
-          /^Bearer ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '')?.[1] ?? '';
-        const result = push.ingest(token, request.body);
-        if (result === 'unauthorized') return reply.code(401).send(errorBody('auth-required'));
-        if (result === 'invalid') return reply.code(400).send(errorBody('invalid-data'));
-        return reply.code(204).send();
-      },
-    );
+        async (request, reply) => {
+          const token =
+            /^Bearer ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '')?.[1] ?? '';
+          const result = accept(token, request.body);
+          if (result === 'unauthorized') return reply.code(401).send(errorBody('auth-required'));
+          if (result === 'disabled')
+            return reply.code(403).send(errorBody('docker-state-disabled'));
+          if (result === 'invalid') return reply.code(400).send(errorBody('invalid-data'));
+          return reply.code(204).send();
+        },
+      );
+    agentRoute('/docker-push/inventory', 1024 * 1024, push.ingest);
+    agentRoute('/docker-push/state', 512 * 1024, state.ingest);
   });
 }

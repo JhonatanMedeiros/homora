@@ -127,6 +127,14 @@ and the agent requires a private HTTPS path with certificate verification. See
 [ADR 0003](decisions/0003-docker-push-discovery.md) and the
 [Docker discovery guide](user-guide/docker-discovery.md) for limits and setup.
 
+## Docker container state
+
+An opt-in per source, separate from discovery. `discovery/state.ts` reads the local daemon on demand
+(`GET /containers/json?all=true`, cached 30 s) and accepts `POST /docker-push/state` from remote agents with the source
+token, keeping only the latest reading in `docker_push_state`. The mapping and contract are in `@homora/widgets`; the
+host serves them through the generic widget source route as `homora:docker-containers`. It does not feed monitoring,
+notifications, MCP or the device apps. See [ADR 0036](decisions/0036-docker-container-state.md).
+
 ## Initial Domain Model
 
 Service (name, URL, icon, group), group (name and position), integration (type, config, and secret reference), observation (status and timestamp), proposal (author, diff operations, base configuration version, expiration, and status), and audit event (actor, action, result, and timestamp).

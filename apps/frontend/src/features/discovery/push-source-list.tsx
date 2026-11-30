@@ -25,11 +25,13 @@ export function PushSourceList({
   busy,
   onReview,
   onChange,
+  onState,
 }: {
   sources: PushSource[];
   busy: boolean;
   onReview: (source: PushSource) => void;
   onChange: (source: PushSource, change: SourceChange) => void;
+  onState: (source: PushSource, enabled: boolean) => void;
 }) {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-lg border bg-card">
@@ -52,6 +54,15 @@ export function PushSourceList({
                     ? t('push.last', { time: formatDateTime(source.receivedAt) })
                     : t('push.never')}
               </p>
+              {source.state && (
+                <p className="text-sm text-muted-foreground">
+                  {source.state.receivedAt
+                    ? t('dockerState.remoteLast', {
+                        time: formatDateTime(source.state.receivedAt),
+                      })
+                    : t('dockerState.remoteWaiting')}
+                </p>
+              )}
               {!source.revoked && source.receivedAt && source.stale ? (
                 <p className="text-sm">{t('push.expired')}</p>
               ) : null}
@@ -78,6 +89,12 @@ export function PushSourceList({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={busy || Boolean(source.revoked)}
+                    onSelect={() => onState(source, !source.state)}
+                  >
+                    {t(source.state ? 'dockerState.turnOff' : 'dockerState.turnOn')}
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     disabled={busy || Boolean(source.revoked)}
                     onSelect={() => onChange(source, 'rotate')}
