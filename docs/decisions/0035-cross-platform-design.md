@@ -12,8 +12,8 @@ The phone remains an independently built read-only app as described in [ADR 0034
 
 Maintain shared semantic color roles in `@homora/design-tokens`. Each color role records its OKLCH value; the generator creates the native sRGB representation.
 Spacing, radii, control sizes, type roles and button variant names are shared as well. Generated CSS feeds the web theme; the phone imports native colors
-through a pnpm workspace dependency. Existing web appearance overrides take precedence. The app currently
-uses the dark theme only. The package participates in workspace builds and release versioning.
+through a pnpm workspace dependency. Existing web appearance overrides take precedence. The phone offers the light and dark
+palettes, following the system or a choice ([ADR 0038](0038-phone-app-architecture.md)). The package participates in workspace builds and release versioning.
 
 Keep the existing platform-specific component implementations: web primitives in `@homora/ui`
 and phone primitives in `clients/mobile/src/ui.tsx`. Share further roles or components when there are

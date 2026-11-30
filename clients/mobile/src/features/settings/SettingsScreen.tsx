@@ -1,12 +1,21 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
 import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { wearSync } from '../../../modules/wear-sync';
 import { useServer } from '../../data/ServerProvider';
+import { THEMES, type ThemePreference } from '../../data/theme-preference';
 import { t } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/messages';
 import { Button } from '../../ui/components';
-import { useStyles } from '../../ui/theme';
+import { useStyles, useTheme } from '../../ui/theme';
+import { refreshWidgets } from '../widgets/background';
+
+const THEME_LABELS: Record<ThemePreference, MessageKey> = {
+  system: 'themeSystem',
+  light: 'themeLight',
+  dark: 'themeDark',
+};
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const styles = useStyles(makeStyles);
@@ -22,8 +31,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function SettingsScreen() {
   const { connection, disconnect } = useServer();
+  const { preference, setPreference } = useTheme();
   const styles = useStyles(makeStyles);
   const [notice, setNotice] = useState('');
+
+  function choose(theme: ThemePreference) {
+    setPreference(theme);
+    void refreshWidgets().catch((error: unknown) => console.warn(error));
+  }
 
   async function sendToWatch() {
     if (!connection) return;
@@ -66,6 +81,30 @@ export function SettingsScreen() {
           ) : null}
         </Section>
       ) : null}
+      <Section title={t('appearance')}>
+        <View
+          accessibilityLabel={t('appearance')}
+          accessibilityRole="radiogroup"
+          style={styles.choices}
+        >
+          {THEMES.map((theme) => {
+            const chosen = theme === preference;
+            return (
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ checked: chosen }}
+                key={theme}
+                onPress={() => choose(theme)}
+                style={[styles.choice, chosen && styles.chosen]}
+              >
+                <Text style={[styles.choiceLabel, chosen && styles.chosenLabel]}>
+                  {t(THEME_LABELS[theme])}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Section>
       <Section title={t('about')}>
         <Text style={styles.text}>
           {t('version', { version: Constants.expoConfig?.version ?? '–' })}
@@ -91,4 +130,18 @@ const makeStyles = (colors: NativeColors) =>
     },
     text: { color: colors.ink, fontSize: layout.type.body },
     muted: { color: colors.muted, fontSize: layout.type.body },
+    choices: { flexDirection: 'row', gap: layout.spacing.sm },
+    choice: {
+      flex: 1,
+      minHeight: layout.control.touch,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: layout.radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    // The border and the weight change too, so the choice does not depend on color.
+    chosen: { borderWidth: 2, borderColor: colors.ink },
+    choiceLabel: { color: colors.muted, fontSize: layout.type.body },
+    chosenLabel: { color: colors.ink, fontWeight: '700' },
   });

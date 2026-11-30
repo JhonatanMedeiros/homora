@@ -43,15 +43,22 @@ test('limits the widget rows and counts the hidden ones', () => {
     status(Array.from({ length: 6 }, (_, index) => service(index + 1))),
     t,
     () => '10:00',
+    'system',
   );
   assert.equal(props.rows.length, WIDGET_ROWS);
   assert.equal(props.more, '+ 2 more');
   assert.equal(props.online, '6/6');
-  assert.equal(props.palette?.card, '#181513');
-  assert.equal(props.palette?.ok, '#56d089');
+});
+
+test('carries both palettes and the chosen theme', () => {
+  const props = widgetMessage('Open Homora', '', t, 'light');
+  assert.equal(props.theme, 'light');
+  assert.equal(props.palettes.dark.card, '#181513');
+  assert.equal(props.palettes.light.card, '#ffffff');
+  assert.notEqual(props.palettes.light.ok, props.palettes.dark.ok);
 });
 
 test('drops old numbers when a refresh fails', () => {
-  const props = widgetMessage('Could not reach the server.', '10:00', t);
+  const props = widgetMessage('Could not reach the server.', '10:00', t, 'system');
   assert.deepEqual([props.online, props.offline, props.rows], ['–', '–', []]);
 });

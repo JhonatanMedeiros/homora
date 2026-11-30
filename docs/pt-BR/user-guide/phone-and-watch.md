@@ -50,7 +50,7 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
    é possível digitar os dois valores no relógio.
 
 O app do celular tem duas seções na parte de baixo: **Serviços** e **Ajustes**. Em Ajustes ficam o endereço do
-servidor, **Enviar ao relógio**, **Desconectar** e a versão do app.
+servidor, **Enviar ao relógio**, **Desconectar**, o tema e a versão do app.
 
 **Desconectar** no celular apaga a conexão e a última resposta do celular e a conexão do relógio; um relógio fora de
 alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
@@ -58,6 +58,12 @@ o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
+## Tema
+
+Em **Ajustes › Aparência** o app do celular pode seguir o tema do **Sistema** ou ficar **Claro** ou **Escuro**. Os
+widgets usam a mesma escolha. Com **Sistema**, um widget pode manter as cores anteriores até a próxima atualização. O app
+do relógio é sempre escuro.
 
 ## Adicionar widgets, bloco e complicação
 

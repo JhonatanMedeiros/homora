@@ -50,7 +50,7 @@ of your own, uninstall it once, from the phone and the watch, and connect again.
    again. You can also type both values on the watch.
 
 The phone app has two sections at the bottom: **Services** and **Settings**. Settings has the server address, **Send to
-watch**, **Disconnect** and the app version.
+watch**, **Disconnect**, the theme and the app version.
 
 **Disconnect** on the phone erases the connection and the last answer from the phone and the connection from the watch; a
 watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke its
@@ -58,6 +58,12 @@ token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
+## Theme
+
+Under **Settings › Appearance** the phone app can follow the **System** theme or stay **Light** or **Dark**. The widgets
+use the same choice. With **System**, a widget may keep the previous colors until its next refresh. The watch app is
+always dark.
 
 ## Add the widgets, tile and complication
 

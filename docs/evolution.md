@@ -2450,6 +2450,13 @@ its types moved to `@homora/device-contract` ([ADR 0037](decisions/0037-device-c
 new data yet. Verified with automated server, contract, phone and watch tests over the same JSON examples. Pending: the
 Homora 0.8.0 apps against the updated server on devices.
 
+Also on 2026-11-30 the phone app gained bottom navigation, a settings screen, a stored last answer and a light theme with
+a system, light or dark choice used by the widgets too ([ADR 0038](decisions/0038-phone-app-architecture.md)). Verified
+with automated tests, a release build and a software-emulated Android 15 phone against a local server with synthetic
+data: a connection stored by an earlier build surviving the update, the back gesture from Settings, disconnecting and
+connecting again, the dark choice surviving a restart, both themes in the app and the service list widget. Pending:
+physical devices, screen readers, the other two widgets in the light theme, and sending to a paired watch.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

@@ -1,7 +1,16 @@
-import { nativeDark, type NativeColors } from '@homora/design-tokens';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { nativeDark, nativeLight, type NativeColors } from '@homora/design-tokens';
+import * as SystemUI from 'expo-system-ui';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
+import { loadPreferences, savePreferences } from '../data/preferences';
+import type { ThemePreference } from '../data/theme-preference';
 
-type Theme = { colors: NativeColors; dark: boolean };
+type Theme = {
+  colors: NativeColors;
+  dark: boolean;
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+};
 
 const ThemeContext = createContext<Theme | null>(null);
 
@@ -17,8 +26,32 @@ export function useStyles<T>(make: (colors: NativeColors) => T) {
   return useMemo(() => make(colors), [colors, make]);
 }
 
-const DARK: Theme = { colors: nativeDark, dark: true };
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  return <ThemeContext value={DARK}>{children}</ThemeContext>;
+  const [preference, setStored] = useState(() => loadPreferences().theme);
+  const system = useColorScheme();
+  const dark = preference === 'system' ? system !== 'light' : preference === 'dark';
+  const colors = dark ? nativeDark : nativeLight;
+
+  useEffect(() => {
+    // Native dialogs and system bars follow the choice too.
+    Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
+  }, [preference]);
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.background);
+  }, [colors]);
+
+  const value = useMemo(
+    () => ({
+      colors,
+      dark,
+      preference,
+      setPreference: (next: ThemePreference) => {
+        savePreferences({ theme: next });
+        setStored(next);
+      },
+    }),
+    [colors, dark, preference],
+  );
+  return <ThemeContext value={value}>{children}</ThemeContext>;
 }

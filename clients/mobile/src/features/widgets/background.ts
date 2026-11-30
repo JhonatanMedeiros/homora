@@ -2,6 +2,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import type { FetchResult } from '../../data/api';
+import { loadPreferences } from '../../data/preferences';
 import { loadConnection } from '../../data/storage';
 import { syncStatus } from '../../data/sync';
 import { formatTime, t } from '../../i18n/i18n';
@@ -26,17 +27,23 @@ function draw(props: WidgetProps) {
 }
 
 export function showOnWidgets(result: FetchResult) {
+  const { theme } = loadPreferences();
   draw(
     result.ok
-      ? widgetProps(result.status, t, formatTime)
-      : widgetMessage(t(failureKey[result.failure]), formatTime(new Date().toISOString()), t),
+      ? widgetProps(result.status, t, formatTime, theme)
+      : widgetMessage(
+          t(failureKey[result.failure]),
+          formatTime(new Date().toISOString()),
+          t,
+          theme,
+        ),
   );
 }
 
-export const clearWidgets = () => draw(widgetMessage(t('openApp'), '', t));
+export const clearWidgets = () => draw(widgetMessage(t('openApp'), '', t, loadPreferences().theme));
 
-/** Asks the server and draws the answer on the widgets. */
-async function refreshWidgets() {
+/** Draws the widgets again, with numbers asked now: old ones are never shown as current. */
+export async function refreshWidgets() {
   const connection = await loadConnection();
   if (!connection) return clearWidgets();
   const result = await syncStatus(connection);

@@ -6,7 +6,8 @@
 
 The phone app of [ADR 0034](0034-device-apps.md) was one screen and a few files. It is going to show cards, details,
 incidents and notifications, which widgets and notifications must be able to open, and it now receives service
-addresses ([ADR 0037](0037-device-contract.md)).
+addresses ([ADR 0037](0037-device-contract.md)). The web app follows the system theme or a choice; the phone was dark
+only.
 
 ## Decision
 
@@ -22,9 +23,14 @@ addresses ([ADR 0037](0037-device-contract.md)).
   It is shown with its time while a new one is missing, and erased on disconnect and when the token is refused. It holds
   names, state and service addresses, never the token, which stays in the Android Keystore-backed store.
 - **Connections are stored as a list**, showing the first. The single object stored by 0.8 is read as a list of one.
-- **A theme provider** supplies the shared design tokens ([ADR 0035](0035-cross-platform-design.md)) to screens.
+- **A theme provider** supplies the shared design tokens ([ADR 0035](0035-cross-platform-design.md)). The choice is
+  system, light or dark and applies to native dialogs. Widgets receive both palettes and the choice, because their layout
+  runs outside the app; with "system" they follow the home screen when they are next drawn.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences
 
-- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons and `expo-file-system`.
+- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system` and
+  `expo-system-ui`.
+- A widget following the system theme may keep the previous colors until its next refresh.
+- Choosing a theme asks the server again, so widgets never redraw old numbers as current.

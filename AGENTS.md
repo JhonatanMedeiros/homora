@@ -48,8 +48,8 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 
 - Edit `packages/design-tokens/tokens.json` for shared colors and layout roles, run
   `node packages/design-tokens/generate.mjs`, and commit the generated CSS and native JSON.
-- Web shadcn and Android native controls remain platform-specific; the phone uses the dark palette.
-  Android home-screen widgets receive the palette in their serialized snapshot.
+- Web shadcn and Android native controls remain platform-specific; the phone offers light and dark.
+  Android home-screen widgets receive both palettes in their serialized snapshot.
   See `packages/design-tokens/README.md` before changing the palette.
 
 ## Security and product boundaries
