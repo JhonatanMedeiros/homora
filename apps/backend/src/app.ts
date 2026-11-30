@@ -75,11 +75,16 @@ import { registerWeatherRoutes } from './routes/weather.js';
 import {
   createDeviceStore,
   DEVICE_INCIDENT_LIMIT,
+  deviceIncidents,
   deviceServiceDetail,
   deviceStatus,
 } from './devices/index.js';
 import { registerDeviceRoutes } from './routes/devices.js';
-import { DEVICE_READ_PATHS } from '@homora/device-contract';
+import {
+  DEVICE_INCIDENT_DAYS,
+  DEVICE_READ_PATHS,
+  DEVICE_TIMELINE_LIMIT,
+} from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
@@ -477,6 +482,20 @@ export function createApp(
           settings: incidents.settings(),
           pins: { ids: attention.pinnedIds(), order: attention.pinnedOrder() },
         }),
+      incidents: () => {
+        const now = Date.now();
+        return deviceIncidents(
+          {
+            services: configuration.listServices(),
+            incidents: incidents.ofCardsSince(
+              now - DEVICE_INCIDENT_DAYS * 24 * 3_600_000,
+              DEVICE_TIMELINE_LIMIT + 1,
+            ),
+            maintenance: maintenance.upcoming(now),
+          },
+          now,
+        );
+      },
       service: (id, range) => {
         if (!configuration.listServices().some((service) => service.id === id)) return null;
         const now = Date.now();

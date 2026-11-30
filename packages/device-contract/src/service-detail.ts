@@ -48,7 +48,7 @@ const readSlot = (value: unknown): DeviceSlot => {
   };
 };
 
-const readIncident = (value: unknown): DeviceIncident[] =>
+export const readIncident = (value: unknown): DeviceIncident[] =>
   isObject(value) &&
   typeof value.id === 'number' &&
   typeof value.startedAt === 'string' &&

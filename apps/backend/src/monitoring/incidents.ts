@@ -288,6 +288,19 @@ export function createIncidentStore(
       return { incidents, nextBefore: rows.length > limit ? (incidents.at(-1)?.id ?? null) : null };
     },
 
+    /** Outages of the cards that are open or touch the period: open ones first, then the newest. */
+    ofCardsSince(since: number, limit: number): Incident[] {
+      return (
+        db
+          .prepare(
+            `SELECT ${COLUMNS} FROM service_incidents
+             WHERE (ended_at IS NULL OR ended_at>=?) AND service_id IN (SELECT id FROM services)
+             ORDER BY ended_at IS NOT NULL,started_at DESC,id DESC LIMIT ?`,
+          )
+          .all(since, limit) as Row[]
+      ).map(toIncident);
+    },
+
     find(serviceId: number, incidentId: number): Incident | null {
       const row = db
         .prepare(`SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND id=?`)

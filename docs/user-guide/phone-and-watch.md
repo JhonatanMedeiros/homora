@@ -1,7 +1,7 @@
 # Phone and watch apps
 
-Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in any
-store: you install their APK files yourself.
+Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in
+any store: you install their APK files yourself.
 
 | App                        | Shows                                                               |
 | -------------------------- | ------------------------------------------------------------------- |
@@ -19,11 +19,13 @@ store: you install their APK files yourself.
 
 A token reads, and cannot change, the names of your services, their state (including slow ones), maintenance and
 incidents in progress, groups, favorites, icons, the **addresses** of each card and its extra links, and the history of
-each service: availability, latency and when its latest incidents started and ended. It does not read check addresses,
+each service: availability, latency and when its latest incidents started and ended, and maintenance windows
+without their notes. It does not read check addresses,
 check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
-and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows only names and state.
+and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows only names and
+state.
 
 ## Install
 
@@ -35,9 +37,9 @@ A [release](https://github.com/JhonatanMedeiros/homora/releases) may include two
 - **Watch:** enable wireless debugging on the watch and install the watch file from a computer with
   `adb install -r homora-watch-<version>.apk`.
 
-To update, install the newer file over the current app; the connection is kept. A tool that follows GitHub releases, such
-as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed a build
-of your own, uninstall it once, from the phone and the watch, and connect again.
+To update, install the newer file over the current app; the connection is kept. A tool that follows GitHub releases,
+such as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed
+a build of your own, uninstall it once, from the phone and the watch, and connect again.
 
 ## Connect
 
@@ -48,12 +50,12 @@ of your own, uninstall it once, from the phone and the watch, and connect again.
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
-The phone app has two sections at the bottom: **Services** and **Settings**. Settings has the server address, **Send to
-watch**, **Disconnect**, the theme and the app version.
+The phone app has three sections at the bottom: **Services**, **Incidents** and **Settings**. Settings has the server
+address, **Send to watch**, **Disconnect**, the theme and the app version.
 
-**Disconnect** on the phone erases the connection, the last answer and your favorites from the phone and the connection from the watch; a
-watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke its
-token in **Settings › Devices**.
+**Disconnect** on the phone erases the connection, the last answer and your favorites from the phone and the connection
+from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke
+its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
@@ -63,19 +65,26 @@ services: the app asks for no camera permission, and the first use may need a mo
 The **Services** section shows a summary and a card for each service, in the same groups as the web.
 
 - **Open a service:** tap the arrow on its card. It opens in the phone's browser, using the address of the card, which
-  the phone must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https` addresses open.
+  the phone must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https`
+  addresses open.
 - **Find:** search by name, or filter by **Needs attention** (offline, unknown, in maintenance or degraded) and
   **Favorites**.
 - **Details:** tap a card to see availability, latency and the latest outages over 24 hours, 7 days or 30 days, its
   other addresses and a button that opens it. Periods without checks show as without data, never as healthy.
-- **Favorites:** tap **Favorite** in the details of a service. Until you change one, the favorites are the services pinned in the web. They
-  stay on this phone and change nothing on the server.
+- **Favorites:** tap **Favorite** in the details of a service. Until you change one, the favorites are the services
+  pinned in the web. They stay on this phone and change nothing on the server.
 - **Icons:** logos and built-in icons come with the app, and emoji and text are drawn as they are. An image address
   is loaded only when it is on your Homora server; otherwise the first letter is shown, so that no other site learns
   what you run.
 
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.
+
+## Incidents and maintenance
+
+The **Incidents** section shows open outages first, maintenance in progress and scheduled, and the finished outages of
+the last 30 days by day (up to 100). Tap an entry to open the service. When the server cannot be reached, the section
+says so instead of showing an empty list. Scheduling and ending maintenance stay in the web.
 
 ## Theme
 

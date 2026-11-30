@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
-import { useServiceDetail } from '../../data/useServiceDetail';
+import { fetchServiceDetail } from '../../data/api';
+import { useDeviceAnswer } from '../../data/useDeviceAnswer';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Button, Choices } from '../../ui/components';
@@ -47,7 +48,11 @@ export function ServiceDetailScreen({ id }: { id: number }) {
   const [refreshing, setRefreshing] = useState(false);
   const service = status?.services.find((item) => item.id === id);
   const supported = status?.features.includes('service-detail') ?? false;
-  const { result, retry } = useServiceDetail(id, range, supported && service !== undefined);
+  const detail = useDeviceAnswer(
+    `${id}:${range}`,
+    supported && service ? (to) => fetchServiceDetail(to, id, range) : null,
+  );
+  const { retry } = detail;
   const favorite = favoriteIds(status?.services ?? [], favorites).has(id);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -149,31 +154,32 @@ export function ServiceDetailScreen({ id }: { id: number }) {
                 value={range}
                 onChange={setRange}
               />
-              {result === null ? (
-                <Text style={styles.muted}>{t('loading')}</Text>
-              ) : result.ok ? (
+              {detail.failure ? (
+                <View style={styles.section}>
+                  <Text accessibilityLiveRegion="polite" style={styles.error}>
+                    {t(detail.failure === 'not-found' ? 'serviceGone' : failureKey[detail.failure])}
+                  </Text>
+                  <Button variant="outline" label={t('refresh')} onPress={retry} />
+                </View>
+              ) : null}
+              {detail.value ? (
                 <>
-                  <Availability detail={result.detail} />
+                  <Availability detail={detail.value} />
                   <View style={styles.section}>
                     <Text accessibilityRole="header" style={styles.heading}>
                       {t('incidents')}
                     </Text>
-                    {result.detail.incidents.length === 0 ? (
+                    {detail.value.incidents.length === 0 ? (
                       <Text style={styles.muted}>{t('noIncidents')}</Text>
                     ) : (
-                      result.detail.incidents.map((incident) => (
+                      detail.value.incidents.map((incident) => (
                         <Outage incident={incident} key={incident.id} />
                       ))
                     )}
                   </View>
                 </>
-              ) : (
-                <View style={styles.section}>
-                  <Text accessibilityLiveRegion="polite" style={styles.error}>
-                    {t(result.failure === 'not-found' ? 'serviceGone' : failureKey[result.failure])}
-                  </Text>
-                  <Button variant="outline" label={t('refresh')} onPress={retry} />
-                </View>
+              ) : detail.failure ? null : (
+                <Text style={styles.muted}>{t('loading')}</Text>
               )}
             </>
           ) : (

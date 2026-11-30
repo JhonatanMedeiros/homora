@@ -5,8 +5,10 @@ import {
   isOpenableUrl,
   deviceServicePath,
   parseDeviceServiceDetail,
+  parseDeviceIncidents,
   parseDeviceStatus,
   readDevicePairing,
+  type DeviceIncidents,
   type DeviceServiceDetail,
   type DeviceStatus,
 } from './index.js';
@@ -110,6 +112,26 @@ describe('service detail contract', () => {
   it('refuses what is not the contract', () => {
     for (const value of [null, { ...current(), range: '1y' }, { ...current(), slots: null }])
       expect(parseDeviceServiceDetail(value)).toBeNull();
+  });
+});
+
+describe('incidents contract', () => {
+  const current = () => fixture('incidents') as DeviceIncidents;
+
+  it('reads the answer of the current server unchanged', () => {
+    expect(parseDeviceIncidents(current())).toEqual(current());
+  });
+
+  it('drops entries it cannot read, but never a whole missing list', () => {
+    expect(
+      parseDeviceIncidents({ ...current(), incidents: [{ id: 1 }], maintenance: [null] }),
+    ).toMatchObject({ incidents: [], maintenance: [] });
+    for (const value of [
+      { ...current(), incidents: undefined },
+      { ...current(), maintenance: undefined },
+      { ...current(), version: 2 },
+    ])
+      expect(parseDeviceIncidents(value)).toBeNull();
   });
 });
 

@@ -1,10 +1,11 @@
 import {
+  DEVICE_INCIDENTS_PATH,
   DEVICE_STATUS_PATH,
   deviceServicePath,
+  parseDeviceIncidents,
   parseDeviceServiceDetail,
   parseDeviceStatus,
   type DeviceRange,
-  type DeviceServiceDetail,
   type DeviceStatus,
 } from '@homora/device-contract';
 
@@ -18,9 +19,9 @@ export type FetchFailure = 'unauthorized' | 'unreachable' | 'invalid-answer' | '
 
 export type FetchResult = { ok: true; status: DeviceStatus } | { ok: false; failure: FetchFailure };
 
-/** `not-found`: the server has no card with that id any more. */
-export type DetailResult =
-  | { ok: true; detail: DeviceServiceDetail }
+/** The answer of a read besides the status. `not-found`: the server has nothing at that address. */
+export type DeviceAnswer<T> =
+  | { ok: true; value: T }
   | { ok: false; failure: FetchFailure | 'not-found' };
 
 /**
@@ -45,14 +46,12 @@ export function normalizeServerUrl(input: string, allowLocalHttp: boolean): stri
   return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, '')}`;
 }
 
-type Answer<T> = { ok: true; value: T } | { ok: false; failure: FetchFailure | 'not-found' };
-
 async function ask<T>(
   connection: Connection,
   path: string,
   parse: (body: unknown) => T | null,
   request: typeof fetch,
-): Promise<Answer<T>> {
+): Promise<DeviceAnswer<T>> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
@@ -86,17 +85,12 @@ export async function fetchStatus(
   };
 }
 
-export async function fetchServiceDetail(
+export const fetchServiceDetail = (
   connection: Connection,
   id: number,
   range: DeviceRange,
   request: typeof fetch = fetch,
-): Promise<DetailResult> {
-  const answer = await ask(
-    connection,
-    deviceServicePath(id, range),
-    parseDeviceServiceDetail,
-    request,
-  );
-  return answer.ok ? { ok: true, detail: answer.value } : answer;
-}
+) => ask(connection, deviceServicePath(id, range), parseDeviceServiceDetail, request);
+
+export const fetchIncidents = (connection: Connection, request: typeof fetch = fetch) =>
+  ask(connection, DEVICE_INCIDENTS_PATH, parseDeviceIncidents, request);

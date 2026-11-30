@@ -69,6 +69,38 @@ describe('device tokens', () => {
     expect((await read('/api/device/status', authorization)).statusCode).toBe(401);
   });
 
+  it('reads outages and maintenance of the cards', async () => {
+    const headers = { origin, cookie: context.cookie };
+    const { id } = (
+      await context.app.inject({
+        method: 'POST',
+        url: '/api/services',
+        headers,
+        payload: { name: 'Backup', url: 'https://backup.example.com', category: 'Home' },
+      })
+    ).json<{ id: number }>();
+    const startsAt = Date.now() + 3_600_000;
+    const scheduled = await context.app.inject({
+      method: 'POST',
+      url: `/api/services/${id}/maintenance`,
+      headers,
+      payload: { startsAt, endsAt: startsAt + 3_600_000, note: 'private note' },
+    });
+    expect(scheduled.statusCode).toBe(201);
+    const device = (await create('Incidents')).json<{ id: string; token: string }>();
+    const response = await read('/api/device/incidents', `Bearer ${device.token}`);
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      incidents: [],
+      maintenance: [{ serviceId: id, serviceName: 'Backup' }],
+    });
+    expect(response.body).not.toContain('private note');
+    expect((await read('/api/device/incidents')).statusCode).toBe(401);
+    expect((await read('/api/maintenance', `Bearer ${device.token}`)).statusCode).toBe(401);
+    await context.app.inject({ method: 'DELETE', url: `/api/devices/${device.id}`, headers });
+    await context.app.inject({ method: 'DELETE', url: `/api/services/${id}`, headers });
+  });
+
   it('reads the detail of a card, and no web route about it', async () => {
     const headers = { origin, cookie: context.cookie };
     const { id } = (

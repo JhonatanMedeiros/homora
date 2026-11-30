@@ -19,13 +19,14 @@ leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
 Um token lê, sem poder alterar, os nomes dos serviços, o estado (inclusive os lentos), manutenções e incidentes em
 andamento, grupos, favoritos, ícones, os **endereços** de cada card e dos links extras e o histórico de cada serviço:
-disponibilidade, latência e quando os últimos incidentes começaram e terminaram. Ele não lê endereços de verificação,
+disponibilidade, latência, quando os últimos incidentes começaram e terminaram e as janelas de manutenção sem
+as anotações. Ele não lê endereços de verificação,
 configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um
 endereço é removido.
 
-Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o que
-você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O app do
-relógio mostra somente nomes e estado.
+Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
+que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
+app do relógio mostra somente nomes e estado.
 
 ## Instalar
 
@@ -47,15 +48,15 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
    code dele são mostrados uma única vez. O código só aparece com o Homora aberto por HTTPS.
 2. No app do celular, toque em **Ler QR code** e aponte para a tela. Sem o código, digite o endereço do servidor, cole o
    token e selecione **Conectar**.
-3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo. Também
-   é possível digitar os dois valores no relógio.
+3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo.
+   Também é possível digitar os dois valores no relógio.
 
-O app do celular tem duas seções na parte de baixo: **Serviços** e **Ajustes**. Em Ajustes ficam o endereço do
-servidor, **Enviar ao relógio**, **Desconectar**, o tema e a versão do app.
+O app do celular tem três seções na parte de baixo: **Serviços**, **Incidentes** e **Ajustes**. Em Ajustes ficam o
+endereço do servidor, **Enviar ao relógio**, **Desconectar**, o tema e a versão do app.
 
-**Desconectar** no celular apaga a conexão, a última resposta e os seus favoritos do celular e a conexão do relógio; um relógio fora de
-alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
-o token em **Configurações › Dispositivos**.
+**Desconectar** no celular apaga a conexão, a última resposta e os seus favoritos do celular e a conexão do relógio; um
+relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue o
+token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
@@ -64,15 +65,16 @@ não pede permissão de câmera, e o primeiro uso pode levar um instante enquant
 
 A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmos grupos da web.
 
-- **Abrir um serviço:** toque na seta do card. Ele abre no navegador do celular, usando o endereço do card, que o celular
-  precisa alcançar (para um endereço local, pela rede de casa ou por uma VPN). Só endereços `http` e `https` abrem.
+- **Abrir um serviço:** toque na seta do card. Ele abre no navegador do celular, usando o endereço do card, que o
+  celular precisa alcançar (para um endereço local, pela rede de casa ou por uma VPN). Só endereços `http` e `https`
+  abrem.
 - **Encontrar:** busque pelo nome ou filtre por **Precisa de atenção** (fora do ar, desconhecido, em manutenção ou
   degradado) e **Favoritos**.
 - **Detalhes:** toque em um card para ver disponibilidade, latência e as últimas quedas em 24 horas, 7 dias ou
   30 dias, os outros endereços e um botão que abre o serviço. Períodos sem verificações aparecem sem dados, nunca
   como saudáveis.
-- **Favoritos:** toque em **Favorito** nos detalhes de um serviço. Até você mudar algum, os favoritos são os serviços fixados na web. Eles
-  ficam neste celular e não mudam nada no servidor.
+- **Favoritos:** toque em **Favorito** nos detalhes de um serviço. Até você mudar algum, os favoritos são os serviços
+  fixados na web. Eles ficam neste celular e não mudam nada no servidor.
 - **Ícones:** logos e ícones embutidos vêm com o app, e emoji e texto são desenhados como estão. Um endereço de imagem
   só é carregado quando está no seu servidor Homora; caso contrário aparece a primeira letra, para que nenhum outro
   site descubra o que você executa.
@@ -80,11 +82,17 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
 
+## Incidentes e manutenções
+
+A seção **Incidentes** mostra primeiro as quedas em andamento, a manutenção em curso e a programada e as quedas
+encerradas dos últimos 30 dias, por dia (até 100). Toque em uma entrada para abrir o serviço. Quando o servidor não pode
+ser acessado, a seção avisa em vez de mostrar uma lista vazia. Programar e encerrar manutenções continua na web.
+
 ## Tema
 
 Em **Ajustes › Aparência** o app do celular pode seguir o tema do **Sistema** ou ficar **Claro** ou **Escuro**. Os
-widgets usam a mesma escolha. Com **Sistema**, um widget pode manter as cores anteriores até a próxima atualização. O app
-do relógio é sempre escuro.
+widgets usam a mesma escolha. Com **Sistema**, um widget pode manter as cores anteriores até a próxima atualização. O
+app do relógio é sempre escuro.
 
 ## Adicionar widgets, bloco e complicação
 
