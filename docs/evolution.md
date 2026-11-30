@@ -2444,3 +2444,11 @@ widget size limits were lowered and a compact widget added, both later confirmed
 was added on 2026-11-30 and is not yet verified on a device. On 2026-11-30 a CI job for `clients/` and the attachment of
 signed APKs to releases were added; signing and attaching are pending validation on the first release with the signing
 secrets.
+
+### Docker container state visibility (#356)
+
+Design only: [ADR 0036](decisions/0036-docker-container-state.md) (accepted) records the current local, proxy and agent
+access, a per-source opt-in, separate runtime and healthcheck values, source freshness, limits, the minimal contract, a
+versioned remote endpoint and one implementation slice. Docker behavior was read from the official API specification,
+history and daemon source on 2026-11-30. Nothing is implemented, and no Docker daemon was queried. Pending:
+implementation and validation against an authorized daemon.
