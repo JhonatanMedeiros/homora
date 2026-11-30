@@ -18,10 +18,10 @@ Stable IDs are planning identifiers, not API names. Priority H/M/L is relative p
 implementation effort or promised order. `Idea` means unscoped; `Deferred` identifies a known
 decision or limitation. On creation record the issue link and update status to `Scoped`, `In
 progress`, `Implemented`, `Deferred`, or `Rejected`, with evidence and outstanding validation.
-The [tracking epic #178](https://github.com/JhonatanMedeiros/homora/issues/178) describes the issue workflow. Existing
-[#163](https://github.com/JhonatanMedeiros/homora/issues/163) is a bounded evaluation and
-validation round, while [#177](https://github.com/JhonatanMedeiros/homora/issues/177) tracks
-widgets. Neither is replaced automatically.
+The [tracking epic #178](https://github.com/JhonatanMedeiros/homora/issues/178) describes the issue workflow and holds
+the pending validation and prioritization from
+[#163](https://github.com/JhonatanMedeiros/homora/issues/163), a bounded round closed without
+completion. [#177](https://github.com/JhonatanMedeiros/homora/issues/177) tracks widgets.
 
 ## Existing integrations and validation priorities
 
@@ -46,6 +46,7 @@ live evidence with explicit gaps. Fixtures and successful compilation do not pro
 | NetBird           | Peer and connected counts.                                              | Validate real API permissions and versions.                                                                                              | —           |
 | Tailscale         | Device, online and update counts.                                       | Validate real token scope and version behavior.                                                                                          | —           |
 | Cloudflare        | Zone and active counts.                                                 | Validate read-only scope and zone visibility. Tunnel management or public exposure is a separate design.                                 | —           |
+| Healthchecks      | Check counts by state; page widget listing jobs.                        | Validate a real read-only key, check states and job name visibility.                                                                     | NEW-01      |
 
 First consider a real-service validation issue for a connection the maintainer can test with
 authorization and least privilege. If none is available, record that blocker and specific scenarios;
@@ -75,7 +76,7 @@ reviewed. Identifiers in the last column refer to the widget catalog where appli
 | SRC-13 | Tactical RMM              | Managed host health counts.                            | Assess API and tenant scope; avoid sensitive inventory and operational actions.                                         | L        | Idea — no issue                                                                          | —      |
 | SRC-14 | Minecraft server          | Server availability and player count.                  | Determine protocol, destination policy and whether host capability change is required.                                  | L        | Idea — no issue                                                                          | —      |
 | SRC-15 | Weather provider          | Current conditions and forecast for a chosen location. | Choose provider after reviewing location disclosure, credentials, terms, quotas and transport.                          | L        | Implemented, unvalidated — [#283](https://github.com/JhonatanMedeiros/homora/issues/283) | EXT-01 |
-| SRC-16 | RSS/Atom feed             | Recent feed items.                                     | Generic sources and XML parsing need destination controls, limits and untrusted-content handling.                       | L        | Idea — no issue                                                                          | EXT-02 |
+| SRC-16 | RSS/Atom feed             | Recent feed items.                                     | Generic sources and XML parsing need destination controls, limits and untrusted-content handling.                       | L        | Implemented — [#282](https://github.com/JhonatanMedeiros/homora/issues/282)              | EXT-02 |
 | SRC-17 | GitHub                    | Selected repository or release status.                 | Define user problem and authentication scope; protect private repository data and rate limits.                          | L        | Idea — no issue                                                                          | —      |
 
 Candidate order should be revisited using evidence of demand, utility, API maturity, least privilege,
