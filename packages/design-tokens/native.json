@@ -8,7 +8,8 @@
     "ember": "#ed8725",
     "onEmber": "#201308",
     "ok": "#006933",
-    "down": "#b71824"
+    "down": "#b71824",
+    "warn": "#8a5700"
   },
   "dark": {
     "background": "#100e0c",
@@ -19,6 +20,7 @@
     "ember": "#fb9f44",
     "onEmber": "#201308",
     "ok": "#56d089",
-    "down": "#ff645f"
+    "down": "#ff645f",
+    "warn": "#edcc48"
   }
 }

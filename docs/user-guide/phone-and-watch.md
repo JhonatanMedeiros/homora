@@ -49,8 +49,11 @@ of your own, uninstall it once, from the phone and the watch, and connect again.
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
-**Disconnect** on the phone erases the connection from the phone and the watch; a watch out of reach receives it when it
-reconnects to the phone. To cut access of a lost device, revoke its
+The phone app has two sections at the bottom: **Services** and **Settings**. Settings has the server address, **Send to
+watch**, **Disconnect** and the app version.
+
+**Disconnect** on the phone erases the connection and the last answer from the phone and the connection from the watch; a
+watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke its
 token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
@@ -66,7 +69,8 @@ services: the app asks for no camera permission, and the first use may need a mo
 
 ## How fresh is the data
 
-The apps refresh every 30 seconds while open. Widgets are refreshed about every 15 minutes in the background, and Android
+The apps refresh every 30 seconds while open. The phone keeps the last answer and shows it, with its time, when the
+server cannot be reached. Widgets are refreshed about every 15 minutes in the background, and Android
 may delay that to save battery, so each widget shows the time of its data. The tile and the complication ask the server
 when the system redraws them and show no numbers older than 20 minutes. For immediate alerts, use
 [notifications](notifications-and-status-page.md).

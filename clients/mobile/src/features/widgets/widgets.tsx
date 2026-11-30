@@ -9,10 +9,10 @@ import {
   width,
 } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
-import type { WidgetProps } from './view';
+import type { WidgetProps } from './props';
 
 // A widget layout is serialized and runs on its own: it can use only its props and the imported
-// components, never values from this file. The refresh task passes the shared palette as props.
+// components, never values from this file. The refresh passes the shared palette as props.
 
 function ServicesLayout(props: WidgetProps) {
   'widget';

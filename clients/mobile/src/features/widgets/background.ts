@@ -1,11 +1,12 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
-import { fetchStatus, type Connection, type FetchResult } from './api';
-import { formatTime, t } from './i18n';
-import { failureKey } from './messages';
-import { loadConnection } from './storage';
-import { widgetMessage, widgetProps, type WidgetProps } from './view';
+import type { FetchResult } from '../../data/api';
+import { loadConnection } from '../../data/storage';
+import { syncStatus } from '../../data/sync';
+import { formatTime, t } from '../../i18n/i18n';
+import { failureKey } from '../../i18n/messages';
+import { widgetMessage, widgetProps, type WidgetProps } from './props';
 import { compactWidget, servicesWidget, summaryWidget } from './widgets';
 
 const TASK = 'homora-widget-refresh';
@@ -24,29 +25,31 @@ function draw(props: WidgetProps) {
   }
 }
 
-/** Asks the server and shows the answer on the widgets. */
-export async function refresh(connection: Connection): Promise<FetchResult> {
-  const result = await fetchStatus(connection);
-  // The person may have disconnected while the server was answering.
-  if ((await loadConnection())?.token !== connection.token) return result;
+export function showOnWidgets(result: FetchResult) {
   draw(
     result.ok
       ? widgetProps(result.status, t, formatTime)
       : widgetMessage(t(failureKey[result.failure]), formatTime(new Date().toISOString()), t),
   );
-  return result;
 }
 
 export const clearWidgets = () => draw(widgetMessage(t('openApp'), '', t));
 
+/** Asks the server and draws the answer on the widgets. */
+async function refreshWidgets() {
+  const connection = await loadConnection();
+  if (!connection) return clearWidgets();
+  const result = await syncStatus(connection);
+  if (result) showOnWidgets(result);
+  return result;
+}
+
 // Must be defined when the module loads: Android starts the app without a screen to run it.
 TaskManager.defineTask(TASK, async () => {
-  const connection = await loadConnection();
-  if (!connection) return BackgroundTask.BackgroundTaskResult.Success;
-  const result = await refresh(connection);
-  return result.ok
-    ? BackgroundTask.BackgroundTaskResult.Success
-    : BackgroundTask.BackgroundTaskResult.Failed;
+  const result = await refreshWidgets();
+  return result && !result.ok
+    ? BackgroundTask.BackgroundTaskResult.Failed
+    : BackgroundTask.BackgroundTaskResult.Success;
 });
 
 export const startBackgroundRefresh = () =>

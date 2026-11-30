@@ -1,35 +1,12 @@
-import { nativeDark } from '@homora/design-tokens';
-import type { Translate } from './messages.ts';
+import { nativeDark, type NativeColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
-
-export function headline(status: DeviceStatus, t: Translate) {
-  const { total, offline, unknown } = status.summary;
-  if (offline === 1) return t('oneOffline');
-  if (offline > 1) return t('manyOffline', { count: offline });
-  if (total === 0) return t('noServices');
-  return unknown > 0 ? t('someUnknown') : t('allOnline');
-}
-
-/** The state in words: the light is never alone. */
-export function stateText(
-  service: DeviceServiceStatus,
-  t: Translate,
-  formatTime: (iso: string) => string,
-) {
-  if (service.maintenance) return t('maintenance');
-  if (service.status === 'available') return t('online');
-  if (service.status === 'unknown') return t('unknown');
-  return service.downSince ? t('downSince', { time: formatTime(service.downSince) }) : t('offline');
-}
+import type { Translate } from '../../i18n/messages.ts';
 
 export type WidgetRow = { name: string; state: string; tone: DeviceServiceStatus['status'] };
 
-/** Everything a home screen widget draws. Its layout runs alone, so the words travel with it. */
-export type WidgetPalette = Pick<
-  import('@homora/design-tokens').NativeColors,
-  'ink' | 'muted' | 'card' | 'ok' | 'down'
->;
+export type WidgetPalette = Pick<NativeColors, 'ink' | 'muted' | 'card' | 'ok' | 'down'>;
 
+/** Everything a home screen widget draws. Its layout runs alone, so words and colors travel with it. */
 export type WidgetProps = {
   palette?: WidgetPalette;
   title: string;

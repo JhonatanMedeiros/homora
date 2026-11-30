@@ -6,7 +6,7 @@ import { fetchStatus, normalizeServerUrl } from './api.ts';
 const example = (name: string): unknown =>
   JSON.parse(
     readFileSync(
-      new URL(`../../../packages/device-contract/fixtures/${name}.json`, import.meta.url),
+      new URL(`../../../../packages/device-contract/fixtures/${name}.json`, import.meta.url),
       'utf8',
     ),
   );

@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { layout } from '@homora/design-tokens';
-import { qrScanner } from '../modules/qr-scanner';
+import { layout, type NativeColors } from '@homora/design-tokens';
 import { isTokenShaped } from '@homora/device-contract';
-import { fetchStatus, normalizeServerUrl, type Connection } from './api';
-import { t } from './i18n';
-import { failureKey } from './messages';
+import { qrScanner } from '../../../modules/qr-scanner';
+import { fetchStatus, normalizeServerUrl, type Connection } from '../../data/api';
+import { useServer } from '../../data/ServerProvider';
+import { t } from '../../i18n/i18n';
+import { failureKey } from '../../i18n/messages';
+import { Button, Input } from '../../ui/components';
+import { useStyles } from '../../ui/theme';
 import { parsePairing } from './pairing';
-import { colors } from './theme';
-import { Button, Input } from './ui';
 
-export function ConnectScreen({ onConnected }: { onConnected: (value: Connection) => void }) {
+export function ConnectScreen() {
+  const { connect: onConnected } = useServer();
+  const styles = useStyles(makeStyles);
   const [server, setServer] = useState('');
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
@@ -22,7 +25,7 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
     setBusy(true);
     const result = await fetchStatus(connection);
     setBusy(false);
-    if (result.ok) onConnected(connection);
+    if (result.ok) await onConnected(connection);
     else setError(t(failureKey[result.failure]));
   }
 
@@ -100,11 +103,12 @@ export function ConnectScreen({ onConnected }: { onConnected: (value: Connection
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-  title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
-  hint: { color: colors.muted, fontSize: layout.type.body },
-  field: { gap: 6 },
-  label: { color: colors.ink, fontSize: layout.type.body, fontWeight: '500' },
-  error: { color: colors.down, fontSize: layout.type.body },
-});
+const makeStyles = (colors: NativeColors) =>
+  StyleSheet.create({
+    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
+    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
+    hint: { color: colors.muted, fontSize: layout.type.body },
+    field: { gap: 6 },
+    label: { color: colors.ink, fontSize: layout.type.body, fontWeight: '500' },
+    error: { color: colors.down, fontSize: layout.type.body },
+  });

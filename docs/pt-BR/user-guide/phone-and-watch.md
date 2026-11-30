@@ -49,8 +49,11 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
 3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo. Também
    é possível digitar os dois valores no relógio.
 
-**Desconectar** no celular apaga a conexão do celular e do relógio; um relógio fora de alcance recebe isso ao se
-reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
+O app do celular tem duas seções na parte de baixo: **Serviços** e **Ajustes**. Em Ajustes ficam o endereço do
+servidor, **Enviar ao relógio**, **Desconectar** e a versão do app.
+
+**Desconectar** no celular apaga a conexão e a última resposta do celular e a conexão do relógio; um relógio fora de
+alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue
 o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
@@ -66,7 +69,8 @@ não pede permissão de câmera, e o primeiro uso pode levar um instante enquant
 
 ## Atualidade dos dados
 
-Os apps atualizam a cada 30 segundos enquanto abertos. Os widgets são atualizados em segundo plano a cada 15 minutos,
+Os apps atualizam a cada 30 segundos enquanto abertos. O celular guarda a última resposta e a mostra, com o horário,
+quando não consegue acessar o servidor. Os widgets são atualizados em segundo plano a cada 15 minutos,
 aproximadamente, e o Android pode atrasar isso para economizar bateria; por isso cada widget mostra o horário dos dados.
 O bloco e a complicação consultam o servidor quando o sistema os redesenha e não mostram números com mais de 20 minutos.
 Para alertas imediatos, use as [notificações](notifications-and-status-page.md).

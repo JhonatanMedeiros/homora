@@ -1,6 +1,15 @@
 export type NativeColors = Readonly<
   Record<
-    'background' | 'card' | 'border' | 'ink' | 'muted' | 'ember' | 'onEmber' | 'ok' | 'down',
+    | 'background'
+    | 'card'
+    | 'border'
+    | 'ink'
+    | 'muted'
+    | 'ember'
+    | 'onEmber'
+    | 'ok'
+    | 'down'
+    | 'warn',
     string
   >
 >;

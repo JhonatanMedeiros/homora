@@ -82,4 +82,7 @@ Kotlin code, tested with the same JSON examples.
 
 The phone consumes `@homora/design-tokens` as a pnpm workspace dependency. After changing
 dependencies, run `pnpm install` from the repository root and commit `pnpm-lock.yaml`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
-platform-specific components and the widget limitation. The phone currently uses the dark theme.
+platform-specific components and the widget limitation.
+
+The structure of the phone app (routes, data layer, theme) is described in
+[ADR 0038](../docs/decisions/0038-phone-app-architecture.md).
