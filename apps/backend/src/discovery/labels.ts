@@ -7,7 +7,6 @@ const label = (labels: Record<string, unknown>, ...keys: string[]) => {
     const value = labels[key];
     if (typeof value === 'string' && value.trim()) return value;
   }
-  return;
 };
 
 /** `note` explains that the address came from a label and may not open in the browser. */

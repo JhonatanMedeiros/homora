@@ -10,7 +10,7 @@ export const maybeGit = (...args) => {
   try {
     return git(...args);
   } catch {
-    return;
+    // Not available, for example without an upstream branch.
   }
 };
 
