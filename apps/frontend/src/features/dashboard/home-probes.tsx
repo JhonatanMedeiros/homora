@@ -1,5 +1,5 @@
 import { Button } from '@homora/ui/button';
-import { PROBE_DOT } from '@/lib/probe-dot';
+import { PROBE_DOT } from './probe-dot';
 import { t } from '@/i18n';
 import type { LightState } from '@/lib/services';
 
@@ -18,7 +18,7 @@ export type HomeProbe = {
  * screens, so the Home keeps its own compact list: light, name, state in words and latency.
  */
 export function HomeProbes({ probes, onOpen }: { probes: HomeProbe[]; onOpen: () => void }) {
-  if (!probes.length) return null;
+  if (probes.length === 0) return null;
   return (
     <section aria-label={t('rail.probes')} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">

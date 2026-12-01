@@ -27,7 +27,7 @@ import { ImportPreview } from '@/features/transfer/import-preview';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';
-import { usePushSources } from '@/hooks/use-push-sources';
+import { usePushSources } from './use-push-sources';
 
 type DialogState = Pick<
   ReturnType<typeof usePushSources>,

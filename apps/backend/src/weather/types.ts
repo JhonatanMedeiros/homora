@@ -4,8 +4,8 @@ import type {
   WeatherProviderId,
   WeatherUnit,
 } from '@homora/widgets';
-import type { DestinationPolicy } from '../network-policy.js';
-import type { AuthorizedResponse, RequestOptions } from '../network-request.js';
+import type { DestinationPolicy } from '../network/index.js';
+import type { AuthorizedResponse, RequestOptions } from '../network/index.js';
 
 export type WeatherTransport = (
   destination: string,

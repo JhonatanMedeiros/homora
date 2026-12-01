@@ -6,7 +6,7 @@ import { Button } from '@homora/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusMeta } from '@/features/dashboard/service-card-common';
-import { CardWidgets } from '@/components/card-widgets';
+import { CardWidgets } from '@/features/widgets/card-widgets';
 import { ServiceUptime } from '@/features/uptime/service-uptime';
 import type { ServiceCardProps } from '@/features/dashboard/service-card.types';
 import { StatusLight } from '@/components/status-light';

@@ -5,7 +5,7 @@ import {
   type WeatherLocationResult,
   type WeatherObservation,
 } from '@homora/widgets';
-import type { DestinationPolicy } from '../network-policy.js';
+import type { DestinationPolicy } from '../network/index.js';
 import {
   fetchWeatherJson,
   WeatherProviderError,

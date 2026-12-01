@@ -3,9 +3,9 @@ import type { Incident, MonitorSettings, Service, UptimeRange } from '@homora/sh
 import { GroupSection } from '@/features/dashboard/group-section';
 import { OrganizeRow } from '@/features/dashboard/organize-row';
 import { ServiceCard } from '@/features/dashboard/service-card';
-import type { CardWidgetState } from '@/hooks/use-card-widgets';
-import type { CardResource } from '@/hooks/use-resource-links';
-import type { useServices } from '@/hooks/use-services';
+import type { CardWidgetState } from '@/features/widgets/use-card-widgets';
+import type { CardResource } from '@/features/connections/use-resource-links';
+import type { useServices } from '@/features/services/use-services';
 import type { HostLabel, Impact } from '@/features/hosts/hosts';
 import type { ServiceStatus } from '@/lib/services';
 import type { UptimeSummary } from '@homora/shared';

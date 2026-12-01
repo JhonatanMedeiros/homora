@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { InvalidPasswordError, RateLimitedError, SessionNotFoundError } from '../auth.js';
-import type { createAuth } from '../auth.js';
-import { createRateLimitStorage, SIGN_IN_WINDOW_SECONDS } from '../auth-rate-limit.js';
+import { InvalidPasswordError, RateLimitedError, SessionNotFoundError } from '../auth/index.js';
+import type { createAuth } from '../auth/index.js';
+import { createRateLimitStorage, SIGN_IN_WINDOW_SECONDS } from '../auth/index.js';
 import { errorBody } from '../api-error.js';
 import type { AuditLog } from '../audit.js';
 import {
@@ -13,8 +13,8 @@ import {
   validateOidcClientSecret,
   validateOidcIssuer,
   validateOidcName,
-} from '../oidc-config.js';
-import { OidcUnreadableError, type OidcManager } from '../oidc-manager.js';
+} from '../auth/index.js';
+import { OidcUnreadableError, type OidcManager } from '../auth/index.js';
 import { oidcCallbackPath } from './oidc.js';
 
 type Auth = ReturnType<typeof createAuth>;

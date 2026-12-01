@@ -8,7 +8,7 @@ import { PasswordInput } from '@/components/password-input';
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
-import { useAccountMutations } from '@/hooks/use-account-mutations';
+import { useAccountMutations } from './use-account-mutations';
 import type { Profile } from './account-model';
 
 export function ProfileForm({

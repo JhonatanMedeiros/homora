@@ -6,8 +6,8 @@ import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@homor
 import { t } from '@/i18n';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
-import { CardWidgets } from '@/components/card-widgets';
-import { ResourceLine } from '@/components/resource-line';
+import { CardWidgets } from '@/features/widgets/card-widgets';
+import { ResourceLine } from '@/features/connections/resource-line';
 import { ServiceFailureDetails } from '@/features/uptime/service-failure-details';
 import { ServiceUptime } from '@/features/uptime/service-uptime';
 import { cn } from '@homora/ui/lib/utils';

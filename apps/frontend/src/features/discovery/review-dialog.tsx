@@ -13,7 +13,7 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Spinner } from '@homora/ui/spinner';
 import { t, type MessageKey } from '@/i18n';
-import type { DiscoveryReview } from '@/hooks/use-discovery-review';
+import type { DiscoveryReview } from './use-discovery-review';
 import type { ReviewField, ReviewResult } from './review-model';
 import { PrivateOption } from './suggestion-list';
 

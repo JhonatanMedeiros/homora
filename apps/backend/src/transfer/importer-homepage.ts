@@ -17,10 +17,10 @@ function entryOf(item: unknown): [string, unknown] | null {
   return keys.length === 1 ? [keys[0], item[keys[0]]] : null;
 }
 
-const BOOKMARK_KEYS = ['href', 'abbr', 'icon', 'description'];
+const BOOKMARK_KEYS = new Set(['href', 'abbr', 'icon', 'description']);
 const isBookmarkList = (value: unknown[]) =>
   value.length > 0 &&
-  value.every((item) => isRecord(item) && Object.keys(item).some((k) => BOOKMARK_KEYS.includes(k)));
+  value.every((item) => isRecord(item) && Object.keys(item).some((k) => BOOKMARK_KEYS.has(k)));
 
 function walkHomepage(
   collector: Collector,

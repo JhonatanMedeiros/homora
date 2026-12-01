@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
-import { createTestSession } from '../test-auth.js';
+import { createTestSession } from '../test-support/test-auth.js';
 import { createVault } from '../vault.js';
 import { createApp } from '../app.js';
 import { createMcp } from './index.js';

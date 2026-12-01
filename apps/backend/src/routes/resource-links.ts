@@ -1,10 +1,10 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { createResourceLinks, ResourceLinkError } from '../resource-links.js';
+import { createResourceLinks, ResourceLinkError } from '../services/index.js';
 import { parseId } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import { RESOURCE_ID_PATTERN } from '@homora/integrations';
 

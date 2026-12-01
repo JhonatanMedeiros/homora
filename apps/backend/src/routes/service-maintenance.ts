@@ -8,7 +8,7 @@ import {
   type createMaintenanceStore,
 } from '../monitoring/index.js';
 import type { DatabaseSync } from 'node:sqlite';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 
 /** Scheduled maintenance windows: list, schedule and cancel. The monitor reads them on its next cycle. */

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createReleaseNotes } from './release-notes.js';
-import { createAppTestContext } from './app-test-context.js';
-import * as network from './network-request.js';
+import { createAppTestContext } from './test-support/app-test-context.js';
+import * as network from './network/network-request.js';
 import { createDatabase } from '@homora/db';
 import { createApp } from './app.js';
-import { createTestSession } from './test-auth.js';
+import { createTestSession } from './test-support/test-auth.js';
 
 describe('release notes retrieval', () => {
   it('only requests the fixed public origin with restricted transport and caches the result', async () => {

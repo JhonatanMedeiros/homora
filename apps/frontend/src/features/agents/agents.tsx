@@ -13,9 +13,9 @@ import { ProposalWorkspace } from './proposal-workspace';
 import { AgentIdentityWorkspace } from './agent-identity-workspace';
 import { AgentsSummary } from './agents-summary';
 import { TtlDialog } from './ttl-dialog';
-import { useAgentActivity } from '@/hooks/use-agent-activity';
+import { useAgentActivity } from './use-agent-activity';
 import { t } from '@/i18n';
-import { useAgentWorkspace } from '@/hooks/use-agent-workspace';
+import { useAgentWorkspace } from './use-agent-workspace';
 
 export function Agents({
   services,

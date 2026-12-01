@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { createServiceConfiguration } from '../service-configuration.js';
+import { createServiceConfiguration } from '../services/index.js';
 import { applyManagedChange, managedChangeSchema } from './managed-proposals.js';
 
 /** Names the rejected batch item with a stable, sanitized reason; it never carries internal details. */

@@ -7,7 +7,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { createDatabase } from '@homora/db';
 import { expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import { createTestSession } from '../test-auth.js';
+import { createTestSession } from '../test-support/test-auth.js';
 import { createVault } from '../vault.js';
 
 it('authenticates each HTTP request, enforces scopes and revocation, and rejects hostile hosts and origins', async () => {

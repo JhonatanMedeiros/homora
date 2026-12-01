@@ -7,9 +7,9 @@ import { createApp, HEALTH_PATH } from './app.js';
 import { loadConfig } from './config.js';
 import { createLogger, parseLogLevel, type LogLevel } from './logger.js';
 import { createNotifications } from './notifications/index.js';
-import * as network from './network-request.js';
+import * as network from './network/network-request.js';
 import { createVault } from './vault.js';
-import { createTestSession } from './test-auth.js';
+import { createTestSession } from './test-support/test-auth.js';
 import { installFatalErrorHandlers } from './shutdown.js';
 
 type Line = Record<string, unknown> & { level: number; msg?: string };
@@ -334,7 +334,7 @@ describe('fatal error handlers', () => {
   it('logs the error and shuts down with a failure code', () => {
     const listeners = new Map<string, (error: unknown) => void>();
     const logFatal = vi.fn();
-    const shutdown = vi.fn(async () => undefined);
+    const shutdown = vi.fn(async () => {});
     installFatalErrorHandlers({
       on: (event, listener) => void listeners.set(event, listener),
       logFatal,

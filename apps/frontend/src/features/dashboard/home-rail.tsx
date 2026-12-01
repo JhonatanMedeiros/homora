@@ -1,4 +1,4 @@
-import { PROBE_DOT } from '@/lib/probe-dot';
+import { PROBE_DOT } from './probe-dot';
 import { PanelRight, Star } from 'lucide-react';
 import type { HostRailItem } from '@/features/hosts/hosts';
 import type { LightState } from '@/lib/services';

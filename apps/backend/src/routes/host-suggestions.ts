@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
-import { createHostSuggestions } from '../host-suggestions.js';
+import { createHostSuggestions } from '../services/index.js';
 import type { createIntegrationConnections } from '../integrations/integration-connections.js';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import { dismissalBodySchema, parseId } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 import { developmentHostSuggestions } from '@homora/integrations/backend/development';

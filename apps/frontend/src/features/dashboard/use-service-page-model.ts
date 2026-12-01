@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { MonitorSettings, Service } from '@homora/shared';
 import { useHostInventory } from '@/features/hosts/use-host-inventory';
-import { useServices } from '@/hooks/use-services';
+import { useServices } from '@/features/services/use-services';
 import { impairedUpstream, isImpaired, type Dependency } from '@/features/hosts/dependencies';
 import { offlineNodes, serviceImpact } from '@/features/hosts/hosts';
 import {

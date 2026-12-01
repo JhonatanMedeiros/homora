@@ -19,12 +19,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { useNow } from '@/hooks/use-now';
 import { useStatusOverview } from '@/hooks/use-status-overview';
-import { useServiceDetail } from '@/hooks/use-service-detail';
+import { useServiceDetail } from '@/features/uptime/use-service-detail';
 import { formatDateTime, formatNumber, formatShortDateTime, formatTime, t } from '@/i18n';
-import { deltaPoints, heatUptime, longestClean, reasonShares } from '@/lib/detail-view';
+import { deltaPoints, heatUptime, longestClean, reasonShares } from '@/features/uptime/detail-view';
 import { hostOf, type ServiceStatus } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
-import { formatDuration, reasonText } from '@/features/uptime/uptime-view';
+import { formatDuration, reasonText } from '@/lib/failure-text';
 import { cn } from '@homora/ui/lib/utils';
 import {
   Panel,

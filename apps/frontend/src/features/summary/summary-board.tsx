@@ -5,7 +5,7 @@ import { resolveWidget } from '@homora/integrations';
 import type { SummaryDesktopItem, SummaryPhoneItem } from '@homora/shared';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { ExpiredToggle, usePageWidgets } from '@/components/page-widgets';
+import { ExpiredToggle, usePageWidgets } from '@/features/widgets/page-widgets';
 import { SectionSkeleton } from '@/components/skeletons';
 import {
   isUnchanged,
@@ -25,7 +25,7 @@ import {
 } from '@/features/summary/summary-toolbar';
 import { useSummaryDraft } from '@/features/summary/use-summary-draft';
 import { useSummaryLayouts } from '@/features/summary/use-summary-layout';
-import type { PageRow } from '@/hooks/use-pages';
+import type { PageRow } from '@/features/home-pages/use-pages';
 import { t } from '@/i18n';
 
 type Props = {

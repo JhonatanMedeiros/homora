@@ -9,7 +9,7 @@ import { Spinner } from '@homora/ui/spinner';
 import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
 import { OidcAddress } from '@/features/account/oidc-uri';
-import { oidcFailed, type OidcAccount, type OidcActions } from '@/hooks/use-oidc';
+import { oidcFailed, type OidcAccount, type OidcActions } from './use-oidc';
 import { t } from '@/i18n';
 
 /**

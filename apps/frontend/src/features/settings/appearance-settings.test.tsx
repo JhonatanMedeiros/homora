@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DEFAULT_APPEARANCE, type Appearance, type BackgroundImage } from '@homora/shared';
 import { AppearanceSettings } from './appearance-settings';
-import { resetAppearanceStore } from '@/hooks/use-appearance';
+import { resetAppearanceStore } from './use-appearance';
 import { setLocale } from '@/i18n';
 import { chooseSelectOption } from '@/test-select';
 
@@ -226,7 +226,5 @@ it('does not offer uploading on a phone', async () => {
   expect(await screen.findByText(/not offered on phones/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Choose image|Replace image/ })).toBeNull();
   expect(screen.queryByTestId('image-dropzone')).toBeNull();
-  expect(
-    screen.getByRole('slider', { name: 'Dimming' }).getAttribute('data-disabled'),
-  ).not.toBeNull();
+  expect(screen.getByRole('slider', { name: 'Dimming' }).dataset.disabled).toBeDefined();
 });

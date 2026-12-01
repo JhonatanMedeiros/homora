@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, expect, it } from 'vitest';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 import { createMonitoringSource } from './service-source.js';
 import { createObservationStore } from './observations.js';
 import { monitoringCoverage } from './coverage.js';

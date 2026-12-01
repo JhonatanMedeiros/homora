@@ -7,6 +7,7 @@ import type {
   HostInventory,
   HostNode,
 } from '@/features/hosts/hosts';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 type Connection = { id: number; name: string; type: string };
 
@@ -25,7 +26,9 @@ export function useHostInventory(enabled: boolean, needed: number[]) {
   useEffect(() => {
     let active = true;
     fetch('/api/connections')
-      .then((response) => (response.ok ? (response.json() as Promise<Connection[]>) : []))
+      .then((response) =>
+        response.ok ? readJson(response, listOf(objectOf<Connection>({ id: 'number' }))) : [],
+      )
       .then((rows) => {
         if (!active) return;
         setConnections(
@@ -52,9 +55,10 @@ export function useHostInventory(enabled: boolean, needed: number[]) {
         `/api/connections/${id}/guests${refresh ? '?refresh=true' : ''}`,
       );
       if (response.ok) {
-        const body = (await response.json()) as {
-          data?: { nodes?: unknown; guests?: unknown };
-        };
+        const body = await readJson(
+          response,
+          objectOf<{ data?: { nodes?: unknown; guests?: unknown } }>(),
+        );
         if (Array.isArray(body.data?.nodes) && Array.isArray(body.data?.guests))
           next = {
             status: 'ready',

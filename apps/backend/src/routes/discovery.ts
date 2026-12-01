@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import { InputError, errorBody } from '../api-error.js';
 import {

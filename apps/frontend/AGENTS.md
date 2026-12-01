@@ -13,4 +13,6 @@ infrastructure APIs directly.
 - First load uses a skeleton from `src/components/skeletons.tsx`; actions use a disabled button
   with a spinner; polling keeps the content on screen.
 - `pages/` compose routes, `features/<name>/` own one capability, `components/`, `hooks/` and
-  `lib/` hold only what several capabilities share.
+  `lib/` hold only what several capabilities share. Shared folders never import features or pages,
+  and features never import pages.
+- Read JSON answers with `readJson` from `src/lib/response.ts`, never `response.json() as Type`.

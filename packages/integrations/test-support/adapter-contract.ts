@@ -102,7 +102,7 @@ export function assertRequestIsSafe(request: FakeRequest, secrets: readonly stri
   expect(['http:', 'https:']).toContain(new URL(request.origin).protocol);
   // Absolute path, visible ASCII only (no whitespace or control characters), no fragment, no
   // dot segments, no encoded separators: it can only address the intended resource.
-  expect(request.path).toMatch(/^\/[\x21-\x7e]*$/);
+  expect(request.path).toMatch(/^\/[!-~]*$/);
   expect(request.path).not.toContain('#');
   expect(request.path.split('?')[0]!.split('/')).not.toContain('..');
   expect(request.path).not.toMatch(/%2f|%5c|%00/i);

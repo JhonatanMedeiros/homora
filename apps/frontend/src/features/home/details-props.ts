@@ -1,7 +1,7 @@
 import type { Service, UptimeRange } from '@homora/shared';
-import type { ServiceDetailsProps } from '@/components/service-details';
+import type { ServiceDetailsProps } from '@/features/services/service-details';
 import type { Health, HealthSources } from '@/features/home/health';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type Input = {
   data: ReturnType<typeof useServices>;

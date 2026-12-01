@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEVICE_LIMIT } from '@homora/shared';
 import type { DeviceStatus } from '@homora/device-contract';
-import { createAppTestContext } from '../app-test-context.js';
+import { createAppTestContext } from '../test-support/app-test-context.js';
 
 const origin = 'http://localhost:5173';
 

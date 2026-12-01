@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { useCallback, useState, type FormEvent } from 'react';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 import { apiError, t } from '@/i18n';
 
 type ServicesData = ReturnType<typeof useServices>;

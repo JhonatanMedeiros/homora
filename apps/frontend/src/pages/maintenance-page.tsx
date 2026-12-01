@@ -16,7 +16,7 @@ import { MaintenanceDialog } from '@/features/uptime/maintenance-dialog';
 import { MaintenanceList } from '@/features/uptime/maintenance-panel';
 import { useMinWidth } from '@/hooks/use-min-width';
 import { useIsMobile } from '@/hooks/use-mobile';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 import { t } from '@/i18n';
 
 type Props = {

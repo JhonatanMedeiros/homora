@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { HostLink } from '@homora/shared';
 import type { CardSuggestion } from '@/features/hosts/host-suggestion-model';
+import { objectOf, readJson } from '@/lib/response';
 
 export type {
   CardSuggestion,
@@ -23,10 +24,13 @@ export function useHostSuggestions() {
     try {
       const response = await fetch('/api/host-suggestions');
       if (!response.ok) throw new Error();
-      const body = (await response.json()) as {
-        suggestions: CardSuggestion[];
-        unavailableConnections: number[];
-      };
+      const body = await readJson(
+        response,
+        objectOf<{ suggestions: CardSuggestion[]; unavailableConnections: number[] }>({
+          suggestions: 'array',
+          unavailableConnections: 'array',
+        }),
+      );
       setItems(body.suggestions);
       setPartial(body.unavailableConnections.length > 0);
       setStatus('ready');

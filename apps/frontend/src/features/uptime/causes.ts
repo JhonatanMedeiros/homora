@@ -31,7 +31,7 @@ export const SAME_TIME_WINDOW_MS = 10 * 60_000;
 
 const earliest = (values: (number | null | undefined)[]) => {
   const known = values.filter((value): value is number => typeof value === 'number');
-  return known.length ? Math.min(...known) : null;
+  return known.length > 0 ? Math.min(...known) : null;
 };
 
 /**
@@ -61,7 +61,7 @@ export function groupCauses(services: CauseInput[]): Cause[] {
 
   for (const kind of ['host-offline', 'guest-stopped'] as const) {
     const members = down.filter((service) => service.impact === kind);
-    if (members.length) add({ kind, ids: [] }, members);
+    if (members.length > 0) add({ kind, ids: [] }, members);
   }
 
   const left = () => down.filter((service) => !taken.has(service.id));
@@ -85,7 +85,7 @@ export function groupCauses(services: CauseInput[]): Cause[] {
       run = [];
     };
     for (const service of ordered) {
-      const last = run[run.length - 1];
+      const last = run.at(-1);
       const near =
         !last ||
         service.since == null ||
@@ -98,7 +98,7 @@ export function groupCauses(services: CauseInput[]): Cause[] {
   }
 
   const silent = left().filter((service) => service.reason === 'no-response');
-  if (silent.length) add({ kind: 'no-response', ids: [], reason: 'no-response' }, silent);
+  if (silent.length > 0) add({ kind: 'no-response', ids: [], reason: 'no-response' }, silent);
 
   const rest = new Map<string, CauseInput[]>();
   for (const service of left()) {

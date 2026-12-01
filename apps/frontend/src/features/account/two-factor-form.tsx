@@ -9,7 +9,7 @@ import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
 import { QrCode } from '@/components/qr-code';
 import { SectionTitle } from '@/components/section-title';
-import { failed, useTwoFactor } from '@/hooks/use-two-factor';
+import { failed, useTwoFactor } from './use-two-factor';
 import { t } from '@/i18n';
 
 type Stage =
@@ -100,7 +100,7 @@ export function TwoFactorForm({
     if (stage.name !== 'setup') return;
     const { codes } = stage;
     void run(async () => {
-      const result = await api.confirm(code.replace(/\s+/g, ''));
+      const result = await api.confirm(code.replaceAll(/\s+/g, ''));
       if (failed(result)) return setError(result.error);
       reset({ name: 'codes', codes });
       onChanged(true);
@@ -268,7 +268,7 @@ export function TwoFactorForm({
                   void navigator.clipboard
                     ?.writeText(stage.codes.join('\n'))
                     .then(() => toast.success(t('account.recoveryCopied')))
-                    .catch(() => undefined)
+                    .catch(() => {})
                 }
               >
                 {t('account.recoveryCopy')}

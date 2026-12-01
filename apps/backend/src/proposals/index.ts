@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createAgentIdentityService } from '../agents/agent-identities.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { validateService } from '@homora/shared';
-import { createServiceConfiguration, type ServiceChange } from '../service-configuration.js';
+import { createServiceConfiguration, type ServiceChange } from '../services/index.js';
 import { serviceProposalSchema } from '../input-schemas.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';

@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Switch } from '@homora/ui/switch';
 import { t } from '@/i18n';
-import { useLocalContainerState } from '@/hooks/use-local-container-state';
+import { useLocalContainerState } from './use-local-container-state';
 
 /** The opt-in for this host's container state; shown only when Docker access is configured. */
 export function LocalContainerState() {

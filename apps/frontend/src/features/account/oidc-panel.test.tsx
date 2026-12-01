@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
-import type { OidcAccount, OidcActions } from '@/hooks/use-oidc';
+import type { OidcAccount, OidcActions } from './use-oidc';
 import { OidcPanel } from './oidc-panel';
 
 beforeEach(() => setLocale('en'));

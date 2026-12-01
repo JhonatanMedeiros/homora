@@ -6,8 +6,8 @@ import { useHomeAttentionActions } from '@/features/dashboard/use-home-attention
 import { deriveHealth, useHealthSources } from '@/features/home/health';
 import { useDependencies } from '@/features/hosts/use-dependencies';
 import { useHostInventory } from '@/features/hosts/use-host-inventory';
-import type { useServices } from '@/hooks/use-services';
-import { useTags } from '@/hooks/use-tags';
+import type { useServices } from '@/features/services/use-services';
+import { useTags } from '@/features/services/use-tags';
 
 type ServicesData = ReturnType<typeof useServices>;
 

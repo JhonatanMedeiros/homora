@@ -8,7 +8,7 @@ import {
 import { LoadingRegion } from '@/components/skeletons';
 import { Skeleton } from '@homora/ui/skeleton';
 import { formatNumber, formatTime, t } from '@/i18n';
-import { CHART, heatDays, latencyGeometry } from '@/lib/detail-view';
+import { CHART, heatDays, latencyGeometry } from './detail-view';
 import { cn } from '@homora/ui/lib/utils';
 import { pct, shortDate, HEAT_CLASS } from '@/features/uptime/detail-format';
 

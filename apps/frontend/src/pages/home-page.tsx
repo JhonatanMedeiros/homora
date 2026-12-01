@@ -1,10 +1,10 @@
 import type { Service } from '@homora/shared';
-import { WidgetStatusFilterContext } from '@/components/widget-host';
+import { WidgetStatusFilterContext } from '@/features/widgets/widget-host';
 import { LoadErrorAlert } from '@/components/load-error-alert';
-import { ServiceDrawer } from '@/components/service-drawer';
-import { ServicesEmpty } from '@/components/services-empty';
+import { ServiceDrawer } from '@/features/services/service-drawer';
+import { ServicesEmpty } from '@/features/services/services-empty';
 import { SectionSkeleton } from '@/components/skeletons';
-import { StaleStatusAlert } from '@/components/stale-status-alert';
+import { StaleStatusAlert } from '@/features/services/stale-status-alert';
 import type { StatusFilter } from '@/features/dashboard/status-filter-model';
 import type { BrowseState } from '@/features/dashboard/use-browse-state';
 import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
@@ -15,8 +15,8 @@ import { useHomeArea } from '@/features/home/use-home-area';
 import { summaryContent } from '@/features/summary/summary-content';
 import { SummaryBoard } from '@/features/summary/summary-board';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { usePendingProposals } from '@/hooks/use-pending-proposals';
-import type { useServices } from '@/hooks/use-services';
+import { usePendingProposals } from '@/features/agents/use-pending-proposals';
+import type { useServices } from '@/features/services/use-services';
 import { t } from '@/i18n';
 
 type Props = {

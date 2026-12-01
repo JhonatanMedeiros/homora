@@ -3,7 +3,7 @@ import { TAGS_MAX_PER_SERVICE, type TagsOverview } from '@homora/shared';
 import { z } from 'zod';
 import { errorBody } from '../api-error.js';
 import { parseId } from '../input-schemas.js';
-import type { TagStore } from '../service-tags.js';
+import type { TagStore } from '../services/index.js';
 
 const tagsSchema = z
   .object({ tags: z.array(z.string().max(80)).max(TAGS_MAX_PER_SERVICE * 2) })

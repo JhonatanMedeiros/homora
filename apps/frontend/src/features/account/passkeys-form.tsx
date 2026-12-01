@@ -24,7 +24,7 @@ import {
   usePasskeyOrigins,
   usePasskeys,
   type Passkey,
-} from '@/hooks/use-passkeys';
+} from './use-passkeys';
 import { formatDateTime, t } from '@/i18n';
 
 type Stage =

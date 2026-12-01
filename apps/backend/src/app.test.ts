@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { createAppTestContext } from './app-test-context.js';
+import { createAppTestContext } from './test-support/app-test-context.js';
 import { integrationDefinitions } from '@homora/integrations';
 const context = await createAppTestContext();
 const { app, cookie } = context;

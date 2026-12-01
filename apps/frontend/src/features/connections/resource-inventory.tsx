@@ -9,8 +9,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Spinner } from '@homora/ui/spinner';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { RowListSkeleton } from '@/components/skeletons';
-import { useResourceInventory } from '@/hooks/use-resource-inventory';
-import { deleteLink } from '@/lib/resource-api';
+import { useResourceInventory } from './use-resource-inventory';
+import { deleteLink } from './resource-api';
 import { filterResources } from '@homora/integrations/resources/client';
 import { formatDateTime, t } from '@/i18n';
 import { ResourceDiscovery } from './resource-discovery';

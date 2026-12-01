@@ -2,7 +2,7 @@ import type { StatusOverview } from '@homora/shared';
 import { monitoringState } from '@homora/widgets';
 import { t } from '@/i18n';
 import type { ServiceStatus } from '@/lib/services';
-import { formatDuration } from '@/features/uptime/uptime-view';
+import { formatDuration } from '@/lib/failure-text';
 
 export const MAX_NAMED = 2;
 

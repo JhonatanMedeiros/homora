@@ -3,7 +3,7 @@ import { getCACertificates } from 'node:tls';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import { createTestSession } from '../test-auth.js';
+import { createTestSession } from '../test-support/test-auth.js';
 import { serviceSignature } from './signature.js';
 
 it('authenticates, validates, audits and removes the monitoring trust bundle without returning PEM', async () => {

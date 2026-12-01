@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { createProposalService } from '../proposals/index.js';
-import { createServiceConfiguration } from '../service-configuration.js';
+import { createServiceConfiguration } from '../services/index.js';
 import { registerMcpOperationalTools } from './operational-tools.js';
 import { registerMcpServiceTools } from './service-tools.js';
 import { registerMcpProposalTools } from './proposal-tools.js';

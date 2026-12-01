@@ -1,5 +1,5 @@
 import { formatNumber, t } from '@/i18n';
-import type { HeatLevel } from '@/lib/detail-view';
+import type { HeatLevel } from './detail-view';
 import { deltaText } from '@/features/uptime/uptime-view';
 
 export const DAY = 86_400_000;

@@ -7,7 +7,7 @@ import {
   REMEMBER_ME_HEADER,
   SessionNotFoundError,
   type createAuth,
-} from '../auth.js';
+} from '../auth/index.js';
 import { errorBody } from '../api-error.js';
 import { ANONYMOUS_ACTOR, type AuditLog } from '../audit.js';
 import {
@@ -17,7 +17,7 @@ import {
   passkeyErrorBody,
   PUBLIC_PASSKEY_PATHS,
   publicPasskey,
-} from '../passkey-gateway.js';
+} from '../auth/index.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
@@ -166,7 +166,7 @@ export async function handlePasskeyRoute({
       .map((pair) => pair.trim())
       .find((pair) => pair.startsWith('homora.session_token='));
     // Best effort: the removal itself already succeeded.
-    if (own) await auth.revokeOtherSessions({ cookie: own }).catch(() => undefined);
+    if (own) await auth.revokeOtherSessions({ cookie: own }).catch(() => {});
   }
 
   reply.code(response.status);

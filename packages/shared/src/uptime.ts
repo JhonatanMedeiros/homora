@@ -47,14 +47,13 @@ export function parseMonitorSettings(value: unknown): MonitorSettings | null {
   const threshold = (n: unknown): n is number =>
     Number.isSafeInteger(n) && Number(n) >= 1 && Number(n) <= THRESHOLD_MAX;
   if (!threshold(failureThreshold) || !threshold(recoveryThreshold)) return null;
-  if (degradedLatencyMs !== null) {
-    if (
-      !Number.isSafeInteger(degradedLatencyMs) ||
+  if (
+    degradedLatencyMs !== null &&
+    (!Number.isSafeInteger(degradedLatencyMs) ||
       Number(degradedLatencyMs) < DEGRADED_LATENCY_MIN ||
-      Number(degradedLatencyMs) > DEGRADED_LATENCY_MAX
-    )
-      return null;
-  }
+      Number(degradedLatencyMs) > DEGRADED_LATENCY_MAX)
+  )
+    return null;
   return {
     failureThreshold,
     recoveryThreshold,

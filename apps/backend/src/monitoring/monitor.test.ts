@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { execFile } from 'node:child_process';
-import { getAuthorizedResponse } from '../network-request.js';
-import { authorizeDestination } from '../network-policy.js';
+import { getAuthorizedResponse } from '../network/index.js';
+import { authorizeDestination } from '../network/index.js';
 import { checkService, classify, createServiceMonitor, PingUnavailableError } from './monitor.js';
 import type { Service } from '@homora/shared';
 import { serviceSignature } from './signature.js';
 
-vi.mock('../network-request.js', () => ({
+vi.mock('../network/network-request.js', () => ({
   getAuthorizedResponse: vi.fn(),
 }));
-vi.mock('../network-policy.js', () => ({ authorizeDestination: vi.fn() }));
+vi.mock('../network/network-policy.js', () => ({ authorizeDestination: vi.fn() }));
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 
 const service = (id: number, url: string): Service => ({

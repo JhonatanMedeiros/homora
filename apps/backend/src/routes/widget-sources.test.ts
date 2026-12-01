@@ -4,7 +4,7 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import { SourcePolicyBlockedError, type WidgetSourceReader } from '@homora/widgets';
 import { expect, it, vi } from 'vitest';
 import { createApp } from '../app.js';
-import { createTestSession } from '../test-auth.js';
+import { createTestSession } from '../test-support/test-auth.js';
 import { registerWidgetSourceRoutes, type SourceFetcher } from './widget-sources.js';
 
 type SampleParams = { url: string; limit: number; allowPrivate: boolean };

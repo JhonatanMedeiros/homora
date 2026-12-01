@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import { errorBody } from '../api-error.js';
 import type { createMonitoringTrustStore } from '../monitoring/index.js';

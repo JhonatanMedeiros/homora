@@ -4,26 +4,26 @@ import { z } from 'zod';
 import { CHECK_TYPES, MAINTENANCE_NOTE_MAX } from '@homora/shared';
 import { resolveWidget } from '@homora/integrations';
 import { createMaintenanceStore } from '../monitoring/index.js';
-import { createPageWidgetStore } from '../page-widget-store.js';
-import { checkPageWidget } from '../page-widget-validation.js';
+import { createPageWidgetStore } from '../pages/index.js';
+import { checkPageWidget } from '../pages/index.js';
 import {
   hasInventoryDomain,
   LEGACY_WIDGET_SOURCES,
   legacyUnavailableMessage,
 } from '@homora/integrations';
-import { renumberGroups } from '../group-order.js';
+import { renumberGroups } from '../services/index.js';
 import {
   definitionOf,
   integrationTypeSchema,
   publicFieldShape,
 } from '../integrations/integration-fields.js';
 import { resolveLegacyConnection } from '../integrations/legacy-integrations.js';
-import { createPages } from '../pages.js';
+import { createPages } from '../pages/index.js';
 import { createProbeStore } from '../probes.js';
 import { setMonitorPublic } from '../public-status.js';
-import { normalizeTags } from '../service-tags.js';
-import { createServiceAttention } from '../service-attention.js';
-import { createResourceLinks } from '../resource-links.js';
+import { normalizeTags } from '../services/index.js';
+import { createServiceAttention } from '../services/index.js';
+import { createResourceLinks } from '../services/index.js';
 import { isNodeName, isVmid, RESOURCE_ID_PATTERN } from '@homora/integrations';
 import { deleteConnectionRow } from '../integrations/delete-connection.js';
 

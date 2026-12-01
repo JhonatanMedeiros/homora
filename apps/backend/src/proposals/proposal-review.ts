@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { serviceProposalSchema } from '../input-schemas.js';
 import type { agentChangeSchema } from '../agents/agent-changes.js';
-import { createServiceConfiguration, type ServiceChange } from '../service-configuration.js';
+import { createServiceConfiguration, type ServiceChange } from '../services/index.js';
 import {
   applyManagedChange,
   isIndependentChange,

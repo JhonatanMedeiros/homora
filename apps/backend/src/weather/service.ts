@@ -13,7 +13,7 @@ import {
   type WeatherUnit,
 } from '@homora/widgets';
 import { InputError } from '../api-error.js';
-import { getAuthorizedResponse } from '../network-request.js';
+import { getAuthorizedResponse } from '../network/index.js';
 import { hasSealedValues, type createVault } from '../vault.js';
 import { createOpenMeteoProvider } from './open-meteo.js';
 import { createOpenWeatherMapProvider } from './openweathermap.js';

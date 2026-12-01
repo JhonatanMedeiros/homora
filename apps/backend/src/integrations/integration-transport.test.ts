@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as network from '../network-request.js';
+import * as network from '../network/network-request.js';
 import { createIntegrationTransport } from './integration-transport.js';
 
 const data = { url: 'https://pihole.example.test', allowPrivate: true };

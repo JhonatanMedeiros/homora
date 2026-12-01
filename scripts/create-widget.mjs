@@ -11,7 +11,7 @@ export async function createWidget(root, id) {
   const paths = [
     'packages/widgets/src/registry.ts',
     'packages/widgets/src/translations.ts',
-    'apps/frontend/src/components/widget-ui-registry.tsx',
+    'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
     'packages/widgets/package.json',
   ];
   const [registry, translations, ui, manifestText] = await Promise.all(
@@ -91,7 +91,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
         target,
         'packages/widgets/src/registry.ts',
         'packages/widgets/src/translations.ts',
-        'apps/frontend/src/components/widget-ui-registry.tsx',
+        'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
         'packages/widgets/package.json',
       ],
       { cwd: resolve(import.meta.dirname, '..'), stdio: 'inherit' },

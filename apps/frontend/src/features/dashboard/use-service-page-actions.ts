@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { Service } from '@homora/shared';
 import { toast } from 'sonner';
 import { t } from '@/i18n';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type ServicesData = ReturnType<typeof useServices>;
 

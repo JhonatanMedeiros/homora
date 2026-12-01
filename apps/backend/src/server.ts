@@ -4,7 +4,7 @@ import { createDatabase, getSqliteHandle, MigrationHistoryError } from '@homora/
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createDockerSource } from './discovery/index.js';
-import { createAuth, loadSessionSecret } from './auth.js';
+import { createAuth, loadSessionSecret } from './auth/index.js';
 import { createVault } from './vault.js';
 import { migrateLegacyConnectionsAtStartup } from './integrations/legacy-integrations.js';
 import { createShutdownHandler, installFatalErrorHandlers } from './shutdown.js';

@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { apiError, getLocale, t, type Locale } from '@/i18n';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 type Channel = {
   id: number;
@@ -51,14 +52,14 @@ export function useNotificationSettings() {
   async function refresh() {
     const response = await fetch('/api/notifications/channels');
     if (!response.ok) throw new Error();
-    setChannels((await response.json()) as Channel[]);
+    setChannels(await readJson(response, listOf(objectOf<Channel>({ id: 'number' }))));
   }
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/notifications/channels', { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<Channel[]>;
+        return readJson(response, listOf(objectOf<Channel>({ id: 'number' })));
       })
       .then(setChannels)
       .catch(() => {
@@ -124,7 +125,7 @@ export function useNotificationSettings() {
         { method: action === 'test' ? 'POST' : 'DELETE' },
       );
       if (!response.ok) {
-        const body = (await response.json()) as { code?: string; error?: string };
+        const body = await readJson(response, objectOf<{ code?: string; error?: string }>());
         throw new Error(
           /^HTTP \d{3}$/.test(body.error ?? '')
             ? body.error

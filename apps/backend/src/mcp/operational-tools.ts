@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { isDegraded } from '@homora/shared';
 import { createObservationStore, investigateIncident } from '../monitoring/index.js';
 import { createProbeStore } from '../probes.js';
-import { createTagStore } from '../service-tags.js';
-import { createServiceAttention } from '../service-attention.js';
+import { createTagStore } from '../services/index.js';
+import { createServiceAttention } from '../services/index.js';
 import type { McpToolContext } from './tool-context.js';
 
 /** Explicit projections keep secrets, connection addresses and maintenance notes out of responses. */

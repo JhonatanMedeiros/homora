@@ -7,7 +7,7 @@ import { FormError } from '@/components/form-error';
 import { Spinner } from '@homora/ui/spinner';
 import { Switch } from '@homora/ui/switch';
 import { Textarea } from '@homora/ui/textarea';
-import { useCustomCss } from '@/hooks/use-custom-css';
+import { useCustomCss } from './use-custom-css';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { t, type MessageKey } from '@/i18n';
 import { SettingRow, SettingsGroup } from './setting-row';

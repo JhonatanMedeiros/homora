@@ -2,7 +2,7 @@ import { CERT_WARNING_DAYS, type StatusOverview, type UptimeRange } from '@homor
 import type { ReactNode } from 'react';
 import { Progress } from '@homora/ui/progress';
 import { cn } from '@homora/ui/lib/utils';
-import { formatDuration } from '@/features/uptime/uptime-view';
+import { formatDuration } from '@/lib/failure-text';
 import { formatNumber, t } from '@/i18n';
 
 export const pct = (value: number) => formatNumber(value, { maximumFractionDigits: 2 });

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  barState,
-  formatDuration,
-  reasonText,
-  sparklinePaths,
-} from '@/features/uptime/uptime-view';
+import { formatDuration, reasonText } from '@/lib/failure-text';
+import { barState, sparklinePaths } from '@/features/uptime/uptime-view';
 import { describeStatus } from '@/lib/status-text';
 
 const MIN = 60_000;

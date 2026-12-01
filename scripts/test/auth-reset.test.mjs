@@ -20,7 +20,7 @@ register(
       }
     }`),
 );
-const { createAuth } = await import('../../apps/backend/src/auth.ts');
+const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
 
 const run = (...args) =>

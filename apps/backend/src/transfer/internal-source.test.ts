@@ -1,6 +1,6 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it, vi } from 'vitest';
-import { createServiceConfiguration } from '../service-configuration.js';
+import { createServiceConfiguration } from '../services/index.js';
 import { parseTransfer, serializeConfiguration } from './index.js';
 
 vi.mock('@homora/integrations', async (original) => {

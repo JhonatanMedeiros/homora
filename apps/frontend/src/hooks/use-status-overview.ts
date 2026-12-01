@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { StatusOverview } from '@homora/shared';
+import { objectOf, readJson } from '@/lib/response';
 
 /**
  * Banner numbers (incidents, recovery time, availability target), the open incident of each service
@@ -14,7 +15,7 @@ export function useStatusOverview(version = 0) {
       fetch('/api/status-overview')
         .then((response) => {
           if (!response.ok) throw new Error();
-          return response.json() as Promise<StatusOverview>;
+          return readJson(response, objectOf<StatusOverview>({ incidents7d: 'number' }));
         })
         .then((data) => {
           if (active && data && typeof data.incidents7d === 'number') setOverview(data);

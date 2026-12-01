@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { authorizeDestination } from '../network-policy.js';
+import { authorizeDestination } from '../network/index.js';
 import { createVault } from '../vault.js';
 import { createApp } from '../app.js';
-import { createTestAuth } from '../test-auth.js';
+import { createTestAuth } from '../test-support/test-auth.js';
 import {
   createOpenMeteoProvider,
   createOpenWeatherMapProvider,

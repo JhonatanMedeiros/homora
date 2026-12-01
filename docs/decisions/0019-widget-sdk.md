@@ -7,7 +7,7 @@
 Integration presentations were coupled to the integration catalog and to `integration_widgets`
 rows. Those rows require a connection; those without a card remain available only on the
 Integrations screen. The clock and top-bar telemetry selection belong to the browser.
-The [widget inventory](../issue-159-widget-inventory.md) describes the previous surfaces.
+The [widget inventory](../archive/issue-159-widget-inventory.md) describes the previous surfaces.
 
 ## Decision
 

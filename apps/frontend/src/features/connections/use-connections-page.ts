@@ -48,7 +48,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
       request('/api/widgets'),
     ]);
     if (!Array.isArray(data) || !Array.isArray(widgetData))
-      throw new Error(t('connections.invalidResponse'));
+      throw new TypeError(t('connections.invalidResponse'));
     setItems(data as Connection[]);
     setWidgets(widgetData as IntegrationWidget[]);
   }, []);
@@ -60,7 +60,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     ])
       .then(([data, widgetData]) => {
         if (!Array.isArray(data) || !Array.isArray(widgetData))
-          throw new Error(t('connections.invalidResponse'));
+          throw new TypeError(t('connections.invalidResponse'));
         if (!controller.signal.aborted) {
           setItems(data as Connection[]);
           setWidgets(widgetData as IntegrationWidget[]);

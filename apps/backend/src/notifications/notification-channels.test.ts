@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { Service } from '@homora/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as network from '../network-request.js';
+import * as network from '../network/network-request.js';
 import { createNotifications } from './index.js';
 import { createVault } from '../vault.js';
 import type { ServiceStatus } from '../monitoring/index.js';

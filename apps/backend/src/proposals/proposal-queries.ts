@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import { isIndependentChange, managedChangeSchema } from './managed-proposals.js';
 import type { StaleReason } from './proposal-refresh.js';
 

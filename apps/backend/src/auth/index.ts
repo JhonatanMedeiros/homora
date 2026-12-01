@@ -1,0 +1,50 @@
+// Public interface of the auth capability; other folders import only from here.
+export {
+  SIGN_IN_MAX_ATTEMPTS,
+  SIGN_IN_WINDOW_SECONDS,
+  createRateLimitStorage,
+} from './auth-rate-limit.js';
+export {
+  AUTH_BASE_PATH,
+  AccountExistsError,
+  CLIENT_IP_HEADER,
+  EmailUnchangedError,
+  InvalidPasswordError,
+  OIDC_CALLBACK_PREFIX,
+  REMEMBER_ME_HEADER,
+  RateLimitedError,
+  SessionNotFoundError,
+  createAuth,
+  loadSessionSecret,
+} from './auth.js';
+export { describeUserAgent } from './client-info.js';
+export {
+  type OidcConfig,
+  OidcFieldError,
+  oidcProviderId,
+  oidcProviderName,
+  parseOidcConfig,
+  resolveOidcRedirectOrigin,
+  validateOidcClientId,
+  validateOidcClientSecret,
+  validateOidcIssuer,
+  validateOidcName,
+} from './oidc-config.js';
+export { type OidcManager, OidcUnreadableError, createOidcManager } from './oidc-manager.js';
+export { parsePasskeyRpId, resolvePasskeyConfig } from './passkey-config.js';
+export {
+  PASSKEY_PATHS,
+  PASSKEY_ROUTES,
+  PUBLIC_PASSKEY_PATHS,
+  asBrowserSessionCookie,
+  parsePasskeyBody,
+  passkeyErrorBody,
+  publicPasskey,
+} from './passkey-gateway.js';
+export {
+  TWO_FACTOR_PATHS,
+  TWO_FACTOR_ROUTES,
+  sanitizeTwoFactorBody,
+  sessionCookieOf,
+  twoFactorErrorBody,
+} from './two-factor-gateway.js';

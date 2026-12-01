@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { UptimeRange, UptimeSummary } from '@homora/shared';
+import { objectOf, readJson } from '@/lib/response';
 
 export type PercentileState = number | null | 'loading' | 'error';
 
@@ -14,7 +15,7 @@ export function useUptimeDetails(serviceId: number, range: UptimeRange, checks: 
     fetch(`/api/services/${serviceId}/uptime?range=${range}`)
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<UptimeSummary>;
+        return readJson(response, objectOf<UptimeSummary>());
       })
       .then((data) => active && setResult({ key, p95: data.p95LatencyMs ?? null }))
       .catch(() => active && setResult({ key, p95: 'error' }));

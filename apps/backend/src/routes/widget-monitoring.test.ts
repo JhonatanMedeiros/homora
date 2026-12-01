@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { registerWidgetMonitoringRoutes } from './widget-monitoring.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../app.js';
-import { createTestSession } from '../test-auth.js';
+import { createTestSession } from '../test-support/test-auth.js';
 
 it('requires the existing authenticated session', async () => {
   const database = createDatabase(':memory:');

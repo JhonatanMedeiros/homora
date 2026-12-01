@@ -10,7 +10,7 @@ export const maybeGit = (...args) => {
   try {
     return git(...args);
   } catch {
-    return;
+    // Not available, for example without an upstream branch.
   }
 };
 
@@ -54,6 +54,8 @@ export function staticChecks(changed) {
     checks.push(
       run('lint', bin('oxlint'), ['--quiet', '--no-error-on-unmatched-pattern', ...source]),
     );
+  // Warnings are counted over the whole repository, so a changed file cannot add one unnoticed.
+  if (source.length > 0) checks.push(run('lint warnings', 'node', ['scripts/ci/lint-ratchet.mjs']));
   if (typed) checks.push(run('types', 'node', ['scripts/ci/typecheck.mjs']));
   return { checks, typed };
 }

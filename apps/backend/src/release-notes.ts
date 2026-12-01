@@ -1,4 +1,4 @@
-import { getAuthorizedResponse } from './network-request.js';
+import { getAuthorizedResponse } from './network/index.js';
 
 const URL = 'https://github.com/JhonatanMedeiros/homora/releases.atom';
 const POLICY = { origins: ['https://github.com'], allowPrivate: false };

@@ -1,11 +1,11 @@
 import type { Service, UptimeRange } from '@homora/shared';
 import { HeaderStatusPortal } from '@/components/header-status-slot';
-import { HomeStatusPill } from '@/components/home-status-pill';
-import { StatusBanner } from '@/components/status-banner';
+import { HomeStatusPill } from './home-status-pill';
+import { StatusBanner } from './status-banner';
 import { ProbableCauses } from '@/features/uptime/probable-causes';
 import type { Health, HealthSources } from '@/features/home/health';
 import type { Impact } from '@/features/hosts/hosts';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type Props = {
   data: ReturnType<typeof useServices>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PageWidget } from '@/components/use-page-widget-data';
+import type { PageWidget } from '@/features/widgets/use-page-widget-data';
 import {
   addWidget,
   isUnchanged,

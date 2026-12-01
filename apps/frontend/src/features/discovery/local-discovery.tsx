@@ -8,7 +8,7 @@ import { ImportPreview } from '@/features/transfer/import-preview';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';
-import { useLocalDiscovery } from '@/hooks/use-local-discovery';
+import { useLocalDiscovery } from './use-local-discovery';
 
 /**
  * Card suggestions from the labels of this host's Docker containers. Nothing is added without

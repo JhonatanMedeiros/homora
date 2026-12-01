@@ -6,7 +6,7 @@ import type {
   SummaryPhoneItem,
 } from '@homora/shared';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
-import type { PageWidget } from '@/components/use-page-widget-data';
+import type { PageWidget } from '@/features/widgets/use-page-widget-data';
 
 export type Items = SummaryDesktopItem[] | SummaryPhoneItem[] | null;
 export type NewWidget = Omit<PageWidget, 'id' | 'position' | 'version'>;

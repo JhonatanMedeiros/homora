@@ -9,10 +9,11 @@ import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FileField } from '@homora/ui/file-field';
 import { SectionTitle } from '@/components/section-title';
 import { apiError, t } from '@/i18n';
-import { useConfigTransferApi } from '@/hooks/use-config-transfer-api';
+import { useConfigTransferApi } from './use-config-transfer-api';
 import { ImportPreview } from './import-preview';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { MAX_FILE_BYTES, SOURCES, type Preview, type Source } from './transfer-model';
+import { objectOf, readJson } from '@/lib/response';
 
 const FROM_FILE = 'file';
 
@@ -69,7 +70,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
     try {
       const response = await requestPreview(text, from);
       if (!response.ok) throw new Error();
-      setPreview((await response.json()) as Preview);
+      setPreview(await readJson(response, objectOf<Preview>()));
     } catch {
       setPreview(null);
       setMessage(t('transfer.previewFailed'));
@@ -97,12 +98,10 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
         ...(target !== FROM_FILE && { pageId: Number(target) }),
         expectedVersion: preview.version,
       });
-      const body = (await response.json().catch(() => null)) as {
-        created?: number;
-        widgetsCreated?: number;
-        code?: string;
-        error?: string;
-      } | null;
+      const body = await readJson(
+        response,
+        objectOf<{ created?: number; widgetsCreated?: number; code?: string; error?: string }>(),
+      ).catch(() => null);
       if (response.status === 409) {
         setMessage(t('transfer.stale'));
         toast.warning(t('transfer.stale'));

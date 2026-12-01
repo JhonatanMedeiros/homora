@@ -1,13 +1,13 @@
 import type { createMeasurementGuard } from '../monitoring/index.js';
 import type { FastifyInstance } from 'fastify';
-import { HostLinkError, ServiceLinkError } from '../service-configuration.js';
+import { HostLinkError, ServiceLinkError } from '../services/index.js';
 import {
   ServiceValidationError,
   isServiceAlias,
   UPTIME_RANGES,
   type UptimeRange,
 } from '@homora/shared';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import type { createObservationStore, createServiceMonitor } from '../monitoring/index.js';
 import {
   groupColumnsSchema,
@@ -24,9 +24,9 @@ import {
 } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 import type { createPublicStatus } from '../public-status.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
-import type { createServiceAttention } from '../service-attention.js';
+import type { createServiceAttention } from '../services/index.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;

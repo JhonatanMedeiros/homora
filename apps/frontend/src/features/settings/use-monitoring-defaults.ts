@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
+import { objectOf, readJson } from '@/lib/response';
 
 export function useMonitoringDefaults() {
   const [allowPrivate, setAllowPrivate] = useState<boolean | null>(null);
@@ -11,7 +12,7 @@ export function useMonitoringDefaults() {
     fetch('/api/service-defaults', { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<{ allowPrivate: boolean }>;
+        return readJson(response, objectOf<{ allowPrivate: boolean }>());
       })
       .then((data) => setAllowPrivate(data.allowPrivate === true))
       .catch(() => {

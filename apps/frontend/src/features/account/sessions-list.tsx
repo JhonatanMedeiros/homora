@@ -15,7 +15,7 @@ import {
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
 import { apiError, formatAgo, formatDateTime, formatIn, t } from '@/i18n';
-import { useAccountSessions } from '@/hooks/use-account-sessions';
+import { useAccountSessions } from './use-account-sessions';
 import type { AccountSession } from './account-model';
 
 const deviceName = (session: AccountSession) =>

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from './app.js';
-import { createTestSession } from './test-auth.js';
-import { createServiceConfiguration } from './service-configuration.js';
+import { createTestSession } from './test-support/test-auth.js';
+import { createServiceConfiguration } from './services/index.js';
 import { createObservationStore, type ServiceStatus } from './monitoring/index.js';
 import type { Service } from '@homora/shared';
 import { createPublicStatus } from './public-status.js';

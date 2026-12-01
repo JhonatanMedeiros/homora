@@ -47,12 +47,33 @@ const backendCapabilityImports = [
   capability('transfer', 'Import configuration transfer through transfer/index.ts.'),
   capability('discovery', 'Import Docker discovery through discovery/index.ts.'),
 ];
+// Tests of these may import a source file to mock or spy on it.
+const productionCapabilityImports = [
+  ...backendCapabilityImports,
+  ...['network', 'auth', 'appearance', 'services', 'pages', 'widget-monitoring'].map((dir) =>
+    capability(dir, `Import ${dir} through ${dir}/index.ts.`),
+  ),
+];
+// Inside a capability folder, files import each other directly.
+const capabilityFolders = [
+  'apps/backend/src/{monitoring,transfer,discovery,network,auth,appearance,services,pages,widget-monitoring}/**/*.ts',
+];
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
-// Rules that fail today are kept as warnings so they stay visible without blocking CI.
-// Remove an entry once the code is clean; the rule then fails the build.
+// Rules that fail today are kept as warnings. `pnpm lint` hides them but fails when a rule gains one
+// over scripts/ci/lint-baseline.json. Remove an entry once the code is clean.
 const ratchet = {
+  'eslint/no-new': 'warn',
+  'eslint/no-loop-func': 'warn',
+  'react/jsx-no-constructed-context-values': 'warn',
+  'oxc/no-accumulating-spread': 'warn',
+  'unicorn/prefer-top-level-await': 'warn',
+  'unicorn/prefer-import-meta-properties': 'warn',
+  'vitest/no-conditional-tests': 'warn',
+  'import/no-named-as-default': 'warn',
+  'import/no-named-as-default-member': 'warn',
+  'unicorn/no-unreadable-iife': 'warn',
   'eslint/require-await': 'warn',
   'eslint/require-unicode-regexp': 'warn',
   'eslint/max-lines-per-function': 'warn',
@@ -87,49 +108,26 @@ const ratchet = {
   'eslint/max-depth': 'warn',
   'unicorn/prefer-code-point': 'warn',
   'eslint/sort-vars': 'warn',
-  'unicorn/escape-case': 'warn',
-  'unicorn/prefer-type-error': 'warn',
   'vitest/expect-expect': 'warn',
   'unicorn/no-hex-escape': 'warn',
   'unicorn/no-object-as-default-parameter': 'warn',
   'eslint/no-underscore-dangle': 'warn',
   'eslint/no-unmodified-loop-condition': 'warn',
-  'unicorn/prefer-set-has': 'warn',
   'unicorn/no-array-reverse': 'warn',
-  'unicorn/prefer-at': 'warn',
   'oxc/no-async-endpoint-handlers': 'warn',
-  'import/no-named-as-default-member': 'warn',
-  'unicorn/prefer-string-starts-ends-with': 'warn',
-  'unicorn/prefer-import-meta-properties': 'warn',
-  'unicorn/prefer-dom-node-dataset': 'warn',
-  'eslint/no-loop-func': 'warn',
   'eslint/no-inner-declarations': 'warn',
   'unicorn/no-immediate-mutation': 'warn',
-  'eslint/no-new': 'warn',
   'unicorn/prefer-number-coercion': 'warn',
-  'vitest/no-conditional-tests': 'warn',
-  'unicorn/prefer-dom-node-append': 'warn',
-  'unicorn/no-lonely-if': 'warn',
-  'import/no-named-as-default': 'warn',
   'unicorn/prefer-array-find': 'warn',
   'import/no-unassigned-import': 'warn',
   'react/jsx-no-useless-fragment': 'warn',
   'react/set-state-in-effect': 'warn',
-  'react/jsx-no-constructed-context-values': 'warn',
   'eslint/no-lonely-if': 'warn',
   'eslint/no-useless-return': 'warn',
-  'unicorn/no-unnecessary-array-splice-count': 'warn',
   'react/capitalized-calls': 'warn',
-  'unicorn/no-unreadable-iife': 'warn',
   'eslint/max-classes-per-file': 'warn',
-  'oxc/no-accumulating-spread': 'warn',
   'unicorn/prefer-array-some': 'warn',
   'react/purity': 'warn',
-  'eslint/prefer-promise-reject-errors': 'warn',
-  'eslint/no-else-return': 'warn',
-  'unicorn/no-array-fill-with-reference-type': 'warn',
-  'unicorn/no-useless-fallback-in-spread': 'warn',
-  'unicorn/prefer-top-level-await': 'warn',
 };
 
 export default defineConfig({
@@ -236,13 +234,29 @@ export default defineConfig({
       rules: restrict(integrationImports),
     },
     {
+      files: ['apps/frontend/src/{components,hooks,lib}/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        ...integrationImports,
+        {
+          regex: '^(@/|(\\.\\./)+)(features|pages)/',
+          message:
+            'Shared frontend code cannot depend on features or pages; move it into the feature.',
+        },
+      ]),
+    },
+    {
+      files: ['apps/frontend/src/features/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        ...integrationImports,
+        { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
+      ]),
+    },
+    {
       files: ['apps/backend/src/**/*.ts', 'apps/backend/bench/**/*.ts'],
-      excludeFiles: [
-        'apps/backend/src/monitoring/**',
-        'apps/backend/src/transfer/**',
-        'apps/backend/src/discovery/**',
-      ],
-      rules: restrict([...integrationImports, ...backendCapabilityImports]),
+      excludeFiles: capabilityFolders,
+      rules: restrict([...integrationImports, ...productionCapabilityImports]),
     },
     {
       files: [
@@ -251,15 +265,11 @@ export default defineConfig({
         'apps/backend/bench/**/*.test.ts',
         'apps/backend/bench/**/*.spec.ts',
       ],
-      excludeFiles: [
-        'apps/backend/src/monitoring/**',
-        'apps/backend/src/transfer/**',
-        'apps/backend/src/discovery/**',
-      ],
+      excludeFiles: capabilityFolders,
       rules: restrict(backendCapabilityImports),
     },
     {
-      files: ['apps/backend/src/{monitoring,transfer,discovery}/**/*.ts'],
+      files: capabilityFolders,
       excludeFiles: ['**/*.test.*', '**/*.spec.*'],
       rules: restrict(integrationImports),
     },

@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { createObservationStore } from './observations.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 it('shares only current observations and treats stale, changed or malformed data as unknown', () => {
   const db = new DatabaseSync(':memory:');
