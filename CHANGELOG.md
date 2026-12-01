@@ -3,6 +3,11 @@
 ## [0.9.0](https://github.com/JhonatanMedeiros/homora/compare/v0.8.0...v0.9.0) (2026-12-01)
 
 
+### Privacy note
+
+Device tokens can read service names and sanitized HTTP(S) addresses (with usernames and passwords removed). Protect tokens: a leaked token may reveal internal service URLs.
+
+
 ### 🚀 New features
 
 * arrange and connect services on the service map ([#409](https://github.com/JhonatanMedeiros/homora/issues/409)) ([466e3a1](https://github.com/JhonatanMedeiros/homora/commit/466e3a168923d6c0c28d44e1ab84b6f941fe458d))
