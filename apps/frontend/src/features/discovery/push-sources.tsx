@@ -14,7 +14,7 @@ import { CopyButton } from '@/components/copy-button';
 import { t } from '@/i18n';
 import { PushSourceList } from './push-source-list';
 import { PushSourceDialogs } from './push-source-dialogs';
-import { usePushSources } from '@/hooks/use-push-sources';
+import { usePushSources } from './use-push-sources';
 
 const MAX_SOURCES = 10;
 /** The agent's run command, with this page's origin filled in for the reader to adjust. */

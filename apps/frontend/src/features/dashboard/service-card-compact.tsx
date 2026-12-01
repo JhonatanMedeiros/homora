@@ -3,7 +3,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@homora/ui/item';
 import { t } from '@/i18n';
-import { CardWidgets } from '@/components/card-widgets';
+import { CardWidgets } from '@/features/widgets/card-widgets';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
 import { UptimeMiniBar } from '@/features/uptime/service-uptime';

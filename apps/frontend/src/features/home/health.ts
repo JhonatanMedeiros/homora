@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { MonitorSettings, Service, UptimeRange } from '@homora/shared';
-import { useAcknowledgements } from '@/hooks/use-acknowledgements';
+import { useAcknowledgements } from '@/features/dashboard/use-acknowledgements';
 import { useNow } from '@/hooks/use-now';
-import { useProbeList } from '@/hooks/use-probes';
+import { useProbeList } from '@/features/probes/use-probes';
 import { useStatusOverview } from '@/hooks/use-status-overview';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 import { activeWindows, useMaintenance } from '@/features/uptime/use-maintenance';
 import { useUptime } from '@/features/uptime/use-uptime';
 import { summarizeStatus } from '@/features/uptime/status-summary';
@@ -12,7 +12,7 @@ import { deriveHomeProbes } from '@/features/dashboard/home-probes-model';
 import type { StatusFilter } from '@/features/dashboard/status-filter-model';
 import { hostLabel, type Impact } from '@/features/hosts/hosts';
 import type { useHostInventory } from '@/features/hosts/use-host-inventory';
-import { isQuiet } from '@/lib/acknowledgements';
+import { isQuiet } from '@/features/dashboard/acknowledgements';
 
 type ServicesData = ReturnType<typeof useServices>;
 

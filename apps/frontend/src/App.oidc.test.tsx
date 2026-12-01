@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
-import { navigation, resetOidcReturn } from '@/hooks/use-oidc';
+import { navigation, resetOidcReturn } from '@/features/account/use-oidc';
 import { App } from './App';
 
 const assign = vi.spyOn(navigation, 'go').mockImplementation(() => {});

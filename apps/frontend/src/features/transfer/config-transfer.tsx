@@ -9,7 +9,7 @@ import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FileField } from '@homora/ui/file-field';
 import { SectionTitle } from '@/components/section-title';
 import { apiError, t } from '@/i18n';
-import { useConfigTransferApi } from '@/hooks/use-config-transfer-api';
+import { useConfigTransferApi } from './use-config-transfer-api';
 import { ImportPreview } from './import-preview';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { MAX_FILE_BYTES, SOURCES, type Preview, type Source } from './transfer-model';

@@ -11,19 +11,13 @@ import {
 } from '@homora/shared';
 import { ChevronDown, X } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router';
-import { deltaPoints } from '@/lib/detail-view';
+import { deltaPoints } from './detail-view';
 import { Button } from '@homora/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { formatDateTime, formatNumber, formatShortDateTime, formatTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
-import {
-  barState,
-  deltaText,
-  formatDuration,
-  reasonText,
-  sparklinePaths,
-  type BarState,
-} from '@/features/uptime/uptime-view';
+import { formatDuration, reasonText } from '@/lib/failure-text';
+import { barState, deltaText, sparklinePaths, type BarState } from '@/features/uptime/uptime-view';
 
 const BAR_COLOR: Record<BarState, string> = {
   up: 'bg-success/85',

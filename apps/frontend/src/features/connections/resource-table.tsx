@@ -1,7 +1,7 @@
 import { Checkbox } from '@homora/ui/checkbox';
 import { DropdownMenuItem } from '@homora/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@homora/ui/table';
-import { ResourceStateBadge } from '@/components/resource-state';
+import { ResourceStateBadge } from './resource-state';
 import { t } from '@/i18n';
 import { RowMenu } from './row-menu';
 import type { CardRef } from './connection-model';

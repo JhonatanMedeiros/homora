@@ -11,7 +11,7 @@ import { PasswordInput } from '@/components/password-input';
 import { OidcConfigForm } from '@/features/account/oidc-config-form';
 import { OidcForm } from '@/features/account/oidc-form';
 import { OidcAddress } from '@/features/account/oidc-uri';
-import { oidcFailed, type OidcAccount, type OidcActions, type OidcRefusal } from '@/hooks/use-oidc';
+import { oidcFailed, type OidcAccount, type OidcActions, type OidcRefusal } from './use-oidc';
 import { formatDateTime, t } from '@/i18n';
 
 const PROBLEMS = {

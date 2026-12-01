@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { AppShell } from '@/components/app-shell';
+import { AppShell } from '@/features/shell/app-shell';
 
 const feedState = vi.hoisted(() => ({ demo: false }));
 
@@ -24,7 +24,7 @@ vi.mock('./use-release-feed', () => ({
     retry: () => {},
   }),
 }));
-vi.mock('@/hooks/use-pending-proposals', () => ({ usePendingProposals: () => 0 }));
+vi.mock('@/features/agents/use-pending-proposals', () => ({ usePendingProposals: () => 0 }));
 afterEach(() => {
   cleanup();
   feedState.demo = false;

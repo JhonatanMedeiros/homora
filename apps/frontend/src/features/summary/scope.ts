@@ -8,7 +8,7 @@ import {
 } from '@/features/dashboard/status-filter-model';
 import { deriveHealth, type Health, type HealthSources } from '@/features/home/health';
 import type { useHomeArea } from '@/features/home/use-home-area';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type ServicesData = ReturnType<typeof useServices>;
 

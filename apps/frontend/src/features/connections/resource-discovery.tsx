@@ -11,9 +11,9 @@ import {
   DialogTitle,
 } from '@homora/ui/dialog';
 import { Spinner } from '@homora/ui/spinner';
-import { createCard, putLink } from '@/lib/resource-api';
+import { createCard, putLink } from './resource-api';
 import { sameUrl } from '@homora/integrations/resources/client';
-import type { CardRef, GroupRef } from '@/hooks/use-resource-inventory';
+import type { CardRef, GroupRef } from './use-resource-inventory';
 import { t } from '@/i18n';
 import { ResourceDiscoveryRow } from './resource-discovery-row';
 import {

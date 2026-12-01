@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock } from '@homora/widgets/clock/ui';
-import { WidgetHost } from '@/components/widget-host';
+import { WidgetHost } from '@/features/widgets/widget-host';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { Input } from '@homora/ui/input';
 import { Switch } from '@homora/ui/switch';
@@ -13,7 +13,7 @@ import {
 } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
 import { useTopBar } from '@/hooks/use-top-bar';
-import { useTelemetryConnections } from '@/hooks/use-telemetry-connections';
+import { useTelemetryConnections } from './use-telemetry-connections';
 import { t, type MessageKey } from '@/i18n';
 import { browserTimeZone, listTimeZones } from '@homora/widgets/clock';
 import {

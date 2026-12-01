@@ -236,6 +236,26 @@ export default defineConfig({
       rules: restrict(integrationImports),
     },
     {
+      files: ['apps/frontend/src/{components,hooks,lib}/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        ...integrationImports,
+        {
+          regex: '^(@/|(\\.\\./)+)(features|pages)/',
+          message:
+            'Shared frontend code cannot depend on features or pages; move it into the feature.',
+        },
+      ]),
+    },
+    {
+      files: ['apps/frontend/src/features/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        ...integrationImports,
+        { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
+      ]),
+    },
+    {
       files: ['apps/backend/src/**/*.ts', 'apps/backend/bench/**/*.ts'],
       excludeFiles: [
         'apps/backend/src/monitoring/**',

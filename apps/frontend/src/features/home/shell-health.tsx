@@ -2,7 +2,7 @@ import { useBrowseState } from '@/features/dashboard/use-browse-state';
 import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
 import { HealthPill } from '@/features/home/health-pill';
 import { useHomeArea } from '@/features/home/use-home-area';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 /**
  * The health pill on the pages outside the Home views, which bring their own: the top bar says how

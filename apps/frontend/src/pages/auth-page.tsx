@@ -1,7 +1,7 @@
 import { PasswordInput } from '@/components/password-input';
 import { KeyRound, LogIn } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { AuthStatus, Credentials } from '@/hooks/use-auth';
+import type { AuthStatus, Credentials } from '@/features/auth/use-auth';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { VersionFooter } from '@/components/version-footer';
@@ -16,7 +16,7 @@ import { Spinner } from '@homora/ui/spinner';
 import { AuthPreviewStrip, AuthShowcase } from '@/features/auth/auth-showcase';
 import { ForgotPassword } from '@/features/auth/forgot-password';
 import { TwoFactorChallenge } from '@/features/auth/two-factor-challenge';
-import { passkeyAvailability } from '@/hooks/use-passkeys';
+import { passkeyAvailability } from '@/features/account/use-passkeys';
 import { t } from '@/i18n';
 
 type Props = {

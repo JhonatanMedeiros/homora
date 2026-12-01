@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SummaryDesktopItem, SummaryPhoneItem } from '@homora/shared';
-import type { PageWidget } from '@/components/use-page-widget-data';
+import type { PageWidget } from '@/features/widgets/use-page-widget-data';
 import {
   addWidget,
   newWidget,

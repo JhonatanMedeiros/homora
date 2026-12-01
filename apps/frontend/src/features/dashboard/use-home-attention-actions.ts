@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import type { Service } from '@homora/shared';
-import type { useAcknowledgements } from '@/hooks/use-acknowledgements';
-import type { useServices } from '@/hooks/use-services';
+import type { useAcknowledgements } from './use-acknowledgements';
+import type { useServices } from '@/features/services/use-services';
 import type { useStatusOverview } from '@/hooks/use-status-overview';
 import { t } from '@/i18n';
 

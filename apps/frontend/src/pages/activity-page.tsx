@@ -11,7 +11,7 @@ import { OperationalSummary } from '@/features/activity/operational-summary';
 import { MonitoringCoverage } from '@/features/activity/monitoring-coverage';
 import { ActivityFeed } from '@/features/activity/activity-feed';
 import type { ActivityKind, ActivityOutcome } from '@/features/activity/activity-model';
-import { useActivityFeed } from '@/hooks/use-activity-feed';
+import { useActivityFeed } from '@/features/activity/use-activity-feed';
 import { t } from '@/i18n';
 
 const KINDS: ('all' | ActivityKind)[] = ['all', 'access', 'account', 'proposal', 'agent'];

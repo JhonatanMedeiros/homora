@@ -13,8 +13,8 @@ import {
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Spinner } from '@homora/ui/spinner';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { putLink } from '@/lib/resource-api';
-import type { CardRef } from '@/hooks/use-resource-inventory';
+import { putLink } from './resource-api';
+import type { CardRef } from './use-resource-inventory';
 import { t } from '@/i18n';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
 

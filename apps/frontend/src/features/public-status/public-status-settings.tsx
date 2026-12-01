@@ -11,9 +11,9 @@ import { Label } from '@homora/ui/label';
 import { InputGroup, InputGroupInput } from '@homora/ui/input-group';
 import { Switch } from '@homora/ui/switch';
 import { SettingRow, SettingsGroup } from '@/features/settings/setting-row';
-import { PublicStatusView } from '@/pages/status-page';
+import { PublicStatusView } from './public-status-view';
 import { t } from '@/i18n';
-import { usePublicStatusSettings } from '@/hooks/use-public-status-settings';
+import { usePublicStatusSettings } from './use-public-status-settings';
 
 /** Administrator controls for the public status page, with a preview of exactly what is exposed. */
 export function PublicStatusSettings() {

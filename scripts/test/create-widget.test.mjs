@@ -13,7 +13,7 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
       'packages/widgets/src/registry.ts',
       'packages/widgets/src/translations.ts',
       'packages/widgets/package.json',
-      'apps/frontend/src/components/widget-ui-registry.tsx',
+      'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
     ]) {
       await mkdir(join(root, path, '..'), { recursive: true });
       await cp(join(repo, path), join(root, path));
@@ -25,7 +25,7 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
       'packages/widgets/src/registry.ts',
       'packages/widgets/src/translations.ts',
       'packages/widgets/package.json',
-      'apps/frontend/src/components/widget-ui-registry.tsx',
+      'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
     ])
       assert.match(await readFile(join(root, path), 'utf8'), /test-generated-widget/);
     const before = await readFile(join(root, 'packages/widgets/src/registry.ts'), 'utf8');

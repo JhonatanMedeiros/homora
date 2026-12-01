@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { useBrowseState } from '@/features/dashboard/use-browse-state';
 import { MaintenancePage } from './maintenance-page';
 import { setLocale } from '@/i18n';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type Data = ReturnType<typeof useServices>;
 const services = [

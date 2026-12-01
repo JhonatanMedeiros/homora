@@ -28,7 +28,7 @@ import { SectionSkeleton } from '@/components/skeletons';
 import { StatusLight } from '@/components/status-light';
 import { ProbeDialog } from '@/features/probes/probe-dialog';
 import { draftOf, probeTemplates, type ProbeDraft } from '@/features/probes/probe-model';
-import { useProbes } from '@/hooks/use-probes';
+import { useProbes } from '@/features/probes/use-probes';
 import { useUptime } from '@/features/uptime/use-uptime';
 import { t } from '@/i18n';
 import { isPrivateHost } from '@/lib/services';

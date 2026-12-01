@@ -11,9 +11,9 @@ import {
   matchRoutes,
 } from 'react-router';
 import { t, useI18n } from '@/i18n';
-import type { Tab } from '@/components/app-nav';
+import type { Tab } from '@/features/shell/app-nav';
 import { isSettingsSection, settingsPath, settingsSections } from '@/features/settings/sections';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/features/auth/use-auth';
 import { AuthPage } from '@/pages/auth-page';
 import { AuthLoading } from '@/features/auth/auth-loading';
 import { StatusPage } from '@/pages/status-page';

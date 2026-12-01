@@ -5,8 +5,8 @@ import type {
   UptimeRange,
   UptimeSummary,
 } from '@homora/shared';
-import type { CardResource } from '@/hooks/use-resource-links';
-import type { CardWidgetState } from '@/hooks/use-card-widgets';
+import type { CardResource } from '@/features/connections/use-resource-links';
+import type { CardWidgetState } from '@/features/widgets/use-card-widgets';
 import type { HostLabel, Impact } from '@/features/hosts/hosts';
 import type { ServiceStatus } from '@/lib/services';
 import type { StatusView } from '@/lib/status-text';

@@ -7,7 +7,7 @@ import { useBrowseState, type BrowseState } from '@/features/dashboard/use-brows
 import { HomePage } from './home-page';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import { setLocale } from '@/i18n';
-import type { useServices } from '@/hooks/use-services';
+import type { useServices } from '@/features/services/use-services';
 
 type Data = ReturnType<typeof useServices>;
 const service = (id: number, name: string, pinned = false) => ({

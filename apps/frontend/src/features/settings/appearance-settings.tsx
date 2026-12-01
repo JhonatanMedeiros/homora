@@ -7,12 +7,12 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { FormError } from '@/components/form-error';
 import { Spinner } from '@homora/ui/spinner';
-import { useAppearance } from '@/hooks/use-appearance';
+import { useAppearance } from './use-appearance';
 import { useAppearanceDraft } from './use-appearance-draft';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTheme } from '@/hooks/use-theme';
 import { t, type MessageKey } from '@/i18n';
-import { previewStyle, sameAppearance } from '@/lib/appearance';
+import { previewStyle, sameAppearance } from './appearance';
 import { apiError } from '@/i18n/api-errors';
 import { SettingsGroup } from './setting-row';
 import { AppearanceAdvancedSettings } from './appearance-advanced-settings';
@@ -66,11 +66,13 @@ export function AppearanceSettings() {
     setError('');
     const result = await save(candidate);
     setBusy(null);
-    if (!result.ok) {
+    if (result.ok) {
+      toast.success(t('appearance.status.saved'));
+    } else {
       const message = result.message || t('appearance.error');
       setError(message);
       toast.error(message);
-    } else toast.success(t('appearance.status.saved'));
+    }
   };
   const send = async (file: File) => {
     if (file.size > IMAGE_MAX_BYTES) {

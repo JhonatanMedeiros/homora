@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { SafeModeBanner } from '@/components/safe-mode-banner';
-import { resetCustomCssStore } from '@/hooks/use-custom-css';
+import { SafeModeBanner } from './safe-mode-banner';
+import { resetCustomCssStore } from './use-custom-css';
 import { setLocale } from '@/i18n';
 import { CustomCssSettings } from './custom-css-settings';
 
@@ -34,7 +34,7 @@ function mockServer(initial: Server) {
   );
 }
 
-const link = () => document.getElementById('homora-custom-css');
+const link = () => document.querySelector('#homora-custom-css');
 
 beforeEach(() => {
   setLocale('en');

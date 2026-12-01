@@ -5,7 +5,7 @@ import {
   type Appearance,
   type ContrastProblem,
 } from '@homora/shared';
-import { sameAppearance } from '@/lib/appearance';
+import { sameAppearance } from './appearance';
 
 const CUSTOM_FALLBACK = '#2f7d6b';
 

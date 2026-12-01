@@ -18,8 +18,13 @@ import { TwoFactorForm } from '@/features/account/two-factor-form';
 import { SignInActivity } from '@/features/account/sign-in-activity';
 import { SessionsList } from '@/features/account/sessions-list';
 import type { Profile } from '@/features/account/account-model';
-import { useOidcAccount } from '@/hooks/use-oidc';
-import { failed, passkeyAvailability, usePasskeyOrigins, usePasskeys } from '@/hooks/use-passkeys';
+import { useOidcAccount } from '@/features/account/use-oidc';
+import {
+  failed,
+  passkeyAvailability,
+  usePasskeyOrigins,
+  usePasskeys,
+} from '@/features/account/use-passkeys';
 import { t } from '@/i18n';
 
 type Panel = 'profile' | 'password' | 'twoFactor' | 'passkeys' | 'oidc';
