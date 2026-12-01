@@ -226,5 +226,5 @@ it('does not offer uploading on a phone', async () => {
   expect(await screen.findByText(/not offered on phones/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Choose image|Replace image/ })).toBeNull();
   expect(screen.queryByTestId('image-dropzone')).toBeNull();
-  expect(screen.getByRole('slider', { name: 'Dimming' }).dataset.disabled).not.toBeNull();
+  expect(screen.getByRole('slider', { name: 'Dimming' }).dataset.disabled).toBeDefined();
 });

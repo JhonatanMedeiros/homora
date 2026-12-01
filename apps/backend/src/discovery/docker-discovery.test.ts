@@ -323,7 +323,7 @@ it('previews with edits without creating, reports each result, and rejects stale
     // Labels changed after review: the reviewed data is not applied
     live[0] = {
       ...live[0],
-      Labels: { ...live[0].Labels, 'homora.url': 'http://changed.lan' },
+      Labels: { ...(live[0].Labels as object), 'homora.url': 'http://changed.lan' },
     };
     const stale = await send('POST', '/api/discovery/import', {
       ...body,

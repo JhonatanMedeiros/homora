@@ -50,13 +50,13 @@ const backendCapabilityImports = [
 // Tests of these may import a source file to mock or spy on it.
 const productionCapabilityImports = [
   ...backendCapabilityImports,
-  ...['network', 'auth', 'appearance', 'services', 'pages'].map((dir) =>
+  ...['network', 'auth', 'appearance', 'services', 'pages', 'widget-monitoring'].map((dir) =>
     capability(dir, `Import ${dir} through ${dir}/index.ts.`),
   ),
 ];
 // Inside a capability folder, files import each other directly.
 const capabilityFolders = [
-  'apps/backend/src/{monitoring,transfer,discovery,network,auth,appearance,services,pages}/**/*.ts',
+  'apps/backend/src/{monitoring,transfer,discovery,network,auth,appearance,services,pages,widget-monitoring}/**/*.ts',
 ];
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';

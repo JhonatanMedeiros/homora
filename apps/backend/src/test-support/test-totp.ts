@@ -11,6 +11,6 @@ export function totpCode(secret: string, offsetSteps = 0, now = Date.now()) {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(Math.floor(now / 30_000) + offsetSteps));
   const digest = createHmac('sha1', key).update(counter).digest();
-  const offset = digest.at(-1) & 0x0f;
+  const offset = digest.at(-1)! & 0x0f;
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
