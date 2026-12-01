@@ -7,6 +7,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ServerProvider, useServer } from '../data/ServerProvider';
+import { useNotificationLink } from '../features/notifications/useNotificationLink';
 import { ThemeProvider, useTheme } from '../ui/theme';
 
 /** A link straight to a screen keeps the tabs under it, so that Back stays in the app. */
@@ -15,6 +16,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 function Screens() {
   const { connection } = useServer();
   const { colors, dark } = useTheme();
+  useNotificationLink(Boolean(connection));
   const base = dark ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,

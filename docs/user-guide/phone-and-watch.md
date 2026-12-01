@@ -51,11 +51,11 @@ a build of your own, uninstall it once, from the phone and the watch, and connec
    again. You can also type both values on the watch.
 
 The phone app has three sections at the bottom: **Services**, **Incidents** and **Settings**. Settings has the server
-address, **Send to watch**, **Disconnect**, the theme and the app version.
+address, **Send to watch**, **Disconnect**, the theme, the widgets, the notifications and the app version.
 
-**Disconnect** on the phone erases the connection, the last answer and your favorites from the phone and the connection
-from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a lost device, revoke
-its token in **Settings › Devices**.
+**Disconnect** on the phone erases the connection, the last answer, your favorites and the notifications from the phone
+and the connection from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a
+lost device, revoke its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
@@ -93,6 +93,21 @@ The **Incidents** section shows open outages first, maintenance in progress and 
 the last 30 days by day (up to 100). Tap an entry to open the service. When the server cannot be reached, the section
 says so instead of showing an empty list. Scheduling and ending maintenance stay in the web.
 
+## Notifications on the phone
+
+Under **Settings › Notifications** choose **All services** or **Favorites only**, and allow notifications when Android
+asks. They are off until you do. The phone then notifies when a service goes offline and when it comes back; touching
+the notification opens the service. More than four changes at once arrive as one notification.
+
+The phone only knows what its background check finds. Android allows that check about every 15 minutes and may delay it
+much longer to save battery, and a short outage between two checks goes unnoticed. Do not rely on it for urgent alerts:
+for those, use the server [notification channels](notifications-and-status-page.md), such as ntfy or Telegram.
+
+Nothing is notified for what was already offline when you turned notifications on, for what you saw with the app open,
+for slow or unknown states, or for services in maintenance. A watch paired with the phone usually shows the same
+notifications, according to its own notification settings. They contain service names, which Android may show on the
+lock screen according to your settings.
+
 ## Theme
 
 Under **Settings › Appearance** the phone app can follow the **System** theme or stay **Light** or **Dark**. The widgets
@@ -123,8 +138,8 @@ outage. Services in maintenance are never named.
 The apps refresh every 30 seconds while open. The phone keeps the last answer and shows it, with its time, when the
 server cannot be reached. Widgets are refreshed about every 15 minutes in the background, and Android
 may delay that to save battery, so each widget shows the time of its data. The tile and the complication ask the server
-when the system redraws them and show no numbers older than 20 minutes. For immediate alerts, use
-[notifications](notifications-and-status-page.md).
+when the system redraws them and show no numbers older than 20 minutes. For immediate alerts, use the server
+[notification channels](notifications-and-status-page.md).
 
 ## Problems
 

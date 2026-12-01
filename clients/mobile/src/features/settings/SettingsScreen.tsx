@@ -10,6 +10,7 @@ import { t } from '../../i18n/i18n';
 import type { MessageKey } from '../../i18n/messages';
 import { Button, Choices } from '../../ui/components';
 import { useStyles, useTheme } from '../../ui/theme';
+import { NotificationSettings } from '../notifications/NotificationSettings';
 import { refreshWidgets } from '../widgets/background';
 
 const THEME_LABELS: Record<ThemePreference, MessageKey> = {
@@ -119,6 +120,9 @@ export function SettingsScreen() {
           value={scopeValue(scope)}
           onChange={chooseWidgets}
         />
+      </Section>
+      <Section title={t('notifications')}>
+        <NotificationSettings />
       </Section>
       <Section title={t('about')}>
         <Text style={styles.text}>

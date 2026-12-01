@@ -36,12 +36,19 @@ only.
   screens over: a link delivered to screens whose process Android had ended was lost.
 - **One widget choice per phone.** All, favorites or one group, chosen in Settings, applies to every widget:
   `expo-widgets` offers no configuration per placed widget on Android.
+- **Notifications are local and off until chosen.** The background check compares the services that are down with those
+  it saw before, stored as ids with the address of their server. The first look, unknown states and maintenance are not
+  news, and neither is what the person saw with the app open. A notification carries only the id of a service.
+  `expo-notifications` brings the Firebase messaging library, which nothing configures or uses; the permissions it adds
+  for push, launcher badges and install referrer are blocked.
+- **WorkManager 2.11.2 or newer** is required by a config plugin. With the 2.10 that `expo-background-task` asks for,
+  Android 15 ran the check of a living process while its network was blocked, and it failed to reach the server.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences
 
-- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system`, `expo-image` and
-  `expo-system-ui`.
+- The app depends on `expo-router`, `react-native-screens`, `react-native-svg` for icons, `expo-file-system`, `expo-image`,
+  `expo-notifications` and `expo-system-ui`.
 - A widget following the system theme may keep the previous colors until its next refresh.
 - Choosing a theme, favorites or what widgets show asks the server again, so widgets never redraw old numbers as
   current.

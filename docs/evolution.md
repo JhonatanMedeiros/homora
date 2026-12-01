@@ -2475,6 +2475,16 @@ back, the message when no phone is reachable, and the tile naming an offline ser
 (#417), opening on a paired phone, the complication on a watch face, the rotating bezel, screen readers and Portuguese
 on the watch.
 
+On 2026-11-30 the phone app gained local notifications of outages and recoveries, off until chosen, for all services or
+favorites, and [ADR 0039](decisions/0039-instant-app-alerts.md) proposed how to deal with instant alerts (awaiting a
+decision). Testing showed that on Android 15 the background check of a living app process ran without network, so
+widgets released earlier could fail to refresh; requiring WorkManager 2.11.2 fixed it. Verified with automated tests and
+a software-emulated Android 15 phone (release build changed only to reach a local server over HTTP, synthetic data):
+refusing and allowing the permission, a recovery notified with the app in the background, an outage notified after a
+restart without opening the app, a background widget refresh, and a tap opening the service. Not verified: a physical
+phone, notifications on a watch, favorites only and the grouped notification on a device, Portuguese on the device, and
+delays over long periods.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

@@ -53,4 +53,5 @@ only what was chosen to be public. A native app had been left out of the first p
 - Building the apps needs a JDK and the Android SDK; the repository's `pnpm check` does not build or test them.
 - There is no store distribution. Releases attach APKs signed with a project key, which a separate job applies after the
   build, so the key never reaches build tools or their dependencies. People can still build the apps themselves.
-- Alerts stay with the existing notification channels; the apps do not push notifications.
+- Instant alerts stay with the existing notification channels; the server pushes nothing to the apps. The phone app can
+  notify, if the person turns it on, what its background check finds, so those notifications may be late.

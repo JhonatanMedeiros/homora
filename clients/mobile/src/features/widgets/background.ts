@@ -8,10 +8,12 @@ import { loadConnection } from '../../data/storage';
 import { syncStatus } from '../../data/sync';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey } from '../../i18n/messages';
+import { notifyChanges } from '../notifications/alerts';
 import { favoriteIds } from '../services/cards';
 import { widgetMessage, widgetProps, type WidgetProps } from './props';
 import { compactWidget, servicesWidget, summaryWidget } from './widgets';
 
+// Named before the check also notified; renaming it would leave the old task registered.
 const TASK = 'homora-widget-refresh';
 /** The shortest period Android allows; the system may delay it to save battery. */
 const MINUTES = 15;
@@ -45,16 +47,17 @@ export async function refreshWidgets() {
   const connection = await loadConnection();
   if (!connection) return clearWidgets();
   const result = await syncStatus(connection);
-  if (result) showOnWidgets(result, connection.url);
-  return result;
+  if (!result) return;
+  showOnWidgets(result, connection.url);
+  return { url: connection.url, result };
 }
 
 // Must be defined when the module loads: Android starts the app without a screen to run it.
 TaskManager.defineTask(TASK, async () => {
-  const result = await refreshWidgets();
-  return result && !result.ok
-    ? BackgroundTask.BackgroundTaskResult.Failed
-    : BackgroundTask.BackgroundTaskResult.Success;
+  const refreshed = await refreshWidgets();
+  if (refreshed && !refreshed.result.ok) return BackgroundTask.BackgroundTaskResult.Failed;
+  if (refreshed?.result.ok) await notifyChanges(refreshed.url, refreshed.result.status);
+  return BackgroundTask.BackgroundTaskResult.Success;
 });
 
 export const startBackgroundRefresh = () =>

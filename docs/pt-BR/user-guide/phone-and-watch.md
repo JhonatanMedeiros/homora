@@ -52,11 +52,11 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
    Também é possível digitar os dois valores no relógio.
 
 O app do celular tem três seções na parte de baixo: **Serviços**, **Incidentes** e **Ajustes**. Em Ajustes ficam o
-endereço do servidor, **Enviar ao relógio**, **Desconectar**, o tema e a versão do app.
+endereço do servidor, **Enviar ao relógio**, **Desconectar**, o tema, os widgets, as notificações e a versão do app.
 
-**Desconectar** no celular apaga a conexão, a última resposta e os seus favoritos do celular e a conexão do relógio; um
-relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um aparelho perdido, revogue o
-token em **Configurações › Dispositivos**.
+**Desconectar** no celular apaga a conexão, a última resposta, os seus favoritos e as notificações do celular e a
+conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
+aparelho perdido, revogue o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
@@ -95,6 +95,22 @@ A seção **Incidentes** mostra primeiro as quedas em andamento, a manutenção 
 encerradas dos últimos 30 dias, por dia (até 100). Toque em uma entrada para abrir o serviço. Quando o servidor não pode
 ser acessado, a seção avisa em vez de mostrar uma lista vazia. Programar e encerrar manutenções continua na web.
 
+## Notificações no celular
+
+Em **Ajustes › Notificações** escolha **Todos os serviços** ou **Só os favoritos** e permita as notificações quando o
+Android pedir. Elas ficam desligadas até você fazer isso. O celular então avisa quando um serviço sai do ar e quando
+volta; tocar na notificação abre o serviço. Mais de quatro mudanças de uma vez chegam em uma única notificação.
+
+O celular só sabe o que a verificação em segundo plano encontra. O Android permite essa verificação a cada 15 minutos,
+aproximadamente, e pode atrasá-la bem mais para economizar bateria, e uma queda curta entre duas verificações passa
+despercebida. Não dependa dela para alertas urgentes: para esses, use os
+[canais de notificação](notifications-and-status-page.md) do servidor, como ntfy ou Telegram.
+
+Nada é avisado sobre o que já estava fora do ar quando você ligou as notificações, sobre o que você viu com o app
+aberto, sobre estados lento ou desconhecido, nem sobre serviços em manutenção. Um relógio pareado com o celular
+costuma mostrar as mesmas notificações, conforme os ajustes dele. Elas contêm nomes de serviços, que o Android pode
+mostrar na tela bloqueada conforme os seus ajustes.
+
 ## Tema
 
 Em **Ajustes › Aparência** o app do celular pode seguir o tema do **Sistema** ou ficar **Claro** ou **Escuro**. Os
@@ -126,7 +142,7 @@ Os apps atualizam a cada 30 segundos enquanto abertos. O celular guarda a últim
 quando não consegue acessar o servidor. Os widgets são atualizados em segundo plano a cada 15 minutos,
 aproximadamente, e o Android pode atrasar isso para economizar bateria; por isso cada widget mostra o horário dos dados.
 O bloco e a complicação consultam o servidor quando o sistema os redesenha e não mostram números com mais de 20 minutos.
-Para alertas imediatos, use as [notificações](notifications-and-status-page.md).
+Para alertas imediatos, use os [canais de notificação](notifications-and-status-page.md) do servidor.
 
 ## Problemas
 
