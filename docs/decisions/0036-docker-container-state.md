@@ -117,7 +117,8 @@ health, and the attention list, with normal and wide sizes.
 
 Container state is a separate fact from Homora monitors. It does not feed monitors, incidents, notifications, the
 header health pill, _Needs attention_, the evidence contract ([ADR 0029](0029-evidence-contract.md)), the device apps or
-MCP. Each of those needs its own decision.
+MCP. Each of those needs its own decision. [ADR 0040](0040-hosts-on-the-phone.md) later added the containers needing
+attention to the device apps.
 
 ### Remote protocol and compatibility
 

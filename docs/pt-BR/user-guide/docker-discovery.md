@@ -26,8 +26,10 @@ O widget de página **Containers Docker** mostra quais containers precisam de at
 
 ### Como ligar
 
-- **Este host:** configure o acesso ao Docker como na descoberta e ligue **Compartilhar o estado dos containers com widgets** em **Integrações → Descoberta Docker → Este host**.
+- **Este host:** configure o acesso ao Docker como na descoberta e ligue **Compartilhar o estado dos containers com widgets e apps de dispositivo** em **Integrações → Descoberta Docker → Este host**.
 - **Host remoto:** no menu da fonte, escolha **Ligar estado dos containers** e inicie o agente com `-e HOMORA_AGENT_SHARE_STATE=true`. Nada sai do host sem as duas ações. Atualize antes a imagem do agente: um agente antigo continua publicando apenas a descoberta.
+
+Os containers de uma fonte ligada que precisam de atenção também aparecem, pelo nome, no [app do celular](phone-and-watch.md) de quem tiver um token de dispositivo.
 
 Depois, adicione o widget a uma página e escolha a fonte. Ele guarda a fonte pelo nome; ao renomear ou recriar uma fonte, escolha-a novamente.
 

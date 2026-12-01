@@ -4,16 +4,20 @@ import { parseConnections, serializeConnections } from './connections';
 
 const KEY = 'homora-connection';
 
-export async function loadConnection(): Promise<Connection | null> {
+/** The first one is in use. */
+export async function loadConnections(): Promise<Connection[]> {
   try {
-    return parseConnections(await SecureStore.getItemAsync(KEY))[0] ?? null;
+    return parseConnections(await SecureStore.getItemAsync(KEY));
   } catch {
     // An unreadable entry (for example after restoring the phone) asks to connect again.
-    return null;
+    return [];
   }
 }
 
-export const saveConnection = (connection: Connection) =>
-  SecureStore.setItemAsync(KEY, serializeConnections([connection]));
+export const loadConnection = async (): Promise<Connection | null> =>
+  (await loadConnections())[0] ?? null;
 
-export const clearConnection = () => SecureStore.deleteItemAsync(KEY);
+export const saveConnections = (connections: Connection[]) =>
+  connections.length > 0
+    ? SecureStore.setItemAsync(KEY, serializeConnections(connections))
+    : SecureStore.deleteItemAsync(KEY);

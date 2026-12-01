@@ -10,7 +10,7 @@ persistence. Module map: [architecture](../../docs/architecture.md#module-map).
 - `routes/` parses, authorizes and translates; business rules live in the capability folder.
   Import capability folders that have an `index.ts` through it; oxlint enforces this.
 - SQL stays in capability modules, not in routes, and new or moved queries validate their rows
-  ([ADR 0040](../../docs/decisions/0040-data-access-and-capability-folders.md)).
+  ([ADR 0041](../../docs/decisions/0041-data-access-and-capability-folders.md)).
 - External calls use the shared destination and transport policy: validated and pinned DNS, no
   redirects, TLS validation, timeouts and size limits. Private networks need explicit opt-in.
 - MCP runs over local stdio (which opens the database and vault directly) and stateless HTTP. Both

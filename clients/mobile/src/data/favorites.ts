@@ -5,7 +5,7 @@ const FILE = 'favorites.json';
 
 export const loadFavorites = (url: string) => parseFavorites(readText(FILE), url);
 
-export const saveFavorites = (url: string, ids: readonly number[]) =>
-  writeText(FILE, serializeFavorites(url, ids));
+export const saveFavorites = (url: string, ids: readonly number[] | null) =>
+  writeText(FILE, serializeFavorites(readText(FILE), url, ids));
 
 export const clearFavorites = () => removeFile(FILE);

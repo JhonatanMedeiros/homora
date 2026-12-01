@@ -730,3 +730,14 @@ remain unchanged.
   exception and confirmed that the TLS check still reported the expiry.
 - The settings and card flows were covered by automated UI tests; a manual browser walkthrough and
   checks against real homelab services remain pending.
+
+### Hosts on the phone
+
+On 2026-12-01 the phone app gained a Hosts section (host load and containers needing attention, [ADR
+0040](decisions/0040-hosts-on-the-phone.md)), up to five servers with one in use, and a daily notice
+of a newer release. Verified with automated tests and on an Android 15 test emulator against local
+demonstration servers: updating over the previous build kept the connection and a favorite; the
+notice for the published release, its dismissal, attention containers from a pushed Docker state,
+and adding, switching, renaming and removing servers worked. Not verified: a Proxmox source or a
+real Docker engine, the look of the new screens (the test image takes no screenshots), opening the
+release page, widgets and the watch after changing servers, physical devices and screen readers.

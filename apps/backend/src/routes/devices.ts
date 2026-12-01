@@ -2,7 +2,9 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import {
+  DEVICE_HOSTS_PATH,
   DEVICE_INCIDENTS_PATH,
+  type DeviceHosts,
   DEVICE_RANGES,
   type DeviceIncidents,
   DEVICE_SERVICE_PATH,
@@ -27,7 +29,8 @@ const serviceSchema = z.object({
 
 /** What device tokens can read. */
 export type DeviceReaders = {
-  status: () => DeviceStatus;
+  status: () => Promise<DeviceStatus>;
+  hosts: () => Promise<DeviceHosts>;
   /** Null when there is no card with that id. */
   service: (id: number, range: DeviceRange) => DeviceServiceDetail | null;
   incidents: () => DeviceIncidents;
@@ -60,6 +63,7 @@ export function registerDeviceRoutes(
         return reply.code(401).send(errorBody('auth-required'));
     };
     scope.get(DEVICE_STATUS_PATH, { preHandler: requireDevice }, async () => read.status());
+    scope.get(DEVICE_HOSTS_PATH, { preHandler: requireDevice }, async () => read.hosts());
     scope.get(DEVICE_INCIDENTS_PATH, { preHandler: requireDevice }, async () => read.incidents());
     scope.get(DEVICE_SERVICE_PATH, { preHandler: requireDevice }, async (request, reply) => {
       const parsed = serviceSchema.safeParse({

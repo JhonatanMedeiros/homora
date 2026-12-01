@@ -1,4 +1,4 @@
-# ADR 0040: SQL in capability modules, and capability folders
+# ADR 0041: SQL in capability modules, and capability folders
 
 **Status:** Accepted
 

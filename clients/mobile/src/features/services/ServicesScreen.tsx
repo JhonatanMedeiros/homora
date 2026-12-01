@@ -16,6 +16,8 @@ import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Choices, Input } from '../../ui/components';
 import { RefreshIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
+import { UpdateNotice } from '../updates/UpdateNotice';
+import { useUpdate } from '../updates/useUpdate';
 import { cardGroups, favoriteIds, FILTERS, rows, type Filter } from './cards';
 import { ServiceCard } from './ServiceCard';
 import { StatusSummary } from './StatusSummary';
@@ -32,6 +34,7 @@ const columnsFor = (width: number, fontScale: number) => (width / fontScale < 32
 export function ServicesScreen() {
   const { connection, status, failure, favorites, refresh } = useServer();
   const router = useRouter();
+  const update = useUpdate();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
@@ -117,6 +120,9 @@ export function ServicesScreen() {
               <RefreshIcon color={colors.ink} size={22} />
             </Pressable>
           </View>
+          {update.release && !update.dismissed ? (
+            <UpdateNotice release={update.release} onClose={update.dismiss} />
+          ) : null}
           {error ? (
             <Text accessibilityLiveRegion="polite" style={styles.error}>
               {error}

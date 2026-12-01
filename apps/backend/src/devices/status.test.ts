@@ -22,6 +22,7 @@ const card = (id: number, name: string, category: string, position: number, icon
 });
 
 const sources: DeviceStatusSources = {
+  hosts: true,
   services: [
     {
       ...card(1, 'Media', 'Media', 0, 'brand:jellyfin'),

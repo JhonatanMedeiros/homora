@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generatedAt": "2026-01-01T10:00:00.000Z",
+  "hosts": [
+    {
+      "name": "node-01",
+      "source": "Virtualization",
+      "status": "online",
+      "cpu": 0.34,
+      "memory": {
+        "used": 22548578304,
+        "total": 34359738368
+      },
+      "disk": {
+        "used": 612032839680,
+        "total": 1073741824000
+      }
+    },
+    {
+      "name": "node-02",
+      "source": "Virtualization",
+      "status": "offline",
+      "cpu": null,
+      "memory": null,
+      "disk": null
+    }
+  ],
+  "attention": [
+    {
+      "name": "indexer",
+      "source": "",
+      "state": "restarting"
+    },
+    {
+      "name": "files-vm",
+      "source": "Virtualization",
+      "state": "stopped"
+    }
+  ],
+  "truncated": false,
+  "problems": [
+    {
+      "name": "edge",
+      "kind": "docker",
+      "condition": "stale"
+    }
+  ]
+}

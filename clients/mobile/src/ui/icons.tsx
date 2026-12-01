@@ -32,4 +32,5 @@ export const StarIcon = icon(
 );
 export const OpenIcon = icon('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6');
 export const BackIcon = icon('M19 12H5M11 18l-6-6 6-6');
+export const HostsIcon = icon('M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01');
 export const IncidentsIcon = icon('M12 4l9 16H3zM12 10v4M12 17h.01');

@@ -3,14 +3,26 @@ import { test } from 'node:test';
 import { parseFavorites, serializeFavorites } from './favorite-ids.ts';
 
 const url = 'https://homora.example.com';
+const other = 'https://other.example.com';
 
-test('keeps the choice of one server, including choosing nothing', () => {
-  assert.deepEqual(parseFavorites(serializeFavorites(url, [3, 1]), url), [3, 1]);
-  assert.deepEqual(parseFavorites(serializeFavorites(url, []), url), []);
+test('keeps the choice of each server, including choosing nothing', () => {
+  const one = serializeFavorites(null, url, [3, 1]);
+  const both = serializeFavorites(one, other, []);
+  assert.deepEqual(parseFavorites(both, url), [3, 1]);
+  assert.deepEqual(parseFavorites(both, other), []);
+  const forgotten = serializeFavorites(both, url, null);
+  assert.equal(parseFavorites(forgotten, url), null);
+  assert.deepEqual(parseFavorites(forgotten, other), []);
 });
 
-test('ignores another server and unreadable files', () => {
-  assert.equal(parseFavorites(serializeFavorites(url, [1]), 'https://other.example.com'), null);
-  assert.equal(parseFavorites('not json', url), null);
-  assert.equal(parseFavorites(null, url), null);
+test('keeps the choice stored for a single server by earlier releases', () => {
+  const stored = JSON.stringify({ url, ids: [2] });
+  assert.deepEqual(parseFavorites(stored, url), [2]);
+  assert.deepEqual(parseFavorites(serializeFavorites(stored, other, [5]), url), [2]);
+});
+
+test('ignores unknown servers and unreadable files', () => {
+  assert.equal(parseFavorites(serializeFavorites(null, url, [1]), other), null);
+  for (const text of ['not json', null, '{"servers":{"x":1}}'])
+    assert.equal(parseFavorites(text, url), null);
 });

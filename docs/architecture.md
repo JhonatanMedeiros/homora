@@ -50,7 +50,7 @@ Backend (`apps/backend/src`). Folders are capabilities. `monitoring`, `transfer`
 `auth`, `services`, `pages`, `appearance`, `network` and `widget-monitoring` are imported only through
 their `index.ts`, which oxlint enforces (tests may import source files to mock or spy on them). The
 others are organised by convention. Data access rules are in
-[ADR 0040](decisions/0040-data-access-and-capability-folders.md).
+[ADR 0041](decisions/0041-data-access-and-capability-folders.md).
 
 | Folder                    | Responsibility                                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |

@@ -73,6 +73,7 @@ import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
 import { createWeatherService } from './weather/index.js';
 import { registerWeatherRoutes } from './routes/weather.js';
 import {
+  createDeviceHosts,
   createDeviceStore,
   DEVICE_INCIDENT_LIMIT,
   deviceIncidents,
@@ -468,12 +469,27 @@ export function createApp(
   );
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
 
+  const deviceHosts = createDeviceHosts(
+    {
+      listConnections: () => connections.listConnections(),
+      inventory: (id) => connections.inventoryData(id),
+      links: () => configuration.listHosts(),
+      dockerEnabled: () => {
+        const { local, sources } = dockerState.settings();
+        return local.enabled || sources.length > 0;
+      },
+      readDocker: dockerState.read,
+    },
+    log,
+  );
   registerDeviceRoutes(
     app,
     createDeviceStore(sqlite),
     {
-      status: () =>
+      hosts: () => deviceHosts.read(),
+      status: async () =>
         deviceStatus({
+          hosts: await deviceHosts.available(),
           services: configuration.listServices(),
           groups: configuration.listGroups(),
           pages: configuration.listPages(),

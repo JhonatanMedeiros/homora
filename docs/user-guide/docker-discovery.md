@@ -174,10 +174,13 @@ default, for each source.
 ### Turn it on
 
 - **This host:** set up Docker access as in [Enable discovery](#enable-discovery), then switch on **Share container state
-  with widgets** under **Integrations → Docker discovery → This host**.
+  with widgets and device apps** under **Integrations → Docker discovery → This host**.
 - **A remote host:** open the source's menu and choose **Turn on container state**, and start its
   [agent](#run-the-agent) with `-e HOMORA_AGENT_SHARE_STATE=true`. Nothing leaves the host unless both are done. Update
   the agent image first: an older agent keeps publishing discovery only.
+
+Containers needing attention of an enabled source also appear, by name, in the [phone app](phone-and-watch.md) of anyone
+with a device token.
 
 Then add the widget to a page and choose the source. The widget saves the source by name, so renaming or recreating a
 source requires choosing it again.

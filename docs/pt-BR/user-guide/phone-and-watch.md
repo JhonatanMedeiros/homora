@@ -19,10 +19,10 @@ leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
 Um token lê, sem poder alterar, os nomes dos serviços, o estado (inclusive os lentos), manutenções e incidentes em
 andamento, grupos, favoritos, ícones, os **endereços** de cada card e dos links extras e o histórico de cada serviço:
-disponibilidade, latência, quando os últimos incidentes começaram e terminaram e as janelas de manutenção sem
-as anotações. Ele não lê endereços de verificação,
-configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um
-endereço é removido.
+disponibilidade, latência, quando os últimos incidentes começaram e terminaram e as janelas de manutenção sem as
+anotações. Com uma fonte configurada, lê também o nome, o estado e a carga dos [hosts](#hosts-e-containers-no-celular) e
+os nomes dos containers e máquinas que precisam de atenção. Ele não lê endereços de verificação, configurações de
+verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
 que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
@@ -42,6 +42,12 @@ Para atualizar, instale o arquivo novo por cima do app atual; a conexão é mant
 do GitHub, como o Obtainium, pode avisar de versões novas. O Android recusa uma atualização assinada com outra chave: se
 você instalou uma compilação própria, desinstale-a uma vez, do celular e do relógio, e conecte de novo.
 
+Uma vez por dia, enquanto aberto, o app de celular de uma release pergunta ao GitHub qual é a release mais recente.
+Quando há uma mais nova com o arquivo do celular, um aviso em **Serviços** e em **Ajustes › Sobre** leva à página dela;
+**Dispensar** o esconde em **Serviços** até a próxima versão. O app não baixa nem instala nada. A consulta não envia
+nada sobre o seu servidor ou serviços, mas o GitHub vê o endereço de rede do celular, como em qualquer visita.
+Compilações próprias não consultam, nem o app do relógio.
+
 ## Conectar
 
 1. No Homora, abra **Configurações › Dispositivos**, dê um nome ao aparelho e selecione **Criar token**. O token e o QR
@@ -51,8 +57,9 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
 3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo.
    Também é possível digitar os dois valores no relógio.
 
-O app do celular tem três seções na parte de baixo: **Serviços**, **Incidentes** e **Ajustes**. Em Ajustes ficam o
-endereço do servidor, **Enviar ao relógio**, **Desconectar**, o tema, os widgets, as notificações e a versão do app.
+O app do celular tem estas seções na parte de baixo: **Serviços**, **Incidentes**, **Hosts** (só quando o servidor tem
+uma fonte deles) e **Ajustes**. Em Ajustes ficam os servidores, **Enviar ao relógio**, o tema, os widgets, as
+notificações e a versão do app.
 
 **Desconectar** no celular apaga a conexão, a última resposta, os seus favoritos e as notificações do celular e a
 conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
@@ -60,6 +67,18 @@ aparelho perdido, revogue o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
+## Mais de um servidor
+
+Em **Ajustes › Servidores**, **Adicionar servidor** conecta outro Homora, até cinco, das mesmas formas que o primeiro.
+Toque em um servidor para usá-lo e dê um nome a ele no campo abaixo; sem nome, ele aparece pelo endereço. O app, os
+widgets, as notificações e o relógio seguem o servidor **em uso**: não há uma escolha separada para os widgets ou o
+relógio.
+
+Cada servidor guarda o próprio token e os seus favoritos no celular. Trocar remove as notificações mostradas, cria um
+novo ponto de partida para as próximas e, se os widgets mostravam um grupo, passa a mostrar todos os serviços. Só o
+servidor em uso é verificado. Os favoritos do próprio relógio recomeçam quando ele recebe outro servidor. **Remover este
+servidor** apaga o que está em uso e passa para o próximo.
 
 ## Serviços no celular
 
@@ -81,6 +100,15 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
+
+## Hosts e containers no celular
+
+A seção **Hosts** aparece quando o servidor tem uma [conexão com o Proxmox](integrations-and-widgets.md) ou o
+[estado dos containers Docker](docker-discovery.md#estado-dos-containers) ligado. Ela mostra processador, memória e
+disco de cada host, destacando uso de 90% ou mais, e os containers e máquinas que precisam de atenção: containers
+Docker sem saúde, reiniciando ou mortos, e uma máquina virtual ou container LXC parado em que um card diz rodar. Uma
+fonte que não pode ser lida ou está antiga é citada, e nada é presumido sobre ela. Nada pode ser iniciado, parado ou
+reiniciado.
 
 ## Serviços no relógio
 
