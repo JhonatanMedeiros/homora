@@ -29,6 +29,8 @@ only what was chosen to be public. A native app had been left out of the first p
   phones without those services type the values.
 - **Read only.** The apps cannot acknowledge, mute or change anything. Actions would need their own permission and a new
   decision.
+- **Opening on the phone.** The watch asks the connected phone to open a link of the phone app that carries only the
+  id of a service. It sends no address and no token, and changes nothing.
 - **HTTPS only.** Both apps refuse plain HTTP, except development builds reaching the local host. This does not make
   Homora safe to expose: the person remains responsible for a supported [deployment](../user-guide/deployment.md).
 - **Two apps.** The phone app uses Expo and React Native, including its home screen widgets. The watch app is native

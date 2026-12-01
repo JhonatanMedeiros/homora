@@ -26,7 +26,7 @@ endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
 que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
-app do relógio mostra somente nomes e estado.
+app do relógio mostra nomes, estado, latência e disponibilidade, e nenhum endereço.
 
 ## Instalar
 
@@ -81,6 +81,13 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
+
+## Serviços no relógio
+
+O relógio lista primeiro os favoritos e depois os grupos da web. Toque em um serviço para ver o estado, a latência e a
+disponibilidade das últimas 24 horas. **Abrir no celular** mostra o mesmo serviço no Homora do celular conectado; o
+celular precisa ter o app, e somente o número do serviço é enviado. **Favoritar** muda apenas o relógio: até você
+mudar algum nele, os favoritos são os serviços fixados na web. Deslize para a direita para voltar à lista.
 
 ## Incidentes e manutenções
 
