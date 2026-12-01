@@ -17,6 +17,7 @@ import {
   startBackgroundRefresh,
   stopBackgroundRefresh,
 } from '../features/widgets/background';
+import { clearAlerts, recordSeen } from '../features/notifications/alerts';
 import type { Connection, FetchFailure } from './api';
 import { clearAnswer, loadAnswer } from './cache';
 import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
@@ -78,6 +79,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     const result = await syncStatus(connection);
     if (!result) return;
     showOnWidgets(result, connection.url);
+    if (result.ok && AppState.currentState === 'active') recordSeen(connection.url, result.status);
     if (result.ok) setStatus(result.status);
     else if (result.failure === 'unauthorized') setStatus(null);
     setFailure(result.ok ? null : result.failure);
@@ -121,6 +123,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     setConnection(null);
     clearWidgets();
     void attempt(stopBackgroundRefresh());
+    void attempt(clearAlerts());
     void attempt(wearSync?.clear());
   }, []);
 

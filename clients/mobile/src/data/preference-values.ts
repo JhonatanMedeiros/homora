@@ -4,7 +4,14 @@ export type ThemePreference = (typeof THEMES)[number];
 /** Which services the home screen widgets show. */
 export type WidgetScope = { kind: 'all' } | { kind: 'favorites' } | { kind: 'group'; id: number };
 
-export type Preferences = { theme: ThemePreference; widgets: WidgetScope };
+export const NOTIFICATION_CHOICES = ['off', 'all', 'favorites'] as const;
+export type NotificationChoice = (typeof NOTIFICATION_CHOICES)[number];
+
+export type Preferences = {
+  theme: ThemePreference;
+  widgets: WidgetScope;
+  notifications: NotificationChoice;
+};
 
 const ALL: WidgetScope = { kind: 'all' };
 
@@ -20,7 +27,7 @@ const readScope = (value: unknown): WidgetScope => {
 };
 
 export function parsePreferences(text: string | null): Preferences {
-  type Stored = { theme?: unknown; widgets?: unknown } | null;
+  type Stored = { theme?: unknown; widgets?: unknown; notifications?: unknown } | null;
   let stored: Stored = null;
   try {
     stored = JSON.parse(text ?? 'null') as Stored;
@@ -30,5 +37,6 @@ export function parsePreferences(text: string | null): Preferences {
   return {
     theme: THEMES.find((item) => item === stored?.theme) ?? 'system',
     widgets: readScope(stored?.widgets),
+    notifications: NOTIFICATION_CHOICES.find((item) => item === stored?.notifications) ?? 'off',
   };
 }
