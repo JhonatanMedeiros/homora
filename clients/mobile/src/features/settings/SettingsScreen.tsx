@@ -1,7 +1,7 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
 import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { wearSync } from '../../../modules/wear-sync';
 import { useServer } from '../../data/ServerProvider';
 import { loadPreferences, savePreferences } from '../../data/preferences';
@@ -10,6 +10,7 @@ import { t } from '../../i18n/i18n';
 import type { MessageKey } from '../../i18n/messages';
 import { Button, Choices } from '../../ui/components';
 import { useStyles, useTheme } from '../../ui/theme';
+import { ServerSettings } from '../connection/ServerSettings';
 import { NotificationSettings } from '../notifications/NotificationSettings';
 import { refreshWidgets } from '../widgets/background';
 
@@ -40,11 +41,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function SettingsScreen() {
-  const { connection, status, disconnect } = useServer();
+  const { connection, status } = useServer();
   const { preference, setPreference } = useTheme();
   const styles = useStyles(makeStyles);
   const [notice, setNotice] = useState('');
-  const [scope, setScope] = useState(() => loadPreferences().widgets);
+  // Read on each render: changing the server may reset the choice.
+  const [, setChosen] = useState(0);
+  const scope = loadPreferences().widgets;
   const groups = status?.groups ?? [];
 
   function choose(theme: ThemePreference) {
@@ -55,7 +58,7 @@ export function SettingsScreen() {
   function chooseWidgets(value: string) {
     const scope = scopeOf(value);
     savePreferences({ widgets: scope });
-    setScope(scope);
+    setChosen((count) => count + 1);
     void refreshWidgets().catch((error: unknown) => console.warn(error));
   }
 
@@ -69,25 +72,13 @@ export function SettingsScreen() {
     }
   }
 
-  const confirmDisconnect = () =>
-    Alert.alert(t('disconnectTitle'), t('disconnectHint'), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('disconnect'), style: 'destructive', onPress: () => void disconnect() },
-    ]);
-
   return (
     <ScrollView contentContainerStyle={styles.screen}>
       <Text accessibilityRole="header" style={styles.title}>
         {t('settings')}
       </Text>
-      <Section title={t('connection')}>
-        <View accessible>
-          <Text style={styles.muted}>{t('serverLabel')}</Text>
-          <Text selectable style={styles.text}>
-            {connection?.url}
-          </Text>
-        </View>
-        <Button variant="outline" label={t('disconnect')} onPress={confirmDisconnect} />
+      <Section title={t('servers')}>
+        <ServerSettings />
       </Section>
       {wearSync ? (
         <Section title={t('watch')}>

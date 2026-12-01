@@ -11,7 +11,8 @@ import { Button, Input } from '../../ui/components';
 import { useStyles } from '../../ui/theme';
 import { parsePairing } from './pairing';
 
-export function ConnectScreen() {
+/** `onDone` is given when another server is being added: it leaves the screen, also on cancel. */
+export function ConnectScreen({ onDone }: { onDone?: () => void }) {
   const { connect: onConnected } = useServer();
   const styles = useStyles(makeStyles);
   const [server, setServer] = useState('');
@@ -25,8 +26,9 @@ export function ConnectScreen() {
     setBusy(true);
     const result = await fetchStatus(connection);
     setBusy(false);
-    if (result.ok) await onConnected(connection);
-    else setError(t(failureKey[result.failure]));
+    if (!result.ok) return setError(t(failureKey[result.failure]));
+    await onConnected(connection);
+    onDone?.();
   }
 
   function connect() {
@@ -58,7 +60,7 @@ export function ConnectScreen() {
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={styles.title}>
-        {t('connectTitle')}
+        {t(onDone ? 'addServerTitle' : 'connectTitle')}
       </Text>
       <Text style={styles.hint}>{t('connectHint')}</Text>
       {qrScanner ? (
@@ -99,6 +101,7 @@ export function ConnectScreen() {
         label={t('connect')}
         onPress={connect}
       />
+      {onDone ? <Button variant="ghost" label={t('cancel')} onPress={onDone} /> : null}
     </ScrollView>
   );
 }

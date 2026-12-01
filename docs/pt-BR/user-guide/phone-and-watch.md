@@ -51,8 +51,9 @@ você instalou uma compilação própria, desinstale-a uma vez, do celular e do 
 3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo.
    Também é possível digitar os dois valores no relógio.
 
-O app do celular tem três seções na parte de baixo: **Serviços**, **Incidentes** e **Ajustes**. Em Ajustes ficam o
-endereço do servidor, **Enviar ao relógio**, **Desconectar**, o tema, os widgets, as notificações e a versão do app.
+O app do celular tem estas seções na parte de baixo: **Serviços**, **Incidentes**, **Hosts** (só quando o servidor tem
+uma fonte deles) e **Ajustes**. Em Ajustes ficam os servidores, **Enviar ao relógio**, o tema, os widgets, as
+notificações e a versão do app.
 
 **Desconectar** no celular apaga a conexão, a última resposta, os seus favoritos e as notificações do celular e a
 conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
@@ -60,6 +61,18 @@ aparelho perdido, revogue o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
+## Mais de um servidor
+
+Em **Ajustes › Servidores**, **Adicionar servidor** conecta outro Homora, até cinco, das mesmas formas que o primeiro.
+Toque em um servidor para usá-lo e dê um nome a ele no campo abaixo; sem nome, ele aparece pelo endereço. O app, os
+widgets, as notificações e o relógio seguem o servidor **em uso**: não há uma escolha separada para os widgets ou o
+relógio.
+
+Cada servidor guarda o próprio token e os seus favoritos no celular. Trocar remove as notificações mostradas, cria um
+novo ponto de partida para as próximas e, se os widgets mostravam um grupo, passa a mostrar todos os serviços. Só o
+servidor em uso é verificado. Os favoritos do próprio relógio recomeçam quando ele recebe outro servidor. **Remover este
+servidor** apaga o que está em uso e passa para o próximo.
 
 ## Serviços no celular
 

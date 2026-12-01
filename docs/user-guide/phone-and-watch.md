@@ -52,8 +52,9 @@ a build of your own, uninstall it once, from the phone and the watch, and connec
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
-The phone app has three sections at the bottom: **Services**, **Incidents** and **Settings**. Settings has the server
-address, **Send to watch**, **Disconnect**, the theme, the widgets, the notifications and the app version.
+The phone app has these sections at the bottom: **Services**, **Incidents**, **Hosts** (only when the server has a
+source of them) and **Settings**. Settings has the servers, **Send to watch**, the theme, the widgets, the notifications
+and the app version.
 
 **Disconnect** on the phone erases the connection, the last answer, your favorites and the notifications from the phone
 and the connection from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a
@@ -61,6 +62,18 @@ lost device, revoke its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
+## More than one server
+
+Under **Settings › Servers**, **Add server** connects another Homora, up to five, in the same ways as the first. Tap a
+server to use it, and give it a name in the field below; otherwise it is called by its address. The app, the widgets,
+the notifications and the watch all follow the server **in use**: there is no separate choice for the widgets or the
+watch.
+
+Each server keeps its own token and your favorites on the phone. Switching removes the notifications shown, takes a new
+starting point for the next ones and, if the widgets showed a group, shows all services. Only the server in use is
+checked. The watch's own favorites start again when it receives another server. **Remove this server** erases the one in
+use and moves to the next.
 
 ## Services on the phone
 

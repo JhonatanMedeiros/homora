@@ -15,7 +15,8 @@ const TIMEOUT_MS = 10_000;
 /** The computer that runs the Android emulator, and the device itself. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
 
-export type Connection = { url: string; token: string };
+/** `name` is what the person calls the server; it never travels. */
+export type Connection = { url: string; token: string; name?: string };
 
 export type FetchFailure = 'unauthorized' | 'unreachable' | 'invalid-answer' | 'rate-limited';
 
