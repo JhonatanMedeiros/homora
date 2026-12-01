@@ -1,8 +1,12 @@
 package dev.homora.app.wear
 
+import dev.homora.app.wear.data.Availability
 import dev.homora.app.wear.data.DETAIL_FEATURE
 import dev.homora.app.wear.data.SectionTitle
+import dev.homora.app.wear.data.Service
+import dev.homora.app.wear.data.Status
 import dev.homora.app.wear.data.favoriteIds
+import dev.homora.app.wear.data.mainProblem
 import dev.homora.app.wear.data.parseServiceDetail
 import dev.homora.app.wear.data.parseStatus
 import dev.homora.app.wear.data.sections
@@ -16,7 +20,7 @@ class ArrangementTest {
     private val current = parseStatus(contract("status.json"))!!
     private val older = parseStatus(contract("status-v0.8.json"))!!
 
-    private fun titled(status: dev.homora.app.wear.data.Status, favorites: Set<Int>) =
+    private fun titled(status: Status, favorites: Set<Int>) =
         sections(status, favorites).map { section -> section.title to section.services.map { it.name } }
 
     @Test
@@ -60,6 +64,31 @@ class ArrangementTest {
         assertEquals(setOf(1, 2), toggleFavorite(current.services, null, 2))
         assertEquals(emptySet<Int>(), toggleFavorite(current.services, null, 1))
         assertEquals(emptySet<Int>(), favoriteIds(current.services, emptySet()))
+    }
+
+    @Test
+    fun namesTheMostImportantProblem() {
+        fun service(id: Int, down: String? = null, maintenance: Boolean = false, degraded: Boolean = false) =
+            Service(
+                id = id,
+                name = "Service $id",
+                availability = if (down == null) Availability.AVAILABLE else Availability.UNAVAILABLE,
+                maintenance = maintenance,
+                downSince = down,
+                degraded = degraded,
+            )
+        fun problem(vararg services: Service, favorites: Set<Int> = emptySet()) =
+            mainProblem(Status(services.size, 0, 0, 0, services.toList()), favorites)?.id
+
+        val recent = service(1, down = "2026-01-02T00:00:00.000Z")
+        val old = service(2, down = "2026-01-01T00:00:00.000Z")
+        val slow = service(3, degraded = true)
+        assertEquals(2, problem(recent, old, slow))
+        assertEquals(1, problem(recent, old, favorites = setOf(1)))
+        // A slow favorite never hides an outage.
+        assertEquals(1, problem(slow, recent, favorites = setOf(3)))
+        assertEquals(3, problem(slow, service(4)))
+        assertNull(problem(service(5, down = "2026-01-01T00:00:00.000Z", maintenance = true), service(6)))
     }
 
     @Test

@@ -35,3 +35,16 @@ fun sections(status: Status, favorites: Set<Int>): List<Section> {
     if (others.isEmpty()) return headed
     return headed + Section(if (headed.isEmpty()) null else SectionTitle.Others, others)
 }
+
+/**
+ * The one service to name where only one fits: offline before slow, a favorite before the others,
+ * then the longest outage. Maintenance is expected, so it is never the problem.
+ */
+fun mainProblem(status: Status, favorites: Set<Int>): Service? {
+    // A stable sort: the order of the server decides what is left.
+    val first = compareByDescending<Service> { it.id in favorites }
+        .thenBy(nullsLast<String>()) { it.downSince }
+    val expected = status.services.filterNot { it.maintenance }
+    return expected.filter { it.availability == Availability.UNAVAILABLE }.sortedWith(first).firstOrNull()
+        ?: expected.filter { it.degraded }.sortedWith(first).firstOrNull()
+}

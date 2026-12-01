@@ -1,5 +1,6 @@
 package dev.homora.app.wear
 
+import android.text.format.DateUtils
 import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
@@ -17,9 +18,13 @@ import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 import dev.homora.app.wear.data.Availability
 import dev.homora.app.wear.data.Repository
+import dev.homora.app.wear.data.Service
 import dev.homora.app.wear.data.Snapshot
 import dev.homora.app.wear.data.Status
+import dev.homora.app.wear.data.favoriteIds
+import dev.homora.app.wear.data.mainProblem
 import dev.homora.app.wear.ui.MainActivity
+import java.time.Instant
 import java.util.concurrent.Executors
 
 private const val RESOURCES_VERSION = "1"
@@ -28,9 +33,10 @@ private const val OK = 0xFF54D08B.toInt()
 private const val DOWN = 0xFFFF6159.toInt()
 private const val INK = 0xFFF0EDE8.toInt()
 private const val MUTED = 0xFFA49D96.toInt()
+private const val WARN = 0xFFECCB52.toInt()
 private val executor = Executors.newSingleThreadExecutor()
 
-/** A ring with the share of each state, the online count and the first problem. */
+/** A ring with the share of each state, the online count and the main problem. */
 class StatusTileService : TileService() {
     override fun onTileRequest(
         requestParams: RequestBuilders.TileRequest,
@@ -39,7 +45,8 @@ class StatusTileService : TileService() {
             runCatching {
                 val repository = Repository(this)
                 val connected = repository.connection() != null
-                tile(connected, repository.refresh(maxAgeMs = 60_000))
+                val snapshot = repository.refresh(maxAgeMs = 60_000)
+                tile(connected, snapshot, repository.favorites())
             }.onSuccess(completer::set).onFailure(completer::setException)
         }
         "Homora status tile"
@@ -52,7 +59,7 @@ class StatusTileService : TileService() {
         "Homora tile resources"
     }
 
-    private fun tile(connected: Boolean, snapshot: Snapshot): TileBuilders.Tile {
+    private fun tile(connected: Boolean, snapshot: Snapshot, chosen: Set<Int>?): TileBuilders.Tile {
         val status = snapshot.current(System.currentTimeMillis())
         val open = ModifiersBuilders.Clickable.Builder()
             .setId("open")
@@ -76,7 +83,14 @@ class StatusTileService : TileService() {
             column
                 .addContent(text("${status.online}/${status.total}", 40f, INK))
                 .addContent(text(getString(R.string.online), 14f, MUTED))
-                .addContent(text(headline(status), 16f, if (status.offline > 0) DOWN else INK))
+            val problem = mainProblem(status, favoriteIds(status.services, chosen))
+            if (problem == null) {
+                column.addContent(text(quietText(status), 16f, INK))
+            } else {
+                val offline = problem.availability == Availability.UNAVAILABLE
+                column.addContent(text(problemText(problem), 16f, if (offline) DOWN else WARN))
+                note(status, problem)?.let { column.addContent(text(it, 12f, MUTED)) }
+            }
         }
         val root = LayoutElementBuilders.Box.Builder()
             .setWidth(expand())
@@ -91,15 +105,14 @@ class StatusTileService : TileService() {
             .build()
     }
 
-    private fun headline(status: Status): String {
-        val first = status.services.firstOrNull { it.availability == Availability.UNAVAILABLE }
-        return when {
-            status.offline == 1 && first != null -> getString(R.string.one_offline, first.name)
-            status.offline > 0 -> getString(R.string.many_offline, status.offline)
-            status.total == 0 -> getString(R.string.no_services)
-            status.unknown > 0 -> getString(R.string.some_unknown, status.unknown)
-            else -> getString(R.string.all_online)
-        }
+    /** Since when the service is down and how many others are offline too. */
+    private fun note(status: Status, problem: Service): String? {
+        if (problem.availability != Availability.UNAVAILABLE) return null
+        val since = problem.downSince
+            ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+            ?.let { getString(R.string.since, DateUtils.formatDateTime(this, it, DateUtils.FORMAT_SHOW_TIME)) }
+        val others = (status.offline - 1).takeIf { it > 0 }?.let { getString(R.string.more_offline, it) }
+        return listOfNotNull(since, others).joinToString(" · ").ifEmpty { null }
     }
 
     private fun ring(status: Status): LayoutElementBuilders.Arc {

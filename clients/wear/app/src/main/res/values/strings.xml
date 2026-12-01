@@ -47,4 +47,7 @@
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove favorite</string>
     <string name="service_gone">This service is no longer listed</string>
+    <string name="one_slow">%1$s slow</string>
+    <string name="since">since %1$s</string>
+    <string name="more_offline">+%1$d</string>
 </resources>

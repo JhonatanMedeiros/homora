@@ -109,9 +109,14 @@ applies to every widget on the phone. Widgets have no refresh button of their ow
 
 - **Widgets:** long-press the phone's home screen, open Widgets and choose Homora. The compact one fits a
   single cell; hold a placed widget to resize it. Smaller sizes show less.
-- **Tile:** on the watch, add a tile and choose Homora.
-- **Complication:** edit the watch face, pick a slot and choose **Services offline**. The watch face decides which slots
-  and shapes exist.
+- **Tile:** on the watch, add a tile and choose Homora. Under the number of services online it names the main problem
+  and since when, and counts the others offline.
+- **Complication:** edit the watch face, pick a slot and choose **Services offline**. It shows the number offline and,
+  where the shape has room, the name of the main problem; the watch face may cut a long name. The watch face decides
+  which slots and shapes exist.
+
+The main problem is a service offline before a slow one, a favorite of the watch before the others, and then the longest
+outage. Services in maintenance are never named.
 
 ## How fresh is the data
 

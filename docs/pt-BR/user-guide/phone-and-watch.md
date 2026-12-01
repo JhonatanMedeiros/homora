@@ -111,9 +111,14 @@ favoritos ou um grupo. A escolha vale para todos os widgets do celular. Os widge
 
 - **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora. O compacto ocupa
   uma única célula; mantenha o dedo sobre um widget já colocado para redimensioná-lo. Tamanhos menores mostram menos.
-- **Bloco:** no relógio, adicione um bloco e escolha Homora.
-- **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. O mostrador define quais
-  espaços e formatos existem.
+- **Bloco:** no relógio, adicione um bloco e escolha Homora. Abaixo do número de serviços no ar ele diz qual é o
+  principal problema e desde quando, e conta os outros fora do ar.
+- **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. Ela mostra quantos estão
+  fora do ar e, quando o formato tem espaço, o nome do principal problema; o mostrador pode cortar um nome longo. O
+  mostrador define quais espaços e formatos existem.
+
+O principal problema é um serviço fora do ar antes de um lento, um favorito do relógio antes dos demais e, por fim, a
+queda mais longa. Serviços em manutenção nunca são citados.
 
 ## Atualidade dos dados
 
