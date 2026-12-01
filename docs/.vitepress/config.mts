@@ -263,6 +263,7 @@ export default defineConfig({
           { text: 'Building an integration', link: '/adapters' },
           { text: 'Maintaining releases', link: '/maintainers/releases' },
           { text: 'Maintaining CI', link: '/maintainers/ci' },
+          { text: 'Maintaining the end-to-end tests', link: '/maintainers/e2e' },
           { text: 'Maintaining this site', link: '/maintainers/documentation' },
           { text: 'Test anti-patterns', link: '/agent-refs/test-antipatterns' },
           { text: 'UI review', link: '/agent-refs/ui-review' },

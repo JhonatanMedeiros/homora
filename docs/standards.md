@@ -173,6 +173,9 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   - A file that uses `vi.mock` runs in an isolated project automatically, so it needs no list entry.
   - To reproduce an order-dependent failure, use the seed printed by CI:
     `pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<seed>`.
+- End-to-end tests (`e2e/`) check the shipped Docker image in a real browser: use them for what
+  unit tests cannot see, such as the frontend and API together, nginx and the container's start-up.
+  See [maintaining the end-to-end tests](maintainers/e2e.md).
 - Never make a test pass by retrying it, widening a timeout or skipping it. A check that needs a
   retry has a bug (a race, state that leaks, a hidden dependency); find it. When a wait is
   genuinely slow, make the cause faster or the wait explicit, and say what you measured.

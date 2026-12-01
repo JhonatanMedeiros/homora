@@ -170,6 +170,12 @@ export default defineConfig({
   },
   overrides: [
     {
+      // Playwright fixtures are functions that take a `use` callback and an object pattern, which
+      // these rules read as a React hook and an empty destructuring.
+      files: ['e2e/**/*.ts'],
+      rules: { 'react-hooks/rules-of-hooks': 'off', 'no-empty-pattern': 'off' },
+    },
+    {
       files: [`packages/integrations/{src,test-support}/**/*.${src}`],
       rules: restrict([
         {

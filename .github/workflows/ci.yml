@@ -72,15 +72,19 @@ jobs:
       - run: node scripts/ci/budget.mjs 60 build -- pnpm build
       - run: node scripts/ci/budget.mjs 40 docs-build -- pnpm docs:build
 
-  # The two image targets build in parallel; each has its own layer cache.
+  # The two image targets build in parallel; each has its own layer cache. On pull requests the
+  # `homora` image is also loaded into the runner and the end-to-end tests run against it, so the
+  # image is built once and what ships is what is tested.
   docker:
     runs-on: ubuntu-26.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         target: [homora, discovery-agent]
     name: docker (${{ matrix.target }})
+    env:
+      E2E: ${{ matrix.target == 'homora' && github.event_name != 'push' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -89,8 +93,27 @@ jobs:
           context: .
           target: ${{ matrix.target }}
           push: false
+          load: ${{ env.E2E == 'true' }}
+          tags: homora-e2e:local
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,scope=${{ matrix.target }},mode=max
+      - if: env.E2E == 'true'
+        uses: ./.github/actions/setup
+      # The browsers are downloaded on every run: restoring a cache takes as long as the download,
+      # and the system libraries cannot be cached.
+      - if: env.E2E == 'true'
+        run: pnpm exec playwright install chromium --only-shell --with-deps
+      - if: env.E2E == 'true'
+        run: node scripts/ci/budget.mjs 90 e2e -- pnpm test:e2e
+      - if: ${{ failure() && env.E2E == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Building the Android apps takes minutes, so it runs only when they can be affected.
   changes:
