@@ -20,7 +20,9 @@ any store: you install their APK files yourself.
 A token reads, and cannot change, the names of your services, their state (including slow ones), maintenance and
 incidents in progress, groups, favorites, icons, the **addresses** of each card and its extra links, and the history of
 each service: availability, latency and when its latest incidents started and ended, and maintenance windows
-without their notes. It does not read check addresses,
+without their notes. With a source set up, it also reads the name,
+state and load of your [hosts](#hosts-and-containers-on-the-phone) and the names of containers and machines needing
+attention. It does not read check addresses,
 check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
@@ -79,6 +81,14 @@ The **Services** section shows a summary and a card for each service, in the sam
 
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.
+
+## Hosts and containers on the phone
+
+A **Hosts** section appears when the server has a [Proxmox connection](integrations-and-widgets.md) or
+[Docker container state](docker-discovery.md#container-state) turned on. It shows processor, memory and disk of each
+host, marking use of 90% or more, and the containers and machines that need attention: Docker containers that are
+unhealthy, restarting or dead, and a stopped virtual machine or LXC container that a card says it runs on. A source that
+cannot be read or is outdated is named, and nothing is assumed about it. Nothing can be started, stopped or restarted.
 
 ## Services on the watch
 

@@ -17,7 +17,8 @@ only what was chosen to be public. A native app had been left out of the first p
   favorites, icons, and the card address and extra links of each service. `GET /api/device/services/:id` adds the
   availability and latency of one service over 24 hours, 7 days or 30 days, and when its latest incidents started and
   ended. `GET /api/device/incidents` lists, with service names, up to 100 outages of the last 30 days and up to 50
-  maintenance windows open or scheduled, without their notes. No route carries check addresses, check settings, failure
+  maintenance windows open or scheduled, without their notes. `GET /api/device/hosts` is described in
+  [ADR 0040](0040-hosts-on-the-phone.md). No route carries check addresses, check settings, failure
   details, descriptions or credentials; addresses are limited to `http` and `https` with any user and password removed.
   Routes are rate limited. The web session does not open them.
 - **Addresses for every token.** The apps exist to see and open services, so there is no per-device permission, and

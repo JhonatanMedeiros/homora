@@ -31,7 +31,7 @@ it('turns local container state on only when asked', async () => {
   const calls = stub(true);
   render(<LocalContainerState />);
   const toggle = await screen.findByRole('switch', {
-    name: 'Share container state with widgets',
+    name: 'Share container state with widgets and device apps',
   });
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   expect(calls).toEqual([{ method: 'GET', body: undefined }]);

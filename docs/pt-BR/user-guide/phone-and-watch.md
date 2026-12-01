@@ -19,10 +19,10 @@ leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
 Um token lê, sem poder alterar, os nomes dos serviços, o estado (inclusive os lentos), manutenções e incidentes em
 andamento, grupos, favoritos, ícones, os **endereços** de cada card e dos links extras e o histórico de cada serviço:
-disponibilidade, latência, quando os últimos incidentes começaram e terminaram e as janelas de manutenção sem
-as anotações. Ele não lê endereços de verificação,
-configurações de verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um
-endereço é removido.
+disponibilidade, latência, quando os últimos incidentes começaram e terminaram e as janelas de manutenção sem as
+anotações. Com uma fonte configurada, lê também o nome, o estado e a carga dos [hosts](#hosts-e-containers-no-celular) e
+os nomes dos containers e máquinas que precisam de atenção. Ele não lê endereços de verificação, configurações de
+verificação, detalhes de falha, descrições nem senhas, e um usuário ou senha escrito dentro de um endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
 que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
@@ -81,6 +81,15 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
+
+## Hosts e containers no celular
+
+A seção **Hosts** aparece quando o servidor tem uma [conexão com o Proxmox](integrations-and-widgets.md) ou o
+[estado dos containers Docker](docker-discovery.md#estado-dos-containers) ligado. Ela mostra processador, memória e
+disco de cada host, destacando uso de 90% ou mais, e os containers e máquinas que precisam de atenção: containers
+Docker sem saúde, reiniciando ou mortos, e uma máquina virtual ou container LXC parado em que um card diz rodar. Uma
+fonte que não pode ser lida ou está antiga é citada, e nada é presumido sobre ela. Nada pode ser iniciado, parado ou
+reiniciado.
 
 ## Serviços no relógio
 

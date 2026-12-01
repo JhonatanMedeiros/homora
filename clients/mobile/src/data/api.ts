@@ -1,7 +1,9 @@
 import {
+  DEVICE_HOSTS_PATH,
   DEVICE_INCIDENTS_PATH,
   DEVICE_STATUS_PATH,
   deviceServicePath,
+  parseDeviceHosts,
   parseDeviceIncidents,
   parseDeviceServiceDetail,
   parseDeviceStatus,
@@ -94,3 +96,6 @@ export const fetchServiceDetail = (
 
 export const fetchIncidents = (connection: Connection, request: typeof fetch = fetch) =>
   ask(connection, DEVICE_INCIDENTS_PATH, parseDeviceIncidents, request);
+
+export const fetchHosts = (connection: Connection, request: typeof fetch = fetch) =>
+  ask(connection, DEVICE_HOSTS_PATH, parseDeviceHosts, request);

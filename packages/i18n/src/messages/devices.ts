@@ -4,7 +4,7 @@ export const en = {
   'settings.section.devicesHint': 'Phone and watch apps that can read service status.',
   'devices.title': 'Phone and watch',
   'devices.hint':
-    'The Homora apps for Android and Wear OS read service names, status and addresses with a device token. A token cannot change anything. Revoke it if the device is lost.',
+    'The Homora apps for Android and Wear OS read service names, status and addresses with a device token, and, from the sources you turn on, host load and the names of containers needing attention. A token cannot change anything. Revoke it if the device is lost.',
   'devices.server': 'Server address',
   'devices.serverHint':
     'Type this in the app. The apps require HTTPS and an address your devices can reach.',
@@ -44,7 +44,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'settings.section.devicesHint': 'Apps de celular e relógio que podem ler o status dos serviços.',
   'devices.title': 'Celular e relógio',
   'devices.hint':
-    'Os apps do Homora para Android e Wear OS leem nomes, status e endereços dos serviços com um token de dispositivo. O token não altera nada. Revogue-o se perder o aparelho.',
+    'Os apps do Homora para Android e Wear OS leem nomes, status e endereços dos serviços com um token de dispositivo e, das fontes que você ligar, a carga dos hosts e os nomes dos containers que precisam de atenção. O token não altera nada. Revogue-o se perder o aparelho.',
   'devices.server': 'Endereço do servidor',
   'devices.serverHint':
     'Digite este endereço no app. Os apps exigem HTTPS e um endereço que seus aparelhos alcancem.',

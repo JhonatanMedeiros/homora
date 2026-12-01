@@ -40,6 +40,14 @@ describe('device tokens', () => {
     expect(status.statusCode).toBe(200);
     expect(status.json()).toMatchObject({ version: 1, summary: { total: 0 }, services: [] });
     expect(status.headers['cache-control']).toBe('no-store');
+    expect(status.json().features).not.toContain('hosts');
+    expect((await read('/api/device/hosts', authorization)).json()).toMatchObject({
+      version: 1,
+      hosts: [],
+      attention: [],
+      problems: [],
+    });
+    expect((await read('/api/device/hosts')).statusCode).toBe(401);
     for (const url of ['/api/services', '/api/devices', '/api/connections'])
       expect((await read(url, authorization)).statusCode).toBe(401);
 
