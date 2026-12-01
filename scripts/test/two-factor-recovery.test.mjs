@@ -20,8 +20,8 @@ register(
       }
     }`),
 );
-const { createAuth } = await import('../../apps/backend/src/auth.ts');
-const { totpCode } = await import('../../apps/backend/src/test-totp.ts');
+const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
+const { totpCode } = await import('../../apps/backend/src/test-support/test-totp.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
 
 const password = 'recovery-test-password';

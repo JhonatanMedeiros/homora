@@ -9,8 +9,8 @@ import {
 } from '@homora/widgets';
 import { getWidgetSource } from '@homora/widgets/source-registry';
 import { errorBody } from '../api-error.js';
-import { getAuthorizedResponse, type RequestOptions } from '../network-request.js';
-import type { DestinationPolicy } from '../network-policy.js';
+import { getAuthorizedResponse, type RequestOptions } from '../network/index.js';
+import type { DestinationPolicy } from '../network/index.js';
 
 const MAX_SOURCE_TIMEOUT_MS = 8000;
 const MAX_SOURCE_BODY_BYTES = 512 * 1024;

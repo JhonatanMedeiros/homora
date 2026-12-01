@@ -1,6 +1,6 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
-import { createServiceConfiguration } from '../service-configuration.js';
+import { createServiceConfiguration } from '../services/index.js';
 import { parseTransfer, serializeConfiguration } from './index.js';
 
 it('round trips the portable monitoring widget and its scope without a connection', () => {

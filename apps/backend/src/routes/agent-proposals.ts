@@ -3,7 +3,7 @@ import type { createProposalService } from '../proposals/index.js';
 import { createAgentSchema, opaqueIdSchema, proposalReviewSchema } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import { MaintenanceError } from '../monitoring/index.js';
 

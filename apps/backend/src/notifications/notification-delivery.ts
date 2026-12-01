@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Service } from '@homora/shared';
 import { z } from 'zod';
 import { notificationText } from './notification-i18n.js';
-import { getAuthorizedResponse } from '../network-request.js';
+import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
 
 import type { NotificationChannel } from './notification-channels.js';

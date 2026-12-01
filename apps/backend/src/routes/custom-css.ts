@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { customCssProblem } from '@homora/shared';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
-import type { CustomCssStore } from '../custom-css.js';
+import type { CustomCssStore } from '../appearance/index.js';
 import { ERROR_MESSAGES, errorBody } from '../api-error.js';
 
 type Auth = ReturnType<typeof createAuth>;

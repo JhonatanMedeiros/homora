@@ -11,7 +11,7 @@ import {
   monitorSettingsSchema,
   parseId,
 } from '../input-schemas.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 
 /** Incidents, the banner numbers and the per-service alert thresholds (never touched by imports or agents). */

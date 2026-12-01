@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createProposalService } from './index.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 function fixture() {
   const db = new DatabaseSync(':memory:');

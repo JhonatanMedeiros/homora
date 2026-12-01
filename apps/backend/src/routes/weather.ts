@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { WEATHER_PROVIDER_IDS, WEATHER_UNITS } from '@homora/widgets';
 import { InputError, errorBody } from '../api-error.js';
 import type { AuditLog } from '../audit.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import { createWeatherService, WeatherProviderError } from '../weather/index.js';
 
 const providerParamSchema = z.object({ provider: z.enum(WEATHER_PROVIDER_IDS) }).strict();

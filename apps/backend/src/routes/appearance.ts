@@ -8,14 +8,14 @@ import {
   parseAppearance,
   type Appearance,
 } from '@homora/shared';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
-import type { AppearanceStore } from '../appearance.js';
+import type { AppearanceStore } from '../appearance/index.js';
 import {
   ImageRejected,
   processBackgroundImage,
   type BackgroundStore,
-} from '../background-image.js';
+} from '../appearance/index.js';
 import { ERROR_MESSAGES, errorBody } from '../api-error.js';
 
 type Auth = ReturnType<typeof createAuth>;

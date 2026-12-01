@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { validateProbe } from '@homora/shared';
-import { normalizeTags } from '../service-tags.js';
+import { normalizeTags } from '../services/index.js';
 import { createProbeStore } from '../probes.js';
 import type { DatabaseSync } from 'node:sqlite';
-import { createServiceConfiguration } from '../service-configuration.js';
+import { createServiceConfiguration } from '../services/index.js';
 import {
   applyManagedChange,
   isIndependentChange,

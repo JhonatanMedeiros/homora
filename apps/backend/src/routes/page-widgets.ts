@@ -6,8 +6,8 @@ import type { WidgetDefinition } from '@homora/widgets';
 import { MAX_PAGE_WIDGETS } from '@homora/shared';
 import { errorBody } from '../api-error.js';
 import { parseId } from '../input-schemas.js';
-import { createPageWidgetStore } from '../page-widget-store.js';
-import { checkPageWidget } from '../page-widget-validation.js';
+import { createPageWidgetStore } from '../pages/index.js';
+import { checkPageWidget } from '../pages/index.js';
 
 const id = z.number().int().safe().positive();
 const orderSchema = z.object({ pageId: id, ids: z.array(id).max(MAX_PAGE_WIDGETS) }).strict();

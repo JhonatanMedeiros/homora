@@ -9,18 +9,18 @@ import {
   REMEMBER_ME_HEADER,
   SessionNotFoundError,
   type createAuth,
-} from '../auth.js';
+} from '../auth/index.js';
 import { fromNodeHeaders } from 'better-auth/node';
 import {
   createRateLimitStorage,
   SIGN_IN_MAX_ATTEMPTS,
   SIGN_IN_WINDOW_SECONDS,
-} from '../auth-rate-limit.js';
+} from '../auth/index.js';
 import { errorBody } from '../api-error.js';
 import { ANONYMOUS_ACTOR, type AuditLog } from '../audit.js';
-import { describeUserAgent } from '../client-info.js';
-import { asBrowserSessionCookie } from '../passkey-gateway.js';
-import type { OidcManager } from '../oidc-manager.js';
+import { describeUserAgent } from '../auth/index.js';
+import { asBrowserSessionCookie } from '../auth/index.js';
+import type { OidcManager } from '../auth/index.js';
 
 type Auth = ReturnType<typeof createAuth>;
 

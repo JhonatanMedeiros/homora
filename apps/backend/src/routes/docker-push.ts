@@ -10,9 +10,9 @@ import {
   toOverrides,
 } from '../discovery/index.js';
 import type { createDockerPush, createDockerState } from '../discovery/index.js';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 
 const createSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
 const stateSettingSchema = z.object({ enabled: z.boolean() }).strict();

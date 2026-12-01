@@ -12,7 +12,7 @@ import {
   type DeviceStatus,
 } from '@homora/device-contract';
 import { DEVICE_NAME_MAX } from '@homora/shared';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import { DeviceLimitError, type createDeviceStore } from '../devices/index.js';
 import { errorBody, sendSanitizedError } from '../api-error.js';

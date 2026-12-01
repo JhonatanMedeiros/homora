@@ -1,20 +1,25 @@
 import type { FastifyInstance } from 'fastify';
 import { fromNodeHeaders } from 'better-auth/node';
-import { AccountExistsError, AUTH_BASE_PATH, CLIENT_IP_HEADER, type createAuth } from '../auth.js';
+import {
+  AccountExistsError,
+  AUTH_BASE_PATH,
+  CLIENT_IP_HEADER,
+  type createAuth,
+} from '../auth/index.js';
 import { setupSchema } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 import { ANONYMOUS_ACTOR, type AuditLog } from '../audit.js';
-import { describeUserAgent } from '../client-info.js';
-import { PASSKEY_PATHS } from '../passkey-gateway.js';
+import { describeUserAgent } from '../auth/index.js';
+import { PASSKEY_PATHS } from '../auth/index.js';
 import { handlePasskeyRoute } from './passkey.js';
-import type { OidcManager } from '../oidc-manager.js';
+import type { OidcManager } from '../auth/index.js';
 import {
   sanitizeTwoFactorBody,
   sessionCookieOf,
   TWO_FACTOR_PATHS,
   TWO_FACTOR_ROUTES,
   twoFactorErrorBody,
-} from '../two-factor-gateway.js';
+} from '../auth/index.js';
 
 type Auth = ReturnType<typeof createAuth>;
 

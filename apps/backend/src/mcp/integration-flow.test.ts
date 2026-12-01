@@ -5,13 +5,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it, vi } from 'vitest';
-import { getAuthorizedResponse } from '../network-request.js';
+import { getAuthorizedResponse } from '../network/index.js';
 import { createIntegrationConnections } from '../integrations/integration-connections.js';
 import { createProposalService } from '../proposals/index.js';
 import { createVault } from '../vault.js';
 import { createMcp } from './index.js';
 
-vi.mock('../network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
 it('queries only authorized non-Proxmox integrations through the controlled transport', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-integration-'));
   const database = createDatabase(join(dir, 'db.sqlite'));

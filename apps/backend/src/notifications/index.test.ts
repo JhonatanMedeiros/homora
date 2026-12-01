@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { Service } from '@homora/shared';
 import { afterEach, expect, it, vi } from 'vitest';
-import * as network from '../network-request.js';
+import * as network from '../network/network-request.js';
 import { createNotifications } from './index.js';
 import { createVault } from '../vault.js';
 import type { ServiceStatus } from '../monitoring/index.js';
@@ -103,7 +103,7 @@ it('retries failures independently and exposes only a sanitized HTTP error', asy
 
 it('protects channel routes with the session and never returns credentials', async () => {
   const { createApp } = await import('../app.js');
-  const { createTestSession } = await import('../test-auth.js');
+  const { createTestSession } = await import('../test-support/test-auth.js');
   const dir = mkdtempSync(join(tmpdir(), 'homora-notification-routes-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);

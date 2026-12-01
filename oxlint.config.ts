@@ -47,6 +47,17 @@ const backendCapabilityImports = [
   capability('transfer', 'Import configuration transfer through transfer/index.ts.'),
   capability('discovery', 'Import Docker discovery through discovery/index.ts.'),
 ];
+// Tests of these may import a source file to mock or spy on it.
+const productionCapabilityImports = [
+  ...backendCapabilityImports,
+  ...['network', 'auth', 'appearance', 'services', 'pages'].map((dir) =>
+    capability(dir, `Import ${dir} through ${dir}/index.ts.`),
+  ),
+];
+// Inside a capability folder, files import each other directly.
+const capabilityFolders = [
+  'apps/backend/src/{monitoring,transfer,discovery,network,auth,appearance,services,pages}/**/*.ts',
+];
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
@@ -257,12 +268,8 @@ export default defineConfig({
     },
     {
       files: ['apps/backend/src/**/*.ts', 'apps/backend/bench/**/*.ts'],
-      excludeFiles: [
-        'apps/backend/src/monitoring/**',
-        'apps/backend/src/transfer/**',
-        'apps/backend/src/discovery/**',
-      ],
-      rules: restrict([...integrationImports, ...backendCapabilityImports]),
+      excludeFiles: capabilityFolders,
+      rules: restrict([...integrationImports, ...productionCapabilityImports]),
     },
     {
       files: [
@@ -271,15 +278,11 @@ export default defineConfig({
         'apps/backend/bench/**/*.test.ts',
         'apps/backend/bench/**/*.spec.ts',
       ],
-      excludeFiles: [
-        'apps/backend/src/monitoring/**',
-        'apps/backend/src/transfer/**',
-        'apps/backend/src/discovery/**',
-      ],
+      excludeFiles: capabilityFolders,
       rules: restrict(backendCapabilityImports),
     },
     {
-      files: ['apps/backend/src/{monitoring,transfer,discovery}/**/*.ts'],
+      files: capabilityFolders,
       excludeFiles: ['**/*.test.*', '**/*.spec.*'],
       rules: restrict(integrationImports),
     },

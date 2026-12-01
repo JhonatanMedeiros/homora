@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import https from 'node:https';
 
 if (process.argv[2] === 'client') {
-  const { getAuthorizedJson } = await import('../apps/backend/dist/network-request.js');
+  const { getAuthorizedJson } = await import('../apps/backend/dist/network/network-request.js');
   const url = process.argv[3];
   const result = await getAuthorizedJson(url, {
     origins: [new URL(url).origin],

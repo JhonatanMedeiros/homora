@@ -5,7 +5,7 @@ import {
   RateLimitedError,
   SessionNotFoundError,
   type createAuth,
-} from '../auth.js';
+} from '../auth/index.js';
 import {
   auditQuerySchema,
   changeEmailSchema,
@@ -14,7 +14,7 @@ import {
 } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 import type { AuditLog } from '../audit.js';
-import { describeUserAgent } from '../client-info.js';
+import { describeUserAgent } from '../auth/index.js';
 
 type Auth = ReturnType<typeof createAuth>;
 

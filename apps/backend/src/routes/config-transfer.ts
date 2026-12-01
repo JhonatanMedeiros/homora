@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { createServiceConfiguration } from '../service-configuration.js';
+import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import {
   IMPORT_SOURCES,
@@ -9,8 +9,8 @@ import {
   serializeConfiguration,
 } from '../transfer/index.js';
 import { errorBody } from '../api-error.js';
-import type { AppearanceStore } from '../appearance.js';
-import type { CustomCssStore } from '../custom-css.js';
+import type { AppearanceStore } from '../appearance/index.js';
+import type { CustomCssStore } from '../appearance/index.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;

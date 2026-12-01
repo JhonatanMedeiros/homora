@@ -14,7 +14,7 @@ import {
   widgetChangeSchema,
 } from '../proposals/managed-proposals.js';
 import { createProposalService } from '../proposals/index.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 it('validates proposal inputs and lists services without secrets', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-'));
   const db = new DatabaseSync(':memory:');

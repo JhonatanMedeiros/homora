@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { DatabaseSync } from 'node:sqlite';
 import { errorBody } from '../api-error.js';
 import { parseId } from '../input-schemas.js';
-import { createSummaryLayouts } from '../summary-layouts.js';
+import { createSummaryLayouts } from '../pages/index.js';
 
 const bodySchema = z
   .object({

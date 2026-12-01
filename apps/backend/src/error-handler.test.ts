@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createDatabase } from '@homora/db';
 import { createApp } from './app.js';
-import { createTestSession } from './test-auth.js';
+import { createTestSession } from './test-support/test-auth.js';
 
 it('returns a safe response for unexpected failures and preserves client errors', async () => {
   const database = createDatabase(':memory:');

@@ -1,6 +1,6 @@
 import type { ConnectionData, Credentials } from './integration-connection-config.js';
 import type { IntegrationTransport, IntegrationRegistration } from './index.js';
-import { getAuthorizedResponse } from '../network-request.js';
+import { getAuthorizedResponse } from '../network/index.js';
 
 /** Builds the JSON transport shared by integration reads and host address lookups. */
 /** Closed set of authorization formats a built-in profile may choose (ADR 0028). */
@@ -47,7 +47,7 @@ export function createIntegrationTransport(
     const names = new Set(entries.map(([key]) => key.toLowerCase()));
     const credentialValues = new Set([credentials.secret, credentials.tokenId].filter(Boolean));
     return (
-      entries.length >= 1 &&
+      entries.length > 0 &&
       entries.length <= 4 &&
       names.size === entries.length &&
       entries.every(
@@ -150,7 +150,9 @@ export function createIntegrationTransport(
         ? readPath(parsed, profile.validityPath)
         : profile.defaultValiditySeconds;
       const tokenPattern =
-        profile.tokenFormat === 'base64' ? /^[A-Za-z0-9+/=_-]{1,256}$/ : /^[\x21-\x7E]{1,2048}$/;
+        profile.tokenFormat === 'base64'
+          ? /^[A-Za-z0-9+/=_-]{1,256}$/
+          : /^[\u0021-\u007E]{1,2048}$/;
       if (
         (profile.validPath && readPath(parsed, profile.validPath) !== true) ||
         (profile.successCode &&

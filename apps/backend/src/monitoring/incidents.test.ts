@@ -5,7 +5,7 @@ import type { ServiceStatus } from './monitor.js';
 import { serviceSignature } from './signature.js';
 import { createIncidentStore } from './incidents.js';
 import { createMeasurementGuard } from './measurement.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;

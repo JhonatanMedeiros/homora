@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createAppTestContext } from './app-test-context.js';
+import { createAppTestContext } from './test-support/app-test-context.js';
 
 it('protects inbox routes and validates pagination and reading', async () => {
   const { app, cookie, close } = await createAppTestContext();

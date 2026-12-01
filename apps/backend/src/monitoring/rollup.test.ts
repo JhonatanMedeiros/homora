@@ -4,7 +4,7 @@ import { createObservationStore } from './observations.js';
 import { createRollupStore } from './rollup.js';
 import { serviceSignature } from './signature.js';
 import type { ServiceStatus } from './monitor.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

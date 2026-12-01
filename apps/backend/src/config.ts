@@ -4,8 +4,8 @@ import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 import { parseDockerHost } from './discovery/index.js';
 import { parseLogLevel } from './logger.js';
-import { parseOidcConfig, resolveOidcRedirectOrigin } from './oidc-config.js';
-import { parsePasskeyRpId, resolvePasskeyConfig } from './passkey-config.js';
+import { parseOidcConfig, resolveOidcRedirectOrigin } from './auth/index.js';
+import { parsePasskeyRpId, resolvePasskeyConfig } from './auth/index.js';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export function parseAllowedOrigins(value: string | undefined): string[] {
   if (value === undefined || value.trim() === '') return [];

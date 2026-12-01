@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { createObservationStore } from './observations.js';
 import type { ServiceStatus } from './monitor.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 const schema = `${CARD_SCHEMA}
   CREATE TABLE config_version(id INTEGER PRIMARY KEY,version INTEGER);

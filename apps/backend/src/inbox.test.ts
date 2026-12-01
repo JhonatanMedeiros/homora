@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { createInbox } from './inbox.js';
 import { createIncidentStore, serviceSignature } from './monitoring/index.js';
-import { CARD_SCHEMA } from './test-card-schema.js';
+import { CARD_SCHEMA } from './test-support/test-card-schema.js';
 import type { Service } from '@homora/shared';
 import type { ServiceStatus } from './monitoring/index.js';
 

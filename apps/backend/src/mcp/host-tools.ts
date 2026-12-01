@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { connectionSetupSchema } from '../proposals/managed-proposals.js';
-import { createHostSuggestions, describeEvidence } from '../host-suggestions.js';
-import { createServiceDependencies } from '../service-dependencies.js';
+import { createHostSuggestions, describeEvidence } from '../services/index.js';
+import { createServiceDependencies } from '../services/index.js';
 import type { McpRuntimeContext } from './tool-context.js';
 
 export function registerMcpHostTools(

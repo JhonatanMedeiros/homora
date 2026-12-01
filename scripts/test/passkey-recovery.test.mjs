@@ -20,8 +20,9 @@ register(
       }
     }`),
 );
-const { createAuth } = await import('../../apps/backend/src/auth.ts');
-const { createVirtualAuthenticator } = await import('../../apps/backend/src/test-passkey.ts');
+const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
+const { createVirtualAuthenticator } =
+  await import('../../apps/backend/src/test-support/test-passkey.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
 
 const password = 'recovery-test-password';

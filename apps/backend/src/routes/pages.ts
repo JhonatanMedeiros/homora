@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { createAuth } from '../auth.js';
+import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
-import type { PageFailure, PagesStore } from '../pages.js';
+import type { PageFailure, PagesStore } from '../pages/index.js';
 import { errorBody } from '../api-error.js';
 import { parseId } from '../input-schemas.js';
 

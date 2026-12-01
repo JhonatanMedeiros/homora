@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Service } from '@homora/shared';
 import { createMaintenanceStore, MaintenanceError } from './maintenance.js';
 import { createServiceMonitor } from './monitor.js';
-import { CARD_SCHEMA } from '../test-card-schema.js';
+import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
