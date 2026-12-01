@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.9.0](https://github.com/JhonatanMedeiros/homora/compare/v0.8.0...v0.9.0) (2026-12-01)
+
+
+### 🚀 New features
+
+* arrange and connect services on the service map ([#409](https://github.com/JhonatanMedeiros/homora/issues/409)) ([466e3a1](https://github.com/JhonatanMedeiros/homora/commit/466e3a168923d6c0c28d44e1ab84b6f941fe458d))
+* **devices:** send groups, favorites, degraded state and service addresses to the apps ([#425](https://github.com/JhonatanMedeiros/homora/issues/425)) ([a355262](https://github.com/JhonatanMedeiros/homora/commit/a355262370fbc2c9d51bbb3e6d88ce40f7cada24))
+* **mobile:** add app navigation, a settings screen and a light theme ([#426](https://github.com/JhonatanMedeiros/homora/issues/426)) ([15dbb50](https://github.com/JhonatanMedeiros/homora/commit/15dbb50fa36caf257c1774201c5db1d97bc9249b))
+* **mobile:** add hosts, multiple servers and update notices ([#432](https://github.com/JhonatanMedeiros/homora/issues/432)) ([f811adc](https://github.com/JhonatanMedeiros/homora/commit/f811adcc124ad1d64ca5052dcdd9f8945e313b4b))
+* **mobile:** add service cards, details, incidents and widget links ([#427](https://github.com/JhonatanMedeiros/homora/issues/427)) ([ee0419e](https://github.com/JhonatanMedeiros/homora/commit/ee0419ed5b560abbc10418ed06904b37ed6ef053))
+* **mobile:** notify outages and fix background refresh on Android 15 ([#429](https://github.com/JhonatanMedeiros/homora/issues/429)) ([d97c963](https://github.com/JhonatanMedeiros/homora/commit/d97c963bc8a0adace0c38496f7f7e07eaccd8188))
+* **wear:** add service detail and name the main problem on watch surfaces ([#428](https://github.com/JhonatanMedeiros/homora/issues/428)) ([3c3b6f9](https://github.com/JhonatanMedeiros/homora/commit/3c3b6f98ad9d9e4c9684dcd0900a7f0fbbcfc9fa))
+
+
+### 🧩 Dependencies
+
+* bump cross-spawn from 7.0.6 to 7.1.2 ([#430](https://github.com/JhonatanMedeiros/homora/issues/430)) ([792dfd1](https://github.com/JhonatanMedeiros/homora/commit/792dfd19e5b32b8348f8d55485d44d4cfa0c4890))
+
+
+### 🧰 Improvements
+
+* enforce module boundaries and tighten project checks ([#431](https://github.com/JhonatanMedeiros/homora/issues/431)) ([4a91e58](https://github.com/JhonatanMedeiros/homora/commit/4a91e5875edbd2240367ba7be32a072ac4ace814))
+
 ## [0.8.0](https://github.com/JhonatanMedeiros/homora/compare/v0.7.0...v0.8.0) (2026-11-30)
 
 
