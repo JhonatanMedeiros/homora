@@ -46,6 +46,9 @@ only.
   for push, launcher badges and install referrer are blocked.
 - **WorkManager 2.11.2 or newer** is required by a config plugin. With the 2.10 that `expo-background-task` asks for,
   Android 15 ran the check of a living process while its network was blocked, and it failed to reach the server.
+- **Release builds look for a newer version** once a day, asking the GitHub API for the latest release of the project,
+  directly and without credentials. Asking the server instead would tie the notice to a server update. Only a final
+  release with the phone file counts, only a page of the project's releases is linked, and nothing is downloaded.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences

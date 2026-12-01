@@ -43,6 +43,12 @@ To update, install the newer file over the current app; the connection is kept. 
 such as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed
 a build of your own, uninstall it once, from the phone and the watch, and connect again.
 
+Once a day, while open, a phone app from a release asks GitHub for the latest release. When a newer one carries the
+phone file, a notice on **Services** and under **Settings › About** links to its page; **Dismiss** hides it on
+**Services** until the next version. The app downloads and installs nothing. The request sends nothing about your server
+or services, but GitHub sees the phone's network address, as with any visit. Builds of your own do not ask, and neither
+does the watch app.
+
 ## Connect
 
 1. In Homora, open **Settings › Devices**, name the device and select **Create token**. The token and its QR code are

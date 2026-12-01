@@ -53,6 +53,9 @@ const en = {
   opensBrowser: 'Opens in the browser',
   openFailed: 'Could not open this address.',
   back: 'Back',
+  updateAvailable: 'Version {version} of the app is available.',
+  seeRelease: 'See the release',
+  dismiss: 'Dismiss',
   servers: 'Servers',
   serversHint:
     'The app, the widgets, the notifications and the watch use the server marked as in use.',
@@ -200,6 +203,9 @@ const ptBR: Record<MessageKey, string> = {
   opensBrowser: 'Abre no navegador',
   openFailed: 'Não foi possível abrir este endereço.',
   back: 'Voltar',
+  updateAvailable: 'A versão {version} do app está disponível.',
+  seeRelease: 'Ver a release',
+  dismiss: 'Dispensar',
   servers: 'Servidores',
   serversHint:
     'O app, os widgets, as notificações e o relógio usam o servidor marcado como em uso.',

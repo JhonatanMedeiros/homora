@@ -12,6 +12,8 @@ import { Button, Choices } from '../../ui/components';
 import { useStyles, useTheme } from '../../ui/theme';
 import { ServerSettings } from '../connection/ServerSettings';
 import { NotificationSettings } from '../notifications/NotificationSettings';
+import { UpdateNotice } from '../updates/UpdateNotice';
+import { useUpdate } from '../updates/useUpdate';
 import { refreshWidgets } from '../widgets/background';
 
 const THEME_LABELS: Record<ThemePreference, MessageKey> = {
@@ -43,6 +45,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function SettingsScreen() {
   const { connection, status } = useServer();
   const { preference, setPreference } = useTheme();
+  const update = useUpdate();
   const styles = useStyles(makeStyles);
   const [notice, setNotice] = useState('');
   // Read on each render: changing the server may reset the choice.
@@ -119,6 +122,7 @@ export function SettingsScreen() {
         <Text style={styles.text}>
           {t('version', { version: Constants.expoConfig?.version ?? '–' })}
         </Text>
+        {update.release ? <UpdateNotice release={update.release} /> : null}
       </Section>
     </ScrollView>
   );

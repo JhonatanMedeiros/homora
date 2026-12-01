@@ -42,6 +42,12 @@ Para atualizar, instale o arquivo novo por cima do app atual; a conexão é mant
 do GitHub, como o Obtainium, pode avisar de versões novas. O Android recusa uma atualização assinada com outra chave: se
 você instalou uma compilação própria, desinstale-a uma vez, do celular e do relógio, e conecte de novo.
 
+Uma vez por dia, enquanto aberto, o app de celular de uma release pergunta ao GitHub qual é a release mais recente.
+Quando há uma mais nova com o arquivo do celular, um aviso em **Serviços** e em **Ajustes › Sobre** leva à página dela;
+**Dispensar** o esconde em **Serviços** até a próxima versão. O app não baixa nem instala nada. A consulta não envia
+nada sobre o seu servidor ou serviços, mas o GitHub vê o endereço de rede do celular, como em qualquer visita.
+Compilações próprias não consultam, nem o app do relógio.
+
 ## Conectar
 
 1. No Homora, abra **Configurações › Dispositivos**, dê um nome ao aparelho e selecione **Criar token**. O token e o QR
