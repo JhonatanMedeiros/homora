@@ -97,7 +97,8 @@
       "expo-background-task",
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#f7a23f" }],
       "./plugins/with-shared-signing",
-      "./plugins/with-widget-previews"
+      "./plugins/with-widget-previews",
+      "./plugins/with-work-manager"
     ],
     "platforms": ["android"]
   }

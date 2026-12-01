@@ -41,6 +41,8 @@ only.
   news, and neither is what the person saw with the app open. A notification carries only the id of a service.
   `expo-notifications` brings the Firebase messaging library, which nothing configures or uses; the permissions it adds
   for push, launcher badges and install referrer are blocked.
+- **WorkManager 2.11.2 or newer** is required by a config plugin. With the 2.10 that `expo-background-task` asks for,
+  Android 15 ran the check of a living process while its network was blocked, and it failed to reach the server.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences
