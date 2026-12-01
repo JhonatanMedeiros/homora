@@ -95,6 +95,11 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
 
 - Validate untrusted data at ingress: request bodies, URL params, query parameters,
   environment variables, serialized database fields, and external HTTP responses.
+- The web reads JSON answers with `readJson` from `apps/frontend/src/lib/response.ts`, which checks
+  the shape the caller depends on (`objectOf`, `listOf`, `mapOf`). It names only the fields the
+  caller dereferences, so it stays compatible with fields added later. A script test fails on
+  `response.json() as Type`; the widget host is the listed exception, because widgets own their
+  source types.
 - Prefer Zod schemas in `packages/shared` when the same contract is shared across
   frontend and backend. Backend-specific validation may remain in the backend.
   Use strict schemas at HTTP boundaries to reject unknown fields; keep normalization

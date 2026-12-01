@@ -1,10 +1,15 @@
 import { apiError, t } from '@/i18n';
+import { objectOf, type Parse } from '@/lib/response';
 
 type Failure = { error: string };
 
 /** Calls for the two-step verification settings; every one asks for the password again. */
 export function useTwoFactor() {
-  async function post<T>(path: string, body: object): Promise<T | Failure> {
+  async function post<T extends object>(
+    path: string,
+    body: object,
+    parse: Parse<T> = objectOf<T>(),
+  ): Promise<T | Failure> {
     const response = await fetch(`/api/auth/two-factor/${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -14,18 +19,33 @@ export function useTwoFactor() {
       return {
         error: apiError(await response?.json().catch(() => null), t('account.twoFactorFailed')),
       };
-    return (await response.json().catch(() => ({}))) as T;
+    try {
+      return parse(await response.json().catch(() => ({})));
+    } catch {
+      return { error: t('account.twoFactorFailed') };
+    }
   }
 
   return {
     /** Starts the setup: the secret URI and recovery codes are shown only now, once. */
     start: (password: string) =>
-      post<{ totpURI: string; backupCodes: string[] }>('enable', { password }),
+      post(
+        'enable',
+        { password },
+        objectOf<{ totpURI: string; backupCodes: string[] }>({
+          totpURI: 'string',
+          backupCodes: 'array',
+        }),
+      ),
     /** Proves the app works; only then is the second step turned on. */
     confirm: (code: string) => post<object>('verify-totp', { code }),
     disable: (password: string) => post<object>('disable', { password }),
     regenerate: (password: string) =>
-      post<{ backupCodes: string[] }>('generate-backup-codes', { password }),
+      post(
+        'generate-backup-codes',
+        { password },
+        objectOf<{ backupCodes: string[] }>({ backupCodes: 'array' }),
+      ),
   };
 }
 

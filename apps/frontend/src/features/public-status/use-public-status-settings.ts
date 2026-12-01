@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import type { PublicStatus } from './public-status-model';
+import { objectOf, readJson } from '@/lib/response';
 
 type Admin = { enabled: boolean; title: string; description: string; preview: PublicStatus };
 type Message = { kind: 'ok' | 'error'; text: string };
@@ -19,7 +20,7 @@ export function usePublicStatusSettings() {
     fetch('/api/public-status/admin', { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<Admin>;
+        return readJson(response, objectOf<Admin>({ title: 'string' }));
       })
       .then((data) => {
         if (data) {
@@ -45,7 +46,7 @@ export function usePublicStatusSettings() {
         body: JSON.stringify(patch),
       });
       if (!response.ok) throw new Error();
-      const data = (await response.json()) as Admin;
+      const data = await readJson(response, objectOf<Admin>({ title: 'string' }));
       setAdmin(data);
       setTitle(data.title);
       setDescription(data.description ?? '');

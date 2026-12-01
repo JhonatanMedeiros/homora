@@ -9,6 +9,7 @@ import { Spinner } from '@homora/ui/spinner';
 import { LoadingRegion } from '@/components/skeletons';
 import { t } from '@/i18n';
 import { SettingsGroup } from './setting-row';
+import { objectOf, readJson } from '@/lib/response';
 
 type Trust = {
   certificates: { subject: string; validFrom: string; validTo: string }[];
@@ -25,7 +26,7 @@ export function MonitoringTrustSettings() {
     fetch('/api/monitoring/trust', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        setTrust((await response.json()) as Trust);
+        setTrust(await readJson(response, objectOf<Trust>({ certificates: 'array' })));
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(t('settings.trust.loadError'));
@@ -48,7 +49,7 @@ export function MonitoringTrustSettings() {
             },
       );
       if (!response.ok) throw new Error();
-      setTrust((await response.json()) as Trust);
+      setTrust(await readJson(response, objectOf<Trust>({ certificates: 'array' })));
       setFile(null);
       toast.success(t('settings.trust.saved'));
     } catch {

@@ -12,6 +12,7 @@ import { StatusLight } from '@/components/status-light';
 import { formatDateTime, formatTime, t } from '@/i18n';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { formatDuration, reasonText } from '@/lib/failure-text';
+import { objectOf, readJson } from '@/lib/response';
 
 type Item = {
   id: number;
@@ -49,7 +50,7 @@ export function AlertsBell({
     try {
       const response = await fetch(`/api/inbox?limit=20${before ? `&before=${before}` : ''}`);
       if (!response.ok) throw new Error();
-      const next = (await response.json()) as Result;
+      const next = await readJson(response, objectOf<Result>({ items: 'array', unread: 'number' }));
       if (!Array.isArray(next.items) || typeof next.unread !== 'number') throw new TypeError();
       if (current !== generation.current) return;
       setData((previous) =>

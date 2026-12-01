@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { TagsOverview } from '@homora/shared';
+import { objectOf, readJson } from '@/lib/response';
 
 /** Tags of every service. Auxiliary: when they cannot be loaded the dashboard just shows none. */
 export function useTags() {
@@ -10,7 +11,7 @@ export function useTags() {
     fetch('/api/tags')
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<TagsOverview>;
+        return readJson(response, objectOf<TagsOverview>({ tags: 'object' }));
       })
       .then((data) => {
         if (active && data && typeof data.tags === 'object' && data.tags) setTags(data.tags);

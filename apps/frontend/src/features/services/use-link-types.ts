@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LinkColor } from '@homora/shared';
 import type { LinkTypeWithUses } from '@/lib/service-links';
 import { apiError, t } from '@/i18n';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 const json = { 'Content-Type': 'application/json' };
 
@@ -29,7 +30,8 @@ export function useLinkTypes(enabled: boolean, onChanged?: () => void): LinkType
   const reload = useCallback(async () => {
     try {
       const response = await fetch('/api/link-types');
-      if (response.ok) setTypes((await response.json()) as LinkTypeWithUses[]);
+      if (response.ok)
+        setTypes(await readJson(response, listOf(objectOf<LinkTypeWithUses>({ id: 'number' }))));
     } catch {
       /* types are auxiliary: the form still works without them */
     }
@@ -38,7 +40,11 @@ export function useLinkTypes(enabled: boolean, onChanged?: () => void): LinkType
     if (!enabled) return;
     let active = true;
     fetch('/api/link-types')
-      .then((response) => (response.ok ? (response.json() as Promise<LinkTypeWithUses[]>) : null))
+      .then((response) =>
+        response.ok
+          ? readJson(response, listOf(objectOf<LinkTypeWithUses>({ id: 'number' })))
+          : null,
+      )
       .then((data) => {
         if (active && data) setTypes(data);
       })

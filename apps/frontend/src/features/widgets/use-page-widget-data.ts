@@ -4,6 +4,7 @@ import { widgetStats, type Connection } from '@/features/connections/connection-
 import type { CardWidgetState } from './use-card-widgets';
 import { t } from '@/i18n';
 import { getWidgetUI } from './widget-ui-registry';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 export type PageWidget = {
   id: number;
@@ -44,7 +45,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
   const reload = useCallback(async () => {
     const response = await fetch('/api/page-widgets');
     if (!response.ok) throw new Error();
-    setWidgets((await response.json()) as PageWidget[]);
+    setWidgets(await readJson(response, listOf(objectOf<PageWidget>({ id: 'number' }))));
     setLoadFailed(false);
   }, []);
   useEffect(() => {
@@ -93,7 +94,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
               signal: controller.signal,
             });
             if (!response.ok) throw new Error();
-            results.set(key, ((await response.json()) as { data: unknown }).data);
+            results.set(key, (await readJson(response, objectOf<{ data: unknown }>())).data);
           } catch {
             results.set(key, null);
           }

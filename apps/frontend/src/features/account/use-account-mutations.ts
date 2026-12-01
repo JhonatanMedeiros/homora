@@ -1,5 +1,6 @@
 import { apiError, t } from '@/i18n';
 import type { Profile } from './account-model';
+import { objectOf, readJson } from '@/lib/response';
 
 export function useAccountMutations() {
   async function saveProfile(name: string): Promise<{ profile?: Profile; error?: string }> {
@@ -13,7 +14,9 @@ export function useAccountMutations() {
         error: apiError(await response?.json().catch(() => null), t('account.profileFailed')),
       };
     }
-    return { profile: (await response.json()) as Profile };
+    return {
+      profile: await readJson(response, objectOf<Profile>({ name: 'string', email: 'string' })),
+    };
   }
 
   async function changeEmail(
@@ -30,7 +33,9 @@ export function useAccountMutations() {
         error: apiError(await response?.json().catch(() => null), t('account.profileFailed')),
       };
     }
-    return { profile: (await response.json()) as Profile };
+    return {
+      profile: await readJson(response, objectOf<Profile>({ name: 'string', email: 'string' })),
+    };
   }
 
   async function changePassword(input: {

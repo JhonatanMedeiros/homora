@@ -7,6 +7,7 @@ import {
 } from '@homora/shared';
 import { applyAppearance } from './appearance';
 import { apiError } from '@/i18n/api-errors';
+import { objectOf, readJson } from '@/lib/response';
 
 type State = { appearance: Appearance; loaded: boolean; failed: boolean };
 let state: State = { appearance: DEFAULT_APPEARANCE, loaded: false, failed: false };
@@ -30,7 +31,7 @@ async function load() {
   try {
     const response = await fetch('/api/appearance');
     if (!response.ok) throw new Error();
-    const body = (await response.json()) as { appearance?: unknown };
+    const body = await readJson(response, objectOf<{ appearance?: unknown }>());
     const parsed = parseAppearance(body.appearance);
     if (!parsed) throw new Error();
     publish({ appearance: parsed, loaded: true, failed: false });
@@ -53,10 +54,10 @@ async function send(init: RequestInit, url = '/api/appearance'): Promise<SaveRes
       // A JSON content type with no body is rejected by the server.
       headers: init.headers ?? (init.body ? { 'Content-Type': 'application/json' } : undefined),
     });
-    const body = (await response.json().catch(() => null)) as {
-      appearance?: unknown;
-      problems?: ContrastProblem[];
-    } | null;
+    const body = await readJson(
+      response,
+      objectOf<{ appearance?: unknown; problems?: ContrastProblem[] }>(),
+    ).catch(() => null);
     if (!response.ok)
       return {
         ok: false,

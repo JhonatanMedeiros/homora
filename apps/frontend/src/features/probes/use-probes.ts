@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Probe, ProbeInput } from '@homora/shared';
 import { apiError, t } from '@/i18n';
 import type { ServiceStatus } from '@/lib/services';
+import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
 
 const json = { 'Content-Type': 'application/json' };
 
@@ -14,7 +15,7 @@ export function useProbeList() {
     try {
       const response = await fetch('/api/probes');
       if (!response.ok) throw new Error();
-      setProbes((await response.json()) as Probe[]);
+      setProbes(await readJson(response, listOf(objectOf<Probe>({ id: 'number' }))));
       setFailed(false);
     } catch {
       setFailed(true);
@@ -26,7 +27,7 @@ export function useProbeList() {
     fetch('/api/probes')
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<Probe[]>;
+        return readJson(response, listOf(objectOf<Probe>({ id: 'number' })));
       })
       .then((data) => {
         if (active) setProbes(data);
@@ -52,7 +53,7 @@ export function useProbes() {
     const load = () =>
       fetch('/api/service-status')
         .then((response) =>
-          response.ok ? (response.json() as Promise<Record<number, ServiceStatus>>) : null,
+          response.ok ? readJson(response, mapOf(objectOf<ServiceStatus>())) : null,
         )
         .then((data) => {
           if (active && data) setStatuses(data);
@@ -78,7 +79,7 @@ export function useProbes() {
       const body: unknown = await response.json().catch(() => null);
       throw new Error(apiError(body, t('probes.saveFailed')));
     }
-    const saved = (await response.json()) as Probe;
+    const saved = await readJson(response, objectOf<Probe>({ id: 'number' }));
     const current =
       id === null ? false : (probes?.find((probe) => probe.id === id)?.isPublic ?? false);
     if (isPublic !== current) {

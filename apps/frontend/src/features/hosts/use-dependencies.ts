@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Dependency } from '@/features/hosts/dependencies';
 import { apiError, t } from '@/i18n';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 const json = { 'Content-Type': 'application/json' };
 
@@ -11,7 +12,7 @@ export function useDependencies() {
   const reload = useCallback(async () => {
     try {
       const response = await fetch('/api/service-dependencies');
-      if (response.ok) setDependencies((await response.json()) as Dependency[]);
+      if (response.ok) setDependencies(await readJson(response, listOf(objectOf<Dependency>())));
     } catch {
       /* dependencies are auxiliary: the page keeps working without them */
     }
@@ -19,7 +20,7 @@ export function useDependencies() {
   useEffect(() => {
     let active = true;
     fetch('/api/service-dependencies')
-      .then((response) => (response.ok ? (response.json() as Promise<Dependency[]>) : null))
+      .then((response) => (response.ok ? readJson(response, listOf(objectOf<Dependency>())) : null))
       .then((data) => {
         if (active && data) setDependencies(data);
       })

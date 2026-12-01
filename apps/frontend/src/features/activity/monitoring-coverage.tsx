@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, t } from '@/i18n';
+import { objectOf, readJson } from '@/lib/response';
 
 type Coverage = {
   evaluatedAt: string;
@@ -32,7 +33,7 @@ export function MonitoringCoverage() {
     void fetch('/api/monitoring/coverage', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('request failed');
-        return (await response.json()) as Coverage;
+        return await readJson(response, objectOf<Coverage>({ items: 'array' }));
       })
       .then((result) => {
         if (!controller.signal.aborted) setData(result);

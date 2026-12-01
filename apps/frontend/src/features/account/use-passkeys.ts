@@ -5,6 +5,7 @@ import {
   startRegistration,
 } from '@simplewebauthn/browser';
 import { apiError, t, type MessageKey } from '@/i18n';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 export type Passkey = {
   id: string;
@@ -76,7 +77,7 @@ export function usePasskeys() {
     async list(): Promise<Passkey[] | Failure> {
       const response = await fetch('/api/auth/passkey/list-user-passkeys').catch(() => null);
       if (!response?.ok) return failure(response, 'account.passkeyLoadFailed');
-      return (await response.json().catch(() => [])) as Passkey[];
+      return await readJson(response, listOf(objectOf<Passkey>({ id: 'string' }))).catch(() => []);
     },
     async add(password: string, name: string): Promise<Passkey | Failure> {
       const started = await post('generate-register-options', { password });
@@ -92,12 +93,12 @@ export function usePasskeys() {
         ...(name ? { name } : {}),
       });
       if (!response?.ok) return failure(response, 'account.passkeyFailed');
-      return (await response.json()) as Passkey;
+      return await readJson(response, objectOf<Passkey>({ id: 'string' }));
     },
     async rename(id: string, name: string): Promise<Passkey | Failure> {
       const response = await post('update-passkey', { id, name });
       if (!response?.ok) return failure(response, 'account.passkeyFailed');
-      return (await response.json()) as Passkey;
+      return await readJson(response, objectOf<Passkey>({ id: 'string' }));
     },
     async remove(id: string, password: string): Promise<object> {
       const response = await post('delete-passkey', { id, password });

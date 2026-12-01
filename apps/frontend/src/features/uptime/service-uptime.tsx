@@ -18,6 +18,7 @@ import { formatDateTime, formatNumber, formatShortDateTime, formatTime, t } from
 import { cn } from '@homora/ui/lib/utils';
 import { formatDuration, reasonText } from '@/lib/failure-text';
 import { barState, deltaText, sparklinePaths, type BarState } from '@/features/uptime/uptime-view';
+import { objectOf, readJson } from '@/lib/response';
 
 const BAR_COLOR: Record<BarState, string> = {
   up: 'bg-success/85',
@@ -412,7 +413,7 @@ function RecentIncidents({ serviceId, refreshKey }: { serviceId: number; refresh
     fetch(`/api/services/${serviceId}/incidents?limit=3`)
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<IncidentList>;
+        return readJson(response, objectOf<IncidentList>({ incidents: 'array' }));
       })
       .then((data) => {
         if (!Array.isArray(data?.incidents)) throw new TypeError();

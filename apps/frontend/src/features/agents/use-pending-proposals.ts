@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Proposal } from './agent-model';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 export const PROPOSALS_POLL_MS = 15_000;
 
@@ -42,9 +43,8 @@ export async function refreshProposals(force = false) {
   try {
     const response = await fetch('/api/proposals');
     if (!response.ok) throw new Error();
-    const data: unknown = await response.json();
-    if (!Array.isArray(data)) throw new TypeError();
-    if (current === version && (!paused || force)) publishProposals(data as Proposal[]);
+    const data = await readJson(response, listOf(objectOf<Proposal>()));
+    if (current === version && (!paused || force)) publishProposals(data);
   } catch {
     throw new Error('Could not load proposals');
   }

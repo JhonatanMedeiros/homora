@@ -25,6 +25,7 @@ import type {
   MonitoringMaintenanceQuery,
   MonitoringTargetOption,
 } from '@homora/widgets/ui';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 async function getJson(path: string, signal: AbortSignal) {
   const response = await fetch(path, { signal });
@@ -177,7 +178,7 @@ export const WidgetStatusFilterContext = createContext<FilterStatus | undefined>
 async function readWeatherError(response: Response): Promise<WeatherSourceError> {
   let code = '';
   try {
-    const body = (await response.json()) as { error?: unknown };
+    const body = await readJson(response, objectOf<{ error?: unknown }>());
     if (typeof body.error === 'string') code = body.error;
   } catch {
     // Ignore non-JSON error payloads.
@@ -206,12 +207,12 @@ const weatherHost: WeatherHost = {
     if (name) params.set('name', name);
     const response = await fetch(`/api/weather?${params}`, { signal });
     if (!response.ok) throw await readWeatherError(response);
-    return response.json() as Promise<WeatherObservation>;
+    return readJson(response, objectOf<WeatherObservation>());
   },
   async listProviders(signal) {
     const response = await fetch('/api/weather/providers', { signal });
     if (!response.ok) throw await readWeatherError(response);
-    return response.json() as Promise<WeatherProviderSummary[]>;
+    return readJson(response, listOf(objectOf<WeatherProviderSummary>()));
   },
   async geocode(query, signal) {
     const params = new URLSearchParams({
@@ -221,7 +222,7 @@ const weatherHost: WeatherHost = {
     if (query.limit !== undefined) params.set('limit', String(query.limit));
     const response = await fetch(`/api/weather/geocode?${params}`, { signal });
     if (!response.ok) throw await readWeatherError(response);
-    return response.json() as Promise<WeatherGeocodeResponse>;
+    return readJson(response, objectOf<WeatherGeocodeResponse>());
   },
   async saveApiKey(provider, apiKey) {
     const response = await fetch(`/api/weather/providers/${encodeURIComponent(provider)}`, {
@@ -230,7 +231,7 @@ const weatherHost: WeatherHost = {
       body: JSON.stringify({ apiKey }),
     });
     if (!response.ok) throw await readWeatherError(response);
-    return response.json() as Promise<WeatherProviderSummary>;
+    return readJson(response, objectOf<WeatherProviderSummary>());
   },
   async clearApiKey(provider) {
     const response = await fetch(`/api/weather/providers/${encodeURIComponent(provider)}`, {

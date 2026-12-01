@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Profile } from './account-model';
+import { objectOf, readJson } from '@/lib/response';
 
 /** Name and email of the signed-in account, for the user menu and the Account page. */
 export function useProfile() {
@@ -10,7 +11,7 @@ export function useProfile() {
     fetch('/api/account')
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<Partial<Profile> | null>;
+        return readJson(response, objectOf<Profile>({ name: 'string', email: 'string' }));
       })
       .then((data) => {
         if (typeof data?.name !== 'string' || typeof data.email !== 'string') throw new TypeError();

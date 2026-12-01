@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import type { AccountSession } from './account-model';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 export function useAccountSessions(refreshKey: number) {
   const [sessions, setSessions] = useState<AccountSession[] | null>(null);
@@ -12,7 +13,7 @@ export function useAccountSessions(refreshKey: number) {
       setError(t('account.sessionsFailed'));
       return;
     }
-    setSessions((await response.json()) as AccountSession[]);
+    setSessions(await readJson(response, listOf(objectOf<AccountSession>({ id: 'string' }))));
     setError('');
   }, []);
 

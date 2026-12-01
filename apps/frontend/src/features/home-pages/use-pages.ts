@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiError, t } from '@/i18n';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 export type PageRow = {
   id: number;
@@ -65,7 +66,7 @@ export function usePages(enabled = true) {
     try {
       const response = await fetch('/api/pages');
       if (!response.ok) throw Error();
-      setPages((await response.json()) as PageRow[]);
+      setPages(await readJson(response, listOf(objectOf<PageRow>({ id: 'number' }))));
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);

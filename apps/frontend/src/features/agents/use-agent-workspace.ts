@@ -8,11 +8,12 @@ import {
   refreshProposals,
   useProposals,
 } from './use-pending-proposals';
+import { listOf, objectOf, readJson } from '@/lib/response';
 
 async function fetchAgentData(): Promise<Agent[]> {
   const [agentResponse] = await Promise.all([fetch('/api/agents'), refreshProposals(true)]);
   if (!agentResponse.ok) throw new Error();
-  return agentResponse.json() as Promise<Agent[]>;
+  return readJson(agentResponse, listOf(objectOf<Agent>({ id: 'string' })));
 }
 
 /** Agent identity, proposal lifecycle, and API state for the agents management page. */
@@ -113,7 +114,9 @@ export function useAgentWorkspace(
       const version = ++loadVersion.current;
       fetch('/api/agents')
         .then((response) =>
-          response.ok ? (response.json() as Promise<Agent[]>) : Promise.reject(),
+          response.ok
+            ? readJson(response, listOf(objectOf<Agent>({ id: 'string' })))
+            : Promise.reject(),
         )
         .then((agentData) => {
           if (!active || reviewLock.current || version !== loadVersion.current) return;
@@ -138,7 +141,7 @@ export function useAgentWorkspace(
       body: JSON.stringify({ name, scopes }),
     }).catch(() => null);
     if (!response?.ok) return false;
-    const result = (await response.json()) as { token: string };
+    const result = await readJson(response, objectOf<{ token: string }>({ token: 'string' }));
     onToken(name, result.token);
     await load();
     return true;
@@ -153,7 +156,7 @@ export function useAgentWorkspace(
       toast.error(t('agents.rotateFailed'));
       return;
     }
-    const result = (await response.json()) as { token: string };
+    const result = await readJson(response, objectOf<{ token: string }>({ token: 'string' }));
     onToken(agent.name, result.token);
     await load();
   }
@@ -207,7 +210,7 @@ export function useAgentWorkspace(
       },
     ).catch(() => null);
     if (response?.ok) {
-      const result = (await response.json()) as { token?: string; agentId?: string };
+      const result = await readJson(response, objectOf<{ token?: string; agentId?: string }>());
       const approved = proposals?.find((proposal) => proposal.id === id);
       const diff = approved ? parseDiff(approved.diff) : null;
       if (result.token) {
@@ -234,7 +237,9 @@ export function useAgentWorkspace(
       await onApplied();
       return true;
     }
-    const body = (await response?.json().catch(() => null)) as { code?: string } | null;
+    const body = response
+      ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
+      : null;
     const unexpected = !response || response.status >= 500;
     const feedback = t(
       unexpected
@@ -260,7 +265,9 @@ export function useAgentWorkspace(
     );
     const body = response?.ok
       ? null
-      : ((await response?.json().catch(() => null)) as { code?: string } | null);
+      : response
+        ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
+        : null;
     const feedback = response?.ok
       ? t('agents.recreated')
       : body?.code === 'config-changed'
@@ -281,7 +288,9 @@ export function useAgentWorkspace(
     );
     if (response?.ok) toast.success(t('agents.refreshed'));
     else {
-      const body = (await response?.json().catch(() => null)) as { code?: string } | null;
+      const body = response
+        ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
+        : null;
       const feedback = apiError(body, t('agents.refreshFailed'));
       setMessage(feedback);
       toast.error(feedback);

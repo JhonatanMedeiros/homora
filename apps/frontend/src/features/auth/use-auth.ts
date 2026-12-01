@@ -10,6 +10,7 @@ import {
 } from '@/features/account/use-oidc';
 import { watchSession } from '@/lib/session-guard';
 import { clearDraft } from '@/features/services/service-draft';
+import { objectOf, readJson } from '@/lib/response';
 
 /** "Try again in 40 s" for a rate-limited response, or null when the wait is unknown. */
 function throttleMessage(response: Response): string | null {
@@ -137,7 +138,14 @@ export function useAuth() {
     const recheck = () => {
       if (document.visibilityState !== 'visible') return;
       fetch('/api/auth/status')
-        .then((response) => (response.ok ? (response.json() as Promise<AuthStatus>) : null))
+        .then((response) =>
+          response.ok
+            ? readJson(
+                response,
+                objectOf<AuthStatus>({ configured: 'boolean', authenticated: 'boolean' }),
+              )
+            : null,
+        )
         .then((value) => {
           if (value && !value.authenticated) expire();
         })
@@ -156,7 +164,10 @@ export function useAuth() {
     fetch('/api/auth/status')
       .then((r) => {
         if (!r.ok) throw new Error();
-        return r.json() as Promise<AuthStatus>;
+        return readJson(
+          r,
+          objectOf<AuthStatus>({ configured: 'boolean', authenticated: 'boolean' }),
+        );
       })
       .then((value: AuthStatus) => {
         if (!active) return;
@@ -203,7 +214,7 @@ export function useAuth() {
       if (!login.ok) throw new Error(throttleMessage(login) ?? t('auth.loginFailed'));
       // A successful response is not a session yet when the account asks for a second step.
       const result = await Promise.resolve()
-        .then(() => login.json() as Promise<{ twoFactorRedirect?: boolean } | null>)
+        .then(() => readJson(login, objectOf<{ twoFactorRedirect?: boolean }>()))
         .catch(() => null);
       if (result?.twoFactorRedirect === true) {
         setChallenge(true);
@@ -233,7 +244,7 @@ export function useAuth() {
         },
       );
       if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { code?: unknown } | null;
+        const body = await readJson(response, objectOf<{ code?: unknown }>()).catch(() => null);
         // An expired or exhausted challenge cannot be retried: start again from the password.
         if (body?.code === 'two-factor-challenge-expired') setChallenge(false);
         throw new Error(throttleMessage(response) ?? apiError(body, t('auth.twoFactorFailed')));

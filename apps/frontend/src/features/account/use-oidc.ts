@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiError, t, type MessageKey } from '@/i18n';
+import { objectOf, readJson } from '@/lib/response';
 
 /** Leaving for the provider; a seam so tests can observe it without navigating. */
 export const navigation = {
@@ -112,7 +113,9 @@ const post = (path: string, body: object) =>
   }).catch(() => null);
 
 async function start(response: Response | null, fallback: MessageKey): Promise<true | Failure> {
-  const body = (await response?.json().catch(() => null)) as { url?: unknown } | null;
+  const body = response
+    ? await readJson(response, objectOf<{ url?: unknown }>()).catch(() => null)
+    : null;
   if (response?.ok && typeof body?.url === 'string') {
     // The provider's page takes over; the attempt continues when it redirects back.
     navigation.go(body.url);
@@ -140,7 +143,7 @@ export function useOidcAccount() {
     try {
       const response = await fetch('/api/account/oidc');
       if (!response.ok) throw new Error();
-      setAccount((await response.json()) as OidcAccount);
+      setAccount(await readJson(response, objectOf<OidcAccount>()));
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);
@@ -153,9 +156,9 @@ export function useOidcAccount() {
   /** A change that answers with the new state of the provider. */
   const change = useCallback(async (path: string, body: object): Promise<true | OidcRefusal> => {
     const response = await post(`/api/account/oidc/${path}`, body);
-    const result = (await response?.json().catch(() => null)) as
-      | (OidcAccount & { code?: string })
-      | null;
+    const result = response
+      ? await readJson(response, objectOf<OidcAccount & { code?: string }>()).catch(() => null)
+      : null;
     if (!response?.ok || !result)
       return { error: apiError(result, t('account.oidcSaveFailed')), code: result?.code };
     setAccount(result);

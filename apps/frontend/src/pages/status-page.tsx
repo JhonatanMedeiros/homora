@@ -3,6 +3,7 @@ import type { PublicStatus } from '@/features/public-status/public-status-model'
 import { PublicStatusView } from '@/features/public-status/public-status-view';
 import { formatDateTime, t, useI18n } from '@/i18n';
 import { PublicStatusSkeleton } from '@/components/skeletons';
+import { objectOf, readJson } from '@/lib/response';
 
 const REFRESH_MS = 45_000;
 
@@ -37,7 +38,7 @@ export function StatusPage() {
           return;
         }
         if (!response.ok) throw new Error();
-        setData((await response.json()) as PublicStatus);
+        setData(await readJson(response, objectOf<PublicStatus>({ services: 'array' })));
         setState('ready');
       } catch {
         if (active) setState((current) => (current === 'ready' ? 'ready' : 'error'));

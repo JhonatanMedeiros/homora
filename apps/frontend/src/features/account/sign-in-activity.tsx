@@ -10,6 +10,7 @@ import {
 } from '@/features/activity/activity-model';
 import { formatAgo, formatDateTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
+import { objectOf, readJson } from '@/lib/response';
 
 const SHOWN = 5;
 const DAY = 24 * 60 * 60 * 1000;
@@ -29,7 +30,9 @@ export function SignInActivity({ refreshKey = 0 }: { refreshKey?: number }) {
   useEffect(() => {
     let active = true;
     fetch('/api/activity?kind=access&limit=50')
-      .then((response) => (response.ok ? (response.json() as Promise<ActivityPage>) : null))
+      .then((response) =>
+        response.ok ? readJson(response, objectOf<ActivityPage>({ events: 'array' })) : null,
+      )
       .then((page) => (page && Array.isArray(page.events) ? page : null))
       .catch(() => null)
       .then((page) => {

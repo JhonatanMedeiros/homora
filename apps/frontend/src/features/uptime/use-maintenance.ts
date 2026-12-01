@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Maintenance, MaintenanceOverview } from '@homora/shared';
+import { objectOf, readJson } from '@/lib/response';
 
 /**
  * Maintenance windows that are open now or still ahead. Auxiliary like the uptime: when they
@@ -17,7 +18,7 @@ export function useMaintenance() {
       fetch('/api/maintenance')
         .then((response) => {
           if (!response.ok) throw new Error();
-          return response.json() as Promise<MaintenanceOverview>;
+          return readJson(response, objectOf<MaintenanceOverview>());
         })
         .then((data) => {
           if (!active) return;

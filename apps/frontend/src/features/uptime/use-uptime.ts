@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { UptimeRange, UptimeSummary } from '@homora/shared';
+import { objectOf, readJson } from '@/lib/response';
 
 /** Uptime of every service for one period, in a single request (cards never fetch one by one). */
 export function useUptime(range: UptimeRange) {
@@ -13,7 +14,7 @@ export function useUptime(range: UptimeRange) {
       fetch(`/api/services/uptime?range=${range}`)
         .then((response) => {
           if (!response.ok) throw new Error();
-          return response.json() as Promise<Record<number, UptimeSummary>>;
+          return readJson(response, objectOf<Record<number, UptimeSummary>>());
         })
         .then((data) => {
           if (!active) return;

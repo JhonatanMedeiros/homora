@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ActivityEvent, ActivityKind, ActivityOutcome, ActivityPage } from './activity-model';
+import { objectOf, readJson } from '@/lib/response';
 
 export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | ActivityOutcome) {
   const [events, setEvents] = useState<ActivityEvent[] | null>(null);
@@ -14,7 +15,9 @@ export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | Act
       if (outcome !== 'all') params.set('outcome', outcome);
       if (before !== undefined) params.set('before', String(before));
       const response = await fetch(`/api/activity?${params}`).catch(() => null);
-      return response?.ok ? ((await response.json()) as ActivityPage) : null;
+      return response?.ok
+        ? await readJson(response, objectOf<ActivityPage>({ events: 'array' }))
+        : null;
     },
     [kind, outcome],
   );

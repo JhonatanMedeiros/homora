@@ -4,6 +4,7 @@ import { byPosition, isPrivateHost, type ServiceGroup, type ServiceStatus } from
 import { compareText, t } from '@/i18n';
 import type { PageRow } from '@/features/home-pages/use-pages';
 import { useServiceOrdering } from '@/features/dashboard/use-service-ordering';
+import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
 
 const collator = compareText;
 const json = { 'Content-Type': 'application/json' };
@@ -36,12 +37,19 @@ export function useServices() {
     try {
       const response = await fetch('/api/services');
       if (!response.ok) throw Error();
-      setServices((await response.json()) as Service[]);
+      setServices(await readJson(response, listOf(objectOf<Service>({ id: 'number' }))));
       setLoaded(true);
       const groupResponse = await fetch('/api/groups');
-      if (groupResponse.ok) setGroupRows((await groupResponse.json()) as ServiceGroup[]);
+      if (groupResponse.ok)
+        setGroupRows(
+          await readJson(
+            groupResponse,
+            listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })),
+          ),
+        );
       const pageResponse = await fetch('/api/pages');
-      if (pageResponse.ok) setPages((await pageResponse.json()) as PageRow[]);
+      if (pageResponse.ok)
+        setPages(await readJson(pageResponse, listOf(objectOf<PageRow>({ id: 'number' }))));
       setLoadError('');
     } catch {
       setLoadError(t('error.loadServices'));
@@ -92,7 +100,7 @@ export function useServices() {
     fetch('/api/services')
       .then((response) => {
         if (!response.ok) throw new Error();
-        return response.json() as Promise<Service[]>;
+        return readJson(response, listOf(objectOf<Service>({ id: 'number' })));
       })
       .then((data) => {
         if (active) {
@@ -105,13 +113,19 @@ export function useServices() {
         if (active) setLoadError(t('error.loadServices'));
       });
     fetch('/api/groups')
-      .then((response) => (response.ok ? (response.json() as Promise<ServiceGroup[]>) : []))
+      .then((response) =>
+        response.ok
+          ? readJson(response, listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })))
+          : [],
+      )
       .then((data) => {
         if (active) setGroupRows(data);
       })
       .catch(() => {});
     fetch('/api/pages')
-      .then((response) => (response.ok ? (response.json() as Promise<PageRow[]>) : []))
+      .then((response) =>
+        response.ok ? readJson(response, listOf(objectOf<PageRow>({ id: 'number' }))) : [],
+      )
       .then((data) => {
         if (active) setPages(data);
       })
@@ -127,7 +141,7 @@ export function useServices() {
       fetch('/api/service-status')
         .then((response) => {
           if (!response.ok) throw new Error();
-          return response.json() as Promise<Record<number, ServiceStatus>>;
+          return readJson(response, mapOf(objectOf<ServiceStatus>()));
         })
         .then((data) => {
           if (active) {
