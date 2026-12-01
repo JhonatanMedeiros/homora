@@ -15,6 +15,12 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 - **The pre-commit `oxlint --fix` can break types:** it rewrites `getElementById('id')` to
   `querySelector('#id')`, which loses the element type. Write
   `querySelector<HTMLElement>('#id')`.
+- **A commit that moves files can change their code.** The pre-commit hook runs `oxlint --fix` on
+  every staged file, so old code that only moved is rewritten too, and has broken types and
+  weakened assertions. After such a commit, review the non-import changes and run `pnpm type-check`.
+- **`pnpm lint` reports a rule over its allowed count.** Warnings are counted per rule in
+  `scripts/ci/lint-baseline.json`. `pnpm exec oxlint <files>` shows yours; fix them instead of
+  raising the number.
 
 ## Generated files
 

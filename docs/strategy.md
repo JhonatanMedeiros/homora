@@ -6,7 +6,7 @@ unchecked items are planned or still need real-world validation. The actual prog
 [evolution.md](evolution.md).
 
 This document describes Homora's product direction and complements the historical
-[product evaluation](product-evaluation.md). The [evolution plan](evolution.md) remains
+[product evaluation](archive/product-evaluation.md). The [evolution plan](evolution.md) remains
 the system of record for implementation progress and validation.
 
 ## Decisions

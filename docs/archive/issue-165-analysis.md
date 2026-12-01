@@ -1,5 +1,7 @@
 # Service link target behavior — Issue 165 analysis
 
+> **Archived.** A historical record, kept for context; it does not describe the current product.
+
 ## Proposed experience
 
 When creating or editing a service, display an **Open link** field next to the address,

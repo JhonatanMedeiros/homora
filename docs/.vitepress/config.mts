@@ -250,7 +250,8 @@ export default defineConfig({
         items: [
           { text: 'Strategy', link: '/strategy' },
           { text: 'Delivery plan', link: '/plan' },
-          { text: 'Product evaluation', link: '/product-evaluation' },
+          { text: 'Product evaluation (archived)', link: '/archive/product-evaluation' },
+          { text: 'Evolution log (archived)', link: '/archive/evolution-log' },
         ],
       },
       {

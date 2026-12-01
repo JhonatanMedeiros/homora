@@ -1,12 +1,14 @@
 # Product Evaluation
 
+> **Archived.** A historical record, kept for context; it does not describe the current product.
+
 **Date:** 2026-11-10  
 **Scope:** features present in branch `feat/roadmap-completion` at commit
 `d98e52c` and Homora documentation.
 
 > **Historical snapshot (2026-11-10).** Several gaps described here, such as the 25-service
 > check limit and non-semantic status, were addressed in phase R1; see
-> [evolution.md](evolution.md) for current state.
+> [evolution.md](../evolution.md) for current state.
 
 This is a historical evaluation of Homora, not a benchmark of performance, security,
 or user satisfaction. Visual review was conducted via inspection of JSX and CSS files,

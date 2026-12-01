@@ -46,19 +46,31 @@ flowchart LR
 
 ## Module map
 
-Backend (`apps/backend/src`). Folders are capabilities; the first group has an oxlint-enforced entry point
-(`index.ts`), the others are organised by convention.
+Backend (`apps/backend/src`). Folders are capabilities. `monitoring`, `transfer`, `discovery`,
+`auth`, `services`, `pages`, `appearance`, `network` and `widget-monitoring` are imported only through
+their `index.ts`, which oxlint enforces (tests may import source files to mock or spy on them). The
+others are organised by convention. Data access rules are in
+[ADR 0040](decisions/0040-data-access-and-capability-folders.md).
 
-| Folder                                   | Responsibility                                                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `monitoring/`, `transfer/`, `discovery/` | Health checks and incidents; import/export formats; Docker discovery. Imported only through `index.ts`.               |
-| `mcp/`                                   | MCP tools, scope binding (`identity.ts`), response filtering (`responses.ts`) and the HTTP transport (`http.ts`).     |
-| `proposals/`                             | Proposal creation, review and application, batches, queries, managed (typed) proposals.                               |
-| `agents/`                                | Agent identities and tokens, scopes, agent-driven changes.                                                            |
-| `notifications/`                         | Transition rules, channels, delivery and localisation of outbound messages.                                           |
-| `integrations/`                          | Connections, credential configuration, registry, transport, widget persistence and the legacy Proxmox migration.      |
-| `routes/`                                | HTTP route modules per capability; they parse, authorise and translate, and hold no business rules.                   |
-| root                                     | Composition (`server.ts`, `app.ts`), configuration domain (`service-*`), auth, vault, network policy, audit, logging. |
+| Folder                    | Responsibility                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `monitoring/`             | Health checks, observations, incidents and maintenance. See [Monitoring capability](#monitoring-capability).      |
+| `transfer/`, `discovery/` | Import and export formats; Docker discovery and container state.                                                  |
+| `auth/`                   | Web authentication: the administrator account, sessions, two-step verification, passkeys and OIDC.                |
+| `services/`               | Cards and groups: shared configuration rules, links, tags, dependencies and host suggestions.                     |
+| `pages/`                  | Home pages, page widgets, Summary arrangement and the sources widgets read.                                       |
+| `appearance/`             | Appearance settings, background image and custom CSS.                                                             |
+| `network/`                | Destination policy and the policy-bound request transport for everything that leaves the server.                  |
+| `widget-monitoring/`      | Bounded monitoring readers for internal widget sources.                                                           |
+| `devices/`                | Device tokens and what the phone and watch apps read.                                                             |
+| `weather/`                | Weather providers behind one restricted service.                                                                  |
+| `integrations/`           | Connections, credential configuration, registry, transport, widget persistence and the legacy Proxmox migration.  |
+| `mcp/`                    | MCP tools, scope binding (`identity.ts`), response filtering (`responses.ts`) and the HTTP transport (`http.ts`). |
+| `proposals/`              | Proposal creation, review and application, batches, queries, managed (typed) proposals.                           |
+| `agents/`                 | Agent identities and tokens, scopes, agent-driven changes.                                                        |
+| `notifications/`          | Transition rules, channels, delivery and localisation of outbound messages.                                       |
+| `routes/`                 | HTTP route modules per capability; they parse, authorise and translate.                                           |
+| root                      | Composition (`server.ts`, `app.ts`), audit, vault, logging, configuration and cross-cutting modules.              |
 
 `mcp-server.ts` stays at the root because `dist/mcp-server.js` is the stdio entry point users configure in their clients.
 
@@ -68,18 +80,22 @@ Packages: `@homora/utils` (pure, domain-agnostic helpers for URL/host checks, te
 `@homora/icons`. `@homora/shared` still imports the guest-name helpers of `@homora/integrations` in `hosts.ts`;
 moving them is future work.
 
-Frontend (`apps/frontend/src`): `pages/` compose routes, `features/<name>/` own presentation, hooks and models of one
-capability (account, activity, agents, auth, connections, dashboard, discovery, hosts, probes, public-status,
-settings, transfer, uptime), and `components/`, `hooks/`, `lib/` keep only what several capabilities share
-(shell and navigation, preferences, formatting). `dashboard` holds the Home (cards,
-groups, filters, organize mode); `hosts` the service-to-host map, suggestions and dependencies; `uptime` the detail
-view, maintenance and failure causes. A move out of the shared folders needs a single consuming capability; a new
-workspace package needs an independent consumer. Route composers stay in `pages/`; `services-page.tsx` still
-assembles most Home state and is the next candidate to split. Tests live next to the code, and App journey tests stay
-at the application boundary. Feature-to-feature imports exist (for example settings composes public status and transfer
-views); do not route them through a barrel.
+Frontend (`apps/frontend/src`): `pages/` compose routes, `features/<name>/` own presentation, hooks
+and models of one capability (account, activity, agents, auth, connections, dashboard, discovery,
+home, home-pages, hosts, investigation, probes, public-status, releases, services, settings, shell,
+summary, transfer, uptime, widgets), and `components/`, `hooks/`, `lib/` keep only what several
+capabilities share. oxlint rejects an import from the shared folders into `features/` or `pages/`,
+and from a feature into `pages/`. `shell` holds the app shell, navigation and command palette;
+`dashboard` the Home cards, groups, filters and organize mode; `home-pages` the page tabs;
+`services` the service form and details; `widgets` the widget host and gallery; `hosts` the
+service-to-host map, suggestions and dependencies; `uptime` the detail view, maintenance and failure
+causes. A move out of the shared folders needs a single consuming capability; a new workspace
+package needs an independent consumer. Route composers stay in `pages/`. Tests live next to the
+code, and App journey tests stay at the application boundary. Feature-to-feature imports exist (for
+example settings composes public status and transfer views); do not route them through a barrel.
+JSON answers are read with `lib/response.ts`.
 
-Entry points: `App.tsx` owns authentication and URL routing, `dashboard-page.tsx` the authenticated shell, and the
+Entry points: `App.tsx` owns authentication and URL routing, `features/shell` the authenticated shell, and the
 Integrations, agents, activity, account and settings pages load on demand.
 
 ## Components and Direction
@@ -99,7 +115,7 @@ Integrations, agents, activity, account and settings pages load on demand.
 - Adapters: validate configuration and query external systems. The central registry
   exposes metadata and execution; each integration encapsulates credential structures
   and specific rate/size limits. Shared manifest contracts and form helpers live in
-  `integration-manifest-shared.ts`; each built-in definition has a focused module under
+  `integration-manifest.ts`; each built-in definition has a focused module under
   `packages/integrations/src/integrations/`, exported through the integration SDK.
 - Current MCP: local stdio process and stateless Streamable HTTP endpoint with scoped token authentication. The stdio process accesses SQLite
   and the credential vault directly. MCP tool registration is composed by capability in `mcp/index.ts`;
@@ -170,6 +186,8 @@ releases exist.
 
 ## Current Implementation
 
+### Packages and applications
+
 - `apps/frontend` contains the React/Vite web application. `apps/backend` contains the Fastify
   API, stdio MCP process, authentication, integrations, network policy, and domain services.
   `packages/shared` exports shared TypeScript contracts and Zod validation; `packages/db` contains
@@ -185,19 +203,41 @@ releases exist.
   server lifecycle, HTTP/load generation, monitored targets, database seeding, and reporting live
   in focused helpers under `apps/backend/bench`; `run.ts` composes the suites and `lib.ts` keeps
   their helper imports stable.
-- `auth.ts` composes Better Auth and the administrator-account lifecycle. Session-secret file
-  handling and bounded in-memory rate-limit storage live in `auth-session-secret.ts` and
-  `auth-rate-limit.ts`; the existing auth facade exports stay stable.
+- SQLite is the primary persistent store. Schema changes are versioned migrations; session
+  sessions and the administrator account live in the database; sign-in rate-limit counters and
+  certain observation caches are maintained in memory.
+
+### Authentication and HTTP
+
+- `auth/auth.ts` composes Better Auth and the administrator-account lifecycle. Session-secret file
+  handling and bounded in-memory rate-limit storage live in `auth/auth-session-secret.ts` and
+  `auth/auth-rate-limit.ts`; the existing auth facade exports stay stable.
 - `app.ts` composes global server hooks and route modules. Routes for authentication, service/group
   configuration, agents/proposals, Proxmox, and connections reside in `routes/`. `input-schemas.ts`
   validates HTTP contracts and MCP tool inputs before invoking domain logic.
-- `service-configuration.ts` composes shared card reads, host-link validation, transaction handling,
+- The opt-in anonymous status page is described in [ADR 0006](decisions/0006-public-read-only-status-page.md).
+
+### Cards, groups and appearance
+
+- `services/service-configuration.ts` composes shared card reads, host-link validation, transaction handling,
   and optimistic version concurrency across HTTP, MCP, and proposal approval. Card mutations and
-  application of reviewed service changes live in `service-card-configuration.ts`.
-  `service-group-configuration.ts`
+  application of reviewed service changes live in `services/service-card-configuration.ts`.
+  `services/service-group-configuration.ts`
   owns group/page assignment and ordering; import/export orchestration lives in
-  `service-configuration-transfer.ts` and uses `transfer/index.ts` as the public interface of the
+  `services/service-configuration-transfer.ts` and uses `transfer/index.ts` as the public interface of the
   pure format code ([ADR 0015](decisions/0015-configuration-transfer-boundary.md)).
+- Appearance parsing, shared color math, and server/client contrast policy live in
+  `packages/shared/src/appearance.ts`; CSS custom-property generation and DOM application are
+  frontend concerns in `features/settings/appearance-tokens.ts` and `features/settings/appearance.ts`,
+  respectively; server persistence is in `appearance/`.
+- Favorites (`service_pins`) and acknowledgements (`service_acknowledgements`, one row per service holding the acknowledged incident id and an optional `muted_until`) are separate from the card configuration: they do not bump the configuration version and are removed with the service. Acknowledging only changes what the Home highlights; monitoring and notifications are untouched. Every change is audited (`service-pin`, `service-unpin`, `service-acknowledge`, `service-acknowledge-clear`) and pins travel in the native export (`pinned: true`). "Probable causes" are computed in the browser from the open incidents and the host links (`features/uptime/causes.ts`).
+- Extra addresses of a service (`service_links`, max 10, ordered, never monitored; `link_types` shared, max 20, unique ignoring case, deleting a type leaves the links untyped) are written with the service form in one transaction and managed by `/api/link-types`; the native export (version 4) embeds type name and color.
+- Manual dependencies between cards (`service_dependencies`, acyclic, audited) feed the impact hints; MCP reads them with `list_service_dependencies` under `services:read`. See ADR 0008.
+- Cards may link to a Proxmox guest (`host_*` columns on `services`, ids only); `GET /api/connections/:id/guests` exposes guest names to authenticated sessions only. Neither the public status page nor MCP returns them. See [ADR 0008](decisions/0008-service-to-host-map.md).
+- Host suggestions (`services/host-suggestions.ts`) and the `hosts:read` / `hosts:propose` MCP scopes are described in ADR 0008. A `host-link` managed proposal sets only Homora's link; its evidence is computed by the server at proposal time.
+
+### Transfer and discovery
+
 - `apps/backend/src/transfer/` holds format contracts and parse budgets, the Homora parser, the
   Homepage and Dashy importers (icon mapping, YAML bounds and group collection in
   `importer-common.ts`), the additive planner and the serializer. It imports no routes, SQLite or
@@ -215,15 +255,9 @@ releases exist.
   Frontend discovery components and hooks own presentation and API interaction. A separate package
   was deferred: no independent consumer needs these backend-specific source and storage boundaries.
   No new socket or network access is introduced.
-- `proposals/index.ts` composes proposal creation and lifecycle operations. Managed proposal preparation
-  lives in `proposals/managed-proposal-creator.ts`; approval and batch review live in `proposals/proposal-review.ts`.
-  Atomic batch creation and recreation of expired batches live in `proposals/proposal-batches.ts`.
-  Agent token issuance, authentication, rotation, revocation, and safe listing live in
-  `agents/agent-identities.ts`. Transaction, authorization and version checks are supplied by the
-  proposal service.
-- Appearance parsing, shared color math, and server/client contrast policy live in
-  `packages/shared/src/appearance.ts`; CSS custom-property generation and DOM application are
-  frontend concerns in `appearance-tokens.ts` and `appearance.ts`, respectively.
+
+### Integrations
+
 - `integrations/integration-connection-config.ts` validates stored public config and credentials and applies
   update rules for retaining or replacing secrets and certificates. `integrations/integration-widgets.ts`
   owns widget persistence and service references; `integrations/integration-connections.ts` owns connection
@@ -233,9 +267,6 @@ releases exist.
   per connection and revision, with renewal and invalidation as described in
   [ADR 0018](decisions/0018-integration-session-auth.md).
   Route handlers parse requests and translate results into HTTP status and JSON responses.
-- The monitoring capability lives in `apps/backend/src/monitoring/` (see "Monitoring capability"
-  below). `observations.ts` persists and serves current observations and failure history; uptime
-  SQL aggregation and summary calculations live in `uptime.ts`.
 - `integrations/integration-registry.ts` builds the registry from `integrationDefinitions`
   (`packages/integrations/src/integration-manifest.ts`). Simple read-only integrations are
   **manifests**, validated at startup (`backend-manifest-validation.ts`) and run by one SDK interpreter
@@ -250,6 +281,16 @@ releases exist.
   for proposal validation and review. Nothing outside the migrator reads the legacy file.
   The module also owns the startup wrapper, which logs a fixed message and leaves failed
   migrations retryable on the next start.
+- `integration_instances` keeps the result of the last explicit test (`last_test_at`, `last_test_result`): `ok` or a short reason code (`rejected`, `http-error`, `timeout`, `unavailable`, `invalid-response`, `failed`). The service's own message is never stored. `POST /api/connections/:id/test` records it, editing a connection clears it, and `GET /api/connections` returns it as `lastTest`. Automatic reads do not write it.
+
+### Agents, MCP and proposals
+
+- `proposals/index.ts` composes proposal creation and lifecycle operations. Managed proposal preparation
+  lives in `proposals/managed-proposal-creator.ts`; approval and batch review live in `proposals/proposal-review.ts`.
+  Atomic batch creation and recreation of expired batches live in `proposals/proposal-batches.ts`.
+  Agent token issuance, authentication, rotation, revocation, and safe listing live in
+  `agents/agent-identities.ts`. Transaction, authorization and version checks are supplied by the
+  proposal service.
 - The stdio MCP runs in a separate process and accesses SQLite/vault directly. The stateless HTTP MCP runs in the backend at `/mcp`, authenticates a Bearer token on every request, validates host and origin, and applies a per-client request limit. Both use the same tools and proposal rules. It authenticates agent tokens
   with granular scopes, offering queries and proposal creation. It intentionally bypasses the HTTP
   stack and web cookies.
@@ -257,21 +298,22 @@ releases exist.
   and connections, including encrypted references without displaying them. They validate the
   operation in a savepoint and repeat validation inside the approval transaction. A Proxmox
   widget proposal requires an existing Proxmox connection. MCP returns proposals only to their author.
-- `integration_instances` keeps the result of the last explicit test (`last_test_at`, `last_test_result`): `ok` or a short reason code (`rejected`, `http-error`, `timeout`, `unavailable`, `invalid-response`, `failed`). The service's own message is never stored. `POST /api/connections/:id/test` records it, editing a connection clears it, and `GET /api/connections` returns it as `lastTest`. Automatic reads do not write it.
-- Cards may link to a Proxmox guest (`host_*` columns on `services`, ids only); `proxmox-inventory.ts` and `GET /api/connections/:id/guests` expose guest names to authenticated sessions only. Neither the public status page nor MCP returns them. See [ADR 0008](decisions/0008-service-to-host-map.md).
-- Host suggestions (`host-suggestions.ts`) and the `hosts:read` / `hosts:propose` MCP scopes are described in ADR 0008. A `host-link` managed proposal sets only Homora's link; its evidence is computed by the server at proposal time.
-- Favorites (`service_pins`) and acknowledgements (`service_acknowledgements`, one row per service holding the acknowledged incident id and an optional `muted_until`) are separate from the card configuration: they do not bump the configuration version and are removed with the service. Acknowledging only changes what the Home highlights; monitoring and notifications are untouched. Every change is audited (`service-pin`, `service-unpin`, `service-acknowledge`, `service-acknowledge-clear`) and pins travel in the native export (`pinned: true`). "Probable causes" are computed in the browser from the open incidents and the host links (`lib/causes.ts`).
-- Extra addresses of a service (`service_links`, max 10, ordered, never monitored; `link_types` shared, max 20, unique ignoring case, deleting a type leaves the links untyped) are written with the service form in one transaction and managed by `/api/link-types`; the native export (version 4) embeds type name and color.
-- Manual dependencies between cards (`service_dependencies`, acyclic, audited) feed the impact hints; MCP reads them with `list_service_dependencies` under `services:read`. See ADR 0008.
-- The opt-in anonymous status page is described in [ADR 0006](decisions/0006-public-read-only-status-page.md).
-- The observations migration shares the web monitor's latest results with the MCP process.
 - MCP agent identity and audit queries require separate `agents:read` and `audit:read` grants. Audit queries omit IP addresses and details and are bounded by the 365-day retention window. An agent may withdraw only its own unexpired pending proposal, atomically recording the withdrawal; this does not apply configuration changes.
-- See [ADR 0007](decisions/0007-service-observation-history-and-uptime.md) for observation history and uptime.
-- Observations are appended with a settings signature and observation time, deduplicated and retained for 30 days (the signature is a 16-character hash prefix; at the default 60 s interval a service accumulates roughly 12 MB of history per month); monitor publication cleans old rows. A batch creates at most 20 proposals in one transaction, subject to 100 unexpired pending proposals per identity. A human reviews and decides the complete batch together. Approval checks every original fingerprint before applying all changes in one transaction and increments the configuration version once; conflicts roll back the entire batch. Partially decided legacy batches cannot be approved and their remaining proposals can be discarded.
 - `agents:propose` enables identity proposals. Requested scopes must be a subset of the proposer's current scopes at creation. The reviewed diff never contains credentials; approval creates or rotates the token in the review transaction and returns it once with `no-store`. Changes to identities are audited under the human reviewer. See [ADR 0002](decisions/0002-governed-agent-proposals.md).
   Each result is tied to the service check settings; changed settings or stale results are
   reported as unknown. The backend clears old observations at startup and publishes completed
   cycles; an MCP status query does not start checks.
+
+### Monitoring and history
+
+- The monitoring capability lives in `apps/backend/src/monitoring/` (see "Monitoring capability"
+  below). `observations.ts` persists and serves current observations and failure history; uptime
+  SQL aggregation and summary calculations live in `uptime.ts`.
+- Probe execution and HTTP/ICMP classification live in `monitoring/probe.ts`; `monitoring/monitor.ts`
+  owns scheduling, concurrency, invalidation, and publication of check cycles.
+- The observations migration shares the web monitor's latest results with the MCP process.
+- See [ADR 0007](decisions/0007-service-observation-history-and-uptime.md) for observation history and uptime.
+- Observations are appended with a settings signature and observation time, deduplicated and retained for 30 days (the signature is a 16-character hash prefix; at the default 60 s interval a service accumulates roughly 12 MB of history per month); monitor publication cleans old rows. A batch creates at most 20 proposals in one transaction, subject to 100 unexpired pending proposals per identity. A human reviews and decides the complete batch together. Approval checks every original fingerprint before applying all changes in one transaction and increments the configuration version once; conflicts roll back the entire batch. Partially decided legacy batches cannot be approved and their remaining proposals can be discarded.
 - A configuration change probes only services that are new or whose check settings changed (the
   monitor keeps the signature each result was measured under); it never re-probes the whole
   inventory. Publication writes only rows that changed, and idle cycles write nothing. The
@@ -279,11 +321,6 @@ releases exist.
   per range and configuration version, and shared as one `Buffer`, because the body reaches tens
   of MB on thousands of services. Import parsing refuses documents with more than 20,000 flow
   collections before the YAML parser runs.
-- Probe execution and HTTP/ICMP classification live in `monitoring/probe.ts`; `monitoring/monitor.ts`
-  owns scheduling, concurrency, invalidation, and publication of check cycles.
-- SQLite is the primary persistent store. Schema changes are versioned migrations; session
-  sessions and the administrator account live in the database; sign-in rate-limit counters and
-  certain observation caches are maintained in memory.
 
 ## Monitoring capability
 
@@ -319,7 +356,7 @@ Pure versus I/O: `check-body.ts`, `signature.ts` and the classification function
 
 Boundaries that deliberately stay outside: server composition and route registration (`app.ts`,
 `routes/`), schema and migrations (`packages/db`), and destination authorization, DNS pinning,
-redirect and TLS controls (`network-policy.ts`, `network-request.ts`), which probes call but cannot
+redirect and TLS controls (`network/network-policy.ts`, `network/network-request.ts`), which probes call but cannot
 bypass. The MCP process only reads observations and never starts checks. No workspace package was
 created; see [ADR 0013](decisions/0013-monitoring-capability-boundary.md).
 
@@ -391,7 +428,7 @@ formats without a second consumer. Both are deferred. See [ADR 0005](decisions/0
 
 ## Internal widget contract
 
-`@homora/widgets` defines configuration, localization, states, and source contracts without depending on integrations. `@homora/integrations` adapts its presentations and manifests to the contract; applications do not implement service-specific rules. Home page instances are stored separately from legacy rows. The host maintains credentials, transport, and caching; the top bar renders a registry-provided widget using local browser preferences. Local page widget definitions and source-only UI live under `packages/widgets/src/widgets`; the registry and host context are described in [ADR 0026](decisions/0026-widget-modules.md). Approved connected widget queries use named integration hooks through the same authenticated, restricted backend transport; they receive no credentials or arbitrary network access. See [ADR 0019](decisions/0019-widget-sdk.md) and the [widget inventory](issue-159-widget-inventory.md). Page widgets are not part of MCP.
+`@homora/widgets` defines configuration, localization, states, and source contracts without depending on integrations. `@homora/integrations` adapts its presentations and manifests to the contract; applications do not implement service-specific rules. Home page instances are stored separately from legacy rows. The host maintains credentials, transport, and caching; the top bar renders a registry-provided widget using local browser preferences. Local page widget definitions and source-only UI live under `packages/widgets/src/widgets`; the registry and host context are described in [ADR 0026](decisions/0026-widget-modules.md). Approved connected widget queries use named integration hooks through the same authenticated, restricted backend transport; they receive no credentials or arbitrary network access. See [ADR 0019](decisions/0019-widget-sdk.md) and the archived [widget inventory](archive/issue-159-widget-inventory.md). Page widgets are not part of MCP.
 
 ### Short service aliases
 
@@ -420,7 +457,7 @@ workflow and current limitations.
 The Summary arrangement is stored per page (`summary_layouts`, `summary_layout_items`): separate desktop and phone
 orders, replaced whole with a revision check. Nothing stored means the default, which the frontend derives, so new
 widgets appear without a data change. Everything on the Summary is a page widget: its own are definitions marked
-`summaryOnly`, created with every page, and one edit (removals, additions and arrangement) is saved in one transaction. `page-widget-store.ts` is the only
+`summaryOnly`, created with every page, and one edit (removals, additions and arrangement) is saved in one transaction. `pages/page-widget-store.ts` is the only
 writer of page widgets and keeps their limits and order;
 see [ADR 0033](decisions/0033-summary-widgets.md). Page widget size is host layout metadata stored independently of widget configuration. Definitions opt into wide layout; see [ADR 0026](decisions/0026-widget-modules.md#page-widget-sizes-255) for responsive behavior and transfer compatibility.
 

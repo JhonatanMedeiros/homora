@@ -1,5 +1,7 @@
 # Widget inventory for issue #159
 
+> **Archived.** A historical record, kept for context; it does not describe the current product.
+
 This document records the existing behavior prior to migration. It does not describe an
 implemented widget SDK nor does it alter the interpretation of stored data.
 
