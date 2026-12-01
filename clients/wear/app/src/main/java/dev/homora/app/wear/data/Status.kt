@@ -4,7 +4,7 @@ import java.net.URI
 import org.json.JSONException
 import org.json.JSONObject
 
-/** The contract of `GET /api/device/status` (see `packages/shared/src/devices.ts` and ADR 0034). */
+/** The contract of `GET /api/device/status` (see `packages/device-contract` and ADR 0037). */
 enum class Availability { AVAILABLE, UNAVAILABLE, UNKNOWN }
 
 data class Service(
@@ -13,7 +13,15 @@ data class Service(
     val availability: Availability,
     val maintenance: Boolean,
     val downSince: String?,
+    // The fields below are absent from older servers.
+    val latencyMs: Int? = null,
+    val degraded: Boolean = false,
+    val groupId: Int? = null,
+    /** Pinned in the web. */
+    val pinned: Boolean = false,
 )
+
+data class Group(val id: Int, val name: String)
 
 data class Status(
     val total: Int,
@@ -22,6 +30,9 @@ data class Status(
     val unknown: Int,
     /** Offline first, as the server orders them. */
     val services: List<Service>,
+    /** In the order of the web. */
+    val groups: List<Group> = emptyList(),
+    val features: Set<String> = emptySet(),
 )
 
 data class Connection(val url: String, val token: String)
@@ -51,7 +62,20 @@ fun parseStatus(text: String): Status? =
                     },
                     maintenance = item.getBoolean("maintenance"),
                     downSince = if (item.isNull("downSince")) null else item.getString("downSince"),
+                    latencyMs = if (item.isNull("latencyMs")) null else item.getInt("latencyMs"),
+                    degraded = item.optBoolean("degraded"),
+                    groupId = if (item.isNull("groupId")) null else item.getInt("groupId"),
+                    pinned = item.optBoolean("pinned"),
                 )
+            },
+            groups = root.optJSONArray("groups").let { groups ->
+                (0 until (groups?.length() ?: 0)).map { index ->
+                    val group = groups!!.getJSONObject(index)
+                    Group(group.getInt("id"), group.getString("name"))
+                }
+            },
+            features = root.optJSONArray("features").let { features ->
+                (0 until (features?.length() ?: 0)).map { features!!.getString(it) }.toSet()
             },
         )
     } catch (_: JSONException) {

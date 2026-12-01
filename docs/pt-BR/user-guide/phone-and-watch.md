@@ -26,7 +26,7 @@ endereço é removido.
 
 Todo token recebe isso, inclusive os criados antes de os endereços serem incluídos. Quem tiver um token fica sabendo o
 que você executa e onde: se um celular ou relógio for perdido, revogue o token em **Configurações › Dispositivos**. O
-app do relógio mostra somente nomes e estado.
+app do relógio mostra nomes, estado, latência e disponibilidade, e nenhum endereço.
 
 ## Instalar
 
@@ -82,6 +82,13 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
 
+## Serviços no relógio
+
+O relógio lista primeiro os favoritos e depois os grupos da web. Toque em um serviço para ver o estado, a latência e a
+disponibilidade das últimas 24 horas. **Abrir no celular** mostra o mesmo serviço no Homora do celular conectado; o
+celular precisa ter o app, e somente o número do serviço é enviado. **Favoritar** muda apenas o relógio: até você
+mudar algum nele, os favoritos são os serviços fixados na web. Deslize para a direita para voltar à lista.
+
 ## Incidentes e manutenções
 
 A seção **Incidentes** mostra primeiro as quedas em andamento, a manutenção em curso e a programada e as quedas
@@ -104,9 +111,14 @@ favoritos ou um grupo. A escolha vale para todos os widgets do celular. Os widge
 
 - **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora. O compacto ocupa
   uma única célula; mantenha o dedo sobre um widget já colocado para redimensioná-lo. Tamanhos menores mostram menos.
-- **Bloco:** no relógio, adicione um bloco e escolha Homora.
-- **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. O mostrador define quais
-  espaços e formatos existem.
+- **Bloco:** no relógio, adicione um bloco e escolha Homora. Abaixo do número de serviços no ar ele diz qual é o
+  principal problema e desde quando, e conta os outros fora do ar.
+- **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. Ela mostra quantos estão
+  fora do ar e, quando o formato tem espaço, o nome do principal problema; o mostrador pode cortar um nome longo. O
+  mostrador define quais espaços e formatos existem.
+
+O principal problema é um serviço fora do ar antes de um lento, um favorito do relógio antes dos demais e, por fim, a
+queda mais longa. Serviços em manutenção nunca são citados.
 
 ## Atualidade dos dados
 

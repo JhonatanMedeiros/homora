@@ -29,6 +29,14 @@ class Repository(context: Context) {
         cache.edit().clear().apply()
     }
 
+    /** Null while the pins of the web are used. Cleared with the connection they belong to. */
+    fun favorites(): Set<Int>? =
+        cache.getStringSet("favorites", null)?.mapNotNull { it.toIntOrNull() }?.toSet()
+
+    fun setFavorites(ids: Set<Int>) {
+        cache.edit().putStringSet("favorites", ids.map { it.toString() }.toSet()).apply()
+    }
+
     fun snapshot() = Snapshot(
         status = cache.getString("body", null)?.let(::parseStatus),
         receivedAt = cache.getLong("receivedAt", 0),

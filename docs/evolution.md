@@ -2467,6 +2467,14 @@ in the light theme. Not included: a refresh button on widgets and a choice per p
 not support on Android. Pending: physical devices, screen readers, narrow screens and large text, taps on the summary
 and compact widgets, widgets placed by an earlier release, and background refresh over time.
 
+On 2026-11-30 the watch app gained favorites and groups, a service detail with availability over 24 hours, opening a
+service on the phone, and a tile and complication that name the main problem, including a long text complication.
+Verified with automated tests over the shared examples, a release build and a software-emulated Wear OS 4 watch (debug
+build) against a local server with synthetic data: the list with favorites and groups, a detail, favoriting, swiping
+back, the message when no phone is reachable, and the tile naming an offline service. Not verified: a physical watch
+(#417), opening on a paired phone, the complication on a watch face, the rotating bezel, screen readers and Portuguese
+on the watch.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

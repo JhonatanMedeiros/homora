@@ -24,8 +24,8 @@ without their notes. It does not read check addresses,
 check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
-and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows only names and
-state.
+and where: if a phone or watch is lost, revoke its token in **Settings › Devices**. The watch app shows names, state,
+latency and availability, and no addresses.
 
 ## Install
 
@@ -80,6 +80,13 @@ The **Services** section shows a summary and a card for each service, in the sam
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.
 
+## Services on the watch
+
+The watch lists your favorites first, then the groups of the web. Tap a service to see its state, latency and the
+availability of the last 24 hours. **Open on phone** shows the same service in Homora on the connected phone; the phone
+must have the app, and only the number of the service is sent. **Add to favorites** changes only the watch: until you
+change one there, the favorites are the services pinned in the web. Swipe right to return to the list.
+
 ## Incidents and maintenance
 
 The **Incidents** section shows open outages first, maintenance in progress and scheduled, and the finished outages of
@@ -102,9 +109,14 @@ applies to every widget on the phone. Widgets have no refresh button of their ow
 
 - **Widgets:** long-press the phone's home screen, open Widgets and choose Homora. The compact one fits a
   single cell; hold a placed widget to resize it. Smaller sizes show less.
-- **Tile:** on the watch, add a tile and choose Homora.
-- **Complication:** edit the watch face, pick a slot and choose **Services offline**. The watch face decides which slots
-  and shapes exist.
+- **Tile:** on the watch, add a tile and choose Homora. Under the number of services online it names the main problem
+  and since when, and counts the others offline.
+- **Complication:** edit the watch face, pick a slot and choose **Services offline**. It shows the number offline and,
+  where the shape has room, the name of the main problem; the watch face may cut a long name. The watch face decides
+  which slots and shapes exist.
+
+The main problem is a service offline before a slow one, a favorite of the watch before the others, and then the longest
+outage. Services in maintenance are never named.
 
 ## How fresh is the data
 

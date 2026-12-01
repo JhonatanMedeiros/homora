@@ -35,4 +35,19 @@
     <string name="some_unknown">%1$d desconhecidos</string>
     <string name="tile_connect">Abra para conectar</string>
     <string name="tile_no_data">Sem dados atuais</string>
+    <string name="slow">lento</string>
+    <string name="favorites">Favoritos</string>
+    <string name="others">Outros</string>
+    <string name="latency">%1$d ms</string>
+    <string name="available_day">%1$s disponível em 24 h</string>
+    <string name="open_on_phone">Abrir no celular</string>
+    <string name="phone_asking">Chamando o celular</string>
+    <string name="phone_sent">Continue no celular</string>
+    <string name="phone_failed">Celular fora de alcance</string>
+    <string name="favorite_add">Favoritar</string>
+    <string name="favorite_remove">Remover favorito</string>
+    <string name="service_gone">Este serviço não está mais na lista</string>
+    <string name="one_slow">%1$s lento</string>
+    <string name="since">desde %1$s</string>
+    <string name="more_offline">+%1$d</string>
 </resources>

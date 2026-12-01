@@ -16,11 +16,30 @@ private const val STATUS_PATH = "/api/device/status"
 private const val TIMEOUT_MS = 8_000
 private const val MAX_BYTES = 1_000_000
 
+private sealed interface Answer {
+    data class Body(val text: String) : Answer
+
+    data class Refused(val failure: Failure) : Answer
+}
+
 /** Blocking: call it away from the main thread. */
-fun fetchStatus(connection: Connection): FetchResult {
+fun fetchStatus(connection: Connection): FetchResult =
+    when (val answer = get(connection, STATUS_PATH)) {
+        is Answer.Body -> parseStatus(answer.text)?.let { FetchResult.Success(it, answer.text) }
+            ?: FetchResult.Failed(Failure.INVALID_ANSWER)
+        is Answer.Refused -> FetchResult.Failed(answer.failure)
+    }
+
+/** The last 24 hours of one service, or null when they cannot be read. Blocking. */
+fun fetchDayDetail(connection: Connection, id: Int): ServiceDetail? =
+    (get(connection, "/api/device/services/$id?range=24h") as? Answer.Body)
+        ?.let { parseServiceDetail(it.text) }
+        ?.takeIf { it.serviceId == id }
+
+private fun get(connection: Connection, path: String): Answer {
     var http: HttpURLConnection? = null
     return try {
-        http = (URL(connection.url + STATUS_PATH).openConnection() as HttpURLConnection).apply {
+        http = (URL(connection.url + path).openConnection() as HttpURLConnection).apply {
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
             // A redirect could carry the token somewhere else.
@@ -29,17 +48,13 @@ fun fetchStatus(connection: Connection): FetchResult {
             setRequestProperty("Authorization", "Bearer ${connection.token}")
         }
         when (http.responseCode) {
-            200 -> {
-                val body = http.inputStream.use { it.readNBytesCompat(MAX_BYTES) }.decodeToString()
-                parseStatus(body)?.let { FetchResult.Success(it, body) }
-                    ?: FetchResult.Failed(Failure.INVALID_ANSWER)
-            }
-            401 -> FetchResult.Failed(Failure.UNAUTHORIZED)
-            429 -> FetchResult.Failed(Failure.RATE_LIMITED)
-            else -> FetchResult.Failed(Failure.UNREACHABLE)
+            200 -> Answer.Body(http.inputStream.use { it.readNBytesCompat(MAX_BYTES) }.decodeToString())
+            401 -> Answer.Refused(Failure.UNAUTHORIZED)
+            429 -> Answer.Refused(Failure.RATE_LIMITED)
+            else -> Answer.Refused(Failure.UNREACHABLE)
         }
     } catch (_: IOException) {
-        FetchResult.Failed(Failure.UNREACHABLE)
+        Answer.Refused(Failure.UNREACHABLE)
     } finally {
         http?.disconnect()
     }
