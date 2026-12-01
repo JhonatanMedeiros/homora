@@ -20,7 +20,9 @@ any store: you install their APK files yourself.
 A token reads, and cannot change, the names of your services, their state (including slow ones), maintenance and
 incidents in progress, groups, favorites, icons, the **addresses** of each card and its extra links, and the history of
 each service: availability, latency and when its latest incidents started and ended, and maintenance windows
-without their notes. It does not read check addresses,
+without their notes. With a source set up, it also reads the name,
+state and load of your [hosts](#hosts-and-containers-on-the-phone) and the names of containers and machines needing
+attention. It does not read check addresses,
 check settings, failure details, descriptions or passwords, and a user or password written inside an address is removed.
 
 Every token receives this, including those created before addresses were added. Whoever has a token learns what you run
@@ -41,6 +43,12 @@ To update, install the newer file over the current app; the connection is kept. 
 such as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed
 a build of your own, uninstall it once, from the phone and the watch, and connect again.
 
+Once a day, while open, a phone app from a release asks GitHub for the latest release. When a newer one carries the
+phone file, a notice on **Services** and under **Settings › About** links to its page; **Dismiss** hides it on
+**Services** until the next version. The app downloads and installs nothing. The request sends nothing about your server
+or services, but GitHub sees the phone's network address, as with any visit. Builds of your own do not ask, and neither
+does the watch app.
+
 ## Connect
 
 1. In Homora, open **Settings › Devices**, name the device and select **Create token**. The token and its QR code are
@@ -50,8 +58,9 @@ a build of your own, uninstall it once, from the phone and the watch, and connec
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
-The phone app has three sections at the bottom: **Services**, **Incidents** and **Settings**. Settings has the server
-address, **Send to watch**, **Disconnect**, the theme, the widgets, the notifications and the app version.
+The phone app has these sections at the bottom: **Services**, **Incidents**, **Hosts** (only when the server has a
+source of them) and **Settings**. Settings has the servers, **Send to watch**, the theme, the widgets, the notifications
+and the app version.
 
 **Disconnect** on the phone erases the connection, the last answer, your favorites and the notifications from the phone
 and the connection from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a
@@ -59,6 +68,18 @@ lost device, revoke its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
+## More than one server
+
+Under **Settings › Servers**, **Add server** connects another Homora, up to five, in the same ways as the first. Tap a
+server to use it, and give it a name in the field below; otherwise it is called by its address. The app, the widgets,
+the notifications and the watch all follow the server **in use**: there is no separate choice for the widgets or the
+watch.
+
+Each server keeps its own token and your favorites on the phone. Switching removes the notifications shown, takes a new
+starting point for the next ones and, if the widgets showed a group, shows all services. Only the server in use is
+checked. The watch's own favorites start again when it receives another server. **Remove this server** erases the one in
+use and moves to the next.
 
 ## Services on the phone
 
@@ -79,6 +100,14 @@ The **Services** section shows a summary and a card for each service, in the sam
 
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.
+
+## Hosts and containers on the phone
+
+A **Hosts** section appears when the server has a [Proxmox connection](integrations-and-widgets.md) or
+[Docker container state](docker-discovery.md#container-state) turned on. It shows processor, memory and disk of each
+host, marking use of 90% or more, and the containers and machines that need attention: Docker containers that are
+unhealthy, restarting or dead, and a stopped virtual machine or LXC container that a card says it runs on. A source that
+cannot be read or is outdated is named, and nothing is assumed about it. Nothing can be started, stopped or restarted.
 
 ## Services on the watch
 

@@ -3,5 +3,11 @@
 module.exports = ({ config }) => {
   const { HOMORA_VERSION: version, HOMORA_VERSION_CODE: versionCode } = process.env;
   if (!version || !versionCode) return config;
-  return { ...config, version, android: { ...config.android, versionCode: Number(versionCode) } };
+  return {
+    ...config,
+    version,
+    // Only a release looks for a newer one.
+    extra: { ...config.extra, release: true },
+    android: { ...config.android, versionCode: Number(versionCode) },
+  };
 };

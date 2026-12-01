@@ -2485,6 +2485,15 @@ restart without opening the app, a background widget refresh, and a tap opening 
 phone, notifications on a watch, favorites only and the grouped notification on a device, Portuguese on the device, and
 delays over long periods.
 
+On 2026-12-01 the phone app gained a Hosts section (host load and containers needing attention, [ADR
+0040](decisions/0040-hosts-on-the-phone.md)), up to five servers with one in use, and a daily notice
+of a newer release. Verified with automated tests and on an Android 15 test emulator against local
+demonstration servers: updating over the previous build kept the connection and a favorite; the
+notice for the published release, its dismissal, attention containers from a pushed Docker state,
+and adding, switching, renaming and removing servers worked. Not verified: a Proxmox source or a
+real Docker engine, the look of the new screens (the test image takes no screenshots), opening the
+release page, widgets and the watch after changing servers, physical devices and screen readers.
+
 ### Docker container state visibility (#356)
 
 [ADR 0036](decisions/0036-docker-container-state.md) records the design: a per-source opt-in, separate runtime and

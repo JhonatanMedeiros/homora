@@ -5,9 +5,11 @@ import {
   isOpenableUrl,
   deviceServicePath,
   parseDeviceServiceDetail,
+  parseDeviceHosts,
   parseDeviceIncidents,
   parseDeviceStatus,
   readDevicePairing,
+  type DeviceHosts,
   type DeviceIncidents,
   type DeviceServiceDetail,
   type DeviceStatus,
@@ -154,5 +156,31 @@ describe('pairing code', () => {
       devicePairing('https://homora.example.com', 'hmd_short'),
     ])
       expect(readDevicePairing(text)).toBeNull();
+  });
+});
+
+describe('device hosts contract', () => {
+  const hosts = () => fixture('hosts') as DeviceHosts;
+
+  it('reads the answer of the current server unchanged', () => {
+    expect(parseDeviceHosts(hosts())).toEqual(hosts());
+  });
+
+  it('never reads a missing list as everything being fine', () => {
+    for (const list of ['hosts', 'attention', 'problems'])
+      expect(parseDeviceHosts({ ...hosts(), [list]: undefined })).toBeNull();
+    expect(parseDeviceHosts({ ...hosts(), version: 2 })).toBeNull();
+  });
+
+  it('drops what it does not understand, and reports no load rather than a wrong one', () => {
+    const answer = hosts();
+    const parsed = parseDeviceHosts({
+      ...answer,
+      hosts: [{ ...answer.hosts[0], cpu: 4, memory: { used: 1, total: 0 } }, { name: 'x' }],
+      attention: [{ ...answer.attention[0], state: 'paused' }],
+      problems: [{ ...answer.problems[0], condition: 'fine' }],
+    });
+    expect(parsed?.hosts).toEqual([{ ...answer.hosts[0], cpu: null, memory: null }]);
+    expect([parsed?.attention, parsed?.problems]).toEqual([[], []]);
   });
 });

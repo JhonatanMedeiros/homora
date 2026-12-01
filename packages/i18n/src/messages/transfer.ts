@@ -74,7 +74,7 @@ export const en = {
   'push.refresh': 'Refresh sources',
   'push.review': 'Review suggestions',
   'push.revoke': 'Revoke token',
-  'dockerState.local': 'Share container state with widgets',
+  'dockerState.local': 'Share container state with widgets and device apps',
   'dockerState.localHint':
     'Lets the Docker containers widget show the names, state and healthcheck of every container on this host, stopped ones included. Label a container homora.state=false to leave it out.',
   'dockerState.turnOn': 'Turn on container state',
@@ -325,7 +325,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'push.refresh': 'Atualizar fontes',
   'push.review': 'Revisar sugestões',
   'push.revoke': 'Revogar token',
-  'dockerState.local': 'Compartilhar o estado dos containers com widgets',
+  'dockerState.local': 'Compartilhar o estado dos containers com widgets e apps de dispositivo',
   'dockerState.localHint':
     'Permite que o widget de containers Docker mostre nomes, estado e healthcheck de todos os containers deste host, inclusive os parados. Use a label homora.state=false para deixar um de fora.',
   'dockerState.turnOn': 'Ligar estado dos containers',

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
-  "features": ["cards", "service-detail", "incidents"],
+  "features": ["cards", "service-detail", "incidents", "hosts"],
   "summary": {
     "total": 4,
     "online": 2,

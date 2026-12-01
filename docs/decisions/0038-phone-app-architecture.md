@@ -26,7 +26,10 @@ only.
   pins and are never sent back.
 - **Icons travel inside the app.** Brand logos are bundled assets drawn with `expo-image`; `lucide:name` icons are
   generated data drawn with `react-native-svg`. An image address is requested only from the connected server.
-- **Connections are stored as a list**, showing the first. The single object stored by 0.8 is read as a list of one.
+- **Connections are stored as a list** of up to five, the first one in use, each with an optional name. The single
+  object stored by 0.8 is read as a list of one. The app, widgets, notifications and watch follow the one in use: one
+  choice to understand, and one background check. Changing it drops the stored answer and notifications; favorites are
+  kept by server.
 - **A theme provider** supplies the shared design tokens ([ADR 0035](0035-cross-platform-design.md)). The choice is
   system, light or dark and applies to native dialogs. Widgets receive both palettes and the choice, because their layout
   runs outside the app; with "system" they follow the home screen when they are next drawn.
@@ -43,6 +46,9 @@ only.
   for push, launcher badges and install referrer are blocked.
 - **WorkManager 2.11.2 or newer** is required by a config plugin. With the 2.10 that `expo-background-task` asks for,
   Android 15 ran the check of a living process while its network was blocked, and it failed to reach the server.
+- **Release builds look for a newer version** once a day, asking the GitHub API for the latest release of the project,
+  directly and without credentials. Asking the server instead would tie the notice to a server update. Only a final
+  release with the phone file counts, only a page of the project's releases is linked, and nothing is downloaded.
 - **Logic stays in pure modules** tested with Node, without a device.
 
 ## Consequences

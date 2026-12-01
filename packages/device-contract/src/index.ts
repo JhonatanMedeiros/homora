@@ -1,3 +1,4 @@
+export * from './hosts.js';
 export * from './pairing.js';
 export * from './incidents.js';
 export * from './parse.js';

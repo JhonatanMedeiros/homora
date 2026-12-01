@@ -1,3 +1,4 @@
+import { DEVICE_HOSTS_PATH } from './hosts.js';
 import { DEVICE_INCIDENTS_PATH } from './incidents.js';
 import { DEVICE_SERVICE_PATH } from './service-detail.js';
 
@@ -13,6 +14,7 @@ export const DEVICE_READ_PATHS: readonly string[] = [
   DEVICE_STATUS_PATH,
   DEVICE_SERVICE_PATH,
   DEVICE_INCIDENTS_PATH,
+  DEVICE_HOSTS_PATH,
 ];
 
 /** The watch app reads at most 1 MB; the server leaves out optional data to stay below this. */
@@ -24,8 +26,9 @@ export type Availability = 'available' | 'unavailable' | 'unknown';
  * What the server can answer beyond the first version of the contract; an app ignores the names it
  * does not know. `cards`: groups, favorites, degraded state, icons and addresses. `service-detail`:
  * availability, latency and incidents of one service. `incidents`: outages and maintenance of all.
+ * `hosts`: load of hosts and containers in trouble, offered only when a source of them exists.
  */
-export const DEVICE_FEATURES = ['cards', 'service-detail', 'incidents'] as const;
+export const DEVICE_FEATURES = ['cards', 'service-detail', 'incidents', 'hosts'] as const;
 export type DeviceFeature = (typeof DEVICE_FEATURES)[number];
 
 /** Groups come in the order of the web: by page, then by the group's place on it. */

@@ -23,6 +23,8 @@ type Card = {
 };
 
 export type DeviceStatusSources = {
+  /** Whether any source of hosts or containers is set up. */
+  hosts: boolean;
   services: readonly Card[];
   groups: readonly { id: number; name: string; position: number; pageId: number | null }[];
   /** In the order of the web. */
@@ -114,7 +116,7 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
   return withinLimit({
     version: 1,
     generatedAt: new Date(now).toISOString(),
-    features: [...DEVICE_FEATURES],
+    features: DEVICE_FEATURES.filter((feature) => feature !== 'hosts' || sources.hosts),
     summary: {
       total: rows.length,
       online: count('available'),
