@@ -42,7 +42,7 @@ test('sends only discovery labels, strips environment and unrelated labels', () 
       { Id: 'a'.repeat(64), Names: ['/one'], Labels: { 'homora.url': 'https://example.test' } },
     ],
   });
-  assert.throws(() => selectInventory(Array(1001).fill({})));
+  assert.throws(() => selectInventory(Array.from({ length: 1001 }, () => ({}))));
   assert.throws(() => selectInventory([{ Id: 'bad', Names: [] }]));
 });
 test('requires an HTTPS origin and a valid token before connecting', async () => {

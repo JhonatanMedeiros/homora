@@ -113,9 +113,7 @@ it('marks slow periods and says why a failed period failed, by click and by keyb
     />,
   );
   const group = screen.getByRole('group', { name: /99,42%/ });
-  const states = [...group.querySelectorAll('[data-state]')].map((bar) =>
-    bar.getAttribute('data-state'),
-  );
+  const states = [...group.querySelectorAll('[data-state]')].map((bar) => bar.dataset.state);
   expect(states).toEqual(['up', 'slow', 'down', 'unknown']);
   const rect = {
     left: 0,

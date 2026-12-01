@@ -35,7 +35,9 @@ export function useAgentWorkspace(
 
   useEffect(() => {
     fetch('/api/proposal-settings')
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error('unavailable')),
+      )
       .then((data: { ttlMinutes: number }) => setTtl(String(data.ttlMinutes)))
       .catch(() => setMessage(t('agents.ttlFailed')));
   }, []);
@@ -116,7 +118,7 @@ export function useAgentWorkspace(
         .then((response) =>
           response.ok
             ? readJson(response, listOf(objectOf<Agent>({ id: 'string' })))
-            : Promise.reject(),
+            : Promise.reject(new Error('unavailable')),
         )
         .then((agentData) => {
           if (!active || reviewLock.current || version !== loadVersion.current) return;

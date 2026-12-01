@@ -7,7 +7,7 @@ const label = (labels: Record<string, unknown>, ...keys: string[]) => {
     const value = labels[key];
     if (typeof value === 'string' && value.trim()) return value;
   }
-  return undefined;
+  return;
 };
 
 /** `note` explains that the address came from a label and may not open in the browser. */
@@ -32,11 +32,11 @@ const MAX_SKIPPED = 100;
 export function addressNote(url: string): DiscoveryEntry['note'] {
   let host: string;
   try {
-    host = new URL(url).hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    host = new URL(url).hostname.toLowerCase().replaceAll(/^\[|\]$/g, '');
   } catch {
     return undefined;
   }
-  if (host === 'localhost' || host === '::1' || host === '0.0.0.0' || /^127\./.test(host))
+  if (host === 'localhost' || host === '::1' || host === '0.0.0.0' || host.startsWith('127.'))
     return 'loopback';
   if (!host.includes('.') && !host.includes(':')) return 'internal-name';
   return undefined;
@@ -111,8 +111,7 @@ export function parseDocker(
       },
       path,
     );
-    if (group.services.length > before)
-      owner.set(group.services[group.services.length - 1], { id, container });
+    if (group.services.length > before) owner.set(group.services.at(-1)!, { id, container });
     // A rejected container must not leave an empty group behind to be created on import.
     else if (group.services.length === 0) collector.groups.delete(group.name);
   });

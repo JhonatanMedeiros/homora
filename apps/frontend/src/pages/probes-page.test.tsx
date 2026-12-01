@@ -30,7 +30,7 @@ function stub(probes: Probe[], failWith?: { status: number; body: unknown }) {
       writes.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : null });
       if (failWith) return new Response(JSON.stringify(failWith.body), { status: failWith.status });
       if (method === 'DELETE') {
-        probes.splice(0, probes.length);
+        probes.splice(0);
         return new Response(null, { status: 204 });
       }
       if (method === 'POST') probes.push({ ...wan, ...(writes.at(-1)!.body as object), id: 8 });

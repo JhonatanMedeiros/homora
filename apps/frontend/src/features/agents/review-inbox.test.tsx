@@ -27,7 +27,7 @@ function inbox(pending: Proposal[], onReview = vi.fn(), onApproveMany = vi.fn())
     <ReviewInbox
       pending={pending}
       agentName={() => 'Assistente'}
-      serviceFor={() => undefined}
+      serviceFor={() => {}}
       onReview={onReview}
       onApproveMany={onApproveMany}
       renderProposal={(p) => <p>Detalhe {p.id}</p>}
@@ -77,7 +77,8 @@ it('selects from the queue and rejects the selected proposal with R', () => {
 
 it('ignores the shortcuts while typing', () => {
   const { onReview } = setup();
-  const field = document.body.appendChild(document.createElement('input'));
+  const field = document.createElement('input');
+  document.body.append(field);
   fireEvent.keyDown(field, { key: 'r' });
   expect(onReview).not.toHaveBeenCalled();
   field.remove();
