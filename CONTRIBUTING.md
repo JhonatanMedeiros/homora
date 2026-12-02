@@ -36,9 +36,26 @@ do not use personal data or production databases in tests.
 
 ## AI agent skills
 
-The repository ships skills for coding agents in `.agents/skills/`, also linked from `.claude/skills/`
-and `.hermes/skills/`. They are optional: they order the steps of common tasks and point to the
-documentation, which remains the source of truth.
+The repository ships skills for coding agents. They are optional: they order the steps of common tasks
+and point to the documentation, which remains the source of truth.
+
+Each skill lives once in `.agents/skills/`, which Codex and Antigravity read. Claude Code reads
+`.claude/skills/` and Hermes reads `.hermes/skills/`, where each skill is a symbolic link to that
+folder; `scripts/test/agent-docs.test.mjs` fails when a link is missing. A skill that must be called
+explicitly sets `disable-model-invocation: true` in its `SKILL.md` for Claude Code and
+`policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
+
+Third-party skills:
+
+- `shadcn` and `improve-codebase-architecture` come from `npx skills` and are recorded in
+  `skills-lock.json`.
+- `playwright-trace` comes from Playwright; see [maintaining the end-to-end tests](docs/maintainers/e2e.md).
+- `impeccable` writes a different copy for each agent, because the commands differ (`/impeccable` in
+  Claude Code, `$impeccable` in Codex): `.claude/`, `.agents/` (Codex), `.agent/` (Antigravity),
+  `.hermes/` and `.github/` (Copilot). Update all of them together, without touching the hooks that
+  are already committed, and with telemetry off:
+  `DO_NOT_TRACK=1 npx impeccable@<version> install --project --yes --force --no-hooks --providers=claude,codex,antigravity,hermes,copilot`.
+  Review the diff before committing, in particular `scripts/impeccable`, which the hooks run.
 
 | Skill                | Use it to                                                        |
 | -------------------- | ---------------------------------------------------------------- |
@@ -46,9 +63,10 @@ documentation, which remains the source of truth.
 | `homora-integration` | Create or change a service integration                           |
 | `homora-widget`      | Create or change a local widget                                  |
 | `homora-migration`   | Change the database schema without losing data                   |
+| `homora-e2e`         | Add or debug the end-to-end tests                                |
 | `homora-release`     | Prepare and verify a release (maintainers; invoke it explicitly) |
 
-In Claude Code, type `/homora-pr`, for example. With other agents, ask for the skill by name or
+In Claude Code, type `/homora-pr`, for example; in Codex, `$homora-pr`. With other agents, ask for the skill by name or
 point the agent to its `SKILL.md`. When a documented process changes, update the matching skill.
 
 ## Submitting Changes

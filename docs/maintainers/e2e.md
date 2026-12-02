@@ -1,0 +1,68 @@
+# Maintaining the end-to-end tests
+
+The end-to-end tests in `e2e/` drive a real browser against the `homora` Docker image, the one users
+install. They cover what the unit tests cannot: the frontend and the API talking to each other, nginx,
+the container's start-up and its volume. They are not a second copy of the unit tests; a rule that a
+Vitest test can check belongs there.
+
+## Running them
+
+Docker and Node (the version in `.nvmrc`) are required.
+
+```sh
+pnpm exec playwright install chromium --only-shell   # once
+pnpm test:e2e:build                                  # builds the image as homora-e2e:local
+pnpm test:e2e
+```
+
+Rebuild the image after changing application code: the tests exercise the image, not the working
+tree. To test another image, set `HOMORA_E2E_IMAGE`. `HOMORA_E2E_WORKERS` changes the number of
+parallel workers (default 2). The suite runs in about 40 seconds.
+
+These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
+pull requests, in the `docker (homora)` job, against the image that job has just built.
+
+With a coding agent, invoke the [`homora-e2e` skill](https://github.com/JhonatanMedeiros/homora/blob/main/.agents/skills/homora-e2e/SKILL.md); this guide remains the source of truth.
+
+The `playwright-trace` skill, from Playwright itself, lets an agent read a failure's trace from the
+command line. Like every skill in `.agents/skills`, it reaches Codex and Antigravity there and Claude
+Code and Hermes through the links in `.claude/skills` and `.hermes/skills`. It comes from the installed
+package, so `scripts/test/playwright-skills.test.mjs` fails when an update changes it: regenerate it
+with `pnpm exec playwright init-skills --loop agents` in an empty folder and copy
+`playwright-trace` over the repository's copy. The other skills that command installs are left out:
+`playwright-cli` needs a separate global package, and components are tested with Vitest.
+
+## How it works
+
+- Every test starts its own container with an empty volume, its own network and a free port, and a
+  small HTTP target on that network that the test can stop. Nothing is shared, so tests run in
+  parallel and in any order.
+- Everything the tests create carries the label `homora.e2e=true`. The next run removes what an
+  interrupted run left behind.
+- Retries are off. A failure keeps a trace, a screenshot and the container log; in CI they are
+  uploaded as the `e2e-report` artifact.
+- The accounts and addresses are synthetic and live only inside the throwaway containers.
+
+## Writing a test
+
+- Start from a user's goal and check its visible result. Find elements by role and accessible name, as
+  the interface presents them; do not add test identifiers to the product for this.
+- Wait for something observable. Never wait for `networkidle`, because the interface keeps requests
+  open, and never sleep.
+- Homora answers only its own origin, so the instance sets `HOMORA_ALLOWED_ORIGINS` to the published
+  port. A test that opens another origin fails by design.
+- Docker networks are private ranges, so a service that monitors a container must allow private
+  networks (`allowPrivate` in `addService`).
+- The shortest check interval is 30 seconds and the monitor looks for due checks every 10, so a status
+  change takes about 35 seconds. The page refreshes statuses once a minute; `expectStatusCount` reloads
+  to ask sooner. Keep such tests few.
+- Do not widen a timeout or add a retry to pass. Find the cause.
+
+## What is covered, and what is not
+
+Covered: first access and sign-in, persistence across reloads and a restart, export and import into an
+empty instance, and a service going online and then offline.
+
+Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
+Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not
+all at once.

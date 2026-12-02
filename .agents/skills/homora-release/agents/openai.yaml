@@ -1,0 +1,6 @@
+interface:
+  display_name: "Homora release"
+  short_description: "Prepare and verify a Homora release (maintainers)"
+# Codex ignores `disable-model-invocation` in SKILL.md; this is its way to require an explicit call.
+policy:
+  allow_implicit_invocation: false

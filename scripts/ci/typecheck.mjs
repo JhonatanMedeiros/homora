@@ -1,6 +1,7 @@
 // Type-checks the whole workspace with the native compiler: the libraries are emitted first (their
 // `dist` is what the apps resolve), then the apps and any `tsconfig.tests.json` project are checked
-// in parallel. Apps and test projects are discovered, so a new one needs no change here.
+// in parallel. Apps and test projects are discovered, so a new one needs no change here; the
+// end-to-end tests have their own project.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 
@@ -21,4 +22,5 @@ await run('node', ['scripts/ci/build-packages.mjs']);
 await Promise.all([
   ...found('apps', 'tsconfig.json').map((project) => run(tsc, ['-p', project, '--noEmit'])),
   ...found('packages', 'tsconfig.tests.json').map((project) => run(tsc, ['-p', project])),
+  run(tsc, ['-p', 'e2e/tsconfig.json']),
 ]);

@@ -16,6 +16,9 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 - **Gate:** `pnpm check:changed` checks format, lint and types on your branch, then runs the script
   tests and the tests your diff can reach, printing only failures. Run it when you are done editing.
 - **Broad changes:** `pnpm check` (everything) and `pnpm build`.
+- **End to end:** `pnpm test:e2e:build` then `pnpm test:e2e` (needs Docker); run it when a change
+  touches the image, nginx, start-up, authentication or the frontend and API contract. CI runs it
+  on pull requests. See [the guide](docs/maintainers/e2e.md).
 - Never use `--no-verify`, retry or skip a test, widen a timeout or raise a CI budget to get a green
   result: find the cause.
 - When delivering, say what changed, how it was validated and what was not verified. Do not claim
@@ -92,12 +95,12 @@ Read what the task touches, not everything.
 | Writing or reviewing tests                    | [test anti-patterns](docs/agent-refs/test-antipatterns.md)                                                |
 | Hit by a surprising tool or build failure     | [footguns](docs/agent-refs/footguns.md)                                                                   |
 | Changing the documentation site               | [documentation guide](docs/maintainers/documentation.md)                                                  |
-| Changing CI                                   | [maintaining CI](docs/maintainers/ci.md)                                                                  |
+| Changing CI                                   | [maintaining CI](docs/maintainers/ci.md), [end-to-end tests](docs/maintainers/e2e.md)                     |
 | Checking progress or history of a decision    | search [evolution plan](docs/evolution.md) and [decision records](docs/decisions); do not read them whole |
 
 ## Task skills
 
-Skills for pull requests, integrations, widgets, database migrations and releases live in
+Skills for pull requests, integrations, widgets, database migrations, end-to-end tests and releases live in
 `.agents/skills/homora-*`. Use the one that matches the task, and update it when its documented
 process changes. The documentation they reference remains the source of truth.
 
