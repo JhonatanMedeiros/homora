@@ -13,6 +13,7 @@
   "dependencies": {
     "@better-auth/passkey": "1.7.28",
     "@fastify/rate-limit": "^11.3.0",
+    "@homora/checks": "workspace:*",
     "@homora/db": "workspace:*",
     "@homora/device-contract": "workspace:*",
     "@homora/i18n": "workspace:*",

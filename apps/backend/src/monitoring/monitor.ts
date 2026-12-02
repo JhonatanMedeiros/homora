@@ -10,10 +10,10 @@ import {
   PingUnavailableError,
   type CheckResult,
   type ServiceStatus,
-} from './probe.js';
+} from '@homora/checks';
 
-export { classify, checkService, PingUnavailableError, CERT_WARNING_DAYS } from './probe.js';
-export type { CheckResult, ServiceStatus, StatusReason } from './probe.js';
+export { classify, checkService, PingUnavailableError, CERT_WARNING_DAYS } from '@homora/checks';
+export type { CheckResult, ServiceStatus, StatusReason } from '@homora/checks';
 
 const unchecked = (): ServiceStatus => ({
   status: 'unknown',

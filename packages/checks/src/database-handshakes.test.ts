@@ -1,14 +1,13 @@
 import net from 'node:net';
 import type { DatabaseCheckType } from '@homora/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { authorizeDestination } from '../network/index.js';
+import { authorizeDestination } from './network-policy.js';
 import { databaseHandshake, readAnswer } from './database-handshakes.js';
-import { checkService } from './probe.js';
+import { checkService } from './check-service.js';
 
-vi.mock('../network/network-policy.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../network/network-policy.js')>()),
-  authorizeDestination:
-    vi.fn<(typeof import('../network/network-policy.js'))['authorizeDestination']>(),
+vi.mock('./network-policy.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./network-policy.js')>()),
+  authorizeDestination: vi.fn<(typeof import('./network-policy.js'))['authorizeDestination']>(),
 }));
 
 /** A fake server that answers the first bytes it receives (or the connection, for MySQL). */

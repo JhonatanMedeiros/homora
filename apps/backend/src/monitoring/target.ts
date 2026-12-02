@@ -1,5 +1,5 @@
 import type { MonitoringService } from './service-source.js';
-import { isNonHttp } from './probe.js';
+import { isNonHttp } from '@homora/checks';
 
 /** Resolve the address actually checked, including the card's optional path override. */
 export function resolveCheckTarget(
