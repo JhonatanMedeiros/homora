@@ -53,6 +53,8 @@ type Options = {
   /** The provider the `HOMORA_OIDC_*` variables define, if any. */
   environment: OidcConfig | undefined;
   redirectOrigin: string;
+  /** Lets tests probe a mock provider served over HTTP on loopback; never set by the server. */
+  allowLoopbackHttp?: boolean;
   log: Log;
 };
 
@@ -68,6 +70,7 @@ export function createOidcManager({
   auth,
   environment,
   redirectOrigin,
+  allowLoopbackHttp = false,
   log,
 }: Options) {
   const row = () =>
@@ -127,7 +130,7 @@ export function createOidcManager({
     if (!issuer) return Promise.resolve(health);
     if (probing && probedIssuer === issuer) return probing;
     probedIssuer = issuer;
-    const run = probeOidcProvider(issuer).then((failure) => {
+    const run = probeOidcProvider(issuer, { allowLoopbackHttp }).then((failure) => {
       const result: OidcHealth = {
         status: failure ? 'failing' : 'ok',
         failure,

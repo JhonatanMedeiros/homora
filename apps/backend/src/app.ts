@@ -300,17 +300,6 @@ export function createApp(
       return reply.code(401).send(errorBody('auth-required'));
   });
 
-  registerMcpHttp(
-    app,
-    sqlite,
-    proposals,
-    vault,
-    db,
-    dockerSource,
-    allowedOrigins,
-    options.apiPort ?? 3000,
-  );
-
   const releaseNotes = createReleaseNotes();
   app.get('/api/release-notes', async (_request, reply) => {
     if (options.developmentMocks === true) return { feed: DEMO_RELEASE_FEED, demo: true };
@@ -365,6 +354,7 @@ export function createApp(
     environment: options.oidc,
     redirectOrigin:
       options.oidc?.redirectOrigin ?? options.oidcRedirectOrigin ?? `http://localhost:${webPort}`,
+    allowLoopbackHttp: options.oidcAllowLoopbackHttp === true,
     log,
   });
   // Not awaited: startup never waits for the provider.
@@ -390,6 +380,16 @@ export function createApp(
     (id) => invalidateIntegrationWidgetCache(id),
   );
   invalidateDeletedConnection = connections.invalidateConnection;
+  registerMcpHttp(
+    app,
+    sqlite,
+    proposals,
+    vault,
+    connections,
+    dockerSource,
+    allowedOrigins,
+    options.apiPort ?? 3000,
+  );
   registerNotificationRoutes(app, notifications);
   registerInboxRoutes(app, inbox);
   registerPageRoutes(app, createPages(sqlite), auth, audit);
