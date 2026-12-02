@@ -99,10 +99,11 @@ jobs:
           cache-to: type=gha,scope=${{ matrix.target }},mode=max
       - if: env.E2E == 'true'
         uses: ./.github/actions/setup
-      # The browsers are downloaded on every run: restoring a cache takes as long as the download,
-      # and the system libraries cannot be cached.
+      # The browser is downloaded on every run: restoring a cache takes as long as the download.
+      # No --with-deps: the runner already has the libraries the headless shell needs, and that
+      # option only added fonts through apt, whose mirror once took over 7 minutes for them.
       - if: env.E2E == 'true'
-        run: pnpm exec playwright install chromium --only-shell --with-deps
+        run: pnpm exec playwright install chromium --only-shell
       - if: env.E2E == 'true'
         run: node scripts/ci/budget.mjs 90 e2e -- pnpm test:e2e
       - if: ${{ failure() && env.E2E == 'true' }}
