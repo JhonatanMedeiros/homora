@@ -54,6 +54,13 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port,
       strictPort: true,
+      // The same security headers as the image's nginx and the backend (see SECURITY.md).
+      headers: {
+        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "frame-ancestors 'none'",
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+      },
       proxy: {
         '/api': `http://127.0.0.1:${apiPort}`,
         '/mcp': `http://127.0.0.1:${apiPort}`,

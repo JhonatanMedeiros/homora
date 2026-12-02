@@ -58,6 +58,9 @@ describe('OIDC sign-in', () => {
       const signed = await t.oidcSignIn();
       expect(signed.back.statusCode).toBe(302);
       expect(signed.back.headers.location).toBe('/');
+      // The provider's return keeps its stricter policy over the one every response gets.
+      expect(signed.back.headers['referrer-policy']).toBe('no-referrer');
+      expect(signed.back.headers['x-frame-options']).toBe('DENY');
       expect((await t.call('GET', '/api/account', undefined, signed.session)).statusCode).toBe(200);
       const log = t.events();
       expect(log.some((e) => e.action === 'oidc-link' && e.result === 'ok')).toBe(true);
