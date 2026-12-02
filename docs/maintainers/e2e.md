@@ -22,6 +22,8 @@ parallel workers (default 2). The suite runs in about 40 seconds.
 These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
 pull requests, in the `docker (homora)` job, against the image that job has just built.
 
+With a coding agent, invoke the [`homora-e2e` skill](https://github.com/JhonatanMedeiros/homora/blob/main/.agents/skills/homora-e2e/SKILL.md); this guide remains the source of truth.
+
 ## How it works
 
 - Every test starts its own container with an empty volume, its own network and a free port, and a

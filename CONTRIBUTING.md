@@ -46,6 +46,7 @@ documentation, which remains the source of truth.
 | `homora-integration` | Create or change a service integration                           |
 | `homora-widget`      | Create or change a local widget                                  |
 | `homora-migration`   | Change the database schema without losing data                   |
+| `homora-e2e`         | Add or debug the end-to-end tests                                |
 | `homora-release`     | Prepare and verify a release (maintainers; invoke it explicitly) |
 
 In Claude Code, type `/homora-pr`, for example. With other agents, ask for the skill by name or
