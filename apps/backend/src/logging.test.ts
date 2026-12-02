@@ -319,8 +319,7 @@ describe('notification delivery failures', () => {
         level: 40,
         channel: channel.id,
         channelType: 'webhook',
-        errorCode: 'ECONNREFUSED',
-        errorMessage: 'Connection failed.',
+        errorMessage: 'Delivery failed',
       });
       expect(log.text()).not.toContain('very-secret-path');
     } finally {

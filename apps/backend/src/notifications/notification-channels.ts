@@ -33,6 +33,8 @@ const channelSchema = z
     destination: z.string().max(2048).optional(),
     token: z.string().max(256).optional(),
     chatId: z.string().max(128).optional(),
+    signingSecret: z.string().max(256).optional(),
+    clearSigningSecret: z.boolean().optional(),
   })
   .strict();
 const secretsSchema = z
@@ -40,6 +42,7 @@ const secretsSchema = z
     destination: z.string().max(2048).optional(),
     token: z.string().max(256).optional(),
     chatId: z.string().max(128).optional(),
+    signingSecret: z.string().max(256).optional(),
   })
   .strict();
 type Vault = ReturnType<typeof createVault>;
@@ -82,7 +85,16 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
               // An empty token on edit keeps the stored one; there is no way to clear it but replacing the channel.
               token: data.token || previous.token,
             }
-          : { destination: data.destination || previous.destination };
+          : {
+              destination: data.destination || previous.destination,
+              ...(data.type === 'webhook'
+                ? {
+                    signingSecret: data.clearSigningSecret
+                      ? undefined
+                      : data.signingSecret || previous.signingSecret,
+                  }
+                : {}),
+            };
     if (data.type !== 'telegram') {
       if (!secret.destination) throw new Error('Destination required');
       const url = new URL(secret.destination);
