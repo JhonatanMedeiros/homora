@@ -43,8 +43,10 @@ test at least five times, and with two workers, before trusting it.
 
 ## Debug a failure
 
-- Locally, open the trace: `pnpm exec playwright show-trace e2e/test-results/<test>/trace.zip`. The
-  container log is attached as `homora.log`.
+- Read the trace from the command line with the `playwright-trace` skill (actions, failed requests,
+  console errors and the DOM at the failing step). A person can open it with
+  `pnpm exec playwright show-trace e2e/test-results/<test>/trace.zip`. The container log is attached
+  as `homora.log`.
 - In CI, download the `e2e-report` artifact from the failed `docker (homora)` job.
 - A container that does not become ready: `docker logs` of the `homora-e2e-*` container. nginx answers
   before the API, so a 502 only means the API has not started yet.

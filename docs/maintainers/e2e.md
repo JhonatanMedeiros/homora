@@ -24,6 +24,14 @@ pull requests, in the `docker (homora)` job, against the image that job has just
 
 With a coding agent, invoke the [`homora-e2e` skill](https://github.com/JhonatanMedeiros/homora/blob/main/.agents/skills/homora-e2e/SKILL.md); this guide remains the source of truth.
 
+The `playwright-trace` skill, from Playwright itself, lets an agent read a failure's trace from the
+command line. Like every skill in `.agents/skills`, it reaches Codex and Antigravity there and Claude
+Code and Hermes through the links in `.claude/skills` and `.hermes/skills`. It comes from the installed
+package, so `scripts/test/playwright-skills.test.mjs` fails when an update changes it: regenerate it
+with `pnpm exec playwright init-skills --loop agents` in an empty folder and copy
+`playwright-trace` over the repository's copy. The other skills that command installs are left out:
+`playwright-cli` needs a separate global package, and components are tested with Vitest.
+
 ## How it works
 
 - Every test starts its own container with an empty volume, its own network and a free port, and a
