@@ -36,7 +36,13 @@ it.each([false, true])(
 it('shows an unlinked version for builds without a release tag', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue(new Response(JSON.stringify({ version: '0.1.0', releaseTag: null }))),
+    vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ version: '0.1.0', releaseTag: null, commit: 'a1b2c3d4e5f6' }),
+        ),
+      ),
   );
   render(
     <AuthPage
@@ -45,6 +51,6 @@ it('shows an unlinked version for builds without a release tag', async () => {
       onSubmit={async () => false}
     />,
   );
-  expect(await screen.findByText('Versão 0.1.0')).toBeTruthy();
+  expect(await screen.findByText('Versão 0.1.0 · Build a1b2c3d')).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Versão 0.1.0' })).toBeNull();
 });

@@ -32,8 +32,18 @@ it('links the release even if the health endpoint reports an unhealthy status', 
 
 it('shows the version without a release link when no matching release tag is available', async () => {
   showVersion({ version: '0.1.0', releaseTag: 'v0.2.0' });
-  expect(await screen.findByText('Versão 0.1.0')).toBeTruthy();
+  expect(await screen.findByText('Versão 0.1.0 · Build não identificado')).toBeTruthy();
   expect(screen.queryByRole('menuitem', { name: 'Versão 0.1.0' })).toBeNull();
+});
+
+it('shows the commit of a build without a release tag', async () => {
+  showVersion({ version: '0.1.0', releaseTag: null, commit: 'a1b2c3d4e5f6' });
+  expect(await screen.findByText('Versão 0.1.0 · Build a1b2c3d')).toBeTruthy();
+});
+
+it('does not show invalid commit data', async () => {
+  showVersion({ version: '0.1.0', releaseTag: null, commit: 'unknown' });
+  expect(await screen.findByText('Versão 0.1.0 · Build não identificado')).toBeTruthy();
 });
 
 it('does not render invalid version data', async () => {
