@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createDatabase, getSqliteHandle, monitors, services } from './index.js';
+/** Undoes migration 0058 (remote agent checks), so older upgrade tests can start from before it. */
+const UNDO_AGENT_CHECKS = `
+  DROP TABLE agent_monitors;
+  DROP TABLE agent_checks;
+  ALTER TABLE measurement_incidents DROP COLUMN source_id;
+  ALTER TABLE docker_push_sources DROP COLUMN checks_received_at;
+`;
+
 /** Undoes migration 0057 (incident updates), so older upgrade tests can start from before it. */
 const UNDO_INCIDENT_UPDATES = `
   DROP TABLE incident_updates;
@@ -64,6 +72,7 @@ it('upgrades the monitoring view without changing cards, probes or history', asy
       DROP TABLE service_identities;
       DROP TABLE oidc_settings;
       DELETE FROM page_widgets WHERE type LIKE 'summary-%';
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
@@ -115,9 +124,9 @@ it('adds the sign-in provider settings without touching the account or its links
     const first = createDatabase(path);
     const sqlite = getSqliteHandle(first.db);
     const latest = sqlite
-      // Five migrations follow the one that creates `oidc_settings`; all six are undone.
+      // Six migrations follow the one that creates `oidc_settings`; all seven are undone.
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 5',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 6',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -125,6 +134,7 @@ it('adds the sign-in provider settings without touching the account or its links
       INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt) VALUES('a','subject','oidc-0123456789abcdef','u','2026-01-01','2026-01-01');
       DROP TABLE oidc_settings;
       DELETE FROM page_widgets WHERE type LIKE 'summary-%';
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
@@ -136,7 +146,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(6);
+      expect(upgraded.migrations.appliedNow).toBe(7);
       expect(db.prepare('SELECT providerId, userId FROM account').get()).toEqual({
         providerId: 'oidc-0123456789abcdef',
         userId: 'u',
@@ -233,13 +243,14 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     // The layout tables, the Summary widgets and every later migration are undone.
     const before = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 4',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 5',
       )
       .get() as { at: number };
     sqlite.exec(`
       DELETE FROM page_widgets;
       INSERT INTO pages(id,name,position) VALUES(9,'Lab',1);
       INSERT INTO page_widgets(id,page_id,type,name,config,version,size,position) VALUES(7,(SELECT id FROM pages LIMIT 1),'clock','Kitchen','{}',1,'wide',3);
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
@@ -251,7 +262,7 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(5);
+      expect(upgraded.migrations.appliedNow).toBe(6);
       expect(db.prepare('SELECT id,name,size,position FROM page_widgets WHERE id=7').get()).toEqual(
         { id: 7, name: 'Kitchen', size: 'wide', position: 3 },
       );
@@ -294,12 +305,13 @@ it('adds device tokens without touching existing monitors', async () => {
     // The migration that creates `device_tokens`, and the ones after it, are undone.
     const latest = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 2',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 3',
       )
       .get() as { at: number };
     sqlite.exec(`
       INSERT INTO monitors(id,name) VALUES(101,'card');
       INSERT INTO services(id,url,category,description) VALUES (101,'https://example.test/','Media','');
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
@@ -309,7 +321,7 @@ it('adds device tokens without touching existing monitors', async () => {
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(3);
+      expect(upgraded.migrations.appliedNow).toBe(4);
       expect(db.prepare('SELECT name FROM monitors WHERE id=101').get()).toEqual({ name: 'card' });
       expect(db.prepare('SELECT COUNT(*) AS n FROM device_tokens').get()).toEqual({ n: 0 });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
@@ -333,6 +345,7 @@ it('adds opt-in container state without touching existing Docker sources', async
     // Undo the migration that creates `docker_push_state` (0056) and the ones after it.
     sqlite.exec(`
       INSERT INTO docker_push_sources(id,name,token_hash,created_at,received_at,inventory_version,inventory) VALUES('s','NAS','hash',1,2,3,'{"containers":[]}');
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DELETE FROM __drizzle_migrations WHERE created_at >= 1796043081088;
@@ -341,7 +354,7 @@ it('adds opt-in container state without touching existing Docker sources', async
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
       expect(
         db
           .prepare('SELECT name,inventory_version AS version,inventory FROM docker_push_sources')
@@ -374,6 +387,7 @@ async function withIncidentUpdatesUpgrade(
   try {
     const first = createDatabase(path);
     getSqliteHandle(first.db).exec(`
+      ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DELETE FROM __drizzle_migrations WHERE created_at >= 1796256257720;
       INSERT INTO monitors(id,name) VALUES (7,'NAS');
@@ -394,7 +408,7 @@ async function withIncidentUpdatesUpgrade(
 
 it('keeps every existing incident automatic when incident updates arrive', async () => {
   await withIncidentUpdatesUpgrade((db, appliedNow) => {
-    expect(appliedNow).toBe(1);
+    expect(appliedNow).toBe(2);
     expect(
       db
         .prepare(
@@ -446,4 +460,69 @@ it('allows one open reported incident per monitor and checks incident updates', 
     expect(db.prepare('SELECT COUNT(*) AS n FROM incident_updates').get()).toEqual({ n: 0 });
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   });
+});
+
+/** A database at the schema before remote agent checks, with a source, its state and incidents. */
+function createBeforeAgentChecks(path: string) {
+  const first = createDatabase(path);
+  const sqlite = getSqliteHandle(first.db);
+  // Only the newest migration, which adds the agent checks, is undone.
+  const latest = sqlite
+    .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1')
+    .get() as { at: number };
+  sqlite.exec(`
+      ${UNDO_AGENT_CHECKS}
+      INSERT INTO docker_push_sources(id,name,token_hash,created_at,received_at,inventory_version,inventory) VALUES('s','NAS','hash',1,2,3,'{"containers":[]}');
+      INSERT INTO docker_push_state(source_id,payload,received_at) VALUES('s','{}',2);
+      INSERT INTO measurement_incidents(started_at,ended_at,reason,failing,measured,monitors) VALUES(10,20,'no-response',4,5,'[]');
+      INSERT INTO monitors(id,name,check_url) VALUES(7,'WAN','http://example.test');
+      DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
+    `);
+  first.close();
+}
+
+it('adds remote agent checks without touching sources or measurement incidents', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'homora-agent-checks-migration-'));
+  const path = join(directory, 'test.sqlite');
+  try {
+    createBeforeAgentChecks(path);
+    const upgraded = createDatabase(path);
+    try {
+      const db = getSqliteHandle(upgraded.db);
+      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(
+        db
+          .prepare(
+            'SELECT name,inventory_version AS version,checks_received_at AS checks FROM docker_push_sources',
+          )
+          .get(),
+      ).toEqual({ name: 'NAS', version: 3, checks: null });
+      expect(db.prepare('SELECT payload FROM docker_push_state').get()).toEqual({ payload: '{}' });
+      // Existing incidents were Homora's own: no measurer is recorded for them.
+      expect(
+        db.prepare('SELECT reason,failing,source_id AS sourceId FROM measurement_incidents').get(),
+      ).toEqual({ reason: 'no-response', failing: 4, sourceId: null });
+      expect(db.prepare('SELECT COUNT(*) AS n FROM agent_checks').get()).toEqual({ n: 0 });
+      db.exec(`
+        INSERT INTO agent_checks(source_id,key,name,type,interval) VALUES('s','nas-web','NAS web','http',60);
+        INSERT INTO agent_monitors(monitor_id,source_id,key) VALUES(7,'s','nas-web');
+      `);
+      expect(db.prepare('SELECT reported FROM agent_checks').get()).toEqual({ reported: 1 });
+      expect(() =>
+        db.exec("INSERT INTO agent_monitors(monitor_id,source_id,key) VALUES(8,'s','nas-web')"),
+      ).toThrow('UNIQUE');
+      // Removing the source takes its checks and links with it; the monitor row is the app's job.
+      db.exec("DELETE FROM docker_push_sources WHERE id='s'");
+      expect(db.prepare('SELECT COUNT(*) AS n FROM agent_checks').get()).toEqual({ n: 0 });
+      expect(db.prepare('SELECT COUNT(*) AS n FROM agent_monitors').get()).toEqual({ n: 0 });
+      expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    } finally {
+      upgraded.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

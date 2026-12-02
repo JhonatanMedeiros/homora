@@ -1,12 +1,14 @@
-import test from 'node:test';
+import type { AddressInfo } from 'node:net';
+import { it as test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync as readSync } from 'node:fs';
-import { selectInventory, selectState, publish, publishState } from '../docker-push-agent.mjs';
+import { collect, collectState, selectInventory, selectState } from './docker.js';
+import { publish, publishState } from './publish.js';
 
 test('maps container state exactly like the application and drops everything else', () => {
   const fixture = JSON.parse(
     readSync(
-      new URL('../../packages/widgets/src/docker-state.fixture.json', import.meta.url),
+      new URL('../../../packages/widgets/src/docker-state.fixture.json', import.meta.url),
       'utf8',
     ),
   );
@@ -51,14 +53,15 @@ test('requires an HTTPS origin and a valid token before connecting', async () =>
   await assert.rejects(publish('https://example.test', 'bad', { containers: [] }));
 });
 
-test('reads a Docker Unix socket and sends only selected data to verified HTTPS', async (t) => {
+test('reads a Docker Unix socket and sends only selected data to verified HTTPS', async ({
+  skip,
+}) => {
   const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const { execFileSync } = await import('node:child_process');
   const { createServer: createHttp } = await import('node:http');
   const { createServer: createHttps } = await import('node:https');
-  const { collect, collectState } = await import('../docker-push-agent.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'homora-agent-test-'));
   try {
     try {
@@ -84,7 +87,7 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
         { stdio: 'ignore' },
       );
     } catch {
-      t.skip('openssl unavailable');
+      skip('openssl unavailable');
       return;
     }
     const docker = createHttp((_req, res) => {
@@ -99,9 +102,9 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
         ]),
       );
     });
-    await new Promise((resolve) => docker.listen(join(dir, 'docker.sock'), resolve));
-    let received;
-    let path;
+    await new Promise<void>((resolve) => docker.listen(join(dir, 'docker.sock'), () => resolve()));
+    let received: { auth?: string; body: { containers: unknown[]; version?: number } } | undefined;
+    let path: string | undefined;
     const tls = createHttps(
       { key: readFileSync(join(dir, 'key')), cert: readFileSync(join(dir, 'cert')) },
       async (req, res) => {
@@ -113,25 +116,25 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
         res.end();
       },
     );
-    await new Promise((resolve) => tls.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) => tls.listen(0, '127.0.0.1', () => resolve()));
     try {
       const inventory = await collect(join(dir, 'docker.sock'));
-      const origin = `https://127.0.0.1:${tls.address().port}`;
+      const origin = `https://127.0.0.1:${(tls.address() as AddressInfo).port}`;
       await assert.rejects(publish(origin, 'a'.repeat(64), inventory));
       await publish(origin, 'a'.repeat(64), inventory, readFileSync(join(dir, 'cert')));
-      assert.equal(received.auth, `Bearer ${'a'.repeat(64)}`);
-      assert.equal(JSON.stringify(received.body).includes('secret'), false);
-      assert.equal(received.body.containers.length, 1);
+      assert.equal(received?.auth, `Bearer ${'a'.repeat(64)}`);
+      assert.equal(JSON.stringify(received?.body).includes('secret'), false);
+      assert.equal(received?.body.containers.length, 1);
       assert.equal(path, '/docker-push/inventory');
       const state = await collectState(join(dir, 'docker.sock'));
       await publishState(origin, 'a'.repeat(64), state, readFileSync(join(dir, 'cert')));
       assert.equal(path, '/docker-push/state');
-      assert.equal(received.body.version, 1);
-      assert.equal(JSON.stringify(received.body).includes('secret'), false);
+      assert.equal(received?.body.version, 1);
+      assert.equal(JSON.stringify(received?.body).includes('secret'), false);
     } finally {
       await Promise.all([
-        new Promise((resolve) => docker.close(resolve)),
-        new Promise((resolve) => tls.close(resolve)),
+        new Promise<void>((resolve) => docker.close(() => resolve())),
+        new Promise<void>((resolve) => tls.close(() => resolve())),
       ]);
     }
   } finally {

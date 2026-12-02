@@ -1,4 +1,5 @@
 export * from './agents.js';
+export * from './agent-checks.js';
 export * from './appearance.js';
 export * from './audit.js';
 export * from './check-addresses.js';

@@ -158,7 +158,8 @@ export const incidentUpdates = sqliteTable(
 
 /**
  * Periods in which the monitor itself could not measure: most monitors failed for the same reason,
- * so the failure is the measurer's, not the services'. Global scope; `monitors` lists who failed.
+ * so the failure is the measurer's, not the services'. One measurer is Homora, each remote agent
+ * another (`source_id`); `monitors` lists who failed.
  */
 export const measurementIncidents = sqliteTable(
   'measurement_incidents',
@@ -171,6 +172,8 @@ export const measurementIncidents = sqliteTable(
     measured: integer('measured').notNull(),
     /** JSON array of `{ id, name, reason }` for each monitor that failed. */
     monitors: text('monitors').notNull().default('[]'),
+    /** The remote agent that could not measure (ADR 0045); null is Homora itself. */
+    sourceId: text('source_id'),
   },
   (table) => [index('measurement_incidents_started_idx').on(table.startedAt)],
 );

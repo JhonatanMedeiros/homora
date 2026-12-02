@@ -233,6 +233,22 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.0)
 
+  apps/agent:
+    dependencies:
+      '@homora/checks':
+        specifier: workspace:*
+        version: link:../../packages/checks
+      '@homora/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   apps/backend:
     dependencies:
       '@better-auth/passkey':

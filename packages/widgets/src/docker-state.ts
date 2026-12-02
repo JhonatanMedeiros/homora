@@ -91,7 +91,7 @@ function healthOf(item: Record<string, unknown>): DockerHealth {
 /**
  * Reduces a `GET /containers/json?all=true` response to the contract. Everything else the daemon
  * sends (image, command, labels, ports, mounts, networks, status text) is dropped here.
- * `scripts/docker-push-agent.mjs` applies the same rules; shared fixtures test both.
+ * `apps/agent/src/docker.ts` applies the same rules; shared fixtures test both.
  */
 export function readDockerContainers(input: readonly unknown[]): DockerStateSnapshot {
   const containers: DockerContainerState[] = [];
