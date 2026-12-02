@@ -231,6 +231,9 @@ const CHECK_BADGE: Record<CheckType, string> = {
   ping: 'ICMP',
   dns: 'DNS',
   tls: 'TLS',
+  postgres: 'PG',
+  mysql: 'MYSQL',
+  redis: 'REDIS',
 };
 
 /** One button per Proxmox node that runs cards, with its state and how many are down. */

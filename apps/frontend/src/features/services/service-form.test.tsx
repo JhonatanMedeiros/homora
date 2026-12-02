@@ -163,7 +163,50 @@ it('asks what a keyword or JSON check looks for, and reads the tiles with the ar
   );
   const group = screen.getByRole('radiogroup', { name: 'Método de verificação' });
   fireEvent.keyDown(group, { key: 'ArrowRight' });
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ checkType: 'http' }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ checkType: 'postgres' }));
+});
+
+it('asks a database check for an address in its own scheme', () => {
+  const onChange = setup({
+    ...emptyService,
+    url: 'https://pgadmin.lan/browser',
+    checkType: 'http',
+    checkPath: '/health',
+  });
+  openSection('Monitoramento');
+  const group = screen.getByRole('radiogroup', { name: 'Método de verificação' });
+  fireEvent.click(within(group).getByRole('radio', { name: /PostgreSQL/u }));
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      checkType: 'postgres',
+      checkUrl: 'postgres://pgadmin.lan:5432',
+      checkPath: null,
+      expectedStatus: null,
+    }),
+  );
+  cleanup();
+  const next = setup({
+    ...emptyService,
+    checkType: 'redis',
+    checkUrl: 'redis://cache.lan:6379',
+  });
+  openSection('Monitoramento');
+  const address = screen.getByLabelText('Endereço do banco de dados') as HTMLInputElement;
+  expect(address.required).toBe(true);
+  expect(address.pattern).toContain('redis://');
+  expect(screen.queryByLabelText(/Caminho de verificação/u)).toBeNull();
+  expect(
+    screen.getByText('Use redis://host[:porta], sem usuário, senha nem nome do banco.'),
+  ).toBeTruthy();
+  // Leaving the database check drops the address an HTTP check could not use.
+  fireEvent.click(
+    within(screen.getByRole('radiogroup', { name: 'Método de verificação' })).getByRole('radio', {
+      name: /HTTP\(S\)/u,
+    }),
+  );
+  expect(next).toHaveBeenLastCalledWith(
+    expect.objectContaining({ checkType: 'http', checkUrl: null }),
+  );
 });
 
 it('chooses how the service opens, defaulting to a new tab', () => {

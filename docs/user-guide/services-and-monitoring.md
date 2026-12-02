@@ -131,8 +131,33 @@ Every type goes through the same destination policy. Pick the one that answers y
 | **TLS certificate** | Is the certificate valid, and for how long?  | Reports `expired` or `invalid` as unavailable and `expiring` (within 14 days) while still available.  |
 | **Keyword**         | Does the page still contain some text?       | A site that returns 200 even when broken. Case-insensitive, in the first megabyte of a 2xx response.  |
 | **JSON**            | Does the response contain an expected value? | An API health endpoint, for example `status=ok`. A bare path means "exists and is not null or false". |
+| **PostgreSQL**      | Does the database answer?                    | A PostgreSQL server. Address `postgres://host[:port]`, default port 5432.                             |
+| **MySQL / MariaDB** | Does the database answer?                    | A MySQL or MariaDB server. Address `mysql://host[:port]`, default port 3306.                          |
+| **Redis**           | Does the server answer `PING`?               | A Redis (or compatible) server. Address `redis://host[:port]`, default port 6379.                     |
 
 Homora never stores response bodies. A keyword or JSON mismatch is recorded only as the reason `content-mismatch`.
+
+### Database checks
+
+A TCP check of a database port only shows that something listens there. The database checks speak the first step
+of the protocol, so a crashed process behind a proxy, a container stuck at start-up or another program on the port
+reads as unavailable. They never log in and never run a query, so they need no user or password.
+
+- **Address.** On the Monitoring tab, **Database address** is required and uses the scheme of the check:
+  `postgres://db.lan`, `mysql://db.lan:3307` or `redis://cache.lan`. A user, password, database name, query or
+  fragment is rejected, and each scheme is accepted only for its own check type. Picking the type suggests the card's
+  host with the default port. Probes take the same addresses.
+- **What counts as answering.** PostgreSQL is asked whether it accepts TLS and must reply yes or no. MySQL and MariaDB
+  must send their greeting. Redis must answer `PING` with `PONG`.
+- **Protected servers.** A MySQL server that refuses Homora's host, or a Redis server that requires a password
+  (`NOAUTH`, `NOPERM`), is still **available**, tagged **login**, because it answered in its own protocol.
+- **Anything else** (another program, a garbled answer) is unavailable with an unexpected answer; no answer, a closed
+  connection or a timeout (5 seconds) is no response. Homora never stores or shows the bytes it received.
+- The destination policy is the same as for a TCP check of that host and port, including the private network opt-in.
+- MySQL and MariaDB count connections that close before logging in, and after `max_connect_errors` of them in a row
+  (100 by default) they may block Homora's address until `FLUSH HOSTS`. A TCP check of the port does the same. If you
+  see "host is blocked", raise `max_connect_errors` or lengthen the check interval.
+- Older Homora versions import these cards with the default HTTP check of the card URL.
 
 ### HTTP options
 
@@ -264,7 +289,7 @@ are not carried by export and import.
 - Use a dedicated anonymous health endpoint (such as `/health`) with an **Expected HTTP status**.
 - Prefer **Keyword** or **JSON** for apps that return 200 even when degraded.
 - Add a **TLS certificate** check to anything exposed over HTTPS to hear about expiry two weeks ahead.
-- Use **TCP** for LAN services that are not web interfaces.
+- Use **TCP** for LAN services that are not web interfaces, and a database check for PostgreSQL, MySQL/MariaDB or Redis.
 - Set **Failures before it counts as down** to 2 or 3 for flaky links.
 
 ## Investigate an incident

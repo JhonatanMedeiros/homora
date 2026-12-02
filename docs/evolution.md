@@ -731,6 +731,21 @@ remain unchanged.
 - The settings and card flows were covered by automated UI tests; a manual browser walkthrough and
   checks against real homelab services remain pending.
 
+### Database checks (issue #442)
+
+- Added the `postgres`, `mysql` and `redis` check types with `postgres://`, `mysql://` and
+  `redis://` addresses (no credentials, path, query or fragment), validated in `packages/shared` for
+  cards, probes, imports and agent proposals. The handshakes (PostgreSQL `SSLRequest`, MySQL
+  greeting, Redis `PING`) run over a plain socket after `authorizeDestination`, never log in, and
+  reuse the reasons `reachable`, `login-required`, `unexpected-status` and `no-response`. See the
+  amendment in [ADR 0012](decisions/0012-check-types-and-maintenance.md).
+- Validated with unit tests against fake socket servers, API, import and proposal tests, and a
+  browser check of both forms (keyboard, phone width, light and dark, Brazilian Portuguese). Live
+  run against local throwaway PostgreSQL 17, MariaDB 11, MySQL 8.4 and Redis 7 containers: healthy
+  servers read `reachable`, Redis with a password and a MariaDB that refuses the host read
+  `login-required`, another protocol on the port times out or closes. Not verified against
+  servers on a real LAN or through the scheduled monitor in the Docker image.
+
 ### Hosts on the phone
 
 On 2026-12-01 the phone app gained a Hosts section (host load and containers needing attention, [ADR

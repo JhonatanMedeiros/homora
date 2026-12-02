@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { ServiceValidationError } from '@homora/shared';
 import { createProposalService } from './index.js';
 import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
@@ -375,4 +376,31 @@ it('shows and applies a separate monitoring address in a reviewed proposal', () 
   expect(api.decide(proposal.id, true, 'human')).toBe('approved');
   expect(db.prepare('SELECT check_url FROM service_cards').get()).toEqual({ check_url: checkUrl });
   db.close();
+});
+
+it('refuses a proposal whose check type and address do not belong together', () => {
+  const { db, api } = fixture();
+  try {
+    const agent = api.issue('bot', ['proposals:create']);
+    expect(() =>
+      api.propose(agent.id, { op: 'create', service: { ...card, checkType: 'redis' } }),
+    ).toThrow('Invalid proposal');
+    expect(() =>
+      api.propose(agent.id, {
+        op: 'create',
+        service: { ...card, checkType: 'tcp', checkUrl: 'redis://cache.lan' },
+      }),
+    ).toThrow(ServiceValidationError);
+    const created = api.propose(agent.id, {
+      op: 'create',
+      service: { ...card, checkType: 'redis', checkUrl: 'redis://cache.lan' },
+    });
+    api.decide(created.id, true, 'human');
+    // Leaving the address out keeps the stored one, which an HTTP check cannot use.
+    expect(() =>
+      api.propose(agent.id, { op: 'update', id: 1, service: { ...card, checkType: 'http' } }),
+    ).toThrow('Invalid proposal');
+  } finally {
+    db.close();
+  }
 });

@@ -55,6 +55,7 @@ export const en = {
   'form.checkPingHint':
     'Only checks that the host answers ping; it says nothing about the service itself.',
   'form.checkUrl': 'Check URL (optional)',
+  'form.checkAddress': 'Database address',
   'form.checkUrlHint':
     'Use a separate address to check the origin behind a public link. Overrides the check path; private addresses require private network access. No credentials, query, or fragment.',
   'form.checkPath': 'Check path (optional)',
@@ -151,6 +152,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'form.checkPingHint':
     'Só confirma que o host responde ao ping; não diz nada sobre o serviço em si.',
   'form.checkUrl': 'URL de verificação (opcional)',
+  'form.checkAddress': 'Endereço do banco de dados',
   'form.checkUrlHint':
     'Use outro endereço para verificar a origem por trás de um link público. Substitui o caminho de verificação; endereços privados exigem acesso à rede privada. Sem credenciais, parâmetros ou fragmento.',
   'form.checkPath': 'Caminho de verificação (opcional)',

@@ -10,6 +10,7 @@ import {
   isServiceAlias,
   isCheckMatch,
   isCheckPath,
+  isCheckTarget,
   isCheckUrl,
   isCheckType,
   type CheckType,
@@ -141,6 +142,14 @@ export function parseService(
     issues.push({ path: `${path}.checkPath`, code: 'check-ignored', severity: 'warning' });
   if (raw.checkUrl !== undefined && !isCheckUrl(raw.checkUrl))
     issues.push({ path: `${path}.checkUrl`, code: 'check-ignored', severity: 'warning' });
+  let checkUrl = isCheckUrl(raw.checkUrl) ? raw.checkUrl : undefined;
+  // A database check without its own address, or an address of another type, cannot run as
+  // written: the card falls back to the default HTTP check of its URL.
+  if (!isCheckTarget(checkType ?? 'http', checkUrl)) {
+    issues.push({ path: `${path}.check`, code: 'check-ignored', severity: 'warning' });
+    checkType = undefined;
+    if (!isCheckTarget('http', checkUrl)) checkUrl = undefined;
+  }
   if (raw.checkMatch !== undefined && !isCheckMatch(raw.checkMatch))
     issues.push({ path: `${path}.checkMatch`, code: 'check-ignored', severity: 'warning' });
   const links = parseLinks(raw.links, path, issues);
@@ -155,7 +164,7 @@ export function parseService(
     allowPrivate: raw.allowPrivate === true,
     ...(openTarget ? { openTarget } : {}),
     ...(isExpectedStatus(expectedStatus) ? { expectedStatus: String(expectedStatus) } : {}),
-    ...(isCheckUrl(raw.checkUrl) ? { checkUrl: raw.checkUrl } : {}),
+    ...(checkUrl ? { checkUrl } : {}),
     ...(isCheckPath(raw.checkPath) ? { checkPath: raw.checkPath } : {}),
     ...(isCheckMatch(raw.checkMatch) ? { checkMatch: raw.checkMatch } : {}),
     ...(checkType ? { checkType } : {}),

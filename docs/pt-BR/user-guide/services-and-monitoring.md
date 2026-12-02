@@ -76,7 +76,19 @@ A URL deve ser `http` ou `https`, sem usuário nem senha; `http://` é acrescent
 
 ## Tipos de verificação
 
-O Homora oferece verificações HTTP(S), ping, TCP, DNS, validade de certificado TLS, palavra-chave e valor em resposta JSON. Configure o tipo, destino, intervalo e opções adequadas ao serviço. O endereço aberto no navegador e o destino de monitoramento podem ser diferentes.
+O Homora oferece verificações HTTP(S), ping, TCP, DNS, validade de certificado TLS, palavra-chave, valor em resposta JSON e bancos de dados (PostgreSQL, MySQL/MariaDB e Redis). Configure o tipo, destino, intervalo e opções adequadas ao serviço. O endereço aberto no navegador e o destino de monitoramento podem ser diferentes.
+
+### Verificações de banco de dados
+
+Uma verificação TCP da porta de um banco só mostra que algo escuta ali. As verificações de banco falam o primeiro passo do protocolo, então um processo travado atrás de um proxy, um contêiner parado na inicialização ou outro programa na porta aparecem como indisponíveis. Elas nunca fazem login nem executam consultas, por isso não pedem usuário nem senha.
+
+- **Endereço.** Na aba Monitoramento, o **Endereço do banco de dados** é obrigatório e usa o esquema da verificação: `postgres://db.lan`, `mysql://db.lan:3307` ou `redis://cache.lan` (portas padrão 5432, 3306 e 6379). Usuário, senha, nome do banco, query ou fragmento são recusados, e cada esquema só vale para o seu tipo. Ao escolher o tipo, o formulário sugere o host do cartão com a porta padrão. As sondas aceitam os mesmos endereços.
+- **O que conta como resposta.** O PostgreSQL responde se aceita TLS; o MySQL e o MariaDB enviam a saudação; o Redis responde `PONG` ao `PING`.
+- **Servidores protegidos.** Um MySQL que recusa o host do Homora ou um Redis que exige senha (`NOAUTH`, `NOPERM`) continuam **disponíveis**, com a marca **login**, porque responderam no próprio protocolo.
+- **Qualquer outra resposta** é indisponível como resposta inesperada; sem resposta, conexão fechada ou tempo esgotado (5 segundos) é sem resposta. O Homora nunca guarda nem mostra os bytes recebidos.
+- A política de destino é a mesma de uma verificação TCP desse host e porta, inclusive a autorização de rede privada.
+- O MySQL e o MariaDB contam conexões encerradas antes do login e, depois de `max_connect_errors` seguidas (100 por padrão), podem bloquear o endereço do Homora até um `FLUSH HOSTS`. Uma verificação TCP da porta faz o mesmo. Se aparecer "host is blocked", aumente `max_connect_errors` ou o intervalo da verificação.
+- Versões mais antigas do Homora importam esses cartões com a verificação HTTP padrão da URL do cartão.
 
 Endereços privados exigem autorização explícita no serviço; loopback, link-local e outras faixas proibidas continuam bloqueados. Um destino não autorizado aparece como **Sem monitoramento**, sem abrir incidente nem enviar notificação. A validação de TLS permanece ativa. Consulte as regras e limites detalhados no [guia em inglês](/user-guide/services-and-monitoring).
 

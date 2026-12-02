@@ -4,11 +4,13 @@ import {
   CHECK_INTERVAL_MIN,
   CHECK_MATCH_MAX,
   PROBE_NAME_MAX,
+  isDatabaseCheck,
   type CheckType,
   type ProbeInput,
 } from '@homora/shared';
 import { toast } from 'sonner';
 import { CheckTypePicker } from '@/components/check-type-picker';
+import { addressForCheckType, checkAddressPattern } from '@/lib/check-address';
 import { FormError } from '@/components/form-error';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
@@ -79,6 +81,7 @@ function ProbeForm({
   const [saving, setSaving] = useState(false);
   const bodyCheck = checkType === 'keyword' || checkType === 'json';
   const usesStatus = checkType === 'http' || bodyCheck;
+  const database = isDatabaseCheck(checkType);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -129,7 +132,14 @@ function ProbeForm({
             </Field>
             <Field>
               <FieldLabel htmlFor="probe-check">{t('form.checkType')}</FieldLabel>
-              <CheckTypePicker id="probe-check" value={checkType} onChange={setCheckType} />
+              <CheckTypePicker
+                id="probe-check"
+                value={checkType}
+                onChange={(next) => {
+                  setCheckType(next);
+                  setAddress((current) => addressForCheckType(next, current) ?? '');
+                }}
+              />
               <FieldDescription>{t(`check.hint.${checkType}`, { days: 14 })}</FieldDescription>
             </Field>
             <Field>
@@ -139,12 +149,17 @@ function ProbeForm({
                 type="url"
                 required
                 maxLength={2048}
+                pattern={checkAddressPattern(checkType)}
                 autoComplete="off"
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
-                placeholder="http://1.1.1.1"
+                placeholder={database ? `${checkType}://db.lan` : 'http://1.1.1.1'}
               />
-              <FieldDescription>{t('probes.field.addressHint')}</FieldDescription>
+              <FieldDescription>
+                {database
+                  ? t('check.address.database', { scheme: checkType })
+                  : t('probes.field.addressHint')}
+              </FieldDescription>
             </Field>
             {bodyCheck && (
               <Field>

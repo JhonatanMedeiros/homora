@@ -7,10 +7,12 @@ import {
   DEGRADED_LATENCY_MAX,
   DEGRADED_LATENCY_MIN,
   THRESHOLD_MAX,
+  isDatabaseCheck,
   type MonitorSettings,
   type ServiceInput,
 } from '@homora/shared';
 import { CheckTypePicker } from '@/components/check-type-picker';
+import { addressForCheckType, checkAddressPattern } from '@/lib/check-address';
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n';
@@ -33,6 +35,7 @@ export function MonitoringPanel({ value, onChange, monitoring }: Props) {
   const checkType = value.checkType ?? 'http';
   const bodyCheck = checkType === 'keyword' || checkType === 'json';
   const usesHttp = checkType === 'http' || bodyCheck;
+  const database = isDatabaseCheck(checkType);
   return (
     <FieldGroup className="grid gap-4 sm:grid-cols-2">
       <Field className="sm:col-span-2">
@@ -48,6 +51,13 @@ export function MonitoringPanel({ value, onChange, monitoring }: Props) {
                 ? {}
                 : { checkPath: null, expectedStatus: null }),
               ...(next === 'keyword' || next === 'json' ? {} : { checkMatch: null }),
+              // A database check has no HTTP address to fall back to: suggest one in its scheme.
+              checkUrl:
+                isDatabaseCheck(next) || next === 'tcp'
+                  ? addressForCheckType(next, value.checkUrl ?? null, value.url)
+                  : database
+                    ? null
+                    : value.checkUrl,
             })
           }
         />
@@ -56,17 +66,23 @@ export function MonitoringPanel({ value, onChange, monitoring }: Props) {
         </FieldDescription>
       </Field>
       <Field className="sm:col-span-2">
-        <FieldLabel htmlFor="service-check-url">{t('form.checkUrl')}</FieldLabel>
+        <FieldLabel htmlFor="service-check-url">
+          {database ? t('form.checkAddress') : t('form.checkUrl')}
+        </FieldLabel>
         <Input
           id="service-check-url"
           type="url"
-          pattern="https?://[^/?#@\s]+(/[^?#\s]*)?"
+          required={database}
+          pattern={checkAddressPattern(checkType)}
           maxLength={2048}
+          autoComplete="off"
           value={value.checkUrl ?? ''}
           onChange={(e) => set({ checkUrl: e.target.value || null })}
-          placeholder="https://192.168.1.10/health"
+          placeholder={database ? `${checkType}://db.lan` : 'https://192.168.1.10/health'}
         />
-        <FieldDescription>{t('form.checkUrlHint')}</FieldDescription>
+        <FieldDescription>
+          {database ? t('check.address.database', { scheme: checkType }) : t('form.checkUrlHint')}
+        </FieldDescription>
       </Field>
       {bodyCheck && (
         <Field className="sm:col-span-2">

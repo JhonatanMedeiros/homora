@@ -1,5 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  isCheckTarget,
+  ServiceValidationError,
   validateService,
   type CheckType,
   type HostLink,
@@ -65,6 +67,8 @@ export function createServiceCardConfiguration({
   /** A card is two rows with one id: what is monitored, and how it is shown. */
   function insertCard(service: ServiceInput, position: number) {
     if (service.checkInsecure && !service.allowPrivate) throw new Error('Invalid TLS grant');
+    if (!isCheckTarget(service.checkType ?? 'http', service.checkUrl))
+      throw new ServiceValidationError('invalid-url');
     const monitor = sqlite
       .prepare(
         'INSERT INTO monitors(name,allow_private,check_insecure,check_type,check_interval,expected_status,check_path,check_url,check_match) VALUES(?,?,?,?,?,?,?,?,?)',
@@ -102,6 +106,9 @@ export function createServiceCardConfiguration({
   function writeCard(id: number, service: ServiceInput, current: ServiceRow, position: number) {
     const insecure = service.checkInsecure ?? Boolean(current.checkInsecure);
     if (insecure && !service.allowPrivate) throw new Error('Invalid TLS grant');
+    const checkType = service.checkType ?? current.checkType;
+    const checkUrl = service.checkUrl === undefined ? (current.checkUrl ?? null) : service.checkUrl;
+    if (!isCheckTarget(checkType, checkUrl)) throw new ServiceValidationError('invalid-url');
     sqlite
       .prepare(
         'UPDATE monitors SET name=?,allow_private=?,check_insecure=?,check_type=?,check_interval=?,expected_status=?,check_path=?,check_url=?,check_match=? WHERE id=?',
@@ -110,13 +117,13 @@ export function createServiceCardConfiguration({
         service.name,
         service.allowPrivate ? 1 : 0,
         insecure ? 1 : 0,
-        service.checkType ?? current.checkType,
+        checkType,
         service.checkInterval === undefined ? current.checkInterval : service.checkInterval,
         service.expectedStatus === undefined
           ? (current.expectedStatus ?? null)
           : service.expectedStatus,
         service.checkPath === undefined ? (current.checkPath ?? null) : service.checkPath,
-        service.checkUrl === undefined ? (current.checkUrl ?? null) : service.checkUrl,
+        checkUrl,
         service.checkMatch === undefined ? (current.checkMatch ?? null) : service.checkMatch,
         id,
       );

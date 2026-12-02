@@ -331,8 +331,9 @@ interface is `monitoring/index.ts` (`createServiceMonitor`, `startServiceMonitor
 An oxlint rule rejects imports of the folder's other files from outside it.
 
 Execution flow: `monitor.ts` (scheduler, concurrency, invalidation) -> `probe.ts` (HTTP/ICMP/TCP/DNS/TLS/
-keyword/JSON classification; uses `network-checks.ts` for raw sockets and `check-body.ts` for body
-matching) -> `monitor.ts` publishes results to `observations.ts` (append, dedupe, 30-day retention,
+keyword/JSON/database classification; uses `network-checks.ts` for raw sockets,
+`database-handshakes.ts` for the PostgreSQL, MySQL and Redis first exchange and `check-body.ts` for
+body matching) -> `monitor.ts` publishes results to `observations.ts` (append, dedupe, 30-day retention,
 which feeds `rollup.ts` hourly rows) and to the notification callback wired in `app.ts`.
 `uptime.ts` is read-side SQL aggregation; `incidents.ts` derives incidents and thresholds from history;
 `maintenance.ts` stores windows. `signature.ts` hashes the check settings and is the only module also used by

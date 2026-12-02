@@ -47,7 +47,7 @@ export const en = {
   'apiError.probe-not-found': 'Probe not found.',
   'apiError.invalid-probe-name': 'Provide a name for the probe.',
   'apiError.invalid-probe-address':
-    'Provide an HTTP or HTTPS address without credentials, query or fragment.',
+    'Provide an address without credentials, query or fragment: HTTP or HTTPS, or the scheme of the database check (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'One of the probe options is not valid.',
   'apiError.maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'apiError.maintenance-not-found': 'Maintenance window not found.',
@@ -167,7 +167,7 @@ export const ptBR = {
   'apiError.probe-not-found': 'Sonda não encontrada.',
   'apiError.invalid-probe-name': 'Informe um nome para a sonda.',
   'apiError.invalid-probe-address':
-    'Informe um endereço HTTP ou HTTPS sem credenciais, query ou fragmento.',
+    'Informe um endereço sem credenciais, query ou fragmento: HTTP ou HTTPS, ou o esquema da verificação de banco de dados (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'Alguma opção da sonda não é válida.',
   'apiError.maintenance-overlap': 'Este serviço já tem manutenção agendada nesse período.',
   'apiError.maintenance-not-found': 'Janela de manutenção não encontrada.',

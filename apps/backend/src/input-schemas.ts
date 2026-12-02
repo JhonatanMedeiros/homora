@@ -47,7 +47,11 @@ export const serviceInputSchema = z
       .nullable()
       .optional(),
     checkPath: z.string().refine(isCheckPath).nullable().optional(),
-    checkUrl: z.string().refine(isCheckUrl).nullable().optional(),
+    checkUrl: z
+      .string()
+      .refine((value) => isCheckUrl(value))
+      .nullable()
+      .optional(),
     checkMatch: z.string().refine(isCheckMatch).nullable().optional(),
     checkInterval: z
       .number()

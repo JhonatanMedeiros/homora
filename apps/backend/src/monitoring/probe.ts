@@ -1,6 +1,14 @@
 import { execFile } from 'node:child_process';
-import { BODY_CHECK_TYPES, CERT_WARNING_DAYS, type CheckType } from '@homora/shared';
+import {
+  BODY_CHECK_TYPES,
+  CERT_WARNING_DAYS,
+  isDatabaseCheck,
+  parseDatabaseAddress,
+  type CheckType,
+  type DatabaseCheckType,
+} from '@homora/shared';
 import { CONTENT_CHECK_MAX_BYTES, matchesJson, matchesKeyword } from './check-body.js';
+import { databaseHandshake } from './database-handshakes.js';
 import { readCertificate, tcpConnect } from './network-checks.js';
 import { authorizeDestination, isPrivateDestination } from '../network/index.js';
 import { getAuthorizedResponse } from '../network/index.js';
@@ -39,7 +47,7 @@ export type ServiceStatus = {
 export { CERT_WARNING_DAYS };
 
 /**
- * `httpStatus` is null for checks that are not HTTP (ping, TCP, DNS, TLS). `outcome` is set when
+ * `httpStatus` is null for checks that are not HTTP (ping, TCP, DNS, TLS, databases). `outcome` is set when
  * the check itself decides the state, such as a missing keyword or an expired certificate.
  */
 export type CheckResult = {
@@ -106,7 +114,36 @@ function ping(address: string, family: number): Promise<CheckResult> {
 
 /** Types that connect to the host instead of requesting a page, so a check path means nothing. */
 export const isNonHttp = (type?: CheckType) =>
-  type === 'ping' || type === 'tcp' || type === 'dns' || type === 'tls';
+  type === 'ping' || type === 'tcp' || type === 'dns' || type === 'tls' || isDatabaseCheck(type);
+
+/**
+ * Database checks reach the host and port of their own scheme through the same policy as TCP: the
+ * policy sees `http://host:port`, which is how a TCP check of that port is written.
+ */
+async function checkDatabase(
+  url: string,
+  type: DatabaseCheckType,
+  allowPrivate: boolean,
+): Promise<CheckResult> {
+  const target = parseDatabaseAddress(url, type);
+  if (!target) throw new Error('Invalid database address.');
+  const destination = new URL(`http://${target.hostname}:${target.port}`).href;
+  const { address } = await authorizeDestination(destination, {
+    origins: [new URL(destination).origin],
+    allowPrivate,
+  });
+  const { answer, latencyMs } = await databaseHandshake(type, address.address, target.port);
+  return {
+    httpStatus: null,
+    latencyMs,
+    outcome:
+      answer === 'ready'
+        ? { status: 'available', reason: 'reachable' }
+        : answer === 'protected'
+          ? { status: 'available', reason: 'login-required' }
+          : { status: 'unavailable', reason: 'unexpected-status' },
+  };
+}
 
 /** Port of a URL, with the scheme's default when it is left out. */
 const portOf = (url: URL) => Number(url.port) || (url.protocol === 'https:' ? 443 : 80);
@@ -121,6 +158,7 @@ export async function checkService(
   now: () => number = Date.now,
   options: { ca?: string; insecureTls?: boolean } = {},
 ): Promise<CheckResult> {
+  if (isDatabaseCheck(type)) return checkDatabase(url, type, allowPrivate);
   const policy = { origins: [new URL(url).origin], allowPrivate };
   if (isNonHttp(type)) {
     const startedAt = Date.now();
