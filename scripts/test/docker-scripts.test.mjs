@@ -55,3 +55,14 @@ test('the scripts run in the container import nothing but Node', async () => {
     ))
       assert.ok(from.startsWith('node:'), `${script}: ${from}`);
 });
+
+test('the deps stage copies every workspace package manifest including packages/utils', async () => {
+  const deps = await stageWithParents('deps');
+  assert.match(deps, /^COPY packages\/utils\/package\.json \.\/packages\/utils\/package\.json$/mu);
+  const entries = await readdir('packages', { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const line = `COPY packages/${entry.name}/package.json ./packages/${entry.name}/package.json`;
+    assert.ok(deps.includes(line), `deps stage missing: ${line}`);
+  }
+});
