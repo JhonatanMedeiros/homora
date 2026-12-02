@@ -43,6 +43,7 @@ import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
 import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
 import { createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
+import { registerRestRoutes } from './rest/routes.js';
 import { registerMcpHttp } from './mcp/http.js';
 import { setSecurityHeaders } from './security-headers.js';
 import { createPublicStatus } from './public-status.js';
@@ -277,6 +278,7 @@ export function createApp(
     setSecurityHeaders(reply.header('Cache-Control', 'no-store'));
     if (
       request.url.split('?')[0] !== '/mcp' &&
+      !(request.routeOptions.url ?? request.url.split('?')[0]!).startsWith('/api/v1/') &&
       !DOCKER_AGENT_PATHS.has(request.url.split('?')[0]!) &&
       !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
       !allowedOrigins.has(request.headers.origin ?? '')
@@ -291,6 +293,7 @@ export function createApp(
     if (
       path.startsWith('/api/') &&
       !path.startsWith('/api/auth/') &&
+      !path.startsWith('/api/v1/') &&
       // The one anonymous exception: exact path, read-only.
       !(request.method === 'GET' && path === PUBLIC_STATUS_PATH) &&
       !(request.method === 'GET' && path === HEALTH_PATH) &&
@@ -300,6 +303,8 @@ export function createApp(
     )
       return reply.code(401).send(errorBody('auth-required'));
   });
+
+  registerRestRoutes(app, sqlite, proposals, measurement, audit);
 
   registerMcpHttp(
     app,

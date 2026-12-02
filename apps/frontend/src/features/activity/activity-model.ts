@@ -71,6 +71,7 @@ const TITLES = new Set<string>([
   'docker-source-remove',
   'docker-state-enable',
   'docker-state-disable',
+  'rest-read',
   'agent-issue',
   'agent-create',
   'agent-update-scopes',

@@ -66,6 +66,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'proposal-ttl-update',
   ],
   agent: [
+    'rest-read',
     'agent-issue',
     'agent-create',
     'agent-update-scopes',

@@ -296,6 +296,9 @@ importers:
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
       jose:
         specifier: 6.2.18
         version: 6.2.18

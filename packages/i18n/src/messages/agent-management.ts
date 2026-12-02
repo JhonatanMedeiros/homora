@@ -27,6 +27,8 @@ export const en = {
   'agents.expired': 'Expired ({count})',
   'agents.expiredHint': 'Not reviewed in time. Open one to see the change, or recreate it.',
   'agents.identities': 'Agents',
+  'agents.restHint':
+    'Read scopes also allow access to the read-only REST API. Set TOKEN to your token:',
   'agents.identitiesHint':
     'Each agent signs in with its own token and sees only what you allow below.',
   'agents.noIdentities': 'No agents created yet.',
@@ -225,6 +227,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.expired': 'Expiradas ({count})',
   'agents.expiredHint': 'Não revisadas a tempo. Abra uma para ver a alteração ou recrie-a.',
   'agents.identities': 'Agentes',
+  'agents.restHint':
+    'Permissões de leitura também permitem acesso à API REST somente de leitura. Defina TOKEN com seu token:',
   'agents.identitiesHint':
     'Cada agente entra com um token próprio e só enxerga o que você permitir abaixo.',
   'agents.noIdentities': 'Nenhum agente ainda.',
