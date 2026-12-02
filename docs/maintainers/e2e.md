@@ -61,7 +61,8 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 ## What is covered, and what is not
 
 Covered: first access and sign-in, persistence across reloads and a restart, export and import into an
-empty instance, and a service going online and then offline.
+empty instance, a service going online and then offline, and the security headers on every kind of
+response.
 
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not

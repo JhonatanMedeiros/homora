@@ -171,7 +171,9 @@ describe('background API', () => {
     expect(served.statusCode).toBe(200);
     expect(served.headers['content-type']).toBe('image/webp');
     expect(served.headers['x-content-type-options']).toBe('nosniff');
-    expect(served.headers['content-security-policy']).toBe("default-src 'none'");
+    expect(served.headers['content-security-policy']).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
     expect(Buffer.compare(served.rawPayload, await readFile(path))).toBe(0);
 
     for (const name of ['../homora.sqlite', `${'b'.repeat(32)}.webp`, 'x'])

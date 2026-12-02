@@ -76,6 +76,12 @@ it('authenticates each HTTP request, enforces scopes and revocation, and rejects
         })
       ).isError,
     ).toBe(true);
+    // The transport writes the response itself, after Fastify hands the socket over.
+    const handled = await request(`Bearer ${token}`);
+    expect(handled.status).toBe(406);
+    expect(handled.headers.get('x-frame-options')).toBe('DENY');
+    expect(handled.headers.get('content-security-policy')).toBe("frame-ancestors 'none'");
+    expect(handled.headers.get('cache-control')).toBe('no-store');
     await app.inject({ method: 'POST', url: `/api/agents/${agent.json().id}/revoke`, headers });
     expect((await request(`Bearer ${token}`)).status).toBe(401);
   } finally {

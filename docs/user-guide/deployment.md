@@ -87,6 +87,8 @@ HOMORA_VERSION=<version> docker compose -f compose.release.yml up -d
    it everyone behind the proxy shares one counter, so someone else's failed attempts can lock you out.
 5. Do not disable origin validation. The session cookie is `HttpOnly` and `SameSite=Strict`, and gets `Secure` when you
    sign in from an HTTPS origin.
+6. Let Homora's security headers through (`X-Frame-Options`, `Content-Security-Policy`, `X-Content-Type-Options`,
+   `Referrer-Policy`): do not remove or overwrite them in the proxy. They stop other sites from loading Homora in a frame.
 
 The combined image runs the backend with `HOMORA_TRUST_PROXY=true` behind its bundled nginx, which overwrites
 `X-Forwarded-For`; the backend is bound to container loopback so other containers cannot bypass it. For logs and

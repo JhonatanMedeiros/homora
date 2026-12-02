@@ -44,6 +44,7 @@ import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.j
 import { createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
 import { registerMcpHttp } from './mcp/http.js';
+import { setSecurityHeaders } from './security-headers.js';
 import { createPublicStatus } from './public-status.js';
 import { PUBLIC_STATUS_PATH, registerPublicStatusRoutes } from './routes/public-status.js';
 import { registerServiceIncidentRoutes } from './routes/service-incidents.js';
@@ -273,7 +274,7 @@ export function createApp(
     ...configuredOrigins,
   ]);
   app.addHook('onRequest', async (request, reply) => {
-    reply.header('Cache-Control', 'no-store').header('X-Content-Type-Options', 'nosniff');
+    setSecurityHeaders(reply.header('Cache-Control', 'no-store'));
     if (
       request.url.split('?')[0] !== '/mcp' &&
       !DOCKER_AGENT_PATHS.has(request.url.split('?')[0]!) &&

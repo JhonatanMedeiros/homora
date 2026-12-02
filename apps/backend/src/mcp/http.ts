@@ -5,6 +5,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { createDatabase } from '@homora/db';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import { sendSanitizedError } from '../api-error.js';
+import { copyHeadersToRaw } from '../security-headers.js';
 import { createMcp } from './index.js';
 import { createIntegrationConnections } from '../integrations/integration-connections.js';
 import type { createProposalService } from '../proposals/index.js';
@@ -55,6 +56,7 @@ export function registerMcpHttp(
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
       });
+      copyHeadersToRaw(reply);
       reply.hijack();
       try {
         await server.connect(transport);

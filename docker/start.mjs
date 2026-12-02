@@ -31,11 +31,25 @@ http {
   set_real_ip_from ${proxy};
   real_ip_header X-Forwarded-For;
   real_ip_recursive on;
+  # Security headers for static files and nginx's own errors. The backend already sends them (with
+  # a stricter value on some routes), so each is added only when the proxied response lacks it; a
+  # location that adds its own add_header must repeat these. Same as docker/default.conf.template.
+  map $upstream_http_x_frame_options $homora_frame_options { "" "DENY"; default ""; }
+  map $upstream_http_content_security_policy $homora_csp { "" "frame-ancestors 'none'"; default ""; }
+  map $upstream_http_x_content_type_options $homora_nosniff { "" "nosniff"; default ""; }
+  map $upstream_http_referrer_policy $homora_referrer_policy {
+    "" "strict-origin-when-cross-origin";
+    default "";
+  }
   server {
     listen 8080;
     server_name _;
     root /usr/share/nginx/html;
     index index.html;
+    add_header X-Frame-Options $homora_frame_options always;
+    add_header Content-Security-Policy $homora_csp always;
+    add_header X-Content-Type-Options $homora_nosniff always;
+    add_header Referrer-Policy $homora_referrer_policy always;
     location = /api/appearance/background {
       client_max_body_size 3m;
       proxy_pass http://127.0.0.1:3000;

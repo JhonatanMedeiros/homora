@@ -177,7 +177,7 @@ export function registerAppearanceRoutes(
           .header('Content-Type', 'image/webp')
           .header('Cache-Control', 'private, max-age=31536000, immutable')
           .header('X-Content-Type-Options', 'nosniff')
-          .header('Content-Security-Policy', "default-src 'none'")
+          .header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
           .send(data);
       },
     );
