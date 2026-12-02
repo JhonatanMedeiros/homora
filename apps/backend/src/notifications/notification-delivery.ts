@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { createHmac } from 'node:crypto';
 import type { Service } from '@homora/shared';
 import { z } from 'zod';
 import { notificationText } from './notification-i18n.js';
@@ -12,6 +13,7 @@ type NotificationCredentials = {
   destination?: string;
   token?: string;
   chatId?: string;
+  signingSecret?: string;
 };
 
 type Job = { channelId: number; event: NotificationEvent; url: string };
@@ -69,6 +71,14 @@ export function createNotificationDelivery(
         service: { ...event.service, ...(channel.include_url ? { url: serviceUrl } : {}) },
       };
     }
+    const jsonBody = JSON.stringify(payload);
+    if (channel.type === 'webhook' && secret.signingSecret) {
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      headers = {
+        'X-Homora-Timestamp': timestamp,
+        'X-Homora-Signature': `sha256=${createHmac('sha256', secret.signingSecret).update(`${timestamp}.${jsonBody}`).digest('hex')}`,
+      };
+    }
     const response = await getAuthorizedResponse(
       destination,
       {
@@ -79,7 +89,7 @@ export function createNotificationDelivery(
       {
         timeoutMs: 5000,
         maxBodyBytes: 16384,
-        jsonBody: JSON.stringify(payload),
+        jsonBody,
         ...(headers ? { headers } : {}),
       },
     );
@@ -113,8 +123,7 @@ export function createNotificationDelivery(
           channelType: channel.type,
           event: event.event,
           service: event.service.id,
-          errorCode: (error as { code?: unknown } | null)?.code,
-          errorMessage: error instanceof Error ? error.message : String(error),
+          errorMessage: message,
         },
         'notification delivery failed',
       );
@@ -123,6 +132,17 @@ export function createNotificationDelivery(
       ).run(message, channel.id);
       return message;
     }
+  }
+
+  async function attemptWithRetryDelay(channel: NotificationChannel, job: Job, tries: number) {
+    const result = await attempt(channel, job.event, job.url);
+    if (result && tries < 2 && channel.type === 'webhook' && credentials(channel).signingSecret) {
+      const delay = 1000 - (Date.now() % 1000);
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, delay);
+      });
+    }
+    return result;
   }
 
   async function drain() {
@@ -134,7 +154,7 @@ export function createNotificationDelivery(
         for (let tries = 0; tries < 3 && !stopped; tries++) {
           const channel = row(job.channelId);
           if (!channel || !channel.enabled) break;
-          if (!(await attempt(channel, job.event, job.url))) break;
+          if (!(await attemptWithRetryDelay(channel, job, tries))) break;
         }
       }
     } catch (error) {

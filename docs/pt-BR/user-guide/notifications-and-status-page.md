@@ -12,6 +12,30 @@ As mensagens mostram o motivo, o código HTTP e o tempo de resposta quando dispo
 
 Alertas são associados a transições de falha e recuperação; resultados desconhecidos não equivalem a recuperação. Entregas podem ser repetidas em caso de falha e mensagens na fila em memória podem ser perdidas durante o encerramento. O sino também mostra eventos no próprio aplicativo, sem exigir canal externo.
 
+### Verificando assinaturas de webhooks
+
+Opcionalmente, defina ou gere um segredo de assinatura no formulário do webhook. Copie-o para o receptor antes de salvar: o Homora o criptografa e não pode exibi-lo novamente. Na edição, deixe o campo vazio para manter o segredo ou escolha **Limpar segredo salvo** e salve para removê-lo. Canais sem segredo continuam sem assinatura. O envio de teste também é assinado.
+
+Em requisições assinadas, `X-Homora-Timestamp` contém segundos Unix e `X-Homora-Signature` contém `sha256=` seguido do HMAC-SHA256 hexadecimal do timestamp, um ponto e o corpo bruto exato. Verifique antes de interpretar o JSON. Exemplo em Node.js puro:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+function verificarWebhook(corpoBruto, timestamp, assinatura, segredo) {
+  if (!/^\d{1,12}$/.test(timestamp ?? '') || !/^sha256=[0-9a-f]{64}$/.test(assinatura ?? ''))
+    return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const esperada = createHmac('sha256', segredo)
+    .update(`${timestamp}.`)
+    .update(corpoBruto)
+    .digest();
+  const recebida = Buffer.from(assinatura.slice(7), 'hex');
+  return timingSafeEqual(esperada, recebida);
+}
+```
+
+Passe o corpo sem alterações como `Buffer` e os dois cabeçalhos como strings. Mantenha o relógio do receptor sincronizado; a tolerância recomendada de cinco minutos limita a janela de replay. Para rejeitar replays nessa janela, registre as assinaturas aceitas até expirarem e rejeite duplicatas de forma atômica. Tentativas são assinadas novamente com um novo timestamp e ainda podem representar o mesmo evento; torne o processamento idempotente quando necessário.
+
 ## Página de status
 
 A página `/status` é opcional e somente leitura. Ela começa desativada. Após habilitá-la nas configurações, escolha explicitamente os serviços que deseja mostrar e revise a prévia. Visitantes recebem informações limitadas de disponibilidade, sem URLs ou credenciais. Importações e propostas de agentes não tornam serviços públicos automaticamente.

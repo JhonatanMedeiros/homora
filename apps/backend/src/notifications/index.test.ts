@@ -118,14 +118,17 @@ it('protects channel routes with the session and never returns credentials', asy
       method: 'POST',
       url: '/api/notifications/channels',
       headers,
-      payload: input,
+      payload: { ...input, signingSecret: 'synthetic-signing-secret' },
     });
     expect(created.statusCode).toBe(201);
-    expect(created.body).not.toContain('private-token');
     const id = created.json().id;
-    expect(
-      (await app.inject({ method: 'GET', url: '/api/notifications/channels', headers })).body,
-    ).not.toContain('private-token');
+    const listed = await app.inject({ method: 'GET', url: '/api/notifications/channels', headers });
+    const exported = await app.inject({ method: 'GET', url: '/api/config/export', headers });
+    expect(exported.statusCode).toBe(200);
+    for (const response of [created, listed, exported]) {
+      expect(response.body).not.toContain('synthetic-signing-secret');
+      expect(response.body).not.toContain('private-token');
+    }
     expect(
       (
         await app.inject({

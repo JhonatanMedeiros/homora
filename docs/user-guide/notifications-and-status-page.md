@@ -47,6 +47,27 @@ A webhook receives a JSON `POST` with:
 
 Human-readable alerts include the reason, HTTP status and response time when available, and recovery messages the outage duration when known.
 
+### Verifying webhook signatures
+
+Optionally set or generate a signing secret in the webhook form. Copy it to the receiver before saving: Homora encrypts it and cannot display it again. Leave the field blank on edit to keep it, or choose **Clear saved secret** and save to remove it. Channels without a secret remain unsigned. Tests are signed too.
+
+For signed requests, `X-Homora-Timestamp` contains Unix seconds and `X-Homora-Signature` contains `sha256=` followed by the hexadecimal HMAC-SHA256 of the timestamp, a period, and the exact raw request body. Verify before parsing JSON. For example, in plain Node.js:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+function verifyWebhook(rawBody, timestamp, signature, secret) {
+  if (!/^\d{1,12}$/.test(timestamp ?? '') || !/^sha256=[0-9a-f]{64}$/.test(signature ?? ''))
+    return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest();
+  const received = Buffer.from(signature.slice(7), 'hex');
+  return timingSafeEqual(expected, received);
+}
+```
+
+Pass the unmodified body as a `Buffer` and the two header values as strings. Keep the receiver's clock synchronized; the recommended five-minute tolerance limits the replay window. To reject replays within that window, record accepted signatures until they expire and reject duplicates atomically. Retries are signed again with a fresh timestamp and may still represent the same event, so make processing idempotent where needed.
+
 ### When messages are sent
 
 - An initial failed check emits `down`, and recovery after a notified outage emits `up`.

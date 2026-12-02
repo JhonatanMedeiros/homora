@@ -22,6 +22,8 @@ type Form = Pick<
   destination: string;
   token: string;
   chatId: string;
+  signingSecret: string;
+  clearSigningSecret: boolean;
 };
 const blank = (): Form => ({
   name: '',
@@ -33,6 +35,8 @@ const blank = (): Form => ({
   destination: '',
   token: '',
   chatId: '',
+  signingSecret: '',
+  clearSigningSecret: false,
 });
 
 /** Old rows store these safe English strings; translate them without rewriting the database. */
