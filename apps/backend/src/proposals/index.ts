@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createAgentIdentityService } from '../agents/agent-identities.js';
 import type { DatabaseSync } from 'node:sqlite';
-import { validateService } from '@homora/shared';
+import { isCheckTarget, validateService } from '@homora/shared';
 import { createServiceConfiguration, type ServiceChange } from '../services/index.js';
 import { serviceProposalSchema } from '../input-schemas.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
@@ -193,6 +193,8 @@ export function createProposalService(
           service.checkInsecure = Boolean(current.checkInsecure);
       }
       if (service.checkInsecure && !service.allowPrivate) throw new Error('Invalid proposal');
+      if (!isCheckTarget(service.checkType ?? 'http', service.checkUrl))
+        throw new Error('Invalid proposal');
       if (d.op === 'create') configuration.checkNewServicePage(service.category, d.page);
       diff =
         d.op === 'create'

@@ -35,6 +35,38 @@ rollups and alerts already ignore it without a special case. Entering or leaving
 the next monitor pass, not the next interval. Windows are scheduled by the signed-in user only, never by
 imports or agents, and are audited.
 
+## Amendment: database checks (2026-12-02)
+
+A TCP check of a database port only proves that something listens. `checkType` adds `postgres`,
+`mysql` and `redis`, which prove that the protocol answers without logging in or running a query:
+
+- **Native address schemes.** These types are the one exception to "the address stays an `http(s)`
+  URL": they need a check address written `postgres://host[:port]`, `mysql://host[:port]` or
+  `redis://host[:port]` (default ports 5432, 3306 and 6379), without user, password, path, query or
+  fragment. Each scheme is accepted only for its own type and every other type still requires
+  `http(s)`. The card's own URL stays an `http(s)` link to open. `isCheckUrl(value, type)` and
+  `isCheckTarget(type, checkUrl)` in `packages/shared` are the single validator: the API, probes,
+  imports and agent proposals use them, and a partial update is checked against the stored value.
+  An import whose type and address do not belong together falls back to the default HTTP check
+  with a `check-ignored` warning, so older exports and older versions keep working.
+- **Same network path.** The policy sees `http://host:port`, exactly what a TCP check of that port
+  is, so `authorizeDestination` pins DNS and applies the private-network opt-in unchanged.
+- **Handshakes.** A plain socket with a 5-second deadline and a 512-byte read limit, no dependency.
+  PostgreSQL gets an `SSLRequest` and must answer `S` or `N`; MySQL/MariaDB must greet with protocol
+  version 10; Redis gets `PING` and must answer `+PONG`. A server that answers in its protocol but
+  refuses this client (a MySQL error packet such as "host is not allowed", Redis `-NOAUTH` or
+  `-NOPERM`) is available with the existing reason `login-required`. Any other answer is unavailable
+  with `unexpected-status`; a refused, closed or silent connection is `no-response`. Received bytes
+  are never stored, logged or shown.
+- **No new reason or column.** The reasons above already exist, so observations, the device
+  contract and older clients need no change, and `monitors.check_type` is plain text, so no
+  migration is needed.
+
+MySQL and MariaDB count connections that close before logging in towards `max_connect_errors` and
+may block the Homora host after many of them (the same is true of a TCP check of that port);
+the user guide says so. Authenticated checks, queries, replication status and other databases are
+out of scope.
+
 ## Consequences
 
 - An open incident when maintenance starts stays open until the first success afterwards.

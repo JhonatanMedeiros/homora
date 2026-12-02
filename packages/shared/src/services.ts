@@ -1,14 +1,21 @@
 import { BRAND_ICON_NAMES } from '@homora/icons';
-import { hasControlChars, parseHttpUrl } from '@homora/utils';
+import { hasControlChars } from '@homora/utils';
+import {
+  DATABASE_CHECK_TYPES,
+  isCheckInput,
+  isCheckUrl,
+  normalizeCheckUrl,
+} from './check-addresses.js';
 import type { HostLink } from './hosts.js';
 import type { ServiceLink } from './service-links.js';
 
 /**
  * How a service is probed: HTTP GET (default), ICMP ping, a TCP connection, a DNS lookup of the
- * host, the TLS certificate of the host, or an HTTP GET whose body must contain a text (`keyword`)
- * or whose JSON must hold a value (`json`).
+ * host, the TLS certificate of the host, an HTTP GET whose body must contain a text (`keyword`)
+ * or whose JSON must hold a value (`json`), or the opening handshake of a database server.
  */
-export const CHECK_TYPES = ['http', 'ping', 'tcp', 'dns', 'tls', 'keyword', 'json'] as const;
+const HOST_AND_HTTP_CHECKS = ['http', 'ping', 'tcp', 'dns', 'tls', 'keyword', 'json'] as const;
+export const CHECK_TYPES = [...HOST_AND_HTTP_CHECKS, ...DATABASE_CHECK_TYPES] as const;
 export type CheckType = (typeof CHECK_TYPES)[number];
 export const isCheckType = (value: unknown): value is CheckType =>
   typeof value === 'string' && (CHECK_TYPES as readonly string[]).includes(value);
@@ -36,14 +43,6 @@ export const isCheckPath = (value: unknown): value is string =>
   !/[\s\\#]/.test(value) &&
   !hasControlChars(value) &&
   !value.includes('://');
-
-/** A complete monitoring target, without credentials, query, or fragment. */
-export const isCheckUrl = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  !/[\s\\]/.test(value) &&
-  !value.includes('?') &&
-  !value.includes('#') &&
-  parseHttpUrl(value, { allowQuery: false, allowHash: false, maxLength: 2048 }) !== null;
 
 export const CHECK_INTERVAL_MIN = 30;
 export const CHECK_INTERVAL_MAX = 3600;
@@ -239,7 +238,7 @@ export function normalizeIcon(value: unknown): string {
 }
 
 export function validateService(input: Partial<ServiceInput>): ServiceInput {
-  if (input.checkUrl != null && !isCheckUrl(input.checkUrl))
+  if (!isCheckInput(isCheckType(input.checkType) ? input.checkType : undefined, input.checkUrl))
     throw new ServiceValidationError('invalid-url');
   if (input.alias !== undefined && input.alias !== null && !isServiceAlias(input.alias))
     throw new ServiceValidationError('invalid-alias');
@@ -277,7 +276,9 @@ export function validateService(input: Partial<ServiceInput>): ServiceInput {
     ...(input.expectedStatus === null || isExpectedStatus(input.expectedStatus)
       ? { expectedStatus: input.expectedStatus === null ? null : String(input.expectedStatus) }
       : {}),
-    ...(input.checkUrl === null || isCheckUrl(input.checkUrl) ? { checkUrl: input.checkUrl } : {}),
+    ...(input.checkUrl === null || isCheckUrl(input.checkUrl)
+      ? { checkUrl: normalizeCheckUrl(input.checkUrl) }
+      : {}),
     ...(input.checkPath === null || isCheckPath(input.checkPath)
       ? { checkPath: input.checkPath }
       : {}),

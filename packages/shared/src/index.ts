@@ -1,6 +1,7 @@
 export * from './agents.js';
 export * from './appearance.js';
 export * from './audit.js';
+export * from './check-addresses.js';
 export * from './custom-css.js';
 export * from './dependencies.js';
 export * from './evidence.js';

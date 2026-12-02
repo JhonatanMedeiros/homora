@@ -3,18 +3,19 @@ import {
   CHECK_INTERVAL_MIN,
   isCheckMatch,
   isCheckType,
-  isCheckUrl,
   isExpectedStatus,
   type CheckType,
 } from './services.js';
+import { isCheckUrl, isDatabaseCheck, parseDatabaseAddress } from './check-addresses.js';
 
 /**
  * A probe is something Homora monitors that has no dashboard card: a WAN address, an internal DNS
  * name, a TCP port. It is a monitor on its own, so it is checked, charted, alerted on and published
  * exactly like a card's monitor.
  *
- * The address is always an `http(s)://host[:port]` URL, the same shape a card's monitoring address
- * has: a TCP probe of port 8080 is written `http://host:8080`, a ping or DNS probe `http://host`.
+ * The address is an `http(s)://host[:port]` URL, the same shape a card's monitoring address has: a
+ * TCP probe of port 8080 is written `http://host:8080`, a ping or DNS probe `http://host`. Database
+ * checks use their own scheme instead, such as `postgres://host:5432`.
  */
 export type ProbeInput = {
   name: string;
@@ -44,7 +45,7 @@ export class ProbeValidationError extends Error {
       code === 'invalid-name'
         ? 'Provide a name.'
         : code === 'invalid-address'
-          ? 'Provide an HTTP or HTTPS address without credentials, query or fragment.'
+          ? 'Provide an address without credentials, query or fragment: HTTP or HTTPS, or the database scheme of a database check.'
           : 'One of the check options is not valid.',
     );
   }
@@ -54,9 +55,9 @@ export class ProbeValidationError extends Error {
 export function validateProbe(input: Partial<ProbeInput>): Required<ProbeInput> {
   const name = String(input.name ?? '').trim();
   if (!name || name.length > PROBE_NAME_MAX) throw new ProbeValidationError('invalid-name');
-  if (!isCheckUrl(input.address)) throw new ProbeValidationError('invalid-address');
   const checkType = input.checkType ?? 'http';
   if (!isCheckType(checkType)) throw new ProbeValidationError('invalid-option');
+  if (!isCheckUrl(input.address, checkType)) throw new ProbeValidationError('invalid-address');
   const interval = input.checkInterval ?? null;
   if (
     interval !== null &&
@@ -75,7 +76,7 @@ export function validateProbe(input: Partial<ProbeInput>): Required<ProbeInput> 
     throw new ProbeValidationError('invalid-option');
   return {
     name,
-    address: normalizeAddress(input.address),
+    address: normalizeAddress(input.address, checkType),
     checkType,
     checkInterval: interval,
     expectedStatus: expectedStatus === null ? null : String(expectedStatus),
@@ -85,7 +86,8 @@ export function validateProbe(input: Partial<ProbeInput>): Required<ProbeInput> 
 }
 
 /** `http://host/` and `http://host` are the same address; keep the shorter spelling. */
-function normalizeAddress(address: string) {
+function normalizeAddress(address: string, type: CheckType) {
+  if (isDatabaseCheck(type)) return parseDatabaseAddress(address, type)?.href ?? address;
   const url = new URL(address);
   return url.pathname === '/' ? url.href.slice(0, -1) : url.href;
 }

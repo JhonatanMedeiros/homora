@@ -83,7 +83,9 @@ it('sends the form and shows the reason the server refused it', async () => {
   });
   fireEvent.submit(dialog.querySelector('form')!);
   expect(
-    await within(dialog).findByText(/endereço HTTP ou HTTPS|HTTP or HTTPS address/),
+    await within(dialog).findByText(
+      /Informe um endereço sem credenciais|Provide an address without credentials/,
+    ),
   ).toBeTruthy();
   expect(writes[0]).toMatchObject({
     url: '/api/probes',

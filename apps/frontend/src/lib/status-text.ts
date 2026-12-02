@@ -1,4 +1,4 @@
-import { isDegraded, type MonitorSettings } from '@homora/shared';
+import { isDatabaseCheck, isDegraded, type MonitorSettings } from '@homora/shared';
 import type { CheckType } from '@homora/shared';
 import { formatDateTime, formatTime, t } from '@/i18n';
 import type { LightState, ServiceStatus } from '@/lib/services';
@@ -104,7 +104,8 @@ export function describeStatus(
           : reason === 'reachable'
             ? options.checkType === 'tcp' ||
               options.checkType === 'dns' ||
-              options.checkType === 'tls'
+              options.checkType === 'tls' ||
+              isDatabaseCheck(options.checkType)
               ? t(`check.tag.${options.checkType}`)
               : t('card.tag.ping')
             : null,
