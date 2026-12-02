@@ -45,15 +45,18 @@ What the code does today, and what this design must not break:
   `origin='manual' AND ended_at IS NULL`. Automatic incidents keep their current rule.
 - **`incident_updates`**: `id`, `incident_id` (references `service_incidents`, `ON DELETE CASCADE`), `phase`
   (`investigating | identified | monitoring | resolved`), `message`, `is_public` (default 0), `author`, `created_at`,
-  indexed on `(incident_id, created_at)`.
+  `edited_at` (NULL until edited), indexed on `(incident_id, created_at)`.
   - `message` is plain text, trimmed, 1 to **1,000 characters**, no control characters other than line breaks. It is
     never rendered as Markdown or HTML, in the app or on the public page. The limit is checked by the shared schema
     and by a `CHECK` on the column.
   - At most **100 updates per incident**, so a page or a payload stays bounded.
   - `author` uses the audit actor form: `user:<id>`, or `agent:<id>` for an approved proposal. It is shown in the app
     and in MCP, never on the public page.
-  - Updates are **append-only**: the text is never edited or deleted; a correction is a new update. The one change
-    allowed is `is_public`, so a message published by mistake can be withdrawn from the public page (audited).
+  - **A person can edit or delete an update** from the web UI, so a typo or a message published by mistake can be
+    fixed. An edit changes `message` and `is_public` and sets `edited_at`; it never changes `phase` or `created_at`,
+    because the phase drives the lifecycle. Two updates cannot be deleted, only edited: the first update of a manual
+    incident (it is the report) and the `resolved` update that closed one (deleting it would silently reopen it). Every
+    edit and deletion is audited. Agents never edit or delete.
 - **Code placement** ([ADR 0041](0041-data-access-and-capability-folders.md)): the store lives in `monitoring/` next to
   `incidents.ts`, its queries validate rows with Zod, routes stay in `routes/service-incidents.ts`, and the contracts
   (`IncidentUpdate`, `INCIDENT_PHASES`, the message limit) go in `packages/shared` next to `Incident`.
@@ -82,12 +85,13 @@ What the code does today, and what this design must not break:
   incident does reaches `service_observation_history` or the rollups, so uptime, the SLA percentage, the bars and the
   public uptime figures are unchanged by construction. This matches maintenance, which changes what was measured
   (`unknown` checks) and never edits numbers after the fact.
-- **Incident statistics count automatic incidents only**: incidents per week and the previous week, mean recovery time
-  and the longest clean stretch in the banner. Otherwise reporting an ISP outage would shorten the "clean stretch" of
-  a service that never failed.
+- **Incident statistics count both origins**: incidents per week and the previous week, mean recovery time and the
+  longest clean stretch in the banner include manual incidents, because a reported problem is still a problem the
+  homelab had. Only the measured figures (uptime, SLA percentage, bars) stay independent of them. A manual incident
+  that stays open lowers the clean stretch until it is resolved.
 - **Readers are split by purpose.** Lists people read show both origins with a "Reported" badge: the service incident
   list, the incident detail, the recent-incidents widget, the public page (see 5) and MCP `list_incidents` /
-  `get_incident` (with `origin` and the updates). Measurement-derived readers stay automatic only: the banner, `open()`,
+  `get_incident` (with `origin` and the updates). Monitor-derived readers stay automatic only: `open()`,
   investigation and evidence (whose source is `monitor-incident`), the MCP open-incident count and the device
   timeline. The device contract does not change in this issue; showing manual incidents in the apps is a follow-up.
 
@@ -110,7 +114,8 @@ What the code does today, and what this design must not break:
 - **A manual incident appears only if its monitor is public and it has at least one public update.** Without one it is
   an internal note. This is stricter than "its service is public" alone, because a manual incident has no measured
   fact behind it, only the operator's words.
-- **Each listed incident carries `updates`**: phase, time and message of its public updates, newest first, at most 10.
+- **Each listed incident carries `updates`**: phase, time, message and, when edited, the edit time of its public
+  updates, newest first, at most 10.
   Never the author, private updates, reasons, HTTP codes or internal ids. The 15-second cache is dropped when an update
   is written.
 - **ADR 0006 is amended with the implementation**: operator-written text marked public is published deliberately, like
@@ -132,7 +137,7 @@ What the code does today, and what this design must not break:
 - **Incidents and their updates are history, not configuration**: export and import do not carry them, as today. A
   database backup includes them.
 - **Every write is audited**: `incident-report` (open a manual incident), `incident-update` (add an update),
-  `incident-update-visibility` (publish or withdraw), with `serviceId:incidentId:phase` as the detail and never the
+  `incident-update-edit` and `incident-update-delete`, with `serviceId:incidentId:phase` as the detail and never the
   message. Approved agent proposals are audited through the proposal flow.
 - Writes go only through authenticated web routes; imports and the agent API (other than the reviewed proposal above)
   never write incidents or updates.
@@ -156,7 +161,10 @@ What the code does today, and what this design must not break:
   human decision, consistent with ADR 0006.
 - **Agents propose manual incidents.** Would let an agent's report reach notification channels after one approval;
   left for a later decision.
-- **Editable updates.** Simpler for typos, but a public status history that can be rewritten is less trustworthy.
+- **Append-only updates** (only `is_public` changeable). A public history that cannot be rewritten is more
+  trustworthy, but typos stay forever; rejected in review in favour of audited edits that show their edit time.
+- **Banner statistics from automatic incidents only.** Keeps them purely measured, but hides reported problems from
+  the weekly count; rejected in review.
 
 ## Consequences
 
