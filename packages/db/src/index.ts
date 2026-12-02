@@ -159,7 +159,7 @@ export function createDatabase(path: string) {
   const sqlite = new DatabaseSync(path);
   let migrations: MigrationReport;
   try {
-    sqlite.exec('PRAGMA busy_timeout = 2000;');
+    sqlite.exec('PRAGMA busy_timeout = 5000;');
     if (path !== ':memory:') sqlite.exec('PRAGMA journal_mode = WAL;');
     migrations = migrate(sqlite);
   } catch (error) {

@@ -124,3 +124,15 @@ it('records successive outages within the outbound cooldown and ignores unknown 
   feed('available', 6);
   expect(inbox.list(20).items.map((item) => item.kind)).toEqual(['up', 'down', 'up', 'down']);
 });
+
+it('does not prune on list() and prunes on write paths', () => {
+  const { db, inbox, store } = setup();
+  db.prepare(
+    "INSERT INTO inbox_notifications(kind,service_name,confirmed_at,started_at) VALUES('down','Example',?,?)",
+  ).run(now - 91 * 24 * 60 * 60_000, now - 91 * 24 * 60 * 60_000);
+  expect(inbox.list(20).items).toHaveLength(1);
+  expect(db.prepare('SELECT count(*) AS n FROM inbox_notifications').get()).toEqual({ n: 1 });
+  store.observe([service], { 1: state('unavailable', 0) });
+  expect(inbox.list(20).items).toHaveLength(1);
+  expect(inbox.list(20).items[0]?.confirmedAt).toBe(now);
+});

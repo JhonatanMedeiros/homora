@@ -117,6 +117,7 @@ export const serviceIncidents = sqliteTable(
   (table) => [
     index('service_incidents_service_idx').on(table.serviceId, table.startedAt),
     index('service_incidents_started_idx').on(table.startedAt),
+    index('service_incidents_ended_idx').on(table.endedAt),
   ],
 );
 
@@ -173,7 +174,10 @@ export const serviceUptimeRollup = sqliteTable(
     down: integer('down').notNull().default(0),
     unknown: integer('unknown').notNull().default(0),
   },
-  (table) => [primaryKey({ columns: [table.serviceId, table.hour] })],
+  (table) => [
+    primaryKey({ columns: [table.serviceId, table.hour] }),
+    index('service_uptime_rollup_hour_idx').on(table.hour),
+  ],
 );
 
 /** Free-form labels on a service ("prod", "media"). Display and filtering only: they never affect checks. */

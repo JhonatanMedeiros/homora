@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createObservationStore } from './observations.js';
+import { createRollupStore } from './rollup.js';
 import type { ServiceStatus } from './monitor.js';
 import { CARD_SCHEMA } from '../test-support/test-card-schema.js';
 
@@ -82,6 +83,72 @@ describe('observation publishing', () => {
       expect(count(db, 'service_observations')).toBe(1);
     } finally {
       db.close();
+    }
+  });
+
+  it('throttles history and rollup pruning to once per hour during publish and supports explicit prune()', () => {
+    vi.useFakeTimers();
+    const base = Date.parse('2026-11-11T12:05:00.000Z');
+    vi.setSystemTime(base);
+    const db = open();
+    db.exec(
+      'CREATE TABLE service_uptime_rollup(service_id INTEGER NOT NULL,hour INTEGER NOT NULL,up INTEGER NOT NULL DEFAULT 0,down INTEGER NOT NULL DEFAULT 0,unknown INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(service_id,hour))',
+    );
+    try {
+      const rollup = createRollupStore(db);
+      const store = createObservationStore(db, rollup);
+      const insertHistory = db.prepare(
+        'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
+      );
+      const insertRollup = db.prepare(
+        'INSERT INTO service_uptime_rollup(service_id,hour,up,down) VALUES(1,?,1,0)',
+      );
+      const expiredHistory = base - 31 * 86_400_000;
+      const expiredRollup = base - 101 * 86_400_000;
+      const expiredHistoryCount = () =>
+        (
+          db
+            .prepare(
+              "SELECT COUNT(*) AS n FROM service_observation_history WHERE signature LIKE 'old-%'",
+            )
+            .get() as { n: number }
+        ).n;
+      const expiredRollupCount = () =>
+        (
+          db
+            .prepare('SELECT COUNT(*) AS n FROM service_uptime_rollup WHERE hour=?')
+            .get(expiredRollup) as { n: number }
+        ).n;
+
+      insertHistory.run('old-1', expiredHistory, JSON.stringify(state(expiredHistory)));
+      insertRollup.run(expiredRollup);
+      store.publish([service(1)], { 1: state(base - 1000) });
+      expect(expiredHistoryCount()).toBe(0);
+      expect(expiredRollupCount()).toBe(0);
+
+      // Within the hour, publish skips pruning.
+      vi.advanceTimersByTime(30 * 60_000);
+      insertHistory.run('old-2', expiredHistory, JSON.stringify(state(expiredHistory)));
+      insertRollup.run(expiredRollup);
+      store.publish([service(1)], { 1: state(Date.now() - 1000) });
+      expect(expiredHistoryCount()).toBe(1);
+      expect(expiredRollupCount()).toBe(1);
+
+      // Once an hour has passed, publish prunes again.
+      vi.advanceTimersByTime(30 * 60_000);
+      store.publish([service(1)], { 1: state(Date.now() - 1000) });
+      expect(expiredHistoryCount()).toBe(0);
+      expect(expiredRollupCount()).toBe(0);
+
+      // Explicit prune() runs immediately even within the throttle window.
+      insertHistory.run('old-3', expiredHistory, JSON.stringify(state(expiredHistory)));
+      insertRollup.run(expiredRollup);
+      store.prune(Date.now());
+      expect(expiredHistoryCount()).toBe(0);
+      expect(expiredRollupCount()).toBe(0);
+    } finally {
+      db.close();
+      vi.useRealTimers();
     }
   });
 });

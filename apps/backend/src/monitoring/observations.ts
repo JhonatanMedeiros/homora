@@ -56,6 +56,8 @@ const unchecked: ServiceStatus = {
 };
 /** How long the all-services uptime stays cached; checks arrive every few seconds at most. */
 const UPTIME_CACHE_MS = 10_000;
+/** Minimum interval between history and rollup retention prunes during `publish()`. */
+const PRUNE_INTERVAL_MS = 60 * 60_000;
 /** Services summarized between two yields to the event loop (about 30 ms on a large inventory). */
 const UPTIME_SLICE = 100;
 const FAILURE_DETAIL_BARS = 24;
@@ -78,6 +80,13 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
    * rows that changed. `null` means unknown (first publish, or after `clear()`): rewrite everything.
    */
   let published: Map<number, { state: ServiceStatus; sig: string; key: string }> | null = null;
+  let lastPrunedAt: number | null = null;
+  const runPrune = (now: number) => {
+    db.prepare('DELETE FROM service_observation_history WHERE observed_at < ?').run(
+      now - HISTORY_RETENTION,
+    );
+    rollup?.prune(now);
+  };
   /** Uptime is expensive on large inventories and moves slowly, so it is cached briefly. */
   const uptimeCache = new Map<string, { at: number; version: string; body: Buffer }>();
   const uptimeInFlight = new Map<string, Promise<Buffer>>();
@@ -92,8 +101,14 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       db.prepare('DELETE FROM service_observations').run();
       published = null;
     },
+    prune(now = Date.now()) {
+      runPrune(now);
+      lastPrunedAt = now;
+    },
     publish(services: MonitoringService[], states: Record<number, ServiceStatus>) {
       const caHash = trust()?.hash;
+      const now = Date.now();
+      const shouldPrune = lastPrunedAt === null || now - lastPrunedAt >= PRUNE_INTERVAL_MS;
       db.exec('BEGIN IMMEDIATE');
       const next = new Map<number, { state: ServiceStatus; sig: string; key: string }>();
       try {
@@ -101,10 +116,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           'INSERT OR REPLACE INTO service_observations(service_id,signature,observation) VALUES(?,?,?)',
         );
         const remove = db.prepare('DELETE FROM service_observations WHERE service_id=?');
-        db.prepare('DELETE FROM service_observation_history WHERE observed_at < ?').run(
-          Date.now() - HISTORY_RETENTION,
-        );
-        rollup?.prune();
+        if (shouldPrune) runPrune(now);
         const history = db.prepare(
           'INSERT OR IGNORE INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(?,?,?,?)',
         );
@@ -126,7 +138,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           insert.run(service.id, sig, json);
           if (parsed.lastAttempt) {
             const observedAt = Date.parse(parsed.lastAttempt);
-            if (observedAt >= Date.now() - HISTORY_RETENTION && observedAt <= Date.now()) {
+            if (observedAt >= now - HISTORY_RETENTION && observedAt <= now) {
               const stored = history.run(service.id, sig, observedAt, json);
               if (stored.changes > 0) rollup?.record(service.id, observedAt, parsed.status);
             }
@@ -135,6 +147,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         if (published) for (const id of published.keys()) if (!next.has(id)) remove.run(id);
         db.exec('COMMIT');
         published = next;
+        if (shouldPrune) lastPrunedAt = now;
       } catch (error) {
         db.exec('ROLLBACK');
         published = null;
