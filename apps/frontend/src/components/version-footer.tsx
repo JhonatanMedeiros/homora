@@ -5,6 +5,9 @@ export function VersionFooter() {
   const build = useBuildVersion();
   if (!build) return null;
   const label = t('app.version', { version: build.version });
+  const identity = build.commit
+    ? t('app.buildCommit', { commit: build.commit })
+    : t('app.buildUnknown');
   return (
     <p className="text-center text-xs text-muted-foreground">
       {build.releaseTag ? (
@@ -17,7 +20,7 @@ export function VersionFooter() {
           {label}
         </a>
       ) : (
-        label
+        `${label} · ${identity}`
       )}
     </p>
   );

@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 
-type BuildVersion = { version: string; releaseTag: string | null };
+type BuildVersion = { version: string; releaseTag: string | null; commit: string | null };
 
 function parseBuildVersion(value: unknown): BuildVersion | null {
   if (!value || typeof value !== 'object') return null;
-  const { version, releaseTag } = value as Record<string, unknown>;
+  const { version, releaseTag, commit } = value as Record<string, unknown>;
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version))
     return null;
-  return { version, releaseTag: releaseTag === `v${version}` ? releaseTag : null };
+  return {
+    version,
+    releaseTag: releaseTag === `v${version}` ? releaseTag : null,
+    commit:
+      typeof commit === 'string' && /^[a-f0-9]{7,64}$/iu.test(commit) ? commit.slice(0, 7) : null,
+  };
 }
 
 export function useBuildVersion() {
