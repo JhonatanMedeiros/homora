@@ -1,6 +1,6 @@
 # ADR 0045: Checks from remote networks with the push agent
 
-**Status:** Proposed — awaiting review.
+**Status:** Accepted — implementation pending; validation on a real second network pending.
 
 **Date:** 2026-12-02
 
@@ -214,8 +214,12 @@ scoped to that agent, and it alerts once.
   Revoking keeps monitors and history; removing the source deletes its agent monitors and their history, after the
   interface says how many it will delete. Rotating keeps monitors and acceptance and discards the last results.
 - **Public status page:** the blind period from a measurement incident applies only to that measurer's public monitors.
-- **Alert channel:** like today's measurement incidents, silence goes to the inbox and the audit log, not to
-  notification channels. See "Decisions for review".
+- **Alert channels:** an agent's silence also sends **one message to every enabled notification channel** when it
+  starts and one when it ends, through the existing delivery (queue, retries, webhook signing). The message names the
+  agent and how many monitors it holds; it carries no check names or addresses. Agent silence is the first measurement
+  event sent to channels; Homora's own measurement incidents keep going to the inbox and audit log only, as today.
+  Widespread failures reported by a live agent (the two-cycle rule) follow the existing measurement behaviour: inbox and
+  audit only.
 
 ### 6. Network policy on the agent
 
@@ -281,12 +285,15 @@ history are unchanged; without agent monitors the engine, the guard and the publ
   backend's entry points.
 - Agent monitors are probes without an address: code that lists probes must handle `check_url` NULL for them and never
   pass them to `checkService`.
-- Measurement incidents gain a measurer; the inbox and audit texts name the agent when there is one.
+- Measurement incidents gain a measurer; the inbox and audit texts name the agent when there is one. Notifications gain
+  an agent-silence event, translated in English and Portuguese like the existing messages.
 - Ten sources and 100 checks per source bound the whole feature at 1,000 remote checks.
 - Targets reached only through a carrier-grade NAT range (100.64.0.0/10, which some VPN overlays use) stay refused on
   the agent as in Homora; widening the policy is a separate decision.
 
-## Decisions for review
+## Decisions reviewed
+
+Approved by the maintainer on 2026-12-02, with decision 8 changed from the proposal.
 
 1. Extend the existing agent and move the checks into `packages/checks`, built with `pnpm deploy` (instead of bundling
    or copying).
@@ -297,18 +304,18 @@ history are unchanged; without agent monitors the engine, the guard and the publ
 6. Each check is accepted by the user before it becomes a monitor; type and interval stay owned by the agent.
 7. One measurement guard per measurer (new `source_id` on `measurement_incidents`); silence after five minutes opens one
    incident at once.
-8. Silence alerts through the inbox and audit only, like today's measurement incidents. The alternative is also one
-   message to notification channels, which would be the first measurement event sent there.
+8. Silence alerts through the inbox, the audit log **and one message to notification channels** on start and on
+   recovery. (Proposed: inbox and audit only.)
 9. Removing a source deletes its agent monitors and history; revoking keeps them.
 
 ## Implementation slice
 
-One pull request, after this record is accepted:
+One pull request:
 
 - `packages/checks` (moved code, tests moved with it), `apps/agent` (inventory, state, check runner, config parsing),
   Dockerfile and CI targets.
 - Backend: `POST /docker-push/checks`, migration, `agent_checks` and `agent_monitors`, acceptance route, engine source
-  for agent monitors, per-measurer guard, silence, public page blind period, nginx and proxy paths.
+  for agent monitors, per-measurer guard, silence and its channel notification, public page blind period, nginx and proxy paths.
 - Interface: the source detail lists reported checks with state and last report, and accepts them; agent monitors in the
   monitors list with the agent's name; English and Portuguese.
 - Documentation: the Docker discovery guide gains a remote checks section with a file example, in English and
