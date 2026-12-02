@@ -1,17 +1,59 @@
 {
-  "version": 1,
   "skills": {
+    "expo-data-fetching": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "bda9f3549d963b6c518f1c34646b55cc1ec751ed69c128356b7ecb2f371d6c94",
+      "skillPath": "plugins/expo/skills/expo-data-fetching/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-module": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "5bb6039b1d5d6b6ba9639ad992fb18e3d837c46f287036e649ecfcf1088af916",
+      "skillPath": "plugins/expo/skills/expo-module/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-overview": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "c30b048909a6818752ebec9de343acf716ae2ef11e85a3ca0049b1373c7fe23b",
+      "skillPath": "plugins/expo/skills/expo-overview/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-router": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "ee023d92fdf52f8ddf50c267b72e453e592249110e9ad262ed186248bc296199",
+      "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-ui": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "7314eef4d38959d0223f70ed05df364ef67b976dc181fa223cc482af338bc3d2",
+      "skillPath": "plugins/expo/skills/expo-ui/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-upgrade": {
+      "commit": "a857fb5364531d58c6e702b3398acfbf40bbaf4b",
+      "computedHash": "ab15275f751367ffc5ce935e960f6f298e8f0666628fc10e3a50657263bb9be4",
+      "skillPath": "plugins/expo/skills/expo-upgrade/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
     "improve-codebase-architecture": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "f0820b18426a7d9a6c823a890988ba0ac70bf0fd596d30d7ef07c88558728c23",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "f768cb44209e0d30e3449b8f95ea3dc8293093f73cfe02127d530db43412cf76"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "b864a958765563321f485a96f4d59c0bb6539f4286ab6d8b8b66895b7ebd302d"
+      "source": "shadcn/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

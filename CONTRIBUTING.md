@@ -47,8 +47,13 @@ explicitly sets `disable-model-invocation: true` in its `SKILL.md` for Claude Co
 
 Third-party skills:
 
-- `shadcn` and `improve-codebase-architecture` come from `npx skills` and are recorded in
-  `skills-lock.json`.
+- `shadcn`, `improve-codebase-architecture` and the official Expo skills for the phone app
+  (`expo-overview`, `expo-router`, `expo-ui`, `expo-data-fetching`, `expo-module`, `expo-upgrade`)
+  come from `npx skills` and are recorded in `skills-lock.json`. Add or update them with telemetry off
+  and for every agent:
+  `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 npx skills add <source> -s <skill> -a codex -a claude-code -a antigravity -a hermes-agent`.
+  `shadcn` carries a Homora note, so its lock entry has no hash and an update overwrites the note;
+  add it back. The Expo skills defer to [the phone app's rules](clients/mobile/AGENTS.md).
 - `playwright-trace` comes from Playwright; see [maintaining the end-to-end tests](docs/maintainers/e2e.md).
 - `impeccable` writes a different copy for each agent, because the commands differ (`/impeccable` in
   Claude Code, `$impeccable` in Codex): `.claude/`, `.agents/` (Codex), `.agent/` (Antigravity),
@@ -64,6 +69,7 @@ Third-party skills:
 | `homora-widget`      | Create or change a local widget                                  |
 | `homora-migration`   | Change the database schema without losing data                   |
 | `homora-e2e`         | Add or debug the end-to-end tests                                |
+| `homora-ui-check`    | Check screens in both themes, widths and languages               |
 | `homora-release`     | Prepare and verify a release (maintainers; invoke it explicitly) |
 
 In Claude Code, type `/homora-pr`, for example; in Codex, `$homora-pr`. With other agents, ask for the skill by name or
