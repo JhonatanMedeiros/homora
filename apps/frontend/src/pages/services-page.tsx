@@ -447,7 +447,7 @@ export function ServicesPage({
               aria-pressed={tagFilter === tag}
               onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
               className={cn(
-                'rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-9',
+                'rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                 tagFilter === tag
                   ? 'border-primary bg-primary/10 text-foreground'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',

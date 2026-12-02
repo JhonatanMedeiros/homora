@@ -90,7 +90,10 @@ export function SignInActivity({ refreshKey = 0 }: { refreshKey?: number }) {
           ))}
         </ul>
       )}
-      <Link to="/manage/activity" className="w-fit text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/manage/activity"
+        className="w-fit text-sm underline-offset-4 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+      >
         {t('account.signInsAll')}
       </Link>
     </section>
