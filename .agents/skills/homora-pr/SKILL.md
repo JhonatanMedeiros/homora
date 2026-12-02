@@ -32,6 +32,8 @@ Commit, push and open or edit a PR only when the user asked for it. Never merge 
   `pnpm check:changed` is acceptable: say what ran and what did not.
 - A change to the image, nginx, start-up, authentication or the frontend and API contract also needs
   `pnpm test:e2e:build` and `pnpm test:e2e` (see `homora-e2e`).
+- A visible change: check the screens with `homora-ui-check`, which also gives the screenshots for
+  the pull request.
 - Fix failures. Never use `--no-verify`, retry or skip a test, widen a timeout or raise a CI budget
   to get a green result.
 

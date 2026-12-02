@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:e2e:build": "docker build --target homora -t homora-e2e:local .",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "ui:check": "node e2e/ui-check/run.ts",
     "test:coverage": "vitest run --coverage",
     "lint": "oxlint --quiet --report-unused-disable-directives-severity error . && node scripts/ci/lint-ratchet.mjs",
     "lint:fix": "oxlint --fix .",
