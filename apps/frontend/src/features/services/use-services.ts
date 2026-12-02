@@ -5,6 +5,7 @@ import { compareText, t } from '@/i18n';
 import type { PageRow } from '@/features/home-pages/use-pages';
 import { useServiceOrdering } from '@/features/dashboard/use-service-ordering';
 import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 const collator = compareText;
 const json = { 'Content-Type': 'application/json' };
@@ -35,21 +36,28 @@ export function useServices() {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch('/api/services');
+      const [response, groupResponse, pageResponse] = await Promise.all([
+        fetch('/api/services'),
+        fetch('/api/groups').catch(() => null),
+        fetch('/api/pages').catch(() => null),
+      ]);
       if (!response.ok) throw Error();
-      setServices(await readJson(response, listOf(objectOf<Service>({ id: 'number' }))));
+      const [nextServices, nextGroups, nextPages] = await Promise.all([
+        readJson(response, listOf(objectOf<Service>({ id: 'number' }))),
+        groupResponse?.ok
+          ? readJson(
+              groupResponse,
+              listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })),
+            ).catch(() => null)
+          : null,
+        pageResponse?.ok
+          ? readJson(pageResponse, listOf(objectOf<PageRow>({ id: 'number' }))).catch(() => null)
+          : null,
+      ]);
+      setServices(nextServices);
       setLoaded(true);
-      const groupResponse = await fetch('/api/groups');
-      if (groupResponse.ok)
-        setGroupRows(
-          await readJson(
-            groupResponse,
-            listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })),
-          ),
-        );
-      const pageResponse = await fetch('/api/pages');
-      if (pageResponse.ok)
-        setPages(await readJson(pageResponse, listOf(objectOf<PageRow>({ id: 'number' }))));
+      if (nextGroups) setGroupRows(nextGroups);
+      if (nextPages) setPages(nextPages);
       setLoadError('');
     } catch {
       setLoadError(t('error.loadServices'));
@@ -135,32 +143,25 @@ export function useServices() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const refreshStatuses = () =>
-      fetch('/api/service-status')
-        .then((response) => {
-          if (!response.ok) throw new Error();
-          return readJson(response, mapOf(objectOf<ServiceStatus>()));
-        })
-        .then((data) => {
-          if (active) {
-            setStatuses(data);
-            setStatusError(false);
-            setStatusAt(Date.now());
-          }
-        })
-        .catch(() => {
-          // Monitoring is auxiliary and does not block services; the page only notes the lag.
-          if (active) setStatusError(true);
-        });
-    void refreshStatuses();
-    const timer = window.setInterval(() => void refreshStatuses(), 60_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [statusAttempt]);
+  usePolling(
+    async (signal) => {
+      try {
+        const response = await fetch('/api/service-status', { signal });
+        if (!response.ok) throw new Error();
+        const data = await readJson(response, mapOf(objectOf<ServiceStatus>()));
+        if (!signal.aborted) {
+          setStatuses(data);
+          setStatusError(false);
+          setStatusAt(Date.now());
+        }
+      } catch {
+        // Monitoring is auxiliary and does not block services; the page only notes the lag.
+        if (!signal.aborted) setStatusError(true);
+      }
+    },
+    60_000,
+    { resetKey: statusAttempt },
+  );
   const retryStatuses = useCallback(() => setStatusAttempt((value) => value + 1), []);
 
   const groupPosition = useCallback(

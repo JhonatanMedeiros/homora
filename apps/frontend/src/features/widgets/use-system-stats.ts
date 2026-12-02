@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { integrationTelemetrySource } from '@homora/integrations';
 import { supportsSource } from '@homora/widgets';
 import { systemTelemetryWidget } from '@homora/widgets/system-telemetry';
+import { usePolling } from '@/hooks/use-polling';
 
 const hasSystemTelemetry = (type: string) =>
   supportsSource(systemTelemetryWidget.source, integrationTelemetrySource(type));
@@ -33,13 +34,8 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
 export function useSystemStats(enabled: boolean): SystemStats {
   const [state, setState] = useState<SystemStats>({ status: 'loading' });
 
-  useEffect(() => {
-    if (!enabled) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let timer: number | undefined;
-
-    async function cycle() {
+  usePolling(
+    async (signal) => {
       try {
         let selected: string | null = null;
         try {
@@ -86,18 +82,10 @@ export function useSystemStats(enabled: boolean): SystemStats {
       } catch {
         if (!signal.aborted) setState({ status: 'error' });
       }
-    }
-
-    const loop = async () => {
-      await cycle();
-      if (!signal.aborted) timer = window.setTimeout(() => void loop(), REFRESH_MS);
-    };
-    void loop();
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [enabled]);
+    },
+    REFRESH_MS,
+    { enabled },
+  );
 
   return state;
 }

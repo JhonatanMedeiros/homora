@@ -1,10 +1,11 @@
 import type { WidgetState } from '@homora/widgets';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   widgetStats,
   type IntegrationWidget,
   type WidgetStat,
 } from '@/features/connections/connection-model';
+import { usePolling } from '@/hooks/use-polling';
 
 export type CardWidgetState = { widget: IntegrationWidget } & (
   | Extract<WidgetState<never>, { status: 'loading' | 'error' | 'invalid' }>
@@ -29,12 +30,8 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
 export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetState[]> {
   const [byService, setByService] = useState<Record<number, CardWidgetState[]>>({});
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    let timer: number | undefined;
-
-    async function cycle() {
+  usePolling(
+    async (signal) => {
       let widgets: IntegrationWidget[];
       try {
         const list = await getJson('/api/widgets', signal);
@@ -91,18 +88,10 @@ export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetSt
             : { widget, status: 'invalid' };
         }),
       );
-    }
-
-    const loop = async () => {
-      await cycle();
-      if (!signal.aborted) timer = window.setTimeout(() => void loop(), REFRESH_MS);
-    };
-    void loop();
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [reloadKey]);
+    },
+    REFRESH_MS,
+    { resetKey: reloadKey },
+  );
 
   return byService;
 }

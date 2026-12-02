@@ -13,6 +13,7 @@ import { formatDateTime, formatTime, t } from '@/i18n';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { formatDuration, reasonText } from '@/lib/failure-text';
 import { objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 type Item = {
   id: number;
@@ -63,15 +64,13 @@ export function AlertsBell({
       }
     }
   }, []);
+  usePolling(() => load(), 15_000);
   useEffect(() => {
     const counter = generation;
-    void Promise.resolve().then(() => load());
-    const timer = window.setInterval(() => void load(), 15_000);
     return () => {
       counter.current++;
-      window.clearInterval(timer);
     };
-  }, [load]);
+  }, []);
   /** `key` names the control that was pressed (it shows the spinner); null marks without one. */
   async function mark(path: string, key: string | null) {
     setBusyKey(key ?? '');

@@ -24,3 +24,9 @@ updates:
       prefix: deps
     schedule:
       interval: weekly
+  - package-ecosystem: gradle
+    directory: /clients/wear
+    commit-message:
+      prefix: deps
+    schedule:
+      interval: weekly

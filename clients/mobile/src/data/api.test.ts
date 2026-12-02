@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fetchIncidents, fetchServiceDetail, fetchStatus, normalizeServerUrl } from './api.ts';
+import {
+  MAX_RESPONSE_BYTES,
+  fetchIncidents,
+  fetchServiceDetail,
+  fetchStatus,
+  normalizeServerUrl,
+} from './api.ts';
 
 const example = (name: string): unknown =>
   JSON.parse(
@@ -114,4 +120,51 @@ test('asks for outages and maintenance', async () => {
     ok: false,
     failure: 'invalid-answer',
   });
+});
+
+test('refuses redirects so the token cannot leak to another origin', async () => {
+  let seenRedirect: RequestRedirect | undefined;
+  const result = await fetchStatus(connection, (async (_url: string, init?: RequestInit) => {
+    seenRedirect = init?.redirect;
+    return new Response(null, { status: 302, headers: { Location: 'https://other.example.com' } });
+  }) as typeof fetch);
+  assert.equal(seenRedirect, 'error');
+  assert.deepEqual(result, { ok: false, failure: 'unreachable' });
+
+  const redirectedResponse = new Response(JSON.stringify(status), { status: 200 });
+  Object.defineProperty(redirectedResponse, 'redirected', { value: true });
+  assert.deepEqual(
+    await fetchStatus(connection, (async () => redirectedResponse) as typeof fetch),
+    { ok: false, failure: 'unreachable' },
+  );
+});
+
+test('rejects responses larger than MAX_RESPONSE_BYTES', async () => {
+  // Declared Content-Length over the limit.
+  const declaredTooLarge = new Response(JSON.stringify(status), {
+    status: 200,
+    headers: { 'content-length': String(MAX_RESPONSE_BYTES + 1) },
+  });
+  assert.deepEqual(
+    await fetchStatus(connection, (async () => declaredTooLarge) as typeof fetch),
+    { ok: false, failure: 'invalid-answer' },
+  );
+
+  // Streamed body exceeding the limit without a Content-Length header.
+  const chunk = new Uint8Array(256 * 1024);
+  let sent = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (sent > MAX_RESPONSE_BYTES) {
+        controller.close();
+        return;
+      }
+      sent += chunk.byteLength;
+      controller.enqueue(chunk);
+    },
+  });
+  assert.deepEqual(
+    await fetchStatus(connection, (async () => new Response(stream, { status: 200 })) as typeof fetch),
+    { ok: false, failure: 'invalid-answer' },
+  );
 });

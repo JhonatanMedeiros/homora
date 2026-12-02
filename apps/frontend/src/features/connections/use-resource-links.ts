@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   parseInventory,
   parseLinks,
@@ -6,6 +6,7 @@ import {
   type LinkView,
 } from '@homora/integrations/resources/client';
 import type { ResourceLink } from '@homora/integrations';
+import { usePolling } from '@/hooks/use-polling';
 
 export type CardResource = { link: ResourceLink; view: LinkView; checkedAt?: string };
 
@@ -26,12 +27,8 @@ export function useResourceLinks() {
   const [byService, setByService] = useState<Record<number, CardResource>>({});
   const [tick, setTick] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    let timer: number | undefined;
-
-    async function cycle() {
+  usePolling(
+    async (signal) => {
       let links: ResourceLink[];
       try {
         links = parseLinks(await getJson('/api/resource-links', signal));
@@ -66,18 +63,10 @@ export function useResourceLinks() {
         };
       }
       setByService(next);
-    }
-
-    const loop = async () => {
-      await cycle();
-      if (!signal.aborted) timer = window.setTimeout(() => void loop(), REFRESH_MS);
-    };
-    void loop();
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [tick]);
+    },
+    REFRESH_MS,
+    { resetKey: tick },
+  );
 
   const reload = useCallback(() => setTick((value) => value + 1), []);
   return { byService, reload };
