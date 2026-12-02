@@ -107,14 +107,18 @@ async function session(browser: Browser): Promise<BrowserContextOptions['storage
 /**
  * Lets data arrive before measuring; a page still loading after that is measured as it is, which
  * the screenshot shows. Network idle never comes, because the page polls, and the clock keeps
- * changing text, so "settled" means no loading markers and the same number of elements in three
- * samples.
+ * changing text, so "settled" means no loading markers (busy regions, skeletons, spinners) and the
+ * same number of elements in three samples.
  */
 async function settled(page: Page) {
   try {
     await page.waitForFunction(
       () => {
-        const loading = document.querySelector('[aria-busy="true"], [data-slot="skeleton"]');
+        // A spinner on a page that was only opened is a load in progress, such as the session
+        // check while the development server rebuilds.
+        const loading = document.querySelector(
+          '[aria-busy="true"], [data-slot="skeleton"], .animate-spin',
+        );
         const count = document.querySelectorAll('main *').length;
         const state = window as unknown as { uiCheckCounts?: number[] };
         state.uiCheckCounts = [...(state.uiCheckCounts ?? []), count].slice(-3);
