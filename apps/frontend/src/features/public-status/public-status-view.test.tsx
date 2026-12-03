@@ -79,3 +79,38 @@ it('says monitoring is unavailable, in neutral words, when the monitor cannot me
   expect(screen.queryByText('All systems operational')).toBeNull();
   expect(screen.queryByText('Some services are down')).toBeNull();
 });
+
+it.each(['en', 'pt-BR'] as const)(
+  'shows the public updates of a reported incident as plain text in %s',
+  (locale) => {
+    setLocale(locale);
+    render(
+      <PublicStatusView
+        data={{
+          ...base,
+          incidents: [
+            {
+              name: 'Jellyfin',
+              startedAt: '2025-12-31T10:00:00.000Z',
+              endedAt: null,
+              reported: true,
+              updates: [
+                {
+                  phase: 'identified',
+                  message: 'ISP outage <script>x</script>',
+                  at: '2025-12-31T10:10:00.000Z',
+                  editedAt: null,
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    const updates = screen.getByRole('list', { name: /Updates|Atualizações/u });
+    expect(updates.textContent).toContain('ISP outage <script>x</script>');
+    expect(updates.querySelector('script')).toBeNull();
+    expect(screen.getByText(/^(Identified|Identificado)$/u)).toBeTruthy();
+    expect(screen.getByText(/^(Reported|Relatado)$/u)).toBeTruthy();
+  },
+);

@@ -100,7 +100,7 @@ Read what the task touches, not everything.
 
 ## Task skills
 
-Skills for pull requests, integrations, widgets, database migrations, end-to-end tests and releases live in
+Skills for pull requests, integrations, widgets, database migrations, end-to-end tests, UI checks and releases live in
 `.agents/skills/homora-*`. Use the one that matches the task, and update it when its documented
 process changes. The documentation they reference remains the source of truth.
 

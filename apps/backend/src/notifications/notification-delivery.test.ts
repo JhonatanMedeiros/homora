@@ -98,7 +98,7 @@ it('retries failing deliveries with exponential backoff and stops retrying once 
     .mockResolvedValueOnce({ status: 503, body: '' })
     .mockResolvedValueOnce({ status: 502, body: '' })
     .mockResolvedValueOnce({ status: 200, body: '' });
-  const delivery = createNotificationDelivery(db, channels, undefined, {
+  const delivery = createNotificationDelivery(db, channels, undefined, undefined, {
     retryBaseDelayMs: 250,
     sleep,
   });
@@ -132,7 +132,9 @@ it('isolates per-channel queues so a blocked channel does not head-of-line block
     () => delivered.push('fast'),
     () => delivered.push('slow'),
   );
-  const delivery = createNotificationDelivery(db, channels, undefined, { sleep: noopSleep });
+  const delivery = createNotificationDelivery(db, channels, undefined, undefined, {
+    sleep: noopSleep,
+  });
   try {
     saveWebhook('Slow', 'https://hooks.example/slow');
     saveWebhook('Fast', 'https://hooks.example/fast');
@@ -157,7 +159,9 @@ it('enforces max queue bounds per channel without dropping events for other chan
   mockSlowFast(slowGate, () => {
     fastCount++;
   });
-  const delivery = createNotificationDelivery(db, channels, undefined, { sleep: noopSleep });
+  const delivery = createNotificationDelivery(db, channels, undefined, undefined, {
+    sleep: noopSleep,
+  });
   try {
     const slow = saveWebhook('Slow', 'https://hooks.example/slow');
     const fast = saveWebhook('Fast', 'https://hooks.example/fast');
@@ -183,7 +187,7 @@ it('aborts pending backoff sleeps immediately on stop()', async () => {
   const send = vi
     .spyOn(network, 'getAuthorizedResponse')
     .mockResolvedValue({ status: 503, body: '' });
-  const delivery = createNotificationDelivery(db, channels, undefined, {
+  const delivery = createNotificationDelivery(db, channels, undefined, undefined, {
     retryBaseDelayMs: 60_000,
     sleep: makeAbortAwareSleep(
       () => {

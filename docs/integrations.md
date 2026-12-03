@@ -91,11 +91,13 @@ secrets are never exposed to the frontend, MCP tools, or application logs. Exter
   legacy HTTP routes no longer exist. Existing legacy connections retain private-network access, while
   new connections require explicit opt-in. The shared destination policy can reject destinations
   previously allowed by the legacy transport. Jellyfin, Home Assistant, Uptime Kuma, and
-  AdGuard Home also have read-only adapters; real-world validation remains incomplete.
+  AdGuard Home also have read-only adapters; Uptime Kuma has live validation (record below)
+  and the other three remain unvalidated.
 - Authenticated integrations enforce shared network policy and explicit private network
   authorization per connection. Shortcut monitoring shares the same destination policy;
   private network monitoring requires explicit per-service opt-in (disabled by default).
-  This setup has been verified with integration test mocks and awaits real-world LAN testing.
+  LAN connections with the private-network opt-in and a pinned private CA are validated live
+  for Proxmox VE and TP-Link Omada (record below).
 
 Consult the [evolution plan](evolution.md)
 and codebase for live status. Private network access is essential for homelabs and must
@@ -117,7 +119,7 @@ probe arbitrary network addresses, or mutate infrastructure.
   read-only unprivileged proxy (`compose.docker-discovery.yml`); Homora never mounts
   the raw socket directly. See log in [evolution.md](evolution.md).
 
-## Experimental Connections Guide
+## Connections guide
 
 These connections perform read-only queries from the backend server. They have not been
 verified against all server versions; verify successful setup and permissions in your own
@@ -155,6 +157,8 @@ grant trust to other endpoints.
   `/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces`; the latter may be refused by a
   read-only token, which only removes that signal. Connections
   are read-only. Use least-privilege tokens and verify behavior against your own environment.
+  Live validation (2026-12-03): the read path, a `PVEAuditor` token, a pinned private CA and the
+  private-network opt-in were validated on Proxmox VE 9.3.1; failure paths remain open.
 
 ### Jellyfin
 
@@ -188,7 +192,8 @@ grant trust to other endpoints.
 - Reads `GET /api/status-page/heartbeat/<slug>` and `GET /api/status-page/<slug>` without an API key. The existing aggregate counts the latest heartbeat per entry. The status data also includes up to 50 published monitors with id, untrusted name, group and latest state. Missing heartbeats are `unknown`; the public data does not establish whether a monitor is paused. Duplicates use the first group. The list and aggregate can differ because their source sets differ. More than 50 distinct monitors fails with `integration-rows-limit`; either request failing prevents the observation, including the widget summary. This does not replace authenticated inventory or Prometheus metrics.
   Uptime Kuma caches status pages internally; empty results do not imply all systems are operational.
 - Leverages the [documented internal API](https://github.com/louislam/uptime-kuma/wiki/Internal-API/6f150dae98532c8b4e2228990505e45cbd5d34e8),
-  which is subject to upstream breaking changes; real-world behavior pending validation.
+  which is subject to upstream breaking changes. Validated live on 2.5.6 on 2026-12-03
+  (record below); a future upstream change may still break it.
 
 ### AdGuard Home
 
@@ -244,10 +249,11 @@ are currently used by Homora; consult the guide above for active functionality.
 
 ## Reference integrations (issue #98)
 
-Every integration below is **implemented, unvalidated**: it passes the adapter contract harness
+Most integrations below are **implemented, unvalidated**: they pass the adapter contract harness
 (`packages/integrations/src/adapter-contract.test.ts`) against fixtures that follow the vendor's published API
-documentation or source, and none has been tried against a live service. The fixtures say which. Fill
-in the [live validation template](adapters.md#live-validation-template) before calling one validated.
+documentation or source, and have not been tried against a live service. Tailscale and Cloudflare are
+validated live (record above). The fixtures say which. Fill in the
+[live validation template](adapters.md#live-validation-template) before calling another one validated.
 All use the shared transport: GET only, destination policy, TLS validation, a 2 MB response cap, and
 credentials sent only over HTTPS (a plain-HTTP address cannot be used with a token).
 
@@ -335,9 +341,9 @@ credentials sent only over HTTPS (a plain-HTTP address cannot be used with a tok
 
 ### Coolify
 
-Read-only, with resource inventory, card links and reviewed discovery (issue #102). **Partly
-validated** against a live instance (see the record at the end of this section); the items not
-covered there remain unvalidated.
+Read-only, with resource inventory, card links and reviewed discovery (issue #102). **Validated**
+against a live instance (see the record at the end of this section) and re-checked on 2026-12-03
+during sustained use; the items not covered there remain unvalidated.
 
 - **Reads:** `GET /api/v1/resources` (applications and services; databases and other types are
   ignored) and `GET /api/v1/applications` (only the `fqdn` field, for addresses), with
@@ -432,27 +438,55 @@ widening the transport, so they were not implemented (decision recorded in
 
 ## Integration status
 
-| Integration       | Kind     | Status                                                   | Needs                                 |
-| ----------------- | -------- | -------------------------------------------------------- | ------------------------------------- |
-| Proxmox VE        | code     | Implemented, unvalidated (mocks); optional node scope    | Read-only API token, HTTPS            |
-| Jellyfin          | manifest | Implemented, unvalidated                                 | Public info endpoint, no credentials  |
-| Home Assistant    | manifest | Implemented, unvalidated                                 | Long-lived token, HTTPS               |
-| Uptime Kuma       | manifest | Implemented, unvalidated                                 | A published status page               |
-| AdGuard Home      | manifest | Implemented, unvalidated                                 | Basic auth user, HTTPS                |
-| Speedtest Tracker | manifest | Implemented, unvalidated                                 | Token with Read Results, HTTPS        |
-| Portainer         | manifest | Implemented, unvalidated                                 | Access token, HTTPS                   |
-| NetBird           | manifest | Implemented, unvalidated                                 | Personal access token, HTTPS          |
-| Tailscale         | manifest | Implemented, unvalidated                                 | API access token, HTTPS               |
-| Cloudflare        | manifest | Implemented, unvalidated                                 | Token with Zone Read, HTTPS           |
-| Healthchecks      | manifest | Implemented, unvalidated                                 | Read-only project API key, HTTPS      |
-| Coolify           | code     | Partly validated on v4.7.5 (inventory, links, discovery) | Token with `read` only, HTTPS         |
-| Pi-hole v6        | code     | Partially validated (user reports it works)              | Application password, HTTPS           |
-| TP-Link Omada     | code     | Implemented, unvalidated (API-only user reports)         | Client credential, Viewer role, HTTPS |
-| Beszel, TrueNAS   | —        | Skipped (see above)                                      | —                                     |
+| Integration       | Kind     | Status                                                                 | Needs                                 |
+| ----------------- | -------- | ---------------------------------------------------------------------- | ------------------------------------- |
+| Proxmox VE        | code     | Validated live on 9.3.1 (2026-12-03); optional node scope              | Read-only API token, HTTPS            |
+| Jellyfin          | manifest | Implemented, unvalidated                                               | Public info endpoint, no credentials  |
+| Home Assistant    | manifest | Implemented, unvalidated                                               | Long-lived token, HTTPS               |
+| Uptime Kuma       | manifest | Validated live on 2.5.6 (2026-12-03)                                   | A published status page               |
+| AdGuard Home      | manifest | Implemented, unvalidated                                               | Basic auth user, HTTPS                |
+| Speedtest Tracker | manifest | Implemented, unvalidated                                               | Token with Read Results, HTTPS        |
+| Portainer         | manifest | Implemented, unvalidated                                               | Access token, HTTPS                   |
+| NetBird           | manifest | Implemented, unvalidated                                               | Personal access token, HTTPS          |
+| Tailscale         | manifest | Validated live (API, 2026-12-03)                                       | API access token, HTTPS               |
+| Cloudflare        | manifest | Validated live (API, 2026-12-03)                                       | Token with Zone Read, HTTPS           |
+| Healthchecks      | manifest | Implemented, unvalidated                                               | Read-only project API key, HTTPS      |
+| Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)     | Token with `read` only, HTTPS         |
+| Pi-hole v6        | code     | Partially validated (user reports it works)                            | Application password, HTTPS           |
+| TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
+| Beszel, TrueNAS   | —        | Skipped (see above)                                                    | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
 [adapters](adapters.md); the manifest vocabulary and its limits are in
 [ADR 0009](decisions/0009-declarative-integration-adapters.md).
+
+### Live validation record (2026-12-03, sustained production use)
+
+Six integrations ran against real services in a production instance for 21 days. What was observed
+is recorded here; checklist items that were not exercised stay open.
+
+```text
+Integrations: Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale, TP-Link Omada
+Service versions: Proxmox VE 9.3.1, Uptime Kuma 2.5.6, Coolify v4.7.5, Omada Controller 6.3,
+                  Cloudflare API, Tailscale API
+Date: 2026-12-03      Validated by: maintainer      Homora commit: 3412da47 (v0.9.0)
+- [x] Connection saved with a read-only credential (the Proxmox token has the PVEAuditor role on
+      the whole cluster, checked on the server; the Coolify, Cloudflare and Tailscale connections
+      use tokens documented as read-only, although the token scopes were not inspected; Omada uses
+      a Viewer client credential; Uptime Kuma reads a published status page and needs no credential)
+- [x] Widget shows the expected values (Proxmox: 13/23 containers, CPU 5%, memory 52%, disk 23%;
+      Uptime Kuma: 12 published monitors read; Coolify: 7 resources, 5 running, 2 stopped;
+      Cloudflare: 1 zone, 1 active; Tailscale: 2 devices, 2 online; Omada: 15 clients, 1 gateway,
+      0 unresolved alerts in 24 h)
+- [ ] Wrong credential gives a generic error (not exercised)
+- [ ] Unreachable host gives a generic error (not exercised)
+- [x] Private or public destination policy behaved as documented (LAN origins required the
+      private-network opt-in and a pinned CA; the public APIs were reached over HTTPS only)
+- [ ] No credential visible in the UI, logs or API responses (the API and MCP listings return only
+      presence flags; server logs and the browser UI were not inspected for this record)
+Open: the two failure paths above; node-scoped Proxmox widgets; Omada sites with access points or
+switches; a Coolify token limited to selected resources.
+```
 
 ### Proxmox node selection
 
@@ -496,11 +530,12 @@ checks were performed; a detailed validation record is still pending.
 
 ### TP-Link Omada Controller
 
-**Implemented, unvalidated.** The integration is a read-only summary of one site: clients, devices and
-unresolved alerts from the last 24 hours. It is built from the vendor's Open API and from
-API-only tests a user reported on software Controllers **5.15.24.19** and **6.3.0.111** with a Viewer
-Client credential. Those tests did not go through Homora; no live validation of the integration has
-been performed. Fixtures are synthetic and hand-written from the captured 6.2.10 specification.
+**Validated live on a 6.3 Controller (record below).** The integration is a read-only summary of one
+site: clients, devices and unresolved alerts from the last 24 hours. It is built from the vendor's
+Open API and from API-only tests a user reported on software Controllers **5.15.24.19** and
+**6.3.0.111** with a Viewer Client credential. The live record covers a one-site installation with a
+single gateway; access points, switches, disabled client history and failure paths were not
+exercised. Fixtures are synthetic and hand-written from the captured 6.2.10 specification.
 
 **Compatibility, from evidence only**
 
@@ -589,19 +624,22 @@ every section fails, as a failed connection with a generic error. Other versions
   and hourly paths returned 405 and 404), API-key mode, version and site-name display, `dashboard`
   endpoints, and any write.
 
-**Live validation record (pending)**
+**Live validation record (2026-12-03)**
 
 ```text
-Integration: TP-Link Omada   Service version: <5.15.24.19 / 6.3.0.111 / other>   Date: <YYYY-MM-DD>
-Validated by: <who>          Homora commit: <sha>
-- [ ] Connection saved with a Viewer Client credential limited to one site
-- [ ] Widget values match the Controller interface (clients, devices by type and state, alerts in 24 h)
-- [ ] Client history disabled shows "off in Controller", enabled shows counts
+Integration: TP-Link Omada   Service version: 6.3 (Controller)   Date: 2026-12-03
+Validated by: maintainer     Homora commit: 3412da47 (v0.9.0)
+- [x] Connection saved with a Viewer Client credential limited to one site
+- [x] Widget rendered the expected sections (clients, devices by type and state, alerts in 24 h):
+      15 clients, all wired; 1 gateway; 0 unresolved alerts
+- [ ] Client history disabled shows "off in Controller", enabled shows counts (only enabled seen)
 - [ ] Wrong credential gives a generic error and pauses reads; token renewal after expiry works
 - [ ] Wrong CA and a name missing from the SAN fail without a bypass
-- [ ] Access points and switches seen in a site that has them
+- [ ] Access points and switches seen in a site that has them (the validated site has none)
 - [ ] No credential, ID, MAC, serial, SSID or client name in the UI, logs or API responses
-Notes / deviations:
+Notes / deviations: the values were read from the widget and the integration status, not compared
+side by side with the Controller interface. Client history was enabled. The Controller name resolves
+from the backend and the private CA is attached to the connection.
 ```
 
 Sources: [Omada Open API access guide](https://support.omadanetworks.com/sg/document/139218/),

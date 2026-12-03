@@ -66,7 +66,7 @@ function assertSecurityAndCaching(config, label) {
     ['location = /index.html', indexBlock],
   ]) {
     for (const [name, value] of SECURITY_HEADERS) {
-      const directive = `add_header ${name} "${value}" always;`;
+      const directive = `add_header ${name} ${value} always;`;
       assert.ok(scope.includes(directive), `${label} (${scopeName}) missing: ${directive}`);
     }
   }
@@ -75,7 +75,7 @@ function assertSecurityAndCaching(config, label) {
 function assertProxyLocations(config, label) {
   for (const matcher of [
     '= /api/appearance/background',
-    '~ ^/(api/|mcp$|docker-push/(inventory|state)$)',
+    '~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$)',
   ]) {
     const block = locationBlock(config, matcher);
     assert.match(block, /\bproxy_http_version\s+1\.1;/u, `${label} (${matcher}): HTTP/1.1`);
@@ -99,18 +99,12 @@ test('default.conf.template and start.mjs share hardened nginx security, gzip, c
 
   assertHardenedNginxConfig(template, 'docker/default.conf.template');
   assertHardenedNginxConfig(rendered, 'docker/start.mjs');
-
-  // Verify the CSP permits Homora's runtime needs without loosening script execution.
-  assert.ok(CONTENT_SECURITY_POLICY.includes("default-src 'self'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("script-src 'self'"));
-  assert.ok(!CONTENT_SECURITY_POLICY.includes("'unsafe-eval'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("style-src 'self' 'unsafe-inline'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("img-src 'self' data: blob: https: http:"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("font-src 'self' data:"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("connect-src 'self'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("object-src 'none'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("base-uri 'self'"));
-  assert.ok(CONTENT_SECURITY_POLICY.includes("frame-ancestors 'none'"));
+  assert.match(
+    rendered,
+    /\bworker_shutdown_timeout\s+2s;/u,
+    'docker/start.mjs: worker_shutdown_timeout',
+  );
+  assert.equal(CONTENT_SECURITY_POLICY, "frame-ancestors 'none'");
 });
 
 test('isValidTrustedProxy accepts IPs and CIDRs and rejects config injection', () => {

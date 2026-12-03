@@ -23,8 +23,12 @@ What to check on a screen before calling it done. Colors, type and components ar
 
 ## Check in a browser
 
+`pnpm ui:check` renders the screens in each theme, width and language and lists what it can
+measure; the `homora-ui-check` skill runs this review with it.
+
 - Light and dark themes; a narrow phone screen and a wide one.
-- Keyboard only, with visible focus; 44px touch targets.
+- Keyboard only, with visible focus; 44px touch targets. Grow them only on touch screens with
+  `pointer-coarse:` (`min-h-11`, `min-w-11`), as `Button`, `Toggle`, `Select` and `Input` already do.
 - Brazilian Portuguese, which runs longer than English.
 - Reduced motion; status never shown by color alone.
 - Loading, empty, error and stale states, with synthetic data.

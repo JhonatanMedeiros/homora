@@ -27,6 +27,16 @@ Only authenticated, audited endpoints change visibility. It is outside
 `ServiceInput`, so imports, exports, agent proposals and MCP cannot change it;
 MCP exposes the global enabled state read-only.
 
+## Amendment: operator-written incident updates (2026-12-02)
+
+[ADR 0044](0044-incident-updates-and-manual-incidents.md) lets people write updates on
+incidents. An update marked public is published deliberately, like the page description: the
+payload lists, for each incident, up to 10 public updates with phase, time, edit time and message,
+and whether a person reported the incident. Private updates, their authors and internal ids never
+appear, and monitor reasons and HTTP codes stay private. A reported incident appears only when its
+monitor is public and it has at least one public update. Writing an update drops the 15-second
+cache.
+
 ## Alternatives and consequences
 
 Issue #63 proposed either no-store or a short cache; the implementation uses a

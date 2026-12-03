@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { IncidentInvestigationDialog } from '@/features/investigation/incident-investigation-dialog';
+import { IncidentActions, IncidentStateBadges } from '@/features/incidents/incident-row-parts';
+import { IncidentTimelineDialog } from '@/features/incidents/incident-timeline-dialog';
+import { ReportIncidentDialog } from '@/features/incidents/report-incident-dialog';
 import {
   CERT_WARNING_DAYS,
   isDegraded,
@@ -68,7 +71,11 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
   const now = useNow();
   const [maintenanceVersion, setMaintenanceVersion] = useState(0);
   const [scheduling, setScheduling] = useState(false);
-  const detail = useServiceDetail(id, range, maintenanceVersion);
+  const [reporting, setReporting] = useState(false);
+  const [timelineId, setTimelineId] = useState<number | null>(null);
+  const [incidentsVersion, setIncidentsVersion] = useState(0);
+  const detail = useServiceDetail(id, range, maintenanceVersion, incidentsVersion);
+  const reloadIncidents = () => setIncidentsVersion((value) => value + 1);
   if (!loaded) return <Skeletons />;
   if (!service)
     return (
@@ -113,6 +120,9 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
   ];
   const uptime90 = detail.insights ? heatUptime(heat) : null;
   const shown = allIncidents ? incidents : incidents?.slice(0, INITIAL_INCIDENTS);
+  // A reported incident can be open beside a measured one.
+  const openIncidents =
+    incidents?.filter((item) => item.endedAt === null).length ?? (incident ? 1 : 0);
   const shares = detail.insights ? reasonShares(detail.insights.reasons) : [];
   const state = view.state;
   const latencySeries = detail.latency;
@@ -162,10 +172,26 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
           </p>
         </div>
         <StatusLight state={state} blocked={view.blocked} label={view.label} />
-        <Button variant="outline" className="ml-auto" onClick={() => setScheduling(true)}>
-          {t('maint.schedule')}
-        </Button>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <Button
+            variant="outline"
+            aria-label={t('incident.report.actionFor', { name: service.name })}
+            onClick={() => setReporting(true)}
+          >
+            {t('incident.report.action')}
+          </Button>
+          <Button variant="outline" onClick={() => setScheduling(true)}>
+            {t('maint.schedule')}
+          </Button>
+        </div>
       </header>
+      <ReportIncidentDialog
+        open={reporting}
+        serviceId={id}
+        serviceName={service.name}
+        onOpenChange={setReporting}
+        onReported={reloadIncidents}
+      />
       {scheduling && (
         <MaintenanceDialog
           open
@@ -438,8 +464,10 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
       <Panel
         title={t('detail.incidents.title')}
         actions={
-          incident ? (
-            <Badge variant="destructive">{t('detail.incidents.ongoing', { count: 1 })}</Badge>
+          openIncidents > 0 ? (
+            <Badge variant="destructive">
+              {t('detail.incidents.ongoing', { count: openIncidents })}
+            </Badge>
           ) : undefined
         }
       >
@@ -482,26 +510,21 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
                     </TableCell>
                     <TableCell className="whitespace-normal">
                       {reasonText(item.reason, item.httpStatus)}
-                      <div className="text-xs text-muted-foreground">
-                        {t('detail.incidents.checks', { count: item.failedChecks })}
-                      </div>
+                      {item.origin !== 'manual' && (
+                        <div className="text-xs text-muted-foreground">
+                          {t('detail.incidents.checks', { count: item.failedChecks })}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={item.endedAt === null ? 'destructive' : 'secondary'}>
-                        {item.endedAt === null
-                          ? t('detail.incidents.open')
-                          : t('detail.incidents.recovered')}
-                      </Badge>
+                      <IncidentStateBadges incident={item} />
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={t('investigation.openFor', { id: item.id })}
-                        onClick={() => setInvestigationId(item.id)}
-                      >
-                        {t('investigation.open')}
-                      </Button>
+                      <IncidentActions
+                        incident={item}
+                        onUpdates={() => setTimelineId(item.id)}
+                        onInvestigate={() => setInvestigationId(item.id)}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -599,6 +622,12 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
       <IncidentInvestigationDialog
         incidentId={investigationId}
         onClose={() => setInvestigationId(null)}
+      />
+      <IncidentTimelineDialog
+        serviceId={id}
+        incident={incidents?.find((item) => item.id === timelineId) ?? null}
+        onClose={() => setTimelineId(null)}
+        onChanged={reloadIncidents}
       />
     </div>
   );

@@ -42,7 +42,7 @@ export function PinnedRow({ services, statuses, blockedIds, onDetails }: Props) 
                 href={service.url}
                 target={service.openTarget === 'same-tab' ? undefined : '_blank'}
                 rel="noopener noreferrer"
-                className="max-w-40 truncate rounded-sm max-sm:basis-[calc(100%-2.5rem)] text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="max-w-40 truncate rounded-sm max-sm:basis-[calc(100%-2.5rem)] text-sm font-medium pointer-coarse:leading-11 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {service.name}
                 {service.openTarget !== 'same-tab' && (

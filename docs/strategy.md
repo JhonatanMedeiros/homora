@@ -46,9 +46,10 @@ files, without manual editing, verified in a test environment.
 - [x] Semantic monitoring states: reachable, requires login, not found, unreachable, unverified;
       with HTTP status code and latency, without following redirects (preserving P2 destination policy).
 - [x] Remove silent 25-service limit or expose queue progress and coverage.
-- [ ] In-card widgets (implemented for Proxmox, Jellyfin, Home Assistant, Uptime Kuma and AdGuard;
-      pending live validation) with configuration, empty states, and error handling; only call an element
-      a widget if it renders real data on the homepage.
+- [ ] In-card widgets with configuration, empty states, and error handling; only call an element a
+      widget if it renders real data on the homepage. Proxmox, Uptime Kuma, Coolify, Cloudflare,
+      Tailscale and Omada are validated live (2026-12-03); Jellyfin, Home Assistant and AdGuard
+      remain pending.
 - [x] Docker label discovery with reviewable suggestions and read-only socket access.
 - [x] Optional ICMP ping and per-service check intervals with safety bounds.
 - [x] Brand icons by name (e.g. dashboard-icons with compatible open source license), alongside
@@ -69,10 +70,11 @@ and no card appears monitored without being checked.
 - [ ] Prioritize top ~10 most popular self-hosted integrations, validating each against live instances.
       Maintainer list is a hypothesis and should be refined with user demand.
 - [ ] Reference case integrations: Portainer, Cloudflare, Tailscale, Netbird, TrueNAS, Beszel,
-      and Speedtest Tracker. Each is marked complete only with live validation. Speedtest Tracker,
-      Portainer, NetBird, Tailscale and Cloudflare are implemented and **unvalidated** (contract
-      tests and fixtures only, no live service); Beszel (login flow with POST) and TrueNAS
-      (WebSocket-only API) are skipped, see [integrations](integrations.md#reference-integrations-issue-98).
+      and Speedtest Tracker. Each is marked complete only with live validation. Cloudflare and
+      Tailscale are implemented and validated live (2026-12-03); Speedtest Tracker, Portainer and
+      NetBird are implemented and **unvalidated** (contract tests and fixtures only, no live
+      service); Beszel (login flow with POST) and TrueNAS (WebSocket-only API) are skipped, see
+      [integrations](integrations.md#reference-integrations-issue-98).
 - [x] Extract Proxmox from legacy vault into unified connection architecture (see
       [ADR 0001](decisions/0001-proxmox-connections.md)). The legacy file is migrated at backend
       startup and the legacy routes, transport and fallbacks are gone; only the migrator and the
@@ -121,20 +123,20 @@ This benchmark considers a representative dashboard and asks: "can I migrate to 
 The scope below describes possible features, not a validated import from a particular installation;
 the supported `services.yaml` and `widgets.yaml` formats still need real-world validation.
 
-| Element on Target Dashboard                                           | Homora Current State                                               | Phase |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------ | ----- |
-| Card groups with descriptions and search                              | Implemented                                                        | —     |
-| Service availability status                                           | Implemented, including semantic states, latency and uptime history | R1    |
-| In-card telemetry (VMs, LXC, CPU, MEM, DNS queries, sites up)         | Implemented as in-card widgets; pending live validation            | R1    |
-| Brand logos by name (Proxmox, Portainer, Vaultwarden…)                | Implemented: 163 bundled brand icons plus `lucide:`, emoji and URL | R1    |
-| Columns with variable widths                                          | Partial: 1 to 6 columns per group; arbitrary widths not supported  | R1    |
-| Top status bar with CPU, memory, storage, date, and clock             | Implemented, fed by a Proxmox connection                           | R1    |
-| Integrations: Proxmox, Uptime Kuma, AdGuard, Home Assistant, Jellyfin | Implemented (read-only, verified with mocks)                       | R2    |
-| Portainer, Cloudflare, Tailscale, Netbird, Speedtest Tracker          | Implemented, unvalidated (no live service tried)                   | R2    |
-| TrueNAS, Beszel                                                       | Skipped: WebSocket-only API; login flow with POST                  | R2    |
-| Background image, translucent glass cards, custom accents             | Implemented (server-side setting, contrast checked)                | R3    |
-| Search bar triggering external web search ("G" button)                | No: search strictly filters local cards                            | R3    |
-| Import `services.yaml`                                                | Implemented (preview before writing); widgets are not imported     | R0    |
+| Element on Target Dashboard                                           | Homora Current State                                                                             | Phase |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----- |
+| Card groups with descriptions and search                              | Implemented                                                                                      | —     |
+| Service availability status                                           | Implemented, including semantic states, latency and uptime history                               | R1    |
+| In-card telemetry (VMs, LXC, CPU, MEM, DNS queries, sites up)         | Implemented as in-card widgets; six integrations validated live (2026-12-03)                     | R1    |
+| Brand logos by name (Proxmox, Portainer, Vaultwarden…)                | Implemented: 163 bundled brand icons plus `lucide:`, emoji and URL                               | R1    |
+| Columns with variable widths                                          | Partial: 1 to 6 columns per group; arbitrary widths not supported                                | R1    |
+| Top status bar with CPU, memory, storage, date, and clock             | Implemented, fed by a Proxmox connection                                                         | R1    |
+| Integrations: Proxmox, Uptime Kuma, AdGuard, Home Assistant, Jellyfin | Proxmox and Uptime Kuma validated live; AdGuard, Home Assistant and Jellyfin verified with mocks | R2    |
+| Portainer, Cloudflare, Tailscale, Netbird, Speedtest Tracker          | Cloudflare and Tailscale validated live; Portainer, NetBird and Speedtest Tracker unvalidated    | R2    |
+| TrueNAS, Beszel                                                       | Skipped: WebSocket-only API; login flow with POST                                                | R2    |
+| Background image, translucent glass cards, custom accents             | Implemented (server-side setting, contrast checked)                                              | R3    |
+| Search bar triggering external web search ("G" button)                | No: search strictly filters local cards                                                          | R3    |
+| Import `services.yaml`                                                | Implemented (preview before writing); widgets are not imported                                   | R0    |
 
 Suggested sequence, ordered from highest visual impact to highest implementation cost:
 

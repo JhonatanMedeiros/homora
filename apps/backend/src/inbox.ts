@@ -50,14 +50,18 @@ export function createInbox(db: DatabaseSync) {
         );
       if (inserted.changes) prune();
     },
-    /** One entry for a measurement failure, not one per monitor; it has no service. */
+    /**
+     * One entry for a measurement failure, not one per monitor; it has no service. The name is the
+     * remote agent that measures, or empty for Homora itself.
+     */
     recordMeasurement(event: MeasurementTransition) {
       db.prepare(
         `INSERT INTO inbox_notifications
         (service_id, incident_id, kind, service_name, confirmed_at, started_at, ended_at, reason, http_status)
-        VALUES (NULL, NULL, ?, '', ?, ?, ?, ?, NULL)`,
+        VALUES (NULL, NULL, ?, ?, ?, ?, ?, ?, NULL)`,
       ).run(
         event.kind === 'down' ? 'measurement-down' : 'measurement-up',
+        event.agentName ?? '',
         event.at,
         event.incident.startedAt,
         event.incident.endedAt,

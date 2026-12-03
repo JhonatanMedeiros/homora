@@ -19,6 +19,7 @@ const wan: Probe = {
   checkMatch: null,
   allowPrivate: false,
   isPublic: false,
+  agent: null,
 };
 
 /** Serves `probes` and records every write; a failing write answers with the given body. */
@@ -83,7 +84,9 @@ it('sends the form and shows the reason the server refused it', async () => {
   });
   fireEvent.submit(dialog.querySelector('form')!);
   expect(
-    await within(dialog).findByText(/endereço HTTP ou HTTPS|HTTP or HTTPS address/),
+    await within(dialog).findByText(
+      /Informe um endereço sem credenciais|Provide an address without credentials/,
+    ),
   ).toBeTruthy();
   expect(writes[0]).toMatchObject({
     url: '/api/probes',
@@ -102,4 +105,35 @@ it('asks before deleting and removes the probe', async () => {
   await waitFor(() =>
     expect(writes).toEqual([{ url: '/api/probes/7', method: 'DELETE', body: null }]),
   );
+});
+
+it('shows which agent checks a monitor and edits only its name and public flag', async () => {
+  const fed: Probe = {
+    ...wan,
+    id: 9,
+    name: 'NAS web',
+    address: '',
+    checkType: 'http',
+    agent: { sourceId: 'b'.repeat(32), name: 'Branch office' },
+  };
+  const writes = stub([fed]);
+  render(<ProbesPage />);
+  const item = (await screen.findByText('NAS web')).closest('li')!;
+  expect(
+    within(item).getByText(
+      /Verificada pelo agente Branch office|Checked by the agent Branch office/u,
+    ),
+  ).toBeTruthy();
+  fireEvent.click(within(item).getByRole('button', { name: /Editar NAS web|Edit NAS web/u }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).queryByLabelText(/Endereço|Address/u)).toBeNull();
+  expect(within(dialog).getByText(/O agente Branch office|The agent Branch office/u)).toBeTruthy();
+  fireEvent.change(within(dialog).getByLabelText(/Nome|Name/u), { target: { value: 'Storage' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: /Salvar sonda|Save probe/u }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0]).toMatchObject({
+    url: '/api/probes/9',
+    method: 'PUT',
+    body: { name: 'Storage' },
+  });
 });

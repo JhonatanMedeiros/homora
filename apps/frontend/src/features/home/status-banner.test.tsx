@@ -48,6 +48,7 @@ function show(props: Partial<Parameters<typeof StatusBanner>[0]> = {}) {
           1: {
             id: 9,
             serviceId: 1,
+            origin: 'automatic',
             startedAt: now - 27 * 60_000,
             endedAt: null,
             reason: 'error-status',

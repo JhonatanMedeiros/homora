@@ -67,8 +67,9 @@ and last-updated time. It uses a saved Home Assistant connection; attributes are
 browser. Its real-service validation is pending.
 
 ::: warning Check each one in your environment
-The integrations were validated with mocks and documented sample responses, and TP-Link Omada is experimental. The
-requirements and the validation status of each one are in the [integration reference](../integrations.md#integration-status).
+Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada were validated against live installations
+on 2026-12-03; the other integrations were validated with mocks and documented sample responses. The requirements
+and the validation status of each one are in the [integration reference](../integrations.md#integration-status).
 :::
 
 ## Page widgets that need no connection

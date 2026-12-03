@@ -24,7 +24,7 @@ A imagem reúne interface e backend; o agente remoto de descoberta Docker é opc
 
 ## Rede privada
 
-O acesso pela própria máquina é o cenário padrão. HTTP de outros dispositivos não é suportado. Para acesso por outros dispositivos na rede privada, use um proxy reverso HTTPS e configure as origens e proxies confiáveis conforme o [guia completo em inglês](/user-guide/deployment). Esse arranjo foi validado uma vez com nginx local e certificado próprio; não torna a exposição pública segura.
+O acesso pela própria máquina é o cenário padrão. HTTP de outros dispositivos não é suportado. Para acesso por outros dispositivos na rede privada, use um proxy reverso HTTPS e configure as origens e proxies confiáveis conforme o [guia completo em inglês](/user-guide/deployment). O proxy não deve remover nem substituir os cabeçalhos de segurança do Homora (`X-Frame-Options`, `Content-Security-Policy`, `X-Content-Type-Options` e `Referrer-Policy`), que impedem outros sites de carregar o Homora dentro de um frame. Esse arranjo foi validado uma vez com nginx local e certificado próprio; não torna a exposição pública segura.
 
 ## Atualizar
 

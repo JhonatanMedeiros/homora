@@ -138,7 +138,7 @@ docker run -d --name homora-discovery-agent --restart unless-stopped \
 | `HOMORA_AGENT_DOCKER_SOCKET` | Optional path of the Unix socket inside the container.                                           |
 | `HOMORA_AGENT_SHARE_STATE`   | `true` also publishes [container state](#container-state). Default `false`.                      |
 
-The agent posts to `/docker-push/inventory` (and, when sharing state, `/docker-push/state`), so a reverse proxy must
+The agent posts to `/docker-push/inventory` (and, when sharing state, `/docker-push/state`; with checks, `/docker-push/checks`), so a reverse proxy must
 forward those paths (the bundled nginx does). Use a
 private HTTPS reverse proxy as in [Deployment scenarios](deployment.md#deployment-scenarios); public exposure is not
 supported.
@@ -153,6 +153,81 @@ What the agent sends for discovery:
 - Only container IDs, the first name and the supported labels; keep secrets out of labels.
 - At most 1,000 containers (reads up to 4 MiB from Docker, publishes up to 1 MiB). An oversized or invalid inventory
   fails as a whole and the previous one is kept.
+
+### Run checks from the agent's network
+
+The agent can also run checks from its own network, for services Homora cannot reach directly, such as a second site
+behind its own router. Checks are defined on the agent host, in a JSON file; Homora never sends addresses or targets to
+an agent, and the agent never sends addresses back.
+
+```json
+{
+  "version": 1,
+  "checks": [
+    {
+      "key": "nas-web",
+      "name": "NAS web",
+      "type": "http",
+      "address": "https://nas.branch.lan",
+      "interval": 60
+    },
+    { "key": "db", "name": "Postgres", "type": "postgres", "address": "postgres://10.0.3.4" },
+    {
+      "key": "router",
+      "name": "Router",
+      "type": "ping",
+      "address": "http://10.0.3.1",
+      "interval": 120
+    }
+  ]
+}
+```
+
+- `key`: lowercase letters, digits and hyphens (at most 63 characters), unique in the file. It links a check to its
+  monitor, so keep it when renaming.
+- `type`, `address`, `interval` (30–3600 seconds, default 60), `expectedStatus` and `match` follow the
+  [probe](services-and-monitoring.md) rules. Up to 100 checks; the file is read at start-up and limited to 256 KiB.
+- Private addresses are allowed: reaching the agent's local network is the point. Ranges that are never checked (such
+  as link-local and cloud metadata addresses) stay blocked.
+
+Mount the file and point the agent at it. Without a Docker socket, turn discovery off:
+
+```bash
+docker run -d --name homora-remote-checks --restart unless-stopped \
+  -e HOMORA_AGENT_ORIGIN=https://homora.example.home \
+  -e HOMORA_AGENT_TOKEN_FILE=/run/secrets/homora-token \
+  -e HOMORA_AGENT_DOCKER=false \
+  -e HOMORA_AGENT_CHECKS_FILE=/etc/homora/checks.json \
+  -v /path/to/protected-token:/run/secrets/homora-token:ro \
+  -v /path/to/checks.json:/etc/homora/checks.json:ro \
+  homora-discovery-agent:local
+```
+
+| Variable                      | Purpose                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `HOMORA_AGENT_CHECKS_FILE`    | Path to the checks file inside the container. Without it, the agent runs no checks.    |
+| `HOMORA_AGENT_CHECKS_CA_FILE` | For checked services behind a private CA: its public certificate. Validation stays on. |
+| `HOMORA_AGENT_DOCKER`         | `false` runs only the checks, without the Docker socket. Default `true`.               |
+
+The agent posts to `/docker-push/checks`; a custom reverse proxy must forward it too. Its log names only the check key,
+type and reason, never the address.
+
+In **Integrations → Docker discovery → Remote agents**, **Checks** lists what an agent reports, with its latest result.
+**Add as monitor** turns one check into a probe under **Manage → Probes**, with history, uptime, incidents and alerts
+like any other monitor. Nothing is monitored until you add it. On the probe, only the name and the public status page
+option are edited in Homora; type, address and interval follow the checks file.
+
+What to expect:
+
+- **Resolution:** the agent reports its results with each cycle (`HOMORA_AGENT_INTERVAL`), so history and alerts move
+  at that pace, not at the check's interval.
+- **Silence:** when an agent sends no checks for five minutes, its monitors read as not measured (not as offline) and
+  Homora opens one incident naming the agent, sent once to your notification channels, and again when it reports.
+  A Homora restart or token rotation gives agents a fresh five-minute window.
+- **A broken agent network** is judged on its own: if most of an agent's monitors fail with the same reason, they read
+  as not measured, without affecting monitors Homora checks itself.
+- A check dropped from the file stays as a monitor, marked as no longer reported. Revoking the source keeps its monitors
+  and history; removing the source deletes them.
 
 ### Review remote inventories
 

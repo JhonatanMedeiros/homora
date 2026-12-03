@@ -13,11 +13,15 @@ import {
   startServiceMonitor,
   createObservationStore,
   createIncidentStore,
-  createMeasurementGuard,
+  AGENT_SILENT,
+  createMeasurers,
   createRollupStore,
   createMaintenanceStore,
   createMonitoringSource,
+  createIncidentUpdateStore,
 } from './monitoring/index.js';
+import type { Incident, IncidentUpdate } from '@homora/shared';
+import { registerIncidentUpdateRoutes } from './routes/incident-updates.js';
 import { registerConnectionRoutes } from './routes/connections.js';
 import { createProposalService } from './proposals/index.js';
 import { integrationRegistry } from './integrations/integration-registry.js';
@@ -41,9 +45,11 @@ import { createTagStore } from './services/index.js';
 import { registerServiceTagRoutes } from './routes/service-tags.js';
 import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
 import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
-import { createDockerPush, createDockerState } from './discovery/index.js';
+import { createAgentChecks, createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
+import { registerRestRoutes } from './rest/routes.js';
 import { registerMcpHttp } from './mcp/http.js';
+import { setSecurityHeaders } from './security-headers.js';
 import { createPublicStatus } from './public-status.js';
 import { PUBLIC_STATUS_PATH, registerPublicStatusRoutes } from './routes/public-status.js';
 import { registerServiceIncidentRoutes } from './routes/service-incidents.js';
@@ -89,7 +95,11 @@ import {
 
 export const HEALTH_PATH = '/api/health';
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
-const DOCKER_AGENT_PATHS = new Set(['/docker-push/inventory', '/docker-push/state']);
+const DOCKER_AGENT_PATHS = new Set([
+  '/docker-push/inventory',
+  '/docker-push/state',
+  '/docker-push/checks',
+]);
 /** The monitor ticks every 10 seconds; this many without a finished cycle means it stopped. */
 const MONITOR_STALE_MS = 120_000;
 
@@ -142,8 +152,13 @@ export function createApp(
   const appearance = createAppearance(sqlite);
   const customCss = createCustomCss(sqlite);
   let invalidateDeletedConnection = (_id: number) => {};
-  const proposals = createProposalService(sqlite, configuration, (id) =>
-    invalidateDeletedConnection(id),
+  // Bound once the incident update store exists, below.
+  const late: { announceResolvedIncident?: (serviceId: number, incidentId: number) => void } = {};
+  const proposals = createProposalService(
+    sqlite,
+    configuration,
+    (id) => invalidateDeletedConnection(id),
+    (serviceId, incidentId) => late.announceResolvedIncident?.(serviceId, incidentId),
   );
   const rollup = createRollupStore(sqlite);
   const observations = createObservationStore(sqlite, rollup);
@@ -162,31 +177,49 @@ export function createApp(
     );
     inbox.record(transition);
   });
-  const measurement = createMeasurementGuard(sqlite, (transition) => {
-    const { incident } = transition;
-    log.warn(
-      {
-        measurementIncident: incident.id,
-        reason: incident.reason,
-        failing: incident.failing,
-        measured: incident.measured,
-      },
-      transition.kind === 'down'
-        ? 'monitoring cannot measure: service failures are held back'
-        : 'monitoring measures again',
-    );
-    try {
-      inbox.recordMeasurement(transition);
-    } catch (error) {
-      log.error({ err: error }, 'could not record the measurement failure in the inbox');
-    }
-    audit.record({
-      actor: SYSTEM_ACTOR,
-      action: 'monitoring-measurement',
-      result: transition.kind === 'down' ? 'failed' : 'ok',
-      detail: `${incident.reason}:${incident.failing}/${incident.measured}`,
-    });
-  });
+  const agentChecks = createAgentChecks(sqlite);
+  const measurement = createMeasurers(
+    sqlite,
+    (transition) => {
+      const { incident } = transition;
+      log.warn(
+        {
+          measurementIncident: incident.id,
+          reason: incident.reason,
+          failing: incident.failing,
+          measured: incident.measured,
+          ...(incident.sourceId ? { source: incident.sourceId } : {}),
+        },
+        transition.kind === 'down'
+          ? 'monitoring cannot measure: service failures are held back'
+          : 'monitoring measures again',
+      );
+      try {
+        inbox.recordMeasurement(transition);
+      } catch (error) {
+        log.error({ err: error }, 'could not record the measurement failure in the inbox');
+      }
+      audit.record({
+        actor: SYSTEM_ACTOR,
+        action: 'monitoring-measurement',
+        result: transition.kind === 'down' ? 'failed' : 'ok',
+        detail: `${incident.sourceId ? `${incident.sourceId}:` : ''}${incident.reason}:${incident.failing}/${incident.measured}`,
+      });
+      // An agent's silence is the one measurement event sent to the channels (ADR 0045).
+      if (incident.reason === AGENT_SILENT)
+        try {
+          notifications.publishAgentSilence(
+            transition.kind,
+            transition.agentName ?? '',
+            incident.measured,
+            transition.at,
+          );
+        } catch (error) {
+          log.error({ err: error }, 'could not queue the agent silence notification');
+        }
+    },
+    () => agentChecks.measurers(),
+  );
   const maintenance = createMaintenanceStore(sqlite);
   const tagStore = createTagStore(sqlite);
   // An old backend process may have stopped without clearing its last observation.
@@ -246,6 +279,7 @@ export function createApp(
       }
     },
     log,
+    () => agentChecks.readings(),
   );
   registerMonitoringTrustRoutes(app, monitoringTrust, serviceMonitor, auth, audit);
   try {
@@ -273,9 +307,10 @@ export function createApp(
     ...configuredOrigins,
   ]);
   app.addHook('onRequest', async (request, reply) => {
-    reply.header('Cache-Control', 'no-store').header('X-Content-Type-Options', 'nosniff');
+    setSecurityHeaders(reply.header('Cache-Control', 'no-store'));
     if (
       request.url.split('?')[0] !== '/mcp' &&
+      !(request.routeOptions.url ?? request.url.split('?')[0]!).startsWith('/api/v1/') &&
       !DOCKER_AGENT_PATHS.has(request.url.split('?')[0]!) &&
       !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
       !allowedOrigins.has(request.headers.origin ?? '')
@@ -290,6 +325,7 @@ export function createApp(
     if (
       path.startsWith('/api/') &&
       !path.startsWith('/api/auth/') &&
+      !path.startsWith('/api/v1/') &&
       // The one anonymous exception: exact path, read-only.
       !(request.method === 'GET' && path === PUBLIC_STATUS_PATH) &&
       !(request.method === 'GET' && path === HEALTH_PATH) &&
@@ -300,6 +336,7 @@ export function createApp(
       return reply.code(401).send(errorBody('auth-required'));
   });
 
+  registerRestRoutes(app, sqlite, proposals, measurement, audit);
   const releaseNotes = createReleaseNotes();
   app.get('/api/release-notes', async (_request, reply) => {
     if (options.developmentMocks === true) return { feed: DEMO_RELEASE_FEED, demo: true };
@@ -406,6 +443,56 @@ export function createApp(
   registerAgentProposalRoutes(app, proposals, serviceMonitor, auth, audit);
   registerPublicStatusRoutes(app, publicStatus, auth, audit);
   registerServiceIncidentRoutes(app, incidents, observations, measurement, auth, audit);
+  const incidentUpdates = createIncidentUpdateStore(sqlite);
+  /** Opening or resolving a reported incident reaches the notification channels (ADR 0044). */
+  const announceReport = (
+    kind: 'reported' | 'reported-resolved',
+    incident: Incident,
+    update: IncidentUpdate,
+  ) => {
+    const monitor = incidentUpdates.monitorOf(incident.serviceId);
+    if (!monitor) return;
+    try {
+      notifications.announce(
+        {
+          event: kind,
+          service: { id: monitor.id, name: monitor.name, category: monitor.category },
+          status: null,
+          reason: 'manual',
+          httpStatus: null,
+          latencyMs: null,
+          at: new Date(update.createdAt).toISOString(),
+          phase: update.phase,
+          message: update.message,
+          ...(incident.endedAt === null
+            ? {}
+            : { outageDurationMs: incident.endedAt - incident.startedAt }),
+        },
+        monitor.url,
+      );
+    } catch (error) {
+      log.error({ err: error }, 'could not queue incident notifications');
+    }
+  };
+  const incidentChanged = () => {
+    incidents.invalidateOverview();
+    publicStatus.invalidate();
+  };
+  late.announceResolvedIncident = (serviceId, incidentId) => {
+    incidentChanged();
+    const incident = incidentUpdates.findIncident(serviceId, incidentId);
+    // Only a `resolved` update closes a reported incident, so the first one is the one that did.
+    const closing = incidentUpdates
+      .list(serviceId, incidentId)
+      ?.find((update) => update.phase === 'resolved');
+    if (incident && closing) announceReport('reported-resolved', incident, closing);
+  };
+  registerIncidentUpdateRoutes(app, incidentUpdates, auth, audit, (write) => {
+    incidentChanged();
+    if (write.kind === 'reported') announceReport('reported', write.incident, write.update);
+    if (write.kind === 'resolved')
+      announceReport('reported-resolved', write.incident, write.update);
+  });
   registerIncidentInvestigationRoutes(app, sqlite);
   registerOperationalSummaryRoutes(app, sqlite);
   registerMonitoringCoverageRoutes(app, sqlite);
@@ -466,6 +553,7 @@ export function createApp(
     serviceMonitor,
     auth,
     dockerState,
+    agentChecks,
   );
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
 
@@ -523,7 +611,7 @@ export function createApp(
             range,
             uptime,
             latency: observations.latency(id, range, now),
-            incidents: incidents.list(id, DEVICE_INCIDENT_LIMIT).incidents,
+            incidents: incidents.list(id, DEVICE_INCIDENT_LIMIT, undefined, true).incidents,
           },
           now,
         );

@@ -1,27 +1,41 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { validateProbe, type Probe, type ProbeInput } from '@homora/shared';
+import {
+  PROBE_NAME_MAX,
+  ProbeValidationError,
+  validateProbe,
+  type Probe,
+  type ProbeInput,
+} from '@homora/shared';
 
 type Row = {
   id: number;
   name: string;
-  address: string;
+  address: string | null;
   checkType: Probe['checkType'];
   checkInterval: number | null;
   expectedStatus: string | null;
   checkMatch: string | null;
   allowPrivate: number;
   isPublic: number;
+  agentSourceId: string | null;
+  agentName: string | null;
 };
 
 const COLUMNS = `m.id,m.name,m.check_url AS address,m.check_type AS checkType,m.check_interval AS checkInterval,
-  m.expected_status AS expectedStatus,m.check_match AS checkMatch,m.allow_private AS allowPrivate,m.is_public AS isPublic`;
-/** A probe is a monitor that has no card. */
-const PROBES = `FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id)`;
+  m.expected_status AS expectedStatus,m.check_match AS checkMatch,m.allow_private AS allowPrivate,m.is_public AS isPublic,
+  a.source_id AS agentSourceId,d.name AS agentName`;
+/** A probe is a monitor that has no card; a remote agent's monitor is one too (ADR 0045). */
+const PROBES = `FROM monitors m LEFT JOIN agent_monitors a ON a.monitor_id=m.id
+  LEFT JOIN docker_push_sources d ON d.id=a.source_id
+  WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id)`;
 
-const toProbe = (row: Row): Probe => ({
+const toProbe = ({ agentSourceId, agentName, ...row }: Row): Probe => ({
   ...row,
+  // An agent's monitor has no address in Homora: it stays on the agent's host.
+  address: row.address ?? '',
   allowPrivate: Boolean(row.allowPrivate),
   isPublic: Boolean(row.isPublic),
+  agent: agentSourceId ? { sourceId: agentSourceId, name: agentName ?? '' } : null,
 });
 
 /** Monitors that exist on their own: checked, charted and alerted on, but not shown as a card. */
@@ -58,7 +72,15 @@ export function createProbeStore(sqlite: DatabaseSync) {
     },
     /** Null when there is no such probe (a card's monitor is not one). */
     update(id: number, input: Partial<ProbeInput>): Probe | null {
-      if (!find(id)) return null;
+      const current = find(id);
+      if (!current) return null;
+      if (current.agentSourceId) {
+        // What an agent monitor checks belongs to the agent; only its name is the person's.
+        const name = String(input.name ?? '').trim();
+        if (!name || name.length > PROBE_NAME_MAX) throw new ProbeValidationError('invalid-name');
+        sqlite.prepare('UPDATE monitors SET name=? WHERE id=?').run(name, id);
+        return toProbe(find(id)!);
+      }
       const probe = validateProbe(input);
       sqlite
         .prepare(

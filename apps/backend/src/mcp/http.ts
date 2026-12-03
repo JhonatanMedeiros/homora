@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import { errorBody, sendSanitizedError } from '../api-error.js';
+import { copyHeadersToRaw } from '../security-headers.js';
 import { createMcp } from './index.js';
 import type { createIntegrationConnections } from '../integrations/integration-connections.js';
 import type { createProposalService } from '../proposals/index.js';
@@ -54,6 +55,7 @@ export function registerMcpHttp(
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
       });
+      copyHeadersToRaw(reply);
       reply.hijack();
       try {
         await server.connect(transport);

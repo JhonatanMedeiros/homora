@@ -1,7 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Service } from '@homora/shared';
+import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { notificationText } from './notification-i18n.js';
+import { sendEmail, type createSmtpSettings } from './smtp.js';
+import { notificationSubject, notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
 
@@ -12,6 +13,8 @@ type NotificationCredentials = {
   destination?: string;
   token?: string;
   chatId?: string;
+  signingSecret?: string;
+  recipients?: string[];
 };
 
 type Job = { channelId: number; event: NotificationEvent; url: string };
@@ -57,6 +60,7 @@ export function createNotificationDelivery(
     credentials: (channel: NotificationChannel) => NotificationCredentials;
   },
   log: Log = noopLog,
+  smtp?: ReturnType<typeof createSmtpSettings>,
   options: NotificationDeliveryOptions = {},
 ) {
   const retryBaseDelayMs = options.retryBaseDelayMs ?? defaultRetryBaseDelayMs;
@@ -82,6 +86,11 @@ export function createNotificationDelivery(
     const secret = credentials(channel);
     const message = notificationText(channel.locale, event);
     const text = `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`;
+    if (channel.type === 'email') {
+      if (!smtp || !secret.recipients) throw new Error('SMTP unavailable');
+      await sendEmail(smtp, secret.recipients, notificationSubject(channel.locale, event), text);
+      return;
+    }
     let destination = secret.destination!;
     let headers: Record<string, string> | undefined;
     let payload: unknown;
@@ -90,6 +99,10 @@ export function createNotificationDelivery(
       payload = { chat_id: secret.chatId, text };
     } else if (channel.type === 'discord') {
       payload = { content: text.slice(0, 2000), allowed_mentions: { parse: [] } };
+    } else if (channel.type === 'slack') {
+      payload = {
+        text: text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+      };
     } else if (channel.type === 'ntfy') {
       // ntfy's JSON publishing: the topic is the path of the address, the request goes to the server root.
       const url = new URL(secret.destination!);
@@ -99,14 +112,28 @@ export function createNotificationDelivery(
         topic,
         title: event.service.name,
         message: `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`,
-        priority: event.event === 'down' ? 4 : 3,
-        tags: [event.event === 'down' ? 'rotating_light' : 'white_check_mark'],
+        priority: event.event === 'down' || event.event === 'reported' ? 4 : 3,
+        tags: [
+          event.event === 'down'
+            ? 'rotating_light'
+            : event.event === 'reported'
+              ? 'loudspeaker'
+              : 'white_check_mark',
+        ],
       };
       if (secret.token) headers = { authorization: `Bearer ${secret.token}` };
     } else {
       payload = {
         ...event,
         service: { ...event.service, ...(channel.include_url ? { url: serviceUrl } : {}) },
+      };
+    }
+    const jsonBody = JSON.stringify(payload);
+    if (channel.type === 'webhook' && secret.signingSecret) {
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      headers = {
+        'X-Homora-Timestamp': timestamp,
+        'X-Homora-Signature': `sha256=${createHmac('sha256', secret.signingSecret).update(`${timestamp}.${jsonBody}`).digest('hex')}`,
       };
     }
     const response = await getAuthorizedResponse(
@@ -119,11 +146,13 @@ export function createNotificationDelivery(
       {
         timeoutMs: 5000,
         maxBodyBytes: 16384,
-        jsonBody: JSON.stringify(payload),
+        jsonBody,
         ...(headers ? { headers } : {}),
       },
     );
     if (response.status < 200 || response.status >= 300) throw new Error(`HTTP ${response.status}`);
+    if (channel.type === 'slack' && response.body !== 'ok')
+      throw new Error('Slack response invalid');
     if (channel.type === 'telegram') {
       const parsed = z
         .object({ ok: z.literal(true) })
@@ -153,8 +182,7 @@ export function createNotificationDelivery(
           channelType: channel.type,
           event: event.event,
           service: event.service.id,
-          errorCode: (error as { code?: unknown } | null)?.code,
-          errorMessage: error instanceof Error ? error.message : String(error),
+          errorMessage: message,
         },
         'notification delivery failed',
       );
@@ -171,7 +199,12 @@ export function createNotificationDelivery(
     if (!channel || !channel.enabled) return;
     const failed = await attempt(channel, job.event, job.url);
     if (!failed || tries + 1 >= maxAttempts || stopped) return;
-    await sleep(retryBaseDelayMs * 2 ** tries, stopController.signal);
+    const backoff = retryBaseDelayMs * 2 ** tries;
+    const signedWebhookDelay =
+      channel.type === 'webhook' && credentials(channel).signingSecret
+        ? 1000 - (Date.now() % 1000)
+        : 0;
+    await sleep(Math.max(backoff, signedWebhookDelay), stopController.signal);
     return deliverJob(job, tries + 1);
   }
 
@@ -201,7 +234,7 @@ export function createNotificationDelivery(
 
   function publish(
     events: NotificationEvent[],
-    services: (Omit<Service, 'url'> & { url: string | null })[],
+    services: readonly { id: number; url: string | null }[],
   ) {
     if (stopped) return;
     const channels = db

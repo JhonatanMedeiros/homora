@@ -69,6 +69,16 @@ without pasting the value.
 
 ## Health check
 
+The sign-in page and account menu show the release version, or the short commit for a build without
+a release tag. To identify an image built from a Git checkout, pass the commit while building:
+
+```sh
+docker build --build-arg HOMORA_BUILD_COMMIT="$(git rev-parse HEAD)" -t homora:local .
+```
+
+The commit identifies the checked-out revision, not uncommitted changes. Without a valid commit,
+the interface reports an unidentified build. Coolify can also supply `SOURCE_COMMIT` at runtime.
+
 `GET /api/health` needs no sign-in and reveals nothing about your services:
 
 ```json

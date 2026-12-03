@@ -5,7 +5,7 @@ import { registerOperationalSummaryRoutes } from './operational-summary.js';
 
 const db = new DatabaseSync(':memory:');
 db.exec(
-  'CREATE TABLE services(id INTEGER PRIMARY KEY); CREATE TABLE service_incidents(id INTEGER,service_id INTEGER,started_at INTEGER,ended_at INTEGER);',
+  'CREATE TABLE services(id INTEGER PRIMARY KEY); CREATE TABLE service_incidents(id INTEGER,service_id INTEGER,started_at INTEGER,ended_at INTEGER,origin TEXT NOT NULL DEFAULT "automatic");',
 );
 const app = Fastify();
 registerOperationalSummaryRoutes(app, db);

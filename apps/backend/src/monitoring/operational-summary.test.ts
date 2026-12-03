@@ -8,7 +8,7 @@ let db: DatabaseSync;
 function setup() {
   db = new DatabaseSync(':memory:');
   db.exec(`CREATE TABLE services(id INTEGER PRIMARY KEY);
-    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY,service_id INTEGER,started_at INTEGER,ended_at INTEGER);
+    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY,service_id INTEGER,started_at INTEGER,ended_at INTEGER,origin TEXT NOT NULL DEFAULT 'automatic');
     INSERT INTO services VALUES(1);`);
   return db;
 }
@@ -17,7 +17,9 @@ afterEach(() => db?.close());
 describe('operational summary', () => {
   it('includes only recorded incident events in the inclusive requested window', () => {
     const database = setup();
-    const insert = database.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)');
+    const insert = database.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    );
     insert.run(1, 1, now - day, now - 1000);
     insert.run(2, 2, now - day - 1, now);
     insert.run(3, 1, now + 1, null);
@@ -48,7 +50,9 @@ describe('operational summary', () => {
   });
   it('bounds results and signals truncation', () => {
     const database = setup();
-    const insert = database.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)');
+    const insert = database.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    );
     for (let i = 1; i <= 101; i++) insert.run(i, 1, now - i, null);
     const result = operationalSummary(database, '24h', now);
     expect(result.truncated).toBe(true);
@@ -57,7 +61,9 @@ describe('operational summary', () => {
   });
   it('limits monitor groups and calculates the requested period independently of event truncation', () => {
     const database = setup();
-    const insert = database.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)');
+    const insert = database.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    );
     for (let id = 1; id <= 101; id++) insert.run(id, id, now - day, null);
     insert.run(102, 1, now - 2 * day, now - day - 1);
     expect(operationalSummary(database, '24h', now)).toMatchObject({

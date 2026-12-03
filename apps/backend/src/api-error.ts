@@ -38,6 +38,8 @@ export const ERROR_MESSAGES = {
   'source-limit': 'Remove a source before adding another (maximum 10).',
   'discovery-stale': 'The inventory is unavailable or changed. Review it again.',
   'discovery-disabled': 'Docker discovery is not enabled.',
+  'agent-check-unavailable': 'The agent does not report this check, or its source is revoked.',
+  'agent-check-exists': 'This check is already a monitor.',
   'docker-state-disabled': 'Container state is not enabled for this source.',
   'docker-unavailable':
     'Could not read the Docker containers. Check HOMORA_DOCKER_HOST and the proxy.',
@@ -66,6 +68,13 @@ export const ERROR_MESSAGES = {
   'invalid-ca': 'Invalid CA certificate.',
   'secret-required': 'Enter the secret again when changing the address or its identity.',
   'service-not-found': 'Service not found.',
+  'incident-not-found': 'Incident not found.',
+  'update-not-found': 'Update not found.',
+  'manual-incident-open':
+    'This monitor already has an open reported incident. Add an update to it instead.',
+  'report-cannot-resolve': 'A new incident cannot start as resolved.',
+  'too-many-updates': 'This incident already has 100 updates.',
+  'update-not-deletable': 'The report and the update that resolved it can be edited, not deleted.',
   'probe-not-found': 'Probe not found.',
   'invalid-probe-name': 'Provide a name for the probe.',
   'invalid-probe-address':

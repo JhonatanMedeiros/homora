@@ -9,3 +9,5 @@ Playwright tests that drive the `homora` Docker image. Read
   observable, or find the cause.
 - Accounts and addresses are synthetic. Never point a test at real infrastructure.
 - Run: `pnpm test:e2e:build` after changing application code, then `pnpm test:e2e`.
+- `ui-check/` is the on-demand UI check (`pnpm ui:check`), not a test; only its measurements are
+  tested, in `tests/ui-check-findings.spec.ts`.

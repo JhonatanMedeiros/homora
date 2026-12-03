@@ -15,6 +15,11 @@ export type { PushSource, SourceChange } from './push-source-model';
 
 function sourceStatus(source: PushSource) {
   if (source.revoked) return { label: t('push.status.revoked'), variant: 'secondary' } as const;
+  // An agent may run checks only, without Docker: its check reports show it is alive.
+  if (!source.receivedAt && source.checksReceivedAt)
+    return source.checksSilent
+      ? ({ label: t('push.status.stale'), variant: 'destructive' } as const)
+      : ({ label: t('push.status.online'), variant: 'success' } as const);
   if (!source.receivedAt) return { label: t('push.status.waiting'), variant: 'outline' } as const;
   if (source.stale) return { label: t('push.status.stale'), variant: 'destructive' } as const;
   return { label: t('push.status.online'), variant: 'success' } as const;
@@ -26,17 +31,21 @@ export function PushSourceList({
   onReview,
   onChange,
   onState,
+  onChecks,
 }: {
   sources: PushSource[];
   busy: boolean;
   onReview: (source: PushSource) => void;
   onChange: (source: PushSource, change: SourceChange) => void;
   onState: (source: PushSource, enabled: boolean) => void;
+  onChecks: (source: PushSource) => void;
 }) {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-lg border bg-card">
       {sources.map((source) => {
         const status = sourceStatus(source);
+        const checksAt = source.checksReceivedAt ?? null;
+        const hasChecks = checksAt !== null || (source.agentMonitors ?? 0) > 0;
         return (
           <li
             key={source.id}
@@ -66,8 +75,26 @@ export function PushSourceList({
               {!source.revoked && source.receivedAt && source.stale ? (
                 <p className="text-sm">{t('push.expired')}</p>
               ) : null}
+              {checksAt !== null && (
+                <p className="text-sm text-muted-foreground">
+                  {t('push.checksLast', { time: formatDateTime(checksAt) })}
+                </p>
+              )}
+              {source.checksSilent && <p className="text-sm">{t('push.checksSilent')}</p>}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {hasChecks && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  aria-label={t('push.checksLabel', { name: source.name })}
+                  onClick={() => onChecks(source)}
+                >
+                  {t('push.checks')}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"

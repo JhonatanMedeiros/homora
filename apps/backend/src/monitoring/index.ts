@@ -10,12 +10,20 @@ export { createDegradedSince } from './degraded-since.js';
  * See docs/architecture.md ("Monitoring capability").
  */
 export { createServiceMonitor, startServiceMonitor } from './monitor.js';
-export type { CheckResult, ServiceStatus, StatusReason } from './monitor.js';
+export type { AgentReading, CheckResult, ServiceStatus, StatusReason } from './monitor.js';
 export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore } from './incidents.js';
 export type { IncidentTransition } from './incidents.js';
-export { createMeasurementGuard } from './measurement.js';
+export {
+  createIncidentUpdateStore,
+  IncidentUpdateError,
+  incidentMessageSchema,
+} from './incident-updates.js';
+export type { IncidentAudit, IncidentAuthor, UpdateInput } from './incident-updates.js';
+export { AGENT_SILENT, createMeasurementGuard } from './measurement.js';
+export { createMeasurers } from './measurers.js';
+export type { AgentMeasurer } from './measurers.js';
 export type { MeasurementIncident, MeasurementTransition } from './measurement.js';
 export { createMaintenanceStore, MaintenanceError } from './maintenance.js';
 export { maintenanceSummary } from './maintenance-summary.js';

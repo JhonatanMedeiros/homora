@@ -48,6 +48,7 @@ it('counts offline and slow services as problems and names the first ones', () =
         1: {
           id: 9,
           serviceId: 1,
+          origin: 'automatic',
           startedAt: now - 14 * 60_000,
           endedAt: null,
           reason: 'error-status',

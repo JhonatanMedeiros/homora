@@ -118,14 +118,17 @@ it('protects channel routes with the session and never returns credentials', asy
       method: 'POST',
       url: '/api/notifications/channels',
       headers,
-      payload: input,
+      payload: { ...input, signingSecret: 'synthetic-signing-secret' },
     });
     expect(created.statusCode).toBe(201);
-    expect(created.body).not.toContain('private-token');
     const id = created.json().id;
-    expect(
-      (await app.inject({ method: 'GET', url: '/api/notifications/channels', headers })).body,
-    ).not.toContain('private-token');
+    const listed = await app.inject({ method: 'GET', url: '/api/notifications/channels', headers });
+    const exported = await app.inject({ method: 'GET', url: '/api/config/export', headers });
+    expect(exported.statusCode).toBe(200);
+    for (const response of [created, listed, exported]) {
+      expect(response.body).not.toContain('synthetic-signing-secret');
+      expect(response.body).not.toContain('private-token');
+    }
     expect(
       (
         await app.inject({
@@ -140,6 +143,36 @@ it('protects channel routes with the session and never returns credentials', asy
       (await app.inject({ method: 'DELETE', url: `/api/notifications/channels/${id}`, headers }))
         .statusCode,
     ).toBe(200);
+  } finally {
+    await app.close();
+    database.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('keeps Slack webhook URLs out of channel responses and exports', async () => {
+  const { createApp } = await import('../app.js');
+  const { createTestSession } = await import('../test-support/test-auth.js');
+  const dir = mkdtempSync(join(tmpdir(), 'homora-slack-routes-'));
+  const path = join(dir, 'db.sqlite');
+  const database = createDatabase(path);
+  const { auth, cookie } = await createTestSession();
+  const app = createApp(database.db, 5173, auth, createVault(path));
+  try {
+    const destination = 'https://hooks.slack.com/services/T/B/synthetic-secret';
+    const headers = { cookie, origin: 'http://localhost:5173' };
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/notifications/channels',
+      headers,
+      payload: { ...input, type: 'slack', destination },
+    });
+    const listed = await app.inject({ method: 'GET', url: '/api/notifications/channels', headers });
+    const exported = await app.inject({ method: 'GET', url: '/api/config/export', headers });
+    expect(created.statusCode).toBe(201);
+    expect(exported.statusCode).toBe(200);
+    for (const response of [created, listed, exported])
+      expect(response.body).not.toContain(destination);
   } finally {
     await app.close();
     database.close();

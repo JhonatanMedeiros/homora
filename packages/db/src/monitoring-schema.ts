@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   primaryKey,
@@ -24,6 +25,18 @@ export const notificationChannels = sqliteTable('notification_channels', {
   lastSentAt: text('last_sent_at'),
   lastError: text('last_error'),
   failures: integer('failures').notNull().default(0),
+});
+
+/** One SMTP server is shared by email channels; the password is vault-sealed. */
+export const smtpSettings = sqliteTable('smtp_settings', {
+  id: integer('id').primaryKey(),
+  host: text('host').notNull(),
+  port: integer('port').notNull(),
+  tlsMode: text('tls_mode').notNull(),
+  allowPrivate: integer('allow_private', { mode: 'boolean' }).notNull().default(false),
+  username: text('username'),
+  password: text('password'),
+  fromAddress: text('from_address').notNull(),
 });
 
 export const notificationStates = sqliteTable('notification_states', {
@@ -99,7 +112,8 @@ export const serviceMonitorSettings = sqliteTable('service_monitor_settings', {
  * Periods in which a service was considered down, derived from its checks. An incident is open
  * while `ended_at` is null. `started_at` is the first failed check of the streak, not the moment
  * the failure threshold was reached. Reasons come from the monitor's own vocabulary, never from
- * the response body.
+ * the response body. `manual` incidents are reported by a person (ADR 0044): their reason is the
+ * fixed `manual`, they never count as downtime and only a `resolved` update closes them.
  */
 export const serviceIncidents = sqliteTable(
   'service_incidents',
@@ -113,17 +127,52 @@ export const serviceIncidents = sqliteTable(
     reason: text('reason').notNull(),
     httpStatus: integer('http_status'),
     failedChecks: integer('failed_checks').notNull().default(1),
+    /** `automatic` (opened and closed by the monitor) or `manual`; checked by the application. */
+    origin: text('origin').notNull().default('automatic'),
   },
   (table) => [
     index('service_incidents_service_idx').on(table.serviceId, table.startedAt),
     index('service_incidents_started_idx').on(table.startedAt),
     index('service_incidents_ended_idx').on(table.endedAt),
+    uniqueIndex('service_incidents_open_manual_idx')
+      .on(table.serviceId)
+      .where(sql`${table.origin} = 'manual' AND ${table.endedAt} IS NULL`),
+  ],
+);
+
+/**
+ * What a person (or an approved agent proposal) wrote about an incident. Plain text, never
+ * rendered as markup. Only rows with `is_public` reach the public status page.
+ */
+export const incidentUpdates = sqliteTable(
+  'incident_updates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    incidentId: integer('incident_id')
+      .notNull()
+      .references(() => serviceIncidents.id, { onDelete: 'cascade' }),
+    phase: text('phase').notNull(),
+    message: text('message').notNull(),
+    isPublic: integer('is_public', { mode: 'boolean' }).notNull().default(false),
+    /** Audit actor form: `user:<id>` or `agent:<id>`. */
+    author: text('author').notNull(),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+  },
+  (table) => [
+    index('incident_updates_incident_idx').on(table.incidentId, table.createdAt),
+    check(
+      'incident_updates_phase',
+      sql`${table.phase} IN ('investigating','identified','monitoring','resolved')`,
+    ),
+    check('incident_updates_message_length', sql`length(${table.message}) BETWEEN 1 AND 1000`),
   ],
 );
 
 /**
  * Periods in which the monitor itself could not measure: most monitors failed for the same reason,
- * so the failure is the measurer's, not the services'. Global scope; `monitors` lists who failed.
+ * so the failure is the measurer's, not the services'. One measurer is Homora, each remote agent
+ * another (`source_id`); `monitors` lists who failed.
  */
 export const measurementIncidents = sqliteTable(
   'measurement_incidents',
@@ -136,6 +185,8 @@ export const measurementIncidents = sqliteTable(
     measured: integer('measured').notNull(),
     /** JSON array of `{ id, name, reason }` for each monitor that failed. */
     monitors: text('monitors').notNull().default('[]'),
+    /** The remote agent that could not measure (ADR 0045); null is Homora itself. */
+    sourceId: text('source_id'),
   },
   (table) => [index('measurement_incidents_started_idx').on(table.startedAt)],
 );

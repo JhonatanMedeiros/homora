@@ -16,6 +16,9 @@ export const en = {
   'apiError.inventory-too-large': 'The inventory exceeds the 1 MiB limit.',
   'apiError.source-limit': 'Remove a source before adding another (maximum 10).',
   'apiError.discovery-stale': 'The inventory is unavailable or changed. Review it again.',
+  'apiError.agent-check-unavailable':
+    'The agent does not report this check, or its source is revoked.',
+  'apiError.agent-check-exists': 'This check is already a monitor.',
   'apiError.discovery-disabled': 'Docker discovery is not enabled.',
   'apiError.docker-state-disabled': 'Container state is not enabled for this source.',
   'apiError.docker-unavailable':
@@ -44,10 +47,18 @@ export const en = {
   'apiError.invalid-ca': 'Invalid CA certificate.',
   'apiError.secret-required': 'Enter the secret again when changing the address or its identity.',
   'apiError.service-not-found': 'Service not found.',
+  'apiError.incident-not-found': 'Incident not found.',
+  'apiError.update-not-found': 'Update not found.',
+  'apiError.manual-incident-open':
+    'This monitor already has an open reported incident. Add an update to it instead.',
+  'apiError.report-cannot-resolve': 'A new incident cannot start as resolved.',
+  'apiError.too-many-updates': 'This incident already has 100 updates.',
+  'apiError.update-not-deletable':
+    'The report and the update that resolved it can be edited, not deleted.',
   'apiError.probe-not-found': 'Probe not found.',
   'apiError.invalid-probe-name': 'Provide a name for the probe.',
   'apiError.invalid-probe-address':
-    'Provide an HTTP or HTTPS address without credentials, query or fragment.',
+    'Provide an address without credentials, query or fragment: HTTP or HTTPS, or the scheme of the database check (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'One of the probe options is not valid.',
   'apiError.maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'apiError.maintenance-not-found': 'Maintenance window not found.',
@@ -136,6 +147,9 @@ export const ptBR = {
   'apiError.inventory-too-large': 'O inventário excede o limite de 1 MiB.',
   'apiError.source-limit': 'Remova uma fonte antes de adicionar outra (máximo de 10).',
   'apiError.discovery-stale': 'O inventário está indisponível ou mudou. Revise novamente.',
+  'apiError.agent-check-unavailable':
+    'O agente não reporta esta verificação, ou a fonte foi revogada.',
+  'apiError.agent-check-exists': 'Esta verificação já é um monitor.',
   'apiError.discovery-disabled': 'A descoberta Docker não está ativada.',
   'apiError.docker-state-disabled': 'O estado dos containers não está ativado nesta fonte.',
   'apiError.docker-unavailable':
@@ -164,10 +178,18 @@ export const ptBR = {
   'apiError.invalid-ca': 'Certificado de CA inválido.',
   'apiError.secret-required': 'Informe novamente o segredo ao alterar o endereço ou a identidade.',
   'apiError.service-not-found': 'Serviço não encontrado.',
+  'apiError.incident-not-found': 'Incidente não encontrado.',
+  'apiError.update-not-found': 'Atualização não encontrada.',
+  'apiError.manual-incident-open':
+    'Este monitor já tem um incidente relatado em aberto. Adicione uma atualização a ele.',
+  'apiError.report-cannot-resolve': 'Um novo incidente não pode começar como resolvido.',
+  'apiError.too-many-updates': 'Este incidente já tem 100 atualizações.',
+  'apiError.update-not-deletable':
+    'O relato e a atualização que o resolveu podem ser editados, não apagados.',
   'apiError.probe-not-found': 'Sonda não encontrada.',
   'apiError.invalid-probe-name': 'Informe um nome para a sonda.',
   'apiError.invalid-probe-address':
-    'Informe um endereço HTTP ou HTTPS sem credenciais, query ou fragmento.',
+    'Informe um endereço sem credenciais, query ou fragmento: HTTP ou HTTPS, ou o esquema da verificação de banco de dados (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'Alguma opção da sonda não é válida.',
   'apiError.maintenance-overlap': 'Este serviço já tem manutenção agendada nesse período.',
   'apiError.maintenance-not-found': 'Janela de manutenção não encontrada.',

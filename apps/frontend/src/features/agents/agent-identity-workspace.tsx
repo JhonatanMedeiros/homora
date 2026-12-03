@@ -86,39 +86,45 @@ export function AgentIdentityWorkspace({
     <>
       <TabsContent value="agents" className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">{t('agents.identitiesHint')}</p>
-        {!agentsLoaded ? (
-          <CardGridSkeleton label={t('common.loading')} />
-        ) : activeAgents.length === 0 ? (
-          <Empty className="border border-dashed py-8">
-            <EmptyHeader>
-              <EmptyTitle>
-                {t(revokedAgents.length ? 'agents.noActive' : 'agents.noIdentities')}
-              </EmptyTitle>
-              <EmptyDescription>{t('agents.noIdentitiesHint')}</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button type="button" onClick={() => setCreating(true)}>
-                {t('agents.createFirst')}
-              </Button>
-            </EmptyContent>
-          </Empty>
+        <p className="text-sm text-muted-foreground">{t('agents.restHint')}</p>
+        <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+          <code>{`curl -H 'Authorization: Bearer $TOKEN' ${window.location.origin}/api/v1/status`}</code>
+        </pre>
+        {agentsLoaded ? (
+          activeAgents.length === 0 ? (
+            <Empty className="border border-dashed py-8">
+              <EmptyHeader>
+                <EmptyTitle>
+                  {t(revokedAgents.length ? 'agents.noActive' : 'agents.noIdentities')}
+                </EmptyTitle>
+                <EmptyDescription>{t('agents.noIdentitiesHint')}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button type="button" onClick={() => setCreating(true)}>
+                  {t('agents.createFirst')}
+                </Button>
+              </EmptyContent>
+            </Empty>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {activeAgents.map(cardFor)}
+              <li className="flex">
+                <button
+                  type="button"
+                  onClick={() => setCreating(true)}
+                  className="flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground"
+                >
+                  <span className="flex items-center gap-2 font-medium">
+                    <Plus className="size-4" />
+                    {t('agents.newAgent')}
+                  </span>
+                  <span className="text-sm">{t('agents.addCardHint')}</span>
+                </button>
+              </li>
+            </ul>
+          )
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {activeAgents.map(cardFor)}
-            <li className="flex">
-              <button
-                type="button"
-                onClick={() => setCreating(true)}
-                className="flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground"
-              >
-                <span className="flex items-center gap-2 font-medium">
-                  <Plus className="size-4" />
-                  {t('agents.newAgent')}
-                </span>
-                <span className="text-sm">{t('agents.addCardHint')}</span>
-              </button>
-            </li>
-          </ul>
+          <CardGridSkeleton label={t('common.loading')} />
         )}
         {revokedAgents.length > 0 && (
           <Collapsible className="flex flex-col gap-3">

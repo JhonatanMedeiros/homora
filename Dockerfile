@@ -13,8 +13,10 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # The install checks that every patch named by the workspace exists.
 COPY patches ./patches
+COPY apps/agent/package.json ./apps/agent/package.json
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
+COPY packages/checks/package.json ./packages/checks/package.json
 COPY packages/db/package.json ./packages/db/package.json
 COPY packages/design-tokens/package.json ./packages/design-tokens/package.json
 COPY packages/device-contract/package.json ./packages/device-contract/package.json
@@ -66,12 +68,22 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "apps/backend/dist/server.js"]
 
-# Optional Docker inventory agent. Supply a socket, token file and HTTPS origin at runtime.
+# Runtime tree of the optional remote agent: compiled code and the workspace packages it runs
+# (@homora/checks, @homora/shared), so its checks are the backend's own code (ADR 0045).
+FROM build AS agent-prod
+RUN pnpm --filter @homora/agent deploy --prod --legacy /agent
+
+# Optional remote agent: Docker inventory and state, and checks defined on its host. Supply a
+# token file and HTTPS origin at runtime; the Docker socket only when Docker is used.
 FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS discovery-agent
 WORKDIR /app
-COPY --chown=node:node scripts/docker-push-agent.mjs ./docker-push-agent.mjs
+# `ping` backs the optional ICMP check, as in the main image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends iputils-ping \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=agent-prod --chown=node:node /agent /app
 USER node
-CMD ["node", "docker-push-agent.mjs"]
+CMD ["node", "dist/main.js"]
 
 FROM nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS frontend
 LABEL org.opencontainers.image.title="Homora frontend" \

@@ -14,9 +14,18 @@ export const en = {
   'check.type.dns.desc': 'the name resolves',
   'check.type.tls': 'TLS certificate',
   'check.type.tls.desc': 'validity of the certificate',
+  'check.type.postgres': 'PostgreSQL',
+  'check.type.postgres.desc': 'the database answers',
+  'check.type.mysql': 'MySQL / MariaDB',
+  'check.type.mysql.desc': 'the database answers',
+  'check.type.redis': 'Redis',
+  'check.type.redis.desc': 'the server answers PING',
   'check.tag.tcp': 'tcp',
   'check.tag.dns': 'dns',
   'check.tag.tls': 'tls',
+  'check.tag.postgres': 'postgres',
+  'check.tag.mysql': 'mysql',
+  'check.tag.redis': 'redis',
   'check.hint.http': 'Opens the address and reads the HTTP status code.',
   'check.hint.keyword':
     'Opens the address and fails when the text is missing from the page. Case does not matter.',
@@ -28,6 +37,14 @@ export const en = {
   'check.hint.dns': 'Looks up the host name. It fails when the name does not resolve.',
   'check.hint.tls':
     'Reads the certificate the server presents. It fails when it is expired or not trusted, and warns {days} days before it expires.',
+  'check.hint.postgres':
+    'Asks the server whether it accepts TLS, on port 5432 unless the address names another. It never logs in nor runs a query.',
+  'check.hint.mysql':
+    'Reads the greeting the server sends on connect, on port 3306 unless the address names another. A server that refuses this host still counts as answering. It never logs in.',
+  'check.hint.redis':
+    'Sends PING, on port 6379 unless the address names another. A server that requires a password still counts as answering. It never logs in.',
+  'check.address.database':
+    'Use {scheme}://host[:port], without a user, password or database name.',
   'check.match.keyword': 'Text that must be on the page',
   'check.match.json': 'JSON value to expect',
   'check.match.keywordPlaceholder': 'Home Assistant',
@@ -38,6 +55,7 @@ export const en = {
   'uptime.reason.cert-invalid': 'Certificate not trusted',
   'uptime.reason.cert-expiring': 'Certificate expiring',
   'uptime.reason.maintenance': 'Maintenance',
+  'uptime.reason.manual': 'Reported by hand',
   'status.maintenance': 'Maintenance',
   'card.note.maintenance': 'Scheduled maintenance until {time}. Not counted in uptime.',
   'card.note.certExpiring': 'Certificate expires in {days} d ({date})',
@@ -130,9 +148,18 @@ export const ptBR: Record<keyof typeof en, string> = {
   'check.type.dns.desc': 'o nome resolve',
   'check.type.tls': 'Certificado TLS',
   'check.type.tls.desc': 'validade do certificado',
+  'check.type.postgres': 'PostgreSQL',
+  'check.type.postgres.desc': 'o banco responde',
+  'check.type.mysql': 'MySQL / MariaDB',
+  'check.type.mysql.desc': 'o banco responde',
+  'check.type.redis': 'Redis',
+  'check.type.redis.desc': 'o servidor responde ao PING',
   'check.tag.tcp': 'tcp',
   'check.tag.dns': 'dns',
   'check.tag.tls': 'tls',
+  'check.tag.postgres': 'postgres',
+  'check.tag.mysql': 'mysql',
+  'check.tag.redis': 'redis',
   'check.hint.http': 'Abre o endereço e lê o código de status HTTP.',
   'check.hint.keyword':
     'Abre o endereço e falha quando o texto não está na página. Maiúsculas e minúsculas não importam.',
@@ -143,6 +170,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   'check.hint.dns': 'Consulta o nome do host. Falha quando o nome não resolve.',
   'check.hint.tls':
     'Lê o certificado que o servidor apresenta. Falha quando está vencido ou não é confiável, e avisa {days} dias antes de vencer.',
+  'check.hint.postgres':
+    'Pergunta ao servidor se aceita TLS, na porta 5432 se o endereço não indicar outra. Nunca faz login nem executa consultas.',
+  'check.hint.mysql':
+    'Lê a saudação que o servidor envia ao conectar, na porta 3306 se o endereço não indicar outra. Um servidor que recusa este host ainda conta como respondendo. Nunca faz login.',
+  'check.hint.redis':
+    'Envia PING, na porta 6379 se o endereço não indicar outra. Um servidor que exige senha ainda conta como respondendo. Nunca faz login.',
+  'check.address.database': 'Use {scheme}://host[:porta], sem usuário, senha nem nome do banco.',
   'check.match.keyword': 'Texto que deve estar na página',
   'check.match.json': 'Valor JSON esperado',
   'check.match.keywordPlaceholder': 'Home Assistant',
@@ -153,6 +187,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'uptime.reason.cert-invalid': 'Certificado não confiável',
   'uptime.reason.cert-expiring': 'Certificado perto de vencer',
   'uptime.reason.maintenance': 'Manutenção',
+  'uptime.reason.manual': 'Relatado manualmente',
   'status.maintenance': 'Manutenção',
   'card.note.maintenance': 'Manutenção programada até {time}. Não conta no uptime.',
   'card.note.certExpiring': 'Certificado vence em {days} d ({date})',

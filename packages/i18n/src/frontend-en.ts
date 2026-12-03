@@ -18,6 +18,7 @@ import { en as appearance } from './messages/appearance.js';
 import { en as resourceLink } from './messages/resources.js';
 import { en as uptimeStatus } from './messages/uptime-status.js';
 import { en as serviceDetail } from './messages/service-detail.js';
+import { en as incidentUpdates } from './messages/incident-updates.js';
 import { en as checks } from './messages/checks.js';
 import { en as probes } from './messages/probes.js';
 import { en as home } from './messages/home.js';
@@ -45,6 +46,7 @@ export const en = {
   ...resourceLink,
   ...uptimeStatus,
   ...serviceDetail,
+  ...incidentUpdates,
   ...checks,
   ...probes,
   ...pageWidgets,

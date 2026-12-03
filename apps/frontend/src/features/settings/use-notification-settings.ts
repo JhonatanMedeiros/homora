@@ -6,7 +6,7 @@ import { listOf, objectOf, readJson } from '@/lib/response';
 type Channel = {
   id: number;
   name: string;
-  type: 'webhook' | 'telegram' | 'ntfy' | 'discord';
+  type: 'webhook' | 'telegram' | 'ntfy' | 'discord' | 'slack' | 'email';
   locale: Locale;
   enabled: boolean;
   allowPrivate: boolean;
@@ -14,6 +14,7 @@ type Channel = {
   lastSentAt: string | null;
   lastError: string | null;
   failures: number;
+  recipients?: string[];
 };
 type Form = Pick<
   Channel,
@@ -22,6 +23,9 @@ type Form = Pick<
   destination: string;
   token: string;
   chatId: string;
+  signingSecret: string;
+  clearSigningSecret: boolean;
+  recipients: string;
 };
 const blank = (): Form => ({
   name: '',
@@ -33,6 +37,9 @@ const blank = (): Form => ({
   destination: '',
   token: '',
   chatId: '',
+  signingSecret: '',
+  clearSigningSecret: false,
+  recipients: '',
 });
 
 /** Old rows store these safe English strings; translate them without rewriting the database. */
@@ -78,6 +85,7 @@ export function useNotificationSettings() {
       enabled: channel.enabled,
       allowPrivate: channel.allowPrivate,
       includeUrl: channel.includeUrl,
+      recipients: channel.recipients?.join(', ') ?? '',
     });
     setMessage(null);
   }
@@ -101,7 +109,16 @@ export function useNotificationSettings() {
         {
           method: editing === null ? 'POST' : 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
+          body: JSON.stringify({
+            ...form,
+            recipients:
+              form.type === 'email'
+                ? form.recipients
+                    .split(',')
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+                : undefined,
+          }),
         },
       );
       if (!response.ok) throw new Error();

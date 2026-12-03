@@ -18,7 +18,7 @@ it('restricts operational reads and returns only approved fields', async () => {
     "INSERT INTO service_incidents(service_id,started_at,ended_at,reason) VALUES(1,100,200,'no-response')",
   ).run();
   db.prepare(
-    "INSERT INTO notification_channels(name,type,secret,enabled,created_at) VALUES('Alerts','webhook','hidden',1,'today')",
+    "INSERT INTO notification_channels(name,type,secret,enabled,created_at) VALUES('Alerts','slack','https://hooks.slack.com/services/T/B/hidden',1,'today')",
   ).run();
   db.prepare(
     "INSERT INTO service_maintenance(service_id,starts_at,ends_at,note) VALUES(1,?,?,'hidden')",
@@ -99,7 +99,7 @@ it('restricts operational reads and returns only approved fields', async () => {
       responseText(await reader.callTool({ name: 'list_notification_channels' })),
     );
     expect(channels).toEqual([
-      { id: 1, name: 'Alerts', type: 'webhook', enabled: true, hasSecret: true },
+      { id: 1, name: 'Alerts', type: 'slack', enabled: true, hasSecret: true },
     ]);
   } finally {
     await reader.close();

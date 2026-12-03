@@ -131,8 +131,33 @@ Every type goes through the same destination policy. Pick the one that answers y
 | **TLS certificate** | Is the certificate valid, and for how long?  | Reports `expired` or `invalid` as unavailable and `expiring` (within 14 days) while still available.  |
 | **Keyword**         | Does the page still contain some text?       | A site that returns 200 even when broken. Case-insensitive, in the first megabyte of a 2xx response.  |
 | **JSON**            | Does the response contain an expected value? | An API health endpoint, for example `status=ok`. A bare path means "exists and is not null or false". |
+| **PostgreSQL**      | Does the database answer?                    | A PostgreSQL server. Address `postgres://host[:port]`, default port 5432.                             |
+| **MySQL / MariaDB** | Does the database answer?                    | A MySQL or MariaDB server. Address `mysql://host[:port]`, default port 3306.                          |
+| **Redis**           | Does the server answer `PING`?               | A Redis (or compatible) server. Address `redis://host[:port]`, default port 6379.                     |
 
 Homora never stores response bodies. A keyword or JSON mismatch is recorded only as the reason `content-mismatch`.
+
+### Database checks
+
+A TCP check of a database port only shows that something listens there. The database checks speak the first step
+of the protocol, so a crashed process behind a proxy, a container stuck at start-up or another program on the port
+reads as unavailable. They never log in and never run a query, so they need no user or password.
+
+- **Address.** On the Monitoring tab, **Database address** is required and uses the scheme of the check:
+  `postgres://db.lan`, `mysql://db.lan:3307` or `redis://cache.lan`. A user, password, database name, query or
+  fragment is rejected, and each scheme is accepted only for its own check type. Picking the type suggests the card's
+  host with the default port. Probes take the same addresses.
+- **What counts as answering.** PostgreSQL is asked whether it accepts TLS and must reply yes or no. MySQL and MariaDB
+  must send their greeting. Redis must answer `PING` with `PONG`.
+- **Protected servers.** A MySQL server that refuses Homora's host, or a Redis server that requires a password
+  (`NOAUTH`, `NOPERM`), is still **available**, tagged **login**, because it answered in its own protocol.
+- **Anything else** (another program, a garbled answer) is unavailable with an unexpected answer; no answer, a closed
+  connection or a timeout (5 seconds) is no response. Homora never stores or shows the bytes it received.
+- The destination policy is the same as for a TCP check of that host and port, including the private network opt-in.
+- MySQL and MariaDB count connections that close before logging in, and after `max_connect_errors` of them in a row
+  (100 by default) they may block Homora's address until `FLUSH HOSTS`. A TCP check of the port does the same. If you
+  see "host is blocked", raise `max_connect_errors` or lengthen the check interval.
+- Older Homora versions import these cards with the default HTTP check of the card URL.
 
 ### HTTP options
 
@@ -207,6 +232,29 @@ the first failed check) and closes when successes reach the recovery threshold. 
 feed the dashboard banner and the latency chart markers; reasons use Homora's own terms (`no-response`, `error-status`
 with the HTTP code) and response bodies are never shown.
 
+### Updates and reported incidents
+
+You can write what is happening on any incident, and report one the checks do not see, such as an ISP outage or a move
+that ran long ([ADR 0044](../decisions/0044-incident-updates-and-manual-incidents.md), English only).
+
+- **Report incident** is on a service's detail page, and under **Incidents** on each probe in **Manage → Probes**. A
+  reported incident starts with its first update, shows a **Reported** badge and stays open until you add a
+  **Resolved** update. Checks never open or close it, and a monitor has at most one open reported incident.
+- **Updates** beside an incident opens its timeline. Each update has a status (**Investigating**, **Identified**,
+  **Monitoring** or **Resolved**), a plain-text message of up to 1,000 characters and a choice to show it on the public
+  status page. An incident keeps up to 100 updates.
+- On an incident the checks opened, every update is a note: **Resolved** does not close it while the checks still
+  fail, and the timeline says so. Only the checks close it.
+- You can edit an update's text and visibility, and delete it, except the report of a reported incident and the update
+  that resolved it, which can only be edited. Edited updates show when they changed. Every report, update, edit and
+  deletion is recorded in the activity feed (without the message).
+- A reported incident is **never downtime**: uptime, the availability target and the bars count only measured checks.
+  It does count in the incident numbers (incidents per week, mean time to recover and the longest stretch without an
+  incident), on the dashboard banner and on the service page.
+- Opening and resolving a reported incident notify your alert channels; other updates do not. Incidents and updates
+  are history: configuration export does not include them, a database backup does.
+- The phone and watch apps do not show reported incidents yet.
+
 ## Uptime and history
 
 ![A service's detail page with uptime, latency and incidents](../screenshots/service-detail.png)
@@ -264,7 +312,7 @@ are not carried by export and import.
 - Use a dedicated anonymous health endpoint (such as `/health`) with an **Expected HTTP status**.
 - Prefer **Keyword** or **JSON** for apps that return 200 even when degraded.
 - Add a **TLS certificate** check to anything exposed over HTTPS to hear about expiry two weeks ahead.
-- Use **TCP** for LAN services that are not web interfaces.
+- Use **TCP** for LAN services that are not web interfaces, and a database check for PostgreSQL, MySQL/MariaDB or Redis.
 - Set **Failures before it counts as down** to 2 or 3 for flaky links.
 
 ## Investigate an incident
@@ -272,7 +320,8 @@ are not carried by export and import.
 The authenticated summary and investigation resolve service names locally. Probes, removed services
 and unavailable names fall back to the monitor ID; evidence bundles and MCP responses do not gain names.
 
-Choose **Investigate incident** beside an incident in service details or in **Activity**.
+Choose **Investigate incident** beside an incident in service details or in **Activity**. Reported incidents have no
+investigation: nothing was measured.
 The timeline shows the recorded incident, up to 100 retained checks and up to 20 overlapping
 incidents; it marks truncated or invalid records and unknown coverage. Overlap is a hypothesis,
 not proof of a shared cause. Check history is retained for 30 days; historical dependencies and

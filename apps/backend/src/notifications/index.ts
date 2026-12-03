@@ -4,8 +4,12 @@ import type { createVault } from '../vault.js';
 import type { Service } from '@homora/shared';
 import type { ServiceStatus } from '../monitoring/index.js';
 import { noopLog, type Log } from '../logger.js';
-import { createNotificationTransitions } from './notification-transitions.js';
+import {
+  createNotificationTransitions,
+  type ReportNotificationEvent,
+} from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
+import { createSmtpSettings, mailbox, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
 const stateSchema = z
@@ -24,8 +28,15 @@ type Vault = ReturnType<typeof createVault>;
 
 export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = noopLog) {
   const channels = createNotificationChannels(db, vault);
-  const delivery = createNotificationDelivery(db, channels, log);
+  const smtp = createSmtpSettings(db, vault);
+  const delivery = createNotificationDelivery(db, channels, log, smtp);
   return {
+    smtpGet: smtp.get,
+    smtpSave: smtp.save,
+    async smtpTest(input: unknown) {
+      const { recipient } = z.object({ recipient: mailbox }).strict().parse(input);
+      await sendEmail(smtp, [recipient], 'Homora test', 'Homora test');
+    },
     list: channels.list,
     save: channels.save,
     remove: channels.remove,
@@ -82,6 +93,31 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
         throw error;
       }
       delivery.publish(events, services);
+    },
+    /** A manual incident was opened or resolved; `url` is the card's address, if it has one. */
+    announce(event: ReportNotificationEvent, url: string | null) {
+      delivery.publish([event], [{ id: event.service.id, url }]);
+    },
+    /**
+     * One message to every enabled channel when a remote agent stops or resumes reporting, instead
+     * of one per monitor it holds (ADR 0045). Carries the agent's name and count, no check names.
+     */
+    publishAgentSilence(kind: 'down' | 'up', agent: string, monitors: number, at: number) {
+      delivery.publish(
+        [
+          {
+            event: kind,
+            service: { id: 0, name: agent, category: '' },
+            status: kind === 'down' ? 'unavailable' : 'available',
+            reason: kind === 'down' ? 'agent-silent' : 'agent-reporting',
+            httpStatus: null,
+            latencyMs: null,
+            at: new Date(at).toISOString(),
+            agent: { monitors },
+          },
+        ],
+        [],
+      );
     },
     stop: delivery.stop,
   };

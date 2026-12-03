@@ -1,7 +1,6 @@
 import https from 'node:https';
 import { afterEach, expect, it, vi } from 'vitest';
-import * as networkPolicy from '../network/network-policy.js';
-import * as networkRequest from '../network/network-request.js';
+import * as checks from '@homora/checks';
 import { oidcDiscoveryUrl, probeOidcProvider } from './oidc-probe.js';
 
 afterEach(() => vi.restoreAllMocks());
@@ -43,20 +42,6 @@ function makeStream() {
   };
 }
 
-function allowOnlyDiscovery(issuer: string) {
-  const realAuthorize = networkPolicy.authorizeDestination;
-  const discoveryUrl = oidcDiscoveryUrl(issuer);
-  vi.spyOn(networkPolicy, 'authorizeDestination').mockImplementation((dest, policy) => {
-    if (dest === discoveryUrl) {
-      return Promise.resolve({
-        url: new URL(dest),
-        address: { address: '192.168.1.50', family: 4 },
-      });
-    }
-    return realAuthorize(dest, policy);
-  });
-}
-
 function makeDestroyWithError(req: ReturnType<typeof makeStream>) {
   return vi.fn<(error?: Error) => void>((error) => {
     if (error) req.emit('error', error);
@@ -78,8 +63,7 @@ it.each([
 });
 
 it('blocks a discovery document whose jwks_uri points to a forbidden address', async () => {
-  const issuer = 'https://idp.homelab.test/';
-  allowOnlyDiscovery(issuer);
+  const issuer = 'https://192.168.1.50/oidc/';
   const req = Object.assign(makeStream(), { destroy: vi.fn<() => void>() });
   const res = Object.assign(makeStream(), { statusCode: 200, destroy: vi.fn<() => void>() });
   const httpsSpy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
@@ -105,11 +89,7 @@ it('blocks a discovery document whose jwks_uri points to a forbidden address', a
 });
 
 it('rejects 3xx redirects during discovery and jwks fetches', async () => {
-  const issuer = 'https://idp.homelab.test/';
-  vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
-    url: new URL(oidcDiscoveryUrl(issuer)),
-    address: { address: '10.0.0.20', family: 4 },
-  });
+  const issuer = 'https://10.0.0.20/oidc/';
   const req = Object.assign(makeStream(), { destroy: vi.fn<() => void>() });
   const res = Object.assign(makeStream(), {
     statusCode: 302,
@@ -132,7 +112,7 @@ it('rejects 3xx redirects during discovery and jwks fetches', async () => {
 it('allows private-network homelab issuers via the authorized transport with bounded size', async () => {
   const issuer = 'https://192.168.1.50/oidc/';
   const spy = vi
-    .spyOn(networkRequest, 'getAuthorizedResponse')
+    .spyOn(checks, 'getAuthorizedResponse')
     .mockResolvedValueOnce({ status: 200, body: JSON.stringify(validDiscovery(issuer)) })
     .mockResolvedValueOnce({ status: 200, body: JSON.stringify(validJwks) });
 
@@ -153,11 +133,7 @@ it('allows private-network homelab issuers via the authorized transport with bou
 });
 
 it('treats oversized responses as unreachable', async () => {
-  const issuer = 'https://idp.homelab.test/';
-  vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
-    url: new URL(oidcDiscoveryUrl(issuer)),
-    address: { address: '192.168.1.50', family: 4 },
-  });
+  const issuer = 'https://192.168.1.50/oidc/';
   const req = makeStream();
   const mockReq = Object.assign(req, { destroy: makeDestroyWithError(req) });
   const res = Object.assign(makeStream(), { statusCode: 200, destroy: vi.fn<() => void>() });

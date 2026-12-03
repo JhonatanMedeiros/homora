@@ -158,9 +158,11 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
                           ? 'proposal.managed.host-link'
                           : kind === 'public-visibility'
                             ? 'proposal.managed.public-visibility'
-                            : kind === 'connection-delete'
-                              ? 'proposal.managed.connection-delete'
-                              : 'proposal.managed.connection-setup';
+                            : kind === 'incident-update'
+                              ? 'proposal.managed.incident-update'
+                              : kind === 'connection-delete'
+                                ? 'proposal.managed.connection-delete'
+                                : 'proposal.managed.connection-setup';
   return (
     <div className="flex flex-col gap-3">
       <p className="font-label text-lg font-semibold">{t(title)}</p>
@@ -182,6 +184,7 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
           />
         )}
       {kind === 'public-visibility' && <PublicVisibilityNote diff={diff} />}
+      {kind === 'incident-update' && <p>{t('proposal.managed.incidentNote')}</p>}
       {diff.before != null && (
         <section className="flex flex-col gap-2">
           <p className="font-semibold">{t('proposal.before')}</p>

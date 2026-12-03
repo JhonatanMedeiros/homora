@@ -12,3 +12,5 @@ export { fingerprintReview, importResults, overridesSchema, toOverrides } from '
 export type { ImportResult } from './review.js';
 export { createDockerPush, pushInventorySchema, PUSH_FRESHNESS_MS } from './push.js';
 export { createDockerState, LOCAL_STATE_CACHE_MS } from './state.js';
+export { agentChecksReportSchema } from './agent-check-report.js';
+export { createAgentChecks } from './agent-checks.js';

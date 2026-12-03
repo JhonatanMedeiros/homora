@@ -1,5 +1,5 @@
 import { Spinner } from '@homora/ui/spinner';
-import { Bell, MessageSquare, Plus, Send, Webhook } from 'lucide-react';
+import { Bell, Mail, MessageSquare, Plus, Send, Webhook } from 'lucide-react';
 import { SectionTitle } from '@/components/section-title';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t, formatDateTime } from '@/i18n';
 import { SectionSkeleton } from '@/components/skeletons';
+import { SmtpSettings } from './smtp-settings';
 import { notificationErrorMessage, useNotificationSettings } from './use-notification-settings';
 
 export function NotificationSettings() {
@@ -27,6 +28,14 @@ export function NotificationSettings() {
     action,
   } = useNotificationSettings();
   const groups = [
+    {
+      type: 'email' as const,
+      title: 'notifications.email' as const,
+      hint: 'notifications.emailHint' as const,
+      add: 'notifications.addEmail' as const,
+      empty: 'notifications.noEmail' as const,
+      icon: Mail,
+    },
     {
       type: 'webhook' as const,
       title: 'notifications.webhooks' as const,
@@ -59,6 +68,14 @@ export function NotificationSettings() {
       empty: 'notifications.noDiscord' as const,
       icon: MessageSquare,
     },
+    {
+      type: 'slack' as const,
+      title: 'notifications.slack' as const,
+      hint: 'notifications.slackHint' as const,
+      add: 'notifications.addSlack' as const,
+      empty: 'notifications.noSlack' as const,
+      icon: MessageSquare,
+    },
   ];
   return (
     <section aria-labelledby="notifications-title" className="flex flex-col gap-8">
@@ -68,6 +85,7 @@ export function NotificationSettings() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('notifications.hint')}</p>
       </div>
+      <SmtpSettings />
       {message && (
         <div role="status">
           <Alert variant={message.error ? 'destructive' : 'default'}>
@@ -175,13 +193,17 @@ export function NotificationSettings() {
                   <h3 className="font-medium">
                     {editing === null
                       ? t(
-                          group.type === 'webhook'
-                            ? 'notifications.newWebhook'
-                            : group.type === 'ntfy'
-                              ? 'notifications.newNtfy'
-                              : group.type === 'discord'
-                                ? 'notifications.newDiscord'
-                                : 'notifications.newTelegram',
+                          group.type === 'email'
+                            ? 'notifications.newEmail'
+                            : group.type === 'webhook'
+                              ? 'notifications.newWebhook'
+                              : group.type === 'ntfy'
+                                ? 'notifications.newNtfy'
+                                : group.type === 'discord'
+                                  ? 'notifications.newDiscord'
+                                  : group.type === 'slack'
+                                    ? 'notifications.newSlack'
+                                    : 'notifications.newTelegram',
                         )
                       : t('notifications.editChannel', { name: form.name })}
                   </h3>
@@ -204,53 +226,21 @@ export function NotificationSettings() {
                           onChange={(event) => setForm({ ...form, name: event.target.value })}
                         />
                       </Field>
-                      {form.type !== 'telegram' ? (
-                        <>
-                          <Field>
-                            <FieldLabel htmlFor="notification-destination">
-                              {t(
-                                form.type === 'ntfy'
-                                  ? 'notifications.urlNtfy'
-                                  : form.type === 'discord'
-                                    ? 'notifications.urlDiscord'
-                                    : 'notifications.url',
-                              )}
-                            </FieldLabel>
-                            <Input
-                              id="notification-destination"
-                              type="password"
-                              autoComplete="off"
-                              required={editing === null}
-                              value={form.destination}
-                              onChange={(event) =>
-                                setForm({ ...form, destination: event.target.value })
-                              }
-                            />
-                            {editing !== null && (
-                              <FieldDescription>{t('notifications.keep')}</FieldDescription>
-                            )}
-                          </Field>
-                          {form.type === 'ntfy' && (
-                            <Field>
-                              <FieldLabel htmlFor="notification-token">
-                                {t('notifications.ntfyToken')}
-                              </FieldLabel>
-                              <Input
-                                id="notification-token"
-                                type="password"
-                                autoComplete="off"
-                                value={form.token}
-                                onChange={(event) =>
-                                  setForm({ ...form, token: event.target.value })
-                                }
-                              />
-                              {editing !== null && (
-                                <FieldDescription>{t('notifications.keep')}</FieldDescription>
-                              )}
-                            </Field>
-                          )}
-                        </>
-                      ) : (
+                      {form.type === 'email' ? (
+                        <Field>
+                          <FieldLabel htmlFor="notification-recipients">
+                            {t('notifications.recipients')}
+                          </FieldLabel>
+                          <Input
+                            id="notification-recipients"
+                            required
+                            value={form.recipients}
+                            onChange={(event) =>
+                              setForm({ ...form, recipients: event.target.value })
+                            }
+                          />
+                        </Field>
+                      ) : form.type === 'telegram' ? (
                         <>
                           <Field>
                             <FieldLabel htmlFor="notification-token">
@@ -284,6 +274,114 @@ export function NotificationSettings() {
                               <FieldDescription>{t('notifications.keep')}</FieldDescription>
                             )}
                           </Field>
+                        </>
+                      ) : (
+                        <>
+                          <Field>
+                            <FieldLabel htmlFor="notification-destination">
+                              {t(
+                                form.type === 'ntfy'
+                                  ? 'notifications.urlNtfy'
+                                  : form.type === 'discord'
+                                    ? 'notifications.urlDiscord'
+                                    : form.type === 'slack'
+                                      ? 'notifications.urlSlack'
+                                      : 'notifications.url',
+                              )}
+                            </FieldLabel>
+                            <Input
+                              id="notification-destination"
+                              type="password"
+                              autoComplete="off"
+                              required={editing === null}
+                              value={form.destination}
+                              onChange={(event) =>
+                                setForm({ ...form, destination: event.target.value })
+                              }
+                            />
+                            {editing !== null && (
+                              <FieldDescription>{t('notifications.keep')}</FieldDescription>
+                            )}
+                          </Field>
+                          {form.type === 'webhook' && (
+                            <Field>
+                              <FieldLabel htmlFor="notification-signing-secret">
+                                {t('notifications.signingSecret')}
+                              </FieldLabel>
+                              <Input
+                                id="notification-signing-secret"
+                                type="text"
+                                autoComplete="off"
+                                maxLength={256}
+                                value={form.signingSecret}
+                                onChange={(event) =>
+                                  setForm({
+                                    ...form,
+                                    signingSecret: event.target.value,
+                                    clearSigningSecret: false,
+                                  })
+                                }
+                              />
+                              <FieldDescription>{t('notifications.signingHint')}</FieldDescription>
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const bytes = crypto.getRandomValues(new Uint8Array(32));
+                                    setForm({
+                                      ...form,
+                                      signingSecret: Array.from(bytes, (byte) =>
+                                        byte.toString(16).padStart(2, '0'),
+                                      ).join(''),
+                                      clearSigningSecret: false,
+                                    });
+                                  }}
+                                >
+                                  {t('notifications.generateSecret')}
+                                </Button>
+                                {editing !== null && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                      setForm({
+                                        ...form,
+                                        signingSecret: '',
+                                        clearSigningSecret: true,
+                                      })
+                                    }
+                                  >
+                                    {t('notifications.clearSecret')}
+                                  </Button>
+                                )}
+                              </div>
+                              {form.clearSigningSecret && (
+                                <FieldDescription>
+                                  {t('notifications.secretWillClear')}
+                                </FieldDescription>
+                              )}
+                            </Field>
+                          )}
+                          {form.type === 'ntfy' && (
+                            <Field>
+                              <FieldLabel htmlFor="notification-token">
+                                {t('notifications.ntfyToken')}
+                              </FieldLabel>
+                              <Input
+                                id="notification-token"
+                                type="password"
+                                autoComplete="off"
+                                value={form.token}
+                                onChange={(event) =>
+                                  setForm({ ...form, token: event.target.value })
+                                }
+                              />
+                              {editing !== null && (
+                                <FieldDescription>{t('notifications.keep')}</FieldDescription>
+                              )}
+                            </Field>
+                          )}
                         </>
                       )}
                       {form.type !== 'webhook' && (

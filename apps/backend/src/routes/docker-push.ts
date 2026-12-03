@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
+import { AGENT_CHECKS_BODY_MAX, isAgentCheckKey } from '@homora/shared';
 import { errorBody, sendSanitizedError } from '../api-error.js';
 import {
   fingerprintReview,
@@ -9,18 +10,21 @@ import {
   parseDocker,
   toOverrides,
 } from '../discovery/index.js';
-import type { createDockerPush, createDockerState } from '../discovery/index.js';
+import type { createAgentChecks, createDockerPush, createDockerState } from '../discovery/index.js';
 import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import type { createAuth } from '../auth/index.js';
 
 const createSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
 const stateSettingSchema = z.object({ enabled: z.boolean() }).strict();
-const idSchema = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/) }).strict();
+const idSchema = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/u) }).strict();
+const checkParamsSchema = z
+  .object({ id: z.string().regex(/^[a-f0-9]{32}$/u), key: z.string().refine(isAgentCheckKey) })
+  .strict();
 const importSchema = z
   .object({
     ids: z
-      .array(z.string().regex(/^[a-f0-9]{12}$/))
+      .array(z.string().regex(/^[a-f0-9]{12}$/u))
       .min(1)
       .max(200),
     inventoryVersion: z.number().int().safe().positive(),
@@ -30,7 +34,7 @@ const importSchema = z
     preview: z.boolean().optional(),
     fingerprint: z
       .string()
-      .regex(/^[a-f0-9]{64}$/)
+      .regex(/^[a-f0-9]{64}$/u)
       .optional(),
   })
   .strict();
@@ -42,12 +46,26 @@ export function registerDockerPushRoutes(
   monitor: ReturnType<typeof createServiceMonitor>,
   auth: ReturnType<typeof createAuth>,
   state: ReturnType<typeof createDockerState>,
+  agentChecks: ReturnType<typeof createAgentChecks>,
 ) {
   const actor = async (request: { headers: Parameters<typeof auth.session>[0]; ip: string }) => {
     const session = await auth.session(request.headers);
     return session ? { id: `user:${session.userId}`, ipAddress: request.ip } : null;
   };
-  app.get('/api/discovery/sources', async () => ({ sources: push.list() }));
+  app.get('/api/discovery/sources', () => {
+    // Silence is the agent-checks rule (it allows for a Homora restart), not raw receipt age.
+    const silent = new Set(
+      agentChecks
+        .measurers()
+        .filter((agent) => agent.silent)
+        .map((agent) => agent.sourceId),
+    );
+    return {
+      sources: push
+        .list()
+        .map((source) => Object.assign(source, { checksSilent: silent.has(source.id) })),
+    };
+  });
   app.get('/api/discovery/state', async () => state.settings());
   app.put('/api/discovery/state', async (request, reply) => {
     const body = stateSettingSchema.safeParse(request.body);
@@ -130,6 +148,26 @@ export function registerDockerPushRoutes(
       ...configuration.previewImport(parsed),
     };
   });
+  app.get('/api/discovery/sources/:id/checks', (request, reply) => {
+    const params = idSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
+    return {
+      receivedAt: agentChecks.receivedAt(params.data.id),
+      checks: agentChecks.list(params.data.id),
+    };
+  });
+  app.post('/api/discovery/sources/:id/checks/:key/accept', async (request, reply) => {
+    const params = checkParamsSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
+    const who = await actor(request);
+    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    const result = agentChecks.accept(params.data.id, params.data.key, who);
+    if (result.status === 'not-found')
+      return reply.code(404).send(errorBody('agent-check-unavailable'));
+    if (result.status === 'exists') return reply.code(409).send(errorBody('agent-check-exists'));
+    void monitor.invalidate();
+    return reply.code(201).send({ monitorId: result.monitorId });
+  });
   app.post('/api/discovery/sources/:id/import', async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     const body = importSchema.safeParse(request.body);
@@ -198,13 +236,13 @@ export function registerDockerPushRoutes(
           onRequest: async (request, reply) => {
             if (request.headers.origin)
               return reply.code(403).send(errorBody('origin-not-allowed'));
-            if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? ''))
+            if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? ''))
               return reply.code(415).send(errorBody('invalid-data'));
           },
         },
         async (request, reply) => {
           const token =
-            /^Bearer ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '')?.[1] ?? '';
+            /^Bearer ([a-f0-9]{64})$/u.exec(request.headers.authorization ?? '')?.[1] ?? '';
           const result = accept(token, request.body);
           if (result === 'unauthorized') return reply.code(401).send(errorBody('auth-required'));
           if (result === 'disabled')
@@ -215,5 +253,6 @@ export function registerDockerPushRoutes(
       );
     agentRoute('/docker-push/inventory', 1024 * 1024, push.ingest);
     agentRoute('/docker-push/state', 512 * 1024, state.ingest);
+    agentRoute('/docker-push/checks', AGENT_CHECKS_BODY_MAX, agentChecks.ingest);
   });
 }

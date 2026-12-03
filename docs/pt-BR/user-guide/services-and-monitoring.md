@@ -76,7 +76,19 @@ A URL deve ser `http` ou `https`, sem usuário nem senha; `http://` é acrescent
 
 ## Tipos de verificação
 
-O Homora oferece verificações HTTP(S), ping, TCP, DNS, validade de certificado TLS, palavra-chave e valor em resposta JSON. Configure o tipo, destino, intervalo e opções adequadas ao serviço. O endereço aberto no navegador e o destino de monitoramento podem ser diferentes.
+O Homora oferece verificações HTTP(S), ping, TCP, DNS, validade de certificado TLS, palavra-chave, valor em resposta JSON e bancos de dados (PostgreSQL, MySQL/MariaDB e Redis). Configure o tipo, destino, intervalo e opções adequadas ao serviço. O endereço aberto no navegador e o destino de monitoramento podem ser diferentes.
+
+### Verificações de banco de dados
+
+Uma verificação TCP da porta de um banco só mostra que algo escuta ali. As verificações de banco falam o primeiro passo do protocolo, então um processo travado atrás de um proxy, um contêiner parado na inicialização ou outro programa na porta aparecem como indisponíveis. Elas nunca fazem login nem executam consultas, por isso não pedem usuário nem senha.
+
+- **Endereço.** Na aba Monitoramento, o **Endereço do banco de dados** é obrigatório e usa o esquema da verificação: `postgres://db.lan`, `mysql://db.lan:3307` ou `redis://cache.lan` (portas padrão 5432, 3306 e 6379). Usuário, senha, nome do banco, query ou fragmento são recusados, e cada esquema só vale para o seu tipo. Ao escolher o tipo, o formulário sugere o host do cartão com a porta padrão. As sondas aceitam os mesmos endereços.
+- **O que conta como resposta.** O PostgreSQL responde se aceita TLS; o MySQL e o MariaDB enviam a saudação; o Redis responde `PONG` ao `PING`.
+- **Servidores protegidos.** Um MySQL que recusa o host do Homora ou um Redis que exige senha (`NOAUTH`, `NOPERM`) continuam **disponíveis**, com a marca **login**, porque responderam no próprio protocolo.
+- **Qualquer outra resposta** é indisponível como resposta inesperada; sem resposta, conexão fechada ou tempo esgotado (5 segundos) é sem resposta. O Homora nunca guarda nem mostra os bytes recebidos.
+- A política de destino é a mesma de uma verificação TCP desse host e porta, inclusive a autorização de rede privada.
+- O MySQL e o MariaDB contam conexões encerradas antes do login e, depois de `max_connect_errors` seguidas (100 por padrão), podem bloquear o endereço do Homora até um `FLUSH HOSTS`. Uma verificação TCP da porta faz o mesmo. Se aparecer "host is blocked", aumente `max_connect_errors` ou o intervalo da verificação.
+- Versões mais antigas do Homora importam esses cartões com a verificação HTTP padrão da URL do cartão.
 
 Endereços privados exigem autorização explícita no serviço; loopback, link-local e outras faixas proibidas continuam bloqueados. Um destino não autorizado aparece como **Sem monitoramento**, sem abrir incidente nem enviar notificação. A validação de TLS permanece ativa. Consulte as regras e limites detalhados no [guia em inglês](/user-guide/services-and-monitoring).
 
@@ -87,6 +99,31 @@ Os cartões mostram estados como disponível, indisponível, degradado, manuten�
 Configure limites de falhas e recuperação para reduzir alertas por oscilações. Os incidentes, o histórico de disponibilidade e as janelas de manutenção ajudam a entender quando houve um problema e por quanto tempo. A manutenção agendada não é uma confirmação de que o serviço funciona.
 
 ![Detalhes de disponibilidade de um serviço](../../screenshots/service-detail.png)
+
+### Atualizações e incidentes relatados
+
+Você pode escrever o que está acontecendo em qualquer incidente e relatar um que as checagens não veem, como uma queda
+do provedor ou uma mudança que demorou mais que o previsto.
+
+- **Relatar incidente** fica na página de detalhes do serviço e em **Incidentes** de cada sonda, em **Gerenciar →
+  Sondas**. Um incidente relatado começa com a primeira atualização, mostra o selo **Relatado** e fica aberto até você
+  adicionar uma atualização **Resolvido**. As checagens nunca o abrem nem o fecham, e cada monitor tem no máximo um
+  incidente relatado em aberto.
+- **Atualizações**, ao lado de um incidente, abre a linha do tempo. Cada atualização tem uma situação (**Investigando**,
+  **Identificado**, **Monitorando** ou **Resolvido**), uma mensagem em texto simples de até 1.000 caracteres e a opção
+  de aparecer na página de status pública. Um incidente guarda até 100 atualizações.
+- Num incidente aberto pelas checagens, toda atualização é uma nota: **Resolvido** não o fecha enquanto as checagens
+  ainda falham, e a linha do tempo avisa. Só as checagens o fecham.
+- Você pode editar o texto e a visibilidade de uma atualização, e apagá-la, exceto o relato de um incidente relatado e
+  a atualização que o resolveu, que só podem ser editados. Atualizações editadas mostram quando mudaram. Cada relato,
+  atualização, edição e exclusão fica registrado na atividade (sem a mensagem).
+- Um incidente relatado **nunca conta como indisponibilidade**: disponibilidade, meta e barras contam só as checagens
+  medidas. Ele entra nos números de incidentes (incidentes por semana, tempo médio de recuperação e maior período sem
+  incidente), no banner do painel e na página do serviço.
+- Abrir e resolver um incidente relatado notifica os canais de alerta; as outras atualizações não. Incidentes e
+  atualizações são histórico: a exportação de configuração não os inclui, o backup do banco de dados sim.
+- Os apps de celular e relógio ainda não mostram incidentes relatados.
+- Incidentes relatados não têm investigação, porque nada foi medido.
 
 Também é possível registrar onde um serviço roda e suas dependências, para visualizá-las nas telas de host e mapa. Um serviço que não roda em nenhum guest (nuvem, VPN) pode ser marcado como **externo** no mapa; ele sai das sugestões e aparece em **Externos**. Vínculos de host, a marca de externo e dependências não vão na exportação e importação. Veja [dashboard](dashboard.md) e [alertas](notifications-and-status-page.md).
 

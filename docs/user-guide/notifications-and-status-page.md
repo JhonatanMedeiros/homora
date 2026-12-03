@@ -1,5 +1,5 @@
 ---
-description: 'Send alerts to Telegram, ntfy, Discord or webhooks, and publish an optional read-only status page.'
+description: 'Send alerts to email, Telegram, ntfy, Discord, Slack or webhooks, and publish an optional read-only status page.'
 ---
 
 # Notifications and the public status page
@@ -10,7 +10,7 @@ Push alerts to the channels you already use, and an optional read-only status pa
 
 ![Alert channels in Settings](../screenshots/settings-alerts.png)
 
-In **Settings → Alerts**, add a Telegram, ntfy or Discord channel, or an HTTPS webhook, and use **Send test** to verify
+In **Settings → Alerts**, add a Telegram, ntfy, Discord or Slack channel, or an HTTPS webhook, and use **Send test** to verify
 delivery. A test sends a real message. Each channel shows its last successful send, last error and consecutive failed
 attempts.
 
@@ -21,6 +21,20 @@ attempts.
 - Private-network webhook destinations need explicit opt-in; loopback, link-local and other forbidden ranges stay
   blocked. TLS is validated and redirects are not followed.
 
+### Email
+
+Configure one SMTP server in **Settings → Alerts**, then add an email channel with one to five
+recipients. Save the server before sending a test email. Each email channel uses the shared server
+and its own language. STARTTLS or implicit TLS with a trusted certificate is required, including
+for a relay on a private network. Allow private-network access explicitly for a LAN relay; loopback
+and link-local destinations remain blocked. Unauthenticated relays are supported over TLS.
+
+The password is encrypted in the vault and never shown again. Leave it blank to keep the saved
+password, or clear the username and save to disable authentication. Keep the database and vault key
+backup together. SMTP settings and recipients are excluded from portable configuration exports.
+A test sends a real email. Relay acceptance does not guarantee delivery to the inbox, and retries
+can produce duplicates when the relay accepted only some recipients or a response was lost.
+
 ### Telegram
 
 1. Create a bot with BotFather and copy its token.
@@ -30,13 +44,20 @@ attempts.
 
 Protect the token and keep that URL out of shell history and logs.
 
+### Slack
+
+1. In Slack, [create an incoming webhook](https://api.slack.com/messaging/webhooks): create or select an app, enable incoming webhooks, and add a webhook to your workspace. Choose the destination channel and authorize it.
+2. In **Settings → Alerts**, choose **Add Slack** and enter the incoming webhook URL. Save and use **Send test**.
+
+The URL is a secret; Homora encrypts it and does not display it again. Slack destinations require HTTPS and cannot use private networks.
+
 ### Webhook payload
 
 A webhook receives a JSON `POST` with:
 
 | Field              | Value                                                                      |
 | ------------------ | -------------------------------------------------------------------------- |
-| `event`            | `down` or `up`                                                             |
+| `event`            | `down` or `up`; `reported` or `reported-resolved` for a reported incident  |
 | `service`          | `id`, `name`, `category` (the URL only if you explicitly enable it)        |
 | `status`           | The service status                                                         |
 | `reason`           | Why the check failed, if it did                                            |
@@ -44,13 +65,40 @@ A webhook receives a JSON `POST` with:
 | `latencyMs`        | The check latency                                                          |
 | `at`               | When it happened                                                           |
 | `outageDurationMs` | Time from the first observed failure to confirmed recovery, when available |
+| `phase`, `message` | Only for reported incidents: the update's status and text                  |
+
+For `reported` and `reported-resolved`, nothing was measured: `reason` is `manual` and `status`, `httpStatus` and
+`latencyMs` are `null`. A receiver that switches on `event` should ignore values it does not know.
 
 Human-readable alerts include the reason, HTTP status and response time when available, and recovery messages the outage duration when known.
+
+### Verifying webhook signatures
+
+Optionally set or generate a signing secret in the webhook form. Copy it to the receiver before saving: Homora encrypts it and cannot display it again. Leave the field blank on edit to keep it, or choose **Clear saved secret** and save to remove it. Channels without a secret remain unsigned. Tests are signed too.
+
+For signed requests, `X-Homora-Timestamp` contains Unix seconds and `X-Homora-Signature` contains `sha256=` followed by the hexadecimal HMAC-SHA256 of the timestamp, a period, and the exact raw request body. Verify before parsing JSON. For example, in plain Node.js:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+function verifyWebhook(rawBody, timestamp, signature, secret) {
+  if (!/^\d{1,12}$/.test(timestamp ?? '') || !/^sha256=[0-9a-f]{64}$/.test(signature ?? ''))
+    return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest();
+  const received = Buffer.from(signature.slice(7), 'hex');
+  return timingSafeEqual(expected, received);
+}
+```
+
+Pass the unmodified body as a `Buffer` and the two header values as strings. Keep the receiver's clock synchronized; the recommended five-minute tolerance limits the replay window. To reject replays within that window, record accepted signatures until they expire and reject duplicates atomically. Retries are signed again with a fresh timestamp and may still represent the same event, so make processing idempotent where needed.
 
 ### When messages are sent
 
 - An initial failed check emits `down`, and recovery after a notified outage emits `up`.
 - An unknown result alone emits nothing and does not erase the last known state.
+- Reporting an incident by hand emits `reported`, and its **Resolved** update emits `reported-resolved`, with your
+  message. Other updates send nothing, and reported incidents add nothing to the in-app inbox.
 - Repeated outages within five minutes are suppressed, and so are their recoveries.
 - Changing a service's monitoring configuration starts a new baseline.
 - Each delivery gets up to three attempts with a five-second timeout; a retry can duplicate a message if the response was
@@ -76,6 +124,10 @@ Homora can publish a minimal, read-only page at `/status`, so others can see wha
 
 Only the service name, group, online/offline/unknown state, last check time, 24 hourly bars and the 24-hour uptime
 percentage. Never URLs, descriptions, addresses, latency, HTTP codes, failure reasons or internal IDs.
+
+Incident updates you mark **Show on the public status page** appear under their incident with their status, time and
+message (up to 10 per incident). Private updates and who wrote them never do. An incident you reported appears only
+when its service is public and it has at least one public update.
 
 ### How it works
 

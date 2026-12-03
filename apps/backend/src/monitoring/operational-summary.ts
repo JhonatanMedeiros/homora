@@ -77,11 +77,11 @@ export function operationalSummary(db: DatabaseSync, range: '24h' | '7d', now = 
     SELECT * FROM (
       SELECT i.id, i.service_id AS monitorId, 'opened' AS event, i.started_at AS at,
         s.id IS NOT NULL AS hasService FROM service_incidents i LEFT JOIN services s ON s.id=i.service_id
-        WHERE i.started_at>=? AND i.started_at<=?
+        WHERE i.started_at>=? AND i.started_at<=? AND i.origin='automatic'
       UNION ALL
       SELECT i.id, i.service_id AS monitorId, 'recovered' AS event, i.ended_at AS at,
         s.id IS NOT NULL AS hasService FROM service_incidents i LEFT JOIN services s ON s.id=i.service_id
-        WHERE i.ended_at>=? AND i.ended_at<=?
+        WHERE i.ended_at>=? AND i.ended_at<=? AND i.origin='automatic'
     ) ORDER BY at DESC, id DESC, event LIMIT ?
   `)
     .all(from, now, from, now, LIMIT + 1) as EventRow[];
@@ -93,10 +93,10 @@ export function operationalSummary(db: DatabaseSync, range: '24h' | '7d', now = 
     SELECT monitorId, SUM(event='opened') AS opened, SUM(event='recovered') AS recovered,
       COUNT(DISTINCT id) AS total FROM (
       SELECT id,service_id AS monitorId,'opened' AS event FROM service_incidents
-        WHERE started_at>=? AND started_at<=?
+        WHERE started_at>=? AND started_at<=? AND origin='automatic'
       UNION ALL
       SELECT id,service_id AS monitorId,'recovered' AS event FROM service_incidents
-        WHERE ended_at>=? AND ended_at<=?
+        WHERE ended_at>=? AND ended_at<=? AND origin='automatic'
     ) GROUP BY monitorId ORDER BY total DESC, monitorId LIMIT ?
   `)
       .all(from, now, from, now, LIMIT + 1),

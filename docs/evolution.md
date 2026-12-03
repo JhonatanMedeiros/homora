@@ -126,8 +126,9 @@ refrain from advertising public network readiness prior to thorough validation.
       and P2 network destination controls.
 - [x] Surface unknown or offline states alongside last-check timestamps without blocking
       overall dashboard rendering.
-- [ ] Validate Proxmox integration against real cluster environments using read-only tokens
-      and valid TLS certificates, verifying handling of connectivity, certificate, and auth failures.
+- [ ] Verify handling of connectivity, certificate and authentication failures of the Proxmox
+      integration against a real cluster. The read path, a read-only token and a pinned CA are
+      validated live on Proxmox VE 9.3.1 since 2026-12-03.
 - [ ] Provide actionable cluster telemetry and explore reviewable card suggestions without
       unmediated automatic infrastructure changes.
 
@@ -144,7 +145,10 @@ DNS responses remain blocked, including IPv4-mapped IPv6 addresses; target origi
 strictly parsed from the configured URL. Health state is held in memory and initializes as unknown
 on backend startup. Automated tests validate network policy, scheduler logic, API contracts,
 migrations, and UI rendering; `pnpm check`, `pnpm build`, and `git diff --check` passed in task
-worktrees. Live tests against external production hosts and real Proxmox nodes remain open.
+worktrees. A production instance has checked real hosts and a real Proxmox node since
+2026-11-12, and the Proxmox read path is validated live (see the
+[integration record](integrations.md#live-validation-record-2026-12-03-sustained-production-use)).
+Failure scenarios remain open.
 
 ## P4 — MCP and Human-Governed Changes
 
@@ -652,8 +656,9 @@ connected through Streamable HTTP. Nothing real was connected.
 
 ### 4. Service-to-host map
 
-- [ ] Validation against a real read-only Proxmox. **Blocked** until an environment and
-      explicit authorization exist; phase 1–5 results above are simulated only.
+- [ ] Validation of the map itself against a real read-only Proxmox. The connection and the read
+      path are validated live (2026-12-03); the map is not exercised because no service-to-host
+      associations exist yet.
 
 ### 5. Demonstration and claims (partial, 2026-11-12)
 
@@ -670,10 +675,11 @@ connected through Streamable HTTP. Nothing real was connected.
 ### R4 completion status
 
 R4 is **not complete**. Stage 1 is done. Stages 2 and 3 are verified for the paths and limits
-recorded above. Stage 4 is blocked: it needs a real read-only Proxmox and explicit
-authorization, and nothing was marked validated from fixtures. Stage 5 has the written
-walkthrough but not publication. Acceptance criteria still unmet: live-only validation (stage 4)
-and the open items listed under stages 2 and 3.
+recorded above. Stage 4 no longer lacks an environment: a real read-only Proxmox connection is
+validated live (2026-12-03) and the read path is proven; the map itself is still unexercised, and
+nothing was marked validated from fixtures. Stage 5 has the written walkthrough but not
+publication. Acceptance criteria still unmet: live validation of the map (stage 4) and the open
+items listed under stages 2 and 3.
 
 ### MCP coverage follow-up (2026-11-13)
 
@@ -730,6 +736,36 @@ remain unchanged.
   exception and confirmed that the TLS check still reported the expiry.
 - The settings and card flows were covered by automated UI tests; a manual browser walkthrough and
   checks against real homelab services remain pending.
+
+### Database checks (issue #442)
+
+- Added the `postgres`, `mysql` and `redis` check types with `postgres://`, `mysql://` and
+  `redis://` addresses (no credentials, path, query or fragment), validated in `packages/shared` for
+  cards, probes, imports and agent proposals. The handshakes (PostgreSQL `SSLRequest`, MySQL
+  greeting, Redis `PING`) run over a plain socket after `authorizeDestination`, never log in, and
+  reuse the reasons `reachable`, `login-required`, `unexpected-status` and `no-response`. See the
+  amendment in [ADR 0012](decisions/0012-check-types-and-maintenance.md).
+- Validated with unit tests against fake socket servers, API, import and proposal tests, and a
+  browser check of both forms (keyboard, phone width, light and dark, Brazilian Portuguese). Live
+  run against local throwaway PostgreSQL 17, MariaDB 11, MySQL 8.4 and Redis 7 containers: healthy
+  servers read `reachable`, Redis with a password and a MariaDB that refuses the host read
+  `login-required`, another protocol on the port times out or closes. Not verified against
+  servers on a real LAN or through the scheduled monitor in the Docker image.
+
+### Incident updates and reported incidents (issue #443)
+
+- People write updates on any incident (phase, plain-text message up to 1,000 characters, public or
+  private; edit and delete, with the report and the closing resolution kept) and report incidents
+  the checks do not see, on cards and probes. Reported incidents never touch uptime, open and close
+  only by hand, notify on opening and resolution, and reach the public page only through public
+  updates. Agents read updates and propose private notes for review. See [ADR
+  0044](decisions/0044-incident-updates-and-manual-incidents.md) and the amendment in [ADR
+  0006](decisions/0006-public-read-only-status-page.md).
+- Validated with migration upgrade tests, store, route, MCP proposal, notification text and frontend
+  tests, the end-to-end suite against the built image, and a browser check of the service page,
+  probes and public page (English and Brazilian Portuguese, light and dark, 360 px and desktop).
+  Not verified: delivery to real notification channels, screen readers, and the phone and watch
+  apps (which do not show reported incidents yet).
 
 ### Hosts on the phone
 

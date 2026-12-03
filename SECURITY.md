@@ -41,10 +41,18 @@ data or real credentials. There is no established response SLA or bug bounty pol
   OIDC sign-in does not ask for the local authenticator code and logout is local. Recovery:
   `pnpm auth:reset --oidc-only`. See ADR 0032.
 - Appearance and custom CSS are administrator-controlled. Custom CSS is validated and served from
-  the same origin, but Homora does not send a Content-Security-Policy header today, so treat the
-  stylesheet as trusted administrator content. If it breaks the interface, open the page with
+  the same origin, but Homora sends no Content-Security-Policy that restricts scripts or styles, so
+  treat the stylesheet as trusted administrator content. If it breaks the interface, open the page with
   `?safe=1` or run `pnpm css:reset`. The background image is re-encoded (metadata removed) and is
   only served to signed-in sessions; it is included in backups.
+- Every response (interface, static files, API, `/mcp` and the public status) carries
+  `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`,
+  `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`, so no
+  other site can load Homora in a frame (clickjacking). They come from the image's nginx, the backend
+  and the development server. Some routes send a stricter value (the background image's
+  `default-src 'none'`, `no-referrer` on the sign-in provider's return). A reverse proxy in front
+  of Homora must pass these headers through, not remove or replace them. The public status page
+  cannot be embedded either.
 - MCP is a local read process that accesses the database and key file directly.
   Web sessions do not protect it; use only with trusted system users and MCP clients.
 - Integrations are built in: they are registered in the repository, and no manifest or code is

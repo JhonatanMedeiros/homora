@@ -178,6 +178,22 @@ export function createProposalReviewService({
         );
       return;
     }
+    if (change.kind === 'incident-update') {
+      // Same event the UI route records, with the person who approved as the actor.
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(
+          human,
+          'incident-update',
+          proposalId,
+          'ok',
+          now,
+          `${change.change.serviceId}:${affectedId}:${change.change.phase}`,
+        );
+      return;
+    }
     if (change.kind === 'tag') {
       sqlite
         .prepare(
@@ -317,7 +333,7 @@ export function createProposalReviewService({
         )
           throw new Error('Configuration has changed');
         if (managedChange) {
-          const affectedId = applyManagedChange(sqlite, managedChange);
+          const affectedId = applyManagedChange(sqlite, managedChange, p.author_id);
           auditManagedChange(managedChange, human, id, now, affectedId);
         } else {
           const d = serviceProposalSchema.parse(decoded);
@@ -386,7 +402,7 @@ export function createProposalReviewService({
               const decoded = JSON.parse(p.diff) as Record<string, unknown>;
               if (decoded.kind === 'managed') {
                 const change = managedChangeSchema.parse(decoded.change);
-                const affectedId = applyManagedChange(sqlite, change);
+                const affectedId = applyManagedChange(sqlite, change, p.author_id);
                 auditManagedChange(change, human, p.id, now, affectedId);
               } else {
                 const change = serviceProposalSchema.parse(decoded) as ServiceChange;

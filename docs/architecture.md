@@ -150,6 +150,16 @@ token, keeping only the latest reading in `docker_push_state`. The mapping and c
 host serves them through the generic widget source route as `homora:docker-containers`. It does not feed monitoring,
 notifications, MCP or the device apps. See [ADR 0036](decisions/0036-docker-container-state.md).
 
+## Remote agent checks
+
+The agent (`apps/agent`) can run checks listed in a file on its own host, with the same check code as the backend
+(`@homora/checks`), and posts only keys, names, types, intervals and the latest reason per key to
+`POST /docker-push/checks`. `discovery/agent-checks.ts` stores them in `agent_checks`; a person accepts a check, which
+creates a monitor without an address linked through `agent_monitors`. The engine never probes those monitors: it records
+the agent's result once per receipt. `monitoring/measurers.ts` keeps one measurement guard per measurer (Homora and each
+agent), so an agent's broken network or silence never masks Homora's monitors, and silence opens one incident per agent
+that also notifies channels. See [ADR 0045](decisions/0045-remote-agent-checks.md).
+
 ## Initial Domain Model
 
 Service (name, URL, icon, group), group (name and position), integration (type, config, and secret reference), observation (status and timestamp), proposal (author, diff operations, base configuration version, expiration, and status), and audit event (actor, action, result, and timestamp).
@@ -169,7 +179,7 @@ Service (name, URL, icon, group), group (name and position), integration (type, 
 - The signed-in administrator manages their own account through Homora's own routes (`/api/account`, `/api/account/email`, `/api/account/password`, `/api/account/sessions`), not through extra Better Auth paths: profile name, sign-in email, password change and active sessions, which are listed without their tokens and ended by id. Changing the email and the password both require the current password and share the same throttle (10 attempts per account in 15 minutes); the email change keeps every session, is audited as `email-change` and never writes the address to the audit log. When a request that needs a session answers 401, the frontend returns to the sign-in screen with a notice and keeps the page the person was on; a tab coming back to the foreground re-checks the session.
 - The Activity feed (`GET /api/activity`) reads `audit_events`, extended with `detail` and `ip_address`: sign-ins and sign-outs, failed sign-ins, password changes, session revocations, profile changes, proposal creation/review/expiry and agent identity events. A failed sign-in stores only the client address and the attempt count, never the typed email or password. Events are kept for 365 days. Each event exposes `proposalId` when it refers to a proposal; the UI links it to the Agents tab. Agent actors carry the agent `id` besides its name. Audit writes never fail the audited action.
 - Integration credentials are encrypted with AES-256-GCM using an encryption key in a separate file. `.key`, `.proxmox` and the session secret are created with file mode 0600 (the session secret also encrypts the two-step verification secret); backup and disaster recovery requires preserving and securing these files together. There is no automated key rotation or host-compromise protection. Protect the SQLite database file, backups, and persistent volumes using operating system permissions.
-- Appearance is a server setting (`app_settings`), validated for contrast on write. The optional background image is processed by `sharp` (type sniffing, no animation, pixel limit, metadata stripped), stored next to the database and served behind the session with `nosniff`. Custom CSS is validated (no imports, external URLs or script features, 20 KB) and served same-origin as a stylesheet; `?safe=1` and `pnpm css:reset` recover from a broken one. No CSP header is shipped yet. Pages (`pages`, `service_groups.page_id`) group the Home into tabs; see [ADR 0023](decisions/0023-appearance-and-pages.md).
+- Appearance is a server setting (`app_settings`), validated for contrast on write. The optional background image is processed by `sharp` (type sniffing, no animation, pixel limit, metadata stripped), stored next to the database and served behind the session with `nosniff`. Custom CSS is validated (no imports, external URLs or script features, 20 KB) and served same-origin as a stylesheet; `?safe=1` and `pnpm css:reset` recover from a broken one. No CSP restricts scripts or styles; every response only refuses framing (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), see `SECURITY.md`. Pages (`pages`, `service_groups.page_id`) group the Home into tabs; see [ADR 0023](decisions/0023-appearance-and-pages.md).
 - Secrets are excluded from application logs, backups, and audit trails by default; logs have configurable retention. Backups must be encrypted if they contain credentials.
 - CSRF protection, secure sessions, request rate limiting, and input validation; never execute arbitrary shell commands or scripts received from AI agents.
 - Content fetched from external services is untrusted: never interpret external responses as prompt instructions for agents. Test prompt injection defenses and authorization boundaries regularly.
@@ -330,8 +340,9 @@ interface is `monitoring/index.ts` (`createServiceMonitor`, `startServiceMonitor
 An oxlint rule rejects imports of the folder's other files from outside it.
 
 Execution flow: `monitor.ts` (scheduler, concurrency, invalidation) -> `probe.ts` (HTTP/ICMP/TCP/DNS/TLS/
-keyword/JSON classification; uses `network-checks.ts` for raw sockets and `check-body.ts` for body
-matching) -> `monitor.ts` publishes results to `observations.ts` (append, dedupe, 30-day retention,
+keyword/JSON/database classification; uses `network-checks.ts` for raw sockets,
+`database-handshakes.ts` for the PostgreSQL, MySQL and Redis first exchange and `check-body.ts` for
+body matching) -> `monitor.ts` publishes results to `observations.ts` (append, dedupe, 30-day retention,
 which feeds `rollup.ts` hourly rows) and to the notification callback wired in `app.ts`.
 `uptime.ts` is read-side SQL aggregation; `incidents.ts` derives incidents and thresholds from history;
 `maintenance.ts` stores windows. `signature.ts` hashes the check settings and is the only module also used by
@@ -355,9 +366,11 @@ Pure versus I/O: `check-body.ts`, `signature.ts` and the classification function
 
 Boundaries that deliberately stay outside: server composition and route registration (`app.ts`,
 `routes/`), schema and migrations (`packages/db`), and destination authorization, DNS pinning,
-redirect and TLS controls (`network/network-policy.ts`, `network/network-request.ts`), which probes call but cannot
-bypass. The MCP process only reads observations and never starts checks. No workspace package was
-created; see [ADR 0013](decisions/0013-monitoring-capability-boundary.md).
+redirect and TLS controls, which probes call but cannot bypass. The check execution and that destination policy live in
+`packages/checks` (`@homora/checks`) so the remote agent runs the same code; `network/network-policy.ts` and
+`network/network-request.ts` re-export them for the backend. The MCP process only reads observations and never starts
+checks. See [ADR 0013](decisions/0013-monitoring-capability-boundary.md) and
+[ADR 0045](decisions/0045-remote-agent-checks.md).
 
 ## Assessment and Architectural Priorities
 

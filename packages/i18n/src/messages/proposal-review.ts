@@ -52,6 +52,9 @@ export const en = {
   'proposal.confirmPublicBody':
     '“{name}” becomes visible to anyone who can open the public status page as soon as you confirm.',
   'proposal.managed.public-visibility': 'Public visibility',
+  'proposal.managed.incident-update': 'Incident note',
+  'proposal.managed.incidentNote':
+    'The note is added privately. Only you can publish it on the status page afterwards.',
   'managed.visibility.public': 'Public',
   'managed.visibility.private': 'Private',
   'managed.visibility.exposure':
@@ -214,6 +217,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'proposal.confirmPublicBody':
     '“{name}” passa a ser visível para qualquer pessoa que abra a página pública de status assim que você confirmar.',
   'proposal.managed.public-visibility': 'Visibilidade pública',
+  'proposal.managed.incident-update': 'Nota de incidente',
+  'proposal.managed.incidentNote':
+    'A nota é adicionada de forma privada. Só você pode publicá-la na página de status depois.',
   'managed.visibility.public': 'Público',
   'managed.visibility.private': 'Privado',
   'managed.visibility.exposure':

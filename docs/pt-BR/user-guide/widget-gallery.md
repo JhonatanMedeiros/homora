@@ -70,9 +70,9 @@ e o horário da última atualização. Ele usa uma conexão salva; atributos nã
 navegador. A validação com um serviço real está pendente.
 
 ::: warning Confira cada uma no seu ambiente
-As integrações foram validadas com mocks e respostas de exemplo documentadas, e a TP-Link Omada é experimental. Os
-requisitos e o estado de validação de cada uma estão na [referência de integrações](/integrations#integration-status)
-(em inglês).
+Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale e TP-Link Omada foram validadas com instalações reais em
+2026-12-03; as demais, com mocks e respostas de exemplo documentadas. Os requisitos e o estado de validação de cada
+uma estão na [referência de integrações](/integrations#integration-status) (em inglês).
 :::
 
 ## Widgets de página que não exigem conexão

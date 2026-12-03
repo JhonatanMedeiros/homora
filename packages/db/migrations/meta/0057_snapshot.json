@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d6c6b4f6-cff2-4cae-b6e0-8e73496a0430",
+  "id": "0b5b9d39-315d-4772-9f77-244d75585968",
   "prevId": "0b551835-9bb0-4c7d-bf07-85e6cdd32b24",
   "tables": {
     "app_settings": {
@@ -1333,6 +1333,105 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "incident_updates": {
+      "name": "incident_updates",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "incident_id": {
+          "name": "incident_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "phase": {
+          "name": "phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_public": {
+          "name": "is_public",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "incident_updates_incident_idx": {
+          "name": "incident_updates_incident_idx",
+          "columns": [
+            "incident_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "incident_updates_incident_id_service_incidents_id_fk": {
+          "name": "incident_updates_incident_id_service_incidents_id_fk",
+          "tableFrom": "incident_updates",
+          "tableTo": "service_incidents",
+          "columnsFrom": [
+            "incident_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "incident_updates_phase": {
+          "name": "incident_updates_phase",
+          "value": "\"incident_updates\".\"phase\" IN ('investigating','identified','monitoring','resolved')"
+        },
+        "incident_updates_message_length": {
+          "name": "incident_updates_message_length",
+          "value": "length(\"incident_updates\".\"message\") BETWEEN 1 AND 1000"
+        }
+      }
+    },
     "measurement_incidents": {
       "name": "measurement_incidents",
       "columns": {
@@ -1590,6 +1689,14 @@
           "notNull": true,
           "autoincrement": false,
           "default": 1
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'automatic'"
         }
       },
       "indexes": {
@@ -1608,12 +1715,13 @@
           ],
           "isUnique": false
         },
-        "service_incidents_ended_idx": {
-          "name": "service_incidents_ended_idx",
+        "service_incidents_open_manual_idx": {
+          "name": "service_incidents_open_manual_idx",
           "columns": [
-            "ended_at"
+            "service_id"
           ],
-          "isUnique": false
+          "isUnique": true,
+          "where": "\"service_incidents\".\"origin\" = 'manual' AND \"service_incidents\".\"ended_at\" IS NULL"
         }
       },
       "foreignKeys": {
@@ -2000,15 +2108,7 @@
           "default": 0
         }
       },
-      "indexes": {
-        "service_uptime_rollup_hour_idx": {
-          "name": "service_uptime_rollup_hour_idx",
-          "columns": [
-            "hour"
-          ],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "service_uptime_rollup_service_id_monitors_id_fk": {
           "name": "service_uptime_rollup_service_id_monitors_id_fk",

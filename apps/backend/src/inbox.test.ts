@@ -13,7 +13,7 @@ function setup() {
     INSERT INTO monitors(id,name) VALUES(2,'Probe');
     CREATE TABLE app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
     CREATE TABLE service_monitor_settings(service_id INTEGER PRIMARY KEY,failure_threshold INTEGER NOT NULL,recovery_threshold INTEGER NOT NULL,degraded_latency_ms INTEGER);
-    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER NOT NULL REFERENCES monitors(id) ON DELETE CASCADE,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,http_status INTEGER,failed_checks INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER NOT NULL REFERENCES monitors(id) ON DELETE CASCADE,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,http_status INTEGER,failed_checks INTEGER NOT NULL DEFAULT 1,origin TEXT NOT NULL DEFAULT 'automatic');
     CREATE TABLE inbox_notifications(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER REFERENCES monitors(id) ON DELETE SET NULL,incident_id INTEGER REFERENCES service_incidents(id) ON DELETE SET NULL,kind TEXT NOT NULL,service_name TEXT NOT NULL,confirmed_at INTEGER NOT NULL,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT,http_status INTEGER,read_at INTEGER,UNIQUE(incident_id,kind));`);
   const inbox = createInbox(db);
   return { db, inbox, store: createIncidentStore(db, inbox.record) };
@@ -135,4 +135,24 @@ it('does not prune on list() and prunes on write paths', () => {
   store.observe([service], { 1: state('unavailable', 0) });
   expect(inbox.list(20).items).toHaveLength(1);
   expect(inbox.list(20).items[0]?.confirmedAt).toBe(now);
+});
+
+it('names the agent on a measurement entry, and leaves Homora’s own entries unnamed', () => {
+  const { inbox } = setup();
+  const incident = {
+    id: 1,
+    startedAt: now,
+    endedAt: null,
+    reason: 'agent-silent',
+    failing: 2,
+    measured: 2,
+    monitors: [],
+    sourceId: 'branch',
+  };
+  inbox.recordMeasurement({ kind: 'down', incident, at: now, agentName: 'Branch office' });
+  inbox.recordMeasurement({ kind: 'down', incident: { ...incident, sourceId: null }, at: now + 1 });
+  expect(inbox.list(20).items.map(({ kind, serviceName }) => [kind, serviceName])).toEqual([
+    ['measurement-down', ''],
+    ['measurement-down', 'Branch office'],
+  ]);
 });

@@ -1,16 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { execFile } from 'node:child_process';
-import { getAuthorizedResponse } from '../network/index.js';
-import { authorizeDestination } from '../network/index.js';
-import { checkService, classify, createServiceMonitor, PingUnavailableError } from './monitor.js';
+import {
+  classify,
+  createServiceMonitor,
+  PingUnavailableError,
+  type AgentReading,
+} from './monitor.js';
 import type { Service } from '@homora/shared';
 import { serviceSignature } from './signature.js';
-
-vi.mock('../network/network-request.js', () => ({
-  getAuthorizedResponse: vi.fn(),
-}));
-vi.mock('../network/network-policy.js', () => ({ authorizeDestination: vi.fn() }));
-vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 
 const service = (id: number, url: string): Service => ({
   id,
@@ -46,27 +42,6 @@ describe('service monitoring', () => {
     expect(snapshot[2]).toMatchObject({ status: 'available', reason: 'login-required' });
     expect(snapshot[3]).toMatchObject({ status: 'unavailable', reason: 'not-found' });
     expect(snapshot[4]).toMatchObject({ status: 'unavailable', reason: 'error-status' });
-  });
-
-  it('denies by default and explicitly allows private while keeping standard policy', async () => {
-    vi.mocked(getAuthorizedResponse).mockResolvedValue({ status: 204, body: '' });
-    expect(await checkService('https://public.example/status')).toMatchObject({ httpStatus: 204 });
-    expect(getAuthorizedResponse).toHaveBeenCalledWith(
-      'https://public.example/status',
-      {
-        origins: ['https://public.example'],
-        allowPrivate: false,
-      },
-      { timeoutMs: 8000, reportRedirect: true },
-    );
-    expect(await checkService('http://192.168.1.20:8096/health', true)).toMatchObject({
-      httpStatus: 204,
-    });
-    expect(getAuthorizedResponse).toHaveBeenLastCalledWith(
-      'http://192.168.1.20:8096/health',
-      { origins: ['http://192.168.1.20:8096'], allowPrivate: true },
-      { timeoutMs: 8000, reportRedirect: true },
-    );
   });
 
   it('passes individual opt-in to checker and keeps false for legacy services', async () => {
@@ -294,57 +269,6 @@ describe('service monitoring', () => {
     failure = new PingUnavailableError();
     await monitor.run(true);
     expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'unchecked' });
-  });
-
-  it('executes ping only on authorized IP, without shell, and parses latency', async () => {
-    vi.mocked(authorizeDestination).mockResolvedValue({
-      url: new URL('http://nas.lan/'),
-      address: { address: '192.168.1.7', family: 4 },
-    });
-    vi.mocked(execFile).mockImplementation(((
-      _file: string,
-      _args: string[],
-      _opts: unknown,
-      cb: (e: null, out: string) => void,
-    ) => {
-      cb(null, '64 bytes from 192.168.1.7: icmp_seq=1 ttl=64 time=3.42 ms');
-    }) as never);
-    await expect(checkService('http://nas.lan/', true, 'ping')).resolves.toEqual({
-      httpStatus: null,
-      latencyMs: 3,
-    });
-    expect(authorizeDestination).toHaveBeenCalledWith('http://nas.lan/', {
-      origins: ['http://nas.lan'],
-      allowPrivate: true,
-    });
-    expect(vi.mocked(execFile).mock.calls[0].slice(0, 2)).toEqual([
-      'ping',
-      ['-4', '-c', '1', '-W', '2', '-n', '192.168.1.7'],
-    ]);
-    vi.mocked(execFile).mockImplementation(((
-      _f: string,
-      _a: string[],
-      _o: unknown,
-      cb: (e: Error) => void,
-    ) => {
-      cb(Object.assign(new Error('x'), { code: 'ENOENT' }));
-    }) as never);
-    await expect(checkService('http://nas.lan/', true, 'ping')).rejects.toBeInstanceOf(
-      PingUnavailableError,
-    );
-    vi.mocked(execFile).mockImplementation(((
-      _f: string,
-      _a: string[],
-      _o: unknown,
-      cb: (e: Error) => void,
-    ) => {
-      cb(Object.assign(new Error('x'), { code: 126 }));
-    }) as never);
-    await expect(checkService('http://nas.lan/', true, 'ping')).rejects.toBeInstanceOf(
-      PingUnavailableError,
-    );
-    vi.mocked(authorizeDestination).mockRejectedValue(new Error('Destination not authorized.'));
-    await expect(checkService('http://nas.lan/', false, 'ping')).rejects.toThrow('authorized');
   });
 });
 
@@ -655,4 +579,69 @@ it('isolates a target missing both a link and check URL', async () => {
   await monitor.run();
   expect(monitor.snapshot()[1].status).toBe('unavailable');
   expect(monitor.snapshot()[2].status).toBe('available');
+});
+
+const agentService = (id: number) => ({
+  ...service(id, ''),
+  url: null,
+  checkType: 'http' as const,
+  agentSourceId: 'branch',
+});
+
+/** A monitor whose one service is fed by an agent; the test changes the clock and readings. */
+function agentMonitor() {
+  const state = {
+    time: 1_800_000_000_000,
+    readings: new Map<number, AgentReading>([[1, { kind: 'none' }]]),
+    maintenance: new Set<number>(),
+  };
+  const check = vi.fn<() => Promise<typeof ok>>(() => Promise.resolve(ok));
+  const publish = vi.fn<() => void>();
+  const monitor = createServiceMonitor(
+    () => Promise.resolve([agentService(1)]),
+    check,
+    () => state.time,
+    publish,
+    () => state.maintenance,
+    undefined,
+    undefined,
+    () => state.readings,
+  );
+  return { state, check, publish, monitor };
+}
+
+it('records each new agent report once, never probes, and stays unknown without one', async () => {
+  const { state, check, publish, monitor } = agentMonitor();
+  await monitor.run(true);
+  expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'unchecked' });
+  const receivedAt = state.time - 5000;
+  state.readings = new Map([
+    [1, { kind: 'result', reason: 'cert-invalid', latencyMs: 30, httpStatus: null, receivedAt }],
+  ]);
+  await monitor.run();
+  expect(monitor.snapshot()[1]).toEqual({
+    status: 'unavailable',
+    reason: 'cert-invalid',
+    lastAttempt: new Date(receivedAt).toISOString(),
+    httpStatus: null,
+    latencyMs: 30,
+  });
+  const published = publish.mock.calls.length;
+  state.time += 10_000;
+  await monitor.run();
+  // The same report is not a new observation.
+  expect(publish).toHaveBeenCalledTimes(published);
+  state.maintenance = new Set([1]);
+  await monitor.run();
+  expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'maintenance' });
+  state.maintenance = new Set();
+  state.readings = new Map([[1, { kind: 'silent' }]]);
+  await monitor.run();
+  // Silence keeps the last observation time: it is not a check and opens no incident here.
+  expect(monitor.snapshot()[1]).toMatchObject({
+    status: 'unknown',
+    reason: 'unchecked',
+    lastAttempt: new Date(receivedAt).toISOString(),
+  });
+  expect(check).not.toHaveBeenCalled();
 });

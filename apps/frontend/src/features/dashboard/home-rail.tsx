@@ -51,7 +51,7 @@ const DOT: Record<StatusFilter, string | null> = {
 };
 
 const ITEM =
-  'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground';
+  'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground';
 
 /**
  * Left rail of the wide Home: the views (the same four status filters, with the same counts) and
@@ -231,6 +231,9 @@ const CHECK_BADGE: Record<CheckType, string> = {
   ping: 'ICMP',
   dns: 'DNS',
   tls: 'TLS',
+  postgres: 'PG',
+  mysql: 'MYSQL',
+  redis: 'REDIS',
 };
 
 /** One button per Proxmox node that runs cards, with its state and how many are down. */

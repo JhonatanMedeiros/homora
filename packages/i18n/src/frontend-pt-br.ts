@@ -19,6 +19,7 @@ import { ptBR as appearance } from './messages/appearance.js';
 import { ptBR as resourceLink } from './messages/resources.js';
 import { ptBR as uptimeStatus } from './messages/uptime-status.js';
 import { ptBR as serviceDetail } from './messages/service-detail.js';
+import { ptBR as incidentUpdates } from './messages/incident-updates.js';
 import { ptBR as checks } from './messages/checks.js';
 import { ptBR as probes } from './messages/probes.js';
 import { ptBR as home } from './messages/home.js';
@@ -45,6 +46,7 @@ export const ptBR: Record<MessageKey, string> = {
   ...resourceLink,
   ...uptimeStatus,
   ...serviceDetail,
+  ...incidentUpdates,
   ...checks,
   ...probes,
   ...pageWidgets,

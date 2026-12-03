@@ -15,6 +15,7 @@ export function hasSealedValues(sqlite: DatabaseSync) {
       .prepare(
         `SELECT 1 FROM integration_instances WHERE secret_ref IS NOT NULL
          UNION ALL SELECT 1 FROM notification_channels
+         UNION ALL SELECT 1 FROM smtp_settings WHERE password IS NOT NULL
          UNION ALL SELECT 1 FROM weather_providers WHERE secret_ref IS NOT NULL
          UNION ALL SELECT 1 FROM oidc_settings WHERE provider IS NOT NULL OR draft IS NOT NULL
          LIMIT 1`,

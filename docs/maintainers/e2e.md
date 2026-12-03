@@ -61,8 +61,18 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 ## What is covered, and what is not
 
 Covered: first access and sign-in, persistence across reloads and a restart, export and import into an
-empty instance, and a service going online and then offline.
+empty instance, a service going online and then offline, and the security headers on every kind of
+response.
 
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not
 all at once.
+
+## UI check
+
+`pnpm ui:check` is not a test: it renders screens of a running development server in both languages,
+both themes, a 360 px phone and a wide screen, saves screenshots and lists what it can measure
+(horizontal scrolling, touch targets under 44 px, controls without a name, page errors). It runs on
+demand, through the `homora-ui-check` skill, because the screens and their findings change with
+every redesign. Its code is in `e2e/ui-check/`; `e2e/tests/ui-check-findings.spec.ts` tests the
+measurements on fixed markup and runs with the suite.

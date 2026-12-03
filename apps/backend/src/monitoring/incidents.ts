@@ -24,10 +24,16 @@ type Row = {
   reason: string;
   httpStatus: number | null;
   failedChecks: number;
+  origin: string;
 };
-const toIncident = (row: Row): Incident => ({ ...row });
+const toIncident = (row: Row): Incident => ({
+  ...row,
+  origin: row.origin === 'manual' ? 'manual' : 'automatic',
+});
 const COLUMNS =
-  'id,service_id AS serviceId,started_at AS startedAt,ended_at AS endedAt,reason,http_status AS httpStatus,failed_checks AS failedChecks';
+  'id,service_id AS serviceId,started_at AS startedAt,ended_at AS endedAt,reason,http_status AS httpStatus,failed_checks AS failedChecks,origin';
+/** The monitor never reads, resumes or closes an incident a person reported (ADR 0044). */
+const AUTOMATIC = "origin='automatic'";
 
 /** Where a service is within the run of checks that may become, or end, an incident. */
 type Streak = {
@@ -95,7 +101,7 @@ export function createIncidentStore(
   );
   const close = db.prepare('UPDATE service_incidents SET ended_at=? WHERE id=?');
   const openOf = db.prepare(
-    `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1`,
+    `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND ended_at IS NULL AND ${AUTOMATIC} ORDER BY started_at DESC LIMIT 1`,
   );
 
   /** Streak of a service, resumed from its open incident after a restart. */
@@ -233,7 +239,9 @@ export function createIncidentStore(
      * checks made under each service's current configuration count, like the uptime does.
      */
     rebuildFromHistory(services: MonitoringService[]) {
-      const existing = db.prepare('SELECT 1 FROM service_incidents LIMIT 1').get();
+      const existing = db
+        .prepare(`SELECT 1 FROM service_incidents WHERE ${AUTOMATIC} LIMIT 1`)
+        .get();
       if (existing) return 0;
       const settings = readSettings();
       const rows = db.prepare(
@@ -278,23 +286,27 @@ export function createIncidentStore(
       return opened;
     },
 
-    list(serviceId: number, limit = 20, before?: number) {
+    /** Both origins, newest first; `automaticOnly` for readers whose contract has no reported incidents. */
+    list(serviceId: number, limit = 20, before?: number, automaticOnly = false) {
       const rows = db
         .prepare(
-          `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND (? IS NULL OR id<?) ORDER BY id DESC LIMIT ?`,
+          `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND (? IS NULL OR id<?) ${automaticOnly ? `AND ${AUTOMATIC}` : ''} ORDER BY id DESC LIMIT ?`,
         )
         .all(serviceId, before ?? null, before ?? null, limit + 1) as Row[];
       const incidents = rows.slice(0, limit).map(toIncident);
       return { incidents, nextBefore: rows.length > limit ? (incidents.at(-1)?.id ?? null) : null };
     },
 
-    /** Outages of the cards that are open or touch the period: open ones first, then the newest. */
+    /**
+     * Measured outages of the cards that are open or touch the period: open ones first, then the
+     * newest. The device contract has no reported incidents yet.
+     */
     ofCardsSince(since: number, limit: number): Incident[] {
       return (
         db
           .prepare(
             `SELECT ${COLUMNS} FROM service_incidents
-             WHERE (ended_at IS NULL OR ended_at>=?) AND service_id IN (SELECT id FROM services)
+             WHERE (ended_at IS NULL OR ended_at>=?) AND ${AUTOMATIC} AND service_id IN (SELECT id FROM services)
              ORDER BY ended_at IS NOT NULL,started_at DESC,id DESC LIMIT ?`,
           )
           .all(since, limit) as Row[]
@@ -308,10 +320,13 @@ export function createIncidentStore(
       return row ? toIncident(row) : null;
     },
 
+    /** The outage the monitor sees on each service right now; reported incidents are not outages. */
     open(): Record<number, Incident> {
       const result: Record<number, Incident> = {};
       for (const row of db
-        .prepare(`SELECT ${COLUMNS} FROM service_incidents WHERE ended_at IS NULL ORDER BY id`)
+        .prepare(
+          `SELECT ${COLUMNS} FROM service_incidents WHERE ended_at IS NULL AND ${AUTOMATIC} ORDER BY id`,
+        )
         .all() as Row[])
         result[row.serviceId] = toIncident(row);
       return result;
@@ -328,6 +343,11 @@ export function createIncidentStore(
       db.prepare(
         'INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
       ).run(SLA_KEY, String(value));
+      overviewCache = null;
+    },
+
+    /** Reported incidents count in the banner numbers, so writing one drops the cached banner. */
+    invalidateOverview() {
       overviewCache = null;
     },
 
