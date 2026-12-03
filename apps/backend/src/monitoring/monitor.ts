@@ -1,6 +1,11 @@
 import { isPrivateHost } from '@homora/utils';
 import type { MonitoringService } from './service-source.js';
-import { CHECK_INTERVAL_DEFAULT, type CheckType } from '@homora/shared';
+import {
+  AGENT_CHECK_REASONS,
+  CHECK_INTERVAL_DEFAULT,
+  type AgentCheckReason,
+  type CheckType,
+} from '@homora/shared';
 import { resolveCheckTarget } from './target.js';
 import { serviceSignature } from './signature.js';
 import { noopLog, type Log } from '../logger.js';
@@ -22,6 +27,23 @@ const unchecked = (): ServiceStatus => ({
   httpStatus: null,
   latencyMs: null,
 });
+
+/**
+ * What a remote agent reported for one of its monitors (ADR 0045). `silent` and `none` both leave
+ * the monitor unknown; the difference matters to the agent's measurement guard, not here.
+ */
+export type AgentReading =
+  | { kind: 'silent' }
+  | { kind: 'none' }
+  | {
+      kind: 'result';
+      reason: AgentCheckReason;
+      latencyMs: number | null;
+      httpStatus: number | null;
+      certExpiresAt?: number;
+      /** Server time the result arrived; it is the observation's time. */
+      receivedAt: number;
+    };
 
 /** Polling frequency to find due services; each service configures its own interval. */
 const tickMs = 10_000;
@@ -70,6 +92,8 @@ export function createServiceMonitor(
   inMaintenance: (at: number) => ReadonlySet<number> = () => new Set(),
   trust: () => { bundle: string; hash: string } | null = () => null,
   log: Log = noopLog,
+  /** Newest reports of the monitors remote agents feed; read once per cycle. */
+  agentReadings: () => ReadonlyMap<number, AgentReading> = () => new Map(),
 ) {
   const states = new Map<number, ServiceStatus>();
   /** Raw failure behind each unavailable state that came from a thrown check. */
@@ -176,7 +200,7 @@ export function createServiceMonitor(
         return startedAt - Date.parse(last) >= interval - dueSlackMs;
       };
       const monitored = current
-        .filter((service) => force || isDue(service))
+        .filter((service) => !service.agentSourceId && (force || isDue(service)))
         .sort((a, b) => lastOf(a.id).localeCompare(lastOf(b.id)));
       let nextIndex = 0;
       let checked = 0;
@@ -208,6 +232,52 @@ export function createServiceMonitor(
         else if (first) log.debug(fields, message);
         else log.info(fields, message);
       };
+      // Agent monitors are never probed here: they record what their agent reported, once per new
+      // report. Anything else (silent agent, revoked source, check gone) leaves them unknown
+      // without a new observation, so it changes no incident and no uptime.
+      let readings: ReadonlyMap<number, AgentReading> = new Map();
+      try {
+        readings = agentReadings();
+      } catch (error) {
+        log.error({ err: error }, 'could not read the remote agent reports');
+      }
+      for (const service of current) {
+        if (!service.agentSourceId) continue;
+        const previous = states.get(service.id);
+        const reading = readings.get(service.id);
+        if (reading?.kind !== 'result') {
+          if (previous?.status === 'unknown' && previous.reason === 'unchecked') continue;
+          states.set(service.id, { ...unchecked(), lastAttempt: previous?.lastAttempt ?? null });
+          changed = true;
+          continue;
+        }
+        const attemptedAt = new Date(reading.receivedAt).toISOString();
+        const inWindow = paused.has(service.id);
+        if (
+          previous?.lastAttempt === attemptedAt &&
+          inWindow === (previous.reason === 'maintenance')
+        )
+          continue;
+        changed = true;
+        if (inWindow) {
+          states.set(service.id, {
+            status: 'unknown',
+            lastAttempt: attemptedAt,
+            reason: 'maintenance',
+            httpStatus: null,
+            latencyMs: null,
+          });
+          continue;
+        }
+        settle(service, {
+          status: AGENT_CHECK_REASONS[reading.reason],
+          reason: reading.reason,
+          lastAttempt: attemptedAt,
+          httpStatus: reading.httpStatus,
+          latencyMs: reading.latencyMs,
+          ...(reading.certExpiresAt ? { certExpiresAt: reading.certExpiresAt } : {}),
+        });
+      }
       await Promise.all(
         Array.from({ length: Math.min(maxConcurrentChecks, monitored.length) }, async () => {
           while (

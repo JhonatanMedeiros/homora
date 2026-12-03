@@ -27,6 +27,7 @@ const database = () => {
         m.expected_status AS expected_status, m.check_path AS check_path,
         m.check_url AS check_url, m.check_match AS check_match
       FROM monitors m LEFT JOIN services s ON s.id = m.id;
+    CREATE TABLE agent_monitors (monitor_id integer PRIMARY KEY, source_id text NOT NULL, key text NOT NULL);
   `);
   return sqlite;
 };

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { classify, createServiceMonitor, PingUnavailableError } from './monitor.js';
+import {
+  classify,
+  createServiceMonitor,
+  PingUnavailableError,
+  type AgentReading,
+} from './monitor.js';
 import type { Service } from '@homora/shared';
 import { serviceSignature } from './signature.js';
 
@@ -574,4 +579,67 @@ it('isolates a target missing both a link and check URL', async () => {
   await monitor.run();
   expect(monitor.snapshot()[1].status).toBe('unavailable');
   expect(monitor.snapshot()[2].status).toBe('available');
+});
+
+describe('monitors fed by a remote agent', () => {
+  const agentService = (id: number) => ({
+    ...service(id, ''),
+    url: null,
+    checkType: 'http' as const,
+    agentSourceId: 'branch',
+  });
+
+  it('records each new report once, never probes, and stays unknown without one', async () => {
+    let time = 1_800_000_000_000;
+    const check = vi.fn(async () => ok);
+    let readings = new Map<number, AgentReading>([[1, { kind: 'none' }]]);
+    let maintenance = new Set<number>();
+    const publish = vi.fn();
+    const monitor = createServiceMonitor(
+      async () => [agentService(1)],
+      check,
+      () => time,
+      publish,
+      () => maintenance,
+      undefined,
+      undefined,
+      () => readings,
+    );
+    await monitor.run(true);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'unchecked' });
+    const report = {
+      kind: 'result' as const,
+      reason: 'cert-invalid' as const,
+      latencyMs: 30,
+      httpStatus: null,
+      receivedAt: time - 5000,
+    };
+    readings = new Map([[1, report]]);
+    await monitor.run();
+    expect(monitor.snapshot()[1]).toEqual({
+      status: 'unavailable',
+      reason: 'cert-invalid',
+      lastAttempt: new Date(time - 5000).toISOString(),
+      httpStatus: null,
+      latencyMs: 30,
+    });
+    const published = publish.mock.calls.length;
+    time += 10_000;
+    await monitor.run();
+    // The same report is not a new observation.
+    expect(publish).toHaveBeenCalledTimes(published);
+    maintenance = new Set([1]);
+    await monitor.run();
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'maintenance' });
+    maintenance = new Set();
+    readings = new Map([[1, { kind: 'silent' }]]);
+    await monitor.run();
+    // Silence keeps the last observation time: it is not a check and opens no incident here.
+    expect(monitor.snapshot()[1]).toMatchObject({
+      status: 'unknown',
+      reason: 'unchecked',
+      lastAttempt: new Date(time - 15_000).toISOString(),
+    });
+    expect(check).not.toHaveBeenCalled();
+  });
 });

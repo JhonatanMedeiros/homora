@@ -8,7 +8,10 @@ import {
 import type { createMeasurementGuard, createObservationStore } from './monitoring/index.js';
 
 type Observations = ReturnType<typeof createObservationStore>;
-type Measurement = Pick<ReturnType<typeof createMeasurementGuard>, 'current'>;
+type Measurement = Pick<ReturnType<typeof createMeasurementGuard>, 'current'> & {
+  /** The incident of the measurer behind one monitor: Homora, or the agent that reports it. */
+  currentFor?: (monitorId: number) => { startedAt: number } | null;
+};
 export type PublicState = 'up' | 'down' | 'unknown';
 /** `unavailable`: the monitor could not measure, so no service is reported up or down. */
 export type PublicMonitoring = 'ok' | 'unavailable';
@@ -191,6 +194,10 @@ export function createPublicStatus(
       updatedAt: new Date(now).toISOString(),
       services: rows.map((row) => {
         const observation = current.get(row.id);
+        // Each monitor is blind only while its own measurer is (ADR 0045).
+        const blindHere = measurement?.currentFor
+          ? (measurement.currentFor(row.id)?.startedAt ?? null)
+          : blind;
         const bars = perService.get(row.id) ?? [];
         const total = bars.reduce((sum, bar) => sum + bar.up + bar.down, 0);
         const up = bars.reduce((sum, bar) => sum + bar.up, 0);
@@ -204,19 +211,29 @@ export function createPublicStatus(
             longUp + longDown ? Math.round((longUp / (longUp + longDown)) * 1000) / 10 : null,
           days: Array.from({ length: PUBLIC_DAYS }, (_, index): PublicState => {
             const day = days?.get(dayStart + index * DAY_MS);
-            if (blind !== null && dayStart + (index + 1) * DAY_MS > blind && day && day.down > 0)
+            if (
+              blindHere !== null &&
+              dayStart + (index + 1) * DAY_MS > blindHere &&
+              day &&
+              day.down > 0
+            )
               return 'unknown';
             return !day || day.up + day.down === 0 ? 'unknown' : day.down > 0 ? 'down' : 'up';
           }),
           status:
-            blind === null && observation
+            blindHere === null && observation
               ? stateOf(observation.status, observation.stale)
               : ('unknown' as PublicState),
           checkedAt: observation?.lastAttempt ?? null,
           uptime: total ? Math.round((up / total) * 1000) / 10 : null,
           bars: Array.from({ length: BAR_COUNT }, (_, index): PublicState => {
             const bar = bars[index];
-            if (blind !== null && start + (index + 1) * BAR_MS > blind && bar && bar.down > 0)
+            if (
+              blindHere !== null &&
+              start + (index + 1) * BAR_MS > blindHere &&
+              bar &&
+              bar.down > 0
+            )
               return 'unknown';
             return !bar || bar.up + bar.down === 0 ? 'unknown' : bar.down > 0 ? 'down' : 'up';
           }),

@@ -90,6 +90,27 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     announce(event: ReportNotificationEvent, url: string | null) {
       delivery.publish([event], [{ id: event.service.id, url }]);
     },
+    /**
+     * One message to every enabled channel when a remote agent stops or resumes reporting, instead
+     * of one per monitor it holds (ADR 0045). Carries the agent's name and count, no check names.
+     */
+    publishAgentSilence(kind: 'down' | 'up', agent: string, monitors: number, at: number) {
+      delivery.publish(
+        [
+          {
+            event: kind,
+            service: { id: 0, name: agent, category: '' },
+            status: kind === 'down' ? 'unavailable' : 'available',
+            reason: kind === 'down' ? 'agent-silent' : 'agent-reporting',
+            httpStatus: null,
+            latencyMs: null,
+            at: new Date(at).toISOString(),
+            agent: { monitors },
+          },
+        ],
+        [],
+      );
+    },
     stop: delivery.stop,
   };
 }

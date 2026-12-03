@@ -17,16 +17,24 @@ export type MeasurementIncident = {
   failing: number;
   measured: number;
   monitors: { id: number; name: string; reason: string }[];
+  /** The remote agent that could not measure (ADR 0045); null is Homora itself. */
+  sourceId: string | null;
 };
 
 export type MeasurementTransition = {
   kind: 'down' | 'up';
   incident: MeasurementIncident;
   at: number;
+  /** The remote agent's name, when the measurer is one (ADR 0045). */
+  agentName?: string;
 };
 
+/** Reason of the incident a remote agent opens when it stops reporting. */
+export const AGENT_SILENT = 'agent-silent';
+
 type Row = Omit<MeasurementIncident, 'monitors'> & { monitors: string };
-const COLUMNS = 'id,started_at AS startedAt,ended_at AS endedAt,reason,failing,measured,monitors';
+const COLUMNS =
+  'id,started_at AS startedAt,ended_at AS endedAt,reason,failing,measured,monitors,source_id AS sourceId';
 const toIncident = (row: Row): MeasurementIncident => {
   let monitors: MeasurementIncident['monitors'] = [];
   try {
@@ -53,16 +61,22 @@ const toIncident = (row: Row): MeasurementIncident => {
 export function createMeasurementGuard(
   db: DatabaseSync,
   onTransition?: (transition: MeasurementTransition) => void,
+  /** The measurer this guard judges: null for Homora, or a remote agent's source (ADR 0045). */
+  sourceId: string | null = null,
 ) {
-  const insert = db.prepare(
-    'INSERT INTO measurement_incidents(started_at,reason,failing,measured,monitors) VALUES(?,?,?,?,?)',
+  const insertRow = db.prepare(
+    'INSERT INTO measurement_incidents(started_at,reason,failing,measured,monitors,source_id) VALUES(?,?,?,?,?,?)',
   );
+  const insert = {
+    run: (at: number, reason: string, failing: number, measured: number, monitors: string) =>
+      insertRow.run(at, reason, failing, measured, monitors, sourceId),
+  };
   const update = db.prepare(
     'UPDATE measurement_incidents SET reason=?,failing=?,measured=?,monitors=? WHERE id=?',
   );
   const close = db.prepare('UPDATE measurement_incidents SET ended_at=? WHERE id=?');
   const openRow = db.prepare(
-    `SELECT ${COLUMNS} FROM measurement_incidents WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1`,
+    `SELECT ${COLUMNS} FROM measurement_incidents WHERE ended_at IS NULL AND source_id IS ? ORDER BY id DESC LIMIT 1`,
   );
 
   let pending: { reason: string; cycles: number } | null = null;
@@ -73,13 +87,13 @@ export function createMeasurementGuard(
   let lastCycle = '';
   let open: MeasurementIncident | null = null;
   try {
-    const row = openRow.get() as Row | undefined;
+    const row = openRow.get(sourceId) as Row | undefined;
     open = row ? toIncident(row) : null;
   } catch {
     open = null;
   }
   // After a restart the confirmed incident is still real, but the evidence has to come back.
-  if (open) masking = open.reason;
+  if (open && open.reason !== AGENT_SILENT) masking = open.reason;
 
   return {
     /** The confirmed measurement incident in progress, if any. */
@@ -153,6 +167,51 @@ export function createMeasurementGuard(
         failing: failing.length,
         measured,
         monitors,
+        sourceId,
+      };
+      onTransition?.({ kind: 'down', incident: open, at });
+    },
+
+    /**
+     * A remote agent stopped (`true`) or resumed (`false`) reporting. Silence opens one incident at
+     * once, since the freshness window already confirmed it; it replaces a widespread failure in
+     * progress. Reporting again closes it. While silent, `observe` must not be called: the agent's
+     * monitors are unknown, which would read as recovery.
+     */
+    silence(silent: boolean, monitors: Pick<Service, 'id' | 'name'>[], at = Date.now()) {
+      if (!silent) {
+        if (open?.reason !== AGENT_SILENT) return;
+        close.run(at, open.id);
+        const closed = { ...open, endedAt: at };
+        open = null;
+        onTransition?.({ kind: 'up', incident: closed, at });
+        return;
+      }
+      if (open?.reason === AGENT_SILENT) return;
+      pending = null;
+      masking = null;
+      floors.clear();
+      if (open) {
+        close.run(at, open.id);
+        onTransition?.({ kind: 'up', incident: { ...open, endedAt: at }, at });
+      }
+      const listed = monitors.map(({ id, name }) => ({ id, name, reason: AGENT_SILENT }));
+      const created = insert.run(
+        at,
+        AGENT_SILENT,
+        listed.length,
+        listed.length,
+        JSON.stringify(listed),
+      );
+      open = {
+        id: Number(created.lastInsertRowid),
+        startedAt: at,
+        endedAt: null,
+        reason: AGENT_SILENT,
+        failing: listed.length,
+        measured: listed.length,
+        monitors: listed,
+        sourceId,
       };
       onTransition?.({ kind: 'down', incident: open, at });
     },

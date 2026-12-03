@@ -19,6 +19,7 @@ const wan: Probe = {
   checkMatch: null,
   allowPrivate: false,
   isPublic: false,
+  agent: null,
 };
 
 /** Serves `probes` and records every write; a failing write answers with the given body. */
