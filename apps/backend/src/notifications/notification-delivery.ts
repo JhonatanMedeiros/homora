@@ -1,6 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
+import { sendEmail } from './smtp-delivery.js';
+import type { createSmtpSettings } from './smtp-settings.js';
 import { notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
@@ -13,6 +15,7 @@ type NotificationCredentials = {
   token?: string;
   chatId?: string;
   signingSecret?: string;
+  recipients?: string[];
 };
 
 type Job = { channelId: number; event: NotificationEvent; url: string };
@@ -29,6 +32,7 @@ export function createNotificationDelivery(
     credentials: (channel: NotificationChannel) => NotificationCredentials;
   },
   log: Log = noopLog,
+  smtp?: ReturnType<typeof createSmtpSettings>,
 ) {
   let stopped = false;
   let working = false;
@@ -43,6 +47,20 @@ export function createNotificationDelivery(
     const secret = credentials(channel);
     const message = notificationText(channel.locale, event);
     const text = `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`;
+    if (channel.type === 'email') {
+      if (!smtp || !secret.recipients) throw new Error('SMTP unavailable');
+      const name = event.service.name.replaceAll(/[\r\n]+/gu, ' ').slice(0, 120);
+      const state =
+        channel.locale === 'pt-BR'
+          ? event.event === 'down'
+            ? 'Indisponível'
+            : 'Recuperado'
+          : event.event === 'down'
+            ? 'Down'
+            : 'Recovered';
+      await sendEmail(smtp, secret.recipients, `Homora: ${name} — ${state}`, text);
+      return;
+    }
     let destination = secret.destination!;
     let headers: Record<string, string> | undefined;
     let payload: unknown;

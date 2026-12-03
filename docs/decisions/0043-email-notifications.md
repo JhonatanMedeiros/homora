@@ -1,6 +1,6 @@
 # ADR 0043: Email notifications over SMTP
 
-Status: Proposed (2026-12-02; maintainer review required before implementation)
+Status: Accepted (2026-12-02; maintainer approved implementation in the issue session)
 
 ## Context
 

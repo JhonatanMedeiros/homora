@@ -7,6 +7,22 @@ export function registerNotificationRoutes(
   app: FastifyInstance,
   notifications: ReturnType<typeof createNotifications>,
 ) {
+  app.get('/api/notifications/smtp', async () => notifications.smtpGet());
+  app.put('/api/notifications/smtp', async (request, reply) => {
+    try {
+      return notifications.smtpSave(request.body);
+    } catch {
+      return reply.code(400).send(errorBody('invalid-data'));
+    }
+  });
+  app.post('/api/notifications/smtp/test', async (request, reply) => {
+    try {
+      await notifications.smtpTest(request.body);
+      return { ok: true };
+    } catch {
+      return reply.code(502).send(errorBody('notification-delivery-failed'));
+    }
+  });
   app.get('/api/notifications/channels', async () => notifications.list());
   app.post('/api/notifications/channels', async (request, reply) => {
     try {

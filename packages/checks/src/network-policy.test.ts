@@ -100,3 +100,21 @@ it('returns already authorized IP for connection without second DNS resolution',
   expect(dns).toHaveBeenCalledTimes(1);
   await expect(authorizeDestination('https://service.example/api', policy, dns)).rejects.toThrow();
 });
+
+it('authorizes SMTP hosts with the shared all-address and private-network rules', async () => {
+  const { authorizeHost } = await import('./network-policy.js');
+  const privateAddress = { address: '192.168.1.4', family: 4 };
+  const resolver = () => Promise.resolve([privateAddress]);
+  await expect(authorizeHost('mail.example.test', false, resolver)).rejects.toThrow(
+    'Destination points to disallowed address.',
+  );
+  await expect(authorizeHost('mail.example.test', true, resolver)).resolves.toEqual(privateAddress);
+  await expect(
+    authorizeHost('mail.example.test', true, () =>
+      Promise.resolve([privateAddress, { address: '127.0.0.1', family: 4 }]),
+    ),
+  ).rejects.toThrow('Destination points to disallowed address.');
+  await expect(
+    authorizeHost('localhost', true, () => Promise.resolve([{ address: '127.0.0.1', family: 4 }])),
+  ).rejects.toThrow('Destination points to disallowed address.');
+});

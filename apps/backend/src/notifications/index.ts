@@ -9,6 +9,8 @@ import {
   type ReportNotificationEvent,
 } from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
+import { createSmtpSettings, mailbox } from './smtp-settings.js';
+import { sendEmail } from './smtp-delivery.js';
 import { createNotificationChannels } from './notification-channels.js';
 
 const stateSchema = z
@@ -27,8 +29,15 @@ type Vault = ReturnType<typeof createVault>;
 
 export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = noopLog) {
   const channels = createNotificationChannels(db, vault);
-  const delivery = createNotificationDelivery(db, channels, log);
+  const smtp = createSmtpSettings(db, vault);
+  const delivery = createNotificationDelivery(db, channels, log, smtp);
   return {
+    smtpGet: smtp.get,
+    smtpSave: smtp.save,
+    async smtpTest(input: unknown) {
+      const { recipient } = z.object({ recipient: mailbox }).strict().parse(input);
+      await sendEmail(smtp, [recipient], 'Homora test', 'Homora test');
+    },
     list: channels.list,
     save: channels.save,
     remove: channels.remove,

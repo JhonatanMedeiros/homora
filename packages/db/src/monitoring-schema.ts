@@ -27,6 +27,18 @@ export const notificationChannels = sqliteTable('notification_channels', {
   failures: integer('failures').notNull().default(0),
 });
 
+/** One SMTP server is shared by email channels; the password is vault-sealed. */
+export const smtpSettings = sqliteTable('smtp_settings', {
+  id: integer('id').primaryKey(),
+  host: text('host').notNull(),
+  port: integer('port').notNull(),
+  tlsMode: text('tls_mode').notNull(),
+  allowPrivate: integer('allow_private', { mode: 'boolean' }).notNull().default(false),
+  username: text('username'),
+  password: text('password'),
+  fromAddress: text('from_address').notNull(),
+});
+
 export const notificationStates = sqliteTable('notification_states', {
   serviceId: integer('service_id')
     .primaryKey()
