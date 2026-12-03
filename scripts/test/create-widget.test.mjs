@@ -12,8 +12,8 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
     for (const path of [
       'packages/widgets/src/registry.ts',
       'packages/widgets/src/translations.ts',
+      'packages/widgets/src/ui/registry.tsx',
       'packages/widgets/package.json',
-      'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
     ]) {
       await mkdir(join(root, path, '..'), { recursive: true });
       await cp(join(repo, path), join(root, path));
@@ -24,10 +24,13 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
     for (const path of [
       'packages/widgets/src/registry.ts',
       'packages/widgets/src/translations.ts',
-      'packages/widgets/package.json',
-      'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
+      'packages/widgets/src/ui/registry.tsx',
     ])
       assert.match(await readFile(join(root, path), 'utf8'), /test-generated-widget/);
+    const manifest = JSON.parse(
+      await readFile(join(root, 'packages/widgets/package.json'), 'utf8'),
+    );
+    assert.equal(manifest.exports['./test-generated-widget/ui'], undefined);
     const before = await readFile(join(root, 'packages/widgets/src/registry.ts'), 'utf8');
     await assert.rejects(createWidget(root, 'test-generated-widget'));
     assert.equal(await readFile(join(root, 'packages/widgets/src/registry.ts'), 'utf8'), before);

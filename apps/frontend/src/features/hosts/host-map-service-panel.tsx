@@ -1,14 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router';
-import type { Service } from '@homora/shared';
+import type { MonitorSettings, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { ServiceIcon } from '@/components/service-icon';
-import { StatusMeta } from '@/features/dashboard/service-card-common';
-import { CardWidgets } from '@/features/widgets/card-widgets';
-import { ServiceUptime } from '@/features/uptime/service-uptime';
-import type { ServiceCardProps } from '@/features/dashboard/service-card.types';
+import { StatusMeta } from '@/components/status-meta';
 import { StatusLight } from '@/components/status-light';
 import { describeStatus } from '@/lib/status-text';
 import { hostOf, type ServiceStatus } from '@/lib/services';
@@ -48,11 +45,12 @@ export type HostMapServicePanelProps = {
   onLinkSuggestion: () => void;
   onDismissSuggestion: () => void;
   onMarkExternal: (external: boolean) => void;
-  hostEditor: React.ReactNode;
-} & Pick<
-  ServiceCardProps,
-  'widgets' | 'uptime' | 'monitor' | 'tags' | 'uptimeRange' | 'onUptimeRangeChange'
->;
+  hostEditor: ReactNode;
+  /** Alert settings used to describe a slow answer. The chart and tags are composed by Home. */
+  monitor?: Pick<MonitorSettings, 'degradedLatencyMs'>;
+  /** Uptime, widgets and tags. The map does not import those features. */
+  extras?: ReactNode;
+};
 
 export function HostMapServicePanel({
   service,
@@ -78,12 +76,8 @@ export function HostMapServicePanel({
   onDismissSuggestion,
   onMarkExternal,
   hostEditor,
-  widgets,
-  uptime,
   monitor,
-  tags,
-  uptimeRange,
-  onUptimeRangeChange,
+  extras,
 }: HostMapServicePanelProps) {
   const view = describeStatus(status, blocked, {
     monitor,
@@ -159,26 +153,7 @@ export function HostMapServicePanel({
               {view.note && <p className="text-muted-foreground">{view.note}</p>}
             </div>
           )}
-          <CardWidgets widgets={widgets ?? []} />
-          <ServiceUptime
-            service={service}
-            summary={uptime}
-            monitor={monitor}
-            range={uptimeRange ?? '24h'}
-            onRangeChange={onUptimeRangeChange ?? (() => {})}
-          />
-          {tags && tags.length > 0 && (
-            <ul aria-label={t('form.tags')} className="flex flex-wrap gap-1.5">
-              {tags.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )}
+          {extras}
           {page && (
             <div className="flex flex-col gap-1">
               <span className={label}>{t('pages.title')}</span>

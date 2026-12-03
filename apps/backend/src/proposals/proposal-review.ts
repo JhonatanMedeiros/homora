@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import type { agentChangeSchema } from '../agents/agent-changes.js';
 import { createServiceConfiguration, type ServiceChange } from '../services/index.js';
 import {

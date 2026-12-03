@@ -10,8 +10,8 @@ import { Button } from '@homora/ui/button';
 import { Card, CardContent } from '@homora/ui/card';
 import { HostsBlock, ProbesBlock } from '@/features/dashboard/home-rail';
 import { PinnedRow } from '@/features/dashboard/pinned-row';
-import { ProposalsCard } from '@/features/home/proposals-card';
-import { ServiceWindows } from '@/features/home/service-windows';
+import { ProposalsCard } from '@/features/dashboard/proposals-card';
+import { ServiceWindows } from '@/features/dashboard/service-windows';
 import {
   AvailabilityCard,
   LatencyCard,
@@ -20,7 +20,7 @@ import {
   StateStrip,
   SummaryCard,
   UpcomingMaintenance,
-} from '@/features/home/summary-cards';
+} from '@/features/dashboard/summary-cards';
 import { hostRailItems } from '@/features/hosts/hosts';
 import { averageUptime, HealthFigures } from '@/features/uptime/health-figures';
 import { ProbableCauses } from '@/features/uptime/probable-causes';

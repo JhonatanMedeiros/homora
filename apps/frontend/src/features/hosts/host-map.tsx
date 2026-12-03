@@ -30,7 +30,7 @@ import { useHostMapSuggestions } from '@/features/hosts/use-host-map-suggestions
 import { useMapConnections } from '@/features/hosts/use-host-map-prefs';
 import { useHostMapArrangement } from '@/features/hosts/use-host-map-arrangement';
 import { arrangeLayout } from '@/features/hosts/map-arrange';
-import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
+import { useViewPreferences } from '@/hooks/use-view-preferences';
 import {
   groupTileView,
   mapView,
@@ -45,12 +45,7 @@ export type { MapEdit } from '@/features/hosts/use-host-map-editing';
 
 type Props = {
   edit?: MapEdit;
-  cardDetails?: (
-    service: Service,
-  ) => Pick<
-    HostMapServicePanelProps,
-    'widgets' | 'uptime' | 'monitor' | 'tags' | 'uptimeRange' | 'onUptimeRangeChange'
-  >;
+  cardDetails?: (service: Service) => Pick<HostMapServicePanelProps, 'monitor' | 'extras'>;
   /** Manual dependencies, shown as "Depends on" and "Used by". */
   dependencies?: Dependency[];
   /** "May be affected through ..." hints by service id, from manual dependencies. */

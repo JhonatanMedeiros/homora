@@ -6,7 +6,7 @@ import {
   createRollupStore,
   type IncidentAudit,
 } from './monitoring/index.js';
-import { createPublicStatus } from './public-status.js';
+import { createPublicStatus } from './monitoring/index.js';
 
 const MIN = 60_000;
 const audit: IncidentAudit = () => {};

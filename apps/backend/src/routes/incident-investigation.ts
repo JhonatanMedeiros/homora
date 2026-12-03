@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { errorBody } from '../api-error.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import { investigateIncident } from '../monitoring/index.js';
 
 const emptyQuery = z.object({}).strict();

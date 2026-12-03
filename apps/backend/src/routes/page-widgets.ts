@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { WidgetDefinition } from '@homora/widgets';
 import { MAX_PAGE_WIDGETS } from '@homora/shared';
 import { errorBody } from '../api-error.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import { createPageWidgets, type PageWidgetFailure } from '../pages/index.js';
 
 const id = z.number().int().safe().positive();

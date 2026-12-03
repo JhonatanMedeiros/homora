@@ -4,7 +4,7 @@ import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import type { PageFailure, PagesStore } from '../pages/index.js';
 import { errorBody } from '../api-error.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 
 type Auth = ReturnType<typeof createAuth>;
 

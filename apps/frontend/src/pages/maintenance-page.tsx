@@ -8,10 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import { RowListSkeleton } from '@/components/skeletons';
 import type { BrowseState } from '@/features/dashboard/use-browse-state';
-import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
-import { HealthPill } from '@/features/home/health-pill';
+import { useViewPreferences } from '@/hooks/use-view-preferences';
+import { HealthPill } from '@/features/dashboard/health-pill';
 import { HomeSidebar } from '@/features/home/home-sidebar';
-import { useHomeArea } from '@/features/home/use-home-area';
+import { useHomeArea } from '@/features/dashboard/use-home-area';
 import { MaintenanceDialog } from '@/features/uptime/maintenance-dialog';
 import { MaintenanceList } from '@/features/uptime/maintenance-panel';
 import { useMinWidth } from '@/hooks/use-min-width';

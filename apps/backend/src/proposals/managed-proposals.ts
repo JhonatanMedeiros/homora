@@ -6,7 +6,9 @@ import { resolveWidget } from '@homora/integrations';
 import {
   createIncidentUpdateStore,
   createMaintenanceStore,
+  createProbeStore,
   incidentMessageSchema,
+  setMonitorPublic,
 } from '../monitoring/index.js';
 import { createPageWidgetStore } from '../pages/index.js';
 import { checkPageWidget } from '../pages/index.js';
@@ -23,8 +25,6 @@ import {
 } from '../integrations/integration-fields.js';
 import { resolveLegacyConnection } from '../integrations/legacy-integrations.js';
 import { createPages } from '../pages/index.js';
-import { createProbeStore } from '../probes.js';
-import { setMonitorPublic } from '../public-status.js';
 import { normalizeTags } from '../services/index.js';
 import { createServiceAttention } from '../services/index.js';
 import { createResourceLinks } from '../services/index.js';

@@ -48,3 +48,10 @@ export function mapOf<T>(item: Parse<T>): Parse<Record<number, T>> {
 
 export const readJson = async <T>(response: Pick<Response, 'json'>, parse: Parse<T>): Promise<T> =>
   parse(await response.json());
+
+/** Fetch a JSON body and check its shape. A failed status is an error, like a shape mismatch. */
+export async function getJson<T>(url: string, parse: Parse<T>, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  if (!response.ok) throw new Error();
+  return readJson(response, parse);
+}

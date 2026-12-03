@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
 import type { WindowState } from '@/features/uptime/status-summary';
-import { STATE_COLOR, STATE_LABEL, STATE_ORDER } from '@/features/home/states';
+import { STATE_COLOR, STATE_LABEL, STATE_ORDER } from '@/features/dashboard/states';
 import { t } from '@/i18n';
 
 export type Window = { id: number; name: string; state: WindowState };

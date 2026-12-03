@@ -33,18 +33,23 @@ test('a documentation-only change reaches no test', () => {
 });
 
 test('a change in a workspace package selects the tests of every package and app that depends on it', () => {
-  // widgets <- integrations <- shared <- backend and frontend: the tests import the compiled
-  // `dist`, so only the workspace graph connects them.
-  const selected = select('packages/widgets/src/clock.ts');
-  for (const area of [
-    'packages/integrations/',
-    'packages/shared/',
-    'apps/backend/',
-    'apps/frontend/',
-  ])
+  // Integrations depend on widgets and on shared. Shared does not depend on widgets. Tests import
+  // compiled `dist`, so only the workspace graph connects the packages.
+  const fromWidgets = select('packages/widgets/src/clock.ts');
+  for (const area of ['packages/integrations/', 'apps/backend/', 'apps/frontend/'])
     assert.ok(
-      selected.some((file) => file.startsWith(area) && /\.test\.tsx?$/.test(file)),
+      fromWidgets.some((file) => file.startsWith(area) && /\.test\.tsx?$/.test(file)),
       `no test selected under ${area}`,
+    );
+  assert.equal(
+    fromWidgets.some((file) => file.startsWith('packages/shared/')),
+    false,
+  );
+  const fromShared = select('packages/shared/src/host-identity.ts');
+  for (const area of ['packages/integrations/', 'apps/backend/', 'apps/frontend/'])
+    assert.ok(
+      fromShared.some((file) => file.startsWith(area) && /\.test\.tsx?$/u.test(file)),
+      `shared change selected no test under ${area}`,
     );
 });
 

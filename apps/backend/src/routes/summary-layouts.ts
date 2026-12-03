@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { DatabaseSync } from 'node:sqlite';
 import { errorBody } from '../api-error.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import { createSummaryLayouts } from '../pages/index.js';
 
 const bodySchema = z

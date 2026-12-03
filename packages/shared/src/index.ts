@@ -6,6 +6,7 @@ export * from './check-addresses.js';
 export * from './custom-css.js';
 export * from './dependencies.js';
 export * from './evidence.js';
+export * from './host-identity.js';
 export * from './hosts.js';
 export * from './monitoring.js';
 export * from './devices.js';

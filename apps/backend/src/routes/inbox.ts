@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { createInbox } from '../inbox.js';
-import { parseId } from '../input-schemas.js';
+import type { createInbox } from '../notifications/index.js';
+import { parseId } from './params.js';
 import { errorBody } from '../api-error.js';
 
 const querySchema = z

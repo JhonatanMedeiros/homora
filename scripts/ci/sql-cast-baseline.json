@@ -1,0 +1,176 @@
+{
+  "apps/backend/src/agents/agent-identities.ts": ["get { id: string; scopes: string } | undefined"],
+  "apps/backend/src/appearance/appearance.ts": ["get { value: string } | undefined"],
+  "apps/backend/src/audit.ts": ["all Row[]", "get { count: number }"],
+  "apps/backend/src/auth/auth.ts": [
+    "all { id: string; providerId: string; userId: string; createdAt: string }[]",
+    "get { count: number }"
+  ],
+  "apps/backend/src/dev-scenario.ts": [
+    "all { id: number; value: string }[]",
+    "all { name: string; position: number; }[]",
+    "get { category: string; }",
+    "get { id: number }",
+    "get { id: number } | undefined",
+    "get { id: number } | undefined",
+    "get { id: number } | undefined"
+  ],
+  "apps/backend/src/devices/credentials.ts": [
+    "all Device[]",
+    "get { id: string; lastUsedAt: number | null } | undefined",
+    "get { n: number; }"
+  ],
+  "apps/backend/src/discovery/push.ts": [
+    "all { id: string; name: string; revoked: number; createdAt: number; receivedAt: number | null; inventoryVersion: number; checksReceivedAt: number | null; agentMonitors: number; }[]",
+    "get { n: number; }",
+    "get { n: number; }",
+    "get { version: number; receivedAt: number | null; revoked: number } | undefined"
+  ],
+  "apps/backend/src/discovery/state.ts": [
+    "all { id: string; name: string; receivedAt: number | null; payload: string | null; }[]",
+    "get { id: string } | undefined"
+  ],
+  "apps/backend/src/mcp/index.ts": ["get { value: string } | undefined"],
+  "apps/backend/src/mcp/integration-tools.ts": [
+    "all { id: number; type: string; name: string; }[]"
+  ],
+  "apps/backend/src/monitoring/coverage.ts": ["all { id: number }[]"],
+  "apps/backend/src/monitoring/degraded-since.ts": [
+    "all { id: number; threshold: number | null }[]"
+  ],
+  "apps/backend/src/monitoring/incidents.ts": [
+    "all Row[]",
+    "all Row[]",
+    "all Row[]",
+    "all { at: number; status: 'available' | 'unavailable'; reason: string | null; httpStatus: number | null; }[]",
+    "all { id: number; f: number; r: number; d: number | null }[]",
+    "all { s: number; e: number }[]",
+    "get { at: number | null; }",
+    "get { ms: number | null }",
+    "get { n: number }"
+  ],
+  "apps/backend/src/monitoring/maintenance-summary.ts": ["get { endsAt: number } | undefined"],
+  "apps/backend/src/monitoring/maintenance.ts": ["all Maintenance[]", "all Maintenance[]"],
+  "apps/backend/src/monitoring/observations.ts": [
+    "all { at: number; latency: number; }[]",
+    "all { id: number; observedAt: number; observation: string }[]",
+    "all { reason: string; httpStatus: number | null; n: number; }[]"
+  ],
+  "apps/backend/src/monitoring/operational-summary.ts": ["all EventRow[]"],
+  "apps/backend/src/monitoring/rollup.ts": [
+    "all HourlyRow[]",
+    "all { id: number; up: number; down: number }[]"
+  ],
+  "apps/backend/src/monitoring/service-source.ts": ["all MonitoringRow[]"],
+  "apps/backend/src/monitoring/uptime.ts": [
+    "all UptimeService[]",
+    "all { slot: number; status: string; n: number; latency: number | null; lastAt: number; }[]",
+    "get { latency: number | null } | undefined",
+    "get { latency: number }",
+    "get { n: number }"
+  ],
+  "apps/backend/src/notifications/index.ts": [
+    "all { service_id: number; failure_threshold: number; recovery_threshold: number; }[]",
+    "all { service_id: number; state: string; }[]"
+  ],
+  "apps/backend/src/notifications/notification-channels.ts": ["all NotificationChannel[]"],
+  "apps/backend/src/notifications/notification-delivery.ts": ["all { id: number }[]"],
+  "apps/backend/src/pages/page-widget-store.ts": ["get { n: number }", "get { n: number }"],
+  "apps/backend/src/pages/page-widget-validation.ts": ["get { type: string } | undefined"],
+  "apps/backend/src/pages/pages.ts": [
+    "all Page[]",
+    "all { id: number; n: number }[]",
+    "get { n: number; }"
+  ],
+  "apps/backend/src/pages/summary-layouts.ts": [
+    "all ItemRow[]",
+    "all { pageId: number; revision: number }[]",
+    "get { revision: number } | undefined"
+  ],
+  "apps/backend/src/proposals/index.ts": [
+    "all { diff: string }[]",
+    "all { id: string; diff: string; expiresAt: number; baseVersion: number; }[]",
+    "get { count: number }",
+    "get { scopes: string } | undefined",
+    "get { value: string } | undefined"
+  ],
+  "apps/backend/src/proposals/managed-proposals.ts": [
+    "all { id: number }[]",
+    "all { id: number }[]",
+    "all { id: number }[]",
+    "all { name: string; }[]",
+    "get { type: string } | undefined",
+    "get { type: string } | undefined"
+  ],
+  "apps/backend/src/proposals/proposal-batches.ts": ["all (typeof original)[]"],
+  "apps/backend/src/proposals/proposal-queries.ts": [
+    "all { id: string; author_id: string }[]",
+    "all { state: string; diff: string; baseHash: string; baseVersion: number; batchId: string | null; }[]"
+  ],
+  "apps/backend/src/proposals/proposal-refresh.ts": ["all { id: string; diff: string }[]"],
+  "apps/backend/src/proposals/proposal-review.ts": [
+    "all { id: string }[]",
+    "all { id: string; author_id: string; diff: string; base_hash: string; base_version: number; expires_at: number; state: string; }[]"
+  ],
+  "apps/backend/src/services/group-order.ts": ["all { id: number; }[]"],
+  "apps/backend/src/services/host-suggestions.ts": [
+    "all { service_id: number; connection_id: number; vmid: number; type: string }[]"
+  ],
+  "apps/backend/src/services/resource-links.ts": ["all Row[]", "get { type: string } | undefined"],
+  "apps/backend/src/services/service-attention.ts": ["all AckRow[]", "all { id: number; }[]"],
+  "apps/backend/src/services/service-card-configuration.ts": ["all { id: number }[]"],
+  "apps/backend/src/services/service-configuration-transfer.ts": [
+    "all { id: number }[]",
+    "all { id: number }[]",
+    "all { id: number; name: string }[]",
+    "all { id: number; name: string; }[]",
+    "all { id: number; name: string; }[]",
+    "all { id: number; name: string; }[]",
+    "all { id: number; type: string; name: string; config: string; size: string; page: string; sourceName: string | null; }[]",
+    "get { n: number }",
+    "get { n: number }",
+    "get { version: number; }",
+    "get { version: number; }"
+  ],
+  "apps/backend/src/services/service-configuration.ts": [
+    "all HostRow[]",
+    "all ServiceRow[]",
+    "all { id: number }[]",
+    "all { id: number; name: string; }[]",
+    "get { position: number }",
+    "get { type: string } | undefined",
+    "get { value: string } | undefined",
+    "get { version: number }"
+  ],
+  "apps/backend/src/services/service-dependencies.ts": [
+    "all Dependency[]",
+    "all { id: number }[]",
+    "get { n: number }"
+  ],
+  "apps/backend/src/services/service-group-configuration.ts": [
+    "all Group[]",
+    "get { id: number }",
+    "get { id: number } | undefined",
+    "get { position: number }",
+    "get { position: number }"
+  ],
+  "apps/backend/src/services/service-link-configuration.ts": [
+    "all LinkRow[]",
+    "all LinkRow[]",
+    "all LinkTypeUsage[]",
+    "get { id: number } | undefined",
+    "get { n: number }",
+    "get { n: number; }"
+  ],
+  "apps/backend/src/services/service-tags.ts": ["all { id: number; tag: string }[]"],
+  "apps/backend/src/test-support/test-auth.ts": [
+    "all SqliteRow[]",
+    "get { count: number; }",
+    "get { count: number; }"
+  ],
+  "apps/backend/src/test-support/test-oidc-app.ts": [
+    "all { actor: string; action: string; result: string; detail: string | null; }[]",
+    "get { n: number }"
+  ],
+  "apps/backend/src/weather/service.ts": ["get { secretRef: string } | undefined"]
+}

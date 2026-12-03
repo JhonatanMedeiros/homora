@@ -16,6 +16,7 @@ let sandbox;
 before(async () => {
   sandbox = await mkdtemp(join(tmpdir(), 'homora-oxlint-boundaries-'));
   await cp(join(repo, 'oxlint.config.ts'), join(sandbox, 'oxlint.config.ts'));
+  await cp(join(repo, 'oxlint.ratchet.ts'), join(sandbox, 'oxlint.ratchet.ts'));
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
   for (const entry of await readdir(source, { withFileTypes: true })) {
@@ -49,6 +50,16 @@ test('oxlint enforces integration imports without blocking test helpers or capab
   const backend = 'apps/backend/src/boundary-probe.ts';
   const frontend = 'apps/frontend/src/boundary-probe.ts';
   assert.equal((await restricted(sdk, "import type { DB } from '@homora/db';")).length, 1);
+  assert.equal((await restricted(sdk, "import { isVmid } from '@homora/shared';")).length, 0);
+  assert.equal(
+    (
+      await restricted(
+        'packages/shared/src/boundary-probe.ts',
+        "import type { X } from '@homora/integrations';",
+      )
+    ).length,
+    1,
+  );
   assert.equal(
     (await restricted(widget, "import type { X } from '@homora/integrations';")).length,
     1,

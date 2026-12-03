@@ -3,7 +3,7 @@ import type { UptimeRange } from '@homora/shared';
 import type { BrowseState } from '@/features/dashboard/use-browse-state';
 import { useServicePageModel } from '@/features/dashboard/use-service-page-model';
 import { useHomeAttentionActions } from '@/features/dashboard/use-home-attention-actions';
-import { deriveHealth, useHealthSources } from '@/features/home/health';
+import { deriveHealth, useHealthSources } from '@/features/dashboard/health';
 import { useDependencies } from '@/features/hosts/use-dependencies';
 import { useHostInventory } from '@/features/hosts/use-host-inventory';
 import type { useServices } from '@/features/services/use-services';

@@ -33,6 +33,13 @@ export {
 export { type OidcManager, OidcUnreadableError, createOidcManager } from './oidc-manager.js';
 export { parsePasskeyRpId, resolvePasskeyConfig } from './passkey-config.js';
 export {
+  auditQuerySchema,
+  changeEmailSchema,
+  changePasswordSchema,
+  profileSchema,
+  setupSchema,
+} from './http-schemas.js';
+export {
   PASSKEY_PATHS,
   PASSKEY_ROUTES,
   PUBLIC_PASSKEY_PATHS,

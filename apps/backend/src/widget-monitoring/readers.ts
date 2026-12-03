@@ -11,6 +11,7 @@ import {
 } from '@homora/widgets';
 import {
   certificateReading,
+  createMonitorView,
   serviceSignature,
   UPTIME_MIN_CHECKS,
   uptimeSummarizerOf,
@@ -20,6 +21,7 @@ import {
   type createIncidentStore,
   type createMeasurementGuard,
   type createObservationStore,
+  type MonitorView,
 } from '../monitoring/index.js';
 import {
   availabilitySchema,
@@ -71,33 +73,38 @@ export type WidgetMonitoringDependencies = {
   observations?: Pick<ReturnType<typeof createObservationStore>, 'latency' | 'lastValidLatency'>;
 };
 
-type Target = ReturnType<ReturnType<typeof createMonitoringSource>['list']>[number];
-
 /** Each reader owns its cache and validates its complete response before returning it. */
 export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencies) {
   const { db, source, monitor, incidents, measurement, degradedSince, caHash, observations } =
     dependencies;
   const store = createWidgetMonitoringStore(db);
   const cache = new Map<string, { at: number; value: unknown }>();
+  const monitorView = createMonitorView(db, { incidents, measurement });
 
-  const stateOf = (target: Target, degradedLatencyMs?: number | null) => {
-    const status = monitor.snapshot()[target.id];
-    return monitoringState({
-      status: status?.status,
-      reason: status?.reason,
-      latencyMs: status?.latencyMs,
+  const stateOf = (view: MonitorView, degradedLatencyMs?: number | null) =>
+    monitoringState({
+      status: view.state.status,
+      reason: view.state.reason,
+      latencyMs: view.state.latencyMs,
       degradedLatencyMs,
-      blocked: target.url !== null && !target.allowPrivate && isHomePrivateHost(target.url),
+      blocked:
+        view.check?.url != null && !view.check.allowPrivate && isHomePrivateHost(view.check.url),
       measurementReason: measurement.current()?.reason,
     });
-  };
   const attemptOf = (value: string | null | undefined) => {
     const parsed = value ? Date.parse(value) : NaN;
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
   };
-  const isStale = (target: Target, lastAttempt: number | null, now: number) =>
+  const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
     lastAttempt !== null &&
-    now - lastAttempt > Math.max(120_000, (target.checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
+    now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
+  const pictured = (now: number) =>
+    monitorView.list({
+      audience: 'widget',
+      now,
+      states: monitor.snapshot(),
+      roster: source.list(),
+    }).monitors;
 
   const latency = ({ target, range }: MonitoringQuery, now: number) => {
     if (!observations) return null;
@@ -105,7 +112,10 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     const match =
       serviceId === undefined ? undefined : source.list().find((i) => i.id === serviceId);
     if (!match) return latencySchema.parse({ generatedAt: now, range, target: null });
-    const lastAttempt = attemptOf(monitor.snapshot()[match.id]?.lastAttempt);
+    const view = pictured(now).find((row) => row.id === match.id);
+    const lastAttempt = attemptOf(
+      view?.state.lastAttempt ?? monitor.snapshot()[match.id]?.lastAttempt,
+    );
     const stale =
       lastAttempt !== null &&
       (now < lastAttempt ||
@@ -117,7 +127,16 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       target: {
         id: match.id,
         name: match.name,
-        state: stateOf(match, store.degradedThreshold(match.id)),
+        state: view
+          ? stateOf(view, store.degradedThreshold(match.id))
+          : monitoringState({
+              status: monitor.snapshot()[match.id]?.status,
+              reason: monitor.snapshot()[match.id]?.reason,
+              latencyMs: monitor.snapshot()[match.id]?.latencyMs,
+              degradedLatencyMs: store.degradedThreshold(match.id),
+              blocked: match.url !== null && !match.allowPrivate && isHomePrivateHost(match.url),
+              measurementReason: measurement.current()?.reason,
+            }),
         stale,
         lastAttempt,
         lastValid: observations.lastValidLatency(match.id, now),
@@ -179,8 +198,16 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
   const availability = ({ target, range }: MonitoringQuery, now: number) => {
     const match = source.list().find((item) => item.name === target);
     if (!match) return availabilitySchema.parse({ generatedAt: now, range, target: null });
-    const state = stateOf(match, store.degradedThreshold(match.id));
-    const lastAttempt = attemptOf(monitor.snapshot()[match.id]?.lastAttempt);
+    const view = pictured(now).find((row) => row.id === match.id);
+    const state = view
+      ? stateOf(view, store.degradedThreshold(match.id))
+      : monitoringState({
+          blocked: match.url !== null && !match.allowPrivate && isHomePrivateHost(match.url),
+          measurementReason: measurement.current()?.reason,
+        });
+    const lastAttempt = attemptOf(
+      view?.state.lastAttempt ?? monitor.snapshot()[match.id]?.lastAttempt,
+    );
     const summary = uptimeSummarizerOf(db, range, now, false, {}, caHash?.())(match);
     const upChecks = Math.max(0, summary.checks - summary.downChecks - summary.unknownChecks);
     return availabilitySchema.parse({
@@ -192,7 +219,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
         isService: store.isService(match.id),
         state,
         lastAttempt,
-        stale: isStale(match, lastAttempt, now),
+        stale: isStale(match.checkInterval ?? null, lastAttempt, now),
         uptimePct: summary.uptimePct,
         checks: summary.checks,
         upChecks,
@@ -258,7 +285,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
   /** The `summary` counts and the `problems` list share one pass over the monitors. */
   const overview = (kind: 'summary' | 'problems', query: MonitoringQuery, now: number) => {
     const { groups, pages, limit, includeDegraded } = query;
-    let targets = source.list();
+    let targets = pictured(now);
     if (groups || pages) {
       const groupIds = new Set(groups?.split(',').map(Number));
       const pageIds = new Set(pages?.split(',').map(Number));
@@ -274,8 +301,6 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       );
       targets = targets.filter((target) => selected.has(target.id));
     }
-    const states = monitor.snapshot();
-    const open = incidents.open();
     const thresholds = store.degradedThresholds();
     const measuring = measurement.current();
     const counts: MonitoringCounts = {
@@ -291,25 +316,24 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     const cards = kind === 'problems' ? store.serviceIds() : new Set<number>();
     const problems = [];
     for (const target of targets) {
-      const status = states[target.id];
       const state = stateOf(target, thresholds.get(target.id));
       counts[state]++;
-      const lastAttempt = attemptOf(status?.lastAttempt);
-      const outdated = isStale(target, lastAttempt, now);
+      const lastAttempt = attemptOf(target.state.lastAttempt);
+      const outdated = isStale(target.check?.checkInterval ?? null, lastAttempt, now);
       if (outdated) stale++;
       if (kind !== 'problems') continue;
       if (state === 'unknown' || state === 'blocked') unmeasured++;
       if (state === 'down' || (state === 'degraded' && includeDegraded)) {
-        const incident = open[target.id];
-        const reason = incident?.reason ?? status?.reason;
-        const code = incident?.httpStatus ?? status?.httpStatus;
+        const incident = target.openIncident;
+        const reason = incident?.reason ?? target.state.reason;
+        const code = incident?.httpStatus ?? target.state.httpStatus;
         problems.push({
           id: target.id,
           name: target.name,
           state,
           lastAttempt,
           stale: outdated,
-          latencyMs: status?.latencyMs ?? null,
+          latencyMs: target.state.latencyMs,
           since:
             state === 'degraded'
               ? (degradedSince?.since(target.id, thresholds.get(target.id), lastAttempt) ?? null)
