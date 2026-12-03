@@ -9,8 +9,7 @@ import {
   type ReportNotificationEvent,
 } from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
-import { createSmtpSettings, mailbox } from './smtp-settings.js';
-import { sendEmail } from './smtp-delivery.js';
+import { createSmtpSettings, mailbox, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
 const stateSchema = z

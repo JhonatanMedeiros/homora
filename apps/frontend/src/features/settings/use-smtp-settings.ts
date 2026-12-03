@@ -21,6 +21,21 @@ const blank: Smtp = {
   password: '',
   fromAddress: '',
 };
+function readSettings(response: Response) {
+  return readJson(response, (value) =>
+    value === null
+      ? null
+      : objectOf<Omit<Smtp, 'password'>>({
+          host: 'string',
+          port: 'number',
+          tlsMode: 'string',
+          allowPrivate: 'boolean',
+          username: 'string',
+          fromAddress: 'string',
+        })(value),
+  );
+}
+
 export function useSmtpSettings() {
   const [form, setForm] = useState<Smtp | null>(null);
   const [recipient, setRecipient] = useState('');
@@ -31,20 +46,8 @@ export function useSmtpSettings() {
     fetch('/api/notifications/smtp', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        const data = await readJson(response, (value) =>
-          value === null
-            ? null
-            : objectOf<Omit<Smtp, 'password'>>({
-                host: 'string',
-                port: 'number',
-                tlsMode: 'string',
-                allowPrivate: 'boolean',
-                username: 'string',
-                fromAddress: 'string',
-              })(value),
-        );
-        setForm(data ? { ...data, password: '' } : blank);
-        return;
+        const data = await readSettings(response);
+        return setForm(data ? { ...data, password: '' } : blank);
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);

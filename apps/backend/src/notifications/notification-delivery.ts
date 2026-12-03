@@ -1,8 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { sendEmail } from './smtp-delivery.js';
-import type { createSmtpSettings } from './smtp-settings.js';
+import { sendEmail, type createSmtpSettings } from './smtp.js';
 import { notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';

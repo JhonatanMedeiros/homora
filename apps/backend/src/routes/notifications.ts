@@ -3,11 +3,11 @@ import type { createNotifications } from '../notifications/index.js';
 import { parseId } from '../input-schemas.js';
 import { errorBody } from '../api-error.js';
 
-export function registerNotificationRoutes(
+function registerSmtpRoutes(
   app: FastifyInstance,
   notifications: ReturnType<typeof createNotifications>,
 ) {
-  app.get('/api/notifications/smtp', async () => notifications.smtpGet());
+  app.get('/api/notifications/smtp', (_request, reply) => reply.send(notifications.smtpGet()));
   app.put('/api/notifications/smtp', async (request, reply) => {
     try {
       return notifications.smtpSave(request.body);
@@ -23,6 +23,13 @@ export function registerNotificationRoutes(
       return reply.code(502).send(errorBody('notification-delivery-failed'));
     }
   });
+}
+
+export function registerNotificationRoutes(
+  app: FastifyInstance,
+  notifications: ReturnType<typeof createNotifications>,
+) {
+  registerSmtpRoutes(app, notifications);
   app.get('/api/notifications/channels', async () => notifications.list());
   app.post('/api/notifications/channels', async (request, reply) => {
     try {
@@ -57,11 +64,10 @@ export function registerNotificationRoutes(
       try {
         const result = await notifications.test(id);
         if (result === undefined) return reply.code(404).send(errorBody('not-found'));
-        return result === null
-          ? { ok: true }
-          : reply
-              .code(502)
-              .send({ ...errorBody('notification-delivery-failed'), ok: false, error: result });
+        if (result === null) return { ok: true };
+        return reply
+          .code(502)
+          .send({ ...errorBody('notification-delivery-failed'), ok: false, error: result });
       } catch (error) {
         request.log.warn({ err: error, channel: id }, 'notification test could not be delivered');
         return reply.code(502).send({ ...errorBody('notification-delivery-failed'), ok: false });
