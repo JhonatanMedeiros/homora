@@ -17,7 +17,7 @@ type Log = (message: string) => void;
 export async function runCheck(
   check: AgentCheck,
   run: Check,
-  ca: string | undefined,
+  ca?: string,
 ): Promise<Omit<AgentCheckResult, 'key' | 'at'>> {
   let result: CheckResult;
   try {
@@ -53,6 +53,17 @@ export async function runCheck(
   };
 }
 
+/** Works through `queue` with at most `limit` items in flight. */
+async function drain<T>(queue: T[], limit: number, work: (item: T) => Promise<void>) {
+  const worker = async (): Promise<void> => {
+    const item = queue.shift();
+    if (item === undefined) return;
+    await work(item);
+    return worker();
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
+}
+
 /**
  * Runs each check at its own interval and keeps the newest result per key until Homora accepts
  * it. Logs only key, type and reason, when a check changes reason.
@@ -72,19 +83,15 @@ export function createCheckRunner(
     running = (async () => {
       const start = now();
       const queue = checks.filter((check) => (due.get(check.key) ?? 0) <= start);
-      await Promise.all(
-        Array.from({ length: Math.min(MAX_CONCURRENT, queue.length) }, async () => {
-          for (let check = queue.shift(); check; check = queue.shift()) {
-            const at = now();
-            due.set(check.key, at + check.interval * 1000);
-            const result = await runCheck(check, run, ca);
-            pending.set(check.key, { key: check.key, at, ...result });
-            if (last.get(check.key) !== result.reason)
-              log(`Check ${check.key} (${check.type}): ${result.reason}.`);
-            last.set(check.key, result.reason);
-          }
-        }),
-      );
+      await drain(queue, MAX_CONCURRENT, async (check) => {
+        const at = now();
+        due.set(check.key, at + check.interval * 1000);
+        const result = await runCheck(check, run, ca);
+        pending.set(check.key, { key: check.key, at, ...result });
+        if (last.get(check.key) !== result.reason)
+          log(`Check ${check.key} (${check.type}): ${result.reason}.`);
+        last.set(check.key, result.reason);
+      });
     })();
     try {
       await running;

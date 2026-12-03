@@ -18,7 +18,7 @@ export const AGENT_CLOCK_SKEW_MS = 60_000;
 
 /** A stable identity chosen by the agent's operator, such as `nas-web`. */
 export const isAgentCheckKey = (value: unknown): value is string =>
-  typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(value);
+  typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/u.test(value);
 
 /**
  * What a check found, in the monitor's own vocabulary. The state follows from the reason, so an

@@ -20,7 +20,7 @@ async function post(
     target.hash
   )
     throw new Error('Expected an HTTPS origin');
-  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid token');
+  if (!/^[a-f0-9]{64}$/u.test(token)) throw new Error('Invalid token');
   const body = JSON.stringify(payload);
   if (Buffer.byteLength(body) > limit) throw new Error('Payload too large');
   const req = https.request(new URL(path, target), {
@@ -50,4 +50,4 @@ export function publishChecks(url: string, token: string, report: AgentChecksRep
 
 /** `HTTP 404` and the like, without anything the server sent back. */
 export const statusOf = (error: unknown) =>
-  /^HTTP \d{3}$/.exec(error instanceof Error ? error.message : '')?.[0];
+  /^HTTP \d{3}$/u.exec(error instanceof Error ? error.message : '')?.[0];

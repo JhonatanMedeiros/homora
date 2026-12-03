@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { createCheckRunner } from './check-runner.js';
 import { ConfigurationError, parseChecksFile } from './checks-file.js';
@@ -9,6 +10,7 @@ import { publish, publishChecks, publishState, statusOf } from './publish.js';
 const CHECK_TICK_MS = 5000;
 
 type Environment = Record<string, string | undefined>;
+type Configuration = ReturnType<typeof readConfiguration>;
 
 const flag = (env: Environment, name: string, fallback: 'true' | 'false') => {
   const value = env[name] ?? fallback;
@@ -49,6 +51,37 @@ export function readConfiguration(env: Environment, read = (path: string) => rea
   };
 }
 
+/** One round of publications; each is independent, so one failing never stops the others. */
+async function publishCycle(
+  config: Configuration,
+  token: () => string,
+  runner: ReturnType<typeof createCheckRunner> | undefined,
+) {
+  if (config.docker) {
+    try {
+      await publish(config.origin, token(), await collect(config.socket), config.ca);
+    } catch {
+      console.error('Docker inventory publication failed; retrying.');
+    }
+    if (config.shareState)
+      try {
+        await publishState(config.origin, token(), await collectState(config.socket), config.ca);
+      } catch (error) {
+        const status = statusOf(error);
+        console.error(`Docker state publication failed${status ? ` (${status})` : ''}; retrying.`);
+      }
+  }
+  if (!runner) return;
+  const report = runner.report();
+  try {
+    await publishChecks(config.origin, token(), report, config.ca);
+    runner.accepted(report);
+  } catch (error) {
+    const status = statusOf(error);
+    console.error(`Check results publication failed${status ? ` (${status})` : ''}; retrying.`);
+  }
+}
+
 async function main() {
   const config = readConfiguration(process.env);
   const token = () => readFileSync(config.tokenFile, 'utf8').trim();
@@ -63,34 +96,8 @@ async function main() {
     process.once('SIGTERM', () => clearInterval(timer));
   }
   for (;;) {
-    // Each publication is independent: one failing never stops the others.
-    if (config.docker) {
-      try {
-        await publish(config.origin, token(), await collect(config.socket), config.ca);
-      } catch {
-        console.error('Docker inventory publication failed; retrying.');
-      }
-      if (config.shareState)
-        try {
-          await publishState(config.origin, token(), await collectState(config.socket), config.ca);
-        } catch (error) {
-          const status = statusOf(error);
-          console.error(
-            `Docker state publication failed${status ? ` (${status})` : ''}; retrying.`,
-          );
-        }
-    }
-    if (runner) {
-      const report = runner.report();
-      try {
-        await publishChecks(config.origin, token(), report, config.ca);
-        runner.accepted(report);
-      } catch (error) {
-        const status = statusOf(error);
-        console.error(`Check results publication failed${status ? ` (${status})` : ''}; retrying.`);
-      }
-    }
-    await new Promise((resolve) => setTimeout(resolve, config.seconds * 1000));
+    await publishCycle(config, token, runner);
+    await sleep(config.seconds * 1000);
   }
 }
 

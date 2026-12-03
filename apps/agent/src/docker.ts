@@ -30,7 +30,7 @@ export function selectInventory(input: unknown): Inventory {
     if (
       !isRecord(item) ||
       typeof item.Id !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(item.Id) ||
+      !/^[a-f0-9]{64}$/u.test(item.Id) ||
       !Array.isArray(item.Names)
     )
       throw new Error('Invalid Docker inventory');
@@ -82,7 +82,7 @@ export function selectState(input: unknown) {
     if (
       !isRecord(item) ||
       typeof item.Id !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(item.Id) ||
+      !/^[a-f0-9]{64}$/u.test(item.Id) ||
       seen.has(item.Id)
     ) {
       incomplete = true;
@@ -95,7 +95,7 @@ export function selectState(input: unknown) {
     seen.add(item.Id);
     const first: unknown = Array.isArray(item.Names) ? item.Names[0] : undefined;
     const name =
-      (typeof first === 'string' ? first.replace(/^\//, '') : '').slice(0, 128) ||
+      (typeof first === 'string' ? first.replace(/^\//u, '') : '').slice(0, 128) ||
       item.Id.slice(0, 12);
     const state = (typeof item.State === 'string' && RUN_STATES.get(item.State)) || 'unknown';
     containers.push({

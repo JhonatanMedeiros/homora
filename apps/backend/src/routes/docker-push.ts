@@ -17,14 +17,14 @@ import type { createAuth } from '../auth/index.js';
 
 const createSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
 const stateSettingSchema = z.object({ enabled: z.boolean() }).strict();
-const idSchema = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/) }).strict();
+const idSchema = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/u) }).strict();
 const checkParamsSchema = z
-  .object({ id: z.string().regex(/^[a-f0-9]{32}$/), key: z.string().refine(isAgentCheckKey) })
+  .object({ id: z.string().regex(/^[a-f0-9]{32}$/u), key: z.string().refine(isAgentCheckKey) })
   .strict();
 const importSchema = z
   .object({
     ids: z
-      .array(z.string().regex(/^[a-f0-9]{12}$/))
+      .array(z.string().regex(/^[a-f0-9]{12}$/u))
       .min(1)
       .max(200),
     inventoryVersion: z.number().int().safe().positive(),
@@ -34,7 +34,7 @@ const importSchema = z
     preview: z.boolean().optional(),
     fingerprint: z
       .string()
-      .regex(/^[a-f0-9]{64}$/)
+      .regex(/^[a-f0-9]{64}$/u)
       .optional(),
   })
   .strict();
@@ -52,7 +52,20 @@ export function registerDockerPushRoutes(
     const session = await auth.session(request.headers);
     return session ? { id: `user:${session.userId}`, ipAddress: request.ip } : null;
   };
-  app.get('/api/discovery/sources', async () => ({ sources: push.list() }));
+  app.get('/api/discovery/sources', () => {
+    // Silence is the agent-checks rule (it allows for a Homora restart), not raw receipt age.
+    const silent = new Set(
+      agentChecks
+        .measurers()
+        .filter((agent) => agent.silent)
+        .map((agent) => agent.sourceId),
+    );
+    return {
+      sources: push
+        .list()
+        .map((source) => Object.assign(source, { checksSilent: silent.has(source.id) })),
+    };
+  });
   app.get('/api/discovery/state', async () => state.settings());
   app.put('/api/discovery/state', async (request, reply) => {
     const body = stateSettingSchema.safeParse(request.body);
@@ -135,7 +148,7 @@ export function registerDockerPushRoutes(
       ...configuration.previewImport(parsed),
     };
   });
-  app.get('/api/discovery/sources/:id/checks', async (request, reply) => {
+  app.get('/api/discovery/sources/:id/checks', (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     return {
@@ -223,13 +236,13 @@ export function registerDockerPushRoutes(
           onRequest: async (request, reply) => {
             if (request.headers.origin)
               return reply.code(403).send(errorBody('origin-not-allowed'));
-            if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? ''))
+            if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? ''))
               return reply.code(415).send(errorBody('invalid-data'));
           },
         },
         async (request, reply) => {
           const token =
-            /^Bearer ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '')?.[1] ?? '';
+            /^Bearer ([a-f0-9]{64})$/u.exec(request.headers.authorization ?? '')?.[1] ?? '';
           const result = accept(token, request.body);
           if (result === 'unauthorized') return reply.code(401).send(errorBody('auth-required'));
           if (result === 'disabled')
