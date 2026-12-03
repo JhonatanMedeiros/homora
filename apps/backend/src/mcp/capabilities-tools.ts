@@ -61,6 +61,7 @@ export function registerMcpCapabilitiesTool(
         { name: 'list_probes', scopes: ['probes:read'] },
         { name: 'propose_probe', scopes: ['probes:propose'] },
         { name: 'propose_acknowledgement', scopes: ['incidents:propose'] },
+        { name: 'propose_incident_update', scopes: ['incidents:propose'] },
         ...['list_incidents', 'get_incident'].map((name) => ({ name, scopes: ['incidents:read'] })),
         { name: 'investigate_incident', scopes: ['incidents:read', 'services:read'] },
         { name: 'list_notification_channels', scopes: ['notifications:read'] },

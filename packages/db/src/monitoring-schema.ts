@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   primaryKey,
@@ -99,7 +100,8 @@ export const serviceMonitorSettings = sqliteTable('service_monitor_settings', {
  * Periods in which a service was considered down, derived from its checks. An incident is open
  * while `ended_at` is null. `started_at` is the first failed check of the streak, not the moment
  * the failure threshold was reached. Reasons come from the monitor's own vocabulary, never from
- * the response body.
+ * the response body. `manual` incidents are reported by a person (ADR 0044): their reason is the
+ * fixed `manual`, they never count as downtime and only a `resolved` update closes them.
  */
 export const serviceIncidents = sqliteTable(
   'service_incidents',
@@ -113,10 +115,44 @@ export const serviceIncidents = sqliteTable(
     reason: text('reason').notNull(),
     httpStatus: integer('http_status'),
     failedChecks: integer('failed_checks').notNull().default(1),
+    /** `automatic` (opened and closed by the monitor) or `manual`; checked by the application. */
+    origin: text('origin').notNull().default('automatic'),
   },
   (table) => [
     index('service_incidents_service_idx').on(table.serviceId, table.startedAt),
     index('service_incidents_started_idx').on(table.startedAt),
+    uniqueIndex('service_incidents_open_manual_idx')
+      .on(table.serviceId)
+      .where(sql`${table.origin} = 'manual' AND ${table.endedAt} IS NULL`),
+  ],
+);
+
+/**
+ * What a person (or an approved agent proposal) wrote about an incident. Plain text, never
+ * rendered as markup. Only rows with `is_public` reach the public status page.
+ */
+export const incidentUpdates = sqliteTable(
+  'incident_updates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    incidentId: integer('incident_id')
+      .notNull()
+      .references(() => serviceIncidents.id, { onDelete: 'cascade' }),
+    phase: text('phase').notNull(),
+    message: text('message').notNull(),
+    isPublic: integer('is_public', { mode: 'boolean' }).notNull().default(false),
+    /** Audit actor form: `user:<id>` or `agent:<id>`. */
+    author: text('author').notNull(),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+  },
+  (table) => [
+    index('incident_updates_incident_idx').on(table.incidentId, table.createdAt),
+    check(
+      'incident_updates_phase',
+      sql`${table.phase} IN ('investigating','identified','monitoring','resolved')`,
+    ),
+    check('incident_updates_message_length', sql`length(${table.message}) BETWEEN 1 AND 1000`),
   ],
 );
 

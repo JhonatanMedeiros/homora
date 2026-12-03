@@ -12,6 +12,7 @@ export function monitoringReasonKey(
     case 'cert-invalid':
     case 'cert-expiring':
     case 'maintenance':
+    case 'manual':
       return `uptime.reason.${reason}`;
     case 'error-status':
     case 'unexpected-status':

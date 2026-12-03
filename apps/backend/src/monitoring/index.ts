@@ -15,6 +15,12 @@ export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore } from './incidents.js';
 export type { IncidentTransition } from './incidents.js';
+export {
+  createIncidentUpdateStore,
+  IncidentUpdateError,
+  incidentMessageSchema,
+} from './incident-updates.js';
+export type { IncidentAudit, IncidentAuthor, UpdateInput } from './incident-updates.js';
 export { createMeasurementGuard } from './measurement.js';
 export type { MeasurementIncident, MeasurementTransition } from './measurement.js';
 export { createMaintenanceStore, MaintenanceError } from './maintenance.js';

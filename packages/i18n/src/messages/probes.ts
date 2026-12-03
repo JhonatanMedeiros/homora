@@ -38,6 +38,7 @@ export const en = {
   'probes.delete.description':
     'Homora stops checking this address and deletes its history and incidents. This cannot be undone.',
   'probes.edit': 'Edit {name}',
+  'probes.incidents': 'Incidents of {name}',
   'probes.remove': 'Delete {name}',
   'probes.uptime24h': '{value} in 24 hours',
   'probes.shared': 'Public',
@@ -82,6 +83,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'probes.delete.description':
     'O Homora para de verificar este endereço e apaga o histórico e os incidentes. Não dá para desfazer.',
   'probes.edit': 'Editar {name}',
+  'probes.incidents': 'Incidentes de {name}',
   'probes.remove': 'Excluir {name}',
   'probes.uptime24h': '{value} em 24 horas',
   'probes.shared': 'Pública',

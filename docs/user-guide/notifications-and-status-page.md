@@ -43,7 +43,7 @@ A webhook receives a JSON `POST` with:
 
 | Field              | Value                                                                      |
 | ------------------ | -------------------------------------------------------------------------- |
-| `event`            | `down` or `up`                                                             |
+| `event`            | `down` or `up`; `reported` or `reported-resolved` for a reported incident  |
 | `service`          | `id`, `name`, `category` (the URL only if you explicitly enable it)        |
 | `status`           | The service status                                                         |
 | `reason`           | Why the check failed, if it did                                            |
@@ -51,6 +51,10 @@ A webhook receives a JSON `POST` with:
 | `latencyMs`        | The check latency                                                          |
 | `at`               | When it happened                                                           |
 | `outageDurationMs` | Time from the first observed failure to confirmed recovery, when available |
+| `phase`, `message` | Only for reported incidents: the update's status and text                  |
+
+For `reported` and `reported-resolved`, nothing was measured: `reason` is `manual` and `status`, `httpStatus` and
+`latencyMs` are `null`. A receiver that switches on `event` should ignore values it does not know.
 
 Human-readable alerts include the reason, HTTP status and response time when available, and recovery messages the outage duration when known.
 
@@ -79,6 +83,8 @@ Pass the unmodified body as a `Buffer` and the two header values as strings. Kee
 
 - An initial failed check emits `down`, and recovery after a notified outage emits `up`.
 - An unknown result alone emits nothing and does not erase the last known state.
+- Reporting an incident by hand emits `reported`, and its **Resolved** update emits `reported-resolved`, with your
+  message. Other updates send nothing, and reported incidents add nothing to the in-app inbox.
 - Repeated outages within five minutes are suppressed, and so are their recoveries.
 - Changing a service's monitoring configuration starts a new baseline.
 - Each delivery gets up to three attempts with a five-second timeout; a retry can duplicate a message if the response was
@@ -104,6 +110,10 @@ Homora can publish a minimal, read-only page at `/status`, so others can see wha
 
 Only the service name, group, online/offline/unknown state, last check time, 24 hourly bars and the 24-hour uptime
 percentage. Never URLs, descriptions, addresses, latency, HTTP codes, failure reasons or internal IDs.
+
+Incident updates you mark **Show on the public status page** appear under their incident with their status, time and
+message (up to 10 per incident). Private updates and who wrote them never do. An incident you reported appears only
+when its service is public and it has at least one public update.
 
 ### How it works
 

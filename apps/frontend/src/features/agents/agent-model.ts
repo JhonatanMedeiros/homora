@@ -150,9 +150,11 @@ export function proposalSummary(diff: Diff | null, current?: Service): string {
                 ? 'proposal.managed.host-link'
                 : kind === 'public-visibility'
                   ? 'proposal.managed.public-visibility'
-                  : kind === 'connection-delete'
-                    ? 'proposal.managed.connection-delete'
-                    : 'proposal.managed.connection-setup',
+                  : kind === 'incident-update'
+                    ? 'proposal.managed.incident-update'
+                    : kind === 'connection-delete'
+                      ? 'proposal.managed.connection-delete'
+                      : 'proposal.managed.connection-setup',
     );
   }
   const name = diff.service?.name ?? current?.name;

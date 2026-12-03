@@ -44,6 +44,14 @@ export const en = {
   'apiError.invalid-ca': 'Invalid CA certificate.',
   'apiError.secret-required': 'Enter the secret again when changing the address or its identity.',
   'apiError.service-not-found': 'Service not found.',
+  'apiError.incident-not-found': 'Incident not found.',
+  'apiError.update-not-found': 'Update not found.',
+  'apiError.manual-incident-open':
+    'This monitor already has an open reported incident. Add an update to it instead.',
+  'apiError.report-cannot-resolve': 'A new incident cannot start as resolved.',
+  'apiError.too-many-updates': 'This incident already has 100 updates.',
+  'apiError.update-not-deletable':
+    'The report and the update that resolved it can be edited, not deleted.',
   'apiError.probe-not-found': 'Probe not found.',
   'apiError.invalid-probe-name': 'Provide a name for the probe.',
   'apiError.invalid-probe-address':
@@ -164,6 +172,14 @@ export const ptBR = {
   'apiError.invalid-ca': 'Certificado de CA inválido.',
   'apiError.secret-required': 'Informe novamente o segredo ao alterar o endereço ou a identidade.',
   'apiError.service-not-found': 'Serviço não encontrado.',
+  'apiError.incident-not-found': 'Incidente não encontrado.',
+  'apiError.update-not-found': 'Atualização não encontrada.',
+  'apiError.manual-incident-open':
+    'Este monitor já tem um incidente relatado em aberto. Adicione uma atualização a ele.',
+  'apiError.report-cannot-resolve': 'Um novo incidente não pode começar como resolvido.',
+  'apiError.too-many-updates': 'Este incidente já tem 100 atualizações.',
+  'apiError.update-not-deletable':
+    'O relato e a atualização que o resolveu podem ser editados, não apagados.',
   'apiError.probe-not-found': 'Sonda não encontrada.',
   'apiError.invalid-probe-name': 'Informe um nome para a sonda.',
   'apiError.invalid-probe-address':

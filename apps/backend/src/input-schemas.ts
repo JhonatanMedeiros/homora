@@ -15,11 +15,13 @@ import {
   isCheckPath,
   isCheckUrl,
   isExpectedStatus,
+  INCIDENT_PHASES,
   MAINTENANCE_NOTE_MAX,
   THRESHOLD_MAX,
 } from '@homora/shared';
 import { z } from 'zod';
 import { MAX_GROUP_COLUMNS } from './group-limits.js';
+import { incidentMessageSchema } from './monitoring/index.js';
 import { LEGACY_WIDGET_SOURCES } from '@homora/integrations';
 import { AGENT_SCOPES } from './agents/agent-scopes.js';
 import {
@@ -303,6 +305,21 @@ export const maintenanceSchema = z
     note: z.string().trim().max(MAINTENANCE_NOTE_MAX).default(''),
   })
   .strict();
+const updatePhase = z.enum(INCIDENT_PHASES);
+export const incidentReportSchema = z
+  .object({
+    phase: updatePhase.exclude(['resolved']),
+    message: incidentMessageSchema,
+    isPublic: z.boolean(),
+  })
+  .strict();
+export const incidentUpdateSchema = z
+  .object({ phase: updatePhase, message: incidentMessageSchema, isPublic: z.boolean() })
+  .strict();
+export const incidentUpdateEditSchema = z
+  .object({ message: incidentMessageSchema.optional(), isPublic: z.boolean().optional() })
+  .strict()
+  .refine((value) => value.message !== undefined || value.isPublic !== undefined);
 export const incidentQuerySchema = z
   .object({
     limit: z.coerce.number().int().min(1).max(100).optional(),

@@ -11,7 +11,7 @@ import type {
 type Loaded<T> = { key: string; value: T } | { key: string; failed: true };
 
 /** One JSON endpoint of the detail page, reloaded every minute; the key keeps stale data of another request out. */
-function useJson<T>(url: string, accept: (value: unknown) => value is T) {
+function useJson<T>(url: string, accept: (value: unknown) => value is T, version = 0) {
   const [state, setState] = useState<Loaded<T>>();
   useEffect(() => {
     let active = true;
@@ -37,7 +37,7 @@ function useJson<T>(url: string, accept: (value: unknown) => value is T) {
     };
     // `accept` is a module-level guard, stable by construction.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
+  }, [url, version]);
   const current = state?.key === url ? state : undefined;
   return {
     data: current && 'value' in current ? current.value : undefined,
@@ -61,15 +61,23 @@ const isIncidents = (
 const isWindows = (value: unknown): value is { windows: Maintenance[] } =>
   isObject(value) && Array.isArray(value.windows);
 
-/** Everything the detail page shows for one service. `version` reloads the maintenance windows. */
-export function useServiceDetail(id: number, latencyRange: UptimeRange, version = 0) {
+/**
+ * Everything the detail page shows for one service. `version` reloads the maintenance windows,
+ * `incidentsVersion` the incidents.
+ */
+export function useServiceDetail(
+  id: number,
+  latencyRange: UptimeRange,
+  version = 0,
+  incidentsVersion = 0,
+) {
   const base = `/api/services/${id}`;
   const day = useJson(`${base}/uptime?range=24h`, isSummary);
   const week = useJson(`${base}/uptime?range=7d`, isSummary);
   const month = useJson(`${base}/uptime?range=30d`, isSummary);
   const latency = useJson(`${base}/latency?range=${latencyRange}`, isSeries);
   const insights = useJson(`${base}/insights`, isInsights);
-  const incidents = useJson(`${base}/incidents?limit=100`, isIncidents);
+  const incidents = useJson(`${base}/incidents?limit=100`, isIncidents, incidentsVersion);
   const windows = useJson(`${base}/maintenance?v=${version}`, isWindows);
   return {
     uptime: { '24h': day.data, '7d': week.data, '30d': month.data },

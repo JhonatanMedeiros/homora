@@ -33,7 +33,8 @@ export function investigateIncident(db: DatabaseSync, incidentId: number, now = 
   const raw = db
     .prepare(`SELECT i.id, i.service_id AS monitorId, i.started_at AS startedAt,
     i.ended_at AS endedAt, s.id IS NOT NULL AS hasService FROM service_incidents i
-    JOIN monitors m ON m.id=i.service_id LEFT JOIN services s ON s.id=m.id WHERE i.id=?`)
+    JOIN monitors m ON m.id=i.service_id LEFT JOIN services s ON s.id=m.id WHERE i.id=?
+    AND i.origin='automatic'`)
     .get(incidentId);
   if (!raw) return null;
   const incident = incidentRow.parse(raw);

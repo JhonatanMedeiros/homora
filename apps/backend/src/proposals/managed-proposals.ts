@@ -1,9 +1,13 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { CHECK_TYPES, MAINTENANCE_NOTE_MAX } from '@homora/shared';
+import { CHECK_TYPES, INCIDENT_PHASES, MAINTENANCE_NOTE_MAX } from '@homora/shared';
 import { resolveWidget } from '@homora/integrations';
-import { createMaintenanceStore } from '../monitoring/index.js';
+import {
+  createIncidentUpdateStore,
+  createMaintenanceStore,
+  incidentMessageSchema,
+} from '../monitoring/index.js';
 import { createPageWidgetStore } from '../pages/index.js';
 import { checkPageWidget } from '../pages/index.js';
 import {
@@ -67,6 +71,18 @@ export const acknowledgementChangeSchema = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('clear'), serviceId: id }).strict(),
 ]);
+/**
+ * An agent proposes a note on an existing incident. It is always private: publishing is a person's
+ * decision (ADR 0044), so `isPublic` is not part of the change.
+ */
+export const incidentUpdateChangeSchema = z
+  .object({
+    serviceId: id,
+    incidentId: id,
+    phase: z.enum(INCIDENT_PHASES),
+    message: incidentMessageSchema,
+  })
+  .strict();
 const safeResourceUrl = z
   .string()
   .max(2048)
@@ -246,6 +262,7 @@ export const managedChangeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('host-link'), change: hostLinkChangeSchema }).strict(),
   z.object({ kind: z.literal('maintenance'), change: maintenanceChangeSchema }).strict(),
   z.object({ kind: z.literal('public-visibility'), change: publicVisibilityChangeSchema }).strict(),
+  z.object({ kind: z.literal('incident-update'), change: incidentUpdateChangeSchema }).strict(),
 ]);
 export type ManagedChange = z.infer<typeof managedChangeSchema>;
 
@@ -261,6 +278,7 @@ export function isIndependentChange(change?: ManagedChange) {
     change.kind === 'link' ||
     change.kind === 'acknowledgement' ||
     change.kind === 'public-visibility' ||
+    change.kind === 'incident-update' ||
     (change.kind === 'pin' && change.change.op !== 'reorder')
   );
 }
@@ -298,11 +316,24 @@ function exactMembers(current: (string | number)[], requested: (string | number)
     requested.every((value) => current.includes(value))
   );
 }
-/** Called inside an existing write transaction. All validation is repeated at approval. */
-export function applyManagedChange(db: DatabaseSync, input: ManagedChange) {
+/**
+ * Called inside an existing write transaction. All validation is repeated at approval.
+ * `authorId` is the proposing agent, known only when an approved proposal is applied.
+ */
+export function applyManagedChange(db: DatabaseSync, input: ManagedChange, authorId = 'pending') {
   const { kind, change } = managedChangeSchema.parse(input);
   let affectedId: number | undefined;
-  if (kind === 'pin') {
+  if (kind === 'incident-update') {
+    // The review records its own audit entry (auditManagedChange), with the person who approved.
+    createIncidentUpdateStore(db).add(
+      change.serviceId,
+      change.incidentId,
+      { phase: change.phase, message: change.message, isPublic: false },
+      `agent:${authorId}`,
+      () => {},
+    );
+    affectedId = change.incidentId;
+  } else if (kind === 'pin') {
     const attention = createServiceAttention(db);
     if (change.op === 'reorder') attention.setPinnedOrder(change.ids);
     else if (!attention.setPinned(change.serviceId, change.op === 'pin'))

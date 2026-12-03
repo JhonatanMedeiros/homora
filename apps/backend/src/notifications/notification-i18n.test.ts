@@ -51,3 +51,29 @@ describe('notification text', () => {
     expect(notificationText('en', event)).toContain('Details: redirected · HTTP 302');
   });
 });
+
+it('announces a reported incident with its phase and message, never a measured detail', () => {
+  const reported = {
+    event: 'reported' as const,
+    service: { id: 1, name: 'NAS', category: '' },
+    status: null,
+    reason: 'manual' as const,
+    httpStatus: null,
+    latencyMs: null,
+    at: '2026-01-01T00:00:00.000Z',
+    phase: 'investigating' as const,
+    message: 'ISP outage',
+  };
+  expect(notificationText('en', reported)).toBe(
+    '📣 Homora · Incident reported\nNAS\nStatus: Investigating\nISP outage',
+  );
+  expect(
+    notificationText('pt-BR', {
+      ...reported,
+      event: 'reported-resolved',
+      phase: 'resolved',
+      message: 'Voltou',
+      outageDurationMs: 90_000,
+    }),
+  ).toBe('✅ Homora · Incidente resolvido\nNAS\nSituação: Resolvido\nVoltou\nDuração: 1 min 30 s');
+});

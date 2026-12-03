@@ -74,16 +74,49 @@ export function isDegraded(
   );
 }
 
-/** A period in which a service was down. `endedAt` is null while it is still down. */
+/**
+ * `automatic` incidents are periods in which the monitor saw a service down; `manual` ones were
+ * reported by a person and never count as downtime (ADR 0044).
+ */
+export const INCIDENT_ORIGINS = ['automatic', 'manual'] as const;
+export type IncidentOrigin = (typeof INCIDENT_ORIGINS)[number];
+/** A period in which a service was down, or a reported problem. `endedAt` is null while it is open. */
 export type Incident = {
   id: number;
   serviceId: number;
   startedAt: number;
   endedAt: number | null;
+  /** The monitor's reason, or `manual` for a reported incident. */
   reason: string;
   httpStatus: number | null;
   failedChecks: number;
+  origin: IncidentOrigin;
 };
+/** The reason a reported incident stores, since nothing was measured. */
+export const MANUAL_INCIDENT_REASON = 'manual';
+
+export const INCIDENT_PHASES = ['investigating', 'identified', 'monitoring', 'resolved'] as const;
+export type IncidentPhase = (typeof INCIDENT_PHASES)[number];
+/** Plain text, never rendered as markup. */
+export const INCIDENT_MESSAGE_MAX = 1_000;
+export const INCIDENT_UPDATES_MAX = 100;
+/** Public updates shown per incident on the public status page. */
+export const PUBLIC_INCIDENT_UPDATES_MAX = 10;
+/** What a person, or an approved agent proposal, wrote about an incident. Times are milliseconds. */
+export type IncidentUpdate = {
+  id: number;
+  incidentId: number;
+  phase: IncidentPhase;
+  message: string;
+  isPublic: boolean;
+  author: { kind: 'user' | 'agent'; name: string | null };
+  createdAt: number;
+  editedAt: number | null;
+  /** False for the report of a manual incident and the update that resolved it. */
+  deletable: boolean;
+};
+/** `GET /api/services/:id/incidents/:incidentId/updates`. Oldest first. */
+export type IncidentUpdates = { updates: IncidentUpdate[] };
 /** Fleet-wide numbers for the dashboard banner. Times are milliseconds. */
 export type StatusOverview = {
   generatedAt: string;

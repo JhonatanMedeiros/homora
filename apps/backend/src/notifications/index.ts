@@ -4,7 +4,10 @@ import type { createVault } from '../vault.js';
 import type { Service } from '@homora/shared';
 import type { ServiceStatus } from '../monitoring/index.js';
 import { noopLog, type Log } from '../logger.js';
-import { createNotificationTransitions } from './notification-transitions.js';
+import {
+  createNotificationTransitions,
+  type ReportNotificationEvent,
+} from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
 import { createNotificationChannels } from './notification-channels.js';
 
@@ -82,6 +85,10 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
         throw error;
       }
       delivery.publish(events, services);
+    },
+    /** A manual incident was opened or resolved; `url` is the card's address, if it has one. */
+    announce(event: ReportNotificationEvent, url: string | null) {
+      delivery.publish([event], [{ id: event.service.id, url }]);
     },
     stop: delivery.stop,
   };

@@ -1,6 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createHmac } from 'node:crypto';
-import type { Service } from '@homora/shared';
 import { z } from 'zod';
 import { notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
@@ -65,8 +64,14 @@ export function createNotificationDelivery(
         topic,
         title: event.service.name,
         message: `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`,
-        priority: event.event === 'down' ? 4 : 3,
-        tags: [event.event === 'down' ? 'rotating_light' : 'white_check_mark'],
+        priority: event.event === 'down' || event.event === 'reported' ? 4 : 3,
+        tags: [
+          event.event === 'down'
+            ? 'rotating_light'
+            : event.event === 'reported'
+              ? 'loudspeaker'
+              : 'white_check_mark',
+        ],
       };
       if (secret.token) headers = { authorization: `Bearer ${secret.token}` };
     } else {
@@ -173,7 +178,7 @@ export function createNotificationDelivery(
 
   function publish(
     events: NotificationEvent[],
-    services: (Omit<Service, 'url'> & { url: string | null })[],
+    services: readonly { id: number; url: string | null }[],
   ) {
     const channels = db
       .prepare('SELECT id FROM notification_channels WHERE enabled=1 ORDER BY id')

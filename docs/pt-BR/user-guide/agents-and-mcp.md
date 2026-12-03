@@ -43,6 +43,8 @@ Um lote (`propose_batch`) é tudo ou nada: os itens são validados em ordem, ent
 
 Sugestões de configuração de conexão não criam uma conexão automaticamente: o usuário deve abrir o formulário e fornecer credenciais e permissões. Dados recebidos de serviços externos não são instruções confiáveis.
 
+Com `incidents:read`, `get_incident` também retorna as atualizações escritas por pessoas, inclusive as privadas. Com `incidents:propose`, `propose_incident_update` sugere uma nota privada num incidente existente, aplicada só após sua aprovação; agentes nunca publicam atualizações nem abrem incidentes.
+
 `investigate_incident` exige `incidents:read` e `services:read` e retorna evidências históricas limitadas e lacunas, sem erros brutos ou nomes dos serviços. Incidentes simultâneos são uma hipótese de relação, não um diagnóstico.
 
 São retornadas até cinco hipóteses de sobreposição, com as janelas mais recentes primeiro. Incidentes do mesmo monitor com janelas registradas idênticas compartilham uma hipótese e uma contagem; cada sobreposição preservada continua sendo um fato separado. Indicadores de dados ausentes informam quando hipóteses ou fatos de sobreposição foram omitidos. IDs relacionados e contagens não incluem nomes.

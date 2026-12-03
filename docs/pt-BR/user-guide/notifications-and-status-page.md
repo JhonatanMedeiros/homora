@@ -10,6 +10,8 @@ Endereços privados em webhooks exigem autorização explícita; destinos proibi
 
 As mensagens mostram o motivo, o código HTTP e o tempo de resposta quando disponíveis. Na recuperação, mostram o tempo entre a primeira falha observada e a recuperação confirmada quando conhecido; quedas iniciadas antes deste recurso podem não ter duração. A URL opcional é a do serviço. Webhooks recebem esses dados em JSON, incluindo `outageDurationMs` quando disponível.
 
+Relatar um incidente manualmente envia o evento `reported`, e a atualização **Resolvido** envia `reported-resolved`, com a sua mensagem; as demais atualizações não enviam nada nem aparecem no sino. Nesses eventos nada foi medido: no webhook, `reason` é `manual`, `status`, `httpStatus` e `latencyMs` são `null`, e `phase` e `message` trazem a atualização. Um receptor que trata `event` deve ignorar valores que não conhece.
+
 Alertas são associados a transições de falha e recuperação; resultados desconhecidos não equivalem a recuperação. Entregas podem ser repetidas em caso de falha e mensagens na fila em memória podem ser perdidas durante o encerramento. O sino também mostra eventos no próprio aplicativo, sem exigir canal externo.
 
 ### Slack
@@ -46,6 +48,8 @@ Passe o corpo sem alterações como `Buffer` e os dois cabeçalhos como strings.
 ## Página de status
 
 A página `/status` é opcional e somente leitura. Ela começa desativada. Após habilitá-la nas configurações, escolha explicitamente os serviços que deseja mostrar e revise a prévia. Visitantes recebem informações limitadas de disponibilidade, sem URLs ou credenciais. Importações e propostas de agentes não tornam serviços públicos automaticamente.
+
+Atualizações de incidente marcadas **Mostrar na página de status pública** aparecem sob o incidente com situação, horário e mensagem (até 10 por incidente). Atualizações privadas e quem as escreveu nunca aparecem. Um incidente relatado só aparece quando o serviço é público e tem ao menos uma atualização pública.
 
 A página anônima não torna a aplicação adequada para exposição direta à internet. Veja [instalação e atualizações](deployment.md).
 

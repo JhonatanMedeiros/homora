@@ -100,6 +100,31 @@ Configure limites de falhas e recuperação para reduzir alertas por oscilaçõe
 
 ![Detalhes de disponibilidade de um serviço](../../screenshots/service-detail.png)
 
+### Atualizações e incidentes relatados
+
+Você pode escrever o que está acontecendo em qualquer incidente e relatar um que as checagens não veem, como uma queda
+do provedor ou uma mudança que demorou mais que o previsto.
+
+- **Relatar incidente** fica na página de detalhes do serviço e em **Incidentes** de cada sonda, em **Gerenciar →
+  Sondas**. Um incidente relatado começa com a primeira atualização, mostra o selo **Relatado** e fica aberto até você
+  adicionar uma atualização **Resolvido**. As checagens nunca o abrem nem o fecham, e cada monitor tem no máximo um
+  incidente relatado em aberto.
+- **Atualizações**, ao lado de um incidente, abre a linha do tempo. Cada atualização tem uma situação (**Investigando**,
+  **Identificado**, **Monitorando** ou **Resolvido**), uma mensagem em texto simples de até 1.000 caracteres e a opção
+  de aparecer na página de status pública. Um incidente guarda até 100 atualizações.
+- Num incidente aberto pelas checagens, toda atualização é uma nota: **Resolvido** não o fecha enquanto as checagens
+  ainda falham, e a linha do tempo avisa. Só as checagens o fecham.
+- Você pode editar o texto e a visibilidade de uma atualização, e apagá-la, exceto o relato de um incidente relatado e
+  a atualização que o resolveu, que só podem ser editados. Atualizações editadas mostram quando mudaram. Cada relato,
+  atualização, edição e exclusão fica registrado na atividade (sem a mensagem).
+- Um incidente relatado **nunca conta como indisponibilidade**: disponibilidade, meta e barras contam só as checagens
+  medidas. Ele entra nos números de incidentes (incidentes por semana, tempo médio de recuperação e maior período sem
+  incidente), no banner do painel e na página do serviço.
+- Abrir e resolver um incidente relatado notifica os canais de alerta; as outras atualizações não. Incidentes e
+  atualizações são histórico: a exportação de configuração não os inclui, o backup do banco de dados sim.
+- Os apps de celular e relógio ainda não mostram incidentes relatados.
+- Incidentes relatados não têm investigação, porque nada foi medido.
+
 Também é possível registrar onde um serviço roda e suas dependências, para visualizá-las nas telas de host e mapa. Um serviço que não roda em nenhum guest (nuvem, VPN) pode ser marcado como **externo** no mapa; ele sai das sugestões e aparece em **Externos**. Vínculos de host, a marca de externo e dependências não vão na exportação e importação. Veja [dashboard](dashboard.md) e [alertas](notifications-and-status-page.md).
 
 [Leia a referência completa de serviços e monitoramento em inglês](/user-guide/services-and-monitoring).
