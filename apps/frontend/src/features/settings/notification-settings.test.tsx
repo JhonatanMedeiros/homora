@@ -5,6 +5,14 @@ import { NotificationSettings } from './notification-settings';
 import { setLocale } from '@/i18n';
 import { notificationErrorMessage } from './use-notification-settings';
 
+function stubNotificationFetch(fetchMock: (url: string, init?: RequestInit) => unknown) {
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+    url === '/api/notifications/smtp'
+      ? Promise.resolve({ ok: true, json: () => Promise.resolve(null) })
+      : fetchMock(url, init),
+  );
+}
+
 it('creates a webhook without displaying its saved destination', async () => {
   setLocale('en');
   const fetchMock = vi
@@ -27,7 +35,7 @@ it('creates a webhook without displaying its saved destination', async () => {
         },
       ],
     });
-  vi.stubGlobal('fetch', fetchMock);
+  stubNotificationFetch(fetchMock);
   render(<NotificationSettings />);
   await screen.findByText('No webhooks configured.');
   expect(screen.getByText('No Telegram channels configured.')).toBeTruthy();
@@ -64,7 +72,7 @@ it('creates an ntfy channel with an optional token and a Discord channel without
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 2 }) })
     .mockResolvedValue({ ok: true, json: async () => [] });
-  vi.stubGlobal('fetch', fetchMock);
+  stubNotificationFetch(fetchMock);
   render(<NotificationSettings />);
   await screen.findByText('No ntfy channels configured.');
   expect(screen.getByText('No Discord channels configured.')).toBeTruthy();
