@@ -27,6 +27,7 @@ import { ImportPreview } from '@/features/transfer/import-preview';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';
+import { AgentChecksDialog } from './agent-checks-dialog';
 import { usePushSources } from './use-push-sources';
 
 type DialogState = Pick<
@@ -50,6 +51,9 @@ type DialogState = Pick<
   | 'startReview'
   | 'previewName'
   | 'items'
+  | 'checking'
+  | 'setChecking'
+  | 'load'
 >;
 
 const confirmText = {
@@ -210,6 +214,9 @@ export function PushSourceDialogs({ state }: { state: DialogState }) {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm && t(confirmText[confirm.action][1])}
+              {confirm?.action === 'remove' && (confirm.source.agentMonitors ?? 0) > 0
+                ? ` ${t('push.removeMonitors', { count: confirm.source.agentMonitors ?? 0 })}`
+                : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -225,6 +232,11 @@ export function PushSourceDialogs({ state }: { state: DialogState }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AgentChecksDialog
+        source={state.checking}
+        onOpenChange={(open) => !open && state.setChecking(null)}
+        onAccepted={state.load}
+      />
     </>
   );
 }

@@ -13,7 +13,8 @@ import {
   startServiceMonitor,
   createObservationStore,
   createIncidentStore,
-  createMeasurementGuard,
+  AGENT_SILENT,
+  createMeasurers,
   createRollupStore,
   createMaintenanceStore,
   createMonitoringSource,
@@ -44,7 +45,7 @@ import { createTagStore } from './services/index.js';
 import { registerServiceTagRoutes } from './routes/service-tags.js';
 import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
 import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
-import { createDockerPush, createDockerState } from './discovery/index.js';
+import { createAgentChecks, createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
 import { registerRestRoutes } from './rest/routes.js';
 import { registerMcpHttp } from './mcp/http.js';
@@ -94,7 +95,11 @@ import {
 
 export const HEALTH_PATH = '/api/health';
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
-const DOCKER_AGENT_PATHS = new Set(['/docker-push/inventory', '/docker-push/state']);
+const DOCKER_AGENT_PATHS = new Set([
+  '/docker-push/inventory',
+  '/docker-push/state',
+  '/docker-push/checks',
+]);
 /** The monitor ticks every 10 seconds; this many without a finished cycle means it stopped. */
 const MONITOR_STALE_MS = 120_000;
 
@@ -172,31 +177,49 @@ export function createApp(
     );
     inbox.record(transition);
   });
-  const measurement = createMeasurementGuard(sqlite, (transition) => {
-    const { incident } = transition;
-    log.warn(
-      {
-        measurementIncident: incident.id,
-        reason: incident.reason,
-        failing: incident.failing,
-        measured: incident.measured,
-      },
-      transition.kind === 'down'
-        ? 'monitoring cannot measure: service failures are held back'
-        : 'monitoring measures again',
-    );
-    try {
-      inbox.recordMeasurement(transition);
-    } catch (error) {
-      log.error({ err: error }, 'could not record the measurement failure in the inbox');
-    }
-    audit.record({
-      actor: SYSTEM_ACTOR,
-      action: 'monitoring-measurement',
-      result: transition.kind === 'down' ? 'failed' : 'ok',
-      detail: `${incident.reason}:${incident.failing}/${incident.measured}`,
-    });
-  });
+  const agentChecks = createAgentChecks(sqlite);
+  const measurement = createMeasurers(
+    sqlite,
+    (transition) => {
+      const { incident } = transition;
+      log.warn(
+        {
+          measurementIncident: incident.id,
+          reason: incident.reason,
+          failing: incident.failing,
+          measured: incident.measured,
+          ...(incident.sourceId ? { source: incident.sourceId } : {}),
+        },
+        transition.kind === 'down'
+          ? 'monitoring cannot measure: service failures are held back'
+          : 'monitoring measures again',
+      );
+      try {
+        inbox.recordMeasurement(transition);
+      } catch (error) {
+        log.error({ err: error }, 'could not record the measurement failure in the inbox');
+      }
+      audit.record({
+        actor: SYSTEM_ACTOR,
+        action: 'monitoring-measurement',
+        result: transition.kind === 'down' ? 'failed' : 'ok',
+        detail: `${incident.sourceId ? `${incident.sourceId}:` : ''}${incident.reason}:${incident.failing}/${incident.measured}`,
+      });
+      // An agent's silence is the one measurement event sent to the channels (ADR 0045).
+      if (incident.reason === AGENT_SILENT)
+        try {
+          notifications.publishAgentSilence(
+            transition.kind,
+            transition.agentName ?? '',
+            incident.measured,
+            transition.at,
+          );
+        } catch (error) {
+          log.error({ err: error }, 'could not queue the agent silence notification');
+        }
+    },
+    () => agentChecks.measurers(),
+  );
   const maintenance = createMaintenanceStore(sqlite);
   const tagStore = createTagStore(sqlite);
   // An old backend process may have stopped without clearing its last observation.
@@ -256,6 +279,7 @@ export function createApp(
       }
     },
     log,
+    () => agentChecks.readings(),
   );
   registerMonitoringTrustRoutes(app, monitoringTrust, serviceMonitor, auth, audit);
   try {
@@ -530,6 +554,7 @@ export function createApp(
     serviceMonitor,
     auth,
     dockerState,
+    agentChecks,
   );
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
 

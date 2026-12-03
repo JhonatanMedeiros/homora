@@ -124,3 +124,23 @@ it('records successive outages within the outbound cooldown and ignores unknown 
   feed('available', 6);
   expect(inbox.list(20).items.map((item) => item.kind)).toEqual(['up', 'down', 'up', 'down']);
 });
+
+it('names the agent on a measurement entry, and leaves Homora’s own entries unnamed', () => {
+  const { inbox } = setup();
+  const incident = {
+    id: 1,
+    startedAt: now,
+    endedAt: null,
+    reason: 'agent-silent',
+    failing: 2,
+    measured: 2,
+    monitors: [],
+    sourceId: 'branch',
+  };
+  inbox.recordMeasurement({ kind: 'down', incident, at: now, agentName: 'Branch office' });
+  inbox.recordMeasurement({ kind: 'down', incident: { ...incident, sourceId: null }, at: now + 1 });
+  expect(inbox.list(20).items.map(({ kind, serviceName }) => [kind, serviceName])).toEqual([
+    ['measurement-down', ''],
+    ['measurement-down', 'Branch office'],
+  ]);
+});

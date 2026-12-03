@@ -7,11 +7,13 @@ export type CheckNotificationEvent = {
   event: 'down' | 'up';
   service: { id: number; name: string; category: string };
   status: 'available' | 'unavailable';
-  reason: ServiceStatus['reason'];
+  reason: ServiceStatus['reason'] | 'agent-silent' | 'agent-reporting';
   httpStatus: number | null;
   latencyMs: number | null;
   at: string;
   outageDurationMs?: number;
+  /** Set when a remote agent stops or resumes reporting (ADR 0045); `service` then names the agent. */
+  agent?: { monitors: number };
 };
 /** A person opened or resolved a manual incident (ADR 0044); nothing was measured. */
 export type ReportNotificationEvent = {

@@ -16,6 +16,9 @@ export const en = {
   'apiError.inventory-too-large': 'The inventory exceeds the 1 MiB limit.',
   'apiError.source-limit': 'Remove a source before adding another (maximum 10).',
   'apiError.discovery-stale': 'The inventory is unavailable or changed. Review it again.',
+  'apiError.agent-check-unavailable':
+    'The agent does not report this check, or its source is revoked.',
+  'apiError.agent-check-exists': 'This check is already a monitor.',
   'apiError.discovery-disabled': 'Docker discovery is not enabled.',
   'apiError.docker-state-disabled': 'Container state is not enabled for this source.',
   'apiError.docker-unavailable':
@@ -144,6 +147,9 @@ export const ptBR = {
   'apiError.inventory-too-large': 'O inventário excede o limite de 1 MiB.',
   'apiError.source-limit': 'Remova uma fonte antes de adicionar outra (máximo de 10).',
   'apiError.discovery-stale': 'O inventário está indisponível ou mudou. Revise novamente.',
+  'apiError.agent-check-unavailable':
+    'O agente não reporta esta verificação, ou a fonte foi revogada.',
+  'apiError.agent-check-exists': 'Esta verificação já é um monitor.',
   'apiError.discovery-disabled': 'A descoberta Docker não está ativada.',
   'apiError.docker-state-disabled': 'O estado dos containers não está ativado nesta fonte.',
   'apiError.docker-unavailable':

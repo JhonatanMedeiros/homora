@@ -92,6 +92,7 @@ export function PushSources({ onImported }: { onImported: () => void | Promise<v
           onReview={(source) => void review(source)}
           onChange={(source, actionName) => setConfirm({ source, action: actionName })}
           onState={(source, enabled) => void state.setSharing(source, enabled)}
+          onChecks={state.setChecking}
         />
       )}
       <Collapsible className="rounded-lg border bg-card">

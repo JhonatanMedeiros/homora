@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 import { integrationInstances, monitors, services } from './core-schema.js';
 
 export const agentIdentities = sqliteTable('agent_identities', {
@@ -69,6 +77,8 @@ export const dockerPushSources = sqliteTable('docker_push_sources', {
   receivedAt: integer('received_at'),
   inventoryVersion: integer('inventory_version').notNull().default(0),
   inventory: text('inventory'),
+  /** Server time of the last accepted report of remote checks (ADR 0045); silence is measured from it. */
+  checksReceivedAt: integer('checks_received_at'),
 });
 
 // Remote sources with container state turned on (ADR 0036): the row is the opt-in, and it holds
@@ -80,6 +90,49 @@ export const dockerPushState = sqliteTable('docker_push_state', {
   payload: text('payload'),
   receivedAt: integer('received_at'),
 });
+
+/**
+ * Checks a remote agent reports running (ADR 0045): what it runs, never where, and its newest
+ * accepted result. A row is a suggestion until the user accepts it into `agent_monitors`.
+ */
+export const agentChecks = sqliteTable(
+  'agent_checks',
+  {
+    sourceId: text('source_id')
+      .notNull()
+      .references(() => dockerPushSources.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    type: text('type').notNull(),
+    interval: integer('interval').notNull(),
+    /** Whether the agent's latest catalogue still lists it. */
+    reported: integer('reported', { mode: 'boolean' }).notNull().default(true),
+    reason: text('reason'),
+    latencyMs: integer('latency_ms'),
+    httpStatus: integer('http_status'),
+    certExpiresAt: integer('cert_expires_at'),
+    /** The agent's own time of the result; only orders results. */
+    agentAt: integer('agent_at'),
+    /** Server time the result was accepted; what the monitor records. */
+    receivedAt: integer('received_at'),
+  },
+  (table) => [primaryKey({ columns: [table.sourceId, table.key] })],
+);
+
+/** A monitor fed by an agent's check instead of probed by Homora (ADR 0045). */
+export const agentMonitors = sqliteTable(
+  'agent_monitors',
+  {
+    monitorId: integer('monitor_id')
+      .primaryKey()
+      .references(() => monitors.id, { onDelete: 'cascade' }),
+    sourceId: text('source_id')
+      .notNull()
+      .references(() => dockerPushSources.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+  },
+  (table) => [uniqueIndex('agent_monitors_source_key_idx').on(table.sourceId, table.key)],
+);
 
 /** Suggested hosts the user dismissed, so they do not return on every refresh (per card and guest). */
 export const hostSuggestionDismissals = sqliteTable(

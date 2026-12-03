@@ -17,7 +17,9 @@ void i18n.init({
 export function notificationText(locale: Locale, event: NotificationEvent): string {
   const t = (key: string) => i18n.t(key, { lng: locale, defaultValue: key });
   const icon = { down: '🔴', up: '✅', reported: '📣', 'reported-resolved': '✅' }[event.event];
-  const lines = [`${icon} Homora · ${t(event.event)}`, event.service.name];
+  const agent = event.event === 'down' || event.event === 'up' ? event.agent : undefined;
+  const title = agent ? `agent-${event.event}` : event.event;
+  const lines = [`${icon} Homora · ${t(title)}`, event.service.name];
   if (event.event === 'reported' || event.event === 'reported-resolved') {
     // Operator text, sent as plain text to channels the operator configured.
     lines.push(`${t('phase')}: ${t(event.phase)}`, event.message);
@@ -27,6 +29,7 @@ export function notificationText(locale: Locale, event: NotificationEvent): stri
       `${t('detail')}: ${reason}${event.httpStatus === null ? '' : ` · HTTP ${event.httpStatus}`}`,
     );
     if (event.latencyMs !== null) lines.push(`${t('latency')}: ${event.latencyMs} ms`);
+    if (agent) lines.push(`${t('monitors')}: ${agent.monitors}`);
   }
   if (event.outageDurationMs !== undefined) {
     const duration = splitDurationMs(event.outageDurationMs);

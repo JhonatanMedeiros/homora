@@ -233,6 +233,22 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.0)
 
+  apps/agent:
+    dependencies:
+      '@homora/checks':
+        specifier: workspace:*
+        version: link:../../packages/checks
+      '@homora/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+
   apps/backend:
     dependencies:
       '@better-auth/passkey':
@@ -241,6 +257,9 @@ importers:
       '@fastify/rate-limit':
         specifier: ^11.3.0
         version: 11.3.0
+      '@homora/checks':
+        specifier: workspace:*
+        version: link:../../packages/checks
       '@homora/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -499,6 +518,22 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
+
+  packages/checks:
+    dependencies:
+      '@homora/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@homora/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
 
   packages/db:
     dependencies:

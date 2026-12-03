@@ -229,7 +229,11 @@ function NotificationRow({
   const measurement = item.kind.startsWith('measurement');
   const down = item.kind.endsWith('down');
   const unread = item.readAt === null;
-  const name = measurement ? t('bell.monitoring') : item.serviceName;
+  const name = measurement
+    ? item.serviceName
+      ? t('bell.agent', { name: item.serviceName })
+      : t('bell.monitoring')
+    : item.serviceName;
   const details = [
     !measurement && item.serviceId === null ? t('bell.removed') : null,
     item.endedAt === null

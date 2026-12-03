@@ -32,6 +32,11 @@ export const notificationEnglish = {
   identified: 'Identified',
   monitoring: 'Monitoring',
   resolved: 'Resolved',
+  'agent-down': 'Remote agent stopped reporting',
+  'agent-up': 'Remote agent reporting again',
+  'agent-silent': 'no report from the agent for 5 minutes',
+  'agent-reporting': 'reports received',
+  monitors: 'Monitors',
 } as const;
 
 export const notificationPortuguese: Record<keyof typeof notificationEnglish, string> = {
@@ -67,4 +72,9 @@ export const notificationPortuguese: Record<keyof typeof notificationEnglish, st
   identified: 'Identificado',
   monitoring: 'Monitorando',
   resolved: 'Resolvido',
+  'agent-down': 'Agente remoto parou de reportar',
+  'agent-up': 'Agente remoto voltou a reportar',
+  'agent-silent': 'nenhum relatório do agente há 5 minutos',
+  'agent-reporting': 'relatórios recebidos',
+  monitors: 'Monitores',
 };

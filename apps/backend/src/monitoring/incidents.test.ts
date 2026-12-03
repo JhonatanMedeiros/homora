@@ -247,7 +247,7 @@ describe('overview', () => {
   it('opens no service incident when the monitor itself cannot measure, and one when only a service fails', () => {
     const { db, store } = setup();
     db.exec(
-      "CREATE TABLE measurement_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,failing INTEGER NOT NULL,measured INTEGER NOT NULL,monitors TEXT NOT NULL DEFAULT '[]')",
+      "CREATE TABLE measurement_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,failing INTEGER NOT NULL,measured INTEGER NOT NULL,monitors TEXT NOT NULL DEFAULT '[]',source_id TEXT)",
     );
     const guard = createMeasurementGuard(db);
     const fleet = Array.from({ length: 6 }, (_, index) => ({ ...service, id: index + 1 }));

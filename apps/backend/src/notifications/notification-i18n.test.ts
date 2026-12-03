@@ -77,3 +77,32 @@ it('announces a reported incident with its phase and message, never a measured d
     }),
   ).toBe('✅ Homora · Incidente resolvido\nNAS\nSituação: Resolvido\nVoltou\nDuração: 1 min 30 s');
 });
+
+describe('remote agent silence', () => {
+  const silent: NotificationEvent = {
+    event: 'down',
+    service: { id: 0, name: 'Branch office', category: '' },
+    status: 'unavailable',
+    reason: 'agent-silent',
+    httpStatus: null,
+    latencyMs: null,
+    at: '2026-12-02T12:00:00.000Z',
+    agent: { monitors: 7 },
+  };
+
+  it('names the agent and how many monitors it holds, in both languages', () => {
+    expect(notificationText('en', silent)).toBe(
+      '🔴 Homora · Remote agent stopped reporting\nBranch office\nDetails: no report from the agent for 5 minutes\nMonitors: 7',
+    );
+    expect(
+      notificationText('pt-BR', {
+        ...silent,
+        event: 'up',
+        status: 'available',
+        reason: 'agent-reporting',
+      }),
+    ).toBe(
+      '✅ Homora · Agente remoto voltou a reportar\nBranch office\nDetalhes: relatórios recebidos\nMonitores: 7',
+    );
+  });
+});

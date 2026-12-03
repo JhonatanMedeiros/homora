@@ -95,7 +95,10 @@ export function createDockerPush(sqlite: DatabaseSync) {
     list() {
       const rows = sqlite
         .prepare(
-          'SELECT id,name,revoked,created_at AS createdAt,received_at AS receivedAt,inventory_version AS inventoryVersion FROM docker_push_sources ORDER BY name',
+          `SELECT id,name,revoked,created_at AS createdAt,received_at AS receivedAt,inventory_version AS inventoryVersion,
+             checks_received_at AS checksReceivedAt,
+             (SELECT count(*) FROM agent_monitors a WHERE a.source_id=docker_push_sources.id) AS agentMonitors
+           FROM docker_push_sources ORDER BY name`,
         )
         .all() as {
         id: string;
@@ -104,6 +107,8 @@ export function createDockerPush(sqlite: DatabaseSync) {
         createdAt: number;
         receivedAt: number | null;
         inventoryVersion: number;
+        checksReceivedAt: number | null;
+        agentMonitors: number;
       }[];
       return rows.map((row) => ({
         ...row,
@@ -118,6 +123,8 @@ export function createDockerPush(sqlite: DatabaseSync) {
             .run(id).changes === 1;
         if (changed) {
           sqlite.prepare('DELETE FROM docker_push_state WHERE source_id=?').run(id);
+          // Its monitors and their history stay; with no source they read as unknown (ADR 0045).
+          sqlite.prepare('DELETE FROM agent_checks WHERE source_id=?').run(id);
           record(sqlite, actor, 'docker-source-revoke', id);
         }
         return changed;
@@ -173,13 +180,20 @@ export function createDockerPush(sqlite: DatabaseSync) {
         const token = randomBytes(32).toString('hex');
         const result = sqlite
           .prepare(
-            'UPDATE docker_push_sources SET token_hash=?,inventory=NULL,received_at=NULL,inventory_version=inventory_version+1 WHERE id=? AND revoked=0',
+            'UPDATE docker_push_sources SET token_hash=?,inventory=NULL,received_at=NULL,inventory_version=inventory_version+1,checks_received_at=CASE WHEN checks_received_at IS NULL THEN NULL ELSE ? END WHERE id=? AND revoked=0',
           )
-          .run(digest(token), id);
+          .run(digest(token), Date.now(), id);
         if (result.changes !== 1) return null;
         // The source stays enabled for container state; what the old token sent is discarded.
         sqlite
           .prepare('UPDATE docker_push_state SET payload=NULL,received_at=NULL WHERE source_id=?')
+          .run(id);
+        // Accepted checks keep their monitors; their last results came from the old token. The
+        // agent gets one freshness window to start with the new token before it counts as silent.
+        sqlite
+          .prepare(
+            'UPDATE agent_checks SET reason=NULL,latency_ms=NULL,http_status=NULL,cert_expires_at=NULL,agent_at=NULL,received_at=NULL WHERE source_id=?',
+          )
           .run(id);
         record(sqlite, actor, 'docker-source-rotate', id);
         return token;
@@ -188,6 +202,12 @@ export function createDockerPush(sqlite: DatabaseSync) {
     remove(id: string, actor?: Actor) {
       return transaction(sqlite, () => {
         sqlite.prepare('DELETE FROM docker_push_state WHERE source_id=?').run(id);
+        // The monitors fed by this agent go with it, history included, as deleting a probe does.
+        sqlite
+          .prepare(
+            'DELETE FROM monitors WHERE id IN (SELECT monitor_id FROM agent_monitors WHERE source_id=?)',
+          )
+          .run(id);
         const changed =
           sqlite.prepare('DELETE FROM docker_push_sources WHERE id=?').run(id).changes === 1;
         if (changed) record(sqlite, actor, 'docker-source-remove', id);

@@ -234,39 +234,43 @@ it('names a probe event as a probe', async () => {
   expect(screen.getByText('probe')).toBeTruthy();
 });
 
-it('shows one measurement alert that says it is not a service outage', async () => {
-  setLocale('en');
+/** One unread measurement alert, measured by Homora or, when named, by a remote agent. */
+function stubMeasurement(serviceName: string, reason: string) {
+  const item = {
+    id: 1,
+    serviceId: null,
+    serviceName,
+    kind: 'measurement-down',
+    confirmedAt: 1700000000000,
+    startedAt: 1700000000000,
+    endedAt: null,
+    reason,
+    httpStatus: null,
+    readAt: null,
+  };
+  const body = JSON.stringify({ unread: 1, nextBefore: null, items: [item] });
   vi.stubGlobal(
     'fetch',
-    vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            unread: 1,
-            nextBefore: null,
-            items: [
-              {
-                id: 1,
-                serviceId: null,
-                serviceName: '',
-                kind: 'measurement-down',
-                confirmedAt: 1700000000000,
-                startedAt: 1700000000000,
-                endedAt: null,
-                reason: 'destination-blocked',
-                httpStatus: null,
-                readAt: null,
-              },
-            ],
-          }),
-        ),
-    ),
+    vi.fn<() => Promise<Response>>(() => Promise.resolve(new Response(body))),
   );
-  render(<AlertsBell onService={vi.fn()} />);
-  fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
+}
+
+it('shows one measurement alert that says it is not a service outage', async () => {
+  setLocale('en');
+  stubMeasurement('', 'destination-blocked');
+  render(<AlertsBell onService={vi.fn<() => void>()} />);
+  fireEvent.click(await screen.findByRole('button', { name: /1 unread/u }));
   expect(await screen.findByText('Monitoring')).toBeTruthy();
   expect(screen.getByText('Cannot measure')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /^Unread: Monitoring/ })).toBeNull();
-  expect(screen.getByText(/Not a service outage/)).toBeTruthy();
-  expect(screen.queryByText(/removed/i)).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Unread: Monitoring/u })).toBeNull();
+  expect(screen.getByText(/Not a service outage/u)).toBeTruthy();
+  expect(screen.queryByText(/removed/iu)).toBeNull();
+});
+
+it('names the remote agent on its measurement alert', async () => {
+  setLocale('en');
+  stubMeasurement('Branch office', 'agent-silent');
+  render(<AlertsBell onService={vi.fn<() => void>()} />);
+  fireEvent.click(await screen.findByRole('button', { name: /1 unread/u }));
+  expect(await screen.findByText('Agent Branch office')).toBeTruthy();
 });

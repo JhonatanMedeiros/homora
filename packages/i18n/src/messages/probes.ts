@@ -42,6 +42,9 @@ export const en = {
   'probes.remove': 'Delete {name}',
   'probes.uptime24h': '{value} in 24 hours',
   'probes.shared': 'Public',
+  'probes.viaAgent': 'Checked by the agent {name}',
+  'probes.agentHint':
+    'The agent {name} runs this check from its own network. Its type, address and interval are set on that host.',
 } as const;
 
 export const ptBR: Record<keyof typeof en, string> = {
@@ -87,4 +90,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'probes.remove': 'Excluir {name}',
   'probes.uptime24h': '{value} em 24 horas',
   'probes.shared': 'Pública',
+  'probes.viaAgent': 'Verificada pelo agente {name}',
+  'probes.agentHint':
+    'O agente {name} faz esta verificação a partir da própria rede. Tipo, endereço e intervalo são definidos naquele host.',
 };

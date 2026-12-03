@@ -33,6 +33,11 @@ export type Probe = Required<Omit<ProbeInput, 'checkType'>> & {
   checkType: CheckType;
   /** Shown on the public status page. */
   isPublic: boolean;
+  /**
+   * Set when a remote agent runs the check and reports it (ADR 0045). Its address is then empty:
+   * it stays on the agent's host, and only the name can be edited here.
+   */
+  agent: { sourceId: string; name: string } | null;
 };
 
 export const PROBE_NAME_MAX = 80;

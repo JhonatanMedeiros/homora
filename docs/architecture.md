@@ -151,6 +151,16 @@ token, keeping only the latest reading in `docker_push_state`. The mapping and c
 host serves them through the generic widget source route as `homora:docker-containers`. It does not feed monitoring,
 notifications, MCP or the device apps. See [ADR 0036](decisions/0036-docker-container-state.md).
 
+## Remote agent checks
+
+The agent (`apps/agent`) can run checks listed in a file on its own host, with the same check code as the backend
+(`@homora/checks`), and posts only keys, names, types, intervals and the latest reason per key to
+`POST /docker-push/checks`. `discovery/agent-checks.ts` stores them in `agent_checks`; a person accepts a check, which
+creates a monitor without an address linked through `agent_monitors`. The engine never probes those monitors: it records
+the agent's result once per receipt. `monitoring/measurers.ts` keeps one measurement guard per measurer (Homora and each
+agent), so an agent's broken network or silence never masks Homora's monitors, and silence opens one incident per agent
+that also notifies channels. See [ADR 0045](decisions/0045-remote-agent-checks.md).
+
 ## Initial Domain Model
 
 Service (name, URL, icon, group), group (name and position), integration (type, config, and secret reference), observation (status and timestamp), proposal (author, diff operations, base configuration version, expiration, and status), and audit event (actor, action, result, and timestamp).
@@ -357,9 +367,11 @@ Pure versus I/O: `check-body.ts`, `signature.ts` and the classification function
 
 Boundaries that deliberately stay outside: server composition and route registration (`app.ts`,
 `routes/`), schema and migrations (`packages/db`), and destination authorization, DNS pinning,
-redirect and TLS controls (`network/network-policy.ts`, `network/network-request.ts`), which probes call but cannot
-bypass. The MCP process only reads observations and never starts checks. No workspace package was
-created; see [ADR 0013](decisions/0013-monitoring-capability-boundary.md).
+redirect and TLS controls, which probes call but cannot bypass. The check execution and that destination policy live in
+`packages/checks` (`@homora/checks`) so the remote agent runs the same code; `network/network-policy.ts` and
+`network/network-request.ts` re-export them for the backend. The MCP process only reads observations and never starts
+checks. See [ADR 0013](decisions/0013-monitoring-capability-boundary.md) and
+[ADR 0045](decisions/0045-remote-agent-checks.md).
 
 ## Assessment and Architectural Priorities
 

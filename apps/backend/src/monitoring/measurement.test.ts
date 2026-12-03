@@ -30,7 +30,7 @@ const cycle = (outcomes: ('ok' | ServiceStatus['reason'])[], minute: number) =>
 function setup() {
   const db = new DatabaseSync(':memory:');
   db.exec(
-    `CREATE TABLE measurement_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,failing INTEGER NOT NULL,measured INTEGER NOT NULL,monitors TEXT NOT NULL DEFAULT '[]');`,
+    `CREATE TABLE measurement_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,failing INTEGER NOT NULL,measured INTEGER NOT NULL,monitors TEXT NOT NULL DEFAULT '[]',source_id TEXT);`,
   );
   const transitions: MeasurementTransition[] = [];
   const guard = createMeasurementGuard(db, (transition) => transitions.push(transition));

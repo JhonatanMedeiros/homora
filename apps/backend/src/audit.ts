@@ -78,6 +78,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'docker-source-remove',
     'docker-state-enable',
     'docker-state-disable',
+    'agent-check-accept',
   ],
 };
 const RESULTS_BY_OUTCOME: Record<AuditOutcome, readonly string[]> = {

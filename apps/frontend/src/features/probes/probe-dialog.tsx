@@ -113,7 +113,11 @@ function ProbeForm({
         <DialogTitle>
           {draft.id === undefined ? t('probes.dialog.addTitle') : t('probes.dialog.editTitle')}
         </DialogTitle>
-        <DialogDescription>{t('probes.dialog.description')}</DialogDescription>
+        <DialogDescription>
+          {draft.agent
+            ? t('probes.agentHint', { name: draft.agent.name })
+            : t('probes.dialog.description')}
+        </DialogDescription>
       </DialogHeader>
       <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-4">
@@ -130,96 +134,100 @@ function ProbeForm({
                 placeholder={t('probes.field.namePlaceholder')}
               />
             </Field>
-            <Field>
-              <FieldLabel htmlFor="probe-check">{t('form.checkType')}</FieldLabel>
-              <CheckTypePicker
-                id="probe-check"
-                value={checkType}
-                onChange={(next) => {
-                  setCheckType(next);
-                  setAddress((current) => addressForCheckType(next, current) ?? '');
-                }}
-              />
-              <FieldDescription>{t(`check.hint.${checkType}`, { days: 14 })}</FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="probe-address">{t('probes.field.address')}</FieldLabel>
-              <Input
-                id="probe-address"
-                type="url"
-                required
-                maxLength={2048}
-                pattern={checkAddressPattern(checkType)}
-                autoComplete="off"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder={database ? `${checkType}://db.lan` : 'http://1.1.1.1'}
-              />
-              <FieldDescription>
-                {database
-                  ? t('check.address.database', { scheme: checkType })
-                  : t('probes.field.addressHint')}
-              </FieldDescription>
-            </Field>
-            {bodyCheck && (
-              <Field>
-                <FieldLabel htmlFor="probe-match">
-                  {t(checkType === 'json' ? 'check.match.json' : 'check.match.keyword')}
-                </FieldLabel>
-                <Input
-                  id="probe-match"
-                  required
-                  maxLength={CHECK_MATCH_MAX}
-                  autoComplete="off"
-                  value={match}
-                  onChange={(event) => setMatch(event.target.value)}
-                />
-              </Field>
-            )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="probe-interval">{t('form.interval')}</FieldLabel>
-                <Input
-                  id="probe-interval"
-                  type="number"
-                  inputMode="numeric"
-                  min={CHECK_INTERVAL_MIN}
-                  max={CHECK_INTERVAL_MAX}
-                  value={interval}
-                  onChange={(event) => setInterval(event.target.value)}
-                />
-                <FieldDescription>
-                  {t('form.intervalHint', {
-                    min: CHECK_INTERVAL_MIN,
-                    max: CHECK_INTERVAL_MAX,
-                  })}
-                </FieldDescription>
-              </Field>
-              {usesStatus && (
+            {draft.agent ? null : (
+              <>
                 <Field>
-                  <FieldLabel htmlFor="probe-status">{t('form.expectedStatus')}</FieldLabel>
-                  <Input
-                    id="probe-status"
-                    autoComplete="off"
-                    maxLength={3}
-                    value={expectedStatus}
-                    onChange={(event) => setExpectedStatus(event.target.value)}
-                    placeholder="200"
+                  <FieldLabel htmlFor="probe-check">{t('form.checkType')}</FieldLabel>
+                  <CheckTypePicker
+                    id="probe-check"
+                    value={checkType}
+                    onChange={(next) => {
+                      setCheckType(next);
+                      setAddress((current) => addressForCheckType(next, current) ?? '');
+                    }}
                   />
+                  <FieldDescription>{t(`check.hint.${checkType}`, { days: 14 })}</FieldDescription>
                 </Field>
-              )}
-            </div>
-            <Field orientation="horizontal" className="items-start rounded-lg border p-3">
-              <Checkbox
-                id="probe-private"
-                checked={allowPrivate}
-                onCheckedChange={(checked) => setAllowPrivate(checked === true)}
-              />
-              <div className="flex flex-col gap-1">
-                <FieldLabel htmlFor="probe-private">{t('form.allowPrivate')}</FieldLabel>
-                <FieldDescription>{t('form.allowPrivateHint')}</FieldDescription>
-              </div>
-            </Field>
+                <Field>
+                  <FieldLabel htmlFor="probe-address">{t('probes.field.address')}</FieldLabel>
+                  <Input
+                    id="probe-address"
+                    type="url"
+                    required
+                    maxLength={2048}
+                    pattern={checkAddressPattern(checkType)}
+                    autoComplete="off"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder={database ? `${checkType}://db.lan` : 'http://1.1.1.1'}
+                  />
+                  <FieldDescription>
+                    {database
+                      ? t('check.address.database', { scheme: checkType })
+                      : t('probes.field.addressHint')}
+                  </FieldDescription>
+                </Field>
+                {bodyCheck && (
+                  <Field>
+                    <FieldLabel htmlFor="probe-match">
+                      {t(checkType === 'json' ? 'check.match.json' : 'check.match.keyword')}
+                    </FieldLabel>
+                    <Input
+                      id="probe-match"
+                      required
+                      maxLength={CHECK_MATCH_MAX}
+                      autoComplete="off"
+                      value={match}
+                      onChange={(event) => setMatch(event.target.value)}
+                    />
+                  </Field>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="probe-interval">{t('form.interval')}</FieldLabel>
+                    <Input
+                      id="probe-interval"
+                      type="number"
+                      inputMode="numeric"
+                      min={CHECK_INTERVAL_MIN}
+                      max={CHECK_INTERVAL_MAX}
+                      value={interval}
+                      onChange={(event) => setInterval(event.target.value)}
+                    />
+                    <FieldDescription>
+                      {t('form.intervalHint', {
+                        min: CHECK_INTERVAL_MIN,
+                        max: CHECK_INTERVAL_MAX,
+                      })}
+                    </FieldDescription>
+                  </Field>
+                  {usesStatus && (
+                    <Field>
+                      <FieldLabel htmlFor="probe-status">{t('form.expectedStatus')}</FieldLabel>
+                      <Input
+                        id="probe-status"
+                        autoComplete="off"
+                        maxLength={3}
+                        value={expectedStatus}
+                        onChange={(event) => setExpectedStatus(event.target.value)}
+                        placeholder="200"
+                      />
+                    </Field>
+                  )}
+                </div>
+                <Field orientation="horizontal" className="items-start rounded-lg border p-3">
+                  <Checkbox
+                    id="probe-private"
+                    checked={allowPrivate}
+                    onCheckedChange={(checked) => setAllowPrivate(checked === true)}
+                  />
+                  <div className="flex flex-col gap-1">
+                    <FieldLabel htmlFor="probe-private">{t('form.allowPrivate')}</FieldLabel>
+                    <FieldDescription>{t('form.allowPrivateHint')}</FieldDescription>
+                  </div>
+                </Field>
+              </>
+            )}
             <Field orientation="horizontal" className="items-start rounded-lg border p-3">
               <Checkbox
                 id="probe-public"

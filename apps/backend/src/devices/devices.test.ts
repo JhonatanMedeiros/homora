@@ -79,12 +79,14 @@ describe('device tokens', () => {
 
   it('reads outages and maintenance of the cards', async () => {
     const headers = { origin, cookie: context.cookie };
+    // The monitor checks a new card at once. A private address without consent is refused before
+    // any network call, so no real lookup can fail and open an incident while the test reads.
     const { id } = (
       await context.app.inject({
         method: 'POST',
         url: '/api/services',
         headers,
-        payload: { name: 'Backup', url: 'https://backup.example.com', category: 'Home' },
+        payload: { name: 'Backup', url: 'http://10.0.0.20', category: 'Home' },
       })
     ).json<{ id: number }>();
     const startsAt = Date.now() + 3_600_000;

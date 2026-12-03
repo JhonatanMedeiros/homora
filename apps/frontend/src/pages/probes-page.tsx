@@ -35,6 +35,17 @@ import { t } from '@/i18n';
 import { isPrivateHost } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
 
+/** What a probe checks: its address, or the remote agent that checks it without one here. */
+function ProbeTarget({ probe }: { probe: Probe }) {
+  if (probe.agent)
+    return (
+      <p className="truncate text-sm text-muted-foreground">
+        {t('probes.viaAgent', { name: probe.agent.name })}
+      </p>
+    );
+  return <p className="truncate font-mono text-sm text-muted-foreground">{probe.address}</p>;
+}
+
 /** Manage › Probes: what Homora checks without a card in Services. */
 function ProbeActions({
   probe,
@@ -156,9 +167,7 @@ export function ProbesPage() {
                     <Badge variant="secondary">{t(`check.type.${probe.checkType}`)}</Badge>
                     {probe.isPublic && <Badge variant="outline">{t('probes.shared')}</Badge>}
                   </div>
-                  <p className="truncate font-mono text-sm text-muted-foreground">
-                    {probe.address}
-                  </p>
+                  <ProbeTarget probe={probe} />
                   {view.note && <p className="text-sm text-muted-foreground">{view.note}</p>}
                 </div>
                 {summary && typeof summary.uptimePct === 'number' && (
