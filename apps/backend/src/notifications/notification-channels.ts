@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { supportedLocales, type Locale } from '@homora/i18n';
 import { hasSealedValues, type createVault } from '../vault.js';
 
-export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord'] as const;
+export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord', 'slack'] as const;
 type ChannelType = (typeof CHANNEL_TYPES)[number];
 export type NotificationChannel = {
   id: number;
@@ -115,6 +115,16 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
         )
       )
         throw new Error('Invalid destination');
+      if (
+        data.type === 'slack' &&
+        !(
+          url.hostname === 'hooks.slack.com' &&
+          /^\/services\/[^/]+/.test(url.pathname) &&
+          !url.search &&
+          !url.port
+        )
+      )
+        throw new Error('Invalid destination');
       if (data.type === 'ntfy' && (url.pathname.replace(/\/+$/, '') === '' || url.search))
         throw new Error('Invalid destination');
     } else if (
@@ -134,7 +144,7 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
         data.type,
         sealed,
         Number(data.enabled),
-        Number(data.allowPrivate),
+        Number(data.allowPrivate && data.type !== 'slack'),
         Number(data.includeUrl),
         data.locale ?? old.locale,
         old.id,
@@ -150,7 +160,7 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
         data.type,
         sealed,
         Number(data.enabled),
-        Number(data.allowPrivate),
+        Number(data.allowPrivate && data.type !== 'slack'),
         Number(data.includeUrl),
         data.locale ?? 'en',
         new Date().toISOString(),

@@ -6,7 +6,7 @@ import { listOf, objectOf, readJson } from '@/lib/response';
 type Channel = {
   id: number;
   name: string;
-  type: 'webhook' | 'telegram' | 'ntfy' | 'discord';
+  type: 'webhook' | 'telegram' | 'ntfy' | 'discord' | 'slack';
   locale: Locale;
   enabled: boolean;
   allowPrivate: boolean;

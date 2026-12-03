@@ -26,7 +26,7 @@ const down: ServiceStatus = {
 const base = { enabled: true, allowPrivate: false, includeUrl: false };
 const DISCORD = 'https://discord.com/api/webhooks/123456789/abc-DEF_ghi';
 
-function setup() {
+function setup(log?: import('../logger.js').Log) {
   const dir = mkdtempSync(join(tmpdir(), 'homora-channels-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);
@@ -35,7 +35,7 @@ function setup() {
   db.prepare(
     "INSERT INTO services(id,url,category,description) VALUES(1,'https://service.example','Home','')",
   ).run();
-  return { notifier: createNotifications(db, createVault(path)), dir };
+  return { notifier: createNotifications(db, createVault(path), log), dir };
 }
 afterEach(() => vi.restoreAllMocks());
 
@@ -72,6 +72,65 @@ describe('ntfy and Discord channels', () => {
       ).toBeTruthy();
     } finally {
       notifier.stop();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('validates Slack destinations and keeps the URL secret', () => {
+    const { notifier, dir } = setup();
+    try {
+      const destination = 'https://hooks.slack.com/services/T/B/example';
+      const save = (url: string) =>
+        notifier.save({ name: 's', ...base, type: 'slack', destination: url, allowPrivate: true });
+      expect(save(destination)).toMatchObject({ type: 'slack', allowPrivate: false });
+      expect(JSON.stringify(notifier.list())).not.toContain(destination);
+      for (const url of [
+        'http://hooks.slack.com/services/T/B/example',
+        'https://example.com/services/T/B/example',
+        'https://127.0.0.1/services/T/B/example',
+        'https://hooks.slack.com/other',
+      ]) {
+        expect(() => save(url)).toThrow('Invalid destination');
+      }
+    } finally {
+      notifier.stop();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('escapes Slack messages and rejects unsuccessful responses', async () => {
+    const lines: string[] = [];
+    const { createLogger } = await import('../logger.js');
+    const log = createLogger({ stream: { write: (line) => lines.push(line) } });
+    const { notifier, dir } = setup(log);
+    const send = vi
+      .spyOn(network, 'getAuthorizedResponse')
+      .mockResolvedValue({ status: 200, body: 'ok' });
+    try {
+      const channel = notifier.save({
+        name: 's',
+        ...base,
+        type: 'slack',
+        includeUrl: true,
+        destination: 'https://hooks.slack.com/services/T/B/example',
+      })!;
+      notifier.publish([{ ...service, name: '<!channel> <@U123> & <#C123>' }], { 1: down });
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+      expect(JSON.parse(send.mock.calls[0]![2]!.jsonBody!)).toEqual({
+        text: '🔴 Homora · Service unavailable\n&lt;!channel&gt; &lt;@U123&gt; &amp; &lt;#C123&gt;\nDetails: server error · HTTP 502\nhttps://service.example',
+      });
+      expect(send.mock.calls[0]![1]).toEqual({
+        origins: ['https://hooks.slack.com'],
+        allowPrivate: false,
+      });
+      send.mockResolvedValue({ status: 200, body: 'invalid_payload' });
+      expect(await notifier.test(channel.id)).toBe('Delivery failed');
+      send.mockResolvedValue({ status: 403, body: 'error' });
+      expect(await notifier.test(channel.id)).toBe('HTTP 403');
+      expect(lines.join('')).toContain('notification delivery failed');
+      expect(lines.join('')).not.toContain('hooks.slack.com');
+    } finally {
+      await notifier.stop();
       rmSync(dir, { recursive: true, force: true });
     }
   });

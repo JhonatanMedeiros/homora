@@ -87,6 +87,13 @@ it('creates an ntfy channel with an optional token and a Discord channel without
   });
   fireEvent.click(screen.getByRole('button', { name: 'Save channel' }));
   await waitFor(() => expect(fetchMock.mock.calls[3][1].body).toContain('"type":"discord"'));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Slack' }));
+  fireEvent.change(screen.getByLabelText('Channel name'), { target: { value: 'Slack' } });
+  fireEvent.change(screen.getByLabelText('Slack incoming webhook URL'), {
+    target: { value: 'https://hooks.slack.com/services/T/B/example' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save channel' }));
+  await waitFor(() => expect(fetchMock.mock.calls[5][1].body).toContain('"type":"slack"'));
 });
 
 afterEach(() => {
