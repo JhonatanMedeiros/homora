@@ -9,6 +9,12 @@ import * as network from '../network/index.js';
 import { sendEmail } from './smtp-delivery.js';
 import type { createSmtpSettings } from './smtp-settings.js';
 
+// This test changes Node's process-wide TLS trust roots; use the isolated Vitest project.
+vi.mock('../network/index.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../network/index.js')>()),
+  authorizeHost: vi.fn<typeof import('../network/index.js').authorizeHost>(),
+}));
+
 function makeCertificate() {
   const dir = mkdtempSync(join(tmpdir(), 'homora-smtp-test-'));
   const key = join(dir, 'key.pem');
