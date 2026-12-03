@@ -15,6 +15,11 @@ export type { PushSource, SourceChange } from './push-source-model';
 
 function sourceStatus(source: PushSource) {
   if (source.revoked) return { label: t('push.status.revoked'), variant: 'secondary' } as const;
+  // An agent may run checks only, without Docker: its check reports show it is alive.
+  if (!source.receivedAt && source.checksReceivedAt)
+    return source.checksSilent
+      ? ({ label: t('push.status.stale'), variant: 'destructive' } as const)
+      : ({ label: t('push.status.online'), variant: 'success' } as const);
   if (!source.receivedAt) return { label: t('push.status.waiting'), variant: 'outline' } as const;
   if (source.stale) return { label: t('push.status.stale'), variant: 'destructive' } as const;
   return { label: t('push.status.online'), variant: 'success' } as const;

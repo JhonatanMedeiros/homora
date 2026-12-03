@@ -47,9 +47,7 @@ export function AgentCheckRow({
         <p className="font-mono text-sm text-muted-foreground tabular-nums">
           {check.key} · {t('agentChecks.every', { seconds: check.interval })}
         </p>
-        <p className="text-sm text-muted-foreground">
-          {status ? `${view.label} · ${detail}` : detail}
-        </p>
+        <p className="text-sm text-muted-foreground">{detail}</p>
       </div>
       {check.monitorId === null ? (
         <Button

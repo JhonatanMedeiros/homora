@@ -113,7 +113,11 @@ function ProbeForm({
         <DialogTitle>
           {draft.id === undefined ? t('probes.dialog.addTitle') : t('probes.dialog.editTitle')}
         </DialogTitle>
-        <DialogDescription>{t('probes.dialog.description')}</DialogDescription>
+        <DialogDescription>
+          {draft.agent
+            ? t('probes.agentHint', { name: draft.agent.name })
+            : t('probes.dialog.description')}
+        </DialogDescription>
       </DialogHeader>
       <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-4">
@@ -130,11 +134,7 @@ function ProbeForm({
                 placeholder={t('probes.field.namePlaceholder')}
               />
             </Field>
-            {draft.agent ? (
-              <p className="text-sm text-muted-foreground">
-                {t('probes.agentHint', { name: draft.agent.name })}
-              </p>
-            ) : (
+            {draft.agent ? null : (
               <>
                 <Field>
                   <FieldLabel htmlFor="probe-check">{t('form.checkType')}</FieldLabel>

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -22,9 +23,22 @@ export function AgentChecksDialog({
   onOpenChange: (open: boolean) => void;
   onAccepted: () => void | Promise<void>;
 }) {
+  // Opened from state, not a trigger, so the dialog cannot return focus by itself.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Dialog open={source !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-2xl">
+      <DialogContent
+        className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-2xl"
+        onOpenAutoFocus={() => {
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus();
+        }}
+      >
         {source && <AgentChecksContent key={source.id} source={source} onAccepted={onAccepted} />}
       </DialogContent>
     </Dialog>
