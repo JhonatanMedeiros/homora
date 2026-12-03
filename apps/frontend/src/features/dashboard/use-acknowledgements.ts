@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import type { Acknowledgement } from './acknowledgements';
+import { usePolling } from '@/hooks/use-polling';
 
 type Marks = Record<number, Acknowledgement>;
 
@@ -32,11 +33,7 @@ const json = { 'Content-Type': 'application/json' };
 /** Marks put on offline services ("seen" or muted for a while), refreshed every minute. */
 export function useAcknowledgements() {
   const current = useSyncExternalStore(subscribe, () => marks);
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => void load(), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  usePolling(() => load(), 60_000);
   const acknowledge = useCallback(
     async (ids: number[], incidents: Record<number, number | undefined>, muteMinutes?: number) => {
       try {

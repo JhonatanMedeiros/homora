@@ -8,6 +8,7 @@ import type {
   HostNode,
 } from '@/features/hosts/hosts';
 import { listOf, objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 type Connection = { id: number; name: string; type: string };
 
@@ -80,14 +81,13 @@ export function useHostInventory(enabled: boolean, needed: number[]) {
   }, [key, load, connectionsLoaded]);
   // Re-reads the (30 s cached) inventory once a minute, like the monitor status, so the offline
   // banner follows reality. A failed refresh turns the state into "unknown", never "offline".
-  useEffect(() => {
-    if (!key) return;
-    const timer = window.setInterval(
-      () => key.split(',').forEach((id) => void load(Number(id), false, true)),
-      60_000,
-    );
-    return () => window.clearInterval(timer);
-  }, [key, load]);
+  usePolling(
+    async () => {
+      await Promise.all(key.split(',').map((id) => load(Number(id), false, true)));
+    },
+    60_000,
+    { enabled: Boolean(key), immediate: false, resetKey: key },
+  );
 
   return { connections, connectionsLoaded, inventories, reload: load };
 }

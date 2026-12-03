@@ -79,6 +79,8 @@ it('upgrades the monitoring view without changing cards, probes or history', asy
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DELETE FROM __drizzle_migrations WHERE created_at >= 1794900000000;
     `);
     first.close();
@@ -127,7 +129,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const latest = sqlite
       // Undo the OIDC migration and every migration after it.
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 7',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 8',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -142,13 +144,15 @@ it('adds the sign-in provider settings without touching the account or its links
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(8);
+      expect(upgraded.migrations.appliedNow).toBe(9);
       expect(db.prepare('SELECT providerId, userId FROM account').get()).toEqual({
         providerId: 'oidc-0123456789abcdef',
         userId: 'u',
@@ -245,7 +249,7 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     // The layout tables, the Summary widgets and every later migration are undone.
     const before = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 6',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 7',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -259,13 +263,15 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
       DROP TABLE device_tokens;
       DROP TABLE summary_layout_items;
       DROP TABLE summary_layouts;
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DELETE FROM __drizzle_migrations WHERE created_at >= ${before.at};
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(7);
+      expect(upgraded.migrations.appliedNow).toBe(8);
       expect(db.prepare('SELECT id,name,size,position FROM page_widgets WHERE id=7').get()).toEqual(
         { id: 7, name: 'Kitchen', size: 'wide', position: 3 },
       );
@@ -308,7 +314,7 @@ it('adds device tokens without touching existing monitors', async () => {
     // The migration that creates `device_tokens`, and the ones after it, are undone.
     const latest = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 4',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 5',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -319,13 +325,15 @@ it('adds device tokens without touching existing monitors', async () => {
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
       DROP TABLE device_tokens;
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(5);
+      expect(upgraded.migrations.appliedNow).toBe(6);
       expect(db.prepare('SELECT name FROM monitors WHERE id=101').get()).toEqual({ name: 'card' });
       expect(db.prepare('SELECT COUNT(*) AS n FROM device_tokens').get()).toEqual({ n: 0 });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
@@ -353,13 +361,15 @@ it('adds opt-in container state without touching existing Docker sources', async
       ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
       DROP TABLE docker_push_state;
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DELETE FROM __drizzle_migrations WHERE created_at >= 1796043081088;
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(4);
+      expect(upgraded.migrations.appliedNow).toBe(5);
       expect(
         db
           .prepare('SELECT name,inventory_version AS version,inventory FROM docker_push_sources')
@@ -392,6 +402,8 @@ async function withIncidentUpdatesUpgrade(
   try {
     const first = createDatabase(path);
     getSqliteHandle(first.db).exec(`
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DROP TABLE smtp_settings;
       ${UNDO_AGENT_CHECKS}
       ${UNDO_INCIDENT_UPDATES}
@@ -414,7 +426,7 @@ async function withIncidentUpdatesUpgrade(
 
 it('keeps every existing incident automatic when incident updates arrive', async () => {
   await withIncidentUpdatesUpgrade((db, appliedNow) => {
-    expect(appliedNow).toBe(3);
+    expect(appliedNow).toBe(4);
     expect(
       db
         .prepare(
@@ -472,11 +484,13 @@ it('allows one open reported incident per monitor and checks incident updates', 
 function createBeforeAgentChecks(path: string) {
   const first = createDatabase(path);
   const sqlite = getSqliteHandle(first.db);
-  // Undo the agent checks migration and the later SMTP migration.
+  // Undo the agent checks migration and the later SMTP + index migrations.
   const latest = sqlite
-    .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 1')
+    .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 2')
     .get() as { at: number };
   sqlite.exec(`
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DROP TABLE smtp_settings;
       ${UNDO_AGENT_CHECKS}
       INSERT INTO docker_push_sources(id,name,token_hash,created_at,received_at,inventory_version,inventory) VALUES('s','NAS','hash',1,2,3,'{"containers":[]}');
@@ -499,7 +513,7 @@ it('adds remote agent checks without touching sources or measurement incidents',
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
       expect(
         db
           .prepare(
@@ -543,22 +557,96 @@ it('adds SMTP settings without changing existing notification channels', async (
   try {
     const first = createDatabase(path);
     const sqlite = getSqliteHandle(first.db);
+    const latest = sqlite
+      .prepare(
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 1',
+      )
+      .get() as { at: number };
     sqlite.exec(`
       INSERT INTO notification_channels(name,type,secret,enabled,allow_private,include_url,created_at) VALUES('Existing','discord','sealed-placeholder',1,0,0,'2026-01-01');
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
       DROP TABLE smtp_settings;
-      DELETE FROM __drizzle_migrations WHERE created_at = (SELECT MAX(created_at) FROM __drizzle_migrations);
+      DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(upgraded.migrations.appliedNow).toBe(2);
       expect(db.prepare('SELECT name,type,secret FROM notification_channels').get()).toEqual({
         name: 'Existing',
         type: 'discord',
         secret: 'sealed-placeholder',
       });
       expect(db.prepare('SELECT COUNT(*) AS n FROM smtp_settings').get()).toEqual({ n: 0 });
+      expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    } finally {
+      upgraded.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+it('adds incident ended_at and uptime rollup hour indexes without touching existing rows', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'homora-index-migration-'));
+  const path = join(directory, 'test.sqlite');
+  try {
+    const first = createDatabase(path);
+    const sqlite = getSqliteHandle(first.db);
+    expect(sqlite.prepare('PRAGMA busy_timeout').get()).toEqual({ timeout: 5000 });
+    const latest = sqlite
+      .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1')
+      .get() as { at: number };
+    sqlite.exec(`
+      INSERT INTO monitors(id,name) VALUES(101,'API');
+      INSERT INTO service_incidents(id,service_id,started_at,ended_at,reason,failed_checks)
+        VALUES(1,101,1000,2000,'no-response',2),(2,101,3000,NULL,'error-status',1);
+      INSERT INTO service_uptime_rollup(service_id,hour,up,down,unknown)
+        VALUES(101,3600000,59,1,0),(101,7200000,60,0,0);
+      DROP INDEX service_incidents_ended_idx;
+      DROP INDEX service_uptime_rollup_hour_idx;
+      DELETE FROM __drizzle_migrations WHERE created_at >= ${latest.at};
+    `);
+    first.close();
+    const upgraded = createDatabase(path);
+    try {
+      const db = getSqliteHandle(upgraded.db);
+      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(
+        db
+          .prepare(
+            'SELECT id,service_id,started_at,ended_at,reason FROM service_incidents ORDER BY id',
+          )
+          .all(),
+      ).toEqual([
+        { id: 1, service_id: 101, started_at: 1000, ended_at: 2000, reason: 'no-response' },
+        { id: 2, service_id: 101, started_at: 3000, ended_at: null, reason: 'error-status' },
+      ]);
+      expect(
+        db
+          .prepare(
+            'SELECT service_id,hour,up,down,unknown FROM service_uptime_rollup ORDER BY hour',
+          )
+          .all(),
+      ).toEqual([
+        { service_id: 101, hour: 3600000, up: 59, down: 1, unknown: 0 },
+        { service_id: 101, hour: 7200000, up: 60, down: 0, unknown: 0 },
+      ]);
+      expect(
+        db
+          .prepare(
+            "SELECT name FROM sqlite_master WHERE type='index' AND name IN ('service_incidents_ended_idx','service_uptime_rollup_hour_idx') ORDER BY name",
+          )
+          .all(),
+      ).toEqual([
+        { name: 'service_incidents_ended_idx' },
+        { name: 'service_uptime_rollup_hour_idx' },
+      ]);
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     } finally {
       upgraded.close();

@@ -5,6 +5,7 @@ import type { CardWidgetState } from './use-card-widgets';
 import { t } from '@/i18n';
 import { getWidgetUI } from './widget-ui-registry';
 import { listOf, objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 export type PageWidget = {
   id: number;
@@ -71,10 +72,9 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
       active = false;
     };
   }, [reload]);
-  useEffect(() => {
-    const controller = new AbortController();
-    let timer: number;
-    const cycle = async () => {
+  const connectedPollKey = useMemo(() => ({ widgets, connections }), [widgets, connections]);
+  usePolling(
+    async (signal) => {
       const connected = widgets.filter(
         (widget) => widget.connectionId !== null && widget.version === 1,
       );
@@ -91,7 +91,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
           const [id, endpoint] = key.split(':');
           try {
             const response = await fetch(`/api/connections/${id}/${endpoint}`, {
-              signal: controller.signal,
+              signal,
             });
             if (!response.ok) throw new Error();
             results.set(key, (await readJson(response, objectOf<{ data: unknown }>())).data);
@@ -100,7 +100,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
           }
         }),
       );
-      if (controller.signal.aborted) return;
+      if (signal.aborted) return;
       const next: Record<number, CardWidgetState> = {};
       for (const item of connected) {
         const widget = {
@@ -141,14 +141,10 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
         }
       }
       setReadings(next);
-      timer = window.setTimeout(() => void cycle(), 60_000);
-    };
-    void cycle();
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [widgets, connections]);
+    },
+    60_000,
+    { resetKey: connectedPollKey },
+  );
   const current = widgets.filter((item) => item.pageId === pageId);
   async function change(url: string, method: string, body?: unknown) {
     if (busy) return false;

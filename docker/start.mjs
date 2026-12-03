@@ -1,23 +1,77 @@
 import { spawn } from 'node:child_process';
-import { isIP } from 'node:net';
 import { writeFileSync } from 'node:fs';
+import { isIP } from 'node:net';
+import { resolve } from 'node:path';
 
-// nginx accepts a single IP or CIDR, never arbitrary configuration text.
-const proxy = process.env.HOMORA_TRUSTED_PROXY || '127.0.0.1';
-const [address, prefix, ...extra] = proxy.split('/');
-const family = isIP(address);
-if (
-  !family ||
-  extra.length > 0 ||
-  (prefix !== undefined && (!/^\d+$/.test(prefix) || Number(prefix) > (family === 4 ? 32 : 128)))
-) {
-  console.error('HOMORA_TRUSTED_PROXY must be an IP address or CIDR.');
-  process.exit(1);
+export const CONTENT_SECURITY_POLICY = "frame-ancestors 'none'";
+
+export const SECURITY_HEADERS = [
+  ['X-Frame-Options', '$homora_frame_options'],
+  ['Content-Security-Policy', '$homora_csp'],
+  ['X-Content-Type-Options', '$homora_nosniff'],
+  ['Referrer-Policy', '$homora_referrer_policy'],
+  ['Permissions-Policy', '$homora_permissions_policy'],
+];
+
+export const SHUTDOWN_SIGNALS = {
+  node: 'SIGTERM',
+  nginx: 'SIGQUIT',
+};
+
+/** Validates HOMORA_TRUSTED_PROXY: nginx accepts a single IP or CIDR, never arbitrary config text. */
+export function isValidTrustedProxy(proxy) {
+  const [address, prefix, ...extra] = proxy.split('/');
+  const family = isIP(address);
+  return !(
+    !family ||
+    extra.length > 0 ||
+    (prefix !== undefined && (!/^\d+$/u.test(prefix) || Number(prefix) > (family === 4 ? 32 : 128)))
+  );
 }
-const config = `
+
+const formatSecurityHeaders = (indent) =>
+  SECURITY_HEADERS.map(([name, value]) => `${indent}add_header ${name} ${value} always;`).join(
+    '\n',
+  );
+
+function buildLocations() {
+  const locationHeaders = formatSecurityHeaders('      ');
+  return `    location = /api/appearance/background {
+      client_max_body_size 3m;
+      proxy_http_version 1.1;
+      proxy_pass http://127.0.0.1:3000;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location ~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$) {
+      client_max_body_size 1m;
+      proxy_http_version 1.1;
+      proxy_pass http://127.0.0.1:3000;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location /assets/ {
+      add_header Cache-Control "public, max-age=31536000, immutable" always;
+${locationHeaders}
+    }
+    location = /index.html {
+      add_header Cache-Control "no-cache" always;
+${locationHeaders}
+    }
+    location / { try_files $uri $uri/ /index.html; }`;
+}
+
+export function buildNginxConfig(proxy) {
+  const serverHeaders = formatSecurityHeaders('    ');
+  return `
 pid /tmp/homora-nginx.pid;
 error_log /dev/stderr warn;
 worker_processes 1;
+worker_shutdown_timeout 2s;
 events { worker_connections 1024; }
 http {
   include /etc/nginx/mime.types;
@@ -41,65 +95,86 @@ http {
     "" "strict-origin-when-cross-origin";
     default "";
   }
+  map $upstream_http_permissions_policy $homora_permissions_policy {
+    "" "camera=(), microphone=(), geolocation=()";
+    default "";
+  }
   server {
     listen 8080;
     server_name _;
+    server_tokens off;
     root /usr/share/nginx/html;
     index index.html;
-    add_header X-Frame-Options $homora_frame_options always;
-    add_header Content-Security-Policy $homora_csp always;
-    add_header X-Content-Type-Options $homora_nosniff always;
-    add_header Referrer-Policy $homora_referrer_policy always;
-    location = /api/appearance/background {
-      client_max_body_size 3m;
-      proxy_pass http://127.0.0.1:3000;
-      proxy_set_header Host $http_host;
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For $remote_addr;
-    }
-    location ~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$) {
-      client_max_body_size 1m;
-      proxy_pass http://127.0.0.1:3000;
-      proxy_set_header Host $http_host;
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For $remote_addr;
-    }
-    location / { try_files $uri $uri/ /index.html; }
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml;
+${serverHeaders}
+${buildLocations()}
   }
 }`;
-writeFileSync('/tmp/homora-nginx.conf', config, { mode: 0o600 });
-const env = {
-  ...process.env,
-  HOMORA_BIND_HOST: '127.0.0.1',
-  HOMORA_API_PORT: '3000',
-  HOMORA_WEB_PORT: '8080',
-  HOMORA_TRUST_PROXY: 'true',
-};
-const children = [
-  spawn('node', ['apps/backend/dist/server.js'], { env, stdio: 'inherit' }),
-  spawn('nginx', ['-c', '/tmp/homora-nginx.conf', '-g', 'daemon off;'], { env, stdio: 'inherit' }),
-];
-let stopping = false;
-function stop(code) {
-  if (stopping) return;
-  stopping = true;
-  process.exitCode = code;
-  for (const child of children) if (child.exitCode === null) child.kill('SIGTERM');
-  const timer = setTimeout(() => {
-    for (const child of children) if (child.exitCode === null) child.kill('SIGKILL');
-  }, 10000);
-  timer.unref();
 }
-for (const child of children) {
-  child.on('error', (error) => {
-    console.error(error.message);
-    stop(1);
-  });
-  child.on('exit', (code, signal) => {
-    if (!stopping) {
-      console.error(`Homora process exited (${signal || code})`);
-      stop(code || 1);
-    }
-  });
+
+export function createShutdownHandler(processes, { timeoutMs = 10000, setExitCode } = {}) {
+  let stopping = false;
+  return {
+    isStopping: () => stopping,
+    stop(code) {
+      if (stopping) return;
+      stopping = true;
+      if (setExitCode) setExitCode(code);
+      else process.exitCode = code;
+      for (const { child, stopSignal } of processes)
+        if (child.exitCode === null) child.kill(stopSignal);
+      const timer = setTimeout(() => {
+        for (const { child } of processes) if (child.exitCode === null) child.kill('SIGKILL');
+      }, timeoutMs);
+      timer.unref();
+    },
+  };
 }
-for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => stop(0));
+
+function main() {
+  const proxy = process.env.HOMORA_TRUSTED_PROXY || '127.0.0.1';
+  if (!isValidTrustedProxy(proxy)) {
+    console.error('HOMORA_TRUSTED_PROXY must be an IP address or CIDR.');
+    process.exit(1);
+  }
+  writeFileSync('/tmp/homora-nginx.conf', buildNginxConfig(proxy), { mode: 0o600 });
+  const env = {
+    ...process.env,
+    HOMORA_BIND_HOST: '127.0.0.1',
+    HOMORA_API_PORT: '3000',
+    HOMORA_WEB_PORT: '8080',
+    HOMORA_TRUST_PROXY: 'true',
+  };
+  const processes = [
+    {
+      child: spawn('node', ['apps/backend/dist/server.js'], { env, stdio: 'inherit' }),
+      stopSignal: SHUTDOWN_SIGNALS.node,
+    },
+    {
+      child: spawn('nginx', ['-c', '/tmp/homora-nginx.conf', '-g', 'daemon off;'], {
+        env,
+        stdio: 'inherit',
+      }),
+      stopSignal: SHUTDOWN_SIGNALS.nginx,
+    },
+  ];
+  const shutdown = createShutdownHandler(processes);
+  for (const { child } of processes) {
+    child.on('error', (error) => {
+      console.error(error.message);
+      shutdown.stop(1);
+    });
+    child.on('exit', (code, signal) => {
+      if (!shutdown.isStopping()) {
+        console.error(`Homora process exited (${signal || code})`);
+        shutdown.stop(code || 1);
+      }
+    });
+  }
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => shutdown.stop(0));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) main();

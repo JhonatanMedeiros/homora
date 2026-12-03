@@ -74,7 +74,6 @@ export function createInbox(db: DatabaseSync) {
       prune();
     },
     list(limit: number, before?: number) {
-      prune();
       const rows = db
         .prepare(
           `SELECT n.id, n.service_id AS serviceId, n.incident_id AS incidentId,

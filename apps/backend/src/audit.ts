@@ -102,6 +102,7 @@ export const ANONYMOUS_ACTOR = 'anonymous';
 export const SYSTEM_ACTOR = 'system';
 export const FAILED_LOGIN_WINDOW_MS = 15 * 60_000;
 const RETENTION_MS = 365 * 24 * 60 * 60_000;
+const PRUNE_INTERVAL_MS = 60 * 60_000;
 
 export type AuditInput = {
   actor: string;
@@ -142,15 +143,21 @@ export function createAuditLog(
   now: () => number = Date.now,
   log: Log = noopLog,
 ) {
-  try {
-    sqlite.prepare('DELETE FROM audit_events WHERE created_at < ?').run(now() - RETENTION_MS);
-  } catch (error) {
-    // Retention is best effort: old events stay a little longer.
-    log.warn({ err: error }, 'could not prune old audit events');
+  let lastPrunedAt = -Infinity;
+  function prune(at = now()) {
+    lastPrunedAt = at;
+    try {
+      sqlite.prepare('DELETE FROM audit_events WHERE created_at < ?').run(at - RETENTION_MS);
+    } catch (error) {
+      // Retention is best effort: old events stay a little longer.
+      log.warn({ err: error }, 'could not prune old audit events');
+    }
   }
+  prune();
   return {
     /** Records an event. A storage failure must never break the action being audited. */
     record(input: AuditInput) {
+      const at = now();
       try {
         sqlite
           .prepare(
@@ -161,7 +168,7 @@ export function createAuditLog(
             input.action,
             input.proposalId ?? null,
             input.result,
-            now(),
+            at,
             input.detail?.slice(0, 200) ?? null,
             input.ipAddress?.slice(0, 64) ?? null,
           );
@@ -169,6 +176,7 @@ export function createAuditLog(
         // Never throws into the audited action, but a lost security event is worth a line.
         log.error({ err: error, action: input.action }, 'could not record audit event');
       }
+      if (at - lastPrunedAt >= PRUNE_INTERVAL_MS) prune(at);
     },
     /** Failed sign-ins from one address inside the throttle window. */
     recentFailedLogins(ipAddress: string) {

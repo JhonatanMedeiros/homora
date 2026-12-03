@@ -3,6 +3,7 @@ import type { Probe, ProbeInput } from '@homora/shared';
 import { apiError, t } from '@/i18n';
 import type { ServiceStatus } from '@/lib/services';
 import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 const json = { 'Content-Type': 'application/json' };
 
@@ -48,25 +49,15 @@ export function useProbes() {
   const { probes, failed, refresh } = useProbeList();
   const [statuses, setStatuses] = useState<Record<number, ServiceStatus>>({});
 
-  useEffect(() => {
-    let active = true;
-    const load = () =>
-      fetch('/api/service-status')
-        .then((response) =>
-          response.ok ? readJson(response, mapOf(objectOf<ServiceStatus>())) : null,
-        )
-        .then((data) => {
-          if (active && data) setStatuses(data);
-        })
-        // Status is auxiliary: a probe without it simply reads "unknown".
-        .catch(() => {});
-    void load();
-    const timer = window.setInterval(() => void load(), 30_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
+  usePolling(async (signal) => {
+    try {
+      const response = await fetch('/api/service-status', { signal });
+      const data = response.ok ? await readJson(response, mapOf(objectOf<ServiceStatus>())) : null;
+      if (!signal.aborted && data) setStatuses(data);
+    } catch {
+      // Status is auxiliary: a probe without it simply reads "unknown".
+    }
+  }, 30_000);
 
   /** Saves a probe and, when it is new, resolves with it; throws a readable message on failure. */
   async function save(id: number | null, input: ProbeInput, isPublic: boolean): Promise<void> {

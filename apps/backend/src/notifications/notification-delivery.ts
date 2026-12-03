@@ -18,7 +18,36 @@ type NotificationCredentials = {
 };
 
 type Job = { channelId: number; event: NotificationEvent; url: string };
+type ChannelQueue = {
+  jobs: Job[];
+  working: boolean;
+  pending?: Promise<void>;
+};
+export type NotificationDeliveryOptions = {
+  /** Base delay in ms before the first retry (doubles on each retry). */
+  retryBaseDelayMs?: number;
+  /** Injectable sleep for fast deterministic tests. */
+  sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
+};
+
 const maxQueue = 100;
+const maxAttempts = 3;
+const defaultRetryBaseDelayMs = 150;
+
+function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
+  if (ms <= 0 || signal.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 /** Keeps outbound notification requests, retries, and queue lifecycle away from channel CRUD. */
 export function createNotificationDelivery(
@@ -32,11 +61,22 @@ export function createNotificationDelivery(
   },
   log: Log = noopLog,
   smtp?: ReturnType<typeof createSmtpSettings>,
+  options: NotificationDeliveryOptions = {},
 ) {
+  const retryBaseDelayMs = options.retryBaseDelayMs ?? defaultRetryBaseDelayMs;
+  const sleep = options.sleep ?? defaultSleep;
   let stopped = false;
-  let working = false;
-  let pending: Promise<void> | undefined;
-  const queue: Job[] = [];
+  const stopController = new AbortController();
+  const queues = new Map<number, ChannelQueue>();
+
+  function queueFor(channelId: number): ChannelQueue {
+    let entry = queues.get(channelId);
+    if (!entry) {
+      entry = { jobs: [], working: false };
+      queues.set(channelId, entry);
+    }
+    return entry;
+  }
 
   async function deliver(
     channel: NotificationChannel,
@@ -153,34 +193,42 @@ export function createNotificationDelivery(
     }
   }
 
-  async function attemptWithRetryDelay(channel: NotificationChannel, job: Job, tries: number) {
-    const result = await attempt(channel, job.event, job.url);
-    if (result && tries < 2 && channel.type === 'webhook' && credentials(channel).signingSecret) {
-      const delay = 1000 - (Date.now() % 1000);
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, delay);
-      });
-    }
-    return result;
+  async function deliverJob(job: Job, tries = 0): Promise<void> {
+    if (stopped || tries >= maxAttempts) return;
+    const channel = row(job.channelId);
+    if (!channel || !channel.enabled) return;
+    const failed = await attempt(channel, job.event, job.url);
+    if (!failed || tries + 1 >= maxAttempts || stopped) return;
+    const backoff = retryBaseDelayMs * 2 ** tries;
+    const signedWebhookDelay =
+      channel.type === 'webhook' && credentials(channel).signingSecret
+        ? 1000 - (Date.now() % 1000)
+        : 0;
+    await sleep(Math.max(backoff, signedWebhookDelay), stopController.signal);
+    return deliverJob(job, tries + 1);
   }
 
-  async function drain() {
-    if (working || stopped) return;
-    working = true;
+  async function drainNext(entry: ChannelQueue): Promise<void> {
+    if (stopped || entry.jobs.length === 0) return;
+    await deliverJob(entry.jobs.shift()!);
+    return drainNext(entry);
+  }
+
+  async function drain(channelId: number, entry: ChannelQueue) {
+    if (entry.working || stopped) return;
+    entry.working = true;
     try {
-      while (!stopped && queue.length > 0) {
-        const job = queue.shift()!;
-        for (let tries = 0; tries < 3 && !stopped; tries++) {
-          const channel = row(job.channelId);
-          if (!channel || !channel.enabled) break;
-          if (!(await attemptWithRetryDelay(channel, job, tries))) break;
-        }
-      }
+      await drainNext(entry);
     } catch (error) {
       // A storage or delivery failure never propagates to the monitor.
-      log.error({ err: error }, 'notification queue stopped on an unexpected error');
+      log.error(
+        { err: error, channel: channelId },
+        'notification queue stopped on an unexpected error',
+      );
     } finally {
-      working = false;
+      entry.working = false;
+      entry.pending = undefined;
+      if (entry.jobs.length === 0) queues.delete(channelId);
     }
   }
 
@@ -188,25 +236,31 @@ export function createNotificationDelivery(
     events: NotificationEvent[],
     services: readonly { id: number; url: string | null }[],
   ) {
+    if (stopped) return;
     const channels = db
       .prepare('SELECT id FROM notification_channels WHERE enabled=1 ORDER BY id')
       .all() as { id: number }[];
     for (const event of events)
       for (const channel of channels) {
-        if (queue.length >= maxQueue) {
+        const entry = queueFor(channel.id);
+        if (entry.jobs.length >= maxQueue) {
           log.warn({ channel: channel.id }, 'notification queue full; event dropped');
           db.prepare(
             "UPDATE notification_channels SET last_error='Queue full',failures=failures+1 WHERE id=?",
           ).run(channel.id);
           continue;
         }
-        queue.push({
+        entry.jobs.push({
           channelId: channel.id,
           event,
           url: services.find((service) => service.id === event.service.id)?.url ?? '',
         });
       }
-    if (!working) pending = drain();
+    for (const channel of channels) {
+      const entry = queues.get(channel.id);
+      if (entry && !entry.working && entry.jobs.length > 0)
+        entry.pending = drain(channel.id, entry);
+    }
   }
 
   function test(id: number) {
@@ -226,8 +280,14 @@ export function createNotificationDelivery(
 
   async function stop() {
     stopped = true;
-    queue.length = 0;
-    await pending;
+    stopController.abort();
+    const active: Promise<void>[] = [];
+    for (const entry of queues.values()) {
+      entry.jobs.length = 0;
+      if (entry.pending) active.push(entry.pending);
+    }
+    await Promise.all(active);
+    queues.clear();
   }
 
   return { publish, test, stop };

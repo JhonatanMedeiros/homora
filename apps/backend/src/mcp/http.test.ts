@@ -4,11 +4,16 @@ import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createDatabase } from '@homora/db';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { createApp } from '../app.js';
+import * as integrationConnections from '../integrations/integration-connections.js';
+import { createLogger } from '../logger.js';
 import { createTestSession } from '../test-support/test-auth.js';
 import { createVault } from '../vault.js';
+
+afterEach(() => vi.restoreAllMocks());
 
 it('authenticates each HTTP request, enforces scopes and revocation, and rejects hostile hosts and origins', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-http-'));
@@ -162,6 +167,130 @@ it('exposes remote push discovery over HTTP only to authorized MCP scopes', asyn
     ).toBe(true);
   } finally {
     await client.close();
+    await app.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 15000);
+
+async function reservePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((resolve) => {
+    probe.listen(0, '127.0.0.1', resolve);
+  });
+  const address = probe.address();
+  if (!address || typeof address === 'string') throw new Error('missing port');
+  const { port } = address;
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+  return port;
+}
+
+it('reuses the shared integration connections instance across MCP HTTP requests', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-reuse-'));
+  const path = join(dir, 'data.sqlite');
+  const db = createDatabase(path);
+  const { auth, cookie } = await createTestSession();
+  const port = await reservePort();
+  const createConnectionsSpy = vi.spyOn(integrationConnections, 'createIntegrationConnections');
+  const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
+  expect(createConnectionsSpy).toHaveBeenCalledTimes(1);
+  const agent = (
+    await app.inject({
+      method: 'POST',
+      url: '/api/agents',
+      headers: { cookie, origin: 'http://localhost:5173' },
+      payload: { name: 'reader', scopes: ['services:read'] },
+    })
+  ).json();
+  const client = new Client({ name: 'test', version: '1' });
+  try {
+    await app.listen({ port, host: '127.0.0.1' });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
+        requestInit: { headers: { authorization: `Bearer ${agent.token}` } },
+      }),
+    );
+    await client.callTool({ name: 'list_services' });
+    await client.callTool({ name: 'list_services' });
+    expect(createConnectionsSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    await client.close();
+    await app.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 15000);
+
+it('logs unexpected MCP HTTP errors and returns consistent errorBody responses', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-errors-'));
+  const path = join(dir, 'data.sqlite');
+  const db = createDatabase(path);
+  const { auth, cookie } = await createTestSession();
+  const port = await reservePort();
+  const lines: string[] = [];
+  const logger = createLogger({ level: 'error', stream: { write: (line) => lines.push(line) } });
+  const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, {
+    apiPort: port,
+    logger,
+  });
+  const agent = (
+    await app.inject({
+      method: 'POST',
+      url: '/api/agents',
+      headers: { cookie, origin: 'http://localhost:5173' },
+      payload: { name: 'reader', scopes: ['services:read'] },
+    })
+  ).json();
+  try {
+    const unauthorized = await app.inject({
+      method: 'POST',
+      url: '/mcp',
+      headers: { host: `127.0.0.1:${port}` },
+      payload: {},
+    });
+    expect(unauthorized.statusCode).toBe(401);
+    expect(unauthorized.json()).toEqual({
+      code: 'auth-required',
+      error: 'Authentication required.',
+    });
+
+    const badHost = await app.inject({
+      method: 'POST',
+      url: '/mcp',
+      headers: { host: 'evil.test', authorization: `Bearer ${agent.token}` },
+      payload: {},
+    });
+    expect(badHost.statusCode).toBe(403);
+    expect(badHost.json()).toEqual({
+      code: 'origin-not-allowed',
+      error: 'Origin not allowed.',
+    });
+
+    await app.listen({ port, host: '127.0.0.1' });
+    vi.spyOn(StreamableHTTPServerTransport.prototype, 'handleRequest').mockRejectedValueOnce(
+      new Error('simulated transport boom'),
+    );
+    const failed = await fetch(`http://127.0.0.1:${port}/mcp`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${agent.token}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    });
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toEqual({
+      code: 'internal-error',
+      error: 'An unexpected server error occurred.',
+    });
+    expect(lines.some((line) => line.includes('MCP HTTP request failed'))).toBe(true);
+    expect(lines.some((line) => line.includes('simulated transport boom'))).toBe(true);
+  } finally {
     await app.close();
     db.close();
     rmSync(dir, { recursive: true, force: true });

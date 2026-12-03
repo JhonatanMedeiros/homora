@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { Maintenance, MaintenanceOverview } from '@homora/shared';
 import { objectOf, readJson } from '@/lib/response';
+import { usePolling } from '@/hooks/use-polling';
 
 /**
  * Maintenance windows that are open now or still ahead. Auxiliary like the uptime: when they
@@ -12,30 +13,23 @@ export function useMaintenance() {
   const [version, setVersion] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    const load = () =>
-      fetch('/api/maintenance')
-        .then((response) => {
-          if (!response.ok) throw new Error();
-          return readJson(response, objectOf<MaintenanceOverview>());
-        })
-        .then((data) => {
-          if (!active) return;
-          if (Array.isArray(data?.windows)) setWindows(data.windows);
-          setLoaded(true);
-          setFailed(false);
-        })
-        .catch(() => {
-          if (active) setFailed(true);
-        });
-    void load();
-    const timer = window.setInterval(() => void load(), 60_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [version]);
+  usePolling(
+    async (signal) => {
+      try {
+        const response = await fetch('/api/maintenance', { signal });
+        if (!response.ok) throw new Error();
+        const data = await readJson(response, objectOf<MaintenanceOverview>());
+        if (signal.aborted) return;
+        if (Array.isArray(data?.windows)) setWindows(data.windows);
+        setLoaded(true);
+        setFailed(false);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      }
+    },
+    60_000,
+    { resetKey: version },
+  );
   const reload = useCallback(() => setVersion((value) => value + 1), []);
   return { windows, loaded, failed, reload };
 }

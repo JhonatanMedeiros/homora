@@ -71,4 +71,35 @@ describe('audit log query', () => {
     const [event] = audit.list().events;
     expect(event?.actor).toMatchObject({ type: 'agent', id: 'agent-7' });
   });
+
+  it('prunes expired events on startup and at most once per hour during record()', () => {
+    database = createDatabase(':memory:');
+    const sqlite = getSqliteHandle(database.db);
+    let clock = Date.parse('2026-11-11T12:00:00.000Z');
+    const DAY = 24 * 60 * 60_000;
+    const insertAt = (createdAt: number, detail: string) =>
+      sqlite
+        .prepare(
+          "INSERT INTO audit_events(actor,action,result,created_at,detail) VALUES('user:1','logout','ok',?,?)",
+        )
+        .run(createdAt, detail);
+
+    insertAt(clock - 366 * DAY, 'expired-startup');
+    insertAt(clock - 365 * DAY + 30 * 60_000, 'expires-in-30m');
+    const audit = createAuditLog(sqlite, () => clock);
+    expect(audit.list().events.map((event) => event.detail)).toEqual(['expires-in-30m']);
+
+    // 45 minutes later the second event is expired, but record() does not prune within the hour.
+    clock += 45 * 60_000;
+    audit.record({ actor: 'user:1', action: 'logout', result: 'ok', detail: 'within-hour' });
+    expect(audit.list().events.map((event) => event.detail)).toEqual([
+      'within-hour',
+      'expires-in-30m',
+    ]);
+
+    // After a full hour from the last prune, record() prunes expired events.
+    clock += 15 * 60_000;
+    audit.record({ actor: 'user:1', action: 'logout', result: 'ok', detail: 'after-hour' });
+    expect(audit.list().events.map((event) => event.detail)).toEqual(['after-hour', 'within-hour']);
+  });
 });
