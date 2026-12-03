@@ -48,6 +48,7 @@ export function usePushSources(onImported: () => void | Promise<void>) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<{ source: PushSource; action: SourceChange } | null>(null);
   const [message, setMessage] = useState('');
+  const [checking, setChecking] = useState<PushSource | null>(null);
 
   const load = useCallback(async () => {
     setSources(await fetchSources());
@@ -193,5 +194,7 @@ export function usePushSources(onImported: () => void | Promise<void>) {
     startReview,
     previewName,
     items,
+    checking,
+    setChecking,
   };
 }

@@ -1,6 +1,6 @@
 # ADR 0045: Checks from remote networks with the push agent
 
-**Status:** Accepted — implementation pending; validation on a real second network pending.
+**Status:** Accepted — implemented; validation on a real second network pending.
 
 **Date:** 2026-12-02
 
@@ -171,6 +171,8 @@ an alert or a public status entry because an agent said so.
   - `agent_monitors`: `monitor_id` (references `monitors`, cascade, primary key), `source_id`, `key`, unique
     `(source_id, key)`. The `monitors` row itself is an ordinary probe row with the reported name and type,
     `check_url` NULL and `is_public` false.
+  - `docker_push_sources.checks_received_at`: when the source last reported checks, so silence is measured per source
+    (a token rotation resets it to the rotation time).
 - **Accepting** (`POST /api/discovery/sources/:id/checks/:key/accept`, web session, audited) creates both rows in one
   transaction, checking that the source is not revoked and the key is in the current catalogue.
 - **An agent can only report for its own keys** by construction: keys are scoped by the source its token resolves to;

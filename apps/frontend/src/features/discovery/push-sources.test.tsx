@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PushSources } from './push-sources';
 import { setLocale } from '@/i18n';
 
@@ -97,7 +97,6 @@ it('requires an explicit dialog before rotating and cannot rotate a revoked sour
   vi.stubGlobal('fetch', fetchMock);
   render(<PushSources onImported={() => {}} />);
   await screen.findByText('Ativa');
-  const { within } = await import('@testing-library/react');
   const active = screen.getByText('Ativa').closest('li');
   const revoked = screen.getByText('Fonte antiga').closest('li');
   if (!active || !revoked) throw new Error('missing source');
@@ -151,4 +150,82 @@ it('turns container state on for one remote source and shows that nothing arrive
     `/api/discovery/sources/${id}/state`,
     expect.objectContaining({ method: 'PUT', body: '{"enabled":true}' }),
   );
+});
+
+const branchId = 'b'.repeat(32);
+const reportedCheck = (key: string, name: string, extra: object) => ({
+  key,
+  name,
+  type: 'http',
+  interval: 60,
+  reported: true,
+  monitorId: null,
+  lastResult: null,
+  ...extra,
+});
+
+const branch = {
+  id: branchId,
+  name: 'Branch office',
+  revoked: 0,
+  receivedAt: Date.now(),
+  stale: false,
+  checksReceivedAt: Date.now(),
+  agentMonitors: 0,
+  checksSilent: false,
+};
+
+const checksBody = (accepted: boolean) => ({
+  receivedAt: Date.now(),
+  checks: [
+    reportedCheck('nas-web', 'NAS web', {
+      monitorId: accepted ? 5 : null,
+      lastResult: {
+        status: 'unavailable',
+        reason: 'no-response',
+        latencyMs: null,
+        httpStatus: null,
+        receivedAt: Date.now(),
+        stale: false,
+      },
+    }),
+    reportedCheck('old', 'Old printer', { type: 'ping', reported: false }),
+  ],
+});
+
+/** A source with two reported checks; accepting `nas-web` makes it a monitor. */
+function stubAgentChecks() {
+  const calls: string[] = [];
+  let accepted = false;
+  const answer = (url: string, method: string): { status: number; body: unknown } => {
+    if (url === '/api/discovery/sources') return { status: 200, body: { sources: [branch] } };
+    if (method === 'GET') return { status: 200, body: checksBody(accepted) };
+    accepted = true;
+    return { status: 201, body: { monitorId: 5 } };
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
+      const method = init?.method ?? 'GET';
+      calls.push(`${method} ${url}`);
+      const { status, body } = answer(url, method);
+      return Promise.resolve(new Response(JSON.stringify(body), { status }));
+    }),
+  );
+  return calls;
+}
+
+it('lists the checks an agent reports and adds one as a monitor', async () => {
+  setLocale('en');
+  const calls = stubAgentChecks();
+  render(<PushSources onImported={vi.fn<() => void>()} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Checks reported by Branch office' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(await within(dialog).findByText('NAS web')).toBeTruthy();
+  expect(within(dialog).getByText('No longer reported by the agent')).toBeTruthy();
+  const dropped = within(dialog).getByRole('button', { name: 'Add Old printer as a monitor' });
+  expect(dropped.hasAttribute('disabled')).toBe(true);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Add NAS web as a monitor' }));
+  expect(await within(dialog).findByText('Monitor')).toBeTruthy();
+  expect(calls).toContain(`POST /api/discovery/sources/${branchId}/checks/nas-web/accept`);
 });
