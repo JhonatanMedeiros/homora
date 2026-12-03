@@ -126,8 +126,9 @@ refrain from advertising public network readiness prior to thorough validation.
       and P2 network destination controls.
 - [x] Surface unknown or offline states alongside last-check timestamps without blocking
       overall dashboard rendering.
-- [ ] Validate Proxmox integration against real cluster environments using read-only tokens
-      and valid TLS certificates, verifying handling of connectivity, certificate, and auth failures.
+- [ ] Verify handling of connectivity, certificate and authentication failures of the Proxmox
+      integration against a real cluster. The read path, a read-only token and a pinned CA are
+      validated live on Proxmox VE 9.3.1 since 2026-12-03.
 - [ ] Provide actionable cluster telemetry and explore reviewable card suggestions without
       unmediated automatic infrastructure changes.
 
@@ -144,7 +145,10 @@ DNS responses remain blocked, including IPv4-mapped IPv6 addresses; target origi
 strictly parsed from the configured URL. Health state is held in memory and initializes as unknown
 on backend startup. Automated tests validate network policy, scheduler logic, API contracts,
 migrations, and UI rendering; `pnpm check`, `pnpm build`, and `git diff --check` passed in task
-worktrees. Live tests against external production hosts and real Proxmox nodes remain open.
+worktrees. A production instance has checked real hosts and a real Proxmox node since
+2026-11-12, and the Proxmox read path is validated live (see the
+[integration record](integrations.md#live-validation-record-2026-12-03-sustained-production-use)).
+Failure scenarios remain open.
 
 ## P4 — MCP and Human-Governed Changes
 
@@ -652,8 +656,9 @@ connected through Streamable HTTP. Nothing real was connected.
 
 ### 4. Service-to-host map
 
-- [ ] Validation against a real read-only Proxmox. **Blocked** until an environment and
-      explicit authorization exist; phase 1–5 results above are simulated only.
+- [ ] Validation of the map itself against a real read-only Proxmox. The connection and the read
+      path are validated live (2026-12-03); the map is not exercised because no service-to-host
+      associations exist yet.
 
 ### 5. Demonstration and claims (partial, 2026-11-12)
 
@@ -670,10 +675,11 @@ connected through Streamable HTTP. Nothing real was connected.
 ### R4 completion status
 
 R4 is **not complete**. Stage 1 is done. Stages 2 and 3 are verified for the paths and limits
-recorded above. Stage 4 is blocked: it needs a real read-only Proxmox and explicit
-authorization, and nothing was marked validated from fixtures. Stage 5 has the written
-walkthrough but not publication. Acceptance criteria still unmet: live-only validation (stage 4)
-and the open items listed under stages 2 and 3.
+recorded above. Stage 4 no longer lacks an environment: a real read-only Proxmox connection is
+validated live (2026-12-03) and the read path is proven; the map itself is still unexercised, and
+nothing was marked validated from fixtures. Stage 5 has the written walkthrough but not
+publication. Acceptance criteria still unmet: live validation of the map (stage 4) and the open
+items listed under stages 2 and 3.
 
 ### MCP coverage follow-up (2026-11-13)
 

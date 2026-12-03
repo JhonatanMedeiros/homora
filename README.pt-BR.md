@@ -215,7 +215,8 @@ adicionar o que você já roda no Docker ou deixar um assistente de IA arrumar o
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
 NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada
 
-Todas são **somente leitura e experimentais**: validadas com mocks e respostas de exemplo, não com instalações reais. Veja
+Todas são **somente leitura**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale e TP-Link Omada foram validadas
+com instalações reais; as demais, com mocks e respostas de exemplo. Veja
 a [referência de integrações](docs/integrations.md#integration-status) e [como escrever uma](docs/adapters.md).
 
 ## Seguro por projeto

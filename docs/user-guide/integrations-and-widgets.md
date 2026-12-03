@@ -40,13 +40,14 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
 
-::: warning Experimental
-TP-Link Omada was built from API-only reports and has not been validated through Homora. Its Controller name must resolve
-from the Homora container and match the certificate (attach a private CA to the connection if needed), and client
-counts need client history enabled in the Controller.
+::: warning Check each one in your environment
+TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
+switches. Its Controller name must resolve from the Homora container and match the certificate (attach a private CA
+to the connection if needed), and client counts need client history enabled in the Controller.
 
-Integrations were validated with mocks and sample responses; only Coolify (v4.7.5) and Pi-hole were partly checked
-against real installations. Verify each connection in your environment. Exact limits and status are in the
+Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
+2026-12-03; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report
+only. Verify each connection in your environment. Exact limits and status are in the
 [integration reference](../integrations.md#integration-status).
 :::
 

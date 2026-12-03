@@ -33,8 +33,9 @@ per instance. See [ADR 0019](decisions/0019-widget-sdk.md) for placement and tra
 | Cloudflare                        | Zone and active counts.                                                                                                           |
 
 See [integration reference](integrations.md) for credentials, scope, versions and live-validation
-status. Most integrations remain unvalidated against real instances; Coolify and Pi-hole have
-only the partial evidence recorded there. A widget rendering does not establish live compatibility.
+status. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
+against live instances; the rest remain unvalidated and Pi-hole has only a user report. A widget
+rendering of a validated integration does not guarantee every option works.
 
 ## Tracking conventions
 
