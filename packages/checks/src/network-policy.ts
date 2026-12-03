@@ -3,6 +3,7 @@ import { BlockList, isIP } from 'node:net';
 
 type Address = { address: string; family: number };
 type Resolver = (hostname: string) => Promise<Address[]>;
+const defaultResolver: Resolver = (host) => resolveDns(host, { all: true, verbatim: true });
 export type DestinationPolicy = { origins: readonly string[]; allowPrivate: boolean };
 
 const forbidden = new BlockList();
@@ -88,7 +89,7 @@ function origin(value: string): URL {
 export async function authorizeDestination(
   destination: string,
   policy: DestinationPolicy,
-  resolver: Resolver = async (host) => resolveDns(host, { all: true, verbatim: true }),
+  resolver: Resolver = defaultResolver,
 ): Promise<{ url: URL; address: Address }> {
   const url = origin(destination);
   if (
@@ -103,6 +104,18 @@ export async function authorizeDestination(
   )
     throw new Error('Unauthorized destination.');
   const hostname = url.hostname.replaceAll(/^\[|\]$/g, '');
+  const address = await authorizeHost(hostname, policy.allowPrivate, resolver);
+  return { url, address };
+}
+
+/** Resolve and classify all answers before returning one pinned address. */
+export async function authorizeHost(
+  hostname: string,
+  allowPrivate: boolean,
+  resolver: Resolver = defaultResolver,
+): Promise<Address> {
+  if (!hostname || hostname.length > 253 || /[\s/@?#[\]\\]/u.test(hostname))
+    throw new Error('Invalid destination.');
   const ipFamily = isIP(hostname);
   const addresses: Address[] = ipFamily
     ? [{ address: hostname, family: ipFamily as 4 | 6 }]
@@ -120,7 +133,7 @@ export async function authorizeDestination(
       onlyPrivateNotAuthorized = false;
       return true;
     }
-    if (privateNetworks.check(classifiedAddress, version) && (mapped || !policy.allowPrivate)) {
+    if (privateNetworks.check(classifiedAddress, version) && (mapped || !allowPrivate)) {
       if (mapped) onlyPrivateNotAuthorized = false;
       return true;
     }
@@ -132,5 +145,5 @@ export async function authorizeDestination(
       // Set only when the one thing missing is the explicit "allow private network" consent.
       privateNetwork: onlyPrivateNotAuthorized && blocked,
     });
-  return { url, address: addresses[0] };
+  return addresses[0];
 }

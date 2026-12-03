@@ -15,6 +15,7 @@ export {
 export {
   type DestinationPolicy,
   authorizeDestination,
+  authorizeHost,
   isPrivateDestination,
 } from './network-policy.js';
 export {

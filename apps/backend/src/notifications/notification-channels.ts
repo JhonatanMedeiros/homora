@@ -1,9 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { supportedLocales, type Locale } from '@homora/i18n';
+import { mailbox } from './smtp-settings.js';
 import { hasSealedValues, type createVault } from '../vault.js';
 
-export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord', 'slack'] as const;
+export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord', 'slack', 'email'] as const;
 type ChannelType = (typeof CHANNEL_TYPES)[number];
 export type NotificationChannel = {
   id: number;
@@ -35,6 +36,7 @@ const channelSchema = z
     chatId: z.string().max(128).optional(),
     signingSecret: z.string().max(256).optional(),
     clearSigningSecret: z.boolean().optional(),
+    recipients: z.array(mailbox).min(1).max(5).optional(),
   })
   .strict();
 const secretsSchema = z
@@ -43,6 +45,7 @@ const secretsSchema = z
     token: z.string().max(256).optional(),
     chatId: z.string().max(128).optional(),
     signingSecret: z.string().max(256).optional(),
+    recipients: z.array(mailbox).min(1).max(5).optional(),
   })
   .strict();
 type Vault = ReturnType<typeof createVault>;
@@ -61,6 +64,7 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
     includeUrl: !!c.include_url,
     locale: c.locale,
     hasSecret: true,
+    ...(c.type === 'email' ? { recipients: credentials(c).recipients } : {}),
     createdAt: c.created_at,
     lastSentAt: c.last_sent_at,
     lastError: c.last_error,
@@ -77,25 +81,33 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
     if (id !== undefined && !old) return null;
     const previous = old && old.type === data.type ? credentials(old) : {};
     const secret =
-      data.type === 'telegram'
-        ? { token: data.token || previous.token, chatId: data.chatId || previous.chatId }
-        : data.type === 'ntfy'
-          ? {
-              destination: data.destination || previous.destination,
-              // An empty token on edit keeps the stored one; there is no way to clear it but replacing the channel.
-              token: data.token || previous.token,
-            }
-          : {
-              destination: data.destination || previous.destination,
-              ...(data.type === 'webhook'
-                ? {
-                    signingSecret: data.clearSigningSecret
-                      ? undefined
-                      : data.signingSecret || previous.signingSecret,
-                  }
-                : {}),
-            };
-    if (data.type !== 'telegram') {
+      data.type === 'email'
+        ? { recipients: data.recipients ?? previous.recipients }
+        : data.type === 'telegram'
+          ? { token: data.token || previous.token, chatId: data.chatId || previous.chatId }
+          : data.type === 'ntfy'
+            ? {
+                destination: data.destination || previous.destination,
+                // An empty token on edit keeps the stored one; there is no way to clear it but replacing the channel.
+                token: data.token || previous.token,
+              }
+            : {
+                destination: data.destination || previous.destination,
+                ...(data.type === 'webhook'
+                  ? {
+                      signingSecret: data.clearSigningSecret
+                        ? undefined
+                        : data.signingSecret || previous.signingSecret,
+                    }
+                  : {}),
+              };
+    if (data.type === 'email') {
+      if (
+        !secret.recipients ||
+        new Set(secret.recipients.map((r) => r.toLowerCase())).size !== secret.recipients.length
+      )
+        throw new Error('Invalid recipients');
+    } else if (data.type !== 'telegram') {
       if (!secret.destination) throw new Error('Destination required');
       const url = new URL(secret.destination);
       const secure = url.protocol === 'https:';

@@ -1,5 +1,5 @@
 ---
-description: 'Send alerts to Telegram, ntfy, Discord, Slack or webhooks, and publish an optional read-only status page.'
+description: 'Send alerts to email, Telegram, ntfy, Discord, Slack or webhooks, and publish an optional read-only status page.'
 ---
 
 # Notifications and the public status page
@@ -20,6 +20,20 @@ attempts.
   and its `.key` backup together.
 - Private-network webhook destinations need explicit opt-in; loopback, link-local and other forbidden ranges stay
   blocked. TLS is validated and redirects are not followed.
+
+### Email
+
+Configure one SMTP server in **Settings → Alerts**, then add an email channel with one to five
+recipients. Save the server before sending a test email. Each email channel uses the shared server
+and its own language. STARTTLS or implicit TLS with a trusted certificate is required, including
+for a relay on a private network. Allow private-network access explicitly for a LAN relay; loopback
+and link-local destinations remain blocked. Unauthenticated relays are supported over TLS.
+
+The password is encrypted in the vault and never shown again. Leave it blank to keep the saved
+password, or clear the username and save to disable authentication. Keep the database and vault key
+backup together. SMTP settings and recipients are excluded from portable configuration exports.
+A test sends a real email. Relay acceptance does not guarantee delivery to the inbox, and retries
+can produce duplicates when the relay accepted only some recipients or a response was lost.
 
 ### Telegram
 

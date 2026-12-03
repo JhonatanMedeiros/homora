@@ -1,7 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { notificationText } from './notification-i18n.js';
+import { sendEmail, type createSmtpSettings } from './smtp.js';
+import { notificationSubject, notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
 
@@ -13,6 +14,7 @@ type NotificationCredentials = {
   token?: string;
   chatId?: string;
   signingSecret?: string;
+  recipients?: string[];
 };
 
 type Job = { channelId: number; event: NotificationEvent; url: string };
@@ -29,6 +31,7 @@ export function createNotificationDelivery(
     credentials: (channel: NotificationChannel) => NotificationCredentials;
   },
   log: Log = noopLog,
+  smtp?: ReturnType<typeof createSmtpSettings>,
 ) {
   let stopped = false;
   let working = false;
@@ -43,6 +46,11 @@ export function createNotificationDelivery(
     const secret = credentials(channel);
     const message = notificationText(channel.locale, event);
     const text = `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`;
+    if (channel.type === 'email') {
+      if (!smtp || !secret.recipients) throw new Error('SMTP unavailable');
+      await sendEmail(smtp, secret.recipients, notificationSubject(channel.locale, event), text);
+      return;
+    }
     let destination = secret.destination!;
     let headers: Record<string, string> | undefined;
     let payload: unknown;

@@ -47,3 +47,13 @@ export function notificationText(locale: Locale, event: NotificationEvent): stri
   }
   return lines.join('\n');
 }
+
+export function notificationSubject(locale: Locale, event: NotificationEvent): string {
+  const name = event.service.name.replaceAll(/[\r\n]+/gu, ' ').slice(0, 120);
+  const key =
+    (event.event === 'down' || event.event === 'up') && event.agent
+      ? `agent-${event.event}`
+      : event.event;
+  const state = i18n.t(key, { lng: locale, defaultValue: key });
+  return `Homora: ${name} — ${state}`;
+}

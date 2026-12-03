@@ -1,5 +1,5 @@
 import { Spinner } from '@homora/ui/spinner';
-import { Bell, MessageSquare, Plus, Send, Webhook } from 'lucide-react';
+import { Bell, Mail, MessageSquare, Plus, Send, Webhook } from 'lucide-react';
 import { SectionTitle } from '@/components/section-title';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t, formatDateTime } from '@/i18n';
 import { SectionSkeleton } from '@/components/skeletons';
+import { SmtpSettings } from './smtp-settings';
 import { notificationErrorMessage, useNotificationSettings } from './use-notification-settings';
 
 export function NotificationSettings() {
@@ -27,6 +28,14 @@ export function NotificationSettings() {
     action,
   } = useNotificationSettings();
   const groups = [
+    {
+      type: 'email' as const,
+      title: 'notifications.email' as const,
+      hint: 'notifications.emailHint' as const,
+      add: 'notifications.addEmail' as const,
+      empty: 'notifications.noEmail' as const,
+      icon: Mail,
+    },
     {
       type: 'webhook' as const,
       title: 'notifications.webhooks' as const,
@@ -76,6 +85,7 @@ export function NotificationSettings() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('notifications.hint')}</p>
       </div>
+      <SmtpSettings />
       {message && (
         <div role="status">
           <Alert variant={message.error ? 'destructive' : 'default'}>
@@ -183,15 +193,17 @@ export function NotificationSettings() {
                   <h3 className="font-medium">
                     {editing === null
                       ? t(
-                          group.type === 'webhook'
-                            ? 'notifications.newWebhook'
-                            : group.type === 'ntfy'
-                              ? 'notifications.newNtfy'
-                              : group.type === 'discord'
-                                ? 'notifications.newDiscord'
-                                : group.type === 'slack'
-                                  ? 'notifications.newSlack'
-                                  : 'notifications.newTelegram',
+                          group.type === 'email'
+                            ? 'notifications.newEmail'
+                            : group.type === 'webhook'
+                              ? 'notifications.newWebhook'
+                              : group.type === 'ntfy'
+                                ? 'notifications.newNtfy'
+                                : group.type === 'discord'
+                                  ? 'notifications.newDiscord'
+                                  : group.type === 'slack'
+                                    ? 'notifications.newSlack'
+                                    : 'notifications.newTelegram',
                         )
                       : t('notifications.editChannel', { name: form.name })}
                   </h3>
@@ -214,7 +226,21 @@ export function NotificationSettings() {
                           onChange={(event) => setForm({ ...form, name: event.target.value })}
                         />
                       </Field>
-                      {form.type === 'telegram' ? (
+                      {form.type === 'email' ? (
+                        <Field>
+                          <FieldLabel htmlFor="notification-recipients">
+                            {t('notifications.recipients')}
+                          </FieldLabel>
+                          <Input
+                            id="notification-recipients"
+                            required
+                            value={form.recipients}
+                            onChange={(event) =>
+                              setForm({ ...form, recipients: event.target.value })
+                            }
+                          />
+                        </Field>
+                      ) : form.type === 'telegram' ? (
                         <>
                           <Field>
                             <FieldLabel htmlFor="notification-token">

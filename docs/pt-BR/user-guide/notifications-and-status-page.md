@@ -54,3 +54,17 @@ Atualizações de incidente marcadas **Mostrar na página de status pública** a
 A página anônima não torna a aplicação adequada para exposição direta à internet. Veja [instalação e atualizações](deployment.md).
 
 [Leia os detalhes e limites em inglês](/user-guide/notifications-and-status-page).
+
+## E-mail
+
+Em **Configurações → Alertas**, configure um servidor SMTP e adicione um canal de e-mail com um a
+cinco destinatários. Salve o servidor antes de enviar um teste. Os canais compartilham o servidor,
+mas cada um tem seu próprio idioma. STARTTLS ou TLS implícito com certificado confiável é obrigatório,
+inclusive para servidores na rede local. Autorize a rede privada para um relay local; endereços de
+loopback e link-local continuam bloqueados. Relays sem autenticação são aceitos com TLS.
+
+A senha fica criptografada no cofre e não é exibida novamente. Deixe-a em branco para manter a senha
+salva ou limpe o usuário e salve para desativar a autenticação. Guarde juntos os backups do banco e
+da chave do cofre. Configurações SMTP e destinatários não entram nas exportações portáveis. O teste
+envia um e-mail real. A aceitação pelo relay não garante a entrega na caixa de entrada; novas
+tentativas podem duplicar mensagens após uma aceitação parcial ou perda de resposta.
