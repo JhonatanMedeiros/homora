@@ -1,5 +1,5 @@
 ---
-description: 'Send alerts to Telegram, ntfy, Discord or webhooks, and publish an optional read-only status page.'
+description: 'Send alerts to Telegram, ntfy, Discord, Slack or webhooks, and publish an optional read-only status page.'
 ---
 
 # Notifications and the public status page
@@ -10,7 +10,7 @@ Push alerts to the channels you already use, and an optional read-only status pa
 
 ![Alert channels in Settings](../screenshots/settings-alerts.png)
 
-In **Settings → Alerts**, add a Telegram, ntfy or Discord channel, or an HTTPS webhook, and use **Send test** to verify
+In **Settings → Alerts**, add a Telegram, ntfy, Discord or Slack channel, or an HTTPS webhook, and use **Send test** to verify
 delivery. A test sends a real message. Each channel shows its last successful send, last error and consecutive failed
 attempts.
 
@@ -29,6 +29,13 @@ attempts.
 4. Enter the token and the numeric chat ID in Homora.
 
 Protect the token and keep that URL out of shell history and logs.
+
+### Slack
+
+1. In Slack, [create an incoming webhook](https://api.slack.com/messaging/webhooks): create or select an app, enable incoming webhooks, and add a webhook to your workspace. Choose the destination channel and authorize it.
+2. In **Settings → Alerts**, choose **Add Slack** and enter the incoming webhook URL. Save and use **Send test**.
+
+The URL is a secret; Homora encrypts it and does not display it again. Slack destinations require HTTPS and cannot use private networks.
 
 ### Webhook payload
 

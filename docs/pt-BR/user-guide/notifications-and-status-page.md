@@ -2,7 +2,7 @@
 
 ## Alertas
 
-Em **Configurações → Alertas**, adicione um canal compatível, como Telegram, ntfy, Discord ou webhook HTTPS, e envie uma mensagem de teste. Para Telegram, você precisará de um bot, seu token e o identificador numérico da conversa. Proteja esses dados.
+Em **Configurações → Alertas**, adicione um canal compatível, como Telegram, ntfy, Discord, Slack ou webhook HTTPS, e envie uma mensagem de teste. Para Telegram, você precisará de um bot, seu token e o identificador numérico da conversa. Proteja esses dados.
 
 ![Canais de alerta](../../screenshots/settings-alerts.png)
 
@@ -11,6 +11,13 @@ Endereços privados em webhooks exigem autorização explícita; destinos proibi
 As mensagens mostram o motivo, o código HTTP e o tempo de resposta quando disponíveis. Na recuperação, mostram o tempo entre a primeira falha observada e a recuperação confirmada quando conhecido; quedas iniciadas antes deste recurso podem não ter duração. A URL opcional é a do serviço. Webhooks recebem esses dados em JSON, incluindo `outageDurationMs` quando disponível.
 
 Alertas são associados a transições de falha e recuperação; resultados desconhecidos não equivalem a recuperação. Entregas podem ser repetidas em caso de falha e mensagens na fila em memória podem ser perdidas durante o encerramento. O sino também mostra eventos no próprio aplicativo, sem exigir canal externo.
+
+### Slack
+
+1. No Slack, [crie um webhook de entrada](https://api.slack.com/messaging/webhooks): crie ou selecione um aplicativo, habilite webhooks de entrada e adicione um ao workspace. Escolha o canal de destino e autorize.
+2. Em **Configurações → Alertas**, escolha **Adicionar Slack** e informe a URL do webhook de entrada. Salve e use **Enviar teste**.
+
+A URL é um segredo; o Homora a criptografa e não a exibe novamente. Destinos do Slack exigem HTTPS e não podem usar redes privadas.
 
 ### Verificando assinaturas de webhooks
 

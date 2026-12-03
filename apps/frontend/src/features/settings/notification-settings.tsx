@@ -59,6 +59,14 @@ export function NotificationSettings() {
       empty: 'notifications.noDiscord' as const,
       icon: MessageSquare,
     },
+    {
+      type: 'slack' as const,
+      title: 'notifications.slack' as const,
+      hint: 'notifications.slackHint' as const,
+      add: 'notifications.addSlack' as const,
+      empty: 'notifications.noSlack' as const,
+      icon: MessageSquare,
+    },
   ];
   return (
     <section aria-labelledby="notifications-title" className="flex flex-col gap-8">
@@ -181,7 +189,9 @@ export function NotificationSettings() {
                               ? 'notifications.newNtfy'
                               : group.type === 'discord'
                                 ? 'notifications.newDiscord'
-                                : 'notifications.newTelegram',
+                                : group.type === 'slack'
+                                  ? 'notifications.newSlack'
+                                  : 'notifications.newTelegram',
                         )
                       : t('notifications.editChannel', { name: form.name })}
                   </h3>
@@ -248,7 +258,9 @@ export function NotificationSettings() {
                                   ? 'notifications.urlNtfy'
                                   : form.type === 'discord'
                                     ? 'notifications.urlDiscord'
-                                    : 'notifications.url',
+                                    : form.type === 'slack'
+                                      ? 'notifications.urlSlack'
+                                      : 'notifications.url',
                               )}
                             </FieldLabel>
                             <Input

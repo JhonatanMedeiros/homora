@@ -52,6 +52,10 @@ export function createNotificationDelivery(
       payload = { chat_id: secret.chatId, text };
     } else if (channel.type === 'discord') {
       payload = { content: text.slice(0, 2000), allowed_mentions: { parse: [] } };
+    } else if (channel.type === 'slack') {
+      payload = {
+        text: text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+      };
     } else if (channel.type === 'ntfy') {
       // ntfy's JSON publishing: the topic is the path of the address, the request goes to the server root.
       const url = new URL(secret.destination!);
@@ -94,6 +98,8 @@ export function createNotificationDelivery(
       },
     );
     if (response.status < 200 || response.status >= 300) throw new Error(`HTTP ${response.status}`);
+    if (channel.type === 'slack' && response.body !== 'ok')
+      throw new Error('Slack response invalid');
     if (channel.type === 'telegram') {
       const parsed = z
         .object({ ok: z.literal(true) })
