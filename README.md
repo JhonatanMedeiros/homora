@@ -208,8 +208,9 @@ what you already run in Docker, or let an AI assistant tidy your dashboard. Each
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
 NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada
 
-All are **read-only and experimental**: validated with mocks and documented sample responses, not against live
-installations. See the [integration reference](docs/integrations.md#integration-status) for each one's status and
+All are **read-only**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
+against live installations; the others were validated with mocks and documented sample responses. See the
+[integration reference](docs/integrations.md#integration-status) for each one's status and
 [how to write one](docs/adapters.md) for another service.
 
 ## Safe by design

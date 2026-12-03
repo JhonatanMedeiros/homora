@@ -28,8 +28,9 @@ are tracked in [strategy](strategy.md) and [evolution plan](evolution.md), not r
 - [x] Create Proxmox adapter with read token and TLS validation, as a named connection
       (see [ADR 0001](decisions/0001-proxmox-connections.md)); the legacy single-endpoint code
       was removed and only its startup migrator remains.
-- [ ] Validate the Proxmox adapter against real environments: reduced permissions and failure
-      scenarios. A connection with an imported CA succeeded in the maintainer environment.
+- [ ] Validate the Proxmox adapter against real environments: failure scenarios. The read path,
+      a read-only token and a pinned CA were validated on Proxmox VE 9.3.1 (2026-12-03);
+      connectivity, certificate and authentication failures remain open.
 - [x] Display inventory without modifying infrastructure.
 - [x] Provide reviewable card suggestions from Proxmox (service-to-host map, R4). Delivered in
       five phases (issue #96, [ADR 0008](decisions/0008-service-to-host-map.md)); validated only
@@ -38,7 +39,8 @@ are tracked in [strategy](strategy.md) and [evolution plan](evolution.md), not r
       with safe mode, and pages on the Home (issue #97,
       [ADR 0023](decisions/0023-appearance-and-pages.md)).
 - [x] Test destination protection (network policy).
-- [ ] Test unavailability, invalid credentials, and reduced permissions against a real Proxmox.
+- [ ] Test unavailability and invalid credentials against a real Proxmox (reduced permissions are
+      covered by the validated `PVEAuditor` token).
 
 ## Phase 3 — MCP and Approval
 
@@ -60,8 +62,9 @@ are tracked in [strategy](strategy.md) and [evolution plan](evolution.md), not r
 - [ ] Validate MVP acceptance criteria in a real environment and log improvements.
 - [ ] Evaluate Proxmox helper install script and additional integrations based on user demand.
       (Declarative adapters, the contract harness, five reference integrations and Proxmox node
-      selection are done and unvalidated; live validation is still pending. Beszel and TrueNAS were
-      skipped for transport reasons, see `integrations.md`.)
+      selection are done; Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada
+      are validated live (2026-12-03) and the remaining reference integrations still need live
+      validation. Beszel and TrueNAS were skipped for transport reasons, see `integrations.md`.)
 
 ## Risks and Open Decisions
 
