@@ -9,7 +9,7 @@ let db: DatabaseSync;
 function setup() {
   db = new DatabaseSync(':memory:');
   db.exec(`CREATE TABLE monitors(id INTEGER PRIMARY KEY,name TEXT); CREATE TABLE services(id INTEGER PRIMARY KEY);
-    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY,service_id INTEGER,started_at INTEGER,ended_at INTEGER);
+    CREATE TABLE service_incidents(id INTEGER PRIMARY KEY,service_id INTEGER,started_at INTEGER,ended_at INTEGER,origin TEXT NOT NULL DEFAULT 'automatic');
     CREATE TABLE service_observation_history(id INTEGER PRIMARY KEY,service_id INTEGER,observed_at INTEGER,observation TEXT);
     INSERT INTO monitors VALUES(1,'hostile-name'),(2,'other'); INSERT INTO services VALUES(1);`);
   return db;
@@ -19,18 +19,12 @@ afterEach(() => db?.close());
 describe('incident investigation', () => {
   it('correlates bounded observations and overlapping incidents without asserting causality or leaking raw content', () => {
     const d = setup();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(
-      4,
-      1,
-      now - 20 * minute,
-      now - 10 * minute,
-    );
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(
-      5,
-      2,
-      now - 15 * minute,
-      now - 5 * minute,
-    );
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(4, 1, now - 20 * minute, now - 10 * minute);
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(5, 2, now - 15 * minute, now - 5 * minute);
     d.prepare('INSERT INTO service_observation_history VALUES(?,?,?,?)').run(
       9,
       1,
@@ -62,12 +56,9 @@ describe('incident investigation', () => {
   });
   it('distinguishes missing, expired and malformed history and never invents a hypothesis', () => {
     const d = setup();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(
-      1,
-      1,
-      now - 31 * 24 * 60 * minute,
-      now - 31 * 24 * 60 * minute + minute,
-    );
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(1, 1, now - 31 * 24 * 60 * minute, now - 31 * 24 * 60 * minute + minute);
     const result = investigateIncident(d, 1, now)!;
     expect(result.from).toBeNull();
     expect(result.evidence.items.at(-1)).toMatchObject({
@@ -75,7 +66,9 @@ describe('incident investigation', () => {
     });
     expect(result.evidence.items.some((item) => item.kind === 'hypothesis')).toBe(false);
     expect(investigateIncident(d, 99, now)).toBeNull();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(2, 1, now - 2 * minute, null);
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(2, 1, now - 2 * minute, null);
     d.prepare('INSERT INTO service_observation_history VALUES(?,?,?,?)').run(
       1,
       1,
@@ -88,7 +81,9 @@ describe('incident investigation', () => {
   });
   it('keeps conflicting check observations separate and does not invent a cause', () => {
     const d = setup();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(1, 1, now - minute, null);
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(1, 1, now - minute, null);
     const insert = d.prepare('INSERT INTO service_observation_history VALUES(?,?,?,?)');
     insert.run(1, 1, now - 1000, JSON.stringify({ status: 'available' }));
     insert.run(2, 1, now - 1000, JSON.stringify({ status: 'unavailable' }));
@@ -107,7 +102,9 @@ describe('incident investigation', () => {
   });
   it('bounds checks and reports truncation', () => {
     const d = setup();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(1, 1, now - 2 * minute, null);
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(1, 1, now - 2 * minute, null);
     const insert = d.prepare('INSERT INTO service_observation_history VALUES(?,?,?,?)');
     for (let i = 1; i <= 101; i++)
       insert.run(i, 1, now - i, JSON.stringify({ status: 'available' }));
@@ -122,9 +119,13 @@ describe('incident investigation', () => {
   });
   it('groups identical monitor windows, keeps their facts and declares omitted hypotheses', () => {
     const d = setup();
-    d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)').run(1, 1, now - 20 * minute, null);
+    d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    ).run(1, 1, now - 20 * minute, null);
     const monitors = d.prepare('INSERT INTO monitors VALUES(?,?)');
-    const incidents = d.prepare('INSERT INTO service_incidents VALUES(?,?,?,?)');
+    const incidents = d.prepare(
+      'INSERT INTO service_incidents(id,service_id,started_at,ended_at) VALUES(?,?,?,?)',
+    );
     incidents.run(2, 2, now - 10 * minute, now - 5 * minute);
     incidents.run(3, 2, now - 10 * minute, now - 5 * minute);
     for (let id = 3; id <= 8; id++) {

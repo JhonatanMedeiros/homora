@@ -232,6 +232,29 @@ the first failed check) and closes when successes reach the recovery threshold. 
 feed the dashboard banner and the latency chart markers; reasons use Homora's own terms (`no-response`, `error-status`
 with the HTTP code) and response bodies are never shown.
 
+### Updates and reported incidents
+
+You can write what is happening on any incident, and report one the checks do not see, such as an ISP outage or a move
+that ran long ([ADR 0044](../decisions/0044-incident-updates-and-manual-incidents.md), English only).
+
+- **Report incident** is on a service's detail page, and under **Incidents** on each probe in **Manage → Probes**. A
+  reported incident starts with its first update, shows a **Reported** badge and stays open until you add a
+  **Resolved** update. Checks never open or close it, and a monitor has at most one open reported incident.
+- **Updates** beside an incident opens its timeline. Each update has a status (**Investigating**, **Identified**,
+  **Monitoring** or **Resolved**), a plain-text message of up to 1,000 characters and a choice to show it on the public
+  status page. An incident keeps up to 100 updates.
+- On an incident the checks opened, every update is a note: **Resolved** does not close it while the checks still
+  fail, and the timeline says so. Only the checks close it.
+- You can edit an update's text and visibility, and delete it, except the report of a reported incident and the update
+  that resolved it, which can only be edited. Edited updates show when they changed. Every report, update, edit and
+  deletion is recorded in the activity feed (without the message).
+- A reported incident is **never downtime**: uptime, the availability target and the bars count only measured checks.
+  It does count in the incident numbers (incidents per week, mean time to recover and the longest stretch without an
+  incident), on the dashboard banner and on the service page.
+- Opening and resolving a reported incident notify your alert channels; other updates do not. Incidents and updates
+  are history: configuration export does not include them, a database backup does.
+- The phone and watch apps do not show reported incidents yet.
+
 ## Uptime and history
 
 ![A service's detail page with uptime, latency and incidents](../screenshots/service-detail.png)
@@ -297,7 +320,8 @@ are not carried by export and import.
 The authenticated summary and investigation resolve service names locally. Probes, removed services
 and unavailable names fall back to the monitor ID; evidence bundles and MCP responses do not gain names.
 
-Choose **Investigate incident** beside an incident in service details or in **Activity**.
+Choose **Investigate incident** beside an incident in service details or in **Activity**. Reported incidents have no
+investigation: nothing was measured.
 The timeline shows the recorded incident, up to 100 retained checks and up to 20 overlapping
 incidents; it marks truncated or invalid records and unknown coverage. Overlap is a hypothesis,
 not proof of a shared cause. Check history is retained for 30 days; historical dependencies and

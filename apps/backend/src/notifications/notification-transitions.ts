@@ -1,8 +1,9 @@
-import type { Service } from '@homora/shared';
+import type { IncidentPhase, Service } from '@homora/shared';
 import type { ServiceStatus } from '../monitoring/index.js';
 import { serviceSignature } from '../monitoring/index.js';
 
-export type NotificationEvent = {
+/** A measured outage or recovery. */
+export type CheckNotificationEvent = {
   event: 'down' | 'up';
   service: { id: number; name: string; category: string };
   status: 'available' | 'unavailable';
@@ -12,6 +13,20 @@ export type NotificationEvent = {
   at: string;
   outageDurationMs?: number;
 };
+/** A person opened or resolved a manual incident (ADR 0044); nothing was measured. */
+export type ReportNotificationEvent = {
+  event: 'reported' | 'reported-resolved';
+  service: { id: number; name: string; category: string };
+  status: null;
+  reason: 'manual';
+  httpStatus: null;
+  latencyMs: null;
+  at: string;
+  phase: IncidentPhase;
+  message: string;
+  outageDurationMs?: number;
+};
+export type NotificationEvent = CheckNotificationEvent | ReportNotificationEvent;
 
 export type Previous = {
   signature: string;
@@ -47,12 +62,12 @@ export function createNotificationTransitions(
     observe(
       services: (Omit<Service, 'url'> & { url: string | null })[],
       states: Record<number, ServiceStatus>,
-    ): NotificationEvent[] {
+    ): CheckNotificationEvent[] {
       // invalidate() publishes an empty snapshot before checking again; it is not a deletion.
       if (services.length === 0) return [];
       const ids = new Set(services.map(({ id }) => id));
       for (const id of previous.keys()) if (!ids.has(id)) previous.delete(id);
-      const events: NotificationEvent[] = [];
+      const events: CheckNotificationEvent[] = [];
       for (const service of services) {
         const current = states[service.id];
         if (!current?.lastAttempt) continue;

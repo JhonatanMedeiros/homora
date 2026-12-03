@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import { z } from 'zod';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import {
@@ -209,6 +210,7 @@ export function registerMcpProposalTools(
                   'link',
                   'pin',
                   'public-visibility',
+                  'incident-update',
                 ]),
                 change: z.unknown(),
               })
@@ -234,6 +236,7 @@ export function registerMcpProposalTools(
         link: 'organization:propose',
         pin: 'organization:propose',
         'public-visibility': 'public-status:propose',
+        'incident-update': 'incidents:propose',
       } as const;
       const author = proposalAuthor();
       if (!author || items.some((item) => authorize(scopes[item.kind]) !== author))
@@ -395,6 +398,32 @@ export function registerMcpProposalTools(
       if (!author) return unauthorized();
       try {
         return result(proposalService.proposeManaged(author, { kind: 'acknowledgement', change }));
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+  server.registerTool(
+    'propose_incident_update',
+    {
+      description:
+        'Proposes a private note on an existing incident for human review. A "resolved" note closes an incident a person reported, never one the monitor opened. Only people publish updates on the status page.',
+      // Advertised flat; managed-proposals.ts re-validates (trimming, control characters) on every call.
+      inputSchema: z
+        .object({
+          serviceId: z.number().int().positive(),
+          incidentId: z.number().int().positive(),
+          phase: z.enum(INCIDENT_PHASES),
+          message: z.string().min(1).max(INCIDENT_MESSAGE_MAX),
+        })
+        .strict(),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    (change) => {
+      const author = authorize('incidents:propose');
+      if (!author) return unauthorized();
+      try {
+        return result(proposalService.proposeManaged(author, { kind: 'incident-update', change }));
       } catch (error) {
         return failed(error);
       }

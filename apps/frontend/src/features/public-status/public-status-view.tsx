@@ -4,6 +4,7 @@ import { StatusLight } from '@/components/status-light';
 import { formatAgo, formatShortDateTime, t } from '@/i18n';
 import { formatDuration } from '@/lib/failure-text';
 import type { Availability } from '@/lib/services';
+import { Badge } from '@homora/ui/badge';
 import { cn } from '@homora/ui/lib/utils';
 
 const availability: Record<PublicState, Availability> = {
@@ -164,30 +165,51 @@ export function PublicStatusView({ data }: { data: PublicStatus }) {
           ) : (
             <ul className="flex flex-col divide-y divide-border rounded-lg border text-sm">
               {incidents.map((item) => (
-                <li key={`${item.name}/${item.startedAt}`} className="flex items-center gap-3 p-3">
-                  <StatusLight
-                    state={item.endedAt ? 'available' : 'unavailable'}
-                    label={t(
-                      item.endedAt
-                        ? 'publicStatus.incidents.resolved'
-                        : 'publicStatus.incidents.ongoing',
-                    )}
-                    className="text-base"
-                  />
-                  <span className="min-w-0 flex-1">
-                    {item.endedAt
-                      ? t('publicStatus.incidents.closed', {
-                          name: item.name,
-                          start: formatShortDateTime(item.startedAt),
-                          duration: formatDuration(
-                            Date.parse(item.endedAt) - Date.parse(item.startedAt),
-                          ),
-                        })
-                      : t('publicStatus.incidents.open', {
-                          name: item.name,
-                          start: formatShortDateTime(item.startedAt),
-                        })}
-                  </span>
+                <li key={`${item.name}/${item.startedAt}`} className="flex flex-col gap-2 p-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <StatusLight
+                      state={item.endedAt ? 'available' : 'unavailable'}
+                      label={t(
+                        item.endedAt
+                          ? 'publicStatus.incidents.resolved'
+                          : 'publicStatus.incidents.ongoing',
+                      )}
+                      className="text-base"
+                    />
+                    <span className="min-w-0 flex-1 basis-40">
+                      {item.endedAt
+                        ? t('publicStatus.incidents.closed', {
+                            name: item.name,
+                            start: formatShortDateTime(item.startedAt),
+                            duration: formatDuration(
+                              Date.parse(item.endedAt) - Date.parse(item.startedAt),
+                            ),
+                          })
+                        : t('publicStatus.incidents.open', {
+                            name: item.name,
+                            start: formatShortDateTime(item.startedAt),
+                          })}
+                    </span>
+                    {item.reported && <Badge variant="outline">{t('incident.reported')}</Badge>}
+                  </div>
+                  {item.updates && item.updates.length > 0 && (
+                    <ol
+                      aria-label={t('incident.public.updates')}
+                      className="flex flex-col gap-2 border-l-2 border-border pl-3 sm:ml-7"
+                    >
+                      {item.updates.map((update) => (
+                        <li key={`${update.at}/${update.phase}`} className="flex flex-col gap-0.5">
+                          <span className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                              {t(`incident.phase.${update.phase}`)}
+                            </span>
+                            <time dateTime={update.at}>{formatShortDateTime(update.at)}</time>
+                          </span>
+                          <p className="break-words whitespace-pre-wrap">{update.message}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </li>
               ))}
             </ul>

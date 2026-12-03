@@ -24,6 +24,14 @@ export const notificationEnglish = {
   'cert-expiring': 'certificate expiring',
   maintenance: 'maintenance',
   unchecked: 'not checked',
+  reported: 'Incident reported',
+  'reported-resolved': 'Incident resolved',
+  phase: 'Status',
+  reportedDuration: 'Lasted',
+  investigating: 'Investigating',
+  identified: 'Identified',
+  monitoring: 'Monitoring',
+  resolved: 'Resolved',
 } as const;
 
 export const notificationPortuguese: Record<keyof typeof notificationEnglish, string> = {
@@ -51,4 +59,12 @@ export const notificationPortuguese: Record<keyof typeof notificationEnglish, st
   'cert-expiring': 'certificado próximo do vencimento',
   maintenance: 'em manutenção',
   unchecked: 'não verificado',
+  reported: 'Incidente relatado',
+  'reported-resolved': 'Incidente resolvido',
+  phase: 'Situação',
+  reportedDuration: 'Duração',
+  investigating: 'Investigando',
+  identified: 'Identificado',
+  monitoring: 'Monitorando',
+  resolved: 'Resolvido',
 };

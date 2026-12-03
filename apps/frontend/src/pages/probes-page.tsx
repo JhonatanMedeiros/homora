@@ -26,6 +26,7 @@ import { FormError } from '@/components/form-error';
 import { PageHeader } from '@/components/page-header';
 import { SectionSkeleton } from '@/components/skeletons';
 import { StatusLight } from '@/components/status-light';
+import { MonitorIncidentsDialog } from '@/features/incidents/monitor-incidents-dialog';
 import { ProbeDialog } from '@/features/probes/probe-dialog';
 import { draftOf, probeTemplates, type ProbeDraft } from '@/features/probes/probe-model';
 import { useProbes } from '@/features/probes/use-probes';
@@ -35,11 +36,53 @@ import { isPrivateHost } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
 
 /** Manage › Probes: what Homora checks without a card in Services. */
+function ProbeActions({
+  probe,
+  onIncidents,
+  onEdit,
+  onDelete,
+}: {
+  probe: Probe;
+  onIncidents: (probe: Probe) => void;
+  onEdit: (probe: Probe) => void;
+  onDelete: (probe: Probe) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={t('probes.incidents', { name: probe.name })}
+        onClick={() => onIncidents(probe)}
+      >
+        {t('detail.incidents.title')}
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={t('probes.edit', { name: probe.name })}
+        onClick={() => onEdit(probe)}
+      >
+        {t('common.edit')}
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={t('probes.remove', { name: probe.name })}
+        onClick={() => onDelete(probe)}
+      >
+        {t('common.remove')}
+      </Button>
+    </div>
+  );
+}
+
 export function ProbesPage() {
   const { probes, statuses, failed, save, remove } = useProbes();
   const uptime = useUptime('24h');
   const [draft, setDraft] = useState<ProbeDraft | null>(null);
   const [deleting, setDeleting] = useState<Probe | null>(null);
+  const [incidentsOf, setIncidentsOf] = useState<Probe | null>(null);
 
   async function confirmDelete() {
     if (!deleting) return;
@@ -123,29 +166,18 @@ export function ProbesPage() {
                     {t('probes.uptime24h', { value: `${summary.uptimePct}%` })}
                   </span>
                 )}
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={t('probes.edit', { name: probe.name })}
-                    onClick={() => setDraft(draftOf(probe))}
-                  >
-                    {t('common.edit')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={t('probes.remove', { name: probe.name })}
-                    onClick={() => setDeleting(probe)}
-                  >
-                    {t('common.remove')}
-                  </Button>
-                </div>
+                <ProbeActions
+                  probe={probe}
+                  onIncidents={setIncidentsOf}
+                  onEdit={(target) => setDraft(draftOf(target))}
+                  onDelete={setDeleting}
+                />
               </li>
             );
           })}
         </ul>
       )}
+      <MonitorIncidentsDialog monitor={incidentsOf} onClose={() => setIncidentsOf(null)} />
       <ProbeDialog draft={draft} onOpenChange={(open) => !open && setDraft(null)} onSave={save} />
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>

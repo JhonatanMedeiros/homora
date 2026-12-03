@@ -12,7 +12,22 @@ export type PublicService = {
 };
 /** `unavailable`: the monitor could not measure; no service is reported up or down. */
 export type PublicMonitoring = 'ok' | 'unavailable';
-export type PublicIncident = { name: string; startedAt: string; endedAt: string | null };
+/** What a person wrote and published on an incident (ADR 0044): plain text, never markup. */
+export type PublicIncidentUpdate = {
+  phase: 'investigating' | 'identified' | 'monitoring' | 'resolved';
+  message: string;
+  at: string;
+  editedAt: string | null;
+};
+export type PublicIncident = {
+  name: string;
+  startedAt: string;
+  endedAt: string | null;
+  /** Absent on a server that predates incident updates. */
+  reported?: boolean;
+  /** Newest first. */
+  updates?: PublicIncidentUpdate[];
+};
 export type PublicMaintenance = { name: string; startsAt: string; endsAt: string; active: boolean };
 export type PublicStatus = {
   title: string;

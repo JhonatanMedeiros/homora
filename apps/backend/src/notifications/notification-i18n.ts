@@ -16,15 +16,18 @@ void i18n.init({
 
 export function notificationText(locale: Locale, event: NotificationEvent): string {
   const t = (key: string) => i18n.t(key, { lng: locale, defaultValue: key });
-  const lines = [
-    `${event.event === 'down' ? '🔴' : '✅'} Homora · ${t(event.event)}`,
-    event.service.name,
-  ];
-  const reason = t(event.reason);
-  lines.push(
-    `${t('detail')}: ${reason}${event.httpStatus === null ? '' : ` · HTTP ${event.httpStatus}`}`,
-  );
-  if (event.latencyMs !== null) lines.push(`${t('latency')}: ${event.latencyMs} ms`);
+  const icon = { down: '🔴', up: '✅', reported: '📣', 'reported-resolved': '✅' }[event.event];
+  const lines = [`${icon} Homora · ${t(event.event)}`, event.service.name];
+  if (event.event === 'reported' || event.event === 'reported-resolved') {
+    // Operator text, sent as plain text to channels the operator configured.
+    lines.push(`${t('phase')}: ${t(event.phase)}`, event.message);
+  } else {
+    const reason = t(event.reason);
+    lines.push(
+      `${t('detail')}: ${reason}${event.httpStatus === null ? '' : ` · HTTP ${event.httpStatus}`}`,
+    );
+    if (event.latencyMs !== null) lines.push(`${t('latency')}: ${event.latencyMs} ms`);
+  }
   if (event.outageDurationMs !== undefined) {
     const duration = splitDurationMs(event.outageDurationMs);
     const parts: string[] = [];
@@ -36,7 +39,8 @@ export function notificationText(locale: Locale, event: NotificationEvent): stri
     ] as const) {
       if (value) parts.push(`${value} ${t(unit)}`);
     }
-    lines.push(`${t('duration')}: ${parts.join(' ') || `0 ${t('second')}`}`);
+    const label = event.event === 'reported-resolved' ? 'reportedDuration' : 'duration';
+    lines.push(`${t(label)}: ${parts.join(' ') || `0 ${t('second')}`}`);
   }
   return lines.join('\n');
 }

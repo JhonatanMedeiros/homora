@@ -746,6 +746,21 @@ remain unchanged.
   `login-required`, another protocol on the port times out or closes. Not verified against
   servers on a real LAN or through the scheduled monitor in the Docker image.
 
+### Incident updates and reported incidents (issue #443)
+
+- People write updates on any incident (phase, plain-text message up to 1,000 characters, public or
+  private; edit and delete, with the report and the closing resolution kept) and report incidents
+  the checks do not see, on cards and probes. Reported incidents never touch uptime, open and close
+  only by hand, notify on opening and resolution, and reach the public page only through public
+  updates. Agents read updates and propose private notes for review. See [ADR
+  0044](decisions/0044-incident-updates-and-manual-incidents.md) and the amendment in [ADR
+  0006](decisions/0006-public-read-only-status-page.md).
+- Validated with migration upgrade tests, store, route, MCP proposal, notification text and frontend
+  tests, the end-to-end suite against the built image, and a browser check of the service page,
+  probes and public page (English and Brazilian Portuguese, light and dark, 360 px and desktop).
+  Not verified: delivery to real notification channels, screen readers, and the phone and watch
+  apps (which do not show reported incidents yet).
+
 ### Hosts on the phone
 
 On 2026-12-01 the phone app gained a Hosts section (host load and containers needing attention, [ADR

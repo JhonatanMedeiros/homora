@@ -1,6 +1,6 @@
 # ADR 0044: Incident updates and manual incidents
 
-**Status:** Proposed (design only; implementation follows approval, issue #443)
+**Status:** Accepted (reviewed 2026-12-02, issue #443)
 
 ## Context
 
@@ -91,7 +91,7 @@ What the code does today, and what this design must not break:
   that stays open lowers the clean stretch until it is resolved.
 - **Readers are split by purpose.** Lists people read show both origins with a "Reported" badge: the service incident
   list, the incident detail, the recent-incidents widget, the public page (see 5) and MCP `list_incidents` /
-  `get_incident` (with `origin` and the updates). Monitor-derived readers stay automatic only: `open()`,
+  `get_incident` (with `origin`; `get_incident` also returns the updates). Monitor-derived readers stay automatic only: `open()`,
   investigation and evidence (whose source is `monitor-incident`), the MCP open-incident count and the device
   timeline. The device contract does not change in this issue; showing manual incidents in the apps is a follow-up.
 
@@ -123,8 +123,8 @@ What the code does today, and what this design must not break:
 
 ### 6. Agents
 
-- **Agents read updates** with `incidents:read`, private ones included: `get_incident` and `list_incidents` return them
-  with `origin`. MCP already marks content as untrusted; messages are operator text and are treated as data.
+- **Agents read updates** with `incidents:read`, private ones included: `get_incident` returns them, and both
+  `get_incident` and `list_incidents` carry `origin`. MCP already marks content as untrusted; messages are operator text and are treated as data.
 - **Agents may propose an update to an existing incident** with `incidents:propose`, as a new managed proposal kind
   `incident-update` that a person approves in the existing review flow. A proposed update is always private
   (`is_public` is not part of the proposal); publishing it stays a human action. Approval writes the update with
@@ -178,6 +178,16 @@ What the code does today, and what this design must not break:
 - New UI: a timeline in the incident detail, a form to add an update, a "Report incident" action on cards and probes,
   phase badges; keyboard, narrow screens, light and dark themes.
 
-## Validation required
+## Implementation notes
 
-Design only. Implementation, migration and tests follow approval in the same pull request.
+- Probes have no detail page, so **Manage → Probes** gets an **Incidents** dialog per probe that lists, reports and
+  opens the timeline of their incidents.
+- `get_incident` returns the updates with the author's kind only (`user` or `agent`), never a person's name.
+- An approved agent note is written inside the review's transaction (a savepoint), audited with the person who
+  approved it, and a `resolved` note that closes a reported incident notifies like a person's.
+
+## Validation
+
+Migration upgrade tests, store and route tests, the agent proposal flow over MCP, notification text, public payload
+privacy and the frontend timeline and public view are covered by automated tests. Real delivery to notification
+channels and a browser review of the new screens are not part of the automated checks.

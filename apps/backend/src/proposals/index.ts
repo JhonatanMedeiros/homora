@@ -6,7 +6,7 @@ import { createServiceConfiguration, type ServiceChange } from '../services/inde
 import { serviceProposalSchema } from '../input-schemas.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
-import { managedHash } from './managed-proposals.js';
+import { managedChangeSchema, managedHash } from './managed-proposals.js';
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
 import { createProposalBatches } from './proposal-batches.js';
@@ -21,6 +21,7 @@ export function createProposalService(
   sqlite: DatabaseSync,
   configuration = createServiceConfiguration(sqlite),
   onConnectionDeleted: (id: number) => void = () => {},
+  onIncidentResolved: (serviceId: number, incidentId: number) => void = () => {},
 ) {
   const configHash = configuration.configHash;
   const batchContext = { insideBatch: false, currentBatchId: null as string | null };
@@ -59,7 +60,8 @@ export function createProposalService(
       .get(authorId, Date.now()) as { count: number };
     if (count.count >= 100) throw new Error('Pending proposal limit reached');
   }
-  // The trailing `null` keeps the hashes of pending proposals created before this change.
+  // The trailing `null` keeps the hashes of pending proposals created before this change. An
+  // incident note goes stale only if its incident goes away or changes state.
   const managedBaseHash = (change?: import('./managed-proposals.js').ManagedChange) =>
     hash([
       managedHash(sqlite),
@@ -113,7 +115,13 @@ export function createProposalService(
                           'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
                         )
                         .all(change.change.id)
-                  : null,
+                  : change?.kind === 'incident-update'
+                    ? (sqlite
+                        .prepare(
+                          'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
+                        )
+                        .get(change.change.incidentId) ?? null)
+                    : null,
     ]);
   /**
    * A pending proposal that already asks for exactly this (same kind, same change, same base), so
@@ -321,11 +329,52 @@ export function createProposalService(
     revoke,
     rotate,
   });
+  /** Manual incidents an approval may close, with whether each is open before it is applied. */
+  function openManualIncidents(diffs: string[]) {
+    const open = new Map<number, number>();
+    for (const diff of diffs) {
+      const parsed = managedChangeSchema.safeParse(
+        (JSON.parse(diff) as { change?: unknown }).change,
+      );
+      if (!parsed.success || parsed.data.kind !== 'incident-update') continue;
+      const { serviceId, incidentId, phase } = parsed.data.change;
+      if (
+        phase === 'resolved' &&
+        sqlite
+          .prepare(
+            "SELECT 1 FROM service_incidents WHERE id=? AND origin='manual' AND ended_at IS NULL",
+          )
+          .get(incidentId)
+      )
+        open.set(incidentId, serviceId);
+    }
+    return open;
+  }
+  function announceResolved(open: Map<number, number>) {
+    for (const [incidentId, serviceId] of open)
+      if (
+        sqlite
+          .prepare('SELECT 1 FROM service_incidents WHERE id=? AND ended_at IS NOT NULL')
+          .get(incidentId)
+      )
+        onIncidentResolved(serviceId, incidentId);
+  }
+  function decideBatchAndAnnounce(batchId: string, accept: boolean, human: string) {
+    const rows = sqlite
+      .prepare('SELECT diff FROM service_proposals WHERE batch_id=?')
+      .all(batchId) as { diff: string }[];
+    const open = openManualIncidents(rows.map((row) => row.diff));
+    const decision = decideBatch(batchId, accept, human);
+    announceResolved(open);
+    return decision;
+  }
   function decide(id: string, accept: boolean, human: string) {
     const row = sqlite.prepare('SELECT diff FROM service_proposals WHERE id=?').get(id) as
       | { diff: string }
       | undefined;
+    const open = openManualIncidents(row ? [row.diff] : []);
     const decision = review(id, accept, human);
+    if (decision === 'approved') announceResolved(open);
     if (decision === 'approved' && row) {
       const decoded = JSON.parse(row.diff) as {
         kind?: string;
@@ -366,7 +415,7 @@ export function createProposalService(
     proposalTtlMinutes,
     setProposalTtlMinutes,
     decide,
-    decideBatch,
+    decideBatch: decideBatchAndAnnounce,
     undoRejection,
     list,
     listAgents,

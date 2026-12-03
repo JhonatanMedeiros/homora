@@ -17,7 +17,10 @@ import {
   createRollupStore,
   createMaintenanceStore,
   createMonitoringSource,
+  createIncidentUpdateStore,
 } from './monitoring/index.js';
+import type { Incident, IncidentUpdate } from '@homora/shared';
+import { registerIncidentUpdateRoutes } from './routes/incident-updates.js';
 import { registerConnectionRoutes } from './routes/connections.js';
 import { createProposalService } from './proposals/index.js';
 import { integrationRegistry } from './integrations/integration-registry.js';
@@ -144,8 +147,13 @@ export function createApp(
   const appearance = createAppearance(sqlite);
   const customCss = createCustomCss(sqlite);
   let invalidateDeletedConnection = (_id: number) => {};
-  const proposals = createProposalService(sqlite, configuration, (id) =>
-    invalidateDeletedConnection(id),
+  // Bound once the incident update store exists, below.
+  const late: { announceResolvedIncident?: (serviceId: number, incidentId: number) => void } = {};
+  const proposals = createProposalService(
+    sqlite,
+    configuration,
+    (id) => invalidateDeletedConnection(id),
+    (serviceId, incidentId) => late.announceResolvedIncident?.(serviceId, incidentId),
   );
   const rollup = createRollupStore(sqlite);
   const observations = createObservationStore(sqlite, rollup);
@@ -412,6 +420,56 @@ export function createApp(
   registerAgentProposalRoutes(app, proposals, serviceMonitor, auth, audit);
   registerPublicStatusRoutes(app, publicStatus, auth, audit);
   registerServiceIncidentRoutes(app, incidents, observations, measurement, auth, audit);
+  const incidentUpdates = createIncidentUpdateStore(sqlite);
+  /** Opening or resolving a reported incident reaches the notification channels (ADR 0044). */
+  const announceReport = (
+    kind: 'reported' | 'reported-resolved',
+    incident: Incident,
+    update: IncidentUpdate,
+  ) => {
+    const monitor = incidentUpdates.monitorOf(incident.serviceId);
+    if (!monitor) return;
+    try {
+      notifications.announce(
+        {
+          event: kind,
+          service: { id: monitor.id, name: monitor.name, category: monitor.category },
+          status: null,
+          reason: 'manual',
+          httpStatus: null,
+          latencyMs: null,
+          at: new Date(update.createdAt).toISOString(),
+          phase: update.phase,
+          message: update.message,
+          ...(incident.endedAt === null
+            ? {}
+            : { outageDurationMs: incident.endedAt - incident.startedAt }),
+        },
+        monitor.url,
+      );
+    } catch (error) {
+      log.error({ err: error }, 'could not queue incident notifications');
+    }
+  };
+  const incidentChanged = () => {
+    incidents.invalidateOverview();
+    publicStatus.invalidate();
+  };
+  late.announceResolvedIncident = (serviceId, incidentId) => {
+    incidentChanged();
+    const incident = incidentUpdates.findIncident(serviceId, incidentId);
+    // Only a `resolved` update closes a reported incident, so the first one is the one that did.
+    const closing = incidentUpdates
+      .list(serviceId, incidentId)
+      ?.find((update) => update.phase === 'resolved');
+    if (incident && closing) announceReport('reported-resolved', incident, closing);
+  };
+  registerIncidentUpdateRoutes(app, incidentUpdates, auth, audit, (write) => {
+    incidentChanged();
+    if (write.kind === 'reported') announceReport('reported', write.incident, write.update);
+    if (write.kind === 'resolved')
+      announceReport('reported-resolved', write.incident, write.update);
+  });
   registerIncidentInvestigationRoutes(app, sqlite);
   registerOperationalSummaryRoutes(app, sqlite);
   registerMonitoringCoverageRoutes(app, sqlite);
@@ -529,7 +587,7 @@ export function createApp(
             range,
             uptime,
             latency: observations.latency(id, range, now),
-            incidents: incidents.list(id, DEVICE_INCIDENT_LIMIT).incidents,
+            incidents: incidents.list(id, DEVICE_INCIDENT_LIMIT, undefined, true).incidents,
           },
           now,
         );

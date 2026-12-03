@@ -7,7 +7,7 @@ it('rejects unknown queries and returns not found for unknown incidents', async 
   const db = new DatabaseSync(':memory:');
   const app = Fastify();
   db.exec(
-    'CREATE TABLE monitors(id INTEGER PRIMARY KEY); CREATE TABLE services(id INTEGER PRIMARY KEY); CREATE TABLE service_incidents(id INTEGER PRIMARY KEY, service_id INTEGER, started_at INTEGER, ended_at INTEGER); CREATE TABLE service_observation_history(id INTEGER PRIMARY KEY,service_id INTEGER,observed_at INTEGER,observation TEXT);',
+    'CREATE TABLE monitors(id INTEGER PRIMARY KEY); CREATE TABLE services(id INTEGER PRIMARY KEY); CREATE TABLE service_incidents(id INTEGER PRIMARY KEY, service_id INTEGER, started_at INTEGER, ended_at INTEGER,origin TEXT NOT NULL DEFAULT "automatic"); CREATE TABLE service_observation_history(id INTEGER PRIMARY KEY,service_id INTEGER,observed_at INTEGER,observation TEXT);',
   );
   registerIncidentInvestigationRoutes(app, db);
   try {
