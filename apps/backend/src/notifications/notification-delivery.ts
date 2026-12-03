@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { sendEmail, type createSmtpSettings } from './smtp.js';
-import { notificationText } from './notification-i18n.js';
+import { notificationSubject, notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
 
@@ -48,16 +48,7 @@ export function createNotificationDelivery(
     const text = `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`;
     if (channel.type === 'email') {
       if (!smtp || !secret.recipients) throw new Error('SMTP unavailable');
-      const name = event.service.name.replaceAll(/[\r\n]+/gu, ' ').slice(0, 120);
-      const state =
-        channel.locale === 'pt-BR'
-          ? event.event === 'down'
-            ? 'Indisponível'
-            : 'Recuperado'
-          : event.event === 'down'
-            ? 'Down'
-            : 'Recovered';
-      await sendEmail(smtp, secret.recipients, `Homora: ${name} — ${state}`, text);
+      await sendEmail(smtp, secret.recipients, notificationSubject(channel.locale, event), text);
       return;
     }
     let destination = secret.destination!;

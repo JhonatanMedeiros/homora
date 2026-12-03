@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { notificationText } from './notification-i18n.js';
+import { notificationSubject, notificationText } from './notification-i18n.js';
 import { notificationEnglish, notificationPortuguese } from '@homora/i18n/notifications';
 import type { ServiceStatus } from '../monitoring/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
@@ -91,6 +91,9 @@ describe('remote agent silence', () => {
   };
 
   it('names the agent and how many monitors it holds, in both languages', () => {
+    expect(notificationSubject('en', silent)).toBe(
+      'Homora: Branch office — Remote agent stopped reporting',
+    );
     expect(notificationText('en', silent)).toBe(
       '🔴 Homora · Remote agent stopped reporting\nBranch office\nDetails: no report from the agent for 5 minutes\nMonitors: 7',
     );
@@ -105,4 +108,25 @@ describe('remote agent silence', () => {
       '✅ Homora · Agente remoto voltou a reportar\nBranch office\nDetalhes: relatórios recebidos\nMonitores: 7',
     );
   });
+});
+
+it('labels reported incidents accurately in email subjects without header injection', async () => {
+  const { notificationSubject } = await import('./notification-i18n.js');
+  const reported = {
+    event: 'reported' as const,
+    service: { id: 1, name: 'NAS\r\nBcc: bad@example.test', category: '' },
+    status: null,
+    reason: 'manual' as const,
+    httpStatus: null,
+    latencyMs: null,
+    at: '2026-01-01T00:00:00.000Z',
+    phase: 'investigating' as const,
+    message: 'Investigating',
+  };
+  expect(notificationSubject('en', reported)).toBe(
+    'Homora: NAS Bcc: bad@example.test — Incident reported',
+  );
+  expect(notificationSubject('pt-BR', { ...reported, event: 'reported-resolved' })).toBe(
+    'Homora: NAS Bcc: bad@example.test — Incidente resolvido',
+  );
 });
