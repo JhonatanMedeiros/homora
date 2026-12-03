@@ -56,10 +56,7 @@ export function HostMapSelectionPanel({
   impactServices,
 }: {
   service?: ServiceProps;
-  cardDetails?: Pick<
-    HostMapServicePanelProps,
-    'widgets' | 'uptime' | 'monitor' | 'tags' | 'uptimeRange' | 'onUptimeRangeChange'
-  >;
+  cardDetails?: Pick<HostMapServicePanelProps, 'monitor' | 'extras'>;
   canEdit: boolean;
   guest?: MapGuest;
   nodeName?: string;

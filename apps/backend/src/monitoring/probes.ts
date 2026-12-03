@@ -1,5 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 import {
+  CHECK_TYPES,
   PROBE_NAME_MAX,
   ProbeValidationError,
   validateProbe,
@@ -7,19 +9,22 @@ import {
   type ProbeInput,
 } from '@homora/shared';
 
-type Row = {
-  id: number;
-  name: string;
-  address: string | null;
-  checkType: Probe['checkType'];
-  checkInterval: number | null;
-  expectedStatus: string | null;
-  checkMatch: string | null;
-  allowPrivate: number;
-  isPublic: number;
-  agentSourceId: string | null;
-  agentName: string | null;
-};
+const probeRow = z
+  .object({
+    id: z.number(),
+    name: z.string(),
+    address: z.string().nullable(),
+    checkType: z.enum(CHECK_TYPES),
+    checkInterval: z.number().nullable(),
+    expectedStatus: z.string().nullable(),
+    checkMatch: z.string().nullable(),
+    allowPrivate: z.number(),
+    isPublic: z.number(),
+    agentSourceId: z.string().nullable(),
+    agentName: z.string().nullable(),
+  })
+  .strict();
+type Row = z.infer<typeof probeRow>;
 
 const COLUMNS = `m.id,m.name,m.check_url AS address,m.check_type AS checkType,m.check_interval AS checkInterval,
   m.expected_status AS expectedStatus,m.check_match AS checkMatch,m.allow_private AS allowPrivate,m.is_public AS isPublic,
@@ -40,13 +45,16 @@ const toProbe = ({ agentSourceId, agentName, ...row }: Row): Probe => ({
 
 /** Monitors that exist on their own: checked, charted and alerted on, but not shown as a card. */
 export function createProbeStore(sqlite: DatabaseSync) {
-  const find = (id: number) =>
-    sqlite.prepare(`SELECT ${COLUMNS} ${PROBES} AND m.id=?`).get(id) as Row | undefined;
+  const find = (id: number) => {
+    const row = sqlite.prepare(`SELECT ${COLUMNS} ${PROBES} AND m.id=?`).get(id);
+    return row === undefined ? undefined : probeRow.parse(row);
+  };
   return {
     list(): Probe[] {
-      return (
-        sqlite.prepare(`SELECT ${COLUMNS} ${PROBES} ORDER BY m.name,m.id`).all() as Row[]
-      ).map(toProbe);
+      return z
+        .array(probeRow)
+        .parse(sqlite.prepare(`SELECT ${COLUMNS} ${PROBES} ORDER BY m.name,m.id`).all())
+        .map(toProbe);
     },
     get(id: number): Probe | null {
       const row = find(id);

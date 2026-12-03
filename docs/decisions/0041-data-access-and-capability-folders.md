@@ -32,4 +32,13 @@ capability, and shared frontend code imported feature internals.
 ## Consequences
 
 Row types remain only as strong as their validation, so older queries are still unchecked. The capability entry points
-add one file to update when a capability exports something new.
+add one file to update when a capability exports something new. A script test records the remaining
+`as {` and `as SomeType[]` casts on `node:sqlite` `.get()` and `.all()` results and fails when one is
+added (`scripts/ci/sql-cast-ratchet.mjs`).
+
+Probes and the public status page live in `monitoring/` and are exported through its `index.ts`. The
+inbox lives in `notifications/`. HTTP body schemas sit beside the capability that owns the contract
+(`services/`, `auth/`, `agents/`, `integrations/`, `monitoring/`); `routes/params.ts` parses an id.
+`input-schemas.ts` is gone. `audit`, `vault`, `api-error`, `logger`, `config`, `security-headers`,
+`server`, `mcp-server` and `shutdown` stay at the backend root, as do the development fixtures
+`dev-scenario.ts` and `dev-seed.ts`.

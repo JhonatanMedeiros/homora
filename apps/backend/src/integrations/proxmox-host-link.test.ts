@@ -7,7 +7,7 @@ import { createTestSession } from '../test-support/test-auth.js';
 import { createVault } from '../vault.js';
 import { createApp } from '../app.js';
 import { inventoryProxmox } from '@homora/integrations/proxmox/inventory';
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import { getAuthorizedResponse } from '../network/index.js';
 
 vi.mock('../network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));

@@ -3,7 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { createHostSuggestions } from '../services/index.js';
 import type { createIntegrationConnections } from '../integrations/integration-connections.js';
 import type { createServiceConfiguration } from '../services/index.js';
-import { dismissalBodySchema, parseId } from '../input-schemas.js';
+import { dismissalBodySchema } from '../services/index.js';
+import { parseId } from './params.js';
 import { errorBody } from '../api-error.js';
 import { developmentHostSuggestions } from '@homora/integrations/backend/development';
 

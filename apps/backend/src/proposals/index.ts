@@ -3,7 +3,7 @@ import { createAgentIdentityService } from '../agents/agent-identities.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { isCheckTarget, validateService } from '@homora/shared';
 import { createServiceConfiguration, type ServiceChange } from '../services/index.js';
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
 import { managedChangeSchema, managedHash } from './managed-proposals.js';

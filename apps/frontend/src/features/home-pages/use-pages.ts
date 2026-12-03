@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiError, t } from '@/i18n';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import { getJson, listOf, objectOf } from '@/lib/response';
 
 export type PageRow = {
   id: number;
@@ -64,9 +64,7 @@ export function usePages(enabled = true) {
 
   const reload = useCallback(async () => {
     try {
-      const response = await fetch('/api/pages');
-      if (!response.ok) throw Error();
-      setPages(await readJson(response, listOf(objectOf<PageRow>({ id: 'number' }))));
+      setPages(await getJson('/api/pages', listOf(objectOf<PageRow>({ id: 'number' }))));
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);

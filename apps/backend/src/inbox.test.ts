@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { createInbox } from './inbox.js';
+import { createInbox } from './notifications/index.js';
 import { createIncidentStore, serviceSignature } from './monitoring/index.js';
 import { CARD_SCHEMA } from './test-support/test-card-schema.js';
 import type { Service } from '@homora/shared';

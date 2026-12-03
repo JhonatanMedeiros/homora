@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { TAGS_MAX_PER_SERVICE, type TagsOverview } from '@homora/shared';
 import { z } from 'zod';
 import { errorBody } from '../api-error.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import type { TagStore } from '../services/index.js';
 
 const tagsSchema = z

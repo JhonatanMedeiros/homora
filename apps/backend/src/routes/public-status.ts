@@ -2,9 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
-import type { createPublicStatus } from '../public-status.js';
+import type { createPublicStatus } from '../monitoring/index.js';
 import { errorBody, sendSanitizedError } from '../api-error.js';
-import { parseId, publicStatusSettingsSchema, servicePublicSchema } from '../input-schemas.js';
+import { publicStatusSettingsSchema, servicePublicSchema } from '../monitoring/index.js';
+import { parseId } from './params.js';
 
 type Auth = ReturnType<typeof createAuth>;
 type PublicStatus = ReturnType<typeof createPublicStatus>;

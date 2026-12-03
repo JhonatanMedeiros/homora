@@ -12,3 +12,19 @@ export {
 export { DependencyError, createServiceDependencies } from './service-dependencies.js';
 export { type LinkTypeFailure } from './service-link-configuration.js';
 export { type TagStore, createTagStore, normalizeTags } from './service-tags.js';
+export {
+  acknowledgeBodySchema,
+  dismissalBodySchema,
+  groupColumnsSchema,
+  groupCreateSchema,
+  groupNameSchema,
+  groupOrderSchema,
+  hostBodySchema,
+  linkTypeCreateSchema,
+  linkTypeUpdateSchema,
+  pinBodySchema,
+  serviceDefaultsSchema,
+  serviceFormSchema,
+  serviceOrderSchema,
+  serviceProposalSchema,
+} from './http-schemas.js';

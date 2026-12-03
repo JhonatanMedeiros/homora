@@ -3,8 +3,8 @@ import type { HostLink, Service } from '@homora/shared';
 import { byPosition, isPrivateHost, type ServiceGroup, type ServiceStatus } from '@/lib/services';
 import { compareText, t } from '@/i18n';
 import type { PageRow } from '@/features/home-pages/use-pages';
-import { useServiceOrdering } from '@/features/dashboard/use-service-ordering';
-import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
+import { useServiceOrdering } from '@/features/services/use-service-ordering';
+import { getJson, listOf, mapOf, objectOf, readJson } from '@/lib/response';
 import { usePolling } from '@/hooks/use-polling';
 
 const collator = compareText;
@@ -41,7 +41,7 @@ export function useServices() {
         fetch('/api/groups').catch(() => null),
         fetch('/api/pages').catch(() => null),
       ]);
-      if (!response.ok) throw Error();
+      if (!response.ok) throw new Error();
       const [nextServices, nextGroups, nextPages] = await Promise.all([
         readJson(response, listOf(objectOf<Service>({ id: 'number' }))),
         groupResponse?.ok
@@ -105,11 +105,7 @@ export function useServices() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/services')
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, listOf(objectOf<Service>({ id: 'number' })));
-      })
+    getJson('/api/services', listOf(objectOf<Service>({ id: 'number' })))
       .then((data) => {
         if (active) {
           setServices(data);

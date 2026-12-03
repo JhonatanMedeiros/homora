@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { MaintenanceOverview } from '@homora/shared';
 import { errorBody } from '../api-error.js';
-import { maintenanceSchema, parseId } from '../input-schemas.js';
+import { maintenanceSchema } from '../monitoring/index.js';
+import { parseId } from './params.js';
 import {
   MaintenanceError,
   maintenanceSummary,

@@ -1,4 +1,4 @@
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import { discoverySchema } from './discovery-schema.js';
 import {
   cardOrderSchema,

@@ -143,7 +143,7 @@ it('selects a service with the keyboard-operable button and shows its details', 
 
 it('shows the configured icon on the map and service details in the panel', () => {
   const detailed = { ...services[0]!, icon: 'brand:proxmox', description: 'DNS for the lab' };
-  setup({ services: [detailed], cardDetails: () => ({ tags: ['network'] }) });
+  setup({ services: [detailed], cardDetails: () => ({ extras: 'network' }) });
   const tile = screen.getByRole('button', { name: /^pihole, / });
   expect(tile.querySelector('img')?.getAttribute('src')).toContain('proxmox.svg');
   fireEvent.click(tile);

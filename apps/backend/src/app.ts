@@ -4,35 +4,23 @@ import { createDockerStateReader, resolveWidgetSource } from './pages/index.js';
 import { registerPageWidgetRoutes } from './routes/page-widgets.js';
 import { registerSummaryLayoutRoutes } from './routes/summary-layouts.js';
 import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
-import { createDatabase, getSqliteHandle } from '@homora/db';
+import { z } from 'zod';
+import { createDatabase } from '@homora/db';
 import { createAuth } from './auth/index.js';
 import { createVault } from './vault.js';
-import {
-  createDegradedSince,
-  createServiceMonitor,
-  startServiceMonitor,
-  createObservationStore,
-  createIncidentStore,
-  AGENT_SILENT,
-  createMeasurers,
-  createRollupStore,
-  createMaintenanceStore,
-  createMonitoringSource,
-  createIncidentUpdateStore,
-} from './monitoring/index.js';
-import type { Incident, IncidentUpdate } from '@homora/shared';
+import { createIncidentUpdateStore, createProbeStore } from './monitoring/index.js';
+import { createRuntime, monitorHealthStatus } from './runtime.js';
+import type { Incident, IncidentUpdate, ServiceStatus } from '@homora/shared';
 import { registerIncidentUpdateRoutes } from './routes/incident-updates.js';
 import { registerConnectionRoutes } from './routes/connections.js';
-import { createProposalService } from './proposals/index.js';
 import { integrationRegistry } from './integrations/integration-registry.js';
-import { createServiceConfiguration } from './services/index.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerOidcRoutes } from './routes/oidc.js';
 import { registerOidcSettingsRoutes } from './routes/oidc-settings.js';
 import { createOidcManager } from './auth/index.js';
 import type { OidcConfig } from './auth/index.js';
 import { registerAccountRoutes } from './routes/account.js';
-import { createAuditLog, SYSTEM_ACTOR } from './audit.js';
+
 import { registerAgentProposalRoutes } from './routes/agent-proposals.js';
 import type { DockerSource } from './discovery/index.js';
 import { registerDiscoveryRoutes } from './routes/discovery.js';
@@ -41,40 +29,32 @@ import { registerServiceConfigurationRoutes } from './routes/service-configurati
 import { errorBody, sendSanitizedError } from './api-error.js';
 import { buildInfo, isQuietRequest } from './logger.js';
 import { createServiceAttention } from './services/index.js';
-import { createTagStore } from './services/index.js';
 import { registerServiceTagRoutes } from './routes/service-tags.js';
 import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
 import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
-import { createAgentChecks, createDockerPush, createDockerState } from './discovery/index.js';
+import { createDockerPush, createDockerState } from './discovery/index.js';
 import { registerDockerPushRoutes } from './routes/docker-push.js';
 import { registerRestRoutes } from './rest/routes.js';
 import { registerMcpHttp } from './mcp/http.js';
 import { setSecurityHeaders } from './security-headers.js';
-import { createPublicStatus } from './public-status.js';
 import { PUBLIC_STATUS_PATH, registerPublicStatusRoutes } from './routes/public-status.js';
 import { registerServiceIncidentRoutes } from './routes/service-incidents.js';
 import { registerIncidentInvestigationRoutes } from './routes/incident-investigation.js';
 import { registerOperationalSummaryRoutes } from './routes/operational-summary.js';
 import { registerMonitoringCoverageRoutes } from './routes/monitoring-coverage.js';
-import { createNotifications } from './notifications/index.js';
-import { createInbox } from './inbox.js';
 import { registerInboxRoutes } from './routes/inbox.js';
 import { registerHostSuggestionRoutes } from './routes/host-suggestions.js';
 import { registerResourceLinkRoutes } from './routes/resource-links.js';
 import { registerServiceDependencyRoutes } from './routes/service-dependencies.js';
-import { createCustomCss } from './appearance/index.js';
 import { registerCustomCssRoutes } from './routes/custom-css.js';
 import { createPages } from './pages/index.js';
 import { registerPageRoutes } from './routes/pages.js';
 import { registerProbeRoutes } from './routes/probes.js';
-import { createProbeStore } from './probes.js';
-import { createAppearance } from './appearance/index.js';
 import { createBackgroundStore } from './appearance/index.js';
 import { createReleaseNotes } from './release-notes.js';
 import { DEMO_RELEASE_FEED } from './release-notes-demo.js';
 import { registerAppearanceRoutes } from './routes/appearance.js';
 import { registerNotificationRoutes } from './routes/notifications.js';
-import { createMonitoringTrustStore } from './monitoring/index.js';
 import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
 import { createWeatherService } from './weather/index.js';
 import { registerWeatherRoutes } from './routes/weather.js';
@@ -94,14 +74,13 @@ import {
 } from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';
+const migrationCountRow = z.object({ n: z.number() }).strict();
 /** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
 const DOCKER_AGENT_PATHS = new Set([
   '/docker-push/inventory',
   '/docker-push/state',
   '/docker-push/checks',
 ]);
-/** The monitor ticks every 10 seconds; this many without a finished cycle means it stopped. */
-const MONITOR_STALE_MS = 120_000;
 
 type Database = ReturnType<typeof createDatabase>['db'];
 
@@ -145,161 +124,34 @@ export function createApp(
   const app = Fastify(serverOptions);
   const log = app.log;
   const startedAt = Date.now();
-  const sqlite = getSqliteHandle(db);
-  const configuration = createServiceConfiguration(sqlite);
-  const monitoringTrust = createMonitoringTrustStore(sqlite);
-  const audit = createAuditLog(sqlite, Date.now, log);
-  const appearance = createAppearance(sqlite);
-  const customCss = createCustomCss(sqlite);
-  let invalidateDeletedConnection = (_id: number) => {};
-  // Bound once the incident update store exists, below.
-  const late: { announceResolvedIncident?: (serviceId: number, incidentId: number) => void } = {};
-  const proposals = createProposalService(
+  const {
     sqlite,
     configuration,
-    (id) => invalidateDeletedConnection(id),
-    (serviceId, incidentId) => late.announceResolvedIncident?.(serviceId, incidentId),
-  );
-  const rollup = createRollupStore(sqlite);
-  const observations = createObservationStore(sqlite, rollup);
-  const notifications = createNotifications(sqlite, vault, log);
-  const inbox = createInbox(sqlite);
-  inbox.prune();
-  const incidents = createIncidentStore(sqlite, (transition) => {
-    log.info(
-      {
-        incident: transition.incidentId,
-        service: transition.serviceId,
-        reason: transition.reason,
-        ...(transition.httpStatus === null ? {} : { httpStatus: transition.httpStatus }),
-      },
-      transition.kind === 'down' ? 'incident opened' : 'incident closed',
-    );
-    inbox.record(transition);
-  });
-  const agentChecks = createAgentChecks(sqlite);
-  const measurement = createMeasurers(
-    sqlite,
-    (transition) => {
-      const { incident } = transition;
-      log.warn(
-        {
-          measurementIncident: incident.id,
-          reason: incident.reason,
-          failing: incident.failing,
-          measured: incident.measured,
-          ...(incident.sourceId ? { source: incident.sourceId } : {}),
-        },
-        transition.kind === 'down'
-          ? 'monitoring cannot measure: service failures are held back'
-          : 'monitoring measures again',
-      );
-      try {
-        inbox.recordMeasurement(transition);
-      } catch (error) {
-        log.error({ err: error }, 'could not record the measurement failure in the inbox');
-      }
-      audit.record({
-        actor: SYSTEM_ACTOR,
-        action: 'monitoring-measurement',
-        result: transition.kind === 'down' ? 'failed' : 'ok',
-        detail: `${incident.sourceId ? `${incident.sourceId}:` : ''}${incident.reason}:${incident.failing}/${incident.measured}`,
-      });
-      // An agent's silence is the one measurement event sent to the channels (ADR 0045).
-      if (incident.reason === AGENT_SILENT)
-        try {
-          notifications.publishAgentSilence(
-            transition.kind,
-            transition.agentName ?? '',
-            incident.measured,
-            transition.at,
-          );
-        } catch (error) {
-          log.error({ err: error }, 'could not queue the agent silence notification');
-        }
-    },
-    () => agentChecks.measurers(),
-  );
-  const maintenance = createMaintenanceStore(sqlite);
-  const tagStore = createTagStore(sqlite);
-  // An old backend process may have stopped without clearing its last observation.
-  observations.clear();
-  const monitoringSource = createMonitoringSource(sqlite);
-  const degradedSince = createDegradedSince(sqlite);
-  const serviceMonitor = createServiceMonitor(
-    async () => monitoringSource.list(),
-    undefined,
-    undefined,
-    (rows, states) => {
-      // Each step is isolated: a failure in one must not stop the others, but it is never silent.
-      try {
-        observations.publish(rows, states);
-      } catch (error) {
-        log.error({ err: error }, 'could not publish service observations');
-      }
-      // What the monitor measured is kept as it is, but a failure that is the measurer's must not
-      // become alerts or incidents of the services: those two see the masked states.
-      let judged = states;
-      try {
-        measurement.observe(rows, states);
-        judged = measurement.mask(states);
-      } catch (error) {
-        log.error({ err: error }, 'could not evaluate whether monitoring can measure');
-      }
-      try {
-        degradedSince.observe(rows, judged);
-      } catch (error) {
-        log.error({ err: error }, 'could not track observed latency degradation');
-      }
-      try {
-        notifications.publish(rows, judged);
-      } catch (error) {
-        log.error({ err: error }, 'could not queue status notifications');
-      }
-      try {
-        incidents.observe(rows, judged);
-      } catch (error) {
-        log.error({ err: error }, 'could not update incidents');
-      }
-    },
-    (at) => {
-      try {
-        return new Set(maintenance.active(at).keys());
-      } catch (error) {
-        log.error({ err: error }, 'could not read maintenance windows; checking every service');
-        return new Set<number>();
-      }
-    },
-    () => {
-      try {
-        return monitoringTrust.read().trust;
-      } catch (error) {
-        log.error({ err: error }, 'could not read the monitoring trust bundle');
-        return null;
-      }
-    },
-    log,
-    () => agentChecks.readings(),
-  );
+    monitoringTrust,
+    audit,
+    appearance,
+    customCss,
+    proposals,
+    observations,
+    notifications,
+    inbox,
+    incidents,
+    measurement,
+    maintenance,
+    monitorView,
+    tagStore,
+    monitoringSource,
+    degradedSince,
+    serviceMonitor,
+    publicStatus,
+    agentChecks,
+    deletedConnection,
+    late,
+    start,
+  } = createRuntime(db, vault, log);
   registerMonitoringTrustRoutes(app, monitoringTrust, serviceMonitor, auth, audit);
-  try {
-    rollup.backfill();
-  } catch (error) {
-    // The long-range charts stay empty; checks keep working.
-    log.error({ err: error }, 'could not backfill the uptime rollup');
-  }
-  const publicStatus = createPublicStatus(sqlite, observations, measurement);
-  try {
-    incidents.rebuildFromHistory(monitoringSource.list());
-  } catch (error) {
-    // Incidents are auxiliary: the dashboard stays usable without them.
-    log.error({ err: error }, 'could not rebuild incidents from history');
-  }
-  const stopServiceMonitor = startServiceMonitor(serviceMonitor);
-  app.addHook('onClose', async () => {
-    stopServiceMonitor();
-    await notifications.stop();
-  });
+  const stop = start();
+  app.addHook('onClose', stop);
 
   const allowedOrigins = new Set([
     `http://127.0.0.1:${webPort}`,
@@ -351,23 +203,17 @@ export function createApp(
     let database: 'ok' | 'error' = 'ok';
     let schemaVersion: number | null = null;
     try {
-      schemaVersion = Number(
-        (sqlite.prepare('SELECT COUNT(*) AS n FROM __drizzle_migrations').get() as { n: number }).n,
-      );
+      schemaVersion = migrationCountRow.parse(
+        sqlite.prepare('SELECT COUNT(*) AS n FROM __drizzle_migrations').get(),
+      ).n;
     } catch (error) {
       database = 'error';
       log.error({ err: error }, 'health check: database is not readable');
     }
     const { lastCycleAt } = serviceMonitor.health();
-    const age = lastCycleAt === null ? null : Date.now() - lastCycleAt;
-    const monitor =
-      age === null
-        ? Date.now() - startedAt > MONITOR_STALE_MS
-          ? 'stalled'
-          : 'starting'
-        : age > MONITOR_STALE_MS
-          ? 'stalled'
-          : 'ok';
+    const now = Date.now();
+    const age = lastCycleAt === null ? null : now - lastCycleAt;
+    const monitor = monitorHealthStatus(lastCycleAt, startedAt, now);
     const healthy = database === 'ok' && monitor !== 'stalled';
     return reply.code(healthy ? 200 : 503).send({
       status: healthy ? 'ok' : 'unhealthy',
@@ -416,7 +262,7 @@ export function createApp(
     options.developmentMocks === true,
     (id) => invalidateIntegrationWidgetCache(id),
   );
-  invalidateDeletedConnection = connections.invalidateConnection;
+  deletedConnection.current = connections.invalidateConnection;
   registerMcpHttp(
     app,
     sqlite,
@@ -575,17 +421,37 @@ export function createApp(
     createDeviceStore(sqlite),
     {
       hosts: () => deviceHosts.read(),
-      status: async () =>
-        deviceStatus({
+      status: async () => {
+        const pictured = monitorView.list({
+          audience: 'device',
+          states: measurement.present(serviceMonitor.snapshot()),
+        });
+        const states: Record<number, ServiceStatus> = {};
+        const open: Record<number, { startedAt: number }> = {};
+        const degraded = new Map<number, boolean>();
+        for (const row of pictured.monitors) {
+          states[row.id] = {
+            status: row.state.status,
+            lastAttempt: row.state.lastAttempt,
+            reason: row.state.reason,
+            httpStatus: row.state.httpStatus,
+            latencyMs: row.state.latencyMs,
+          };
+          if (row.openIncident) open[row.id] = { startedAt: row.openIncident.startedAt };
+          degraded.set(row.id, row.degraded);
+        }
+        return deviceStatus({
           hosts: await deviceHosts.available(),
           services: configuration.listServices(),
           groups: configuration.listGroups(),
           pages: configuration.listPages(),
-          states: measurement.present(serviceMonitor.snapshot()),
-          incidents: incidents.open(),
+          states,
+          incidents: open,
           settings: incidents.settings(),
+          degraded,
           pins: { ids: attention.pinnedIds(), order: attention.pinnedOrder() },
-        }),
+        });
+      },
       incidents: () => {
         const now = Date.now();
         return deviceIncidents(

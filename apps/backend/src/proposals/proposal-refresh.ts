@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import type { createServiceConfiguration } from '../services/index.js';
 import {
   applyManagedChange,

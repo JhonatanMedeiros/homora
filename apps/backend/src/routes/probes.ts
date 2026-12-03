@@ -4,9 +4,8 @@ import { ProbeValidationError } from '@homora/shared';
 import { errorBody } from '../api-error.js';
 import type { AuditLog } from '../audit.js';
 import type { createAuth } from '../auth/index.js';
-import { parseId } from '../input-schemas.js';
-import type { createServiceMonitor } from '../monitoring/index.js';
-import type { ProbeStore } from '../probes.js';
+import { parseId } from './params.js';
+import type { createServiceMonitor, ProbeStore } from '../monitoring/index.js';
 
 const probeSchema = z
   .object({

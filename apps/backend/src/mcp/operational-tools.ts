@@ -1,14 +1,17 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { isDegraded } from '@homora/shared';
 import {
+  createIncidentStore,
   createIncidentUpdateStore,
+  createMaintenanceStore,
+  createMonitorView,
   createObservationStore,
+  createProbeStore,
   investigateIncident,
 } from '../monitoring/index.js';
-import { createProbeStore } from '../probes.js';
 import { createTagStore } from '../services/index.js';
 import { createServiceAttention } from '../services/index.js';
+import { countRow, incidentAgentRow, pinRow, settingRow } from './operational-rows.js';
 import type { McpToolContext } from './tool-context.js';
 
 /** Explicit projections keep secrets, connection addresses and maintenance notes out of responses. */
@@ -36,7 +39,8 @@ export function registerMcpOperationalTools(
           .prepare(
             'SELECT m.id,m.name FROM service_pins p JOIN service_cards m ON m.id=p.service_id ORDER BY m.category,m.position,m.name',
           )
-          .all() as { id: number; name: string }[];
+          .all()
+          .map((row) => pinRow.parse(row));
         rows.sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
         return result(rows);
       } catch (error) {
@@ -82,42 +86,38 @@ export function registerMcpOperationalTools(
       if (!authorize('services:read')) return unauthorized();
       try {
         const now = Date.now();
+        // Built on use. Registration must not require the incident tables: some callers
+        // construct the server against a partial database and never ask for this overview.
+        const monitorView = createMonitorView(db, {
+          observations: createObservationStore(db),
+          incidents: createIncidentStore(db),
+          maintenance: createMaintenanceStore(db),
+        });
         const states = { available: 0, unavailable: 0, unknown: 0, degraded: 0, maintenance: 0 };
-        const active = new Set(
-          (
-            db
-              .prepare(
-                'SELECT DISTINCT service_id AS id FROM service_maintenance WHERE starts_at<=? AND ends_at>?',
-              )
-              .all(now, now) as { id: number }[]
-          ).map((row) => row.id),
-        );
-        const settings = new Map(
-          (
-            db
-              .prepare(
-                'SELECT service_id AS id,degraded_latency_ms AS degradedLatencyMs FROM service_monitor_settings',
-              )
-              .all() as { id: number; degradedLatencyMs: number | null }[]
-          ).map((row) => [row.id, row]),
-        );
-        for (const row of createObservationStore(db).list()) {
+        for (const row of monitorView.list({ audience: 'rest', now }).monitors) {
           const state =
-            active.has(row.id) || row.reason === 'maintenance'
+            row.maintenanceWindow || row.state.reason === 'maintenance'
               ? 'maintenance'
-              : isDegraded(settings.get(row.id), row.status, row.latencyMs)
+              : row.degraded
                 ? 'degraded'
-                : row.status;
-          states[state]++;
+                : row.state.status;
+          states[state] += 1;
         }
-        const open = db
-          .prepare(
-            "SELECT COUNT(*) AS n FROM service_incidents WHERE ended_at IS NULL AND origin='automatic'",
-          )
-          .get() as { n: number };
-        const maintenance = db
-          .prepare('SELECT COUNT(*) AS n FROM service_maintenance WHERE starts_at<=? AND ends_at>?')
-          .get(now, now) as { n: number };
+        // Window rows, not monitors: two overlapping windows on one monitor count as two.
+        const open = countRow.parse(
+          db
+            .prepare(
+              "SELECT COUNT(*) AS n FROM service_incidents WHERE ended_at IS NULL AND origin='automatic'",
+            )
+            .get(),
+        );
+        const maintenance = countRow.parse(
+          db
+            .prepare(
+              'SELECT COUNT(*) AS n FROM service_maintenance WHERE starts_at<=? AND ends_at>?',
+            )
+            .get(now, now),
+        );
         return result({ states, openIncidents: open.n, activeMaintenance: maintenance.n });
       } catch (error) {
         return failed(error);
@@ -176,10 +176,12 @@ export function registerMcpOperationalTools(
           .prepare(
             `SELECT ${columns} FROM service_incidents i JOIN monitors m ON m.id=i.service_id WHERE i.id=?`,
           )
-          .get(Date.now(), id) as { serviceId: number } | undefined;
-        if (!row) return failed();
-        const updates = createIncidentUpdateStore(db).forAgents(row.serviceId, id);
-        return result({ ...row, updates });
+          .get(Date.now(), id);
+        const parsed = incidentAgentRow.safeParse(row);
+        if (!parsed.success) return failed();
+        const incident = parsed.data;
+        const updates = createIncidentUpdateStore(db).forAgents(incident.serviceId, id);
+        return result({ ...incident, updates });
       } catch (error) {
         return failed(error);
       }
@@ -278,7 +280,8 @@ export function registerMcpOperationalTools(
           .prepare(
             "SELECT key,value FROM app_settings WHERE key IN ('public_status_enabled','public_status_title','public_status_description')",
           )
-          .all() as { key: string; value: string }[];
+          .all()
+          .map((row) => settingRow.parse(row));
         const settings = new Map(rows.map(({ key, value }) => [key, value]));
         const monitors = db
           .prepare('SELECT id,name FROM monitors WHERE is_public=1 ORDER BY id')

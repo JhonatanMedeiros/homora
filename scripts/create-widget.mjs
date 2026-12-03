@@ -11,7 +11,7 @@ export async function createWidget(root, id) {
   const paths = [
     'packages/widgets/src/registry.ts',
     'packages/widgets/src/translations.ts',
-    'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
+    'packages/widgets/src/ui/registry.tsx',
     'packages/widgets/package.json',
   ];
   const [registry, translations, ui, manifestText] = await Promise.all(
@@ -53,7 +53,6 @@ export async function createWidget(root, id) {
     (_match, entries) =>
       `const widgets = { ${entries.trim().replace(/,$/, '')}, '${id}': ${symbol} } satisfies Record<LocalWidgetType, WidgetUI>;`,
   );
-  manifest.exports[`./${id}/ui`] = `./src/widgets/${id}/ui/index.tsx`;
   const files = {
     'definition.ts': `import { defineWidget } from '../../index.js';\n\nexport const ${symbol}Widget = defineWidget({\n  type: '${id}',\n  version: 1,\n  locations: ['page'],\n  source: null,\n  portable: true,\n  defaultConfig: {},\n  parseConfig(value) {\n    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length) return null;\n    return {};\n  },\n});\n`,
     'messages.ts': `export const en = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Example widget',\n} as const;\nexport const ptBR: Record<keyof typeof en, string> = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Widget de exemplo',\n};\n`,
@@ -76,9 +75,8 @@ export async function createWidget(root, id) {
   );
   await writeFile(
     join(root, paths[2]),
-    `import { widgetUI as ${symbol} } from '@homora/widgets/${id}/ui';\n${nextUI}`,
+    `import { widgetUI as ${symbol} } from '../widgets/${id}/ui/index.js';\n${nextUI}`,
   );
-  await writeFile(join(root, paths[3]), `${JSON.stringify(manifest, null, 2)}\n`);
   return target;
 }
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
@@ -91,8 +89,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
         target,
         'packages/widgets/src/registry.ts',
         'packages/widgets/src/translations.ts',
-        'apps/frontend/src/features/widgets/widget-ui-registry.tsx',
-        'packages/widgets/package.json',
+        'packages/widgets/src/ui/registry.tsx',
       ],
       { cwd: resolve(import.meta.dirname, '..'), stdio: 'inherit' },
     );

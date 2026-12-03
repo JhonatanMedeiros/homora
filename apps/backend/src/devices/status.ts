@@ -32,6 +32,11 @@ export type DeviceStatusSources = {
   states: Record<number, ServiceStatus>;
   incidents: Record<number, { startedAt: string | number }>;
   settings: ReadonlyMap<number, Pick<MonitorSettings, 'degradedLatencyMs'>>;
+  /**
+   * Degraded flags already decided by the monitor read model. When a card is missing from the map,
+   * the limit in `settings` is applied here, which is what the contract fixture still does.
+   */
+  degraded?: ReadonlyMap<number, boolean>;
   pins: { ids: ReadonlySet<number>; order: readonly number[] };
 };
 
@@ -96,7 +101,9 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
         lastCheckedAt: state?.lastAttempt ?? null,
         downSince: incident ? new Date(incident.startedAt).toISOString() : null,
         latencyMs: status === 'available' ? (state?.latencyMs ?? null) : null,
-        degraded: isDegraded(settings.get(service.id), status, state?.latencyMs),
+        degraded:
+          sources.degraded?.get(service.id) ??
+          isDegraded(settings.get(service.id), status, state?.latencyMs),
         groupId: groupIds.get(service.category) ?? null,
         position: service.position,
         pinned: pins.ids.has(service.id),
