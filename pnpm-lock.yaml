@@ -582,6 +582,9 @@ importers:
 
   packages/integrations:
     dependencies:
+      '@homora/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@homora/utils':
         specifier: workspace:*
         version: link:../utils
@@ -607,9 +610,6 @@ importers:
       '@homora/icons':
         specifier: workspace:*
         version: link:../icons
-      '@homora/integrations':
-        specifier: workspace:*
-        version: link:../integrations
       '@homora/utils':
         specifier: workspace:*
         version: link:../utils

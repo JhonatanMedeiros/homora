@@ -9,8 +9,8 @@ import {
   incidentQuerySchema,
   latencyQuerySchema,
   monitorSettingsSchema,
-  parseId,
-} from '../input-schemas.js';
+} from '../monitoring/index.js';
+import { parseId } from './params.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 

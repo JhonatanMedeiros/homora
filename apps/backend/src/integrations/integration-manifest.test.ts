@@ -5,7 +5,7 @@ import { integrationRegistry } from './integration-registry.js';
 import { createIntegrationRegistry, type IntegrationTransport } from './index.js';
 import { integrationTypes, publicFieldKeys } from './integration-fields.js';
 import { connectionSetupSchema } from '../proposals/managed-proposals.js';
-import { createConnectionSchema } from '../input-schemas.js';
+import { createConnectionSchema } from './http-schemas.js';
 import {
   integrationDefinitions,
   jellyfinManifest,

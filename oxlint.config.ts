@@ -1,7 +1,7 @@
 import { defineConfig } from 'oxlint';
 import { readdirSync, readFileSync } from 'node:fs';
+import { ratchet } from './oxlint.ratchet.ts';
 
-// Same integration-type discovery as the former eslint.config.mjs.
 const integrationTypes = readdirSync(
   new URL('./packages/integrations/src/integrations/', import.meta.url),
   { withFileTypes: true },
@@ -61,75 +61,6 @@ const capabilityFolders = [
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
-// Rules that fail today are kept as warnings. `pnpm lint` hides them but fails when a rule gains one
-// over scripts/ci/lint-baseline.json. Remove an entry once the code is clean.
-const ratchet = {
-  'eslint/no-new': 'warn',
-  'eslint/no-loop-func': 'warn',
-  'react/jsx-no-constructed-context-values': 'warn',
-  'oxc/no-accumulating-spread': 'warn',
-  'unicorn/prefer-top-level-await': 'warn',
-  'unicorn/prefer-import-meta-properties': 'warn',
-  'vitest/no-conditional-tests': 'warn',
-  'import/no-named-as-default': 'warn',
-  'import/no-named-as-default-member': 'warn',
-  'unicorn/no-unreadable-iife': 'warn',
-  'eslint/require-await': 'warn',
-  'eslint/require-unicode-regexp': 'warn',
-  'eslint/max-lines-per-function': 'warn',
-  'vitest/no-conditional-in-test': 'warn',
-  'vitest/require-mock-type-parameters': 'warn',
-  'eslint/no-await-in-loop': 'warn',
-  'vitest/require-to-throw-message': 'warn',
-  'unicorn/consistent-function-scoping': 'warn',
-  'import/max-dependencies': 'warn',
-  'eslint/max-lines': 'warn',
-  'unicorn/no-array-sort': 'warn',
-  'unicorn/explicit-length-check': 'warn',
-  'promise/always-return': 'warn',
-  'vitest/valid-expect': 'warn',
-  'unicorn/prefer-string-replace-all': 'warn',
-  'eslint/no-negated-condition': 'warn',
-  'unicorn/no-negated-condition': 'warn',
-  'unicorn/new-for-builtins': 'warn',
-  'unicorn/no-useless-undefined': 'warn',
-  'oxc/no-map-spread': 'warn',
-  'unicorn/no-array-callback-reference': 'warn',
-  'eslint/no-shadow': 'warn',
-  'eslint/no-promise-executor-return': 'warn',
-  'react/exhaustive-effect-dependencies': 'warn',
-  'eslint/no-inline-comments': 'warn',
-  'vitest/no-conditional-expect': 'warn',
-  'unicorn/prefer-event-target': 'warn',
-  'unicorn/prefer-query-selector': 'warn',
-  'eslint/eqeqeq': 'warn',
-  'react/no-array-index-key': 'warn',
-  'react/no-object-type-as-default-prop': 'warn',
-  'eslint/max-depth': 'warn',
-  'unicorn/prefer-code-point': 'warn',
-  'eslint/sort-vars': 'warn',
-  'vitest/expect-expect': 'warn',
-  'unicorn/no-hex-escape': 'warn',
-  'unicorn/no-object-as-default-parameter': 'warn',
-  'eslint/no-underscore-dangle': 'warn',
-  'eslint/no-unmodified-loop-condition': 'warn',
-  'unicorn/no-array-reverse': 'warn',
-  'oxc/no-async-endpoint-handlers': 'warn',
-  'eslint/no-inner-declarations': 'warn',
-  'unicorn/no-immediate-mutation': 'warn',
-  'unicorn/prefer-number-coercion': 'warn',
-  'unicorn/prefer-array-find': 'warn',
-  'import/no-unassigned-import': 'warn',
-  'react/jsx-no-useless-fragment': 'warn',
-  'react/set-state-in-effect': 'warn',
-  'eslint/no-lonely-if': 'warn',
-  'eslint/no-useless-return': 'warn',
-  'react/capitalized-calls': 'warn',
-  'eslint/max-classes-per-file': 'warn',
-  'unicorn/prefer-array-some': 'warn',
-  'react/purity': 'warn',
-};
-
 export default defineConfig({
   plugins: ['typescript', 'react', 'import', 'unicorn', 'oxc', 'promise', 'node', 'vitest'],
   categories: { correctness: 'error', suspicious: 'error', perf: 'error', pedantic: 'error' },
@@ -179,7 +110,7 @@ export default defineConfig({
       files: [`packages/integrations/{src,test-support}/**/*.${src}`],
       rules: restrict([
         {
-          regex: '^@homora/(backend|frontend|db|shared)(/|$)',
+          regex: '^@homora/(backend|frontend|db)(/|$)',
           message: 'Integration runtime must not depend on application packages.',
         },
         {
@@ -187,6 +118,10 @@ export default defineConfig({
           message: 'Integration runtime must not depend on application source.',
         },
       ]),
+    },
+    {
+      files: [`packages/shared/src/**/*.${src}`],
+      rules: restrict([{ regex: '^@homora/integrations(/|$)', message: 'No integrations.' }]),
     },
     {
       files: [`packages/ui/src/**/*.${src}`],
@@ -257,6 +192,37 @@ export default defineConfig({
       rules: restrict([
         ...integrationImports,
         { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
+      ]),
+    },
+    {
+      files: ['apps/frontend/src/features/services/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        {
+          regex: '^(@/features/|(\\.\\./)+)(dashboard|connections)/',
+          message:
+            'The card model cannot import the Home grid or connection screens. Move the shared piece down.',
+        },
+      ]),
+    },
+    {
+      files: ['apps/frontend/src/features/hosts/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        {
+          regex: '^(@/features/|(\\.\\./)+)(dashboard|uptime)/',
+          message: 'Hosts cannot import the Home grid or uptime charts. Compose those from Home.',
+        },
+      ]),
+    },
+    {
+      files: ['apps/frontend/src/features/uptime/**/*.{ts,tsx}'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        {
+          regex: '^(@/features/|(\\.\\./)+)dashboard/',
+          message: 'Uptime cannot import the Home grid.',
+        },
       ]),
     },
     {

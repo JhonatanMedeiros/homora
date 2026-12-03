@@ -11,7 +11,7 @@ import {
   changeEmailSchema,
   changePasswordSchema,
   profileSchema,
-} from '../input-schemas.js';
+} from '../auth/index.js';
 import { errorBody } from '../api-error.js';
 import type { AuditLog } from '../audit.js';
 import { describeUserAgent } from '../auth/index.js';

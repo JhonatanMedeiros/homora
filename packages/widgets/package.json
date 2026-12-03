@@ -41,6 +41,7 @@
     "./countdown/ui": "./src/widgets/countdown/ui/index.tsx",
     "./note/ui": "./src/widgets/note/ui/index.tsx",
     "./ui": "./src/ui/host.tsx",
+    "./ui-registry": "./src/ui/registry.tsx",
     "./translations": {
       "types": "./dist/translations.d.ts",
       "default": "./dist/translations.js"

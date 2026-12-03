@@ -1,6 +1,6 @@
 import { HomeRail } from '@/features/dashboard/home-rail';
 import type { BrowseState } from '@/features/dashboard/use-browse-state';
-import type { Health } from '@/features/home/health';
+import type { Health } from '@/features/dashboard/health';
 import { hostRailItems } from '@/features/hosts/hosts';
 import type { useHostInventory } from '@/features/hosts/use-host-inventory';
 import type { useServices } from '@/features/services/use-services';

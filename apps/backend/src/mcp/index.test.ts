@@ -7,7 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { expect, it } from 'vitest';
 import type { z } from 'zod';
 import { createMcp } from './index.js';
-import { serviceProposalSchema } from '../input-schemas.js';
+import { serviceProposalSchema } from '../services/index.js';
 import {
   cardOrderSchema,
   groupChangeSchema,

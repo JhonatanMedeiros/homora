@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { findForbiddenPath, workspaceGraph } from '../integration-dependency-graph.mjs';
 
-const forbidden = new Set(['@homora/backend', '@homora/frontend', '@homora/db', '@homora/shared']);
-test('integration SDK has no direct or transitive runtime dependency on host packages', async () => {
+const applications = new Set(['@homora/backend', '@homora/frontend', '@homora/db']);
+const forbidden = new Set([...applications, '@homora/shared']);
+test('integration SDK depends on shared contracts and not on the applications', async () => {
   const graph = await workspaceGraph(resolve(import.meta.dirname, '../..'));
   assert.equal(graph.has('@homora/integrations'), true);
-  assert.equal(findForbiddenPath(graph, '@homora/integrations', forbidden), null);
+  assert.equal(findForbiddenPath(graph, '@homora/integrations', applications), null);
 });
 
 test('widget SDK has no direct or transitive dependency on applications or integrations', async () => {

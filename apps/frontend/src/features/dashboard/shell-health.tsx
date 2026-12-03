@@ -1,7 +1,7 @@
 import { useBrowseState } from '@/features/dashboard/use-browse-state';
-import { useViewPreferences } from '@/features/dashboard/use-view-preferences';
-import { HealthPill } from '@/features/home/health-pill';
-import { useHomeArea } from '@/features/home/use-home-area';
+import { useViewPreferences } from '@/hooks/use-view-preferences';
+import { HealthPill } from '@/features/dashboard/health-pill';
+import { useHomeArea } from '@/features/dashboard/use-home-area';
 import type { useServices } from '@/features/services/use-services';
 
 /**

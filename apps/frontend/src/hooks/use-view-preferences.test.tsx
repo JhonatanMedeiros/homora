@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { renderHook, act } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { useViewPreferences } from './use-view-preferences';
+import { useViewPreferences } from '@/hooks/use-view-preferences';
 
 afterEach(() => localStorage.clear());
 

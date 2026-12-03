@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { createNotifications } from '../notifications/index.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import { errorBody } from '../api-error.js';
 
 function registerSmtpRoutes(

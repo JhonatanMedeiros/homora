@@ -143,19 +143,24 @@ export default defineConfig({
         '../../README.md': 'README.md',
         '../../GLOSSARY.md': 'GLOSSARY.md',
         '../../SECURITY.md': 'SECURITY.md',
+        '../SECURITY.md': 'SECURITY.md',
         '../decisions': 'docs/decisions',
+        // docs/architecture.md links the folder; there is no decisions index page.
+        'decisions/': 'docs/decisions',
       };
       md.core.ruler.push('repository-links', (state) => {
         for (const block of state.tokens) {
           for (const token of block.children ?? []) {
             if (token.type !== 'link_open') continue;
             const href = token.attrGet('href');
-            if (href && repositoryLinks[href]) {
-              token.attrSet(
-                'href',
-                `https://github.com/JhonatanMedeiros/homora/${href === '../decisions' ? 'tree' : 'blob'}/main/${repositoryLinks[href]}`,
-              );
-            }
+            const target = href ? repositoryLinks[href] : undefined;
+            if (!target) continue;
+            // A mapped path with no page extension is a directory on GitHub.
+            const kind = target.endsWith('.md') ? 'blob' : 'tree';
+            token.attrSet(
+              'href',
+              `https://github.com/JhonatanMedeiros/homora/${kind}/main/${target}`,
+            );
           }
         }
       });

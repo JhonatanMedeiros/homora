@@ -2,7 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import type { createServiceConfiguration } from '../services/index.js';
 import type { LinkTypeFailure } from '../services/index.js';
 import { errorBody } from '../api-error.js';
-import { linkTypeCreateSchema, linkTypeUpdateSchema, parseId } from '../input-schemas.js';
+import { linkTypeCreateSchema, linkTypeUpdateSchema } from '../services/index.js';
+import { parseId } from './params.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 

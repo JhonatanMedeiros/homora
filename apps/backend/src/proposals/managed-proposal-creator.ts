@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { validateProbe } from '@homora/shared';
 import { normalizeTags } from '../services/index.js';
-import { createProbeStore } from '../probes.js';
+import { createProbeStore } from '../monitoring/index.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { createServiceConfiguration } from '../services/index.js';
 import {

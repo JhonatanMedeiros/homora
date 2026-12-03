@@ -1,5 +1,7 @@
+import type { GuestType } from '@homora/shared';
+
 /** Normalized read-only host inventory shared by integrations and product workflows. */
-export type GuestType = 'qemu' | 'lxc';
+export { isNodeName, isVmid, type GuestType } from '@homora/shared';
 export type HostNodeState = 'online' | 'offline' | 'unknown';
 /** Used and total amount of a resource (bytes). `total` is always greater than zero. */
 export type HostUsage = { used: number; total: number };
@@ -32,8 +34,3 @@ export type HostGuestAddresses = {
   config: string[];
   agent: string[];
 };
-
-export const isNodeName = (value: unknown): value is string =>
-  typeof value === 'string' && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})$/.test(value);
-export const isVmid = (value: unknown): value is number =>
-  Number.isSafeInteger(value) && Number(value) >= 100 && Number(value) <= 999_999_999;

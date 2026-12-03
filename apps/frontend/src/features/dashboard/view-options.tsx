@@ -6,7 +6,7 @@ import { Switch } from '@homora/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { UPTIME_RANGES, type UptimeRange } from '@homora/shared';
 import { t } from '@/i18n';
-import type { View } from '@/features/dashboard/use-view-preferences';
+import type { View } from '@/hooks/use-view-preferences';
 
 type Props = {
   view: View;

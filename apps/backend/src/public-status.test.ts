@@ -5,7 +5,7 @@ import { createTestSession } from './test-support/test-auth.js';
 import { createServiceConfiguration } from './services/index.js';
 import { createObservationStore, type ServiceStatus } from './monitoring/index.js';
 import type { Service } from '@homora/shared';
-import { createPublicStatus } from './public-status.js';
+import { createPublicStatus } from './monitoring/index.js';
 
 // The real monitor would probe the fake URLs and overwrite the observations set up below.
 vi.mock('./monitoring/monitor.js', () => ({

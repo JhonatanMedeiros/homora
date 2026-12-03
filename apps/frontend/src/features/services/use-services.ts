@@ -3,8 +3,8 @@ import type { HostLink, Service } from '@homora/shared';
 import { byPosition, isPrivateHost, type ServiceGroup, type ServiceStatus } from '@/lib/services';
 import { compareText, t } from '@/i18n';
 import type { PageRow } from '@/features/home-pages/use-pages';
-import { useServiceOrdering } from '@/features/dashboard/use-service-ordering';
-import { listOf, mapOf, objectOf, readJson } from '@/lib/response';
+import { useServiceOrdering } from '@/features/services/use-service-ordering';
+import { getJson, listOf, mapOf, objectOf, readJson } from '@/lib/response';
 
 const collator = compareText;
 const json = { 'Content-Type': 'application/json' };
@@ -35,9 +35,7 @@ export function useServices() {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch('/api/services');
-      if (!response.ok) throw Error();
-      setServices(await readJson(response, listOf(objectOf<Service>({ id: 'number' }))));
+      setServices(await getJson('/api/services', listOf(objectOf<Service>({ id: 'number' }))));
       setLoaded(true);
       const groupResponse = await fetch('/api/groups');
       if (groupResponse.ok)
@@ -97,11 +95,7 @@ export function useServices() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/services')
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, listOf(objectOf<Service>({ id: 'number' })));
-      })
+    getJson('/api/services', listOf(objectOf<Service>({ id: 'number' })))
       .then((data) => {
         if (active) {
           setServices(data);
@@ -138,11 +132,7 @@ export function useServices() {
   useEffect(() => {
     let active = true;
     const refreshStatuses = () =>
-      fetch('/api/service-status')
-        .then((response) => {
-          if (!response.ok) throw new Error();
-          return readJson(response, mapOf(objectOf<ServiceStatus>()));
-        })
+      getJson('/api/service-status', mapOf(objectOf<ServiceStatus>()))
         .then((data) => {
           if (active) {
             setStatuses(data);

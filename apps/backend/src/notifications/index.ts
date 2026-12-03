@@ -12,6 +12,8 @@ import { createNotificationDelivery } from './notification-delivery.js';
 import { createSmtpSettings, mailbox, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
+export { createInbox } from './inbox.js';
+
 const stateSchema = z
   .object({
     signature: z.string(),

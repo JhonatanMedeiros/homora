@@ -6,7 +6,7 @@ import {
   CLIENT_IP_HEADER,
   type createAuth,
 } from '../auth/index.js';
-import { setupSchema } from '../input-schemas.js';
+import { setupSchema } from '../auth/index.js';
 import { errorBody } from '../api-error.js';
 import { ANONYMOUS_ACTOR, type AuditLog } from '../audit.js';
 import { describeUserAgent } from '../auth/index.js';

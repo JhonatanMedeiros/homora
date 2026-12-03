@@ -5,8 +5,8 @@ import {
   incidentReportSchema,
   incidentUpdateEditSchema,
   incidentUpdateSchema,
-  parseId,
-} from '../input-schemas.js';
+} from '../monitoring/index.js';
+import { parseId } from './params.js';
 import {
   IncidentUpdateError,
   type IncidentAudit,

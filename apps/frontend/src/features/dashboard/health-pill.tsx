@@ -3,7 +3,7 @@ import { HeaderStatusPortal } from '@/components/header-status-slot';
 import { HomeStatusPill } from './home-status-pill';
 import { StatusBanner } from './status-banner';
 import { ProbableCauses } from '@/features/uptime/probable-causes';
-import type { Health, HealthSources } from '@/features/home/health';
+import type { Health, HealthSources } from '@/features/dashboard/health';
 import type { Impact } from '@/features/hosts/hosts';
 import type { useServices } from '@/features/services/use-services';
 

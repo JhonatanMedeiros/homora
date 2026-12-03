@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { DependencyError, createServiceDependencies } from '../services/index.js';
-import { parseId } from '../input-schemas.js';
+import { parseId } from './params.js';
 import { errorBody } from '../api-error.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';

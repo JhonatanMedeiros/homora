@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { setLocale } from '@/i18n';
-import { ServiceOptionsSheet } from './service-options-sheet';
+import { ServiceOptionsSheet } from '@/features/dashboard/service-options-sheet';
 
 beforeEach(() => setLocale('en'));
 afterEach(cleanup);

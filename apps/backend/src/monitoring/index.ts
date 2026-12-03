@@ -30,6 +30,13 @@ export { maintenanceSummary } from './maintenance-summary.js';
 export { serviceSignature } from './signature.js';
 export { createMonitoringTrustStore } from './trust.js';
 export { createMonitoringSource, toMonitoringService } from './service-source.js';
+export { createMonitorView, MONITOR_UPTIME_DAYS } from './monitor-view.js';
+export type {
+  MonitorAudience,
+  MonitorView,
+  MonitorViewList,
+  PublicUptimeChart,
+} from './monitor-view.js';
 
 export { resolveCheckTarget } from './target.js';
 export { UPTIME_MIN_CHECKS, uptimeSummarizerOf } from './uptime.js';
@@ -40,3 +47,22 @@ export { operationalSummary } from './operational-summary.js';
 export { monitoringCoverage } from './coverage.js';
 
 export { investigateIncident } from './incident-investigation.js';
+export { createProbeStore, type ProbeStore } from './probes.js';
+export {
+  createPublicStatus,
+  PUBLIC_DAYS,
+  setMonitorPublic,
+  type PublicMonitoring,
+  type PublicState,
+} from './public-status.js';
+export {
+  incidentQuerySchema,
+  incidentReportSchema,
+  incidentUpdateEditSchema,
+  incidentUpdateSchema,
+  latencyQuerySchema,
+  maintenanceSchema,
+  monitorSettingsSchema,
+  publicStatusSettingsSchema,
+  servicePublicSchema,
+} from './http-schemas.js';

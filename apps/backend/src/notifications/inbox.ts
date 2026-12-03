@@ -1,23 +1,27 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { IncidentTransition, MeasurementTransition } from './monitoring/index.js';
+import { z } from 'zod';
+import type { IncidentTransition, MeasurementTransition } from '../monitoring/index.js';
+
+const inboxRow = z
+  .object({
+    id: z.number(),
+    serviceId: z.number().nullable(),
+    incidentId: z.number().nullable(),
+    kind: z.enum(['down', 'up', 'measurement-down', 'measurement-up']),
+    serviceName: z.string(),
+    confirmedAt: z.number(),
+    startedAt: z.number(),
+    endedAt: z.number().nullable(),
+    reason: z.string().nullable(),
+    httpStatus: z.number().nullable(),
+    readAt: z.number().nullable(),
+    probe: z.number(),
+  })
+  .strict();
+const countRow = z.object({ count: z.number() }).strict();
 
 const RETENTION_MS = 90 * 24 * 60 * 60_000;
 const MAX_ITEMS = 10_000;
-
-type InboxRow = {
-  id: number;
-  serviceId: number | null;
-  incidentId: number | null;
-  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up';
-  serviceName: string;
-  confirmedAt: number;
-  startedAt: number;
-  endedAt: number | null;
-  reason: string | null;
-  httpStatus: number | null;
-  readAt: number | null;
-  probe: number;
-};
 
 /** The caller records transitions inside the incident transaction. */
 export function createInbox(db: DatabaseSync) {
@@ -82,15 +86,16 @@ export function createInbox(db: DatabaseSync) {
           (SELECT confirmed_at, id FROM inbox_notifications WHERE id = ?))
         ORDER BY n.confirmed_at DESC, n.id DESC LIMIT ?`,
         )
-        .all(before ?? null, before ?? null, limit + 1) as InboxRow[];
-      const items = rows.slice(0, limit).map((row) => ({ ...row, probe: Boolean(row.probe) }));
+        .all(before ?? null, before ?? null, limit + 1);
+      const parsed = z.array(inboxRow).parse(rows);
+      const items = parsed.slice(0, limit).map((row) => ({ ...row, probe: Boolean(row.probe) }));
       return {
         items,
-        nextBefore: rows.length > limit ? items.at(-1)?.id : null,
-        unread: (
+        nextBefore: parsed.length > limit ? items.at(-1)?.id : null,
+        unread: countRow.parse(
           db
             .prepare('SELECT count(*) AS count FROM inbox_notifications WHERE read_at IS NULL')
-            .get() as { count: number }
+            .get(),
         ).count,
       };
     },

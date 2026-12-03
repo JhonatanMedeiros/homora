@@ -50,7 +50,8 @@ function violations(source, file, root, types, side, symbols = new Set()) {
         (within(resolved, join(root, 'packages/integrations')) ||
           /^@homora\/integrations(?:\/|$)/.test(specifier))) ||
       within(resolved, appsDir) ||
-      /^@homora\/(backend|frontend|db|shared)(?:\/|$)/.test(specifier)
+      /^@homora\/(backend|frontend|db)(?:\/|$)/.test(specifier) ||
+      (side !== 'sdk' && /^@homora\/shared(?:\/|$)/u.test(specifier))
     ) {
       problems.push(`application dependency: ${specifier}`);
     }
@@ -154,9 +155,14 @@ test('boundary checker catches imports and dispatch while ignoring comments and 
   ])
     assert.notDeepEqual(violations(source, sdkFile, root, types, 'sdk'), [], source);
   assert.deepEqual(violations("import { z } from 'zod';", sdkFile, root, types, 'sdk'), []);
+  assert.deepEqual(
+    violations("import { isNodeName } from '@homora/shared';", sdkFile, root, types, 'sdk'),
+    [],
+  );
   const widgetFile = '/repo/packages/widgets/src/test.ts';
   for (const specifier of [
     '@homora/integrations',
+    '@homora/shared',
     '../../integrations/src/index.js',
     '../../../apps/frontend/src/index.js',
   ])
@@ -214,5 +220,6 @@ test('integration runtime dependencies do not include application packages', asy
     await readFile(join(root, 'packages/integrations/package.json'), 'utf8'),
   );
   for (const name of Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies }))
-    assert.doesNotMatch(name, /^@homora\/(backend|frontend|db|shared)(?:\/|$)/);
+    assert.doesNotMatch(name, /^@homora\/(backend|frontend|db)(?:\/|$)/);
+  assert.ok(manifest.dependencies['@homora/shared']);
 });

@@ -11,11 +11,11 @@ import { createIntegrationConnections } from '../integrations/integration-connec
 import {
   createConnectionSchema,
   createWidgetSchema,
-  updateWidgetSchema,
-  parseId,
   refreshQuerySchema,
   updateConnectionSchema,
-} from '../input-schemas.js';
+  updateWidgetSchema,
+} from '../integrations/http-schemas.js';
+import { parseId } from './params.js';
 import { InputError, errorBody } from '../api-error.js';
 import { isLegacyUnavailableCode } from '@homora/integrations';
 
