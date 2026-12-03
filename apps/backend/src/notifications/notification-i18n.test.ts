@@ -110,8 +110,7 @@ describe('remote agent silence', () => {
   });
 });
 
-it('labels reported incidents accurately in email subjects without header injection', async () => {
-  const { notificationSubject } = await import('./notification-i18n.js');
+it('labels reported incidents accurately in email subjects without header injection', () => {
   const reported = {
     event: 'reported' as const,
     service: { id: 1, name: 'NAS\r\nBcc: bad@example.test', category: '' },
