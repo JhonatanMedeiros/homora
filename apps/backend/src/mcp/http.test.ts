@@ -167,28 +167,37 @@ it('exposes remote push discovery over HTTP only to authorized MCP scopes', asyn
   }
 }, 15000);
 
+async function reservePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((resolve) => {
+    probe.listen(0, '127.0.0.1', resolve);
+  });
+  const address = probe.address();
+  if (!address || typeof address === 'string') throw new Error('missing port');
+  const { port } = address;
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+  return port;
+}
+
 it('reuses the shared integration connections instance across MCP HTTP requests', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-reuse-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
   const { auth, cookie } = await createTestSession();
-  const probe = createServer();
-  await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
-  const address = probe.address();
-  if (!address || typeof address === 'string') throw new Error('missing port');
-  const port = address.port;
-  await new Promise<void>((resolve, reject) =>
-    probe.close((error) => (error ? reject(error) : resolve())),
-  );
+  const port = await reservePort();
   const createConnectionsSpy = vi.spyOn(integrationConnections, 'createIntegrationConnections');
   const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
   expect(createConnectionsSpy).toHaveBeenCalledTimes(1);
-  const headers = { cookie, origin: 'http://localhost:5173' };
   const agent = (
     await app.inject({
       method: 'POST',
       url: '/api/agents',
-      headers,
+      headers: { cookie, origin: 'http://localhost:5173' },
       payload: { name: 'reader', scopes: ['services:read'] },
     })
   ).json();
@@ -202,7 +211,6 @@ it('reuses the shared integration connections instance across MCP HTTP requests'
     );
     await client.callTool({ name: 'list_services' });
     await client.callTool({ name: 'list_services' });
-    // Multiple MCP HTTP requests must not allocate new integration connection stores.
     expect(createConnectionsSpy).toHaveBeenCalledTimes(1);
   } finally {
     await client.close();
@@ -217,26 +225,18 @@ it('logs unexpected MCP HTTP errors and returns consistent errorBody responses',
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
   const { auth, cookie } = await createTestSession();
-  const probe = createServer();
-  await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
-  const address = probe.address();
-  if (!address || typeof address === 'string') throw new Error('missing port');
-  const port = address.port;
-  await new Promise<void>((resolve, reject) =>
-    probe.close((error) => (error ? reject(error) : resolve())),
-  );
+  const port = await reservePort();
   const lines: string[] = [];
   const logger = createLogger({ level: 'error', stream: { write: (line) => lines.push(line) } });
   const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, {
     apiPort: port,
     logger,
   });
-  const headers = { cookie, origin: 'http://localhost:5173' };
   const agent = (
     await app.inject({
       method: 'POST',
       url: '/api/agents',
-      headers,
+      headers: { cookie, origin: 'http://localhost:5173' },
       payload: { name: 'reader', scopes: ['services:read'] },
     })
   ).json();

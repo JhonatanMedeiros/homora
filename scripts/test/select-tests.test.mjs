@@ -33,15 +33,10 @@ test('a documentation-only change reaches no test', () => {
 });
 
 test('a change in a workspace package selects the tests of every package and app that depends on it', () => {
-  // widgets <- integrations <- shared <- backend and frontend: the tests import the compiled
+  // widgets <- integrations <- backend and frontend: the tests import the compiled
   // `dist`, so only the workspace graph connects them.
   const selected = select('packages/widgets/src/clock.ts');
-  for (const area of [
-    'packages/integrations/',
-    'packages/shared/',
-    'apps/backend/',
-    'apps/frontend/',
-  ])
+  for (const area of ['packages/integrations/', 'apps/backend/', 'apps/frontend/'])
     assert.ok(
       selected.some((file) => file.startsWith(area) && /\.test\.tsx?$/.test(file)),
       `no test selected under ${area}`,

@@ -124,9 +124,11 @@ test('asks for outages and maintenance', async () => {
 
 test('refuses redirects so the token cannot leak to another origin', async () => {
   let seenRedirect: RequestRedirect | undefined;
-  const result = await fetchStatus(connection, (async (_url: string, init?: RequestInit) => {
+  const result = await fetchStatus(connection, ((_url: string, init?: RequestInit) => {
     seenRedirect = init?.redirect;
-    return new Response(null, { status: 302, headers: { Location: 'https://other.example.com' } });
+    return Promise.resolve(
+      new Response(null, { status: 302, headers: { Location: 'https://other.example.com' } }),
+    );
   }) as typeof fetch);
   assert.equal(seenRedirect, 'error');
   assert.deepEqual(result, { ok: false, failure: 'unreachable' });
@@ -134,7 +136,7 @@ test('refuses redirects so the token cannot leak to another origin', async () =>
   const redirectedResponse = new Response(JSON.stringify(status), { status: 200 });
   Object.defineProperty(redirectedResponse, 'redirected', { value: true });
   assert.deepEqual(
-    await fetchStatus(connection, (async () => redirectedResponse) as typeof fetch),
+    await fetchStatus(connection, (() => Promise.resolve(redirectedResponse)) as typeof fetch),
     { ok: false, failure: 'unreachable' },
   );
 });
@@ -146,7 +148,7 @@ test('rejects responses larger than MAX_RESPONSE_BYTES', async () => {
     headers: { 'content-length': String(MAX_RESPONSE_BYTES + 1) },
   });
   assert.deepEqual(
-    await fetchStatus(connection, (async () => declaredTooLarge) as typeof fetch),
+    await fetchStatus(connection, (() => Promise.resolve(declaredTooLarge)) as typeof fetch),
     { ok: false, failure: 'invalid-answer' },
   );
 
@@ -164,7 +166,10 @@ test('rejects responses larger than MAX_RESPONSE_BYTES', async () => {
     },
   });
   assert.deepEqual(
-    await fetchStatus(connection, (async () => new Response(stream, { status: 200 })) as typeof fetch),
+    await fetchStatus(
+      connection,
+      (() => Promise.resolve(new Response(stream, { status: 200 }))) as typeof fetch,
+    ),
     { ok: false, failure: 'invalid-answer' },
   );
 });

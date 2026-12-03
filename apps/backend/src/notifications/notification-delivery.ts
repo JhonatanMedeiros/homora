@@ -165,20 +165,27 @@ export function createNotificationDelivery(
     }
   }
 
+  async function deliverJob(job: Job, tries = 0): Promise<void> {
+    if (stopped || tries >= maxAttempts) return;
+    const channel = row(job.channelId);
+    if (!channel || !channel.enabled) return;
+    const failed = await attempt(channel, job.event, job.url);
+    if (!failed || tries + 1 >= maxAttempts || stopped) return;
+    await sleep(retryBaseDelayMs * 2 ** tries, stopController.signal);
+    return deliverJob(job, tries + 1);
+  }
+
+  async function drainNext(entry: ChannelQueue): Promise<void> {
+    if (stopped || entry.jobs.length === 0) return;
+    await deliverJob(entry.jobs.shift()!);
+    return drainNext(entry);
+  }
+
   async function drain(channelId: number, entry: ChannelQueue) {
     if (entry.working || stopped) return;
     entry.working = true;
     try {
-      while (!stopped && entry.jobs.length > 0) {
-        const job = entry.jobs.shift()!;
-        for (let tries = 0; tries < maxAttempts && !stopped; tries++) {
-          const channel = row(job.channelId);
-          if (!channel || !channel.enabled) break;
-          if (!(await attempt(channel, job.event, job.url))) break;
-          if (tries + 1 < maxAttempts && !stopped)
-            await sleep(retryBaseDelayMs * 2 ** tries, stopController.signal);
-        }
-      }
+      await drainNext(entry);
     } catch (error) {
       // A storage or delivery failure never propagates to the monitor.
       log.error(

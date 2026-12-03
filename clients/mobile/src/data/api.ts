@@ -52,6 +52,30 @@ export function normalizeServerUrl(input: string, allowLocalHttp: boolean): stri
   return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, '')}`;
 }
 
+async function readStreamCapped(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  chunks: Uint8Array[] = [],
+  total = 0,
+): Promise<Uint8Array | null> {
+  const { done, value } = await reader.read();
+  if (done) {
+    const combined = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return combined;
+  }
+  const nextTotal = total + value.byteLength;
+  if (nextTotal > MAX_RESPONSE_BYTES) {
+    await reader.cancel().catch(() => {});
+    return null;
+  }
+  chunks.push(value);
+  return readStreamCapped(reader, chunks, nextTotal);
+}
+
 async function readJsonCapped(response: Response): Promise<unknown> {
   const lengthHeader = response.headers.get('content-length');
   if (lengthHeader !== null) {
@@ -64,28 +88,13 @@ async function readJsonCapped(response: Response): Promise<unknown> {
   const reader = response.body?.getReader?.();
   let text: string;
   if (reader) {
-    const chunks: Uint8Array[] = [];
-    let total = 0;
+    let combined: Uint8Array | null;
     try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.byteLength;
-        if (total > MAX_RESPONSE_BYTES) {
-          await reader.cancel().catch(() => {});
-          return null;
-        }
-        chunks.push(value);
-      }
+      combined = await readStreamCapped(reader);
     } finally {
       reader.releaseLock();
     }
-    const combined = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      combined.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
+    if (!combined) return null;
     text = new TextDecoder().decode(combined);
   } else {
     text = await response.text();

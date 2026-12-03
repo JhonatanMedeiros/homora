@@ -72,6 +72,7 @@ export function buildNginxConfig(proxy) {
 pid /tmp/homora-nginx.pid;
 error_log /dev/stderr warn;
 worker_processes 1;
+worker_shutdown_timeout 2s;
 events { worker_connections 1024; }
 http {
   include /etc/nginx/mime.types;
