@@ -53,6 +53,7 @@ it('undoes an auto-approved change, or says why it cannot', async () => {
         when="now"
         busy={false}
         onDone={onDone}
+        onRead={() => {}}
       />
     </ul>,
   );

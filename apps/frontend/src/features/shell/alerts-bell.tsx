@@ -189,6 +189,7 @@ export function AlertsBell({
                   when={formatWhen(item.confirmedAt)}
                   busy={busy}
                   onDone={() => void load()}
+                  onRead={() => void mark(`/api/inbox/${item.id}/read`, String(item.id))}
                 />
               ) : (
                 <NotificationRow

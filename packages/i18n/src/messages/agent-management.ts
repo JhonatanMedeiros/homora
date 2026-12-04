@@ -201,7 +201,7 @@ export const en = {
   'agents.approvedCount': '{count} approved',
   'agents.open': 'Open {name}',
   'agents.canRead': 'Can read',
-  'agents.canSuggest': 'Can suggest (you always review)',
+  'agents.canSuggest': 'Can suggest (you review, unless allowed below)',
   'agents.suggestNone': 'Nothing. This agent only reads.',
   'agents.autoApproval': 'Apply without review',
   'agents.autoApprovalHint':
@@ -422,7 +422,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.approvedCount': '{count} aprovadas',
   'agents.open': 'Abrir {name}',
   'agents.canRead': 'Pode ler',
-  'agents.canSuggest': 'Pode sugerir (você sempre revisa)',
+  'agents.canSuggest': 'Pode sugerir (você revisa, exceto o permitido abaixo)',
   'agents.suggestNone': 'Nada. Este agente só lê.',
   'agents.autoApproval': 'Aplicar sem revisão',
   'agents.autoApprovalHint':

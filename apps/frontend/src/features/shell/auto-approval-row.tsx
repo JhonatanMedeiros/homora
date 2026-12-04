@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Undo2 } from 'lucide-react';
+import { Check, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { cn } from '@homora/ui/lib/utils';
@@ -48,11 +48,13 @@ export function AutoApprovalRow({
   when,
   busy,
   onDone,
+  onRead,
 }: {
   item: AutoApprovedItem;
   when: string;
   busy: boolean;
   onDone: () => void;
+  onRead: () => void;
 }) {
   const { state, error, undo } = useUndo(item, onDone);
   const unread = item.readAt === null;
@@ -75,14 +77,15 @@ export function AutoApprovalRow({
       {state === 'undone' ? (
         <span role="status">{t('bell.undone')}</span>
       ) : (
-        item.proposalId && (
-          <UndoButton
-            agent={item.serviceName}
-            disabled={busy || state === 'undoing'}
-            pending={state === 'undoing'}
-            onUndo={() => void undo()}
-          />
-        )
+        <RowActions
+          agent={item.serviceName}
+          canUndo={item.proposalId !== null}
+          unread={unread}
+          busy={busy}
+          undoing={state === 'undoing'}
+          onUndo={() => void undo()}
+          onRead={onRead}
+        />
       )}
     </li>
   );
@@ -103,7 +106,6 @@ function UndoButton({
     <Button
       variant="outline"
       size="sm"
-      className="self-start"
       disabled={disabled}
       aria-label={t('bell.undoLabel', { agent })}
       onClick={onUndo}
@@ -127,7 +129,7 @@ function RowHeading({
 }) {
   return (
     <span className="flex items-baseline justify-between gap-2">
-      <span className={cn('min-w-0 truncate', unread ? 'font-semibold' : 'font-normal')}>
+      <span className={cn('min-w-0 break-words', unread ? 'font-semibold' : 'font-normal')}>
         {unread && <span className="sr-only">{t('bell.unread')}: </span>}
         {t('bell.autoApproved', { agent })}
       </span>
@@ -137,6 +139,38 @@ function RowHeading({
       >
         {when}
       </time>
+    </span>
+  );
+}
+
+function RowActions({
+  agent,
+  canUndo,
+  unread,
+  busy,
+  undoing,
+  onUndo,
+  onRead,
+}: {
+  agent: string;
+  canUndo: boolean;
+  unread: boolean;
+  busy: boolean;
+  undoing: boolean;
+  onUndo: () => void;
+  onRead: () => void;
+}) {
+  return (
+    <span className="flex flex-wrap gap-2">
+      {canUndo && (
+        <UndoButton agent={agent} disabled={busy || undoing} pending={undoing} onUndo={onUndo} />
+      )}
+      {unread && (
+        <Button variant="ghost" size="sm" disabled={busy} onClick={onRead}>
+          <Check aria-hidden="true" />
+          {t('bell.read')}
+        </Button>
+      )}
     </span>
   );
 }
