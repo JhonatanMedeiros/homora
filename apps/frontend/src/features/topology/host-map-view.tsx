@@ -6,7 +6,7 @@ import {
   type Dependency,
 } from '@/features/topology/dependencies';
 import { Button } from '@homora/ui/button';
-import { type TileNote } from '@/features/topology/host-map-diagram';
+import { type TileNote } from '@/features/topology/use-host-map-diagram';
 import { type HostConnection, type HostInventories, type Impact } from '@/features/topology/hosts';
 import { type MapContainer } from '@/features/topology/map-layout';
 import { hostOf, type ServiceStatus } from '@/lib/services';

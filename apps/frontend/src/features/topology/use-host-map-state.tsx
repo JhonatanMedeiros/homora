@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Service } from '@homora/shared';
-import { type HostMapSelection } from '@/features/topology/host-map-diagram';
+import { type HostMapSelection } from '@/features/topology/use-host-map-diagram';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { buildHostView, serviceImpact } from '@/features/topology/hosts';
 import { layoutForViewport, layoutGroups } from '@/features/topology/map-layout';
