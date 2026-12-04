@@ -504,9 +504,6 @@
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "packages/shared/src/index.test.ts": 1
   },
-  "unicorn(prefer-event-target)": {
-    "packages/checks/src/network-request.test.ts": 16
-  },
   "vitest(no-conditional-expect)": {
     "apps/backend/src/modules/auth/oidc-config.test.ts": 1,
     "apps/backend/src/modules/integrations/integration-catalog-coverage.test.ts": 1,

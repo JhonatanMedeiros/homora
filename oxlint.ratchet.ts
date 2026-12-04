@@ -9,7 +9,6 @@ export const ratchet = {
   'vitest/valid-expect': 'warn',
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',
-  'unicorn/prefer-event-target': 'warn',
   'react/no-object-type-as-default-prop': 'warn',
   'eslint/max-depth': 'warn',
   'unicorn/no-useless-undefined': 'warn',
