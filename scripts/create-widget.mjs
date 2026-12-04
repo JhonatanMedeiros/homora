@@ -56,7 +56,8 @@ export async function createWidget(root, id) {
     'README.md': `# ${id}\n\nReplace the example definition, UI and messages with the widget's behavior. Add tests for configuration, presentation and accessibility. Keep new sources, permissions and sizes in separate approved scope. Run pnpm check and pnpm build. See docs/create-widget.md.\n`,
   };
   const target = join(root, modulePath);
-  await mkdir(target); // fail rather than overwrite
+  // Fail rather than overwrite.
+  await mkdir(target);
   await mkdir(join(target, 'ui'));
   for (const [path, content] of Object.entries(files))
     await writeFile(join(target, path), content, { flag: 'wx' });

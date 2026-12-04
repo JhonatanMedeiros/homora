@@ -65,7 +65,8 @@ export type WeatherProviderAdapter = {
 };
 
 export const WEATHER_TIMEOUT_MS = 6000;
-export const WEATHER_MAX_BODY_BYTES = 131_072; // 128 KB
+/** 128 KB */
+export const WEATHER_MAX_BODY_BYTES = 131_072;
 
 /**
  * Executes a bounded public-only GET request through the restricted transport and parses JSON.

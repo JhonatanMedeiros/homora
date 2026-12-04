@@ -99,28 +99,6 @@
     "scripts/test/restore-integration.test.mjs": 2,
     "scripts/test/widget-boundaries.test.mjs": 3
   },
-  "eslint(no-inline-comments)": {
-    "apps/backend/bench/process-metrics.ts": 1,
-    "apps/backend/src/dev-scenario.ts": 1,
-    "apps/backend/src/modules/agents/proposals/index.ts": 1,
-    "apps/backend/src/modules/auth/app-oidc.test.ts": 2,
-    "apps/backend/src/modules/integrations/coolify-connections.test.ts": 1,
-    "apps/backend/src/modules/integrations/integration-connections.ts": 1,
-    "apps/backend/src/modules/integrations/proxmox-host-link.test.ts": 1,
-    "apps/backend/src/modules/monitoring/incidents.test.ts": 1,
-    "apps/backend/src/modules/monitoring/public-status-app.test.ts": 2,
-    "apps/backend/src/modules/monitoring/rollup.test.ts": 1,
-    "apps/backend/src/modules/monitoring/uptime.test.ts": 1,
-    "apps/backend/src/modules/pages/widget-sources.routes.test.ts": 2,
-    "apps/backend/src/modules/services/service-configuration-transfer.ts": 1,
-    "apps/backend/src/modules/services/service-dependencies.test.ts": 1,
-    "apps/backend/src/modules/weather/types.ts": 1,
-    "apps/frontend/src/features/settings/account/use-oidc.ts": 1,
-    "packages/checks/src/check-service.ts": 5,
-    "packages/db/src/migration.test.ts": 1,
-    "packages/widgets/src/widgets/rss-feed/parser.ts": 1,
-    "scripts/create-widget.mjs": 1
-  },
   "import(max-dependencies)": {
     "apps/backend/bench/run.ts": 1,
     "apps/backend/src/app.ts": 1,

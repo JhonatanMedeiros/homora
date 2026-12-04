@@ -83,7 +83,8 @@ describe('uptime rollup', () => {
       db
         .prepare('INSERT INTO service_uptime_rollup(service_id,hour,up,down) VALUES(1,?,?,?)')
         .run(hour, up, down);
-    put(hourStart - 30 * HOUR, 90, 10); // previous 24 h: 90 %
+    // Previous 24 h: 90 %.
+    put(hourStart - 30 * HOUR, 90, 10);
     put(hourStart - 2 * HOUR, 99, 1);
     const summary = store.uptime('24h', hourStart + 30 * 60_000, 1)[1];
     expect(summary?.previousUptimePct).toBe(90);

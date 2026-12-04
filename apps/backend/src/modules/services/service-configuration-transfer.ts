@@ -259,7 +259,8 @@ export function createConfigurationTransfer({
               .map((row) => row.id),
           );
           return selectServices().map(({ checkInsecure, ...row }) => {
-            void checkInsecure; // A TLS exception must be granted again after import.
+            // A TLS exception must be granted again after import.
+            void checkInsecure;
             return {
               ...row,
               pinned: pins.has(row.id),

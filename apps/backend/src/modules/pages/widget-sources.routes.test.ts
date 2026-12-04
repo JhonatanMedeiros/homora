@@ -28,8 +28,10 @@ function createSyntheticSource(): WidgetSourceReader<SampleParams, SampleResult>
     read: async (params, ctx) => {
       const res = await ctx.fetch(params.url, {
         allowPrivate: params.allowPrivate,
-        timeoutMs: 99_999, // host must clamp to 8000
-        maxBodyBytes: 9_999_999, // host must clamp to 512 KB
+        // The host must clamp this to 8000.
+        timeoutMs: 99_999,
+        // The host must clamp this to 512 KB.
+        maxBodyBytes: 9_999_999,
       });
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       return {

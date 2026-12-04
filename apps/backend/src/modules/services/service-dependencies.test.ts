@@ -52,7 +52,8 @@ it('records, validates and removes manual dependencies, with authorization and a
     const add = (id: number, dependsOnId: number) =>
       send('POST', `/api/services/${id}/dependencies`, { dependsOnId });
     expect((await add(media, dns)).statusCode).toBe(201);
-    expect((await add(media, dns)).statusCode).toBe(200); // idempotent
+    // Idempotent.
+    expect((await add(media, dns)).statusCode).toBe(200);
     expect((await add(proxy, media)).statusCode).toBe(201);
     expect((await send('GET', '/api/service-dependencies')).json()).toEqual([
       { serviceId: media, dependsOnId: dns },

@@ -102,7 +102,8 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
     expect(created.json().host).toEqual(host);
     const listed = (await send('GET', '/api/services')).json();
     expect(listed[0].host).toEqual(host);
-    expect(JSON.stringify(listed)).not.toContain('pihole"'); // no guest name is stored
+    // No guest name is stored.
+    expect(JSON.stringify(listed)).not.toContain('pihole"');
 
     // A renamed guest shows the new name on the next read; the link is unchanged.
     reply('dns-primary');

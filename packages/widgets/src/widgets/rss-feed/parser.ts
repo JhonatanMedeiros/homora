@@ -104,7 +104,8 @@ function parseAttributes(raw: string): Record<string, string> {
       if (name) attrs[name] = '';
       continue;
     }
-    index++; // skip '='
+    // The '=' between a name and its value is not part of either.
+    index++;
     while (index < len && /\s/.test(raw[index]!)) index++;
     let value: string;
     const quote = raw[index];

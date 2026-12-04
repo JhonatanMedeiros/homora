@@ -146,7 +146,8 @@ describe('public status', () => {
     const { app, create, share } = await setup();
     const id = await create('Jellyfin');
     expect((await get(app)).statusCode).toBe(404);
-    await share(id, true); // marked, but the page itself is still off
+    // Marked, but the page itself is still off.
+    await share(id, true);
     const response = await get(app);
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'not-found' });
@@ -293,7 +294,8 @@ describe('public status', () => {
     expect((await configure({ enabled: 'yes' })).statusCode).toBe(400);
     await configure({ enabled: true });
     await share(id, true);
-    await share(id, true); // no change, no new event
+    // No change, no new event.
+    await share(id, true);
     await configure({ enabled: false });
     const activity = await app.inject({ method: 'GET', url: '/api/activity', headers });
     const actions = activity

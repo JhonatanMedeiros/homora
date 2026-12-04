@@ -208,7 +208,8 @@ describe('overview', () => {
     db.prepare(
       'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
     ).run('x', t0 - 30 * DAY, '{"status":"available"}');
-    insert(db, 10 * DAY, 10 * MIN); // previous week
+    // Previous week.
+    insert(db, 10 * DAY, 10 * MIN);
     insert(db, 3 * DAY, 20 * MIN);
     insert(db, 1 * DAY, 10 * MIN);
     const body = store.overview(() => ({}), t0);

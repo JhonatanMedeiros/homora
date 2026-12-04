@@ -241,7 +241,8 @@ describe('OIDC sign-in', () => {
 
       const start = await t.beginLogin();
       const path = t.idp.approve(start.url, claimsOf('subject-1'));
-      failed(await t.call('GET', path)); // another browser: no cookie
+      // Another browser: no cookie.
+      failed(await t.call('GET', path));
       const ok = await t.call('GET', path, undefined, start.cookie);
       expect(ok.headers.location).toBe('/');
       const replay = await t.call('GET', path, undefined, start.cookie);
@@ -262,7 +263,8 @@ describe('OIDC sign-in', () => {
       );
       const fourth = await t.beginLogin();
       const stolen = t.idp.approve(fourth.url, claimsOf('subject-1'));
-      failed(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie)); // someone else's cookie
+      // Someone else's cookie.
+      failed(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie));
       failed(await t.call('GET', `/api/auth/callback/${t.auth.oidc!.providerId}`));
     });
 

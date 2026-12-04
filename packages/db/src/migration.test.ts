@@ -343,7 +343,8 @@ it('shortens stored signatures to 16 characters and keeps rows matching', () => 
       'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
     );
     history.run(long, 1, JSON.stringify({ status: 'available', latencyMs: 5 }));
-    history.run(short, 2, JSON.stringify({ status: 'unavailable' })); // already short: idempotent
+    // Already short: idempotent.
+    history.run(short, 2, JSON.stringify({ status: 'unavailable' }));
     old
       .prepare('INSERT INTO service_observations(service_id,signature,observation) VALUES(1,?,?)')
       .run(long, '{}');

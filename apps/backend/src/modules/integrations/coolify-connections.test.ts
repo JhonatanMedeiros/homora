@@ -302,7 +302,8 @@ it('backs off after 401, 403 and 429 without touching the network, and recovers'
     expect(spy).toHaveBeenCalledTimes(2);
 
     // 429 honours Retry-After (longer than the minimum), capped at 15 minutes.
-    now += 31_000; // expire the 30 s cache
+    // Expire the 30 s cache.
+    now += 31_000;
     spy.mockResolvedValue(respond(429, null, 300));
     await expect(connections.connectionData(id, true)).rejects.toThrow();
     const calls = spy.mock.calls.length;

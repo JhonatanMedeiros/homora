@@ -50,12 +50,12 @@ export function takeOidcReturn(): OidcReturn | null {
   if (taken !== undefined) return taken;
   const params = new URLSearchParams(window.location.search);
   const error = params.get('error');
+  // The gateway returns a failed link to the Account page and a failed sign-in elsewhere.
   taken =
     params.get('oidc') === 'linked'
       ? { linked: true }
       : error === 'denied' || error === 'failed'
-        ? // The gateway returns a failed link to the Account page and a failed sign-in elsewhere.
-          { reason: error, linking: window.location.pathname === '/account' }
+        ? { reason: error, linking: window.location.pathname === '/account' }
         : null;
   if (taken) {
     params.delete('oidc');

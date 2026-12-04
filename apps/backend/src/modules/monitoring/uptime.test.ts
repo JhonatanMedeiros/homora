@@ -208,7 +208,8 @@ it('gives the same numbers for one service and for the batch', () => {
 
 it('answers 25 services with 30 days of history at the default 60 s interval within the budget', () => {
   const { db, store } = setup();
-  const PER_SERVICE = 43_200; // one check per minute for 30 days
+  // One check per minute for 30 days.
+  const PER_SERVICE = 43_200;
   const SERVICES = 25;
   try {
     db.exec('BEGIN');

@@ -340,7 +340,8 @@ export function createIntegrationConnections(
           .set({ lastTestAt: clock(), lastTestResult })
           .where(eq(integrationInstances.id, id));
       try {
-        await collect(id, true); // the explicit test ignores a backoff but still records a new one
+        // The explicit test ignores a backoff but still records a new one.
+        await collect(id, true);
       } catch (error) {
         await record(testFailureReason(error));
         throw error;

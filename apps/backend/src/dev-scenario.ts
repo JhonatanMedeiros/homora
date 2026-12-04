@@ -137,7 +137,8 @@ export function startDevelopmentServices() {
     ...EXTRA.map((card) => [card.port, card.behavior] as const),
   ]);
   for (const [port, behavior] of behaviors) {
-    if (behavior === 'down') continue; // nothing listens: the connection is refused
+    // Nothing listens: the connection is refused.
+    if (behavior === 'down') continue;
     createServer((_request, response) => {
       const answer = () => {
         response.statusCode = behavior === 'error' ? 502 : 200;
