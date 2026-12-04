@@ -9,7 +9,8 @@ import { IncidentInvestigationDialog } from '@/features/investigation/incident-i
 import { useMonitorNames } from '@/features/investigation/use-monitor-names';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { formatDateTime, t } from '@/i18n';
-import { objectOf, readJson } from '@/lib/response';
+import { monitoring } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 type Summary = {
   from: string;
@@ -37,11 +38,8 @@ export function OperationalSummary() {
     setLoading(true);
     setData(null);
     setFailed(false);
-    void fetch(`/api/operational-summary?range=${range}`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('request failed');
-        return await readJson(response, objectOf<Summary>({ evidence: 'object' }));
-      })
+    void api
+      .request(monitoring.operationalSummary, { query: { range }, signal: controller.signal })
       .then((result) => {
         if (!controller.signal.aborted) setData(result);
       })

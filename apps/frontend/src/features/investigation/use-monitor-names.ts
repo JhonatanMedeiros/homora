@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { services } from '@homora/contracts';
 import { t } from '@/i18n';
+import { api } from '@/lib/api-client';
 
 /** Resolve names locally in the authenticated UI; evidence remains unchanged. */
 export function useMonitorNames(enabled: boolean) {
@@ -7,15 +9,11 @@ export function useMonitorNames(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    void fetch('/api/services', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('unavailable');
-        const value: unknown = await response.json();
-        if (!Array.isArray(value)) return {};
-        return Object.fromEntries(
-          value.flatMap((item: unknown) => {
-            if (!item || typeof item !== 'object') return [];
-            const row = item as { id?: unknown; name?: unknown };
+    void api
+      .request(services.list, { signal: controller.signal })
+      .then((value) =>
+        Object.fromEntries(
+          value.flatMap((row) => {
             return typeof row.id === 'number' &&
               Number.isSafeInteger(row.id) &&
               row.id > 0 &&
@@ -24,8 +22,8 @@ export function useMonitorNames(enabled: boolean) {
               ? [[String(row.id), row.name]]
               : [];
           }),
-        );
-      })
+        ),
+      )
       .then((result) => {
         if (!controller.signal.aborted) setNames(result);
       })

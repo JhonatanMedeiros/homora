@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { incidents } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { X } from 'lucide-react';
 import type { EvidenceFact, EvidenceUnknown } from '@homora/shared';
 import { parseInvestigation, type Investigation } from './incident-investigation-model';
@@ -71,10 +73,13 @@ export function IncidentInvestigationDialog({
     const controller = new AbortController();
     setValue(null);
     setFailedId(null);
-    void fetch(`/api/incidents/${incidentId}/investigation`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('unavailable');
-        const result = parseInvestigation((await response.json()) as unknown, incidentId);
+    void api
+      .request(incidents.investigation, {
+        params: { id: String(incidentId) },
+        signal: controller.signal,
+      })
+      .then((body) => {
+        const result = parseInvestigation(body, incidentId);
         if (!result) throw new Error('invalid investigation');
         return result;
       })

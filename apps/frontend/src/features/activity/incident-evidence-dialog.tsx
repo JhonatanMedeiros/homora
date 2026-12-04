@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { incidents } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import {
   Dialog,
   DialogContent,
@@ -29,19 +31,13 @@ export function IncidentEvidenceDialog({
     const controller = new AbortController();
     setDetail(null);
     setFailed(false);
-    void fetch(`/api/services/${target.monitorId}/incidents/${target.incidentId}`, {
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('incident unavailable');
-        const value: unknown = await response.json();
+    void api
+      .request(incidents.get, {
+        params: { id: target.monitorId, incidentId: target.incidentId },
+        signal: controller.signal,
+      })
+      .then((value) => {
         if (
-          !value ||
-          typeof value !== 'object' ||
-          !('id' in value) ||
-          !('serviceId' in value) ||
-          !('startedAt' in value) ||
-          !('endedAt' in value) ||
           String(value.id) !== target.incidentId ||
           String(value.serviceId) !== target.monitorId ||
           !validTime(value.startedAt) ||

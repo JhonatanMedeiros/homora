@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ActivityEvent, ActivityKind, ActivityOutcome, ActivityPage } from './activity-model';
-import { objectOf, readJson } from '@/lib/response';
+import { account } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | ActivityOutcome) {
   const [events, setEvents] = useState<ActivityEvent[] | null>(null);
@@ -10,14 +11,12 @@ export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | Act
 
   const fetchPage = useCallback(
     async (before?: number): Promise<ActivityPage | null> => {
-      const params = new URLSearchParams();
-      if (kind !== 'all') params.set('kind', kind);
-      if (outcome !== 'all') params.set('outcome', outcome);
-      if (before !== undefined) params.set('before', String(before));
-      const response = await fetch(`/api/activity?${params}`).catch(() => null);
-      return response?.ok
-        ? await readJson(response, objectOf<ActivityPage>({ events: 'array' }))
-        : null;
+      const query = {
+        ...(kind === 'all' ? {} : { kind }),
+        ...(outcome === 'all' ? {} : { outcome }),
+        ...(before === undefined ? {} : { before }),
+      };
+      return api.request(account.activity, { query }).catch(() => null);
     },
     [kind, outcome],
   );
