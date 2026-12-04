@@ -88,7 +88,7 @@ components:
 
 **Creative North Star: "Lamplight"**
 
-A house at night. Surfaces are warm neutrals separated by 1px lines, never shadows. A single ember accent marks what you can act on: the primary button, the focus ring, the active item. Every service has a window light: lit green when it is up, red when it is down, an empty ring when unknown. Status is the identity, so the logo is a house with one lit window and the status light is the same shape of idea.
+A house at night. Surfaces are warm neutrals separated by 1px lines, never shadows. A single ember accent marks what you can act on: the primary button, the focus ring, the active item. Every service has a window light: lit green when it is up, red when it is down, an empty ring when unknown. Status is the identity, so the logo is an isometric homelab node with one ember-lit face and the status light carries the same idea.
 
 Dark is the intended default; light is a complete, supported theme. Shared color roles are defined in `packages/design-tokens/tokens.json` (OKLCH, with native sRGB generated from it); the frontend maps them in `apps/frontend/src/style.css` and switched by the `dark` class on `<html>`.
 
@@ -195,7 +195,7 @@ Bordered card, 16px padding; whole card is the link. Icon tile turns ember-tinte
 
 ### Brand mark
 
-`src/components/brand-mark.tsx` and `public/favicon.svg`: a house outline in current color with an ember window.
+`apps/frontend/src/components/brand-mark.tsx` and `apps/frontend/public/favicon.svg`: a three-facet isometric node in current color with an ember-lit front-right face.
 
 ### shadcn base
 
