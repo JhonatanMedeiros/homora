@@ -35,12 +35,19 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   `npx shadcn@latest add <component>` (inside `apps/frontend`) and review generated files:
   this project's CLI may generate `cn` imports as `"cn"`; correct them to `@homora/ui/lib/utils`.
 - Primitives live in `packages/ui/src/components` (shadcn, aligned with tokens); the shell lives in `src/features/shell` (`app-shell.tsx`, with its navigation in `app-nav.ts`, `nav-rail.tsx` and `mobile-tabs.tsx`). Shared
-  product components in `src/components`, route composers in `src/pages`, and
-  capability modules in `src/features`. Colocate a hook, model, component and
-  its tests in a feature when their consumers belong to that feature; keep hooks
-  and utilities used by the shell or several features in `src/hooks` and `src/lib`.
-  Shared folders must not import `features` or `pages`, and features must not import
-  `pages`; oxlint enforces both. Cross-feature consumers import the module they need.
+  product components in `src/components`, route composers in `src/pages`, the route
+  tree in `src/app-routes.tsx`, and product areas in the eight domains of `src/features`
+  (`topology`, `monitoring`, `catalog`, `integrations`, `agents`, `workspace`, `settings`,
+  `shell`, from the lowest). A domain imports only the domains below it, so a lower
+  domain never learns how a higher one composes it. Colocate a hook, model, component and
+  its tests in the domain that owns them; keep hooks and utilities used by the shell or
+  several domains in `src/hooks` and `src/lib`. Shared folders must not import `features`
+  or `pages`, and features must not import `pages`; oxlint enforces all three
+  ([ADR 0051](decisions/0051-frontend-server-state-and-routing.md)). A screen's text lives in
+  its domain's `messages/` folder, both languages in one file per capability; only shared
+  words and API errors stay in `@homora/i18n`. Server state goes through `useApiQuery` and
+  `invalidate`. Keep a source file under 300 lines: split a large screen into a state hook,
+  a view model and named sections rather than raising the limit.
   Keep lightweight routing metadata separate from view entry modules so eager imports
   do not pull lazy pages into the shell. Avoid barrel files that combine both.
 - Prefer an existing shadcn primitive for every interactive control and reusable
