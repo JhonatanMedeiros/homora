@@ -1,5 +1,7 @@
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { account } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
+import type { AuditLog } from '../../core/audit.js';
 import {
   EmailUnchangedError,
   InvalidPasswordError,
@@ -7,46 +9,33 @@ import {
   SessionNotFoundError,
   type createAuth,
 } from './auth.js';
-import {
-  auditQuerySchema,
-  changeEmailSchema,
-  changePasswordSchema,
-  profileSchema,
-} from './http-schemas.js';
-import type { AuditLog } from '../../core/audit.js';
 import { describeUserAgent } from './client-info.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
 /** Signed-in administrator's own account: profile, password, sessions, and the activity feed. */
 export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: AuditLog) {
-  const actor = async (request: { headers: Parameters<Auth['session']>[0] }) => {
+  const actor = async (request: FastifyRequest) => {
     const session = await auth.session(request.headers);
     return session ? `user:${session.userId}` : null;
   };
+  const signedOut = (reply: FastifyReply) => reply.code(401).send(errorBody('auth-required'));
+  const currentProfile = async (request: FastifyRequest, reply: FastifyReply) =>
+    (await auth.profile(request.headers)) ?? signedOut(reply);
 
-  app.get('/api/account', SESSION_ROUTE, async (request, reply) => {
-    const profile = await auth.profile(request.headers);
-    return profile ?? reply.code(401).send(errorBody('auth-required'));
-  });
-
-  app.patch('/api/account', SESSION_ROUTE, async (request, reply) => {
-    const parsed = profileSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-profile'));
+  registerRoute(app, account.profile, ({ request, reply }) => currentProfile(request, reply));
+  registerRoute(app, account.setProfile, async ({ body, request, reply }) => {
     const who = await actor(request);
-    if (!who) return reply.code(401).send(errorBody('auth-required'));
-    await auth.updateName(request.headers, parsed.data.name);
+    if (!who) return signedOut(reply);
+    await auth.updateName(request.headers, body.name);
     audit.record({ actor: who, action: 'profile-update', result: 'ok', ipAddress: request.ip });
-    return auth.profile(request.headers);
+    return currentProfile(request, reply);
   });
-
-  app.patch('/api/account/email', SESSION_ROUTE, async (request, reply) => {
-    const parsed = changeEmailSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-email'));
+  registerRoute(app, account.setEmail, async ({ body, request, reply }) => {
     const who = await actor(request);
-    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    if (!who) return signedOut(reply);
     try {
-      await auth.changeEmail(request.headers, parsed.data);
+      await auth.changeEmail(request.headers, body);
     } catch (error) {
       if (error instanceof RateLimitedError)
         return reply.code(429).send(errorBody('too-many-attempts'));
@@ -65,16 +54,13 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     }
     // The address itself is never written to the log: it is the sign-in name.
     audit.record({ actor: who, action: 'email-change', result: 'ok', ipAddress: request.ip });
-    return auth.profile(request.headers);
+    return currentProfile(request, reply);
   });
-
-  app.post('/api/account/password', SESSION_ROUTE, async (request, reply) => {
-    const parsed = changePasswordSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-new-password'));
+  registerRoute(app, account.setPassword, async ({ body, request, reply }) => {
     const who = await actor(request);
-    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    if (!who) return signedOut(reply);
     try {
-      await auth.changePassword(request.headers, parsed.data);
+      await auth.changePassword(request.headers, body);
     } catch (error) {
       if (error instanceof RateLimitedError)
         return reply.code(429).send(errorBody('too-many-attempts'));
@@ -93,20 +79,28 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
       actor: who,
       action: 'password-change',
       result: 'ok',
-      detail: parsed.data.revokeOthers ? 'revoked-others' : null,
+      detail: body.revokeOthers ? 'revoked-others' : null,
       ipAddress: request.ip,
     });
-    return { ok: true };
+    return { ok: true as const };
   });
+  registerSessionRoutes(app, auth, audit, actor);
+  registerRoute(app, account.activity, ({ query }) => audit.list(query));
+}
 
-  app.get('/api/account/sessions', SESSION_ROUTE, async (request) =>
+function registerSessionRoutes(
+  app: FastifyInstance,
+  auth: Auth,
+  audit: AuditLog,
+  actor: (request: FastifyRequest) => Promise<string | null>,
+) {
+  registerRoute(app, account.sessions, async ({ request }) =>
     (await auth.listSessions(request.headers)).map(({ userAgent, ...session }) => ({
       ...session,
       ...describeUserAgent(userAgent),
     })),
   );
-
-  app.post('/api/account/sessions/revoke-others', SESSION_ROUTE, async (request, reply) => {
+  registerRoute(app, account.revokeOtherSessions, async ({ request, reply }) => {
     const who = await actor(request);
     if (!who) return reply.code(401).send(errorBody('auth-required'));
     await auth.revokeOtherSessions(request.headers);
@@ -116,30 +110,19 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
       result: 'ok',
       ipAddress: request.ip,
     });
-    return { ok: true };
+    return { ok: true as const };
   });
-
-  app.post<{ Params: { id: string } }>(
-    '/api/account/sessions/:id/revoke',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const who = await actor(request);
-      if (!who) return reply.code(401).send(errorBody('auth-required'));
-      try {
-        await auth.revokeSession(request.headers, request.params.id.slice(0, 128));
-      } catch (error) {
-        if (error instanceof SessionNotFoundError)
-          return reply.code(404).send(errorBody('session-not-found'));
-        throw error;
-      }
-      audit.record({ actor: who, action: 'session-revoke', result: 'ok', ipAddress: request.ip });
-      return { ok: true };
-    },
-  );
-
-  app.get('/api/activity', SESSION_ROUTE, async (request, reply) => {
-    const parsed = auditQuerySchema.safeParse(request.query);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-query'));
-    return audit.list(parsed.data);
+  registerRoute(app, account.revokeSession, async ({ params, request, reply }) => {
+    const who = await actor(request);
+    if (!who) return reply.code(401).send(errorBody('auth-required'));
+    try {
+      await auth.revokeSession(request.headers, params.id.slice(0, 128));
+    } catch (error) {
+      if (error instanceof SessionNotFoundError)
+        return reply.code(404).send(errorBody('session-not-found'));
+      throw error;
+    }
+    audit.record({ actor: who, action: 'session-revoke', result: 'ok', ipAddress: request.ip });
+    return { ok: true as const };
   });
 }

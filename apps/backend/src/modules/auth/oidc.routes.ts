@@ -1,6 +1,6 @@
-import { AUTH_FLOW_ROUTE, errorBody } from '../../core/http/index.js';
+import { oidc as routes } from '@homora/contracts';
+import { AUTH_FLOW_ROUTE, errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { z } from 'zod';
 import {
   AUTH_BASE_PATH,
   CLIENT_IP_HEADER,
@@ -24,10 +24,6 @@ import type { OidcManager } from './oidc-manager.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
-const passwordSchema = z.object({ password: z.string().min(1).max(1024) }).strict();
-const loginSchema = z
-  .object({ rememberMe: z.boolean().optional(), auto: z.boolean().optional() })
-  .strict();
 const SESSION_COOKIE = 'homora.session_token=';
 /** The longer-session choice made before leaving for the provider; only the callback reads it. */
 const REMEMBER_COOKIE = 'homora.oidc-remember';
@@ -105,53 +101,60 @@ export function registerOidcRoutes(
     }
   };
 
-  app.post('/api/auth/oidc/login', AUTH_FLOW_ROUTE, async (request, reply) => {
-    const blocked = guardStart(request, reply);
-    if (blocked) return blocked;
-    const parsed = loginSchema.safeParse(request.body ?? {});
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    if (await limited(request, 'oidc-login'))
-      return reply.code(429).send(errorBody('too-many-attempts'));
-    if (!parsed.data.auto) return start(request, reply, 'login', parsed.data.rememberMe === true);
-    const preferences = manager.preferences();
-    if (!preferences.autoRedirect || auth.oidcLinks.list().length === 0)
-      return reply.code(409).send(errorBody('oidc-auto-unavailable'));
-    // Leaving without being asked only for a provider that answers now: otherwise the browser
-    // would be stranded on its error page.
-    if ((await manager.test()).status !== 'ok')
-      return reply.code(503).send(errorBody('oidc-unavailable'));
-    return start(request, reply, 'login', preferences.longSession);
-  });
-
-  app.post('/api/auth/oidc/link', AUTH_FLOW_ROUTE, async (request, reply) => {
-    const blocked = guardStart(request, reply);
-    if (blocked) return blocked;
-    const parsed = passwordSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const session = await auth.session(request.headers);
-    if (!session) return reply.code(401).send(errorBody('auth-required'));
-    if (auth.oidcLinks.list().some((link) => link.userId === session.userId))
-      return reply.code(409).send(errorBody('oidc-already-linked'));
-    try {
-      await auth.confirmPassword(request.headers, parsed.data.password);
-    } catch (error) {
-      if (error instanceof RateLimitedError)
+  // The provider and the origin are checked before the body.
+  const startGuard = {
+    guard: ({ request, reply }: { request: FastifyRequest; reply: FastifyReply }) =>
+      guardStart(request, reply) ?? undefined,
+  };
+  registerRoute(
+    app,
+    routes.login,
+    async ({ body, request, reply }) => {
+      if (await limited(request, 'oidc-login'))
         return reply.code(429).send(errorBody('too-many-attempts'));
-      if (error instanceof SessionNotFoundError)
-        return reply.code(401).send(errorBody('auth-required'));
-      if (error instanceof InvalidPasswordError) {
-        audit.record({
-          actor: `user:${session.userId}`,
-          action: 'oidc-link',
-          result: 'failed',
-          ipAddress: request.ip,
-        });
-        return reply.code(400).send(errorBody('invalid-current-password'));
+      if (!body.auto) return start(request, reply, 'login', body.rememberMe === true);
+      const preferences = manager.preferences();
+      if (!preferences.autoRedirect || auth.oidcLinks.list().length === 0)
+        return reply.code(409).send(errorBody('oidc-auto-unavailable'));
+      // Leaving without being asked only for a provider that answers now: otherwise the browser
+      // would be stranded on its error page.
+      if ((await manager.test()).status !== 'ok')
+        return reply.code(503).send(errorBody('oidc-unavailable'));
+      return start(request, reply, 'login', preferences.longSession);
+    },
+    startGuard,
+  );
+
+  registerRoute(
+    app,
+    routes.link,
+    async ({ body, request, reply }) => {
+      const session = await auth.session(request.headers);
+      if (!session) return reply.code(401).send(errorBody('auth-required'));
+      if (auth.oidcLinks.list().some((link) => link.userId === session.userId))
+        return reply.code(409).send(errorBody('oidc-already-linked'));
+      try {
+        await auth.confirmPassword(request.headers, body.password);
+      } catch (error) {
+        if (error instanceof RateLimitedError)
+          return reply.code(429).send(errorBody('too-many-attempts'));
+        if (error instanceof SessionNotFoundError)
+          return reply.code(401).send(errorBody('auth-required'));
+        if (error instanceof InvalidPasswordError) {
+          audit.record({
+            actor: `user:${session.userId}`,
+            action: 'oidc-link',
+            result: 'failed',
+            ipAddress: request.ip,
+          });
+          return reply.code(400).send(errorBody('invalid-current-password'));
+        }
+        throw error;
       }
-      throw error;
-    }
-    return start(request, reply, 'link');
-  });
+      return start(request, reply, 'link');
+    },
+    startGuard,
+  );
 
   // One callback at a time, so that two returning link attempts cannot both be accepted. Each
   // provider has its own turn: one that stopped answering never delays its replacement.

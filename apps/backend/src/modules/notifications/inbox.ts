@@ -90,7 +90,7 @@ export function createInbox(db: DatabaseSync) {
       const items = parsed.slice(0, limit).map((row) => ({ ...row, probe: Boolean(row.probe) }));
       return {
         items,
-        nextBefore: parsed.length > limit ? items.at(-1)?.id : null,
+        nextBefore: parsed.length > limit ? (items.at(-1)?.id ?? null) : null,
         unread: countRow.parse(
           db
             .prepare('SELECT count(*) AS count FROM inbox_notifications WHERE read_at IS NULL')

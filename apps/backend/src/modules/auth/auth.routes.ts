@@ -1,8 +1,8 @@
-import { AUTH_FLOW_ROUTE, errorBody } from '../../core/http/index.js';
+import { account } from '@homora/contracts';
+import { AUTH_FLOW_ROUTE, errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import { fromNodeHeaders } from 'better-auth/node';
 import { AccountExistsError, AUTH_BASE_PATH, CLIENT_IP_HEADER, type createAuth } from './auth.js';
-import { setupSchema } from './http-schemas.js';
 import { ANONYMOUS_ACTOR, type AuditLog } from '../../core/audit.js';
 import { describeUserAgent } from './client-info.js';
 import { handlePasskeyRoute, PASSKEY_PATHS } from './passkey.routes.js';
@@ -39,38 +39,43 @@ export function registerAuthRoutes(
   audit: AuditLog,
   oidc: OidcManager,
 ) {
-  app.get('/api/auth/status', AUTH_FLOW_ROUTE, async (request) => {
+  registerRoute(app, account.status, async ({ request }) => {
     const status = {
       configured: auth.configured(),
       authenticated: (await auth.session(request.headers)) !== null,
       // Browsers only offer a passkey on these origins; the interface compares its own.
       passkey: { origins: auth.passkey.origins },
     };
-    if (!oidc.available()) return { ...status, oidc: { enabled: false } };
+    if (!oidc.available()) return { ...status, oidc: { enabled: false as const } };
     const linked = auth.oidcLinks.list().some((link) => link.providerId === auth.oidc?.providerId);
     return {
       ...status,
       oidc: {
-        enabled: true,
+        enabled: true as const,
         name: oidc.name(),
         linked,
         autoRedirect: linked && oidc.preferences().autoRedirect,
       },
     };
   });
-  app.post('/api/auth/setup', AUTH_FLOW_ROUTE, async (request, reply) => {
-    if (auth.configured()) return reply.code(403).send(errorBody('account-exists'));
-    const parsed = setupSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('account-setup-failed'));
-    try {
-      await auth.setup(parsed.data);
-      return reply.code(201).send({ ok: true });
-    } catch (error) {
-      if (error instanceof AccountExistsError)
-        return reply.code(403).send(errorBody('account-exists'));
-      return reply.code(400).send(errorBody('account-setup-failed'));
-    }
-  });
+  registerRoute(
+    app,
+    account.setup,
+    async ({ body, reply }) => {
+      try {
+        await auth.setup(body);
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof AccountExistsError)
+          return reply.code(403).send(errorBody('account-exists'));
+        return reply.code(400).send(errorBody('account-setup-failed'));
+      }
+    },
+    {
+      guard: ({ reply }) =>
+        auth.configured() ? reply.code(403).send(errorBody('account-exists')) : undefined,
+    },
+  );
   app.route({
     ...AUTH_FLOW_ROUTE,
     method: ['GET', 'POST'],

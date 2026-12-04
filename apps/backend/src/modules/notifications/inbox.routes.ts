@@ -1,32 +1,15 @@
-import { SESSION_ROUTE, parseId, errorBody } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
+import { inbox as routes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createInbox } from './inbox.js';
 
-const querySchema = z
-  .object({
-    limit: z.coerce.number().int().min(1).max(100).default(20),
-    before: z.coerce.number().int().positive().optional(),
-  })
-  .strict();
-
 export function registerInboxRoutes(app: FastifyInstance, inbox: ReturnType<typeof createInbox>) {
-  app.get('/api/inbox', SESSION_ROUTE, async (request, reply) => {
-    const query = querySchema.safeParse(request.query);
-    if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
-    return inbox.list(query.data.limit, query.data.before);
-  });
-  app.post('/api/inbox/read-all', SESSION_ROUTE, async () => {
+  registerRoute(app, routes.list, ({ query }) => inbox.list(query.limit, query.before));
+  registerRoute(app, routes.readAll, () => {
     inbox.readAll();
-    return { ok: true };
+    return { ok: true as const };
   });
-  app.post<{ Params: { id: string } }>(
-    '/api/inbox/:id/read',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null || !inbox.read(id)) return reply.code(404).send(errorBody('not-found'));
-      return { ok: true };
-    },
+  registerRoute(app, routes.read, ({ params, reply }) =>
+    inbox.read(params.id) ? { ok: true as const } : reply.code(404).send(errorBody('not-found')),
   );
 }

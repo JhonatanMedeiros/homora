@@ -1,6 +1,6 @@
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
+import { oidcSettings } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { z } from 'zod';
 import {
   InvalidPasswordError,
   RateLimitedError,
@@ -23,29 +23,6 @@ import { oidcCallbackPath } from './oidc.routes.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
-const password = z.string().min(1).max(1024);
-const passwordSchema = z.object({ password }).strict();
-const configSchema = z
-  .object({
-    password,
-    issuer: z.string().trim().min(1).max(2048),
-    clientId: z.string().trim().max(256).optional(),
-    clientSecret: z.string().max(1024).optional(),
-    name: z.string().trim().max(40).optional(),
-    /** The person saw that the linked identity of another issuer will be removed. */
-    confirmIssuerChange: z.boolean().optional(),
-    /** The form started from the draft: its secret may be used, and saving completes it. */
-    fromDraft: z.boolean().optional(),
-  })
-  .strict();
-const preferencesBody = z
-  .object({
-    password,
-    disabled: z.boolean().optional(),
-    autoRedirect: z.boolean().optional(),
-    longSession: z.boolean().optional(),
-  })
-  .strict();
 /** "Test again" reads the provider; a few a minute are plenty. */
 const TESTS_PER_WINDOW = 30;
 
@@ -179,14 +156,11 @@ export function registerOidcSettingsRoutes(
     return run;
   };
 
-  app.get('/api/account/oidc', SESSION_ROUTE, async (request) =>
+  registerRoute(app, oidcSettings.read, async ({ request }) =>
     view((await auth.session(request.headers))?.userId),
   );
 
-  app.post('/api/account/oidc/config', SESSION_ROUTE, async (request, reply) => {
-    const parsed = configSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const input = parsed.data;
+  registerRoute(app, oidcSettings.save, async ({ body: input, request, reply }) => {
     try {
       validateOidcIssuer(input.issuer, { allowLoopbackHttp });
       if (input.clientId) validateOidcClientId(input.clientId);
@@ -258,10 +232,8 @@ export function registerOidcSettingsRoutes(
     return view(session.userId);
   });
 
-  app.post('/api/account/oidc/preferences', SESSION_ROUTE, async (request, reply) => {
-    const parsed = preferencesBody.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const { password: given, ...changes } = parsed.data;
+  registerRoute(app, oidcSettings.preferences, async ({ body, request, reply }) => {
+    const { password: given, ...changes } = body;
     const session = await confirmed(request, reply, given, 'oidc-config');
     if (!session) return reply;
     const done = await inTurn(() => {
@@ -287,20 +259,16 @@ export function registerOidcSettingsRoutes(
     return done ? view(session.userId) : reply;
   });
 
-  app.post('/api/account/oidc/draft/discard', SESSION_ROUTE, async (request, reply) => {
-    const parsed = passwordSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const session = await confirmed(request, reply, parsed.data.password, 'oidc-config');
+  registerRoute(app, oidcSettings.discardDraft, async ({ body, request, reply }) => {
+    const session = await confirmed(request, reply, body.password, 'oidc-config');
     if (!session) return reply;
     await inTurn(() => manager.discardDraft());
     record(request, session.userId, 'discard');
     return view(session.userId);
   });
 
-  app.post('/api/account/oidc/remove', SESSION_ROUTE, async (request, reply) => {
-    const parsed = passwordSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const session = await confirmed(request, reply, parsed.data.password, 'oidc-config');
+  registerRoute(app, oidcSettings.remove, async ({ body, request, reply }) => {
+    const session = await confirmed(request, reply, body.password, 'oidc-config');
     if (!session) return reply;
     const done = await inTurn(async () => {
       // Whatever cannot be read can always be removed, even if only a draft was saved.
@@ -322,7 +290,7 @@ export function registerOidcSettingsRoutes(
   });
 
   const testLimiter = createRateLimitStorage();
-  app.post('/api/account/oidc/test', SESSION_ROUTE, async (request, reply) => {
+  registerRoute(app, oidcSettings.test, async ({ request, reply }) => {
     const limit = await testLimiter.consume(`oidc-test:${request.ip}`, {
       window: SIGN_IN_WINDOW_SECONDS,
       max: TESTS_PER_WINDOW,
@@ -332,17 +300,15 @@ export function registerOidcSettingsRoutes(
     return view((await auth.session(request.headers))?.userId);
   });
 
-  app.post('/api/account/oidc/unlink', SESSION_ROUTE, async (request, reply) => {
-    const parsed = passwordSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, oidcSettings.unlink, async ({ body, request, reply }) => {
     const linked = auth.oidcLinks.list().length > 0;
-    const session = await confirmed(request, reply, parsed.data.password, 'oidc-unlink');
+    const session = await confirmed(request, reply, body.password, 'oidc-unlink');
     if (!session) return reply;
     const actor = `user:${session.userId}`;
     if (!linked) return reply.code(404).send(errorBody('not-found'));
     if (!(await inTurn(() => unlinked(request, reply, actor)))) return reply;
     await endOtherSessions(request);
     audit.record({ actor, action: 'oidc-unlink', result: 'ok', ipAddress: request.ip });
-    return { ok: true };
+    return { ok: true as const };
   });
 }

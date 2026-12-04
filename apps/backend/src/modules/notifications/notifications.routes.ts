@@ -1,91 +1,70 @@
-import { SESSION_ROUTE, parseId, errorBody } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
+import { notifications as routes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createNotifications } from './notifications.js';
 
-function registerSmtpRoutes(
-  app: FastifyInstance,
-  notifications: ReturnType<typeof createNotifications>,
-) {
-  app.get('/api/notifications/smtp', SESSION_ROUTE, (_request, reply) =>
-    reply.send(notifications.smtpGet()),
-  );
-  app.put('/api/notifications/smtp', SESSION_ROUTE, async (request, reply) => {
+type Notifications = ReturnType<typeof createNotifications>;
+
+function registerSmtpRoutes(app: FastifyInstance, notifications: Notifications) {
+  registerRoute(app, routes.smtp, () => notifications.smtpGet());
+  registerRoute(app, routes.setSmtp, ({ body, reply }) => {
     try {
-      return notifications.smtpSave(request.body);
+      return notifications.smtpSave(body);
     } catch {
       return reply.code(400).send(errorBody('invalid-data'));
     }
   });
-  app.post('/api/notifications/smtp/test', SESSION_ROUTE, async (request, reply) => {
+  registerRoute(app, routes.testSmtp, async ({ body, reply }) => {
     try {
-      await notifications.smtpTest(request.body);
-      return { ok: true };
+      await notifications.smtpTest(body);
+      return { ok: true as const };
     } catch {
       return reply.code(502).send(errorBody('notification-delivery-failed'));
     }
   });
 }
 
-function registerChannelListRoutes(
-  app: FastifyInstance,
-  notifications: ReturnType<typeof createNotifications>,
-) {
-  app.get('/api/notifications/channels', SESSION_ROUTE, async () => notifications.list());
-  app.post('/api/notifications/channels', SESSION_ROUTE, async (request, reply) => {
+function registerChannelListRoutes(app: FastifyInstance, notifications: Notifications) {
+  registerRoute(app, routes.channels, () => notifications.list());
+  registerRoute(app, routes.createChannel, ({ body, reply }) => {
     try {
-      return reply.code(201).send(notifications.save(request.body));
+      // A new channel has no stored row to miss.
+      return notifications.save(body) ?? reply.code(500).send(errorBody('internal-error'));
     } catch {
       return reply.code(400).send(errorBody('invalid-data'));
     }
   });
 }
 
-export function registerNotificationRoutes(
-  app: FastifyInstance,
-  notifications: ReturnType<typeof createNotifications>,
-) {
+export function registerNotificationRoutes(app: FastifyInstance, notifications: Notifications) {
   registerSmtpRoutes(app, notifications);
   registerChannelListRoutes(app, notifications);
-  app.put<{ Params: { id: string } }>(
-    '/api/notifications/channels/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('not-found'));
-      try {
-        return notifications.save(request.body, id) ?? reply.code(404).send(errorBody('not-found'));
-      } catch {
-        return reply.code(400).send(errorBody('invalid-data'));
-      }
-    },
+  registerRoute(app, routes.updateChannel, ({ params, body, reply }) => {
+    try {
+      return notifications.save(body, params.id) ?? reply.code(404).send(errorBody('not-found'));
+    } catch {
+      return reply.code(400).send(errorBody('invalid-data'));
+    }
+  });
+  registerRoute(app, routes.removeChannel, ({ params, reply }) =>
+    notifications.remove(params.id)
+      ? { ok: true as const }
+      : reply.code(404).send(errorBody('not-found')),
   );
-  app.delete<{ Params: { id: string } }>(
-    '/api/notifications/channels/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      return id !== null && notifications.remove(id)
-        ? { ok: true }
-        : reply.code(404).send(errorBody('not-found'));
-    },
-  );
-  app.post<{ Params: { id: string } }>(
-    '/api/notifications/channels/:id/test',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('not-found'));
-      try {
-        const result = await notifications.test(id);
-        if (result === undefined) return reply.code(404).send(errorBody('not-found'));
-        if (result === null) return { ok: true };
-        return reply
-          .code(502)
-          .send({ ...errorBody('notification-delivery-failed'), ok: false, error: result });
-      } catch (error) {
-        request.log.warn({ err: error, channel: id }, 'notification test could not be delivered');
-        return reply.code(502).send({ ...errorBody('notification-delivery-failed'), ok: false });
-      }
-    },
-  );
+  registerRoute(app, routes.testChannel, async ({ params, request, reply }) => {
+    try {
+      const result = await notifications.test(params.id);
+      if (result === undefined) return reply.code(404).send(errorBody('not-found'));
+      if (result === null) return { ok: true as const };
+      return reply
+        .code(502)
+        .send({ ...errorBody('notification-delivery-failed'), ok: false, error: result });
+    } catch (error) {
+      request.log.warn(
+        { err: error, channel: params.id },
+        'notification test could not be delivered',
+      );
+      return reply.code(502).send({ ...errorBody('notification-delivery-failed'), ok: false });
+    }
+  });
 }

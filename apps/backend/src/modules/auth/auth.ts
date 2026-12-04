@@ -395,7 +395,9 @@ export function createAuth({
         throw new Error(
           `The discovery document reports the issuer "${discovered}", not HOMORA_OIDC_ISSUER.`,
         );
-      return { url: result.response.url, cookies: result.headers.getSetCookie() };
+      const { url } = result.response;
+      if (!url) throw new Error('The provider returned no sign-in address.');
+      return { url, cookies: result.headers.getSetCookie() };
     },
   });
 

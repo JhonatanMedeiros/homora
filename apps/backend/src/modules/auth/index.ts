@@ -38,7 +38,7 @@ export {
   changePasswordSchema,
   profileSchema,
   setupSchema,
-} from './http-schemas.js';
+} from '@homora/contracts';
 export {
   PASSKEY_PATHS,
   PASSKEY_ROUTES,

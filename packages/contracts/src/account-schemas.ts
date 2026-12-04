@@ -3,7 +3,7 @@ import { z } from 'zod';
 const passwordValueSchema = z
   .string()
   .max(1024)
-  .refine((password) => Buffer.byteLength(password) <= 1024);
+  .refine((password) => new TextEncoder().encode(password).length <= 1024);
 
 export const setupSchema = z
   .object({
