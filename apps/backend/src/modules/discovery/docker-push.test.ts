@@ -320,9 +320,11 @@ it('enforces the source cap, freshness, unchanged inventory and token rotation',
     expect(push.ingest(source.token, data)).toBe('ok');
     expect(push.ingest(source.token, data)).toBe('ok');
     expect(push.snapshot(source.id)?.version).toBe(1);
-    expect(push.ingest(source.token, { containers: Array(1001).fill(data.containers[0]) })).toBe(
-      'invalid',
-    );
+    expect(
+      push.ingest(source.token, {
+        containers: Array.from({ length: 1001 }, () => data.containers[0]),
+      }),
+    ).toBe('invalid');
     expect(
       push.ingest(source.token, { containers: [data.containers[0], data.containers[0]] }),
     ).toBe('invalid');

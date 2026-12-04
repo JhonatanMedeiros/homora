@@ -103,7 +103,7 @@ groups:
   });
 
   it('limits aliases and file size', () => {
-    const bomb = `version: 1\nx: &a [1,1,1,1,1,1,1,1,1,1]\ngroups: [${Array(20).fill('*a').join(',')}]`;
+    const bomb = `version: 1\nx: &a [1,1,1,1,1,1,1,1,1,1]\ngroups: [${Array.from({ length: 20 }, () => '*a' as const).join(',')}]`;
     expect(parseTransfer(bomb).issues[0].severity).toBe('error');
     expect(parseTransfer('x'.repeat(1_000_001)).issues[0].code).toBe('invalid-document');
   });

@@ -262,15 +262,24 @@ describe('overview', () => {
       guard.observe(fleet, states, t0 + minute * MIN);
       store.observe(fleet, guard.mask(states));
     };
-    publish(Array(6).fill('unavailable'), 0);
-    publish(Array(6).fill('unavailable'), 1);
-    publish(Array(6).fill('unavailable'), 2);
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      0,
+    );
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      1,
+    );
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      2,
+    );
     expect(store.open()).toEqual({});
     expect(db.prepare('SELECT COUNT(*) AS n FROM service_incidents').get()).toEqual({ n: 0 });
     expect(guard.current()).not.toBeNull();
 
     // Measuring again: the first cycle after recovery decides, and nothing is inherited.
-    publish(['unavailable', ...Array(5).fill('available')], 3);
+    publish(['unavailable', ...Array.from({ length: 5 }, () => 'available' as const)], 3);
     expect(guard.current()).toBeNull();
     expect(store.open()[1]).toMatchObject({ failedChecks: 1 });
     expect(Object.keys(store.open())).toEqual(['1']);

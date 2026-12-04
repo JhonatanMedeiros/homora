@@ -390,18 +390,6 @@
     "scripts/test/backup.test.mjs": 1,
     "scripts/test/restore-integration.test.mjs": 2
   },
-  "unicorn(new-for-builtins)": {
-    "apps/backend/src/modules/discovery/docker-push.test.ts": 1,
-    "apps/backend/src/modules/monitoring/incidents.test.ts": 4,
-    "apps/backend/src/modules/monitoring/measurement.test.ts": 13,
-    "apps/backend/src/modules/monitoring/trust.test.ts": 1,
-    "apps/backend/src/modules/services/transfer/transfer.test.ts": 1,
-    "apps/frontend/src/features/monitoring/problems-parity.test.tsx": 1,
-    "apps/frontend/src/features/monitoring/public-status/public-status-view.test.tsx": 2,
-    "apps/frontend/src/features/workspace/use-service-page-actions.ts": 1,
-    "packages/widgets/src/widgets/current-problems/ui/view.test.tsx": 3,
-    "packages/widgets/src/widgets/uptime-kuma-monitors/definition.test.ts": 1
-  },
   "unicorn(no-array-callback-reference)": {
     "apps/backend/bench/http.ts": 1,
     "apps/backend/src/modules/agents/mcp/identity.ts": 1,

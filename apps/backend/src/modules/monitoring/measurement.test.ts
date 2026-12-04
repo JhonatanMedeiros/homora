@@ -49,7 +49,7 @@ const feed = (
 describe('measurement guard', () => {
   it('holds back the first widespread cycle and declares one global incident on the second', () => {
     const { guard, transitions, db } = setup();
-    const all = Array(8).fill('destination-blocked');
+    const all = Array.from({ length: 8 }, () => 'destination-blocked' as const);
     const first = feed(guard, all, 0);
     expect(guard.current()).toBeNull();
     expect(Object.values(first).every((state) => state.status === 'unknown')).toBe(true);
@@ -69,7 +69,7 @@ describe('measurement guard', () => {
   it('keeps a service with a different reason visible, so it still opens its own incident', () => {
     const { guard } = setup();
     const outcomes = [
-      ...Array(7).fill('no-response'),
+      ...Array.from({ length: 7 }, () => 'no-response' as const),
       'error-status' as const,
       'ok' as const,
       'ok' as const,
@@ -79,7 +79,11 @@ describe('measurement guard', () => {
     feed(guard, outcomes, 1);
     expect(guard.current()).toBeNull();
 
-    const widespread = [...Array(8).fill('no-response'), 'error-status' as const, 'ok' as const];
+    const widespread = [
+      ...Array.from({ length: 8 }, () => 'no-response' as const),
+      'error-status' as const,
+      'ok' as const,
+    ];
     feed(guard, widespread, 2);
     const masked = feed(guard, widespread, 3);
     expect(guard.current()).not.toBeNull();
@@ -90,7 +94,7 @@ describe('measurement guard', () => {
 
   it('does nothing below four monitors', () => {
     const { guard } = setup();
-    const outcomes = Array(3).fill('no-response');
+    const outcomes = Array.from({ length: 3 }, () => 'no-response' as const);
     feed(guard, outcomes, 0);
     const second = feed(guard, outcomes, 1);
     expect(guard.current()).toBeNull();
@@ -99,8 +103,16 @@ describe('measurement guard', () => {
 
   it('releases a single widespread cycle that does not repeat', () => {
     const { guard, transitions } = setup();
-    feed(guard, Array(5).fill('no-response'), 0);
-    const next = feed(guard, Array(5).fill('ok'), 1);
+    feed(
+      guard,
+      Array.from({ length: 5 }, () => 'no-response' as const),
+      0,
+    );
+    const next = feed(
+      guard,
+      Array.from({ length: 5 }, () => 'ok' as const),
+      1,
+    );
     expect(guard.current()).toBeNull();
     expect(transitions).toEqual([]);
     expect(Object.values(next).every((state) => state.status === 'available')).toBe(true);
@@ -108,7 +120,10 @@ describe('measurement guard', () => {
 
   it('does not count the same checks twice', () => {
     const { guard } = setup();
-    const states = cycle(Array(5).fill('no-response'), 0);
+    const states = cycle(
+      Array.from({ length: 5 }, () => 'no-response' as const),
+      0,
+    );
     guard.observe(services(5), states, t0);
     guard.observe(services(5), states, t0 + 1);
     expect(guard.current()).toBeNull();
@@ -116,12 +131,15 @@ describe('measurement guard', () => {
 
   it('closes on recovery and never lets checks made while blind count afterwards', () => {
     const { guard, transitions } = setup();
-    const bad = Array(5).fill('no-response');
+    const bad = Array.from({ length: 5 }, () => 'no-response' as const);
     feed(guard, bad, 0);
     feed(guard, bad, 1);
     // Four monitors recover; the fifth keeps its stale failure from minute 1.
     const states = {
-      ...cycle(Array(5).fill('ok'), 2),
+      ...cycle(
+        Array.from({ length: 5 }, () => 'ok' as const),
+        2,
+      ),
       5: status('no-response', 1),
     };
     guard.observe(services(5), states, t0 + 2 * MIN);
@@ -135,12 +153,16 @@ describe('measurement guard', () => {
 
   it('resumes the open incident after a restart', () => {
     const { db, guard } = setup();
-    const bad = Array(5).fill('no-response');
+    const bad = Array.from({ length: 5 }, () => 'no-response' as const);
     feed(guard, bad, 0);
     feed(guard, bad, 1);
     const reloaded = createMeasurementGuard(db);
     expect(reloaded.current()?.id).toBe(guard.current()?.id);
-    feed(reloaded, Array(5).fill('ok'), 2);
+    feed(
+      reloaded,
+      Array.from({ length: 5 }, () => 'ok' as const),
+      2,
+    );
     expect(reloaded.current()).toBeNull();
   });
 });
@@ -148,14 +170,21 @@ describe('measurement guard', () => {
 describe('states shown to people', () => {
   it('passes states through until a measurement failure is confirmed', () => {
     const { guard } = setup();
-    const states = cycle(Array(8).fill('destination-blocked'), 0);
+    const states = cycle(
+      Array.from({ length: 8 }, () => 'destination-blocked' as const),
+      0,
+    );
     guard.observe(services(8), states, t0);
     expect(guard.present(states)).toBe(states);
   });
 
   it('shows the monitors that share the reason as unmeasured, and no others', () => {
     const { guard } = setup();
-    const outcomes = [...Array(8).fill('destination-blocked'), 'no-response', 'ok'] as const;
+    const outcomes = [
+      ...Array.from({ length: 8 }, () => 'destination-blocked' as const),
+      'no-response',
+      'ok',
+    ] as const;
     feed(guard, [...outcomes], 0);
     feed(guard, [...outcomes], 1);
     const shown = guard.present(cycle([...outcomes], 2));

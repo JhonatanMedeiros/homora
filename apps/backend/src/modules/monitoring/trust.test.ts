@@ -26,7 +26,7 @@ describe('monitoring trust bundle', () => {
       '-----BEGIN CERTIFICATE-----\ninvalid\n-----END CERTIFICATE-----',
       `${certificate}\n-----BEGIN PRIVATE KEY-----\nsecret\n-----END PRIVATE KEY-----`,
       'x'.repeat(65_537),
-      Array(11).fill(certificate).join('\n'),
+      Array.from({ length: 11 }, () => certificate).join('\n'),
     ])
       expect(() => parseMonitoringTrust(invalid)).toThrow('Invalid certificate bundle.');
     expect(() => parseMonitoringTrust(certificate, expiry)).toThrow('Invalid certificate bundle.');

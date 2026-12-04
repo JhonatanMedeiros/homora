@@ -10,5 +10,4 @@ export const ratchet = {
   'oxc/no-map-spread': 'warn',
   'unicorn/no-array-callback-reference': 'warn',
   'vitest/require-mock-type-parameters': 'warn',
-  'unicorn/new-for-builtins': 'warn',
 };
