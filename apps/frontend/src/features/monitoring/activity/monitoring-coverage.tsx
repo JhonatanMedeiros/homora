@@ -25,12 +25,18 @@ export function MonitoringCoverage() {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const now = useNow();
+  const [seenQuery, setSeenQuery] = useState({ enabled, attempt });
+  if (seenQuery.enabled !== enabled || seenQuery.attempt !== attempt) {
+    setSeenQuery({ enabled, attempt });
+    if (enabled) {
+      setData(null);
+      setFailed(false);
+      setLoading(true);
+    }
+  }
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    setData(null);
-    setFailed(false);
-    setLoading(true);
     void api
       .request(monitoring.coverage, { signal: controller.signal })
       .then((result) => {

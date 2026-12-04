@@ -66,11 +66,17 @@ export function IncidentInvestigationDialog({
   const monitorName = useMonitorNames(incidentId !== null && value?.incidentId === incidentId);
   const [failedId, setFailedId] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [seenQuery, setSeenQuery] = useState({ incidentId, attempt });
+  if (seenQuery.incidentId !== incidentId || seenQuery.attempt !== attempt) {
+    setSeenQuery({ incidentId, attempt });
+    if (incidentId !== null) {
+      setValue(null);
+      setFailedId(null);
+    }
+  }
   useEffect(() => {
     if (incidentId === null) return;
     const controller = new AbortController();
-    setValue(null);
-    setFailedId(null);
     void readInvestigation(incidentId, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setValue(result);

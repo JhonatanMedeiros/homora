@@ -32,12 +32,18 @@ export function OperationalSummary() {
   const [attempt, setAttempt] = useState(0);
   const [investigationId, setInvestigationId] = useState<number | null>(null);
   const [target, setTarget] = useState<{ monitorId: string; incidentId: string } | null>(null);
+  const [seenQuery, setSeenQuery] = useState({ enabled, range, attempt });
+  if (seenQuery.enabled !== enabled || seenQuery.range !== range || seenQuery.attempt !== attempt) {
+    setSeenQuery({ enabled, range, attempt });
+    if (enabled) {
+      setLoading(true);
+      setData(null);
+      setFailed(false);
+    }
+  }
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    setLoading(true);
-    setData(null);
-    setFailed(false);
     void api
       .request(monitoring.operationalSummary, { query: { range }, signal: controller.signal })
       .then((result) => {

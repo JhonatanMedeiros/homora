@@ -26,11 +26,17 @@ export function ImpactConsultation({
     .map((root) => root.id)
     .sort((a, b) => a - b)
     .join(',');
+  const [seenQuery, setSeenQuery] = useState({ attempt, key });
+  if (seenQuery.attempt !== attempt || seenQuery.key !== key) {
+    setSeenQuery({ attempt, key });
+    if (attempt) {
+      setState('loading');
+      setValue(null);
+    }
+  }
   useEffect(() => {
     if (!attempt) return;
     const controller = new AbortController();
-    setState('loading');
-    setValue(null);
     void api
       .request(dependencyRoutes.list, { signal: controller.signal })
       .then((data) => {

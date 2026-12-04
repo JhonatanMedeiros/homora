@@ -466,17 +466,10 @@
   },
   "react(set-state-in-effect)": {
     "apps/frontend/src/features/catalog/use-service-editor.ts": 1,
-    "apps/frontend/src/features/monitoring/activity/incident-evidence-dialog.tsx": 1,
-    "apps/frontend/src/features/monitoring/activity/monitoring-coverage.tsx": 1,
-    "apps/frontend/src/features/monitoring/activity/operational-summary.tsx": 1,
-    "apps/frontend/src/features/monitoring/investigation/incident-investigation-dialog.tsx": 1,
-    "apps/frontend/src/features/monitoring/maintenance-review.tsx": 1,
     "apps/frontend/src/features/shell/auth/use-auth.ts": 1,
-    "apps/frontend/src/features/topology/impact-consultation.tsx": 1,
     "apps/frontend/src/features/topology/use-host-map-viewport.ts": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "packages/widgets/src/widgets/latency-history/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/public-ip/ui/index.tsx": 1,
     "packages/widgets/src/widgets/public-ip/ui/use-public-ip-reading.ts": 1
   },
   "unicorn(consistent-function-scoping)": {

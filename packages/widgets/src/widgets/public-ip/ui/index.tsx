@@ -101,12 +101,13 @@ export function PublicIpContent({
 }) {
   const { t, locale } = useWidgetHost();
   const [revealed, setRevealed] = useState(!config.maskByDefault);
+  const [maskByDefault, setMaskByDefault] = useState(config.maskByDefault);
   const [copiedFamily, setCopiedFamily] = useState<'ipv4' | 'ipv6' | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
+  if (maskByDefault !== config.maskByDefault) {
+    setMaskByDefault(config.maskByDefault);
     setRevealed(!config.maskByDefault);
-  }, [config.maskByDefault]);
+  }
 
   useEffect(() => {
     return () => {

@@ -30,11 +30,22 @@ export function MaintenanceReview({
   const [failed, setFailed] = useState(false);
   const [names, setNames] = useState<Pick<Service, 'id' | 'name'>[]>(services ?? []);
   const prefix = useId();
+  const [seenQuery, setSeenQuery] = useState({ open, serviceId, attempt, services });
+  if (
+    seenQuery.open !== open ||
+    seenQuery.serviceId !== serviceId ||
+    seenQuery.attempt !== attempt ||
+    seenQuery.services !== services
+  ) {
+    setSeenQuery({ open, serviceId, attempt, services });
+    if (open) {
+      setWindows(null);
+      setFailed(false);
+    }
+  }
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    setWindows(null);
-    setFailed(false);
     void api
       .request(maintenance.ofService, { params: { id: serviceId }, signal: controller.signal })
       .then(({ windows: rows }) => {
