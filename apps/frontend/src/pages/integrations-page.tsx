@@ -1,9 +1,9 @@
 import { PageHeader } from '@/components/page-header';
-import { Discovery } from '@/features/discovery/discovery';
-import { Connections } from '@/features/connections/connections';
+import { Discovery } from '@/features/catalog/discovery/discovery';
+import { Connections } from '@/features/integrations/connections';
 import { t } from '@/i18n';
 import { useLocation } from 'react-router';
-import { connectionDraft } from '@/features/connections/connection-model';
+import { connectionDraft } from '@/features/integrations/connection-model';
 
 export function IntegrationsPage({ onImported }: { onImported: () => void | Promise<void> }) {
   const location = useLocation();

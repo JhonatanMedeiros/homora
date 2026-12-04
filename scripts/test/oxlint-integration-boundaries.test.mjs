@@ -175,3 +175,38 @@ test('every backend module is imported only through its index', async () => {
     cases.map(([, , expected]) => expected),
   );
 });
+
+test('every web feature domain imports only the domains below it', async () => {
+  const config = await readFile(join(repo, 'oxlint.config.ts'), 'utf8');
+  const listed = [...config.match(/webDomains = \[([^\]]*)\]/u)[1].matchAll(/'([^']+)'/gu)].map(
+    ([, name]) => name,
+  );
+  const folders = (await readdir(join(repo, 'apps/frontend/src/features'), { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  assert.deepEqual(new Set(listed), new Set(folders));
+
+  const catalog = 'apps/frontend/src/features/catalog/boundary-probe.ts';
+  const home = 'apps/frontend/src/features/workspace/home/boundary-probe.ts';
+  const cases = [
+    [catalog, "import { x } from '@/features/topology/hosts';", 0],
+    [catalog, "import { x } from '@/features/workspace/service-card';", 1],
+    [catalog, "import { x } from '../workspace/service-card';", 1],
+    [catalog, "import { x } from './transfer/transfer-model';", 0],
+    [home, "import { x } from '@/features/catalog/service-form';", 0],
+    [home, "import { x } from '../../settings/account/profile';", 1],
+    [home, "import { x } from '../summary/summary-grid';", 0],
+    ['apps/frontend/src/features/shell/boundary-probe.ts', "import { x } from '@/pages/x';", 1],
+    // Tests compose screens from any domain.
+    [
+      'apps/frontend/src/features/catalog/boundary-probe.test.ts',
+      "import { x } from '@/features/shell/x';",
+      0,
+    ],
+  ];
+  const results = await Promise.all(cases.map(([file, source]) => restricted(file, source)));
+  assert.deepEqual(
+    results.map((found) => found.length),
+    cases.map(([, , expected]) => expected),
+  );
+});

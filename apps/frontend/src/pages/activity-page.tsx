@@ -7,11 +7,11 @@ import { EmptyNote } from '@/components/empty-note';
 import { FormError } from '@/components/form-error';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { PageHeader } from '@/components/page-header';
-import { OperationalSummary } from '@/features/activity/operational-summary';
-import { MonitoringCoverage } from '@/features/activity/monitoring-coverage';
-import { ActivityFeed } from '@/features/activity/activity-feed';
-import type { ActivityKind, ActivityOutcome } from '@/features/activity/activity-model';
-import { useActivityFeed } from '@/features/activity/use-activity-feed';
+import { OperationalSummary } from '@/features/monitoring/activity/operational-summary';
+import { MonitoringCoverage } from '@/features/monitoring/activity/monitoring-coverage';
+import { ActivityFeed } from '@/features/monitoring/activity/activity-feed';
+import type { ActivityKind, ActivityOutcome } from '@/features/monitoring/activity/activity-model';
+import { useActivityFeed } from '@/features/monitoring/activity/use-activity-feed';
 import { t } from '@/i18n';
 
 const KINDS: ('all' | ActivityKind)[] = ['all', 'access', 'account', 'proposal', 'agent'];

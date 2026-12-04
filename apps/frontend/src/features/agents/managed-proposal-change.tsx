@@ -1,6 +1,6 @@
 import { formatDateTime, t, type MessageKey } from '@/i18n';
 import type { Diff } from './agent-model';
-import { MaintenanceReview } from '@/features/uptime/maintenance-review';
+import { MaintenanceReview } from '@/features/monitoring/maintenance-review';
 
 const labels: Record<string, MessageKey> = {
   op: 'managed.op',

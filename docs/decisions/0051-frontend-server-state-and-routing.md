@@ -23,8 +23,10 @@ catalogs far from the components that show it.
 - **Routes are nested `react-router` routes** under an authenticated shell. View and filter state
   that should survive a link or the Back button lives in URL search parameters, with the stored
   preference as the default. Legacy URLs keep redirecting.
-- **Features are grouped into eight domains** with one-way dependencies enforced by oxlint: `shell`,
-  `catalog`, `workspace`, `monitoring`, `topology`, `integrations`, `agents` and `settings`.
+- **Features are grouped into eight domains** with one-way dependencies enforced by oxlint. From
+  the lowest: `topology`, `monitoring`, `catalog`, `integrations`, `agents`, `workspace`,
+  `settings` and `shell`; each imports only the domains before it, so the Home composes everything
+  and the card model knows nothing of the Home.
 - **Feature text lives with its domain** in `messages/en.ts` and `messages/pt-BR.ts`, merged into
   i18next at startup; a test requires the same keys in both languages. Shared and backend catalogs
   stay in `@homora/i18n`.

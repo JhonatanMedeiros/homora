@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock } from '@homora/widgets/clock/ui';
-import { WidgetHost } from '@/features/widgets/widget-host';
+import { WidgetHost } from '@/features/workspace/widgets/widget-host';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { Input } from '@homora/ui/input';
 import { Switch } from '@homora/ui/switch';

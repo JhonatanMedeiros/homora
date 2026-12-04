@@ -5,7 +5,7 @@ import { HeaderStatusSlot } from '@/components/header-status-slot';
 import { MemoryRouter } from 'react-router';
 import { ServicesPage } from './services-page';
 import { setLocale } from '@/i18n';
-import type { useServices } from '@/features/services/use-services';
+import type { useServices } from '@/features/catalog/use-services';
 
 type Data = ReturnType<typeof useServices>;
 const service = {

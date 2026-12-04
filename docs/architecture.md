@@ -144,19 +144,27 @@ policy live in `@homora/checks`; `network/` re-exports them. See
 
 ## Frontend
 
-`pages/` compose routes. `features/<name>/` own one capability's presentation. `components/`,
+`pages/` compose routes. `features/<domain>/` own one product area's presentation. `components/`,
 `hooks/` and `lib/` do not import a feature or a page. A feature does not import a page. Oxlint
 enforces those edges.
 
-Home composition is one way:
+The eight domains depend one way, from the lowest to the highest; each imports only the ones before
+it (`webDomains` in `oxlint.config.ts`, [ADR 0051](decisions/0051-frontend-server-state-and-routing.md)):
 
-- `services` owns the card model (form, links, tags). It does not import `dashboard` or `connections`.
-- `uptime` and `hosts` may use that model. They do not import `dashboard`. `hosts` does not import
-  `uptime`.
-- `dashboard` composes the cards, the grid, organize mode and the filters.
-- `home` and `summary` only compose. The services workspace and the service detail screen live in
-  `features/home/services-screen.tsx` and `features/uptime/service-detail-screen.tsx`. The files in
-  `pages/` re-export them so the route stays in the page.
+| Domain         | Owns                                                                       |
+| -------------- | -------------------------------------------------------------------------- |
+| `topology`     | The host map, host links and service dependencies.                         |
+| `monitoring`   | Uptime, incidents, investigation, probes, activity and the public status.  |
+| `catalog`      | The card model (form, links, tags), import and export, Docker discovery.   |
+| `integrations` | Connections, their widgets and resource links.                             |
+| `agents`       | Agent identities, proposals and their review.                              |
+| `workspace`    | The Home: cards, grid, organize mode, filters, summary, widgets and pages. |
+| `settings`     | Settings, the account and the onboarding checklist.                        |
+| `shell`        | The application frame, navigation, sign-in and release notes.              |
+
+Each domain keeps its core at the top of its folder and secondary capabilities in subfolders, such
+as `settings/account/`. A piece two domains need moves down to the lower one, or to `components/`,
+`hooks/` or `lib/` when it belongs to no domain.
 
 The web calls the API through `api` in `lib/api-client.ts`, a client typed and parsed by the route
 contracts in `@homora/contracts`. Data that several screens read is cached by React Query through

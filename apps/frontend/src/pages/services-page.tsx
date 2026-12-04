@@ -1,1 +1,1 @@
-export { ServicesPage, type FocusRequest } from '@/features/home/services-screen';
+export { ServicesPage, type FocusRequest } from '@/features/workspace/home/services-screen';

@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ActivityPage } from './activity-page';
-import type { ActivityEvent } from '@/features/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
 
 afterEach(() => {
   cleanup();

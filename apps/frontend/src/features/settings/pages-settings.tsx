@@ -16,7 +16,7 @@ import {
 } from '@homora/ui/alert-dialog';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
-import { usePages, type PageRow } from '@/features/home-pages/use-pages';
+import { usePages, type PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t } from '@/i18n';
 import { SettingsGroup } from '@/components/setting-row';
 

@@ -71,6 +71,36 @@ const testModuleImports = ['monitoring', 'discovery'].map((dir) =>
   relativeCapability(dir, `Import the ${dir} module through ${dir}/index.ts.`),
 );
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
+
+/**
+ * Web feature domains from the lowest to the highest (ADR 0051). A domain imports only the ones
+ * before it: the Home composes everything, while the card model knows nothing of the Home.
+ */
+export const webDomains = [
+  'topology',
+  'monitoring',
+  'catalog',
+  'integrations',
+  'agents',
+  'workspace',
+  'settings',
+  'shell',
+];
+const domainImports = webDomains.slice(0, -1).map((domain, index) => {
+  const higher = webDomains.slice(index + 1);
+  return {
+    files: [`apps/frontend/src/features/${domain}/**/*.{ts,tsx}`],
+    excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+    rules: restrict([
+      ...integrationImports,
+      { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
+      {
+        regex: `^(@/features/|(\\.\\./)+)(${higher.join('|')})(/|$)`,
+        message: `The ${domain} domain cannot import ${higher.join(', ')}: move the shared piece down.`,
+      },
+    ]),
+  };
+});
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
 export default defineConfig({
@@ -206,37 +236,7 @@ export default defineConfig({
         { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
       ]),
     },
-    {
-      files: ['apps/frontend/src/features/services/**/*.{ts,tsx}'],
-      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
-      rules: restrict([
-        {
-          regex: '^(@/features/|(\\.\\./)+)(dashboard|connections)/',
-          message:
-            'The card model cannot import the Home grid or connection screens. Move the shared piece down.',
-        },
-      ]),
-    },
-    {
-      files: ['apps/frontend/src/features/hosts/**/*.{ts,tsx}'],
-      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
-      rules: restrict([
-        {
-          regex: '^(@/features/|(\\.\\./)+)(dashboard|uptime)/',
-          message: 'Hosts cannot import the Home grid or uptime charts. Compose those from Home.',
-        },
-      ]),
-    },
-    {
-      files: ['apps/frontend/src/features/uptime/**/*.{ts,tsx}'],
-      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
-      rules: restrict([
-        {
-          regex: '^(@/features/|(\\.\\./)+)dashboard/',
-          message: 'Uptime cannot import the Home grid.',
-        },
-      ]),
-    },
+    ...domainImports,
     {
       files: ['apps/backend/src/**/*.ts', 'apps/backend/bench/**/*.ts'],
       excludeFiles: ['**/*.test.*', '**/*.spec.*'],

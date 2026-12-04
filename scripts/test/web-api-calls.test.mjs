@@ -27,7 +27,7 @@ test('the web calls the API only through the contract client', () => {
   // Better Auth endpoints are not Homora contracts; the release feed is read as a capped stream.
   assert.deepEqual(
     count(/(?<![\w.])fetch\(/gu),
-    { 'features/releases/release-feed.ts': 1, 'lib/auth-request.ts': 1 },
+    { 'features/shell/releases/release-feed.ts': 1, 'lib/auth-request.ts': 1 },
     'Call the API with api.request from @/lib/api-client.',
   );
 });
@@ -41,6 +41,6 @@ test('the web checks response shapes instead of asserting them', () => {
 
 test('only the widget host hands an unchecked answer on, to widgets that own its type', () => {
   assert.deepEqual(count(/const widgetData = <T,>\(value: unknown\) => value as T;/gu), {
-    'features/widgets/widget-host.tsx': 1,
+    'features/workspace/widgets/widget-host.tsx': 1,
   });
 });

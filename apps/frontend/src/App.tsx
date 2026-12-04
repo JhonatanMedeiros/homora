@@ -15,9 +15,9 @@ import {
 import { t, useI18n } from '@/i18n';
 import type { Tab } from '@/features/shell/app-nav';
 import { isSettingsSection, settingsPath, settingsSections } from '@/features/settings/sections';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/shell/auth/use-auth';
 import { AuthPage } from '@/pages/auth-page';
-import { AuthLoading } from '@/features/auth/auth-loading';
+import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { StatusPage } from '@/pages/status-page';
 import { Toaster } from '@homora/ui/sonner';
 import { DashboardPage } from '@/pages/dashboard-page';

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ActivityEvent } from '@/features/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
 import { account } from '@homora/contracts';
 import { api } from '@/lib/api-client';
 

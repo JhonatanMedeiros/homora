@@ -4,7 +4,7 @@ import type { Agent, Proposal } from './agent-model';
 import { AgentCard } from './agent-card';
 import { AgentDialog } from './agent-dialog';
 import { agentEvents } from './agent-activity';
-import type { ActivityEvent } from '@/features/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
 import { ConnectDialog } from './connect-dialog';
 import { NewAgentDialog } from './new-agent-dialog';
 import { TokenDialog } from './token-dialog';
@@ -95,7 +95,7 @@ export function AgentIdentityWorkspace({
             <Empty className="border border-dashed py-8">
               <EmptyHeader>
                 <EmptyTitle>
-                  {t(revokedAgents.length ? 'agents.noActive' : 'agents.noIdentities')}
+                  {t(revokedAgents.length > 0 ? 'agents.noActive' : 'agents.noIdentities')}
                 </EmptyTitle>
                 <EmptyDescription>{t('agents.noIdentitiesHint')}</EmptyDescription>
               </EmptyHeader>
