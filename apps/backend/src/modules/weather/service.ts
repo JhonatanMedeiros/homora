@@ -16,6 +16,7 @@ import { InputError } from '../../core/http/errors.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 import { hasSealedValues, type createVault } from '../../core/vault.js';
 import { createOpenMeteoProvider } from './open-meteo.js';
+import { weatherProviderKeys } from './weather-provider-keys.js';
 import { createOpenWeatherMapProvider } from './openweathermap.js';
 import {
   WeatherProviderError,
@@ -128,22 +129,20 @@ export function createWeatherService(
     return adapter;
   }
 
+  const keys = weatherProviderKeys(db);
   function hasStoredKey(provider: WeatherProviderId): boolean {
-    const row = db.prepare('SELECT 1 FROM weather_providers WHERE provider = ?').get(provider);
-    return Boolean(row);
+    return keys.sealed(provider) !== undefined;
   }
 
   function readApiKey(provider: WeatherProviderId): string | undefined {
     const adapter = getProvider(provider);
     if (!adapter.requiresApiKey) return undefined;
-    const row = db
-      .prepare('SELECT secret_ref AS secretRef FROM weather_providers WHERE provider = ?')
-      .get(provider) as { secretRef: string } | undefined;
-    if (!row) throw new WeatherProviderError('provider-not-configured');
+    const sealed = keys.sealed(provider);
+    if (sealed === undefined) throw new WeatherProviderError('provider-not-configured');
     if (!vault) throw new WeatherProviderError('provider-not-configured');
     let parsed: unknown;
     try {
-      parsed = JSON.parse(vault.unseal(row.secretRef)) as unknown;
+      parsed = JSON.parse(vault.unseal(sealed)) as unknown;
     } catch {
       throw new WeatherProviderError('provider-not-configured');
     }
@@ -173,9 +172,7 @@ export function createWeatherService(
     if (!vault) throw new InputError('vault-unavailable');
     const sealed = vault.seal(JSON.stringify({ apiKey }), !hasSealedValues(db));
     const timestamp = now();
-    db.prepare(
-      'INSERT INTO weather_providers(provider, secret_ref, updated_at) VALUES(?, ?, ?) ON CONFLICT(provider) DO UPDATE SET secret_ref = excluded.secret_ref, updated_at = excluded.updated_at',
-    ).run(provider, sealed, timestamp);
+    keys.save(provider, sealed, timestamp);
     invalidateProvider(provider);
     return {
       id: adapter.id,
@@ -189,9 +186,9 @@ export function createWeatherService(
   function clearProviderApiKey(provider: WeatherProviderId): boolean {
     const adapter = getProvider(provider);
     if (!adapter.requiresApiKey) throw new InputError('weather-provider-keyless');
-    const result = db.prepare('DELETE FROM weather_providers WHERE provider = ?').run(provider);
+    const removed = keys.remove(provider);
     invalidateProvider(provider);
-    return result.changes > 0;
+    return removed;
   }
 
   async function getWeather(params: {

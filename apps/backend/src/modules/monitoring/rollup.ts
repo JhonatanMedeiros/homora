@@ -1,11 +1,17 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 /** A little over 90 days, so the heatmap and the previous 30-day period have data. */
 export const ROLLUP_RETENTION = 100 * DAY;
 
-export type HourlyRow = { hour: number; up: number; down: number; unknown: number };
+// Rollups stay SQL (ADR 0050); their rows are checked here.
+const hourlyRows = z.array(
+  z.object({ hour: z.number(), up: z.number(), down: z.number(), unknown: z.number() }),
+);
+const totalRows = z.array(z.object({ id: z.number(), up: z.number(), down: z.number() }));
+export type HourlyRow = z.infer<typeof hourlyRows>[number];
 
 /**
  * Hourly counts of checks per service, fed by every new history row. It outlives the raw history
@@ -53,22 +59,26 @@ export function createRollupStore(db: DatabaseSync) {
     },
     /** Hourly rows of one service in [from, to). */
     hourly(serviceId: number, from: number, to: number): HourlyRow[] {
-      return db
-        .prepare(
-          'SELECT hour,up,down,unknown FROM service_uptime_rollup WHERE service_id=? AND hour>=? AND hour<? ORDER BY hour',
-        )
-        .all(serviceId, Math.floor(from / HOUR) * HOUR, to) as HourlyRow[];
+      return hourlyRows.parse(
+        db
+          .prepare(
+            'SELECT hour,up,down,unknown FROM service_uptime_rollup WHERE service_id=? AND hour>=? AND hour<? ORDER BY hour',
+          )
+          .all(serviceId, Math.floor(from / HOUR) * HOUR, to),
+      );
     },
     /**
      * Availability of every service in [from, to), as a percentage with two decimals. `null` when
      * there are too few up/down checks to say anything (the same rule as the live percentage).
      */
     uptimePct(from: number, to: number, minChecks = 5): Record<number, number | null> {
-      const rows = db
-        .prepare(
-          'SELECT service_id AS id,SUM(up) AS up,SUM(down) AS down FROM service_uptime_rollup WHERE hour>=? AND hour<? GROUP BY service_id',
-        )
-        .all(Math.floor(from / HOUR) * HOUR, to) as { id: number; up: number; down: number }[];
+      const rows = totalRows.parse(
+        db
+          .prepare(
+            'SELECT service_id AS id,SUM(up) AS up,SUM(down) AS down FROM service_uptime_rollup WHERE hour>=? AND hour<? GROUP BY service_id',
+          )
+          .all(Math.floor(from / HOUR) * HOUR, to),
+      );
       const result: Record<number, number | null> = {};
       for (const row of rows) {
         const counted = row.up + row.down;

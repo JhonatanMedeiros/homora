@@ -48,13 +48,16 @@ const bundle = z
   })
   .strict();
 
-type EventRow = {
-  id: number;
-  monitorId: number;
-  event: 'opened' | 'recovered';
-  at: number;
-  hasService: number;
-};
+// A union over the incident history stays SQL (ADR 0050); its rows are checked here.
+const eventRows = z.array(
+  z.object({
+    id: z.number(),
+    monitorId: z.number(),
+    event: z.enum(['opened', 'recovered']),
+    at: z.number(),
+    hasService: z.number(),
+  }),
+);
 const monitorAggregates = z
   .array(
     z
@@ -72,8 +75,9 @@ const monitorAggregates = z
 export function operationalSummary(db: DatabaseSync, range: '24h' | '7d', now = Date.now()) {
   const from = now - (range === '24h' ? DAY : 7 * DAY);
   const evaluatedAt = new Date(now).toISOString();
-  const rows = db
-    .prepare(`
+  const rows = eventRows.parse(
+    db
+      .prepare(`
     SELECT * FROM (
       SELECT i.id, i.service_id AS monitorId, 'opened' AS event, i.started_at AS at,
         s.id IS NOT NULL AS hasService FROM service_incidents i LEFT JOIN services s ON s.id=i.service_id
@@ -84,7 +88,8 @@ export function operationalSummary(db: DatabaseSync, range: '24h' | '7d', now = 
         WHERE i.ended_at>=? AND i.ended_at<=? AND i.origin='automatic'
     ) ORDER BY at DESC, id DESC, event LIMIT ?
   `)
-    .all(from, now, from, now, LIMIT + 1) as EventRow[];
+      .all(from, now, from, now, LIMIT + 1),
+  );
   const truncated = rows.length > LIMIT;
   // Counts use the entire requested window, independently of the bounded event list.
   const aggregates = monitorAggregates.parse(

@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, desc, eq, isNull } from 'drizzle-orm';
+import { measurementIncidents, syncDatabase } from '@homora/db';
 import type { Service } from '@homora/shared';
 import type { ServiceStatus } from './monitor.js';
 
@@ -33,8 +35,6 @@ export type MeasurementTransition = {
 export const AGENT_SILENT = 'agent-silent';
 
 type Row = Omit<MeasurementIncident, 'monitors'> & { monitors: string };
-const COLUMNS =
-  'id,started_at AS startedAt,ended_at AS endedAt,reason,failing,measured,monitors,source_id AS sourceId';
 const toIncident = (row: Row): MeasurementIncident => {
   let monitors: MeasurementIncident['monitors'] = [];
   try {
@@ -75,9 +75,20 @@ export function createMeasurementGuard(
     'UPDATE measurement_incidents SET reason=?,failing=?,measured=?,monitors=? WHERE id=?',
   );
   const close = db.prepare('UPDATE measurement_incidents SET ended_at=? WHERE id=?');
-  const openRow = db.prepare(
-    `SELECT ${COLUMNS} FROM measurement_incidents WHERE ended_at IS NULL AND source_id IS ? ORDER BY id DESC LIMIT 1`,
-  );
+  const openRow = () =>
+    syncDatabase(db)
+      .select()
+      .from(measurementIncidents)
+      .where(
+        and(
+          isNull(measurementIncidents.endedAt),
+          sourceId === null
+            ? isNull(measurementIncidents.sourceId)
+            : eq(measurementIncidents.sourceId, sourceId),
+        ),
+      )
+      .orderBy(desc(measurementIncidents.id))
+      .get();
 
   let pending: { reason: string; cycles: number } | null = null;
   /** The reason being masked right now: a held-back cycle or a confirmed incident. */
@@ -87,7 +98,7 @@ export function createMeasurementGuard(
   let lastCycle = '';
   let open: MeasurementIncident | null = null;
   try {
-    const row = openRow.get(sourceId) as Row | undefined;
+    const row = openRow();
     open = row ? toIncident(row) : null;
   } catch {
     open = null;

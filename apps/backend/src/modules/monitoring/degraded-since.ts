@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { serviceMonitorSettings, syncDatabase } from '@homora/db';
 import { monitoringState } from '@homora/widgets';
 import type { MonitoringService } from './service-source.js';
 import type { ServiceStatus } from './monitor.js';
@@ -17,13 +18,14 @@ export function createDegradedSince(db: DatabaseSync) {
       now = Date.now(),
     ) {
       const thresholds = new Map(
-        (
-          db
-            .prepare(
-              'SELECT service_id AS id, degraded_latency_ms AS threshold FROM service_monitor_settings',
-            )
-            .all() as { id: number; threshold: number | null }[]
-        ).map((row) => [row.id, row.threshold]),
+        syncDatabase(db)
+          .select({
+            id: serviceMonitorSettings.serviceId,
+            threshold: serviceMonitorSettings.degradedLatencyMs,
+          })
+          .from(serviceMonitorSettings)
+          .all()
+          .map((row) => [row.id, row.threshold]),
       );
       const active = new Set(services.map((service) => service.id));
       for (const id of entries.keys()) if (!active.has(id)) entries.delete(id);

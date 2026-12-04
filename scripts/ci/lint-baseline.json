@@ -38,7 +38,7 @@
   "unicorn(consistent-function-scoping)": 150,
   "unicorn(explicit-length-check)": 5,
   "unicorn(new-for-builtins)": 34,
-  "unicorn(no-array-callback-reference)": 60,
+  "unicorn(no-array-callback-reference)": 59,
   "unicorn(no-array-reverse)": 8,
   "unicorn(no-array-sort)": 112,
   "unicorn(no-hex-escape)": 1,

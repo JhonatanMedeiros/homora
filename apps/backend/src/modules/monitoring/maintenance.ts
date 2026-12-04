@@ -1,9 +1,17 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, eq, gt, gte, lte } from 'drizzle-orm';
+import { serviceMaintenance, syncDatabase } from '@homora/db';
 import { MAINTENANCE_MAX_MS, MAINTENANCE_MIN_MS, type Maintenance } from '@homora/shared';
 
 /** Past windows are kept this long so the service page can say what happened. */
 const KEEP_PAST_MS = 30 * 24 * 3_600_000;
-const COLUMNS = 'id,service_id AS serviceId,starts_at AS startsAt,ends_at AS endsAt,note';
+const columns = {
+  id: serviceMaintenance.id,
+  serviceId: serviceMaintenance.serviceId,
+  startsAt: serviceMaintenance.startsAt,
+  endsAt: serviceMaintenance.endsAt,
+  note: serviceMaintenance.note,
+};
 
 export class MaintenanceError extends Error {
   readonly code: 'invalid-window' | 'service-not-found' | 'overlap';
@@ -15,12 +23,19 @@ export class MaintenanceError extends Error {
 
 /** Scheduled maintenance: while a window is open the monitor does not probe the service. */
 export function createMaintenanceStore(db: DatabaseSync) {
-  const listOf = (serviceId: number | null, since: number) =>
-    db
-      .prepare(
-        `SELECT ${COLUMNS} FROM service_maintenance WHERE ends_at>=? AND (? IS NULL OR service_id=?) ORDER BY starts_at,id`,
+  const orm = syncDatabase(db);
+  const listOf = (serviceId: number | null, since: number): Maintenance[] =>
+    orm
+      .select(columns)
+      .from(serviceMaintenance)
+      .where(
+        and(
+          gte(serviceMaintenance.endsAt, since),
+          serviceId === null ? undefined : eq(serviceMaintenance.serviceId, serviceId),
+        ),
       )
-      .all(since, serviceId, serviceId) as unknown as Maintenance[];
+      .orderBy(asc(serviceMaintenance.startsAt), asc(serviceMaintenance.id))
+      .all();
   return {
     /** Windows that are open now or still ahead, for every service or just one. */
     upcoming(now = Date.now(), serviceId: number | null = null) {
@@ -33,11 +48,12 @@ export function createMaintenanceStore(db: DatabaseSync) {
     /** The window each service is in at `now` (the latest to end wins when they overlap). */
     active(now = Date.now()): Map<number, Maintenance> {
       const result = new Map<number, Maintenance>();
-      const rows = db
-        .prepare(
-          `SELECT ${COLUMNS} FROM service_maintenance WHERE starts_at<=? AND ends_at>? ORDER BY ends_at`,
-        )
-        .all(now, now) as unknown as Maintenance[];
+      const rows = orm
+        .select(columns)
+        .from(serviceMaintenance)
+        .where(and(lte(serviceMaintenance.startsAt, now), gt(serviceMaintenance.endsAt, now)))
+        .orderBy(asc(serviceMaintenance.endsAt))
+        .all();
       for (const row of rows) result.set(row.serviceId, row);
       return result;
     },
@@ -75,9 +91,11 @@ export function createMaintenanceStore(db: DatabaseSync) {
     },
     /** Removes a window; one that already ran is history and stays, an open one ends now. */
     remove(id: number, now = Date.now()): Maintenance | null {
-      const row = db
-        .prepare(`SELECT ${COLUMNS} FROM service_maintenance WHERE id=?`)
-        .get(id) as unknown as Maintenance | undefined;
+      const row = orm
+        .select(columns)
+        .from(serviceMaintenance)
+        .where(eq(serviceMaintenance.id, id))
+        .get();
       if (!row) return null;
       if (row.endsAt <= now) return row;
       if (row.startsAt <= now)

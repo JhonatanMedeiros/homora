@@ -6,23 +6,12 @@ import { noopLog, type Log } from '../../core/logger.js';
 import {
   createNotificationTransitions,
   type ReportNotificationEvent,
+  readTransitionState,
 } from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
 import { createSmtpSettings, mailbox, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
-const stateSchema = z
-  .object({
-    signature: z.string(),
-    attempt: z.string(),
-    status: z.enum(['available', 'unavailable', 'unknown']),
-    lastDown: z.number().nullable(),
-    notifiedDown: z.boolean(),
-    failures: z.number().int().nonnegative().optional(),
-    oks: z.number().int().nonnegative().optional(),
-    outageStartedAt: z.number().optional(),
-  })
-  .strict();
 type Vault = ReturnType<typeof createVault>;
 
 export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = noopLog) {
@@ -42,36 +31,7 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     test: delivery.test,
     publish(services: MonitoringService[], states: Record<number, ServiceStatus>) {
       if (services.length === 0) return;
-      const saved = (
-        db.prepare('SELECT service_id,state FROM notification_states').all() as {
-          service_id: number;
-          state: string;
-        }[]
-      ).flatMap((r) => {
-        try {
-          const parsed = stateSchema.safeParse(JSON.parse(r.state) as unknown);
-          return parsed.success ? [[r.service_id, parsed.data] as const] : [];
-        } catch {
-          // Unreadable saved state counts as "never notified"; the next transition rewrites it.
-          return [];
-        }
-      });
-      const limits = new Map(
-        (
-          db
-            .prepare(
-              'SELECT service_id,failure_threshold,recovery_threshold FROM service_monitor_settings',
-            )
-            .all() as {
-            service_id: number;
-            failure_threshold: number;
-            recovery_threshold: number;
-          }[]
-        ).map((r) => [
-          r.service_id,
-          { failureThreshold: r.failure_threshold, recoveryThreshold: r.recovery_threshold },
-        ]),
-      );
+      const { saved, limits } = readTransitionState(db);
       const tracker = createNotificationTransitions(
         300_000,
         saved.map(([id, value]) => [id, value]),

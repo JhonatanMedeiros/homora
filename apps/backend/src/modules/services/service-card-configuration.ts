@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { createServiceStore } from './service-store.js';
 import {
   isCheckTarget,
   ServiceValidationError,
@@ -249,9 +250,9 @@ export function createServiceCardConfiguration({
 
   function reorderServices(category: string, ids: number[]) {
     return transaction(() => {
-      const current = sqlite
-        .prepare('SELECT id FROM service_cards WHERE category=? ORDER BY position,name')
-        .all(category) as { id: number }[];
+      const current = createServiceStore(sqlite)
+        .list()
+        .filter((service) => service.category === category);
       if (
         ids.length !== current.length ||
         new Set(ids).size !== current.length ||

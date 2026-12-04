@@ -1,6 +1,7 @@
 import { isIP } from 'node:net';
 import { noopLog, type Log } from '../../core/logger.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { hostSuggestionDismissals, syncDatabase } from '@homora/db';
 import type { HostLink, Service } from '@homora/shared';
 import {
   hasInventoryDomain,
@@ -153,11 +154,11 @@ export function createHostSuggestions(options: {
   const { sqlite, connections, log = noopLog } = options;
   const dismissals = () =>
     new Set(
-      (
-        sqlite
-          .prepare('SELECT service_id,connection_id,vmid,type FROM host_suggestion_dismissals')
-          .all() as { service_id: number; connection_id: number; vmid: number; type: string }[]
-      ).map((row) => `${row.service_id}:${row.connection_id}:${row.type}:${row.vmid}`),
+      syncDatabase(sqlite)
+        .select()
+        .from(hostSuggestionDismissals)
+        .all()
+        .map((row) => `${row.serviceId}:${row.connectionId}:${row.type}:${row.vmid}`),
     );
   return {
     async list() {

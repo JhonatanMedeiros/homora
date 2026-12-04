@@ -14,6 +14,7 @@ import { registerMcpDiscoveryTools, createDockerPush } from '../../discovery/ind
 import type { McpOptions, McpRuntimeContext } from './tool-context.js';
 import { defineMcpTools, registerMcpModules } from '../../../core/mcp-registry.js';
 import { createMcpIdentity } from './identity.js';
+import { readSetting } from '../../../core/app-settings.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
@@ -31,10 +32,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const server = new McpServer({ name: 'homora', version: '0.1.0' });
   const publicStatusEnabled = () => {
     try {
-      const row = database
-        .prepare("SELECT value FROM app_settings WHERE key='public_status_enabled'")
-        .get() as { value: string } | undefined;
-      return row?.value === 'true';
+      return readSetting(database, 'public_status_enabled') === 'true';
     } catch {
       // A settings table that cannot be read means the public status page is treated as disabled.
       return false;

@@ -1,5 +1,6 @@
 import { createHash, X509Certificate } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { readSetting } from '../../core/app-settings.js';
 
 const KEY = 'monitoring_ca';
 const MAX_BYTES = 65_536;
@@ -48,9 +49,8 @@ export function createMonitoringTrustStore(db: DatabaseSync) {
   let cached: MonitoringTrust | null = null;
   return {
     read(): { trust: MonitoringTrust | null; invalid: boolean } {
-      const row = db.prepare('SELECT value FROM app_settings WHERE key=?').get(KEY) as
-        | { value: string }
-        | undefined;
+      const value = readSetting(db, KEY);
+      const row = value === undefined ? undefined : { value };
       if (!row) {
         cachedValue = undefined;
         cached = null;

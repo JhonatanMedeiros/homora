@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -129,13 +130,19 @@ export async function fresh(options: Options = {}) {
     return { start, back, session: pairsOf(back).join('; ') };
   };
   const events = () =>
-    sqlite.prepare('SELECT actor, action, result, detail FROM audit_events ORDER BY id').all() as {
-      actor: string;
-      action: string;
-      result: string;
-      detail: string | null;
-    }[];
-  const count = (sql: string) => (sqlite.prepare(sql).get() as { n: number }).n;
+    z
+      .array(
+        z.object({
+          actor: z.string(),
+          action: z.string(),
+          result: z.string(),
+          detail: z.string().nullable(),
+        }),
+      )
+      .parse(
+        sqlite.prepare('SELECT actor, action, result, detail FROM audit_events ORDER BY id').all(),
+      );
+  const count = (sql: string) => z.object({ n: z.number() }).parse(sqlite.prepare(sql).get()).n;
   const hasSession = (response: { headers: Record<string, unknown> }) =>
     cookiesOf(response).some(
       (cookie) =>

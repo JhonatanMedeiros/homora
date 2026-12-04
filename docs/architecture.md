@@ -65,9 +65,10 @@ These stay at the root because more than one capability uses them: `audit`, `vau
 `logger`, `config`, `security-headers`, `server`, `mcp-server`, `shutdown`. `mcp-server.ts` is also
 the stdio entry (`dist/mcp-server.js`). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
 
-Data access is [ADR 0041](decisions/0041-data-access-and-capability-folders.md). New or moved queries
-validate rows with Zod. `scripts/ci/sql-cast-ratchet.mjs` fails when a new `as {` or `as SomeType[]`
-is applied to a `node:sqlite` `.get()` or `.all()` result.
+Data access is [ADR 0050](decisions/0050-drizzle-query-layer.md): stores query through typed Drizzle
+on `syncDatabase(sqlite)`, and only the analytical queries of `monitoring/` keep prepared SQL, with Zod
+row schemas. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
+`.all()` result.
 
 HTTP body schemas live next to the capability that owns the contract (`services/http-schemas.ts`,
 `auth/http-schemas.ts`, `agents/http-schemas.ts`, `integrations/http-schemas.ts`,

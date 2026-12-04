@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { readSetting } from '../../core/app-settings.js';
 import { CUSTOM_CSS_ENABLED_KEY, CUSTOM_CSS_KEY } from '@homora/shared';
 
 /**
@@ -7,12 +8,7 @@ import { CUSTOM_CSS_ENABLED_KEY, CUSTOM_CSS_KEY } from '@homora/shared';
  * text, so a stylesheet that breaks the page can be switched off and fixed later.
  */
 export function createCustomCss(sqlite: DatabaseSync) {
-  const read = (key: string) =>
-    (
-      sqlite.prepare('SELECT value FROM app_settings WHERE key=?').get(key) as
-        | { value: string }
-        | undefined
-    )?.value;
+  const read = (key: string) => readSetting(sqlite, key);
   const write = (key: string, value: string) =>
     sqlite
       .prepare(

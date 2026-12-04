@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, count as countRows, eq, max, notInArray } from 'drizzle-orm';
+import { pageWidgets, syncDatabase } from '@homora/db';
 import { MAX_PAGE_WIDGETS, MAX_WIDGETS_PER_PAGE } from '@homora/shared';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import type { PageWidgetValue } from './page-widget-validation.js';
@@ -19,46 +21,62 @@ export type PageWidgetRow = {
 /** The Summary widget types as an SQL list; they are constants of the application. */
 export const SUMMARY_TYPES_SQL = summaryWidgetTypes.map((type) => `'${type}'`).join(',');
 
-const SELECT =
-  'SELECT id,page_id AS pageId,type,name,config,version,connection_id AS connectionId,size,position FROM page_widgets';
+const columns = {
+  id: pageWidgets.id,
+  pageId: pageWidgets.pageId,
+  type: pageWidgets.type,
+  name: pageWidgets.name,
+  /** Stored JSON text. */
+  config: pageWidgets.config,
+  version: pageWidgets.version,
+  connectionId: pageWidgets.connectionId,
+  size: pageWidgets.size,
+  position: pageWidgets.position,
+};
 
 /**
  * The only writer of page widgets: the limits and the order of each page are kept here. Values must
  * already be validated, and every write belongs to the caller's transaction.
  */
 export function createPageWidgetStore(sqlite: DatabaseSync) {
-  const list = (pageId?: number) =>
-    (pageId === undefined
-      ? sqlite.prepare(`${SELECT} ORDER BY page_id,position,id`).all()
-      : sqlite
-          .prepare(`${SELECT} WHERE page_id=? ORDER BY position,id`)
-          .all(pageId)) as PageWidgetRow[];
-  const find = (id: number) =>
-    sqlite.prepare(`${SELECT} WHERE id=?`).get(id) as PageWidgetRow | undefined;
+  const db = syncDatabase(sqlite);
+  const list = (pageId?: number): PageWidgetRow[] =>
+    pageId === undefined
+      ? db
+          .select(columns)
+          .from(pageWidgets)
+          .orderBy(asc(pageWidgets.pageId), asc(pageWidgets.position), asc(pageWidgets.id))
+          .all()
+      : db
+          .select(columns)
+          .from(pageWidgets)
+          .where(eq(pageWidgets.pageId, pageId))
+          .orderBy(asc(pageWidgets.position), asc(pageWidgets.id))
+          .all();
+  const find = (id: number): PageWidgetRow | undefined =>
+    db.select(columns).from(pageWidgets).where(eq(pageWidgets.id, id)).get();
   const count = (pageId?: number) =>
-    (
-      (pageId === undefined
-        ? sqlite.prepare('SELECT COUNT(*) AS n FROM page_widgets').get()
-        : sqlite.prepare('SELECT COUNT(*) AS n FROM page_widgets WHERE page_id=?').get(pageId)) as {
-        n: number;
-      }
-    ).n;
+    db
+      .select({ n: countRows() })
+      .from(pageWidgets)
+      .where(pageId === undefined ? undefined : eq(pageWidgets.pageId, pageId))
+      .get()?.n ?? 0;
   /** Widgets someone added; the Summary's own are replaced by those of any other page. */
   const countAdded = (pageId: number) =>
-    (
-      sqlite
-        .prepare(
-          `SELECT COUNT(*) AS n FROM page_widgets WHERE page_id=? AND type NOT IN (${SUMMARY_TYPES_SQL})`,
-        )
-        .get(pageId) as { n: number }
-    ).n;
+    db
+      .select({ n: countRows() })
+      .from(pageWidgets)
+      .where(
+        and(eq(pageWidgets.pageId, pageId), notInArray(pageWidgets.type, [...summaryWidgetTypes])),
+      )
+      .get()?.n ?? 0;
   const idsOf = (pageId: number) => list(pageId).map((row) => row.id);
   const nextPosition = (pageId: number) =>
-    (
-      sqlite
-        .prepare('SELECT COALESCE(MAX(position),-1)+1 AS n FROM page_widgets WHERE page_id=?')
-        .get(pageId) as { n: number }
-    ).n;
+    (db
+      .select({ position: max(pageWidgets.position) })
+      .from(pageWidgets)
+      .where(eq(pageWidgets.pageId, pageId))
+      .get()?.position ?? -1) + 1;
   /** Numbers a page's widgets in the given order. */
   const arrange = (ids: number[]) => {
     const update = sqlite.prepare('UPDATE page_widgets SET position=? WHERE id=?');

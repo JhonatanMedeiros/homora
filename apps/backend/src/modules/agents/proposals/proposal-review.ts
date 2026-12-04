@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { and, eq, gt, gte, sql } from 'drizzle-orm';
-import { serviceProposals, syncDatabase } from '@homora/db';
+import { proposalById, proposalsOfBatch, recentlyRejected } from './proposal-rows.js';
 import {
   serviceProposalSchema,
   createServiceConfiguration,
@@ -237,23 +236,10 @@ export function createProposalReviewService({
         `${change.change.serviceId}:${change.change.op === 'cancel' ? change.change.id : `${change.change.startsAt}/${change.change.endsAt}`}`,
       );
   }
-  const proposalRows = () =>
-    syncDatabase(sqlite)
-      .select({
-        id: serviceProposals.id,
-        author_id: serviceProposals.authorId,
-        diff: serviceProposals.diff,
-        base_hash: serviceProposals.baseHash,
-        base_version: serviceProposals.baseVersion,
-        expires_at: serviceProposals.expiresAt,
-        state: serviceProposals.state,
-        batch_id: serviceProposals.batchId,
-      })
-      .from(serviceProposals);
   function decide(id: string, accept: boolean, human: string) {
     try {
       return configuration.transaction(() => {
-        const p = proposalRows().where(eq(serviceProposals.id, id)).get();
+        const p = proposalById(sqlite, id);
         const now = Date.now();
         if (!p || p.state !== 'pending' || p.expires_at <= now)
           throw new Error('Proposal is unavailable');
@@ -374,10 +360,7 @@ export function createProposalReviewService({
   function decideBatch(batchId: string, accept: boolean, human: string) {
     try {
       return configuration.transaction(() => {
-        const rows = proposalRows()
-          .where(eq(serviceProposals.batchId, batchId))
-          .orderBy(sql`rowid`)
-          .all();
+        const rows = proposalsOfBatch(sqlite, batchId);
         const now = Date.now();
         if (rows.length === 0 || rows.some((p) => p.author_id === human))
           throw new Error('Proposal is unavailable');
@@ -459,19 +442,13 @@ export function createProposalReviewService({
   function undoRejection(idOrBatch: string, batch: boolean, human: string) {
     return configuration.transaction(() => {
       const now = Date.now();
-      const rows = syncDatabase(sqlite)
-        .select({ id: serviceProposals.id })
-        .from(serviceProposals)
-        .where(
-          and(
-            eq(batch ? serviceProposals.batchId : serviceProposals.id, idOrBatch),
-            eq(serviceProposals.state, 'rejected'),
-            eq(serviceProposals.reviewer, human),
-            gte(serviceProposals.reviewedAt, now - UNDO_WINDOW_MS),
-            gt(serviceProposals.expiresAt, now),
-          ),
-        )
-        .all();
+      const rows = recentlyRejected(
+        sqlite,
+        batch ? { batchId: idOrBatch } : { id: idOrBatch },
+        human,
+        now - UNDO_WINDOW_MS,
+        now,
+      );
       if (rows.length === 0) throw new Error('Proposal is unavailable');
       for (const { id } of rows) {
         sqlite

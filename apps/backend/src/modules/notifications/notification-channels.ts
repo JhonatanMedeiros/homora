@@ -1,25 +1,28 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, eq } from 'drizzle-orm';
+import { notificationChannels, syncDatabase } from '@homora/db';
 import { z } from 'zod';
-import { supportedLocales, type Locale } from '@homora/i18n';
+import { supportedLocales } from '@homora/i18n';
 import { mailbox } from './smtp-settings.js';
 import { hasSealedValues, type createVault } from '../../core/vault.js';
 
 export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord', 'slack', 'email'] as const;
-type ChannelType = (typeof CHANNEL_TYPES)[number];
-export type NotificationChannel = {
-  id: number;
-  name: string;
-  type: ChannelType;
-  secret: string;
-  enabled: number;
-  allow_private: number;
-  include_url: number;
-  locale: Locale;
-  created_at: string;
-  last_sent_at: string | null;
-  last_error: string | null;
-  failures: number;
-};
+/** A stored channel, column names as stored; the secret is sealed by the vault. */
+const channelRow = z.object({
+  id: z.number(),
+  name: z.string(),
+  type: z.enum(CHANNEL_TYPES),
+  secret: z.string(),
+  enabled: z.number(),
+  allow_private: z.number(),
+  include_url: z.number(),
+  locale: z.enum(supportedLocales),
+  created_at: z.string(),
+  last_sent_at: z.string().nullable(),
+  last_error: z.string().nullable(),
+  failures: z.number(),
+});
+export type NotificationChannel = z.infer<typeof channelRow>;
 
 const DISCORD_HOSTS = /^(?:(?:ptb|canary)\.)?discord(?:app)?\.com$/;
 
@@ -50,11 +53,20 @@ const secretsSchema = z
   .strict();
 type Vault = ReturnType<typeof createVault>;
 
+/** Ids of the channels that receive alerts, in order. */
+export const enabledChannels = (db: DatabaseSync) =>
+  syncDatabase(db)
+    .select({ id: notificationChannels.id })
+    .from(notificationChannels)
+    .where(eq(notificationChannels.enabled, true))
+    .orderBy(asc(notificationChannels.id))
+    .all();
+
 export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
   const row = (id: number) =>
-    db.prepare('SELECT * FROM notification_channels WHERE id=?').get(id) as
-      | NotificationChannel
-      | undefined;
+    channelRow
+      .optional()
+      .parse(db.prepare('SELECT * FROM notification_channels WHERE id=?').get(id));
   const publicRow = (c: NotificationChannel) => ({
     id: c.id,
     name: c.name,
@@ -183,9 +195,10 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
     row,
     credentials,
     list() {
-      return (
-        db.prepare('SELECT * FROM notification_channels ORDER BY id').all() as NotificationChannel[]
-      ).map(publicRow);
+      return z
+        .array(channelRow)
+        .parse(db.prepare('SELECT * FROM notification_channels ORDER BY id').all())
+        .map(publicRow);
     },
     save,
     remove(id: number) {

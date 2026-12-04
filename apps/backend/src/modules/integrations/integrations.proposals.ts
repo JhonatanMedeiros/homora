@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import { integrationInstances, syncDatabase } from '@homora/db';
 import {
   LEGACY_WIDGET_SOURCES,
   legacyUnavailableMessage,
@@ -121,9 +123,14 @@ function createConnectionWidget(db: Db, change: Extract<WidgetChange, { op: 'cre
     if (legacyId === null) throw new Error(legacyUnavailableMessage(change.source));
     connectionId = legacyId;
   }
-  const connection = db
-    .prepare('SELECT type FROM integration_instances WHERE id=?')
-    .get(connectionId!) as { type: string } | undefined;
+  const connection =
+    connectionId === null || connectionId === undefined
+      ? undefined
+      : syncDatabase(db)
+          .select({ type: integrationInstances.type })
+          .from(integrationInstances)
+          .where(eq(integrationInstances.id, connectionId))
+          .get();
   if (!connection) throw new Error('Connection not found');
   if (
     change.serviceId != null &&

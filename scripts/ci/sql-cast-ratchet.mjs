@@ -1,12 +1,12 @@
-// Fails when a node:sqlite `.get()` or `.all()` result gains or loses an `as {` or `as SomeType[]`
-// cast. New and moved queries validate rows with Zod (ADR 0041). `--update` rewrites the baseline.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Fails when a node:sqlite `.get()` or `.all()` result is asserted to a type with `as`. Typed
+// Drizzle queries need none, and prepared SQL validates its rows with Zod (ADR 0050). Tests may
+// still assert the rows they inspect.
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript6';
 
 const root = join(import.meta.dirname, '../..');
-const baselinePath = join(import.meta.dirname, 'sql-cast-baseline.json');
 const scanRoots = ['apps/backend/src', 'apps/backend/bench'];
 
 function isAccess(node) {
@@ -74,12 +74,9 @@ function readsPrepared(expression, names) {
   if (receiverName !== '' && names.has(receiverName)) return method;
 }
 
-/** `as { ... }` or `as SomeType[]`, including a union that starts that way. */
+/** Any asserted type except `unknown`, which only hides the row until something validates it. */
 export function isUncheckedRowCast(typeText) {
-  const text = typeText.replaceAll(/\s+/gu, ' ').trim();
-  return (
-    text.startsWith('{') || /^[A-Za-z_$][\w$]*\[\]/u.test(text) || /^\([^)]*\)\[\]/u.test(text)
-  );
+  return typeText.replaceAll(/\s+/gu, ' ').trim() !== 'unknown';
 }
 
 export function castsInSource(fileName, source) {
@@ -109,28 +106,6 @@ export function castsInSource(fileName, source) {
   return found;
 }
 
-function tally(list) {
-  const counts = new Map();
-  for (const item of list ?? []) counts.set(item, (counts.get(item) ?? 0) + 1);
-  return counts;
-}
-
-export function compare(baseline, current) {
-  const files = new Set([...Object.keys(baseline), ...Object.keys(current)]);
-  const added = [];
-  const removed = [];
-  for (const file of [...files].toSorted()) {
-    const before = tally(baseline[file]);
-    const after = tally(current[file]);
-    for (const cast of new Set([...before.keys(), ...after.keys()])) {
-      const delta = (after.get(cast) ?? 0) - (before.get(cast) ?? 0);
-      if (delta > 0) added.push({ file, cast, count: delta });
-      else if (delta < 0) removed.push({ file, cast, count: -delta });
-    }
-  }
-  return { added, removed };
-}
-
 export function collectCasts(repo = root) {
   const found = {};
   function walk(dir) {
@@ -151,23 +126,13 @@ export function collectCasts(repo = root) {
 }
 
 function main() {
-  const current = collectCasts();
-  if (process.argv.includes('--update')) {
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
-    return;
-  }
-  const { added, removed } = compare(JSON.parse(readFileSync(baselinePath, 'utf8')), current);
-  for (const { file, cast, count } of added)
-    console.error(`${file}: ${count} new unchecked SQL cast (${cast})`);
-  for (const { file, cast, count } of removed)
+  const found = Object.entries(collectCasts());
+  for (const [file, casts] of found)
+    for (const cast of casts) console.error(`${file}: unchecked SQL cast (${cast})`);
+  if (found.length > 0) {
     console.error(
-      `${file}: ${count} cast removed (${cast}); refresh the baseline if that was intended`,
+      'Use a typed Drizzle query, or validate the row with Zod beside the prepared SQL.',
     );
-  if (added.length > 0) {
-    console.error('Validate the row with Zod beside the query instead of asserting it.');
-    process.exitCode = 1;
-  } else if (removed.length > 0) {
-    console.error('Record the smaller set with `node scripts/ci/sql-cast-ratchet.mjs --update`.');
     process.exitCode = 1;
   }
 }

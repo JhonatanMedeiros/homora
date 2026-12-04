@@ -1,3 +1,6 @@
+import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
+import { notificationStates, serviceMonitorSettings, syncDatabase } from '@homora/db';
 import type { IncidentPhase } from '@homora/shared';
 import {
   type MonitoringService,
@@ -148,4 +151,50 @@ export function createNotificationTransitions(
       return events;
     },
   };
+}
+
+const stateSchema = z
+  .object({
+    signature: z.string(),
+    attempt: z.string(),
+    status: z.enum(['available', 'unavailable', 'unknown']),
+    lastDown: z.number().nullable(),
+    notifiedDown: z.boolean(),
+    failures: z.number().int().nonnegative().optional(),
+    oks: z.number().int().nonnegative().optional(),
+    outageStartedAt: z.number().optional(),
+  })
+  .strict();
+
+/** What the last check left behind: each service's notification state and its alert thresholds. */
+export function readTransitionState(db: DatabaseSync) {
+  const orm = syncDatabase(db);
+  const saved = orm
+    .select({ service_id: notificationStates.serviceId, state: notificationStates.state })
+    .from(notificationStates)
+    .all()
+    .flatMap((r) => {
+      try {
+        const parsed = stateSchema.safeParse(JSON.parse(r.state) as unknown);
+        return parsed.success ? [[r.service_id, parsed.data] as const] : [];
+      } catch {
+        // Unreadable saved state counts as "never notified"; the next transition rewrites it.
+        return [];
+      }
+    });
+  const limits = new Map(
+    orm
+      .select({
+        service_id: serviceMonitorSettings.serviceId,
+        failure_threshold: serviceMonitorSettings.failureThreshold,
+        recovery_threshold: serviceMonitorSettings.recoveryThreshold,
+      })
+      .from(serviceMonitorSettings)
+      .all()
+      .map((r) => [
+        r.service_id,
+        { failureThreshold: r.failure_threshold, recoveryThreshold: r.recovery_threshold },
+      ]),
+  );
+  return { saved, limits };
 }

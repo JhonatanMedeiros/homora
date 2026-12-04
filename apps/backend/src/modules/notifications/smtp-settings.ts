@@ -29,15 +29,16 @@ const settingsSchema = z
   })
   .strict();
 type Vault = ReturnType<typeof createVault>;
-type Row = {
-  host: string;
-  port: number;
-  tls_mode: 'starttls' | 'implicit';
-  allow_private: number;
-  username: string | null;
-  password: string | null;
-  from_address: string;
-};
+const smtpRow = z.object({
+  host: z.string(),
+  port: z.number(),
+  tls_mode: z.enum(['starttls', 'implicit']),
+  allow_private: z.number(),
+  username: z.string().nullable(),
+  password: z.string().nullable(),
+  from_address: z.string(),
+});
+type Row = z.infer<typeof smtpRow>;
 function readCredentials(r: Row | undefined, vault?: Vault) {
   if (!r) throw new Error('SMTP not configured');
   if (!vault && r.password) throw new Error('Vault unavailable');
@@ -55,7 +56,8 @@ function readCredentials(r: Row | undefined, vault?: Vault) {
 }
 
 export function createSmtpSettings(db: DatabaseSync, vault?: Vault) {
-  const row = () => db.prepare('SELECT * FROM smtp_settings WHERE id=1').get() as Row | undefined;
+  const row = () =>
+    smtpRow.optional().parse(db.prepare('SELECT * FROM smtp_settings WHERE id=1').get());
   function get() {
     const r = row();
     return r

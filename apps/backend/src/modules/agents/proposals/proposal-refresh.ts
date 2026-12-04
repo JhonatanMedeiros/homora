@@ -1,4 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import { serviceProposals, syncDatabase } from '@homora/db';
+import { proposalRows, type ProposalRow } from './proposal-rows.js';
 import { serviceProposalSchema, type createServiceConfiguration } from '../../services/index.js';
 import {
   applyManagedChange,
@@ -10,17 +13,6 @@ import {
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 
 export type StaleReason = 'batch' | 'target-gone' | 'config-changed' | 'agent' | 'recreate';
-
-type Row = {
-  id: string;
-  author_id: string;
-  diff: string;
-  base_hash: string;
-  base_version: number;
-  expires_at: number;
-  state: string;
-  batch_id: string | null;
-};
 
 /**
  * Re-bases a stale proposal on the current configuration without changing what was asked: the
@@ -42,7 +34,7 @@ export function createProposalRefresh({
     return decoded.kind === 'managed' ? managedChangeSchema.parse(decoded.change) : null;
   }
 
-  function isStale(row: Row, decoded: Record<string, unknown>) {
+  function isStale(row: ProposalRow, decoded: Record<string, unknown>) {
     const managed = managedOf(decoded);
     return (
       (row.base_version !== configuration.version() &&
@@ -80,9 +72,7 @@ export function createProposalRefresh({
 
   function refresh(id: string, human: string) {
     return configuration.transaction(() => {
-      const row = sqlite.prepare('SELECT * FROM service_proposals WHERE id=?').get(id) as
-        | Row
-        | undefined;
+      const row = proposalRows(sqlite).where(eq(serviceProposals.id, id)).get();
       const now = Date.now();
       if (!row || row.state !== 'pending' || row.expires_at <= now || row.batch_id)
         throw new Error('Proposal is unavailable');
@@ -128,11 +118,17 @@ export function createProposalRefresh({
    * ones are left for an explicit confirmation, so nothing is ever renewed silently.
    */
   function refreshStale(human: string) {
-    const rows = sqlite
-      .prepare(
-        "SELECT id,diff FROM service_proposals WHERE state='pending' AND batch_id IS NULL AND expires_at>?",
+    const rows = syncDatabase(sqlite)
+      .select({ id: serviceProposals.id, diff: serviceProposals.diff })
+      .from(serviceProposals)
+      .where(
+        and(
+          eq(serviceProposals.state, 'pending'),
+          isNull(serviceProposals.batchId),
+          gt(serviceProposals.expiresAt, Date.now()),
+        ),
       )
-      .all(Date.now()) as { id: string; diff: string }[];
+      .all();
     let refreshed = 0;
     for (const { id, diff } of rows) {
       const decoded = JSON.parse(diff) as Record<string, unknown>;

@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { eq } from 'drizzle-orm';
+import { integrationInstances, syncDatabase } from '@homora/db';
 import { z } from 'zod';
 import { integrationWidgetDefinition, resolveWidget } from '@homora/integrations';
 import {
@@ -56,9 +58,11 @@ export function checkPageWidget(
       ? { ok: true, value: { ...value, config } }
       : { ok: false, code: 'unsupported-type' };
   if (value.connectionId === null) return { ok: false, code: 'unknown-connection' };
-  const connection = sqlite
-    .prepare('SELECT type FROM integration_instances WHERE id=?')
-    .get(value.connectionId) as { type: string } | undefined;
+  const connection = syncDatabase(sqlite)
+    .select({ type: integrationInstances.type })
+    .from(integrationInstances)
+    .where(eq(integrationInstances.id, value.connectionId))
+    .get();
   if (!connection) return { ok: false, code: 'unknown-connection' };
   const offered = integrationWidgetDefinition(connection.type)?.source;
   if (!offered || !supportsSource(definition.source, offered))

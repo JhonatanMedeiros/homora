@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { readSetting } from '../../core/app-settings.js';
 import {
   ONBOARDING_STEPS,
   SKIPPABLE_STEPS,
@@ -39,10 +40,7 @@ function parseStored(value: string | undefined): Stored {
 /** The Getting started checklist, stored as one JSON value in `app_settings`. */
 export function createOnboarding(sqlite: DatabaseSync) {
   function stored(): Stored {
-    const row = sqlite.prepare('SELECT value FROM app_settings WHERE key=?').get(KEY) as
-      | { value: string }
-      | undefined;
-    return parseStored(row?.value);
+    return parseStored(readSetting(sqlite, KEY));
   }
   function get(): OnboardingState {
     const { dismissed, skipped } = stored();

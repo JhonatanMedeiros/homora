@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { serviceAcknowledgements, servicePins, syncDatabase } from '@homora/db';
+import { readSetting } from '../../core/app-settings.js';
 
 export type Acknowledgement = {
   incidentId: number | null;
@@ -6,20 +8,16 @@ export type Acknowledgement = {
   mutedUntil: number | null;
 };
 
-type AckRow = Acknowledgement & { serviceId: number };
-
 /**
  * What a person marked on a service from the Home: favorites, and "I saw this" (acknowledge) or a
  * timed mute. None of it changes how a service is checked or when notifications go out.
  */
 export function createServiceAttention(sqlite: DatabaseSync, now: () => number = Date.now) {
+  const db = syncDatabase(sqlite);
   const orderKey = 'service_pin_order';
   const order = (): number[] => {
-    const row = sqlite.prepare('SELECT value FROM app_settings WHERE key=?').get(orderKey) as
-      | { value: string }
-      | undefined;
     try {
-      const value: unknown = JSON.parse(row?.value ?? '[]');
+      const value: unknown = JSON.parse(readSetting(sqlite, orderKey) ?? '[]');
       if (
         !Array.isArray(value) ||
         !value.every((id) => Number.isSafeInteger(id) && id > 0) ||
@@ -56,9 +54,7 @@ export function createServiceAttention(sqlite: DatabaseSync, now: () => number =
       saveOrder(ids);
     },
     pinnedIds(): Set<number> {
-      const rows = sqlite.prepare('SELECT service_id AS id FROM service_pins').all() as {
-        id: number;
-      }[];
+      const rows = db.select({ id: servicePins.serviceId }).from(servicePins).all();
       return new Set(rows.map((row) => row.id));
     },
     /** Returns false when the service does not exist. */
@@ -93,11 +89,15 @@ export function createServiceAttention(sqlite: DatabaseSync, now: () => number =
       saveOrder([]);
     },
     list(): Record<number, Acknowledgement> {
-      const rows = sqlite
-        .prepare(
-          'SELECT service_id AS serviceId, incident_id AS incidentId, acknowledged_at AS acknowledgedAt, muted_until AS mutedUntil FROM service_acknowledgements',
-        )
-        .all() as unknown as AckRow[];
+      const rows = db
+        .select({
+          serviceId: serviceAcknowledgements.serviceId,
+          incidentId: serviceAcknowledgements.incidentId,
+          acknowledgedAt: serviceAcknowledgements.acknowledgedAt,
+          mutedUntil: serviceAcknowledgements.mutedUntil,
+        })
+        .from(serviceAcknowledgements)
+        .all();
       const at = now();
       const result: Record<number, Acknowledgement> = {};
       for (const { serviceId, ...rest } of rows) {

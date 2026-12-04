@@ -11,14 +11,21 @@ shared type, and 176 row types were still asserted with `as`, tracked by a ratch
 
 ## Decision
 
-- **Module repositories query through Drizzle** (`db.select()`, `insert()`, `update()`, `delete()`,
-  `transaction()`) on the schema in `@homora/db`, so column names and types come from one place.
+- **Module repositories query through Drizzle** (`select()`, `insert()`, `update()`, `delete()`)
+  on the schema in `@homora/db`, so column names and types come from one place. `syncDatabase(sqlite)`
+  gives the connection's Drizzle database. It is synchronous, like the stores that call it, so a
+  store can mix Drizzle reads with the statements of the same SQLite transaction. Transactions stay
+  `BEGIN`/`COMMIT` on the connection, opened by the store that owns the business decision.
+- **Views are not declared in the Drizzle schema.** A query that read `service_cards` or
+  `monitor_targets` joins `services` and `monitors` instead, and keeps the keys and 0/1 flags of the
+  view where a stored hash depends on them (the proposal base hash).
 - **JSON columns are parsed once at the boundary** with a Zod schema next to the repository that
   reads them.
 - **Prepared SQL remains for analytical queries** where SQLite window functions, CTEs or rollups are
   clearer or measurably faster, mainly in `monitoring/`. Their rows are parsed with a Zod schema.
-- **No unchecked casts.** `scripts/ci/sql-cast-ratchet.mjs` allows zero `as` assertions on
-  `.get()` and `.all()` results.
+- **No unchecked casts.** `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` assertion on a
+  `.get()` or `.all()` result in the backend (tests excluded); `as unknown` before a Zod parse is the
+  only form allowed. Its baseline is gone: the count is zero.
 
 ## Alternatives
 

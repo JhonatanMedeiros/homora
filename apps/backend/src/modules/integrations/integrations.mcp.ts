@@ -1,5 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { asc } from 'drizzle-orm';
+import { integrationInstances, syncDatabase } from '@homora/db';
 import { isLegacyConnectionType, legacyConnectionCapabilities } from '@homora/integrations';
 import { integrationRegistry } from './integration-registry.js';
 import { discoverySchema } from '../discovery/index.js';
@@ -103,15 +105,16 @@ export function registerMcpIntegrationTools(
                 hasCa,
                 lastTest,
               }))
-            : (
-                database
-                  .prepare('SELECT id,type,name FROM integration_instances ORDER BY id')
-                  .all() as {
-                  id: number;
-                  type: string;
-                  name: string;
-                }[]
-              ).filter((connection) => !isLegacyConnectionType(connection.type)),
+            : syncDatabase(database)
+                .select({
+                  id: integrationInstances.id,
+                  type: integrationInstances.type,
+                  name: integrationInstances.name,
+                })
+                .from(integrationInstances)
+                .orderBy(asc(integrationInstances.id))
+                .all()
+                .filter((connection) => !isLegacyConnectionType(connection.type)),
         });
       } catch (error) {
         return failed(error);

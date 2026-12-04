@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { and, eq, isNull } from 'drizzle-orm';
+import { agentIdentities, syncDatabase } from '@homora/db';
 import { AGENT_SCOPES } from './agent-scopes.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -27,9 +29,11 @@ export function createAgentIdentityService(sqlite: DatabaseSync) {
 
   function authenticate(token: string | undefined, scope: string) {
     if (!token || token.length > 256) return null;
-    const row = sqlite
-      .prepare('SELECT id,scopes FROM agent_identities WHERE token_hash=? AND revoked_at IS NULL')
-      .get(hash(token)) as { id: string; scopes: string } | undefined;
+    const row = syncDatabase(sqlite)
+      .select({ id: agentIdentities.id, scopes: agentIdentities.scopes })
+      .from(agentIdentities)
+      .where(and(eq(agentIdentities.tokenHash, hash(token)), isNull(agentIdentities.revokedAt)))
+      .get();
     if (!row || !(JSON.parse(row.scopes) as string[]).includes(scope)) return null;
     return row.id;
   }

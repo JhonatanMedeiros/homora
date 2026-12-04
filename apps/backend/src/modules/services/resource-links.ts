@@ -1,4 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, eq } from 'drizzle-orm';
+import { integrationResourceLinks, syncDatabase, type SyncDatabase } from '@homora/db';
+import { createServiceStore } from './service-store.js';
 import { hasInventoryDomain, type ResourceType, type ResourceLink } from '@homora/integrations';
 
 export class ResourceLinkError extends Error {
@@ -18,25 +21,26 @@ export type ResourceLinkInput = {
   url: string | null;
 };
 
-type Row = {
-  id: number;
-  service_id: number;
-  integration_id: number;
-  resource_uuid: string;
-  resource_type: string;
-  seen_name: string;
-  seen_url: string | null;
-};
-
-const toLink = (row: Row): ResourceLink => ({
+const toLink = (row: typeof integrationResourceLinks.$inferSelect): ResourceLink => ({
   id: row.id,
-  serviceId: row.service_id,
-  integrationId: row.integration_id,
-  resourceUuid: row.resource_uuid,
-  resourceType: row.resource_type === 'service' ? 'service' : 'application',
-  seenName: row.seen_name,
-  seenUrl: row.seen_url,
+  serviceId: row.serviceId,
+  integrationId: row.integrationId,
+  resourceUuid: row.resourceUuid,
+  resourceType: row.resourceType === 'service' ? 'service' : 'application',
+  seenName: row.seenName,
+  seenUrl: row.seenUrl,
 });
+
+/** The link this transaction just wrote. */
+function savedLink(db: SyncDatabase, serviceId: number) {
+  const saved = db
+    .select()
+    .from(integrationResourceLinks)
+    .where(eq(integrationResourceLinks.serviceId, serviceId))
+    .get();
+  if (!saved) throw new Error('A saved link could not be read back.');
+  return toLink(saved);
+}
 
 /**
  * Links between cards and external resources, keyed by connection and resource UUID, never by name.
@@ -45,20 +49,22 @@ const toLink = (row: Row): ResourceLink => ({
  * A card has one link; setting it again is how the user accepts a reviewed change.
  */
 export function createResourceLinks(sqlite: DatabaseSync, now: () => number = Date.now) {
-  const select = 'SELECT * FROM integration_resource_links';
+  const db = syncDatabase(sqlite);
   return {
     list(): ResourceLink[] {
-      return (sqlite.prepare(`${select} ORDER BY id`).all() as Row[]).map(toLink);
+      return db
+        .select()
+        .from(integrationResourceLinks)
+        .orderBy(asc(integrationResourceLinks.id))
+        .all()
+        .map((row) => toLink(row));
     },
     set(serviceId: number, input: ResourceLinkInput): ResourceLink {
       if (!sqlite.prepare('SELECT id FROM services WHERE id=?').get(serviceId))
         throw new ResourceLinkError('service-not-found');
-      const connection = sqlite
-        .prepare('SELECT type FROM integration_instances WHERE id=?')
-        .get(input.integrationId) as { type: string } | undefined;
-      if (!connection) throw new ResourceLinkError('integration-not-found');
-      if (!hasInventoryDomain(connection.type, 'resources'))
-        throw new ResourceLinkError('invalid-data');
+      const type = createServiceStore(sqlite).connectionType(input.integrationId);
+      if (!type) throw new ResourceLinkError('integration-not-found');
+      if (!hasInventoryDomain(type, 'resources')) throw new ResourceLinkError('invalid-data');
       sqlite
         .prepare(
           `INSERT INTO integration_resource_links
@@ -78,7 +84,7 @@ export function createResourceLinks(sqlite: DatabaseSync, now: () => number = Da
           input.url,
           now(),
         );
-      return toLink(sqlite.prepare(`${select} WHERE service_id=?`).get(serviceId) as Row);
+      return savedLink(db, serviceId);
     },
     remove(serviceId: number): boolean {
       return (

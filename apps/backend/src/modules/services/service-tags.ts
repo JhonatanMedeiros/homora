@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc } from 'drizzle-orm';
+import { serviceTags, syncDatabase } from '@homora/db';
 import { normalizeTag, TAGS_MAX_PER_SERVICE } from '@homora/shared';
 
 export const normalizeTags = (input: string[]) =>
@@ -10,9 +12,11 @@ export const normalizeTags = (input: string[]) =>
 export function createTagStore(db: DatabaseSync) {
   return {
     all(): Record<number, string[]> {
-      const rows = db
-        .prepare('SELECT service_id AS id,tag FROM service_tags ORDER BY service_id,tag')
-        .all() as { id: number; tag: string }[];
+      const rows = syncDatabase(db)
+        .select({ id: serviceTags.serviceId, tag: serviceTags.tag })
+        .from(serviceTags)
+        .orderBy(asc(serviceTags.serviceId), asc(serviceTags.tag))
+        .all();
       const result: Record<number, string[]> = {};
       for (const row of rows) (result[row.id] ??= []).push(row.tag);
       return result;

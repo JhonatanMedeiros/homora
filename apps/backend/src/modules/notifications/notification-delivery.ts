@@ -6,7 +6,7 @@ import { notificationSubject, notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
 
-import type { NotificationChannel } from './notification-channels.js';
+import { enabledChannels, type NotificationChannel } from './notification-channels.js';
 import { noopLog, type Log } from '../../core/logger.js';
 
 type NotificationCredentials = {
@@ -237,9 +237,7 @@ export function createNotificationDelivery(
     services: readonly { id: number; url: string | null }[],
   ) {
     if (stopped) return;
-    const channels = db
-      .prepare('SELECT id FROM notification_channels WHERE enabled=1 ORDER BY id')
-      .all() as { id: number }[];
+    const channels = enabledChannels(db);
     for (const event of events)
       for (const channel of channels) {
         const entry = queueFor(channel.id);

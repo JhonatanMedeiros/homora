@@ -1,8 +1,18 @@
 import type { CoverageItem } from '@homora/contracts';
 import type { DatabaseSync } from 'node:sqlite';
+import { services as serviceTable, syncDatabase } from '@homora/db';
 import { CHECK_INTERVAL_DEFAULT, periodicEvidenceFreshness } from '@homora/shared';
 import { createMonitoringSource } from './service-source.js';
 import { createObservationStore } from './observations.js';
+
+const cardIds = (db: DatabaseSync) =>
+  new Set(
+    syncDatabase(db)
+      .select({ id: serviceTable.id })
+      .from(serviceTable)
+      .all()
+      .map((row) => row.id),
+  );
 
 /** Assess only facts supported by the current monitor configuration and observation. */
 export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
@@ -12,9 +22,7 @@ export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
       .list(now)
       .map((item) => [item.id, item]),
   );
-  const services = new Set(
-    (db.prepare('SELECT id FROM services').all() as { id: number }[]).map((row) => row.id),
-  );
+  const services = cardIds(db);
   const items = targets.flatMap((target) => {
     const observation = observations.get(target.id);
     const observedAt = observation?.lastAttempt ?? null;

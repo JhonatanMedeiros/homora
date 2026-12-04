@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { authRows } from './auth-rows.js';
 import { z } from 'zod';
 import type { createAuth } from './auth.js';
 import type { Log } from '../../core/logger.js';
@@ -73,10 +74,7 @@ export function createOidcManager({
   allowLoopbackHttp = false,
   log,
 }: Options) {
-  const row = () =>
-    sqlite.prepare('SELECT provider, draft, preferences FROM oidc_settings WHERE id = 1').get() as
-      | { provider: string | null; draft: string | null; preferences: string }
-      | undefined;
+  const row = authRows(sqlite).oidcSettings;
 
   function unseal<T>(sealed: string, schema: z.ZodType<T>): T {
     try {

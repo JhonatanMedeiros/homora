@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { readSetting } from '../../core/app-settings.js';
 import {
   APPEARANCE_KEY,
   DEFAULT_APPEARANCE,
@@ -14,12 +15,10 @@ import {
 export function createAppearance(sqlite: DatabaseSync) {
   return {
     get(): Appearance {
-      const row = sqlite
-        .prepare('SELECT value FROM app_settings WHERE key=?')
-        .get(APPEARANCE_KEY) as { value: string } | undefined;
-      if (!row) return DEFAULT_APPEARANCE;
+      const value = readSetting(sqlite, APPEARANCE_KEY);
+      if (value === undefined) return DEFAULT_APPEARANCE;
       try {
-        return parseAppearance(JSON.parse(row.value)) ?? DEFAULT_APPEARANCE;
+        return parseAppearance(JSON.parse(value)) ?? DEFAULT_APPEARANCE;
       } catch {
         // Corrupt saved JSON falls back to the defaults; the next save rewrites it.
         return DEFAULT_APPEARANCE;

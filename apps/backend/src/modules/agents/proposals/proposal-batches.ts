@@ -1,5 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { eq, sql } from 'drizzle-orm';
+import { serviceProposals } from '@homora/db';
+import { proposalRows } from './proposal-rows.js';
 import { createServiceConfiguration } from '../../services/index.js';
 import { applyManagedChange, managedChangeSchema } from './managed-proposals.js';
 
@@ -117,16 +120,7 @@ export function createProposalBatches({
 
   function recreate(id: string, human: string) {
     return configuration.transaction(() => {
-      const original = sqlite.prepare('SELECT * FROM service_proposals WHERE id=?').get(id) as
-        | {
-            id: string;
-            author_id: string;
-            diff: string;
-            state: string;
-            expires_at: number;
-            batch_id: string | null;
-          }
-        | undefined;
+      const original = proposalRows(sqlite).where(eq(serviceProposals.id, id)).get();
       const now = Date.now();
       if (
         !original ||
@@ -137,9 +131,10 @@ export function createProposalBatches({
       )
         throw new Error('Proposal is unavailable');
       const rows = original.batch_id
-        ? (sqlite
-            .prepare('SELECT * FROM service_proposals WHERE batch_id=? ORDER BY rowid')
-            .all(original.batch_id) as (typeof original)[])
+        ? proposalRows(sqlite)
+            .where(eq(serviceProposals.batchId, original.batch_id))
+            .orderBy(sql`rowid`)
+            .all()
         : [original];
       if (
         rows.some(

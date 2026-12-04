@@ -1,4 +1,5 @@
 import { getSqliteHandle } from '@homora/db';
+import { z } from 'zod';
 import { createAuth } from '../modules/auth/index.js';
 
 export const TEST_EMAIL = 'admin@homora.test';
@@ -19,7 +20,9 @@ export function createTestSession() {
   return { auth, cookie: TEST_SESSION_COOKIE };
 }
 
-type SqliteRow = Record<string, string | number | null>;
+const sqliteRow = z.record(z.string(), z.union([z.string(), z.number(), z.null()]));
+type SqliteRow = z.infer<typeof sqliteRow>;
+const countRow = z.object({ count: z.number() });
 type AuthFixture = { cookie: string; rows: Array<{ table: string; row: SqliteRow }> };
 
 // Generate a real Better Auth account once per worker. Most API tests need an authenticated
@@ -55,9 +58,7 @@ export async function createTestAuth(
     webPort,
     allowedOrigins,
   });
-  const existing = sqlite.prepare('SELECT COUNT(*) AS count FROM "user"').get() as {
-    count: number;
-  };
+  const existing = countRow.parse(sqlite.prepare('SELECT COUNT(*) AS count FROM "user"').get());
   if (existing.count > 0)
     return { auth, cookie: await auth.createSessionCookie(TEST_EMAIL, password) };
 
@@ -67,20 +68,21 @@ export async function createTestAuth(
       await auth.setup({ name: 'Administrator', email: TEST_EMAIL, password });
       const cookie = await auth.createSessionCookie(TEST_EMAIL, password);
       const rows = (['user', 'account', 'session'] as const).flatMap((table) =>
-        (sqlite.prepare(`SELECT * FROM "${table}"`).all() as SqliteRow[]).map((row) => ({
-          table,
-          row,
-        })),
+        z
+          .array(sqliteRow)
+          .parse(sqlite.prepare(`SELECT * FROM "${table}"`).all())
+          .map((row) => ({
+            table,
+            row,
+          })),
       );
       return { cookie, rows };
     })();
     fixtures.set(password, fixturePromise);
   }
   const fixture = await fixturePromise;
-  const currentCount = (
-    sqlite.prepare('SELECT COUNT(*) AS count FROM "user"').get() as {
-      count: number;
-    }
+  const currentCount = countRow.parse(
+    sqlite.prepare('SELECT COUNT(*) AS count FROM "user"').get(),
   ).count;
   if (currentCount === 0) {
     copyFixture(db, fixture);
