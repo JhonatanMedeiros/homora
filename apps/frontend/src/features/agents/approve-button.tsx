@@ -70,28 +70,44 @@ export function ApproveButton({
       approve.current();
     }, HOLD_MS);
   };
+  const startHold = useRef(start);
+  const stopHold = useRef(stop);
+  useEffect(() => {
+    startHold.current = start;
+    stopHold.current = stop;
+  });
   // A button that turns disabled or leaves the page cannot finish a hold it started.
-  useEffect(() => stop, [disabled]);
+  useEffect(() => {
+    if (disabled) {
+      window.clearTimeout(timer.current);
+      timer.current = undefined;
+    }
+    return () => {
+      window.clearTimeout(timer.current);
+      timer.current = undefined;
+      setHolding(false);
+    };
+  }, [disabled]);
 
   useEffect(() => {
     if (!shortcut || disabled) return;
+    const startHoldNow = startHold.current;
+    const stopHoldNow = stopHold.current;
     const down = (event: globalThis.KeyboardEvent) => {
       if (event.key.toLowerCase() !== shortcut || event.repeat || !shortcutAllowed(event)) return;
-      if (confirm) start();
+      if (confirm) startHoldNow();
       else approve.current();
     };
     const up = (event: globalThis.KeyboardEvent) => {
-      if (event.key.toLowerCase() === shortcut) stop();
+      if (event.key.toLowerCase() === shortcut) stopHoldNow();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
-      stop();
+      stopHoldNow();
     };
-    // `start` only reads refs and `disabled`, which this effect already depends on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shortcut, disabled, confirm]);
 
   const hint = shortcut && (

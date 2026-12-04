@@ -18,6 +18,7 @@ function startPollingLoop(
   callbackRef: { current: (signal: AbortSignal) => void | Promise<void> },
   intervalMs: number,
   immediate: boolean,
+  resetKey: unknown,
 ): () => void {
   const controller = new AbortController();
   const { signal } = controller;
@@ -59,7 +60,7 @@ function startPollingLoop(
   document.addEventListener('visibilitychange', onVisibilityChange);
   if (!isHidden()) (immediate ? run : schedule)();
   return () => {
-    controller.abort();
+    controller.abort(resetKey);
     clearTimer();
     document.removeEventListener('visibilitychange', onVisibilityChange);
   };
@@ -86,6 +87,6 @@ export function usePolling(
 
   useEffect(() => {
     if (!enabled) return;
-    return startPollingLoop(callbackRef, intervalMs, immediate);
+    return startPollingLoop(callbackRef, intervalMs, immediate, resetKey);
   }, [enabled, intervalMs, immediate, resetKey]);
 }

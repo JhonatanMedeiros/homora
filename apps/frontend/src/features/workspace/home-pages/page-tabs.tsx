@@ -52,8 +52,10 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
   }, []);
 
   useEffect(() => {
-    syncOverflow();
     const node = listRef.current;
+    syncOverflow();
+    // A new tab changes the scroll width without resizing the bar itself.
+    if (node && node.querySelectorAll('[data-page-tab]').length !== pages.length) syncOverflow();
     if (!node || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(syncOverflow);
     observer.observe(node);

@@ -41,21 +41,30 @@ export function useServicePageFocus({
 } {
   const [srNote, setSrNote] = useState('');
   const addButton = useRef<HTMLButtonElement>(null);
+  const onFocusHandledRef = useRef(onFocusHandled);
+  const setSelectedRef = useRef(setSelected);
+  useEffect(() => {
+    onFocusHandledRef.current = onFocusHandled;
+    setSelectedRef.current = setSelected;
+  });
 
   // Clear the category filter, let the group expand, then scroll and briefly highlight the card.
   const focusService = focusRequest
     ? services.find((service) => service.id === focusRequest.id)
     : undefined;
   const focusNonce = focusRequest?.nonce;
+  const focusId = focusService?.id;
   useEffect(() => {
-    if (focusNonce === undefined || !focusService) return;
+    if (focusNonce === undefined || focusId === undefined) return;
     const timers: number[] = [];
+    const select = setSelectedRef.current;
+    const focusHandled = onFocusHandledRef.current;
     timers.push(
       window.setTimeout(() => {
-        setSelected(null);
+        select(null);
         timers.push(
           window.setTimeout(() => {
-            const card = document.getElementById(`service-${focusService.id}`);
+            const card = document.getElementById(`service-${focusId}`);
             if (card) {
               const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
               card.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
@@ -64,26 +73,27 @@ export function useServicePageFocus({
               // does not remove the visual feedback for the newer request.
               window.setTimeout(() => delete card.dataset.highlight, 2000);
             }
-            onFocusHandled?.();
+            focusHandled?.();
           }, 50),
         );
       }, 0),
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
     // Only a new request should trigger scrolling, not later edits to the service list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusNonce, focusService?.id]);
+  }, [focusNonce, focusId]);
 
   useEffect(() => {
     if (!organizing || formRoute !== null) return;
     try {
       const value = sessionStorage.getItem('homora-focus-service');
       if (!value || (value !== 'new' && !loaded)) return;
+      const listed = services.find((service) => service.id === Number(value));
       const target =
         value === 'new'
           ? addButton.current
-          : (document.querySelector<HTMLButtonElement>(`[data-service-edit="${Number(value)}"]`) ??
-            addButton.current);
+          : (document.querySelector<HTMLButtonElement>(
+              `[data-service-edit="${listed?.id ?? Number(value)}"]`,
+            ) ?? addButton.current);
       if (target) {
         target.focus();
         sessionStorage.removeItem('homora-focus-service');

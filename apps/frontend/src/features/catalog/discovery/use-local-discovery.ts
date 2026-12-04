@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useDiscoveryReview } from './use-discovery-review';
 import { discovery } from '@homora/contracts';
 import { t } from '@/i18n';
@@ -12,21 +12,26 @@ export function useLocalDiscovery(onImported: () => void | Promise<void>) {
   const [busy, setBusy] = useState(true);
   const [reload, setReload] = useState(0);
 
+  const requestedReload = useRef(reload);
   useEffect(() => {
+    const generation = reload;
+    requestedReload.current = generation;
     const controller = new AbortController();
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedReload.current, generation);
     async function scan() {
       try {
         const body = await api.request(discovery.local, { signal: controller.signal });
-        if (controller.signal.aborted) return;
+        if (!isCurrent()) return;
         if (body.enabled) {
           setState({ status: 'ready', found: body });
           setSelected(new Set());
         } else setState({ status: 'disabled' });
       } catch (error) {
-        if (!controller.signal.aborted)
+        if (isCurrent())
           setState({ status: 'error', message: apiErrorText(error, t('discovery.failed')) });
       } finally {
-        if (!controller.signal.aborted) setBusy(false);
+        if (isCurrent()) setBusy(false);
       }
     }
     void scan();

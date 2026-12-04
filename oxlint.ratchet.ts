@@ -10,7 +10,6 @@ export const ratchet = {
   'vitest/valid-expect': 'warn',
   'eslint/no-shadow': 'warn',
   'eslint/no-promise-executor-return': 'warn',
-  'react/exhaustive-effect-dependencies': 'warn',
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',
   'unicorn/prefer-event-target': 'warn',

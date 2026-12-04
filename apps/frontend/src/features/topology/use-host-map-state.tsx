@@ -150,18 +150,24 @@ export function useHostMapState({
     ? layout.containers.find((c) => c.guests.includes(selectedGuest))?.node
     : undefined;
 
-  // Bring the selected tile out from under the docked panel.
+  const layoutRef = useRef(layout);
+  const revealRef = useRef(reveal);
+  useEffect(() => {
+    layoutRef.current = layout;
+    revealRef.current = reveal;
+  });
+  // Bring the selected tile out from under the docked panel. Later layout edits must not pan again.
   useEffect(() => {
     if (!selection) return;
+    const containers = layoutRef.current.containers;
+    const revealAtSelection = revealRef.current;
     const rect =
       selection.kind === 'service'
-        ? layout.containers
+        ? containers
             .flatMap((c) => [...c.guests.flatMap((g) => g.services), ...c.services])
             .find((item) => item.service.id === selection.id)
-        : layout.containers.flatMap((c) => c.guests).find((g) => g.group.key === selection.key);
-    if (rect) reveal(rect, window.innerWidth >= 1280 ? PANEL_WIDTH : 0);
-    // Only a new selection moves the view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        : containers.flatMap((c) => c.guests).find((g) => g.group.key === selection.key);
+    if (rect) revealAtSelection(rect, window.innerWidth >= 1280 ? PANEL_WIDTH : 0);
   }, [selection]);
 
   // "/" jumps to the search, like the rest of the app, unless a field already has the keys.

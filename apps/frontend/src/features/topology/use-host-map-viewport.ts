@@ -41,6 +41,8 @@ export function useHostMapViewport(layout: MapLayout) {
   } | null>(null);
   const moved = useRef(false);
   const fitted = useRef(false);
+  // A new diagram mounts the canvas, so the listeners below follow this layout.
+  const boundLayout = useRef(layout);
   const [zoom, setZoom] = useState<number>(ZOOM.default);
   const [visible, setVisible] = useState<VisibleRect | null>(null);
 
@@ -103,6 +105,7 @@ export function useHostMapViewport(layout: MapLayout) {
   }, [zoom]);
 
   useEffect(() => {
+    boundLayout.current = layout;
     const box = viewport.current;
     if (!box) return;
     measure();
@@ -135,6 +138,7 @@ export function useHostMapViewport(layout: MapLayout) {
     box.scrollTop += origin.top + point.y * zoom - point.clientY;
   }, [zoom]);
   useEffect(() => {
+    boundLayout.current = layout;
     const box = viewport.current;
     if (!box) return;
     const onWheel = (event: WheelEvent) => {

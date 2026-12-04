@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, useRef } from 'react';
 import type { Maintenance, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
@@ -43,9 +43,14 @@ export function MaintenanceReview({
       setFailed(false);
     }
   }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (!open) return;
     const controller = new AbortController();
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void api
       .request(maintenance.ofService, { params: { id: serviceId }, signal: controller.signal })
       .then(({ windows: rows }) => {
@@ -65,19 +70,19 @@ export function MaintenanceReview({
         return rows;
       })
       .then((data) => {
-        if (!controller.signal.aborted) {
+        if (isCurrent()) {
           setWindows(data);
           setReadAt(Date.now());
         }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (isCurrent()) setFailed(true);
       });
     if (!services)
       void api
         .request(serviceRoutes.list, { signal: controller.signal })
         .then((data) => {
-          if (!controller.signal.aborted)
+          if (isCurrent())
             setNames(
               data.filter(
                 (item) =>

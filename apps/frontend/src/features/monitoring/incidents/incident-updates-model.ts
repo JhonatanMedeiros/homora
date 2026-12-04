@@ -71,18 +71,22 @@ export function useMonitorIncidents(monitorId: number, limit: number, version: n
 function useLoaded<T extends object>(key: string, version: number, read: () => Promise<T>) {
   const [state, setState] = useState<{ version: number; result: T | { failed: true } }>();
   const latest = useRef(read);
+  const requestedKey = useRef(key);
   useEffect(() => {
     latest.current = read;
   });
   useEffect(() => {
+    const generation = key;
+    requestedKey.current = generation;
     let active = true;
+    const isCurrent = () => active && Object.is(requestedKey.current, generation);
     latest
       .current()
       .then((result) => {
-        if (active) setState({ version, result });
+        if (isCurrent()) setState({ version, result });
       })
       .catch(() => {
-        if (active) setState({ version, result: { failed: true } });
+        if (isCurrent()) setState({ version, result: { failed: true } });
       });
     return () => {
       active = false;

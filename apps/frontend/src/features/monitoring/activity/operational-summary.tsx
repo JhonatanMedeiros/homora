@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import type { EvidenceBundle } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
@@ -41,19 +41,24 @@ export function OperationalSummary() {
       setFailed(false);
     }
   }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (!enabled) return;
     const controller = new AbortController();
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void api
       .request(monitoring.operationalSummary, { query: { range }, signal: controller.signal })
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (isCurrent()) setData(result);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (isCurrent()) setFailed(true);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (isCurrent()) setLoading(false);
       });
     return () => controller.abort();
   }, [enabled, range, attempt]);

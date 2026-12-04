@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { X } from 'lucide-react';
 import type { EvidenceFact, EvidenceUnknown } from '@homora/shared';
 import { readInvestigation, type Investigation } from './incident-investigation-model';
@@ -74,15 +74,20 @@ export function IncidentInvestigationDialog({
       setFailedId(null);
     }
   }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (incidentId === null) return;
     const controller = new AbortController();
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void readInvestigation(incidentId, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setValue(result);
+        if (isCurrent()) setValue(result);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailedId(incidentId);
+        if (isCurrent()) setFailedId(incidentId);
       });
     return () => controller.abort();
   }, [incidentId, attempt]);
