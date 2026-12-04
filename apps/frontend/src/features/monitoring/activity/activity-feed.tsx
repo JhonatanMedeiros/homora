@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@homora/ui/badge';
 import { StatusLight } from '@/components/status-light';
@@ -72,13 +71,8 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
                   <p className="text-base font-medium">{t(eventTitleKey(event))}</p>
                   <p className="font-mono text-xs break-words text-muted-foreground">
                     {detailLine(event)
-                      .filter(Boolean)
-                      .map((part, index) => (
-                        <Fragment key={index}>
-                          {index > 0 && ' · '}
-                          {part}
-                        </Fragment>
-                      ))}
+                      .filter((part): part is string => typeof part === 'string' && part !== '')
+                      .join(' · ')}
                   </p>
                   {event.proposalId && (
                     <Link

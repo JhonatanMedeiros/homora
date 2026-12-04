@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Globe, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
@@ -220,6 +221,15 @@ export function Editor({
 }) {
   const { t } = useWidgetHost();
   const rows = config.domains.length > 0 ? config.domains : [''];
+  const [rowKeys, setRowKeys] = useState(() => ({
+    keys: rows.map((_, index) => `domain-${index + 1}`),
+    next: rows.length + 1,
+  }));
+  if (rowKeys.keys.length < rows.length) {
+    const count = rows.length - rowKeys.keys.length;
+    const added = Array.from({ length: count }, (_, offset) => `domain-${rowKeys.next + offset}`);
+    setRowKeys({ keys: [...rowKeys.keys, ...added], next: rowKeys.next + count });
+  }
 
   const updateRow = (index: number, value: string) => {
     const next = [...rows];
@@ -229,6 +239,10 @@ export function Editor({
 
   const addRow = () => {
     if (rows.length >= MAX_DOMAINS) return;
+    setRowKeys((current) => ({
+      keys: [...current.keys, `domain-${current.next}`],
+      next: current.next + 1,
+    }));
     onChange({ ...config, domains: [...rows, ''] });
   };
 
@@ -237,6 +251,10 @@ export function Editor({
       onChange({ ...config, domains: [] });
       return;
     }
+    setRowKeys((current) => ({
+      ...current,
+      keys: current.keys.filter((_, item) => item !== index),
+    }));
     onChange({ ...config, domains: rows.filter((_, i) => i !== index) });
   };
 
@@ -260,10 +278,12 @@ export function Editor({
         </FieldLabel>
         <div className="flex flex-col gap-2">
           {rows.map((domain, index) => {
+            const rowKey = rowKeys.keys[index];
+            if (rowKey === undefined) return null;
             const trimmed = domain.trim();
             const isInvalid = trimmed.length > 0 && parsePublicDomain(trimmed) === null;
             return (
-              <div key={index} className="flex flex-col gap-1">
+              <div key={rowKey} className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <Input
                     id={`domain-expiry-domain-${index}`}

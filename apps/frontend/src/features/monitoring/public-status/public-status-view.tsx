@@ -23,6 +23,11 @@ const barText = {
   unknown: 'publicStatus.barUnknown',
 } as const;
 
+/** Each bar is a bucket counted back from now. The series slides; it does not reorder. */
+function barsFromNow(bars: readonly PublicState[]) {
+  return bars.map((bar, position) => ({ bar, fromNow: bars.length - position }));
+}
+
 export function UptimeBars({
   bars,
   label = t('publicStatus.barsLabel'),
@@ -42,9 +47,9 @@ export function UptimeBars({
         className ?? 'h-5',
       )}
     >
-      {bars.map((bar, index) => (
+      {barsFromNow(bars).map(({ bar, fromNow }) => (
         <span
-          key={index}
+          key={fromNow}
           title={t(barText[bar])}
           className={cn('min-w-0 flex-1 rounded-[2px]', barClass[bar])}
         />

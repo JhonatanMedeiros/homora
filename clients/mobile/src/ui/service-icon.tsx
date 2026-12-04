@@ -20,7 +20,20 @@ const SHAPES: Record<string, React.ElementType> = {
 };
 const SIZE = 22;
 
+function shapeKey(tag: string, attributes: Readonly<Record<string, string>>) {
+  return `${tag}:${Object.entries(attributes)
+    .map(([attribute, value]) => `${attribute}=${value}`)
+    .join(';')}`;
+}
+
 function Lucide({ name, color }: { name: string; color: string }) {
+  const seen = new Map<string, number>();
+  const shapes = (LUCIDE_ICONS[name] ?? []).map(([tag, attributes]) => {
+    const base = shapeKey(tag, attributes);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { tag, attributes, key: count === 1 ? base : `${base}#${count}` };
+  });
   return (
     <Svg
       width={SIZE}
@@ -32,11 +45,9 @@ function Lucide({ name, color }: { name: string; color: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {LUCIDE_ICONS[name]?.map(([tag, attributes], index) => {
+      {shapes.map(({ tag, attributes, key }) => {
         const Shape = SHAPES[tag];
-        // The shapes of an icon never change order.
-        // oxlint-disable-next-line react/no-array-index-key
-        return Shape ? <Shape key={index} {...attributes} /> : null;
+        return Shape ? <Shape key={key} {...attributes} /> : null;
       })}
     </Svg>
   );

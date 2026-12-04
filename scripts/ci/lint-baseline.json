@@ -402,25 +402,6 @@
     "clients/mobile/src/data/useDeviceAnswer.ts": 1,
     "packages/widgets/src/widgets/clock/ui/index.tsx": 1
   },
-  "react(no-array-index-key)": {
-    "apps/frontend/src/components/skeletons.tsx": 1,
-    "apps/frontend/src/features/agents/managed-proposal-change.tsx": 1,
-    "apps/frontend/src/features/catalog/transfer/import-preview.tsx": 3,
-    "apps/frontend/src/features/monitoring/activity/activity-feed.tsx": 1,
-    "apps/frontend/src/features/monitoring/public-status/public-status-view.tsx": 1,
-    "apps/frontend/src/features/monitoring/service-failure-details.tsx": 1,
-    "apps/frontend/src/features/settings/monitoring-trust-settings.tsx": 1,
-    "apps/frontend/src/features/shell/releases/releases-dialog.tsx": 3,
-    "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
-    "clients/mobile/src/features/services/Availability.tsx": 1,
-    "clients/mobile/src/features/widgets/widgets.tsx": 1,
-    "packages/ui/src/components/field.tsx": 1,
-    "packages/widgets/src/widgets/domain-expiry/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/healthchecks-jobs/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/latency-history/ui/index.tsx": 2,
-    "packages/widgets/src/widgets/quick-links/ui/index.tsx": 2,
-    "packages/widgets/src/widgets/weather/ui/index.tsx": 1
-  },
   "react(no-object-type-as-default-prop)": {
     "apps/frontend/src/features/catalog/service-form.tsx": 1,
     "apps/frontend/src/features/monitoring/probable-causes.tsx": 1,

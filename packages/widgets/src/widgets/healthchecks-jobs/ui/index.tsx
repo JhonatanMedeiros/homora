@@ -5,7 +5,17 @@ import { Input } from '@homora/ui/input';
 import { useWidgetHost } from '../../../ui/host.js';
 import type { WidgetUI } from '../../../ui/types.js';
 import { defaultConfig, widgetHealthchecksJobsWidget, type Config } from '../definition.js';
-import type { JobsResult } from '../source.js';
+import type { Job, JobsResult } from '../source.js';
+
+function keyedJobs(rows: readonly Job[]) {
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const base = [row.name, row.status, row.lastPing ?? ''].join('\n');
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { row, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
 
 function View({ config }: { config: Config }) {
   const { t, locale, connectionId, readSource } = useWidgetHost();
@@ -79,9 +89,9 @@ function View({ config }: { config: Config }) {
         <p className="text-sm text-muted-foreground">{t('healthchecksJobs.empty')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {rows.map((row, index) => (
+          {keyedJobs(rows).map(({ row, key }) => (
             <li
-              key={index}
+              key={key}
               className="flex min-w-0 items-start justify-between gap-2 border-b pb-2 last:border-0 last:pb-0"
             >
               <span className="flex min-w-0 flex-col gap-0.5">

@@ -1,5 +1,5 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
-import type { DeviceHost, DeviceSourceProblem } from '@homora/device-contract';
+import type { DeviceHost, DeviceSourceProblem, DeviceWorkload } from '@homora/device-contract';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { fetchHosts } from '../../data/api';
@@ -25,6 +25,16 @@ const PROBLEMS: Record<DeviceSourceProblem['condition'], MessageKey> = {
 
 /** The Docker of the Homora server travels without a name. */
 const sourceName = (name: string) => name || t('thisServer');
+
+function keyedAttention(items: readonly DeviceWorkload[]) {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = `${item.source}\n${item.name}\n${item.state}`;
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { item, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
 
 function HostCard({ host }: { host: DeviceHost }) {
   const styles = useStyles(makeStyles);
@@ -120,8 +130,8 @@ export function HostsScreen() {
             <Text accessibilityRole="header" style={styles.heading}>
               {t('needsAttentionTitle')}
             </Text>
-            {value.attention.map(({ name, source, state }, index) => (
-              <View accessible key={`${source}:${name}:${index}`} style={styles.card}>
+            {keyedAttention(value.attention).map(({ item: { name, source, state }, key }) => (
+              <View accessible key={key} style={styles.card}>
                 <View style={styles.row}>
                   <Text style={styles.name}>{name}</Text>
                   <Text style={styles.error}>{t(state)}</Text>

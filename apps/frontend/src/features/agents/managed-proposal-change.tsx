@@ -87,13 +87,35 @@ const operations: Record<string, MessageKey> = {
   'set-columns': 'managed.setColumns',
   update: 'managed.update',
 };
+function valueIdentity(value: unknown) {
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    return `${typeof value}:${String(value)}`;
+  if (value === null || value === undefined) return String(value);
+  try {
+    return JSON.stringify(value) ?? 'empty';
+  } catch {
+    return 'unserializable';
+  }
+}
+
+/** Repeated values stay distinct without using their position as the identity. */
+function keyedValues(value: readonly unknown[]) {
+  const seen = new Map<string, number>();
+  return value.map((item) => {
+    const base = valueIdentity(item);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { item, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
+
 function Value({ value, field }: { value: unknown; field?: string }) {
   if (value === null || value === undefined) return <span>{t('proposal.empty')}</span>;
   if (Array.isArray(value))
     return value.length > 0 ? (
       <ol className="flex list-decimal flex-col gap-2 pl-6">
-        {value.map((item, index) => (
-          <li key={index}>
+        {keyedValues(value).map(({ item, key }) => (
+          <li key={key}>
             <Value value={item} />
           </li>
         ))}
