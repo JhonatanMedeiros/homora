@@ -19,6 +19,7 @@ all devices** is shared.
 ## Theme and language
 
 - **Theme:** dark (default) or light; the contrast button at the end of the rail (in the account menu on a phone) also switches it.
+- **Interface style:** Classic or Linear. Linear uses straighter corners and flatter surfaces in either theme; the choice is saved in this browser.
 - **Language:** English or Portuguese (Brazil), following your browser by default.
   Notifications use the language chosen for each channel.
 
