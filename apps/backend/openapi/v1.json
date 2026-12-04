@@ -32,7 +32,7 @@
             }
           },
           "400": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,7 +42,7 @@
             }
           },
           "401": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -52,7 +52,7 @@
             }
           },
           "403": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -62,7 +62,7 @@
             }
           },
           "404": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -72,7 +72,7 @@
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -105,7 +105,7 @@
             }
           },
           "400": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -115,7 +115,7 @@
             }
           },
           "401": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -125,7 +125,7 @@
             }
           },
           "403": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -135,7 +135,7 @@
             }
           },
           "404": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -145,7 +145,7 @@
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -172,7 +172,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             }
           }
         ],
@@ -188,7 +189,7 @@
             }
           },
           "400": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -198,7 +199,7 @@
             }
           },
           "401": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -208,7 +209,7 @@
             }
           },
           "403": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -218,7 +219,7 @@
             }
           },
           "404": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -228,7 +229,7 @@
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -261,7 +262,7 @@
             }
           },
           "400": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -271,7 +272,7 @@
             }
           },
           "401": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -281,7 +282,7 @@
             }
           },
           "403": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,7 +292,7 @@
             }
           },
           "404": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -301,7 +302,7 @@
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -326,18 +327,19 @@
             "name": "open",
             "in": "query",
             "schema": {
-              "type": "boolean",
-              "default": false
+              "default": "false",
+              "type": "string",
+              "enum": ["true", "false"]
             }
           },
           {
             "name": "limit",
             "in": "query",
             "schema": {
+              "default": 20,
               "type": "integer",
               "minimum": 1,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -345,7 +347,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             }
           }
         ],
@@ -361,7 +364,7 @@
             }
           },
           "400": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -371,7 +374,7 @@
             }
           },
           "401": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -381,7 +384,7 @@
             }
           },
           "403": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -391,7 +394,7 @@
             }
           },
           "404": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -401,7 +404,7 @@
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -416,20 +419,43 @@
     "/openapi.json": {
       "get": {
         "security": [],
+        "description": "This document.",
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "OpenAPI document",
+            "description": "Response",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["openapi", "info", "paths", "components"]
+                  "properties": {
+                    "openapi": {
+                      "type": "string"
+                    },
+                    "info": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    },
+                    "paths": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    },
+                    "components": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["openapi", "info", "paths", "components"],
+                  "additionalProperties": {}
                 }
               }
             }
           },
           "429": {
-            "description": "Response",
+            "description": "Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -450,25 +476,78 @@
       }
     },
     "schemas": {
-      "OpenIncident": {
+      "Status": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "integer"
+          "counts": {
+            "type": "object",
+            "properties": {
+              "up": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "down": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "degraded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maintenance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["up", "down", "degraded", "maintenance", "unknown"],
+            "additionalProperties": false
           },
-          "startedAt": {
-            "type": "integer"
+          "canMeasure": {
+            "type": "boolean"
           }
         },
-        "required": ["id", "startedAt"]
+        "required": ["counts", "canMeasure"],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": ["code"],
+        "additionalProperties": false
+      },
+      "Services": {
+        "type": "object",
+        "properties": {
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Monitor"
+            }
+          }
+        },
+        "required": ["services"],
+        "additionalProperties": false
       },
       "Monitor": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "name": {
             "type": "string"
@@ -477,6 +556,7 @@
             "type": ["string", "null"]
           },
           "state": {
+            "type": "string",
             "enum": ["up", "down", "degraded", "maintenance", "unknown"]
           },
           "lastCheckedAt": {
@@ -486,7 +566,7 @@
             "type": ["number", "null"]
           },
           "openIncident": {
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/OpenIncident"
               },
@@ -496,83 +576,28 @@
             ]
           }
         },
-        "required": ["id", "name", "group", "state", "lastCheckedAt", "latencyMs", "openIncident"]
+        "required": ["id", "name", "group", "state", "lastCheckedAt", "latencyMs", "openIncident"],
+        "additionalProperties": false
       },
-      "Incident": {
+      "OpenIncident": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
           "id": {
-            "type": "integer"
-          },
-          "serviceId": {
-            "type": "integer"
-          },
-          "serviceName": {
-            "type": "string"
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "startedAt": {
-            "type": "integer"
-          },
-          "endedAt": {
-            "type": ["integer", "null"]
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
-        "required": ["id", "serviceId", "serviceName", "startedAt", "endedAt"]
-      },
-      "Status": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "counts": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "up": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "down": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "degraded": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "maintenance": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "unknown": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": ["up", "down", "degraded", "maintenance", "unknown"]
-          },
-          "canMeasure": {
-            "type": "boolean"
-          }
-        },
-        "required": ["counts", "canMeasure"]
-      },
-      "Services": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "services": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Monitor"
-            }
-          }
-        },
-        "required": ["services"]
+        "required": ["id", "startedAt"],
+        "additionalProperties": false
       },
       "Probes": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
           "probes": {
             "type": "array",
@@ -581,11 +606,11 @@
             }
           }
         },
-        "required": ["probes"]
+        "required": ["probes"],
+        "additionalProperties": false
       },
       "Incidents": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
           "incidents": {
             "type": "array",
@@ -594,20 +619,57 @@
             }
           },
           "nextBefore": {
-            "type": ["integer", "null"]
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["incidents", "nextBefore"]
+        "required": ["incidents", "nextBefore"],
+        "additionalProperties": false
       },
-      "Error": {
+      "Incident": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
-          "code": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "serviceId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "serviceName": {
             "type": "string"
+          },
+          "startedAt": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["code"]
+        "required": ["id", "serviceId", "serviceName", "startedAt", "endedAt"],
+        "additionalProperties": false
       }
     }
   }

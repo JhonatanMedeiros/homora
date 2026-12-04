@@ -1,0 +1,40 @@
+# ADR 0051: Frontend server state, nested routes and feature domains
+
+**Status:** Accepted
+
+## Context
+
+Each web hook managed its own `useState`, `useEffect`, abort controller, loading flag and refresh
+callback, and the dashboard loaded the services once at the top of the shell to pass them down
+through props. One catch-all route matched paths by hand into booleans that fed nested conditionals.
+One product area was split across several feature folders, and interface text lived in large
+catalogs far from the components that show it.
+
+## Decision
+
+- **Server state lives in `@tanstack/react-query`**, over the typed client of
+  [ADR 0048](0048-typed-http-contracts-and-route-access.md). Each domain owns its query keys,
+  mutations invalidate what they change, and polling uses `refetchInterval`. The loading rules of
+  [the standards](../standards.md) stay: a skeleton while a query is pending for the first time,
+  silent refresh while it refetches, a spinner on the button of a running mutation.
+- **Routes are nested `react-router` routes** under an authenticated shell. View and filter state
+  that should survive a link or the Back button lives in URL search parameters, with the stored
+  preference as the default. Legacy URLs keep redirecting.
+- **Features are grouped into eight domains** with one-way dependencies enforced by oxlint: `shell`,
+  `catalog`, `workspace`, `monitoring`, `topology`, `integrations`, `agents` and `settings`.
+- **Feature text lives with its domain** in `messages/en.ts` and `messages/pt-BR.ts`, merged into
+  i18next at startup; a test requires the same keys in both languages. Shared and backend catalogs
+  stay in `@homora/i18n`.
+
+## Alternatives
+
+- **SWR.** Similar, but React Query's mutation and invalidation model fits the review and settings
+  flows better.
+- **A framework router with loaders.** It would change the build and deployment model of the
+  single-page app served by nginx.
+
+## Consequences
+
+Components read cached queries directly instead of receiving data through props. Tests create a
+fresh `QueryClient` per rendered tree and clear caches after each file, because the shared Vitest
+worker does not isolate modules.

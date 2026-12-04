@@ -1,6 +1,7 @@
 # ADR 0041: SQL in capability modules, and capability folders
 
-**Status:** Accepted
+**Status:** Superseded by [ADR 0050](0050-drizzle-query-layer.md) for the query layer and by
+[ADR 0049](0049-backend-vertical-modules-and-registries.md) for capability folders.
 
 ## Context
 

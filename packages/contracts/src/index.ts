@@ -1,0 +1,17 @@
+export {
+  ACCESS_POLICIES,
+  buildPath,
+  defineRoute,
+  type Access,
+  type BodyInput,
+  type BodyOf,
+  type HttpMethod,
+  type ParamsInput,
+  type ParamsOf,
+  type QueryInput,
+  type QueryOf,
+  type ResponseOf,
+  type ResultOf,
+  type RouteContract,
+} from './route.js';
+export { REST_V1_INFO, restV1 } from './rest-v1.js';

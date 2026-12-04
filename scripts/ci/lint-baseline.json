@@ -42,7 +42,7 @@
   "unicorn(no-array-callback-reference)": 62,
   "unicorn(no-array-reverse)": 8,
   "unicorn(no-array-sort)": 112,
-  "unicorn(no-hex-escape)": 3,
+  "unicorn(no-hex-escape)": 1,
   "unicorn(no-immediate-mutation)": 3,
   "unicorn(no-negated-condition)": 7,
   "unicorn(no-object-as-default-parameter)": 8,

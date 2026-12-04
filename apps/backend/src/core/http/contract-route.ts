@@ -1,0 +1,88 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
+import type { Access, BodyOf, ParamsOf, QueryOf, ResultOf, RouteContract } from '@homora/contracts';
+import { errorBody, type ErrorCode } from '../../api-error.js';
+
+declare module 'fastify' {
+  interface FastifyContextConfig {
+    /** Who may call the route; see `@homora/contracts`. Required on every route. */
+    access?: Access;
+  }
+}
+
+export type RouteContext<C extends RouteContract> = {
+  params: ParamsOf<C>;
+  query: QueryOf<C>;
+  body: BodyOf<C>;
+  request: FastifyRequest;
+  reply: FastifyReply;
+};
+
+/** A handler returns the success body, or the reply it already sent (an error, a redirect). */
+export type ContractHandler<C extends RouteContract> = (
+  context: RouteContext<C>,
+) => ResultOf<C> | FastifyReply | Promise<ResultOf<C> | FastifyReply>;
+
+export type ContractRouteOptions = {
+  preHandler?: preHandlerHookHandler;
+  exposeHeadRoute?: boolean;
+  bodyLimit?: number;
+  /** The error body of this API; the web API answers a code and an English message. */
+  errorBody?: (code: string) => unknown;
+};
+
+const webErrorBody = (code: string) => errorBody(code as ErrorCode);
+
+/**
+ * Registers a route from its contract: declares its access policy, parses the path parameters,
+ * query and body before the handler runs, and parses the handler's result through the response
+ * schema, so an undeclared field (a column, a secret) never reaches the client.
+ */
+export function registerRoute<C extends RouteContract>(
+  app: FastifyInstance,
+  contract: C,
+  handler: ContractHandler<C>,
+  options: ContractRouteOptions = {},
+) {
+  const toBody = options.errorBody ?? webErrorBody;
+  const invalid = contract.invalid ?? 'invalid-data';
+  const invalidParams = contract.invalidParams ?? { status: 400, code: invalid };
+  app.route({
+    method: contract.method,
+    url: contract.path,
+    config: { access: contract.access },
+    ...(options.exposeHeadRoute === undefined ? {} : { exposeHeadRoute: options.exposeHeadRoute }),
+    ...(options.bodyLimit === undefined ? {} : { bodyLimit: options.bodyLimit }),
+    ...(options.preHandler ? { preHandler: options.preHandler } : {}),
+    async handler(request, reply) {
+      const params = contract.params ? contract.params.safeParse(request.params) : undefined;
+      if (params && !params.success)
+        return reply.code(invalidParams.status).send(toBody(invalidParams.code));
+      const query = contract.query ? contract.query.safeParse(request.query ?? {}) : undefined;
+      if (query && !query.success) return reply.code(400).send(toBody(invalid));
+      const body = contract.body ? contract.body.safeParse(request.body) : undefined;
+      if (body && !body.success) return reply.code(400).send(toBody(invalid));
+      const result = await handler({
+        params: (params?.data ?? {}) as ParamsOf<C>,
+        query: (query?.data ?? {}) as QueryOf<C>,
+        body: body?.data as BodyOf<C>,
+        request,
+        reply,
+      });
+      if (result === reply || reply.sent) return reply;
+      if (contract.response === null) return reply.code(contract.status ?? 204).send();
+      const parsed = contract.response.safeParse(result);
+      if (!parsed.success) {
+        // Only paths and issue codes are logged: the values may hold private data.
+        request.log.error(
+          {
+            route: contract.path,
+            issues: parsed.error.issues.map((issue) => ({ path: issue.path, code: issue.code })),
+          },
+          'response does not match its contract',
+        );
+        return reply.code(500).send(toBody('internal-error'));
+      }
+      return reply.code(contract.status ?? 200).send(parsed.data);
+    },
+  });
+}

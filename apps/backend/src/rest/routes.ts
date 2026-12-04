@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
@@ -8,6 +7,7 @@ import type { AuditLog } from '../audit.js';
 import type { createProposalService } from '../proposals/index.js';
 import { createRestReader, type Measurement } from './read.js';
 import { registerRestEndpoints } from './endpoints.js';
+import { restOpenApiDocument } from './openapi.js';
 
 const tokenOf = (request: FastifyRequest) =>
   /^Bearer ([A-Za-z0-9_-]+)$/iu.exec(request.headers.authorization ?? '')?.[1];
@@ -41,9 +41,7 @@ export function registerRestRoutes(
   audit: AuditLog,
 ) {
   const read = createRestReader(db, measurement);
-  const spec = JSON.parse(
-    readFileSync(new URL('../../openapi/v1.json', import.meta.url), 'utf8'),
-  ) as object;
+  const spec = restOpenApiDocument();
   void app.register(async (scope) => {
     await scope.register(rateLimit, {
       max: 120,
