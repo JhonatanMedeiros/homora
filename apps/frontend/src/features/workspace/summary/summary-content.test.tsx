@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { listWidgets } from '@homora/widgets/registry';
 import { setLocale } from '@/i18n';
-import { summaryContent, summaryRenderers } from './summary-content';
+import { summaryContent } from './summary-content';
+import { summaryRenderers } from '@/features/workspace/summary/summary-renderers';
 
 /** Nothing is read until a widget that needs it is asked for. */
 const untouched = new Proxy(

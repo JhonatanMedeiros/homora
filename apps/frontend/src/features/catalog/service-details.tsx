@@ -9,7 +9,9 @@ import type {
 } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { StatusLight } from '@/components/status-light';
-import { UptimeBars, UptimeDetails, UptimePercent } from '@/features/monitoring/service-uptime';
+import { UptimePercent } from '@/features/monitoring/service-uptime';
+import { UptimeDetails } from '@/features/monitoring/uptime-details';
+import { UptimeBars } from '@/features/monitoring/uptime-bars';
 import { copyAddress } from '@/lib/copy-address';
 import { describeStatus } from '@/lib/status-text';
 import type { ServiceStatus } from '@/lib/services';

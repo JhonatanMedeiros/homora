@@ -22,49 +22,11 @@ import { Input } from '@homora/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import type { LinkTypesApi } from './use-link-types';
-import { LINK_COLOR_CLASS, LINK_COLOR_DOT } from '@/lib/service-links';
+import { LINK_COLOR_DOT } from '@/lib/service-links';
 import { cn } from '@homora/ui/lib/utils';
-import { t, type MessageKey } from '@/i18n';
+import { t } from '@/i18n';
 
-const SUGGESTION_KEY: Record<string, MessageKey> = {
-  public: 'linkType.suggest.public',
-  lan: 'linkType.suggest.lan',
-  admin: 'linkType.suggest.admin',
-  docs: 'linkType.suggest.docs',
-};
-const COLOR_KEY: Record<LinkColor, MessageKey> = {
-  neutral: 'linkColor.neutral',
-  ember: 'linkColor.ember',
-  green: 'linkColor.green',
-  blue: 'linkColor.blue',
-  violet: 'linkColor.violet',
-  pink: 'linkColor.pink',
-  teal: 'linkColor.teal',
-  yellow: 'linkColor.yellow',
-};
-
-export function TypeChip({
-  name,
-  color,
-  className,
-}: {
-  name: string;
-  color: LinkColor;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-block max-w-full truncate rounded-sm px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider uppercase',
-        LINK_COLOR_CLASS[color],
-        className,
-      )}
-    >
-      {name}
-    </span>
-  );
-}
-
+import { SUGGESTION_KEY, COLOR_KEY, TypeChip } from './type-chip';
 type Editing = { id: number; name: string; color: LinkColor; confirming: boolean; fresh: boolean };
 
 type Props = {

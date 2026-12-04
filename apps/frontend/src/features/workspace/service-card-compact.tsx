@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
-import { UptimeMiniBar } from '@/features/monitoring/service-uptime';
+import { UptimeMiniBar } from '@/features/monitoring/uptime-bars';
 import { cn } from '@homora/ui/lib/utils';
 import { HostLine, StatusMeta } from '@/features/workspace/service-card-common';
 import { ServiceLinksMenu } from '@/components/service-links-menu';

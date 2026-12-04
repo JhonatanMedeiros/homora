@@ -11,7 +11,7 @@ import { useHostInventory } from '@/features/topology/use-host-inventory';
 import { useDependencies } from '@/features/topology/use-dependencies';
 import { useLinkTypes } from './use-link-types';
 import type { useServices } from './use-services';
-import { clearDraft, readDraft, writeDraft } from './service-draft';
+import { clearDraft, readDraft, seed, serviceDraft, writeDraft } from './service-draft';
 import type { Section } from './service-form-summary';
 import { monitoring, publicStatus, services as serviceRoutes } from '@homora/contracts';
 import { t } from '@/i18n';
@@ -22,29 +22,6 @@ import { linkDrafts, linkInputs, sameLinks, type LinkDraft } from '@/lib/service
 
 type ServicesData = ReturnType<typeof useServices>;
 type Dependencies = ReturnType<typeof useDependencies>;
-
-function serviceDraft(service: Service | undefined, allowPrivateDefault: boolean): ServiceInput {
-  return service
-    ? {
-        name: service.name,
-        url: service.url,
-        alias: service.alias ?? null,
-        category: service.category,
-        description: service.description,
-        icon: service.icon ?? '',
-        position: service.position ?? 0,
-        allowPrivate: service.allowPrivate === true,
-        checkInsecure: service.checkInsecure === true,
-        openTarget: service.openTarget ?? 'new-tab',
-        checkType: service.checkType ?? 'http',
-        checkInterval: service.checkInterval ?? null,
-        expectedStatus: service.expectedStatus ?? null,
-        checkPath: service.checkPath ?? null,
-        checkUrl: service.checkUrl ?? null,
-        checkMatch: service.checkMatch ?? null,
-      }
-    : { ...emptyService, allowPrivate: allowPrivateDefault };
-}
 
 type Options = {
   formRoute: 'new' | number | null;
@@ -64,12 +41,6 @@ type Options = {
   /** The section the form route opens on; the first one when absent. */
   initialSection?: Section;
 };
-
-/** A form a private-address default arrives for, while it is still untouched. */
-const seed = (current: ServiceInput) =>
-  current.name || current.url || current.allowPrivate
-    ? current
-    : { ...current, allowPrivate: true };
 
 /** A follow-up write that failed is reported with its own message. */
 const orFail = (message: string) => () => {

@@ -5,7 +5,8 @@ import { resolveWidget } from '@homora/integrations';
 import type { SummaryDesktopItem, SummaryPhoneItem } from '@homora/shared';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { ExpiredToggle, usePageWidgets } from '@/features/workspace/widgets/page-widgets';
+import { ExpiredToggle } from '@/features/workspace/widgets/page-widgets';
+import { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
 import { SectionSkeleton } from '@/components/skeletons';
 import {
   isUnchanged,
@@ -17,11 +18,8 @@ import {
 } from '@/features/workspace/summary/draft';
 import { resolveDesktop, resolvePhone } from '@/features/workspace/summary/model';
 import type { SummaryContent } from '@/features/workspace/summary/summary-content';
-import {
-  SummaryColumn,
-  SummaryGrid,
-  type GridEntry,
-} from '@/features/workspace/summary/summary-grid';
+import { SummaryGrid, type GridEntry } from '@/features/workspace/summary/summary-grid';
+import { SummaryColumn } from '@/features/workspace/summary/summary-column';
 import {
   ConfirmDeletion,
   SummaryToolbar,

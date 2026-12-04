@@ -13,7 +13,6 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
 import { cn } from '@homora/ui/lib/utils';
@@ -23,13 +22,10 @@ import { listWidgetUI } from '@/lib/widget-ui';
 import type { Connection } from '@/features/integrations/connection-model';
 import { t, tOr } from '@/i18n';
 
+import { ConnectionLogo, GalleryOption } from './widget-gallery-options';
+import { RecentEntry, readRecentWidgets, recordRecentWidget } from './recent-widgets';
 type CategoryKey = WidgetCategory | 'other';
 type FilterTab = 'all' | 'recent' | 'connections' | CategoryKey;
-
-type RecentEntry = { kind: 'local'; type: string } | { kind: 'connection'; id: number };
-
-const RECENT_STORAGE_KEY = 'homora.recentWidgets';
-const MAX_RECENT = 4;
 
 const CATEGORY_ORDER: readonly CategoryKey[] = [
   'overview',
@@ -61,40 +57,6 @@ const CATEGORY_ICONS: Record<FilterTab, LucideIcon> = {
   other: Shapes,
 };
 
-function readRecentWidgets(): RecentEntry[] {
-  try {
-    const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is RecentEntry =>
-        typeof item === 'object' &&
-        item !== null &&
-        ((item.kind === 'local' && typeof item.type === 'string') ||
-          (item.kind === 'connection' && typeof item.id === 'number')),
-    );
-  } catch {
-    return [];
-  }
-}
-
-export function recordRecentWidget(entry: RecentEntry): void {
-  try {
-    const current = readRecentWidgets().filter((item) =>
-      entry.kind === 'local'
-        ? !(item.kind === 'local' && item.type === entry.type)
-        : !(item.kind === 'connection' && item.id === entry.id),
-    );
-    window.localStorage.setItem(
-      RECENT_STORAGE_KEY,
-      JSON.stringify([entry, ...current].slice(0, MAX_RECENT)),
-    );
-  } catch {
-    // Ignore storage errors (private mode / restricted environments).
-  }
-}
-
 function widgetMatchesQuery(entry: WidgetUI, needle: string): boolean {
   if (!needle) return true;
   if (tOr(entry.name, entry.name).toLowerCase().includes(needle)) return true;
@@ -106,20 +68,6 @@ function connectionMatchesQuery(connection: Connection, needle: string): boolean
   if (!needle) return true;
   return (
     connection.name.toLowerCase().includes(needle) || connection.type.toLowerCase().includes(needle)
-  );
-}
-
-function Highlight({ text, needle }: { text: string; needle: string }) {
-  const index = needle ? text.toLowerCase().indexOf(needle) : -1;
-  if (index < 0) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark className="rounded-sm bg-primary/25 text-inherit">
-        {text.slice(index, index + needle.length)}
-      </mark>
-      {text.slice(index + needle.length)}
-    </>
   );
 }
 
@@ -446,74 +394,5 @@ export function WidgetGallery({ summary = false, present, connections, onPick }:
         </div>
       </div>
     </div>
-  );
-}
-
-function ConnectionLogo({ type }: { type: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <span className="font-mono text-xs font-semibold">{type.slice(0, 2).toUpperCase()}</span>
-    );
-  }
-  return (
-    <img
-      src={`/brand-icons/${integrationDefinition(type)?.brandIcon ?? type}.svg`}
-      alt=""
-      className="size-5 object-contain"
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-function GalleryOption({
-  title,
-  description,
-  badge,
-  meta,
-  needle,
-  onPick,
-  children,
-}: {
-  title: string;
-  description: string;
-  badge?: string;
-  /** Extra context shown while searching, such as the category. */
-  meta?: string;
-  needle: string;
-  onPick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      className="flex min-w-0 flex-col items-start gap-2 rounded-md border bg-card p-3 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-    >
-      <div className="flex h-8 w-full items-center justify-between gap-2">
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground [&_svg]:size-4"
-        >
-          {children}
-        </span>
-        <div className="flex min-w-0 shrink-0 items-center gap-1.5">
-          {meta && <span className="truncate text-[10px] text-muted-foreground">{meta}</span>}
-          {badge && (
-            <Badge variant="outline" className="shrink-0 text-[10px]">
-              {badge}
-            </Badge>
-          )}
-        </div>
-      </div>
-      <div className="w-full min-w-0">
-        <div className="truncate text-sm font-medium">
-          <Highlight text={title} needle={needle} />
-        </div>
-        <p className="line-clamp-2 text-xs text-muted-foreground">
-          <Highlight text={description} needle={needle} />
-        </p>
-      </div>
-    </button>
   );
 }
