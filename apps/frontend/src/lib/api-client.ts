@@ -13,3 +13,9 @@ export const api = createApiClient();
 /** The translated message for a failed request: the server's error code when it sent one. */
 export const apiErrorText = (error: unknown, fallback: string) =>
   error instanceof ApiError ? apiError(error.body, fallback) : fallback;
+
+/** Runs a request whose failure the screen shows: it rejects with the translated message. */
+export const explained = <T>(request: Promise<T>, fallback: string): Promise<T> =>
+  request.catch((error: unknown) => {
+    throw new Error(apiErrorText(error, fallback), { cause: error });
+  });

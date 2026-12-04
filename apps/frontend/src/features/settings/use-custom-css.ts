@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { CUSTOM_CSS_PATH, type CustomCssProblem } from '@homora/shared';
-import { apiError } from '@/i18n/api-errors';
+import { CUSTOM_CSS_PATH, CUSTOM_CSS_PROBLEMS, type CustomCssProblem } from '@homora/shared';
+import { appearance as appearanceRoutes, type CustomCss } from '@homora/contracts';
+import { isRecord } from '@homora/utils';
+import { api, ApiError, apiErrorText } from '@/lib/api-client';
 
 export type CustomCssState = {
   css: string;
@@ -76,9 +78,8 @@ function publish(next: Partial<CustomCssState>) {
   listeners.forEach((listener) => listener());
 }
 
-const parse = (body: unknown): Partial<CustomCssState> | null => {
-  if (typeof body !== 'object' || body === null) return null;
-  const { css, enabled, bytes, version } = body as Record<string, unknown>;
+const parse = (body: CustomCss): Partial<CustomCssState> | null => {
+  const { css, enabled, bytes, version } = body;
   if (
     typeof css !== 'string' ||
     typeof enabled !== 'boolean' ||
@@ -93,8 +94,7 @@ async function load() {
   if (loading || state.loaded) return;
   loading = true;
   try {
-    const response = await fetch('/api/appearance/custom-css');
-    const parsed = response.ok ? parse(await response.json()) : null;
+    const parsed = parse(await api.request(appearanceRoutes.customCss));
     if (!parsed) throw new Error();
     publish({ ...parsed, loaded: true, failed: false });
   } catch {
@@ -110,27 +110,18 @@ export type CustomCssResult =
 
 async function send(payload: { css?: string; enabled?: boolean }): Promise<CustomCssResult> {
   try {
-    const response = await fetch('/api/appearance/custom-css', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const body: unknown = await response.json().catch(() => null);
-    if (!response.ok)
-      return {
-        ok: false,
-        message: apiError(body, ''),
-        problem:
-          typeof body === 'object' && body !== null && 'problem' in body
-            ? ((body as { problem: CustomCssProblem }).problem ?? undefined)
-            : undefined,
-      };
-    const parsed = parse(body);
+    const parsed = parse(await api.request(appearanceRoutes.setCustomCss, { body: payload }));
     if (!parsed) return { ok: false, message: '' };
     publish({ ...parsed, failed: false });
     return { ok: true };
-  } catch {
-    return { ok: false, message: '' };
+  } catch (error) {
+    // A refused stylesheet says where it fails next to its code.
+    const body = error instanceof ApiError ? error.body : undefined;
+    return {
+      ok: false,
+      message: apiErrorText(error, ''),
+      problem: CUSTOM_CSS_PROBLEMS.find((problem) => isRecord(body) && body.problem === problem),
+    };
   }
 }
 

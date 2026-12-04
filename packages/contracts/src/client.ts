@@ -34,7 +34,12 @@ type Optional<Key extends string, T> = undefined extends T
 /** The arguments a route needs: only the parts its contract declares are accepted. */
 export type RequestArgs<C extends RouteContract> = Optional<'params', ParamsInput<C>> &
   Optional<'query', QueryInput<C>> &
-  Optional<'body', BodyInput<C>> & { signal?: AbortSignal; headers?: Record<string, string> };
+  Optional<'body', BodyInput<C>> & {
+    signal?: AbortSignal;
+    headers?: Record<string, string>;
+    /** Raw bytes sent as the body, for uploads; the contract then declares no JSON body. */
+    file?: Blob;
+  };
 
 export type ApiClient = {
   /** Calls a route and returns its body parsed by the contract's response schema. */
@@ -87,11 +92,14 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
             body?: unknown;
             signal?: AbortSignal;
             headers?: Record<string, string>;
+            file?: Blob;
           }
         | undefined;
       const hasBody = request?.body !== undefined;
+      const file = request?.file;
       const headers = {
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...(file ? { 'Content-Type': 'application/octet-stream' } : {}),
         ...request?.headers,
       };
       // Only what the request needs: GET is fetch's default method.
@@ -100,6 +108,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         ...(request?.signal ? { signal: request.signal } : {}),
         ...(Object.keys(headers).length > 0 ? { headers } : {}),
         ...(hasBody ? { body: JSON.stringify(request?.body) } : {}),
+        ...(file ? { body: file } : {}),
       };
       const response = await (options.fetch ?? fetch)(url(contract, request), init);
       // An empty or non-JSON body reads as undefined: a 204, or an error page from a proxy.

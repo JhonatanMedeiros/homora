@@ -1,6 +1,6 @@
 import { hostOf, isRecord, parseHttpUrl } from '@homora/utils';
 import { t, tOr, type MessageKey } from '@/i18n';
-import { apiErrorText } from '@/lib/api-client';
+import { explained } from '@/lib/api-client';
 import { createWidgetRenderer } from '@homora/integrations/frontend/catalog';
 import {
   integrationDefinition,
@@ -111,9 +111,7 @@ export function connectionDraft(value: unknown): ConnectionFormState | null {
 }
 /** Runs a connection call; a failure carries the translated reason the server gave. */
 export const connectionCall = <T>(request: Promise<T>): Promise<T> =>
-  request.catch((error: unknown) => {
-    throw new Error(apiErrorText(error, t('connections.operationFailed')), { cause: error });
-  });
+  explained(request, t('connections.operationFailed'));
 
 export const describeData = widgets.describe;
 export const widgetStats = widgets.stats;

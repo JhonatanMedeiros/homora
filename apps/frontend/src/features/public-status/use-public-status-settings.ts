@@ -1,10 +1,9 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
-import type { PublicStatus } from './public-status-model';
-import { objectOf, readJson } from '@/lib/response';
+import { publicStatus, type PublicStatusAdmin as Admin } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
-type Admin = { enabled: boolean; title: string; description: string; preview: PublicStatus };
 type Message = { kind: 'ok' | 'error'; text: string };
 
 /** Public status administration state and API operations for its settings screen. */
@@ -17,17 +16,12 @@ export function usePublicStatusSettings() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/public-status/admin', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, objectOf<Admin>({ title: 'string' }));
-      })
+    api
+      .request(publicStatus.admin, { signal: controller.signal })
       .then((data) => {
-        if (data) {
-          setAdmin(data);
-          setTitle(data.title);
-          setDescription(data.description ?? '');
-        }
+        setAdmin(data);
+        setTitle(data.title);
+        setDescription(data.description ?? '');
       })
       .catch(() => {
         if (!controller.signal.aborted)
@@ -40,13 +34,7 @@ export function usePublicStatusSettings() {
     setSaving(true);
     setMessage(null);
     try {
-      const response = await fetch('/api/public-status/admin', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
-      });
-      if (!response.ok) throw new Error();
-      const data = await readJson(response, objectOf<Admin>({ title: 'string' }));
+      const data = await api.request(publicStatus.setAdmin, { body: patch });
       setAdmin(data);
       setTitle(data.title);
       setDescription(data.description ?? '');

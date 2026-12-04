@@ -9,12 +9,8 @@ import { Spinner } from '@homora/ui/spinner';
 import { LoadingRegion } from '@/components/skeletons';
 import { t } from '@/i18n';
 import { SettingsGroup } from './setting-row';
-import { objectOf, readJson } from '@/lib/response';
-
-type Trust = {
-  certificates: { subject: string; validFrom: string; validTo: string }[];
-  invalid: boolean;
-};
+import { monitoring, type MonitoringTrust as Trust } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export function MonitoringTrustSettings() {
   const [trust, setTrust] = useState<Trust | null>(null);
@@ -23,11 +19,9 @@ export function MonitoringTrustSettings() {
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/monitoring/trust', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error();
-        setTrust(await readJson(response, objectOf<Trust>({ certificates: 'array' })));
-      })
+    api
+      .request(monitoring.trust, { signal: controller.signal })
+      .then(setTrust)
       .catch(() => {
         if (!controller.signal.aborted) setError(t('settings.trust.loadError'));
       });
@@ -38,18 +32,13 @@ export function MonitoringTrustSettings() {
     setBusy(remove ? 'remove' : 'upload');
     try {
       if (!remove && (!file || file.size > 65_536)) throw new Error();
-      const response = await fetch(
-        '/api/monitoring/trust',
+      setTrust(
         remove
-          ? { method: 'DELETE' }
-          : {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ bundle: await file?.text() }),
-            },
+          ? await api.request(monitoring.removeTrust)
+          : await api.request(monitoring.setTrust, {
+              body: { bundle: (await file?.text()) ?? '' },
+            }),
       );
-      if (!response.ok) throw new Error();
-      setTrust(await readJson(response, objectOf<Trust>({ certificates: 'array' })));
       setFile(null);
       toast.success(t('settings.trust.saved'));
     } catch {

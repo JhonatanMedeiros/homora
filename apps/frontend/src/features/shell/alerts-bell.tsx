@@ -12,24 +12,9 @@ import { StatusLight } from '@/components/status-light';
 import { formatDateTime, formatTime, t } from '@/i18n';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { formatDuration, reasonText } from '@/lib/failure-text';
-import { objectOf, readJson } from '@/lib/response';
+import { inbox, type InboxItem as Item, type InboxPage as Result } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { usePolling } from '@/hooks/use-polling';
-
-type Item = {
-  id: number;
-  serviceId: number | null;
-  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up';
-  serviceName: string;
-  confirmedAt: number;
-  startedAt: number;
-  endedAt: number | null;
-  reason: string | null;
-  httpStatus: number | null;
-  readAt: number | null;
-  /** Monitored without a dashboard card. */
-  probe?: boolean;
-};
-type Result = { items: Item[]; unread: number; nextBefore: number | null };
 
 export function AlertsBell({
   onService,
@@ -49,9 +34,7 @@ export function AlertsBell({
   const load = useCallback(async (before?: number) => {
     const current = ++generation.current;
     try {
-      const response = await fetch(`/api/inbox?limit=20${before ? `&before=${before}` : ''}`);
-      if (!response.ok) throw new Error();
-      const next = await readJson(response, objectOf<Result>({ items: 'array', unread: 'number' }));
+      const next = await api.request(inbox.list, { query: { limit: 20, before } });
       if (!Array.isArray(next.items) || typeof next.unread !== 'number') throw new TypeError();
       if (current !== generation.current) return;
       setData((previous) =>
@@ -72,12 +55,13 @@ export function AlertsBell({
     };
   }, []);
   /** `key` names the control that was pressed (it shows the spinner); null marks without one. */
-  async function mark(path: string, key: string | null) {
+  async function mark(id: number | 'all', key: string | null) {
     setBusyKey(key ?? '');
     generation.current++;
     try {
-      const response = await fetch(path, { method: 'POST' });
-      if (!response.ok) throw new Error();
+      await (id === 'all'
+        ? api.request(inbox.readAll)
+        : api.request(inbox.read, { params: { id } }));
       if (key !== null) heading.current?.focus();
       await load();
     } catch {
@@ -139,7 +123,7 @@ export function AlertsBell({
             variant="ghost"
             size="sm"
             disabled={busy || !data?.unread}
-            onClick={() => void mark('/api/inbox/read-all', 'all')}
+            onClick={() => void mark('all', 'all')}
           >
             {busyKey === 'all' ? <Spinner /> : <CheckCheck aria-hidden="true" />}
             <span className="max-sm:sr-only">{t('bell.readAll')}</span>
@@ -187,9 +171,9 @@ export function AlertsBell({
                 onOpen={(serviceId) => {
                   setOpen(false);
                   onService(serviceId, item.probe === true);
-                  if (item.readAt === null) void mark(`/api/inbox/${item.id}/read`, null);
+                  if (item.readAt === null) void mark(item.id, null);
                 }}
-                onRead={() => void mark(`/api/inbox/${item.id}/read`, String(item.id))}
+                onRead={() => void mark(item.id, String(item.id))}
               />
             ))}
           </ul>

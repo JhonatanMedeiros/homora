@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { groups as groupRoutes, resourceLinks, services } from '@homora/contracts';
 import { t } from '@/i18n';
-import { api, apiErrorText } from '@/lib/api-client';
+import { api, explained } from '@/lib/api-client';
 import { readConnection } from './connection-reading';
 import { parseInventory, parseLinks } from '@homora/integrations/resources/client';
 import type { CardRef, GroupRef } from './connection-model';
@@ -43,10 +43,9 @@ export function useResourceInventory(connectionId: number | null) {
       if (connectionId === null) return;
       const mine = ++generation.current;
       try {
-        const body = await readConnection(connectionId, signal, 'resources', refresh).catch(
-          (error: unknown) => {
-            throw new Error(apiErrorText(error, t('resources.loadError')), { cause: error });
-          },
+        const body = await explained(
+          readConnection(connectionId, signal, 'resources', refresh),
+          t('resources.loadError'),
         );
         const parsed = parseInventory(body);
         if (signal?.aborted || mine !== generation.current) return;

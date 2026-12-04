@@ -1,66 +1,27 @@
-import { useEffect, useState } from 'react';
-import {
-  INCIDENT_PHASES,
-  type Incident,
-  type IncidentPhase,
-  type IncidentUpdate,
-} from '@homora/shared';
+import { useEffect, useRef, useState } from 'react';
+import { INCIDENT_PHASES, type IncidentPhase, type IncidentUpdate } from '@homora/shared';
+import { incidents } from '@homora/contracts';
 import { t } from '@/i18n';
-import { requestJson } from '@/lib/api';
-import { listOf, objectOf } from '@/lib/response';
+import { api, explained } from '@/lib/api-client';
 
 /** What the form sends; the server trims the message and checks it again. */
 export type UpdateDraft = { phase: IncidentPhase; message: string; isPublic: boolean };
 
 export const REPORT_PHASES = INCIDENT_PHASES.filter((phase) => phase !== 'resolved');
 
-const isPhase = (value: unknown): value is IncidentPhase =>
-  typeof value === 'string' && (INCIDENT_PHASES as readonly string[]).includes(value);
-const readUpdate = (value: unknown): IncidentUpdate => {
-  const update = objectOf<IncidentUpdate>({
-    id: 'number',
-    incidentId: 'number',
-    message: 'string',
-    isPublic: 'boolean',
-    createdAt: 'number',
-    deletable: 'boolean',
-    author: 'object',
-  })(value);
-  if (!isPhase(update.phase)) throw new TypeError('Unexpected response shape');
-  return update;
-};
-const readWrite = (value: unknown) => {
-  const body = objectOf<{ incident: Incident; update: unknown }>({
-    incident: 'object',
-    update: 'object',
-  })(value);
-  return { incident: body.incident, update: readUpdate(body.update) };
-};
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify(body),
-});
-const base = (serviceId: number, incidentId: number) =>
-  `/api/services/${serviceId}/incidents/${incidentId}/updates`;
-
 export async function reportIncident(serviceId: number, draft: UpdateDraft) {
-  return readWrite(
-    await requestJson(
-      `/api/services/${serviceId}/incidents`,
-      t('incident.report.error'),
-      json('POST', draft),
-    ),
+  const { phase } = draft;
+  // The form offers only REPORT_PHASES: an incident cannot be opened already resolved.
+  if (phase === 'resolved') throw new Error(t('incident.report.error'));
+  return explained(
+    api.request(incidents.report, { params: { id: serviceId }, body: { ...draft, phase } }),
+    t('incident.report.error'),
   );
 }
 export async function addUpdate(serviceId: number, incidentId: number, draft: UpdateDraft) {
-  return readWrite(
-    await requestJson(
-      base(serviceId, incidentId),
-      t('incident.updates.addError'),
-      json('POST', draft),
-    ),
+  return explained(
+    api.request(incidents.addUpdate, { params: { id: serviceId, incidentId }, body: draft }),
+    t('incident.updates.addError'),
   );
 }
 export async function editUpdate(
@@ -69,65 +30,64 @@ export async function editUpdate(
   updateId: number,
   change: { message?: string; isPublic?: boolean },
 ) {
-  return readUpdate(
-    await requestJson(
-      `${base(serviceId, incidentId)}/${updateId}`,
-      t('incident.updates.addError'),
-      json('PATCH', change),
-    ),
+  return explained(
+    api.request(incidents.editUpdate, {
+      params: { id: serviceId, incidentId, updateId },
+      body: change,
+    }),
+    t('incident.updates.addError'),
   );
 }
 export async function deleteUpdate(serviceId: number, incidentId: number, updateId: number) {
-  await requestJson(`${base(serviceId, incidentId)}/${updateId}`, t('incident.updates.addError'), {
-    method: 'DELETE',
-  });
+  await explained(
+    api.request(incidents.removeUpdate, { params: { id: serviceId, incidentId, updateId } }),
+    t('incident.updates.addError'),
+  );
 }
-
-const readUpdates = (body: unknown) => ({
-  updates: listOf(readUpdate)(objectOf<{ updates: unknown }>({ updates: 'array' })(body).updates),
-});
-const readIncidents = (body: unknown) => ({
-  incidents: objectOf<{ incidents: Incident[] }>({ incidents: 'array' })(body).incidents,
-  readAt: Date.now(),
-});
 
 /** The updates of one incident, oldest first; `version` reloads them after a change. */
 export function useIncidentUpdates(serviceId: number, incidentId: number, version: number) {
-  return useLoaded(base(serviceId, incidentId), version, 'incident.updates.error', readUpdates);
+  const key = `${serviceId}/${incidentId}`;
+  return useLoaded(key, version, () =>
+    api.request(incidents.updates, { params: { id: serviceId, incidentId } }),
+  );
 }
 
 /** The latest incidents of a monitor, with when they were read, for open durations. */
 export function useMonitorIncidents(monitorId: number, limit: number, version: number) {
-  const url = `/api/services/${monitorId}/incidents?limit=${limit}`;
-  return useLoaded(url, version, 'incidents.error', readIncidents);
+  const key = `${monitorId}?${limit}`;
+  return useLoaded(key, version, async () => ({
+    incidents: (
+      await api.request(incidents.list, { params: { id: String(monitorId) }, query: { limit } })
+    ).incidents,
+    readAt: Date.now(),
+  }));
 }
 
 /**
- * Reads `url` again whenever `version` changes, keeping the previous answer on screen while a
+ * Reads again whenever `key` or `version` changes, keeping the previous answer on screen while a
  * reload is under way.
  */
-function useLoaded<T extends object>(
-  url: string,
-  version: number,
-  failure: Parameters<typeof t>[0],
-  read: (body: unknown) => T,
-) {
+function useLoaded<T extends object>(key: string, version: number, read: () => Promise<T>) {
   const [state, setState] = useState<{ version: number; result: T | { failed: true } }>();
+  const latest = useRef(read);
+  useEffect(() => {
+    latest.current = read;
+  });
   useEffect(() => {
     let active = true;
-    const load = async () => {
-      try {
-        const result = read(await requestJson(url, t(failure)));
+    latest
+      .current()
+      .then((result) => {
         if (active) setState({ version, result });
-      } catch {
+      })
+      .catch(() => {
         if (active) setState({ version, result: { failed: true } });
-      }
-    };
-    void load();
+      });
     return () => {
       active = false;
     };
-  }, [url, version, failure, read]);
+  }, [key, version]);
   return state?.result;
 }
 

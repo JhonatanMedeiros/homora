@@ -46,6 +46,20 @@ describe('route contracts', () => {
     expect(calls[0]!.init.body).toBe('{"name":"x"}');
   });
 
+  it('sends an upload as raw bytes instead of JSON', async () => {
+    const upload = defineRoute({
+      method: 'PUT',
+      path: '/api/upload',
+      access: 'session',
+      response: z.object({ ok: z.literal(true) }),
+    });
+    const { calls, fetch } = fakeFetch(200, { ok: true });
+    const file = new Blob(['bytes']);
+    await createApiClient({ fetch }).request(upload, { file });
+    expect(calls[0]!.init.body).toBe(file);
+    expect(calls[0]!.init.headers).toEqual({ 'Content-Type': 'application/octet-stream' });
+  });
+
   it('turns error statuses and unexpected bodies into ApiError with the server code', async () => {
     const seen: ApiError[] = [];
     const denied = createApiClient({
