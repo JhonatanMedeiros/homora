@@ -6,10 +6,10 @@ import { IMAGE_MAX_BYTES, IMAGE_MAX_SIDE, rgbToHex } from '@homora/shared';
 
 /** Refused uploads. `code` is stable and maps to an API error. */
 export class ImageRejected extends Error {
-  constructor(
-    readonly code: 'image-too-large' | 'image-unsupported' | 'image-animated' | 'image-invalid',
-  ) {
+  readonly code: 'image-too-large' | 'image-unsupported' | 'image-animated' | 'image-invalid';
+  constructor(code: 'image-too-large' | 'image-unsupported' | 'image-animated' | 'image-invalid') {
     super(code);
+    this.code = code;
     this.name = 'ImageRejected';
   }
 }

@@ -4,9 +4,13 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## Build and types
 
-- **Types missing after adding a message key or package export.** Apps resolve sibling packages
-  from `dist`. Rebuild the package (`pnpm --filter @homora/i18n build`) or run `pnpm type-check`.
-- **Tests fail to resolve `@homora/*` in a fresh checkout.** Compile first with `pnpm type-check`.
+- **Sources in development, `dist` in production.** Type checks, Vitest, `pnpm dev` and script
+  tests read workspace packages from `src` through the `@homora/source` export condition, so no
+  pre-build is needed. `pnpm build` and the Docker images use `tsconfig.build.json`, which drops
+  that condition and compiles `dist`. A new package export needs both a `@homora/source` entry and
+  its `dist` entries.
+- **Node refuses TypeScript syntax in a package.** Script tests run sources with Node's type
+  stripping, so `erasableSyntaxOnly` is on: no parameter properties, enums or namespaces.
 
 ## Formatting and lint
 

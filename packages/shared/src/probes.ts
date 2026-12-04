@@ -45,7 +45,8 @@ export const PROBE_NAME_MAX = 80;
 export const PROBES_GROUP = 'Connectivity';
 
 export class ProbeValidationError extends Error {
-  constructor(readonly code: 'invalid-name' | 'invalid-address' | 'invalid-option') {
+  readonly code: 'invalid-name' | 'invalid-address' | 'invalid-option';
+  constructor(code: 'invalid-name' | 'invalid-address' | 'invalid-option') {
     super(
       code === 'invalid-name'
         ? 'Provide a name.'
@@ -53,6 +54,7 @@ export class ProbeValidationError extends Error {
           ? 'Provide an address without credentials, query or fragment: HTTP or HTTPS, or the database scheme of a database check.'
           : 'One of the check options is not valid.',
     );
+    this.code = code;
   }
 }
 

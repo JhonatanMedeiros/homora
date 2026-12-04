@@ -6,8 +6,10 @@ const KEEP_PAST_MS = 30 * 24 * 3_600_000;
 const COLUMNS = 'id,service_id AS serviceId,starts_at AS startsAt,ends_at AS endsAt,note';
 
 export class MaintenanceError extends Error {
-  constructor(readonly code: 'invalid-window' | 'service-not-found' | 'overlap') {
+  readonly code: 'invalid-window' | 'service-not-found' | 'overlap';
+  constructor(code: 'invalid-window' | 'service-not-found' | 'overlap') {
     super(code);
+    this.code = code;
   }
 }
 

@@ -5,21 +5,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { register } from 'node:module';
 
-// Backend code imports './x.js' (resolved to .ts by TypeScript); Node requires the same mapping.
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`export async function resolve(specifier, context, next) {
-      try { return await next(specifier, context); }
-      catch (error) {
-        if (specifier.startsWith('.') && specifier.endsWith('.js')) {
-          return next(specifier.slice(0, -3) + '.ts', context);
-        }
-        throw error;
-      }
-    }`),
-);
+import { registerSourceLoader } from './support/source-loader.mjs';
+
+registerSourceLoader();
 const { createDatabase } = await import('../../packages/db/src/index.ts');
 
 const run = (...args) =>

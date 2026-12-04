@@ -4,14 +4,12 @@ import { MAX_DEPENDENCIES_PER_SERVICE, type Dependency } from '@homora/shared';
 export { MAX_DEPENDENCIES_PER_SERVICE, type Dependency };
 
 export class DependencyError extends Error {
+  readonly code: 'service-not-found' | 'dependency-self' | 'dependency-cycle' | 'dependency-limit';
   constructor(
-    readonly code:
-      | 'service-not-found'
-      | 'dependency-self'
-      | 'dependency-cycle'
-      | 'dependency-limit',
+    code: 'service-not-found' | 'dependency-self' | 'dependency-cycle' | 'dependency-limit',
   ) {
     super(code);
+    this.code = code;
     this.name = 'DependencyError';
   }
 }

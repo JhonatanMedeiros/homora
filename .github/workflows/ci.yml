@@ -36,8 +36,7 @@ jobs:
       - run: node scripts/ci/budget.mjs 10 lint -- pnpm lint
       - run: node scripts/ci/budget.mjs 10 format -- pnpm format:check
       - run: node scripts/ci/budget.mjs 20 type-check -- pnpm type-check
-      # The script tests compile generated code against the workspace packages, which the type
-      # check has just built.
+      # The script tests compile generated code against the workspace package sources.
       - run: node scripts/ci/budget.mjs 30 script-tests -- node --test scripts/test/*.test.mjs
 
   test:
@@ -58,8 +57,7 @@ jobs:
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
           filter: blob:none
       - uses: ./.github/actions/setup
-      # The tests import the compiled workspace packages, and only those.
-      - run: node scripts/ci/budget.mjs 20 build-packages -- node scripts/ci/build-packages.mjs
+      # The tests read workspace packages from source (`@homora/source`), so nothing is built first.
       - run: node scripts/ci/budget.mjs 120 tests -- node scripts/ci/run-tests.mjs ${{ matrix.shard }}/3
 
   build:

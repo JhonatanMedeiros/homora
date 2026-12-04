@@ -5,12 +5,14 @@ import { applyManagedChange, managedChangeSchema } from './managed-proposals.js'
 
 /** Names the rejected batch item with a stable, sanitized reason; it never carries internal details. */
 export class BatchItemError extends Error {
-  constructor(
-    readonly index: number,
-    readonly kind: string,
-    readonly code: string,
-  ) {
+  readonly index: number;
+  readonly kind: string;
+  readonly code: string;
+  constructor(index: number, kind: string, code: string) {
     super(`batch-item-invalid: items[${index}] (${kind}): ${code}`);
+    this.index = index;
+    this.kind = kind;
+    this.code = code;
   }
 }
 

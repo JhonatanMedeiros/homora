@@ -9,8 +9,16 @@ import {
 import { z } from 'zod';
 
 export class IncidentUpdateError extends Error {
+  readonly code:
+    | 'service-not-found'
+    | 'incident-not-found'
+    | 'update-not-found'
+    | 'manual-incident-open'
+    | 'report-cannot-resolve'
+    | 'too-many-updates'
+    | 'update-not-deletable';
   constructor(
-    readonly code:
+    code:
       | 'service-not-found'
       | 'incident-not-found'
       | 'update-not-found'
@@ -20,6 +28,7 @@ export class IncidentUpdateError extends Error {
       | 'update-not-deletable',
   ) {
     super(code);
+    this.code = code;
   }
 }
 

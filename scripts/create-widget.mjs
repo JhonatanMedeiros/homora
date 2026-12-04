@@ -12,17 +12,12 @@ export async function createWidget(root, id) {
     'packages/widgets/src/registry.ts',
     'packages/widgets/src/translations.ts',
     'packages/widgets/src/ui/registry.tsx',
-    'packages/widgets/package.json',
   ];
-  const [registry, translations, ui, manifestText] = await Promise.all(
+  // The package exports every widget's UI through the `./*/ui` pattern, so its manifest needs no edit.
+  const [registry, translations, ui] = await Promise.all(
     paths.map((path) => readFile(join(root, path), 'utf8')),
   );
-  const manifest = JSON.parse(manifestText);
-  if (
-    manifest.exports[`./${id}/ui`] ||
-    new RegExp(`\\b${symbol}Widget\\b`).test(registry) ||
-    new RegExp(`\\b${symbol}\\b`).test(ui)
-  )
+  if (new RegExp(`\\b${symbol}Widget\\b`).test(registry) || new RegExp(`\\b${symbol}\\b`).test(ui))
     throw new Error('Widget or registration already exists.');
   function replaceOnce(text, pattern, replacement) {
     const matches = [...text.matchAll(pattern)];

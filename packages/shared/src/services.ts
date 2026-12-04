@@ -94,7 +94,8 @@ export type Service = ServiceInput & {
 
 /** Invalid service input; `code` is stable and message is in English. */
 export class ServiceValidationError extends Error {
-  constructor(readonly code: 'invalid-url' | 'invalid-name-or-category' | 'invalid-alias') {
+  readonly code: 'invalid-url' | 'invalid-name-or-category' | 'invalid-alias';
+  constructor(code: 'invalid-url' | 'invalid-name-or-category' | 'invalid-alias') {
     super(
       code === 'invalid-alias'
         ? 'Provide a valid alias.'
@@ -102,6 +103,7 @@ export class ServiceValidationError extends Error {
           ? 'Provide a valid HTTP or HTTPS URL without credentials.'
           : 'Provide a valid name and category.',
     );
+    this.code = code;
     this.name = 'ServiceValidationError';
   }
 }

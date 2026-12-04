@@ -1,6 +1,6 @@
-// Type-checks the whole workspace with the native compiler: the libraries are emitted first (their
-// `dist` is what the apps resolve), then the apps and any `tsconfig.tests.json` project are checked
-// in parallel. Apps and test projects are discovered, so a new one needs no change here; the
+// Type-checks the whole workspace with the native compiler. Every project resolves sibling packages
+// from source through the `@homora/source` condition, so nothing is built first and all projects
+// are checked in parallel. Projects are discovered, so a new one needs no change here; the
 // end-to-end tests have their own project.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
@@ -18,9 +18,10 @@ const found = (root, file) =>
     .map((dir) => `${root}/${dir}/${file}`)
     .filter((path) => existsSync(path));
 
-await run('node', ['scripts/ci/build-packages.mjs']);
 await Promise.all([
-  ...found('apps', 'tsconfig.json').map((project) => run(tsc, ['-p', project, '--noEmit'])),
+  ...[...found('apps', 'tsconfig.json'), ...found('packages', 'tsconfig.json')].map((project) =>
+    run(tsc, ['-p', project, '--noEmit']),
+  ),
   ...found('packages', 'tsconfig.tests.json').map((project) => run(tsc, ['-p', project])),
   run(tsc, ['-p', 'e2e/tsconfig.json']),
 ]);

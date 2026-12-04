@@ -5,100 +5,123 @@
   "type": "module",
   "exports": {
     ".": {
+      "@homora/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./backend": {
+      "@homora/source": "./src/backend.ts",
       "types": "./dist/backend.d.ts",
       "default": "./dist/backend.js"
     },
     "./backend/catalog": {
+      "@homora/source": "./src/backend-catalog.ts",
       "types": "./dist/backend-catalog.d.ts",
       "default": "./dist/backend-catalog.js"
     },
     "./backend/vault": {
+      "@homora/source": "./src/backend-vault.ts",
       "types": "./dist/backend-vault.d.ts",
       "default": "./dist/backend-vault.js"
     },
     "./backend/legacy": {
+      "@homora/source": "./src/backend-legacy.ts",
       "types": "./dist/backend-legacy.d.ts",
       "default": "./dist/backend-legacy.js"
     },
     "./backend/mcp": {
+      "@homora/source": "./src/backend-mcp.ts",
       "types": "./dist/backend-mcp.d.ts",
       "default": "./dist/backend-mcp.js"
     },
     "./frontend": {
+      "@homora/source": "./src/frontend.ts",
       "types": "./dist/frontend.d.ts",
       "default": "./dist/frontend.js"
     },
     "./frontend/catalog": {
+      "@homora/source": "./src/frontend-catalog.ts",
       "types": "./dist/frontend-catalog.d.ts",
       "default": "./dist/frontend-catalog.js"
     },
     "./resources/client": {
+      "@homora/source": "./src/resource-client.ts",
       "types": "./dist/resource-client.d.ts",
       "default": "./dist/resource-client.js"
     },
     "./coolify/frontend": {
+      "@homora/source": "./src/integrations/coolify/frontend.ts",
       "types": "./dist/integrations/coolify/frontend.d.ts",
       "default": "./dist/integrations/coolify/frontend.js"
     },
     "./coolify/backend": {
+      "@homora/source": "./src/integrations/coolify/backend.ts",
       "types": "./dist/integrations/coolify/backend.d.ts",
       "default": "./dist/integrations/coolify/backend.js"
     },
     "./coolify/testing": {
+      "@homora/source": "./src/integrations/coolify/testing.ts",
       "types": "./dist/integrations/coolify/testing.d.ts",
       "default": "./dist/integrations/coolify/testing.js"
     },
     "./proxmox/frontend": {
+      "@homora/source": "./src/integrations/proxmox/frontend.ts",
       "types": "./dist/integrations/proxmox/frontend.d.ts",
       "default": "./dist/integrations/proxmox/frontend.js"
     },
     "./proxmox/backend": {
+      "@homora/source": "./src/integrations/proxmox/backend.ts",
       "types": "./dist/integrations/proxmox/backend.d.ts",
       "default": "./dist/integrations/proxmox/backend.js"
     },
     "./proxmox/testing": {
+      "@homora/source": "./src/integrations/proxmox/testing.ts",
       "types": "./dist/integrations/proxmox/testing.d.ts",
       "default": "./dist/integrations/proxmox/testing.js"
     },
     "./proxmox/validation": {
+      "@homora/source": "./src/integrations/proxmox/validation.ts",
       "types": "./dist/integrations/proxmox/validation.d.ts",
       "default": "./dist/integrations/proxmox/validation.js"
     },
     "./proxmox/legacy": {
+      "@homora/source": "./src/integrations/proxmox/legacy.ts",
       "types": "./dist/integrations/proxmox/legacy.d.ts",
       "default": "./dist/integrations/proxmox/legacy.js"
     },
     "./proxmox/inventory": {
+      "@homora/source": "./src/integrations/proxmox/inventory.ts",
       "types": "./dist/integrations/proxmox/inventory.d.ts",
       "default": "./dist/integrations/proxmox/inventory.js"
     },
     "./proxmox/summary": {
+      "@homora/source": "./src/integrations/proxmox/summary.ts",
       "types": "./dist/integrations/proxmox/summary.d.ts",
       "default": "./dist/integrations/proxmox/summary.js"
     },
     "./definitions/*": {
+      "@homora/source": "./src/integrations/*/definition.ts",
       "types": "./dist/integrations/*/definition.d.ts",
       "default": "./dist/integrations/*/definition.js"
     },
     "./translations": {
+      "@homora/source": "./src/generated/translations.ts",
       "types": "./dist/generated/translations.d.ts",
       "default": "./dist/generated/translations.js"
     },
     "./backend/development": {
+      "@homora/source": "./src/backend-development.ts",
       "types": "./dist/backend-development.d.ts",
       "default": "./dist/backend-development.js"
     },
     "./backend/manifest": {
+      "@homora/source": "./src/backend-manifest.ts",
       "types": "./dist/backend-manifest.d.ts",
       "default": "./dist/backend-manifest.js"
     }
   },
   "scripts": {
-    "build": "node scripts/integration-catalog.mjs --check && tsc -p tsconfig.json"
+    "build": "node scripts/integration-catalog.mjs --check && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

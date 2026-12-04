@@ -104,3 +104,16 @@ test('widget modules and host respect boundaries', async () => {
   assert.ok(violations("import x from '../note/definition.js';", file, types).length);
   assert.ok(violations("if (type === 'clock') {}", file, types, true).length);
 });
+
+test('widget UI entries come from one export pattern, not per-widget manifest entries', async () => {
+  const manifest = JSON.parse(await readFile(join(root, 'packages/widgets/package.json'), 'utf8'));
+  assert.equal(manifest.exports['./*/ui'], './src/widgets/*/ui/index.tsx');
+  const explicit = Object.keys(manifest.exports).filter(
+    (key) => /^\.\/[a-z0-9-]+\/ui$/.test(key) && key !== './summary/ui',
+  );
+  assert.deepEqual(explicit, []);
+  // UI libraries are optional peers: the backend imports the compiled definitions only.
+  for (const name of ['react', 'react-dom', '@homora/ui'])
+    assert.equal(manifest.peerDependenciesMeta?.[name]?.optional, true, name);
+  assert.equal(manifest.dependencies?.react, undefined);
+});

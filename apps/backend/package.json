@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/dev-server.ts",
-    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch --conditions=@homora/source src/dev-server.ts",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
-    "bench": "tsx bench/run.ts",
+    "bench": "tsx --conditions=@homora/source bench/run.ts",
     "mcp": "node dist/mcp-server.js"
   },
   "dependencies": {
