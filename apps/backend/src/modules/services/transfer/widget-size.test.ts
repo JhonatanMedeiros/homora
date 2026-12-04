@@ -3,8 +3,8 @@ import { defineWidget } from '@homora/widgets';
 import { parseTransfer, planImport, serializeConfiguration } from './index.js';
 
 vi.mock('@homora/integrations', async () => {
-  const { defineWidget } = await import('@homora/widgets');
-  const synthetic = defineWidget({
+  const { defineWidget: defineSyntheticWidget } = await import('@homora/widgets');
+  const synthetic = defineSyntheticWidget({
     type: 'synthetic',
     version: 1,
     locations: ['page'],

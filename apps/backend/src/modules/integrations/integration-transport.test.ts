@@ -247,8 +247,14 @@ describe('integration session transport with a fixed query and a response code',
       ...over,
     }),
   });
-  const make = (profile: unknown = codeProfile, creds = codeCredentials) =>
-    createIntegrationTransport(codeData, creds, 'error', undefined, profile as typeof codeProfile);
+  const make = (candidate: unknown = codeProfile, creds = codeCredentials) =>
+    createIntegrationTransport(
+      codeData,
+      creds,
+      'error',
+      undefined,
+      candidate as typeof codeProfile,
+    );
 
   it('posts the fixed query and body, then sends the token in the enumerated format', async () => {
     const send = vi
@@ -383,8 +389,8 @@ describe('integration session transport with a fixed query and a response code',
       { ...codeProfile, successCode: { path: [], value: 0 } },
       { ...codeProfile, successCode: [] },
     ];
-    for (const profile of bad)
-      await expect(make(profile)(request)).rejects.toThrow('authentication unavailable');
+    for (const candidate of bad)
+      await expect(make(candidate)(request)).rejects.toThrow('authentication unavailable');
     expect(send).not.toHaveBeenCalled();
   });
   it('does not widen the Pi-hole profile: no query, no code, same wire format', async () => {

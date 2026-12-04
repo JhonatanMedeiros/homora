@@ -298,7 +298,7 @@ it('preserves valid aliases in exports and reports invalid or conflicting aliase
     groups: [],
     services: [{ category: 'Other', url: 'https://old.test/', alias: 'taken' }],
   });
-  expect(plan.services.map((service) => service.alias)).toEqual([
+  expect(plan.services.map((planned) => planned.alias)).toEqual([
     undefined,
     'free',
     undefined,

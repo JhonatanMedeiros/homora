@@ -8,7 +8,6 @@ export const ratchet = {
   'import/max-dependencies': 'warn',
   'promise/always-return': 'warn',
   'vitest/valid-expect': 'warn',
-  'eslint/no-shadow': 'warn',
   'eslint/no-promise-executor-return': 'warn',
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',

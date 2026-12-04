@@ -157,10 +157,10 @@ describe('two-factor authentication API', () => {
         cookie,
       );
       expect(confirmed.statusCode).toBe(200);
-      const fresh = t.cookiesOf(confirmed).join('; ');
-      expect((await t.call('GET', '/api/account', undefined, fresh)).json().twoFactorEnabled).toBe(
-        true,
-      );
+      const confirmedCookie = t.cookiesOf(confirmed).join('; ');
+      expect(
+        (await t.call('GET', '/api/account', undefined, confirmedCookie)).json().twoFactorEnabled,
+      ).toBe(true);
       expect(
         t
           .activity()
@@ -172,7 +172,7 @@ describe('two-factor authentication API', () => {
         'POST',
         '/api/auth/two-factor/enable',
         { password: account.password },
-        fresh,
+        confirmedCookie,
       );
       expect(again.json().code).toBe('two-factor-already-enabled');
     } finally {
@@ -343,10 +343,10 @@ describe('two-factor authentication API', () => {
         cookie,
       );
       expect(regenerated.statusCode).toBe(200);
-      const fresh = regenerated.json().backupCodes as string[];
-      expect(fresh).toHaveLength(10);
+      const nextCodes = regenerated.json().backupCodes as string[];
+      expect(nextCodes).toHaveLength(10);
       expect((await useCode(backupCodes[2])).statusCode).toBe(401);
-      expect((await useCode(fresh[0])).statusCode).toBe(200);
+      expect((await useCode(nextCodes[0])).statusCode).toBe(200);
       expect(
         t
           .activity()

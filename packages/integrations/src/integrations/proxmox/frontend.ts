@@ -30,15 +30,15 @@ export function createProxmoxPresentation(t: (key: Key) => string) {
     // Responses from older versions lacked disk metric; treat as absent.
     const disk = data.disk === undefined ? null : data.disk;
     if (!share(disk)) return null;
-    const stats: WidgetStat[] = [
+    const figures: WidgetStat[] = [
       { label: t('stat.vms'), value: `${data.vms.running} / ${data.vms.total}` },
       { label: t('stat.lxc'), value: `${data.containers.running} / ${data.containers.total}` },
     ];
-    if (data.cpu !== null) stats.push({ id: 'cpu', label: t('stat.cpu'), value: `${data.cpu}%` });
+    if (data.cpu !== null) figures.push({ id: 'cpu', label: t('stat.cpu'), value: `${data.cpu}%` });
     if (data.memory !== null)
-      stats.push({ id: 'memory', label: t('stat.memory'), value: `${data.memory}%` });
-    if (disk !== null) stats.push({ id: 'disk', label: t('stat.disk'), value: `${disk}%` });
-    return stats;
+      figures.push({ id: 'memory', label: t('stat.memory'), value: `${data.memory}%` });
+    if (disk !== null) figures.push({ id: 'disk', label: t('stat.disk'), value: `${disk}%` });
+    return figures;
   }
 
   return definePresentation({ stats, placeholderCount: 5 });

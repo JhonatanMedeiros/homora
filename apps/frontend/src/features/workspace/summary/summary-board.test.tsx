@@ -99,12 +99,12 @@ const customize = async () => {
   await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(button);
 };
-const openMenu = (name: string) => {
-  const trigger = screen.getByRole('button', { name: `Arrange ${name}` });
+const openMenu = (label: string) => {
+  const trigger = screen.getByRole('button', { name: `Arrange ${label}` });
   fireEvent.keyDown(trigger, { key: 'Enter' });
 };
-const choose = async (name: string) =>
-  fireEvent.click(await screen.findByRole('menuitem', { name }));
+const choose = async (label: string) =>
+  fireEvent.click(await screen.findByRole('menuitem', { name: label }));
 
 beforeEach(() => setLocale('en'));
 afterEach(() => {

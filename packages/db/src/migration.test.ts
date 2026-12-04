@@ -513,7 +513,7 @@ it('adds pages with a default Home that holds every existing group, and keeps na
     // A database created by the previous version (before pages).
     for (const migration of migrations.slice(
       0,
-      migrations.findIndex((migration) => migration.sql.join('').includes('CREATE TABLE `pages`')),
+      migrations.findIndex((entry) => entry.sql.join('').includes('CREATE TABLE `pages`')),
     )) {
       for (const statement of migration.sql) old.exec(statement);
       old

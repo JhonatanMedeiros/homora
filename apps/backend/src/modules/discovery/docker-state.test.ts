@@ -10,7 +10,7 @@ import { createDockerState, LOCAL_STATE_CACHE_MS } from './state.js';
 const id = (n: number) => String(n).repeat(64);
 const databases: ReturnType<typeof createDatabase>[] = [];
 afterEach(() => {
-  for (const database of databases.splice(0)) database.close();
+  for (const opened of databases.splice(0)) opened.close();
 });
 function database() {
   const db = createDatabase(':memory:');

@@ -200,9 +200,9 @@ export function GroupSection({
                         <DropdownMenuRadioItem value="auto">
                           {t('group.columnsAuto')}
                         </DropdownMenuRadioItem>
-                        {[1, 2, 3].map((count) => (
-                          <DropdownMenuRadioItem key={count} value={String(count)}>
-                            {t('group.columnsCount', { count })}
+                        {[1, 2, 3].map((columnCount) => (
+                          <DropdownMenuRadioItem key={columnCount} value={String(columnCount)}>
+                            {t('group.columnsCount', { count: columnCount })}
                           </DropdownMenuRadioItem>
                         ))}
                       </DropdownMenuRadioGroup>

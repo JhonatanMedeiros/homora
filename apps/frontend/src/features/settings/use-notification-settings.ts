@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { notifications, type NotificationChannel as Channel } from '@homora/contracts';
 import { getLocale, t } from '@/i18n';
 import { ApiError, api, apiErrorText } from '@/lib/api-client';
@@ -47,9 +47,12 @@ export function useNotificationSettings() {
   const [openType, setOpenType] = useState<Channel['type'] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
-  useEffect(() => {
+  // A failed read shows the error once; the next action clears it until the read fails again.
+  const [seenError, setSeenError] = useState(false);
+  if (seenError !== channelQuery.isError) {
+    setSeenError(channelQuery.isError);
     if (channelQuery.isError) setMessage({ error: true, text: t('notifications.error') });
-  }, [channelQuery.isError]);
+  }
   function edit(channel: Channel) {
     setEditing(channel.id);
     setOpenType(channel.type);
@@ -102,14 +105,14 @@ export function useNotificationSettings() {
       setBusy(false);
     }
   }
-  async function action(channel: Channel, action: 'test' | 'delete') {
-    if (action === 'delete' && !window.confirm(t('notifications.confirmDelete'))) return;
+  async function action(channel: Channel, kind: 'test' | 'delete') {
+    if (kind === 'delete' && !window.confirm(t('notifications.confirmDelete'))) return;
     setBusy(true);
     setMessage(null);
     try {
       try {
         const target = { params: { id: channel.id } };
-        if (action === 'test') await api.request(notifications.testChannel, target);
+        if (kind === 'test') await api.request(notifications.testChannel, target);
         else await api.request(notifications.removeChannel, target);
       } catch (error) {
         // A failed delivery answers the destination's own status, which needs no translation.
@@ -123,12 +126,12 @@ export function useNotificationSettings() {
           { cause: error },
         );
       }
-      if (action === 'test') {
+      if (kind === 'test') {
         toast.success(t('notifications.success'));
       }
-      if (editing === channel.id && action === 'delete') reset();
+      if (editing === channel.id && kind === 'delete') reset();
       await refresh();
-      if (action === 'delete') toast.success(t('notifications.removed'));
+      if (kind === 'delete') toast.success(t('notifications.removed'));
     } catch (error) {
       setMessage({
         error: true,

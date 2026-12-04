@@ -455,8 +455,8 @@ describe('failures', () => {
     expect(delay(new OmadaError('auth'))).toBe(60);
     expect(delay(new OmadaError('rate-limited', 300))).toBe(300);
     expect(delay(new OmadaError('rate-limited'))).toBe(60);
-    for (const kind of ['certificate', 'site', 'incomplete', 'unavailable'] as const)
-      expect(delay(new OmadaError(kind))).toBeNull();
+    for (const code of ['certificate', 'site', 'incomplete', 'unavailable'] as const)
+      expect(delay(new OmadaError(code))).toBeNull();
     expect(delay(new Error('other'))).toBeNull();
   });
 });

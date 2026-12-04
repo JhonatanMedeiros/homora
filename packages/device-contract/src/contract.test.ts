@@ -85,16 +85,16 @@ describe('device status contract', () => {
 });
 
 describe('service detail contract', () => {
-  const current = () => fixture('service-detail') as DeviceServiceDetail;
+  const serviceDetail = () => fixture('service-detail') as DeviceServiceDetail;
 
   it('reads the answer of the current server unchanged', () => {
-    expect(parseDeviceServiceDetail(current())).toEqual(current());
+    expect(parseDeviceServiceDetail(serviceDetail())).toEqual(serviceDetail());
     expect(deviceServicePath(7, '30d')).toBe('/api/device/services/7?range=30d');
   });
 
   it('reads what it cannot understand as unknown, never as healthy', () => {
     const detail = parseDeviceServiceDetail({
-      ...current(),
+      ...serviceDetail(),
       uptimePct: 'x',
       latency: null,
       slots: [{ status: 'great' }, null],
@@ -112,26 +112,30 @@ describe('service detail contract', () => {
   });
 
   it('refuses what is not the contract', () => {
-    for (const value of [null, { ...current(), range: '1y' }, { ...current(), slots: null }])
+    for (const value of [
+      null,
+      { ...serviceDetail(), range: '1y' },
+      { ...serviceDetail(), slots: null },
+    ])
       expect(parseDeviceServiceDetail(value)).toBeNull();
   });
 });
 
 describe('incidents contract', () => {
-  const current = () => fixture('incidents') as DeviceIncidents;
+  const incidents = () => fixture('incidents') as DeviceIncidents;
 
   it('reads the answer of the current server unchanged', () => {
-    expect(parseDeviceIncidents(current())).toEqual(current());
+    expect(parseDeviceIncidents(incidents())).toEqual(incidents());
   });
 
   it('drops entries it cannot read, but never a whole missing list', () => {
     expect(
-      parseDeviceIncidents({ ...current(), incidents: [{ id: 1 }], maintenance: [null] }),
+      parseDeviceIncidents({ ...incidents(), incidents: [{ id: 1 }], maintenance: [null] }),
     ).toMatchObject({ incidents: [], maintenance: [] });
     for (const value of [
-      { ...current(), incidents: undefined },
-      { ...current(), maintenance: undefined },
-      { ...current(), version: 2 },
+      { ...incidents(), incidents: undefined },
+      { ...incidents(), maintenance: undefined },
+      { ...incidents(), version: 2 },
     ])
       expect(parseDeviceIncidents(value)).toBeNull();
   });

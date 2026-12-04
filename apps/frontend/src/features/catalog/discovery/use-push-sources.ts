@@ -65,9 +65,9 @@ export function usePushSources(onImported: () => void | Promise<void>) {
     try {
       await work();
     } catch (failure) {
-      const message = failure instanceof Error ? failure.message : t('push.failed');
-      setError(message);
-      toast.error(message);
+      const text = failure instanceof Error ? failure.message : t('push.failed');
+      setError(text);
+      toast.error(text);
     } finally {
       setBusy(false);
     }

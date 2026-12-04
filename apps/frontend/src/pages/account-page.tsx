@@ -184,14 +184,14 @@ export function AccountPage({
         <>
           <ResponsiveDialog
             open={panel === 'profile'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.profile')}
           >
             <ProfileForm embedded profile={profile} onChange={onProfileChange} onDone={close} />
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'password'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.password')}
           >
             <PasswordForm
@@ -204,7 +204,7 @@ export function AccountPage({
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'twoFactor'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.twoFactor')}
             locked={locked}
           >
@@ -221,7 +221,7 @@ export function AccountPage({
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'passkeys'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.passkeys')}
           >
             <PasskeysForm
@@ -235,7 +235,7 @@ export function AccountPage({
           {oidc.account && (
             <ResponsiveDialog
               open={panel === 'oidc'}
-              onOpenChange={(open) => !open && close()}
+              onOpenChange={(shown) => !shown && close()}
               title={t('account.oidc')}
               size="form"
             >

@@ -233,7 +233,7 @@ export function registerOidcSettingsRoutes(
   });
 
   registerRoute(app, oidcSettings.preferences, async ({ body, request, reply }) => {
-    const { password: given, ...changes } = body;
+    const { password: given, ...requested } = body;
     const session = await confirmed(request, reply, given, 'oidc-config');
     if (!session) return reply;
     const done = await inTurn(() => {
@@ -243,16 +243,16 @@ export function registerOidcSettingsRoutes(
       }
       const preferences = manager.preferences();
       if (
-        changes.autoRedirect &&
+        requested.autoRedirect &&
         !preferences.autoRedirect &&
-        ((changes.disabled ?? preferences.disabled) ||
+        ((requested.disabled ?? preferences.disabled) ||
           !linkedToCurrent() ||
           manager.health().status === 'failing')
       ) {
         void reply.code(409).send(errorBody('oidc-auto-unavailable'));
         return false;
       }
-      manager.savePreferences(changes);
+      manager.savePreferences(requested);
       record(request, session.userId, 'preferences');
       return true;
     });

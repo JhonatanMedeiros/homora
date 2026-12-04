@@ -59,8 +59,8 @@ export function SettingsScreen() {
   }
 
   function chooseWidgets(value: string) {
-    const scope = scopeOf(value);
-    savePreferences({ widgets: scope });
+    const choice = scopeOf(value);
+    savePreferences({ widgets: choice });
     setChosen((count) => count + 1);
     void refreshWidgets().catch((error: unknown) => console.warn(error));
   }

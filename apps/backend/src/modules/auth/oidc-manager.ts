@@ -86,8 +86,8 @@ export function createOidcManager({
   }
 
   function preferences(): OidcPreferences {
-    const stored = row()?.preferences;
-    return preferencesSchema.parse(stored ? JSON.parse(stored) : {});
+    const sealed = row()?.preferences;
+    return preferencesSchema.parse(sealed ? JSON.parse(sealed) : {});
   }
 
   /** The saved provider and draft; `unreadable` instead of falling back to another provider. */

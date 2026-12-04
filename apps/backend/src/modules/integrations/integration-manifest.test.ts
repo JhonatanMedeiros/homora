@@ -228,23 +228,23 @@ describe('registry as the single source of truth', () => {
     expect(publicFieldKeys).toEqual(expect.arrayContaining(['entityId', 'slug', 'username']));
   });
   it('validates connection input and proposals against the registered types only', () => {
-    const base = { name: 'X', url: 'https://x.test' };
-    expect(createConnectionSchema.safeParse({ ...base, type: 'jellyfin' }).success).toBe(true);
-    expect(createConnectionSchema.safeParse({ ...base, type: 'made-up' }).success).toBe(false);
+    const fields = { name: 'X', url: 'https://x.test' };
+    expect(createConnectionSchema.safeParse({ ...fields, type: 'jellyfin' }).success).toBe(true);
+    expect(createConnectionSchema.safeParse({ ...fields, type: 'made-up' }).success).toBe(false);
     expect(
-      createConnectionSchema.safeParse({ ...base, type: 'jellyfin', other: 'x' }).success,
+      createConnectionSchema.safeParse({ ...fields, type: 'jellyfin', other: 'x' }).success,
     ).toBe(false);
-    expect(connectionSetupSchema.safeParse({ ...base, type: 'made-up' }).success).toBe(false);
+    expect(connectionSetupSchema.safeParse({ ...fields, type: 'made-up' }).success).toBe(false);
     expect(
       connectionSetupSchema.safeParse({
-        ...base,
+        ...fields,
         type: 'home-assistant',
         url: 'http://x.test',
         entityId: 'sensor.a',
       }).success,
     ).toBe(false);
     expect(
-      connectionSetupSchema.safeParse({ ...base, type: 'uptime-kuma', slug: 'home' }).success,
+      connectionSetupSchema.safeParse({ ...fields, type: 'uptime-kuma', slug: 'home' }).success,
     ).toBe(true);
   });
 });

@@ -104,13 +104,13 @@ export function createAuth({
   const { countUsers } = rows;
   // Outlives the rebuilds below, so saving the provider never resets the attempt limits.
   const rateLimitStorage = createRateLimitStorage();
-  const buildInstance = (oidc: OidcConfig | undefined) =>
+  const buildInstance = (oidcConfig: OidcConfig | undefined) =>
     betterAuth({
       appName: 'Homora',
       database: sqlite,
       secret,
       // The provider redirects back to this origin, so it is the configured one when OIDC is on.
-      baseURL: oidc?.redirectOrigin ?? `http://localhost:${webPort}`,
+      baseURL: oidcConfig?.redirectOrigin ?? `http://localhost:${webPort}`,
       basePath: AUTH_BASE_PATH,
       trustedOrigins: [
         `http://127.0.0.1:${webPort}`,
@@ -130,13 +130,13 @@ export function createAuth({
         }),
         // Without a configured provider the plugin has nothing to register and adds no route use.
         genericOAuth({
-          config: oidc
+          config: oidcConfig
             ? [
                 {
-                  providerId: oidcProviderId(oidc.issuer),
-                  discoveryUrl: oidcDiscoveryUrl(oidc.issuer),
-                  clientId: oidc.clientId,
-                  clientSecret: oidc.clientSecret,
+                  providerId: oidcProviderId(oidcConfig.issuer),
+                  discoveryUrl: oidcDiscoveryUrl(oidcConfig.issuer),
+                  clientId: oidcConfig.clientId,
+                  clientSecret: oidcConfig.clientSecret,
                   // The e-mail claim is only asked for because the library requires one; it never
                   // decides who may sign in (implicit linking is off, below).
                   scopes: ['openid', 'email', 'profile'],
@@ -181,7 +181,7 @@ export function createAuth({
           allowDifferentEmails: true,
           // The administrator chose this provider: without it the library refuses an explicit link
           // whose e-mail the provider did not verify. It does not permit implicit linking.
-          trustedProviders: oidc ? [oidcProviderId(oidc.issuer)] : [],
+          trustedProviders: oidcConfig ? [oidcProviderId(oidcConfig.issuer)] : [],
         },
         encryptOAuthTokens: true,
       },
@@ -239,7 +239,7 @@ export function createAuth({
             before: async (session, context) => {
               // A callback still running when its provider was replaced or switched off must not
               // sign in: its instance is no longer the current one.
-              if (context?.path?.startsWith(OIDC_CALLBACK_PREFIX) && oidc !== provider)
+              if (context?.path?.startsWith(OIDC_CALLBACK_PREFIX) && oidcConfig !== provider)
                 return false;
               const expiresAt = async () => {
                 if (context?.path === '/sign-in/email')
@@ -282,7 +282,7 @@ export function createAuth({
               // Nor may a callback outlive its provider and leave a link behind.
               if (
                 account.providerId.startsWith('oidc-') &&
-                (oidc !== provider || oidcLinks().length > 0)
+                (oidcConfig !== provider || oidcLinks().length > 0)
               )
                 return false;
               return { data: withoutProviderTokens(account) };
@@ -357,28 +357,28 @@ export function createAuth({
   let setupQueue: Promise<unknown> = Promise.resolve();
 
   /** Everything OIDC for one provider, bound to the instance that was built with it. */
-  const oidcFor = (oidc: OidcConfig) => ({
-    config: oidc,
-    providerId: oidcProviderId(oidc.issuer),
+  const oidcFor = (oidcConfig: OidcConfig) => ({
+    config: oidcConfig,
+    providerId: oidcProviderId(oidcConfig.issuer),
     async start(headers: IncomingHttpHeaders, mode: 'login' | 'link') {
-      const instance = await ready();
+      const readyInstance = await ready();
       const input = { headers: fromNodeHeaders(headers), returnHeaders: true as const };
-      const provider = oidcProviderId(oidc.issuer);
+      const providerId = oidcProviderId(oidcConfig.issuer);
       const result =
         mode === 'login'
-          ? await instance.api.signInSocial({
+          ? await readyInstance.api.signInSocial({
               ...input,
               body: {
-                provider,
+                provider: providerId,
                 callbackURL: '/',
                 errorCallbackURL: '/login',
                 disableRedirect: true,
               },
             })
-          : await instance.api.linkSocialAccount({
+          : await readyInstance.api.linkSocialAccount({
               ...input,
               body: {
-                provider,
+                provider: providerId,
                 callbackURL: '/account?oidc=linked',
                 errorCallbackURL: '/account',
                 disableRedirect: true,
@@ -386,9 +386,9 @@ export function createAuth({
             });
       // ID tokens are verified against the issuer discovery reports: it must be the configured
       // one, or the configuration points somewhere other than the operator wrote.
-      const { socialProviders } = await instance.$context;
-      const discovered = socialProviders.find(({ id }) => id === provider)?.issuer;
-      if (discovered !== oidc.issuer)
+      const { socialProviders } = await readyInstance.$context;
+      const discovered = socialProviders.find(({ id }) => id === providerId)?.issuer;
+      if (discovered !== oidcConfig.issuer)
         throw new Error(
           `The discovery document reports the issuer "${discovered}", not HOMORA_OIDC_ISSUER.`,
         );

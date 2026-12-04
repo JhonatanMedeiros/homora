@@ -87,11 +87,11 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
     // Show the new order at once; the request below reloads the stored one.
     setWidgets((rows) => {
       const slots = rows.flatMap((row, i) => (row.pageId === pageId ? [i] : []));
-      const next = [...rows];
+      const ordered = [...rows];
       ids.forEach((widgetId, i) => {
-        next[slots[i]!] = rows.find((row) => row.id === widgetId)!;
+        ordered[slots[i]!] = rows.find((row) => row.id === widgetId)!;
       });
-      return next;
+      return ordered;
     });
     void change(() => api.request(pageWidgets.order, { body: { pageId, ids } })).then((ok) => {
       if (!ok) void reload();

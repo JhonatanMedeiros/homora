@@ -60,12 +60,12 @@ it('finds everything that may break when some services stop', () => {
 });
 
 it('lists the path of dependencies that leads to a service, outermost first', () => {
-  const deps = [
+  const chain = [
     { serviceId: 3, dependsOnId: 2 },
     { serviceId: 2, dependsOnId: 1 },
   ];
-  expect(upstreamChain(3, deps)).toEqual([1, 2, 3]);
-  expect(upstreamChain(1, deps)).toEqual([1]);
+  expect(upstreamChain(3, chain)).toEqual([1, 2, 3]);
+  expect(upstreamChain(1, chain)).toEqual([1]);
 });
 
 it('stops at a repeat so a cycle never loops', () => {

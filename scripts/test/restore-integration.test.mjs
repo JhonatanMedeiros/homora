@@ -136,9 +136,9 @@ test('restores database (with its administrator account), key and integration to
         .prepare('SELECT secret_ref FROM integration_instances WHERE type = ?')
         .get('home-assistant');
       assert.ok(row?.secret_ref);
-      const credentials = JSON.parse(restoredVault.unseal(row.secret_ref));
-      assert.equal(credentials.secret, 'dummy-ha-secret');
-      assert.equal(credentials.ca, rootCertificates[0]);
+      const restoredCredentials = JSON.parse(restoredVault.unseal(row.secret_ref));
+      assert.equal(restoredCredentials.secret, 'dummy-ha-secret');
+      assert.equal(restoredCredentials.ca, rootCertificates[0]);
     } finally {
       inspectDb.close();
     }
