@@ -160,7 +160,7 @@ Store a response sample under `packages/integrations/src/integrations/<type>/fix
 
 ```json
 {
-  "_source": { "kind": "...", "docs": "<official doc URL>", "note": "<what was checked and when>" },
+  "source": { "kind": "...", "docs": "<official doc URL>", "note": "<what was checked and when>" },
   "body": {}
 }
 ```

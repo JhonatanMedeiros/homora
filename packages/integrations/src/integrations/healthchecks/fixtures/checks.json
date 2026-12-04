@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample following the documented response of GET /api/v3/checks/ with a read-only API key",
     "docs": "https://healthchecks.io/docs/api/",
     "note": "Read on 2026-11-15: authentication is the X-Api-Key header; a read-only key omits uuid, ping_url, update_url, pause_url, resume_url and channels and adds unique_key; status is one of new, up, grace, down, paused; the list is not paginated. Not recorded from a live instance."

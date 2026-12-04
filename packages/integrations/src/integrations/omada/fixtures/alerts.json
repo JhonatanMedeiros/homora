@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written",
     "docs": "https://use1-omada-northbound.tplinkcloud.com/doc.html",
     "note": "GET /sites/{siteId}/logs/alerts with filters.resolved=false; totalRows is the filtered count, alertLogStat is ignored. Synthetic: field names follow the Omada Open API v1 schema (checked against the captured 6.2.10 specification); every identifier, MAC and value is invented. Not a recording. alertLogStat is deliberately unfiltered (4 unresolved, 6 resolved)."

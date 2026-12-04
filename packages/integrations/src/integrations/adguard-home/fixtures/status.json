@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample",
     "docs": "https://github.com/AdguardTeam/AdGuardHome/tree/master/openapi",
     "note": "Field names follow the documented endpoint and the adapter's parser; not recorded from a live instance and not re-verified against the docs in this change."

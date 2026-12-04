@@ -121,13 +121,6 @@
     "packages/widgets/src/widgets/rss-feed/parser.ts": 1,
     "scripts/create-widget.mjs": 1
   },
-  "eslint(no-underscore-dangle)": {
-    "apps/backend/src/modules/integrations/integration-test-support.ts": 2,
-    "packages/icons/generate-lucide.mjs": 2,
-    "packages/integrations/src/integrations/omada/contract.test.ts": 2,
-    "packages/integrations/test-support/integration-test-support.ts": 2,
-    "scripts/test/two-factor-recovery.test.mjs": 1
-  },
   "import(max-dependencies)": {
     "apps/backend/bench/run.ts": 1,
     "apps/backend/src/app.ts": 1,

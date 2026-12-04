@@ -20,7 +20,8 @@ const icons = {};
 async function drawing(name) {
   const file = join(lucide, `dist/esm/icons/${name}.mjs`);
   const module = await import(pathToFileURL(file).href);
-  if (module.__iconData) return module.__iconData.node;
+  const iconData = module['__iconData'];
+  if (iconData) return iconData.node;
   const next = /from '\.\/([a-z0-9-]+)\.mjs'/.exec(readFileSync(file, 'utf8'))?.[1];
   if (!next) throw new Error(`No drawing for ${name}`);
   return drawing(next);

@@ -21,7 +21,7 @@ export async function createIntegration(root, id, kind) {
       ? `import type { IntegrationManifest } from '../../integration-manifest.js';\nimport { urlField } from '../fields.js';\n\n// TODO: replace the illustrative endpoint, response and display before registration.\nexport const ${symbol}: IntegrationManifest = {\n  kind: 'manifest',\n${identity}\n  auth: { type: 'none' },\n  requests: [{ id: 'summary', path: '/example' }],\n  extract: [{ op: 'pick', out: 'name', path: ['name'], type: 'string', maxLength: 128 }],\n  display: { summary: { text: '{name}' }, stats: [{ label: 'Name', value: '{name}' }] },\n};\n`
       : `import type { CodeDefinition } from '../../integration-manifest.js';\nimport { urlField } from '../fields.js';\n\n// TODO: describe the real fields and capabilities before registration.\nexport const ${symbol}: CodeDefinition = {\n  kind: 'code',\n${identity}\n  display: 'custom',\n};\n`;
   const fixture = {
-    _source: {
+    source: {
       kind: 'illustrative',
       docs: 'TODO: link to official documentation or describe a sanitized live recording',
       note: 'Placeholder only; replace with a sourced, sanitized response before registration.',

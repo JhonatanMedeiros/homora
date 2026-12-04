@@ -12,7 +12,6 @@ export const ratchet = {
   'unicorn/prefer-event-target': 'warn',
   'react/no-object-type-as-default-prop': 'warn',
   'eslint/max-depth': 'warn',
-  'eslint/no-underscore-dangle': 'warn',
   'unicorn/no-useless-undefined': 'warn',
   'oxc/no-map-spread': 'warn',
   'unicorn/no-array-callback-reference': 'warn',
