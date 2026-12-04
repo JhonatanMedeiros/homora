@@ -43,6 +43,8 @@ import { registerIncidentInvestigationRoutes } from './routes/incident-investiga
 import { registerOperationalSummaryRoutes } from './routes/operational-summary.js';
 import { registerMonitoringCoverageRoutes } from './routes/monitoring-coverage.js';
 import { registerInboxRoutes } from './routes/inbox.js';
+import { createOnboarding } from './onboarding/onboarding.js';
+import { registerOnboardingRoutes } from './routes/onboarding.js';
 import { registerHostSuggestionRoutes } from './routes/host-suggestions.js';
 import { registerResourceLinkRoutes } from './routes/resource-links.js';
 import { registerServiceDependencyRoutes } from './routes/service-dependencies.js';
@@ -275,6 +277,7 @@ export function createApp(
   );
   registerNotificationRoutes(app, notifications);
   registerInboxRoutes(app, inbox);
+  registerOnboardingRoutes(app, createOnboarding(sqlite));
   registerPageRoutes(app, createPages(sqlite), auth, audit);
   registerPageWidgetRoutes(app, sqlite);
   registerSummaryLayoutRoutes(app, sqlite);

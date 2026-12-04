@@ -2,6 +2,7 @@ import { UPTIME_RANGES } from '@homora/shared';
 import { Switch } from '@homora/ui/switch';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n';
+import { OnboardingSettings } from '@/features/onboarding/onboarding-settings';
 import { PagesSettings } from './pages-settings';
 import { Segmented } from './segmented';
 import { SettingRow, SettingsGroup } from './setting-row';
@@ -85,6 +86,8 @@ export function HomeSettings({ onChanged }: { onChanged?: () => void | Promise<v
           />
         </SettingRow>
       </SettingsGroup>
+
+      <OnboardingSettings />
 
       <PagesSettings onChanged={onChanged} />
     </div>

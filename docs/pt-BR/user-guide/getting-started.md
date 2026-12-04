@@ -24,6 +24,8 @@ Na primeira visita, informe nome, e-mail e senha com pelo menos oito caracteres.
 
 ![Tela de acesso ao Homora](../../screenshots/login.png)
 
+Depois de entrar, a Home mostra a lista **Primeiros passos**. Cada passo é marcado quando o Homora vê que ele foi feito (existe um serviço, um canal de notificação está ativo e assim por diante), então uma instalação existente já começa com o que tem. Os passos opcionais, como conectar o Proxmox ou parear o app do celular, oferecem **Não uso isso**. Oculte a lista com **Ocultar** e traga-a de volta em **Configurações → Início e páginas → Primeiros passos**. Ela também some sozinha quando todos os passos estão concluídos ou pulados.
+
 ## Adicione um serviço
 
 1. No dashboard, escolha **Adicionar seu primeiro serviço** e informe nome, URL e categoria. Uma categoria nova cria um grupo.
