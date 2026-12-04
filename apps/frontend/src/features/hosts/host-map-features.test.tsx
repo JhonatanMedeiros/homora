@@ -238,7 +238,15 @@ it('turns the arrow red when what a service depends on is down', () => {
 });
 
 function mockSuggestions(body: object, ok = true) {
-  const fetchMock = vi.fn(async () => ({ ok, json: async () => body }) as Response);
+  // Writes answer what the server answers: the saved link or dismissal.
+  const fetchMock = vi.fn(
+    async (_url: string, init?: RequestInit) =>
+      ({
+        ok,
+        json: async () =>
+          init?.method ? { host: null, hostExternal: false, dismissed: true } : body,
+      }) as Response,
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }

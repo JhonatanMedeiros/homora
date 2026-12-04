@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { SKIPPABLE_STEPS, type Appearance, type OnboardingState } from '@homora/shared';
-import { anyOf, dto, okResponse } from './common.js';
+import type {
+  WeatherGeocodeResponse,
+  WeatherObservation,
+  WeatherProviderSummary,
+} from '@homora/widgets';
+import { dto, listOf, okResponse } from './common.js';
 import { defineRoute } from './route.js';
 
 export type AppearanceView = { appearance: Appearance };
@@ -127,15 +132,12 @@ export const releaseNotes = {
   }),
 };
 
-/** Weather answers have the shapes the weather widget declares; it reads them. */
-const weatherData = anyOf<unknown>();
-
 export const weather = {
   providers: defineRoute({
     method: 'GET',
     path: '/api/weather/providers',
     access: 'session',
-    response: weatherData,
+    response: listOf<WeatherProviderSummary>(),
   }),
   /** Stores a provider's API key; it is never read back. */
   setKey: defineRoute({
@@ -145,7 +147,7 @@ export const weather = {
     params: z.strictObject({ provider: z.string() }),
     body: z.object({ apiKey: z.string().trim().min(1).max(256) }).strict(),
     invalid: 'invalid-weather-api-key',
-    response: weatherData,
+    response: dto<WeatherProviderSummary>(),
     errors: ['invalid-weather-provider'],
   }),
   clearKey: defineRoute({
@@ -168,7 +170,7 @@ export const weather = {
       })
       .strict(),
     invalid: 'invalid-query',
-    response: weatherData,
+    response: dto<WeatherGeocodeResponse>(),
   }),
   forecast: defineRoute({
     method: 'GET',
@@ -184,6 +186,6 @@ export const weather = {
       })
       .strict(),
     invalid: 'invalid-query',
-    response: weatherData,
+    response: dto<WeatherObservation>(),
   }),
 };

@@ -1,3 +1,5 @@
+import { pageWidgets } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { MoreHorizontal } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import {
@@ -75,7 +77,7 @@ export function PageWidgetCard({
   setChosen: (value: boolean) => void;
   setDraft: (draft: WidgetDraft | null) => void;
   setRemoving: (item: PageWidget | null) => void;
-  change: (url: string, method: string, body?: unknown) => Promise<boolean>;
+  change: (write: () => Promise<unknown>) => Promise<boolean>;
 }) {
   const ui = getWidgetUI(item.type);
   const config = item.version === 1 ? ui?.parse(item.config) : null;
@@ -122,14 +124,19 @@ export function PageWidgetCard({
     });
   };
   const movePage = (target: number) =>
-    void change(`/api/page-widgets/${item.id}`, 'PUT', {
-      pageId: target,
-      type: item.type,
-      name: item.name,
-      connectionId: item.connectionId,
-      config: ui ? item.config : {},
-      size: item.size,
-    });
+    void change(() =>
+      api.request(pageWidgets.update, {
+        params: { id: String(item.id) },
+        body: {
+          pageId: target,
+          type: item.type,
+          name: item.name,
+          connectionId: item.connectionId,
+          config: ui ? item.config : {},
+          size: item.size,
+        },
+      }),
+    );
   if (!showHidden && item.version === 1 && ui?.isHidden?.(item.config, visibilityNow)) return null;
   return (
     <div

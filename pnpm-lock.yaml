@@ -564,6 +564,9 @@ importers:
       '@homora/utils':
         specifier: workspace:*
         version: link:../utils
+      '@homora/widgets':
+        specifier: workspace:*
+        version: link:../widgets
       zod:
         specifier: 4.6.7
         version: 4.6.7

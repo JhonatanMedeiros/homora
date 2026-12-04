@@ -1,3 +1,5 @@
+import { dependencies as dependencyRoutes } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { useEffect, useState } from 'react';
 import { potentialDependents, type Dependency } from '@homora/shared';
 import { Button } from '@homora/ui/button';
@@ -29,25 +31,19 @@ export function ImpactConsultation({
     const controller = new AbortController();
     setState('loading');
     setValue(null);
-    void fetch('/api/service-dependencies', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('unavailable');
-        const data: unknown = await response.json();
-        if (
-          !Array.isArray(data) ||
-          !data.every((row: unknown) => {
-            if (!row || typeof row !== 'object') return false;
-            const item = row as Record<string, unknown>;
-            return (
-              Number.isSafeInteger(item.serviceId) &&
-              Number(item.serviceId) > 0 &&
-              Number.isSafeInteger(item.dependsOnId) &&
-              Number(item.dependsOnId) > 0
-            );
-          })
-        )
-          throw new Error('invalid');
-        return data as Dependency[];
+    void api
+      .request(dependencyRoutes.list, { signal: controller.signal })
+      .then((data) => {
+        // The impact is computed from these ids: a malformed edge would invent a dependency.
+        const valid = data.every(
+          (item) =>
+            Number.isSafeInteger(item.serviceId) &&
+            item.serviceId > 0 &&
+            Number.isSafeInteger(item.dependsOnId) &&
+            item.dependsOnId > 0,
+        );
+        if (!valid) throw new Error('invalid');
+        return data;
       })
       .then((edges) => {
         if (!controller.signal.aborted) {

@@ -50,9 +50,16 @@ beforeEach(() => {
     vi.fn(async (url: string, init?: RequestInit) => {
       if (init?.method)
         calls.push({ url, method: init.method, body: JSON.parse(String(init.body)) });
-      return url === '/api/host-suggestions'
-        ? new Response(JSON.stringify(suggestions))
-        : new Response('{}');
+      if (url === '/api/host-suggestions') return new Response(JSON.stringify(suggestions));
+      // What the server answers to each write.
+      const sent = JSON.parse(String(init?.body)) as { host?: unknown; dismissed?: boolean };
+      return new Response(
+        JSON.stringify(
+          url.endsWith('/host-suggestion-dismissal')
+            ? { dismissed: sent.dismissed }
+            : { host: sent.host, hostExternal: false },
+        ),
+      );
     }),
   );
 });

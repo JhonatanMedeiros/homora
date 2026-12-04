@@ -1,29 +1,26 @@
 import { getWidget } from '@homora/widgets/registry';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { widgetStats, type Connection } from '@/features/connections/connection-model';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { integrations, pageWidgets, type PageWidget } from '@homora/contracts';
+import { widgetStats } from '@/features/connections/connection-model';
+import { readConnection } from '@/features/connections/connection-reading';
 import type { CardWidgetState } from './use-card-widgets';
 import { t } from '@/i18n';
 import { getWidgetUI } from './widget-ui-registry';
-import { listOf, objectOf, readJson } from '@/lib/response';
 import { usePolling } from '@/hooks/use-polling';
+import { api } from '@/lib/api-client';
+import { fetchApi, setApiData, useApiQuery } from '@/lib/server-state';
 
-export type PageWidget = {
-  id: number;
-  pageId: number;
-  type: string;
-  name: string;
-  config: unknown;
-  connectionId: number | null;
-  position: number;
-  version: number;
-  size: 'normal' | 'wide';
-};
+export type { PageWidget };
+const none: never[] = [];
 
 /** Widgets to add and remove that an editor has not saved yet. */
 export type PendingWidgets = { add: PageWidget[]; remove: number[] };
 
 export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
-  const [saved, setWidgets] = useState<PageWidget[]>([]);
+  const widgetQuery = useApiQuery(pageWidgets.list);
+  const connectionQuery = useApiQuery(integrations.connections);
+  const saved: PageWidget[] = widgetQuery.data ?? none;
+  const connections = connectionQuery.data ?? none;
   const add = pending?.add;
   const remove = pending?.remove;
   /** The widgets as they will be once the pending edit is saved. */
@@ -34,45 +31,27 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
         : saved,
     [saved, add, remove],
   );
-  const [connections, setConnections] = useState<Connection[]>([]);
   const [readings, setReadings] = useState<Record<number, CardWidgetState>>({});
   /** Last good reading of each widget, so a failing connection shows old data marked as such. */
   const lastGood = useRef<Record<number, CardWidgetState & { status: 'ready' }>>({});
-  const [error, setError] = useState('');
+  const [writeError, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const loading = widgetQuery.isPending || connectionQuery.isPending;
   /** The widgets of the page could not be read, so what is shown may be missing some. */
-  const [loadFailed, setLoadFailed] = useState(false);
+  const loadFailed = widgetQuery.isError || connectionQuery.isError;
+  const error = writeError || (loadFailed ? t('pageWidgets.loadFailed') : '');
+  /** Reads the widgets again; rejects when they could not be read. */
   const reload = useCallback(async () => {
-    const response = await fetch('/api/page-widgets');
-    if (!response.ok) throw new Error();
-    setWidgets(await readJson(response, listOf(objectOf<PageWidget>({ id: 'number' }))));
-    setLoadFailed(false);
+    await fetchApi(pageWidgets.list);
   }, []);
-  useEffect(() => {
-    let active = true;
-    void Promise.all([
-      // Initial load synchronizes this view with the server.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      reload(),
-      fetch('/api/connections').then((response) => (response.ok ? response.json() : [])),
-    ])
-      .then(([, rows]) => {
-        if (active) setConnections(rows as Connection[]);
-      })
-      .catch(() => {
-        if (!active) return;
-        setError(t('pageWidgets.loadFailed'));
-        setLoadFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [reload]);
-  const connectedPollKey = useMemo(() => ({ widgets, connections }), [widgets, connections]);
+  const setWidgets = (update: (rows: PageWidget[]) => PageWidget[]) =>
+    setApiData(pageWidgets.list, undefined, (rows) => update(rows ?? []));
+  // A write reads the connections again even when the widget list it returns is unchanged.
+  const [written, setWritten] = useState(0);
+  const connectedPollKey = useMemo(
+    () => ({ widgets, connections, written }),
+    [widgets, connections, written],
+  );
   usePolling(
     async (signal) => {
       const connected = widgets.filter(
@@ -90,11 +69,12 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
         ].map(async (key) => {
           const [id, endpoint] = key.split(':');
           try {
-            const response = await fetch(`/api/connections/${id}/${endpoint}`, {
+            const reading = await readConnection(
+              Number(id),
               signal,
-            });
-            if (!response.ok) throw new Error();
-            results.set(key, (await readJson(response, objectOf<{ data: unknown }>())).data);
+              endpoint === 'resources' ? 'resources' : 'data',
+            );
+            results.set(key, reading.data);
           } catch {
             results.set(key, null);
           }
@@ -146,18 +126,14 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
     { resetKey: connectedPollKey },
   );
   const current = widgets.filter((item) => item.pageId === pageId);
-  async function change(url: string, method: string, body?: unknown) {
+  /** Runs one write, then reads the widgets again; false when it failed. */
+  async function change(write: () => Promise<unknown>) {
     if (busy) return false;
     setBusy(true);
     try {
-      const response = await fetch(url, {
-        method,
-        ...(body === undefined
-          ? {}
-          : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-      });
-      if (!response.ok) throw new Error();
+      await write();
       await reload();
+      setWritten((value) => value + 1);
       setError('');
       return true;
     } catch {
@@ -184,7 +160,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
       });
       return next;
     });
-    void change('/api/page-widgets/order', 'PUT', { pageId, ids }).then((ok) => {
+    void change(() => api.request(pageWidgets.order, { body: { pageId, ids } })).then((ok) => {
       if (!ok) void reload();
     });
   };

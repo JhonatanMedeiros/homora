@@ -9,29 +9,11 @@ import {
 } from '@homora/integrations';
 const widgets = createWidgetRenderer(tOr);
 export type Kind = string;
-export type LastTest = { at: number; result: string };
-export type Connection = {
-  id: number;
-  type: Kind;
-  name: string;
-  url: string;
-  allowPrivate: boolean;
-  hasSecret: boolean;
-  hasCa: boolean;
-  /** Result of the last explicit test; null until the connection is tested. */
-  lastTest?: LastTest | null;
-  /** Public fields declared by the integration definition (entityId, username, slug, ...). */
-  [field: string]: string | number | boolean | LastTest | null | undefined;
-};
+import type { Connection, IntegrationWidget, LastTest } from '@homora/contracts';
+
+export type { Connection, IntegrationWidget, LastTest };
 /** Widget types are supplied by the integration catalog. */
 export type WidgetKind = Kind;
-export type IntegrationWidget = {
-  id: number;
-  integrationId: number;
-  type: WidgetKind;
-  name: string;
-  serviceId: number | null;
-};
 export type { WidgetStat } from '@homora/integrations/frontend';
 export type CardRef = { id: number; name: string; url: string };
 export type GroupRef = { id: number; name: string };

@@ -421,7 +421,10 @@ it('scopes a Proxmox connection to a node picked from its inventory, and can cle
       if (url === '/api/connections/1/guests')
         return {
           ok: true,
-          json: async () => ({ nodes: [{ name: 'pve1' }, { name: 'pve2' }], guests: [] }),
+          json: async () => ({
+            data: { nodes: [{ name: 'pve1' }, { name: 'pve2' }], guests: [] },
+            checkedAt: '2026-12-04T00:00:00.000Z',
+          }),
         };
       if (url === '/api/connections')
         return {

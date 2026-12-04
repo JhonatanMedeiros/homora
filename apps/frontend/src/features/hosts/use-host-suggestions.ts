@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import type { HostLink } from '@homora/shared';
 import type { CardSuggestion } from '@/features/hosts/host-suggestion-model';
-import { objectOf, readJson } from '@/lib/response';
+import { hostSuggestions, services } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export type {
   CardSuggestion,
@@ -10,8 +11,6 @@ export type {
 } from '@/features/hosts/host-suggestion-model';
 
 export type { GuestType } from '@homora/integrations';
-
-const json = { 'Content-Type': 'application/json' };
 
 /** Loads suggested hosts on demand only: building them reads guest configurations from external systems. */
 export function useHostSuggestions() {
@@ -22,15 +21,7 @@ export function useHostSuggestions() {
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const response = await fetch('/api/host-suggestions');
-      if (!response.ok) throw new Error();
-      const body = await readJson(
-        response,
-        objectOf<{ suggestions: CardSuggestion[]; unavailableConnections: number[] }>({
-          suggestions: 'array',
-          unavailableConnections: 'array',
-        }),
-      );
+      const body = await api.request(hostSuggestions.list);
       setItems(body.suggestions);
       setPartial(body.unavailableConnections.length > 0);
       setStatus('ready');
@@ -40,21 +31,19 @@ export function useHostSuggestions() {
   }, []);
 
   const link = useCallback(async (serviceId: number, host: HostLink | null) => {
-    const response = await fetch(`/api/services/${serviceId}/host`, {
-      method: 'PUT',
-      headers: json,
-      body: JSON.stringify({ host }),
-    });
-    return response.ok;
+    return api.request(services.setHost, { params: { id: serviceId }, body: { host } }).then(
+      () => true,
+      () => false,
+    );
   }, []);
 
   const dismiss = useCallback(async (serviceId: number, host: HostLink, dismissed: boolean) => {
-    const response = await fetch(`/api/services/${serviceId}/host-suggestion-dismissal`, {
-      method: 'PUT',
-      headers: json,
-      body: JSON.stringify({ host, dismissed }),
-    });
-    return response.ok;
+    return api
+      .request(hostSuggestions.dismiss, { params: { id: serviceId }, body: { host, dismissed } })
+      .then(
+        () => true,
+        () => false,
+      );
   }, []);
 
   return { items, status, partial, load, link, dismiss };

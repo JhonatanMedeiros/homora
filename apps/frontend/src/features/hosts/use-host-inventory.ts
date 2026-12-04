@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasInventoryDomain } from '@homora/integrations';
 import type {
   HostConnection,
@@ -7,10 +7,11 @@ import type {
   HostInventory,
   HostNode,
 } from '@/features/hosts/hosts';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import { integrations } from '@homora/contracts';
+import { isRecord } from '@homora/utils';
+import { readConnection } from '@/features/connections/connection-reading';
+import { useApiQuery } from '@/lib/server-state';
 import { usePolling } from '@/hooks/use-polling';
-
-type Connection = { id: number; name: string; type: string };
 
 /**
  * host inventory connections and their guest inventory. The inventory (names and ids) is fetched from
@@ -18,55 +19,31 @@ type Connection = { id: number; name: string; type: string };
  * in memory; the backend caches it for 30 s, so repeated calls do not query the external system.
  */
 export function useHostInventory(enabled: boolean, needed: number[]) {
-  const [connections, setConnections] = useState<HostConnection[]>([]);
-  const [connectionsLoaded, setConnectionsLoaded] = useState(false);
+  // The connection list is local (no external call), so it is always read; guest data is not.
+  const connectionQuery = useApiQuery(integrations.connections);
+  const connectionsLoaded = !connectionQuery.isPending;
+  const connections = useMemo<HostConnection[]>(
+    () =>
+      (connectionQuery.data ?? [])
+        .filter((row) => hasInventoryDomain(row.type, 'hosts'))
+        .map(({ id, name }) => ({ id, name })),
+    [connectionQuery.data],
+  );
   const [inventories, setInventories] = useState<HostInventories>({});
   const requested = useRef(new Set<number>());
-
-  // The connection list is local (no external call), so it is always read; guest data is not.
-  useEffect(() => {
-    let active = true;
-    fetch('/api/connections')
-      .then((response) =>
-        response.ok ? readJson(response, listOf(objectOf<Connection>({ id: 'number' }))) : [],
-      )
-      .then((rows) => {
-        if (!active) return;
-        setConnections(
-          rows
-            .filter((row) => hasInventoryDomain(row.type, 'hosts'))
-            .map(({ id, name }) => ({ id, name })),
-        );
-        setConnectionsLoaded(true);
-      })
-      .catch(() => {
-        if (active) setConnectionsLoaded(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const load = useCallback(async (id: number, refresh = false, silent = false) => {
     requested.current.add(id);
     if (!silent) setInventories((current) => ({ ...current, [id]: { status: 'loading' } }));
     let next: HostInventory = { status: 'error' };
     try {
-      const response = await fetch(
-        `/api/connections/${id}/guests${refresh ? '?refresh=true' : ''}`,
-      );
-      if (response.ok) {
-        const body = await readJson(
-          response,
-          objectOf<{ data?: { nodes?: unknown; guests?: unknown } }>(),
-        );
-        if (Array.isArray(body.data?.nodes) && Array.isArray(body.data?.guests))
-          next = {
-            status: 'ready',
-            nodes: body.data.nodes as HostNode[],
-            guests: body.data.guests as HostGuest[],
-          };
-      }
+      const { data } = await readConnection(id, undefined, 'guests', refresh);
+      if (isRecord(data) && Array.isArray(data.nodes) && Array.isArray(data.guests))
+        next = {
+          status: 'ready',
+          nodes: data.nodes as HostNode[],
+          guests: data.guests as HostGuest[],
+        };
     } catch {
       /* keep the error state */
     }

@@ -5,7 +5,10 @@ import {
   type IntegrationWidget,
   type WidgetStat,
 } from '@/features/connections/connection-model';
+import { integrations } from '@homora/contracts';
+import { readConnection } from '@/features/connections/connection-reading';
 import { usePolling } from '@/hooks/use-polling';
+import { api } from '@/lib/api-client';
 
 export type CardWidgetState = { widget: IntegrationWidget } & (
   | Extract<WidgetState<never>, { status: 'loading' | 'error' | 'invalid' }>
@@ -15,12 +18,6 @@ export type CardWidgetState = { widget: IntegrationWidget } & (
 );
 
 const REFRESH_MS = 60_000;
-
-async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error();
-  return response.json();
-}
 
 /**
  * Widgets attached to cards, grouped by card. Each connection is queried once per cycle,
@@ -34,9 +31,8 @@ export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetSt
     async (signal) => {
       let widgets: IntegrationWidget[];
       try {
-        const list = await getJson('/api/widgets', signal);
-        if (!Array.isArray(list)) return;
-        widgets = (list as IntegrationWidget[]).filter((item) => item.serviceId !== null);
+        const list = await api.request(integrations.widgets, { signal });
+        widgets = list.filter((item) => item.serviceId !== null);
       } catch {
         return;
       }
@@ -59,14 +55,8 @@ export function useCardWidgets(reloadKey?: unknown): Record<number, CardWidgetSt
       await Promise.all(
         [...new Set(widgets.map((widget) => widget.integrationId))].map(async (id) => {
           try {
-            const body = (await getJson(`/api/connections/${id}/data`, signal)) as {
-              data?: unknown;
-              checkedAt?: unknown;
-            };
-            results.set(id, {
-              data: body.data,
-              checkedAt: typeof body.checkedAt === 'string' ? body.checkedAt : undefined,
-            });
+            const reading = await readConnection(id, signal);
+            results.set(id, { data: reading.data, checkedAt: reading.checkedAt });
           } catch {
             results.set(id, null);
           }

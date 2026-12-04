@@ -1,3 +1,5 @@
+import { pageWidgets } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { isSummaryWidgetType, summaryOptions } from '@homora/widgets/summary';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -199,7 +201,8 @@ export function usePageWidgets({
       current={layout === 'grid' ? [item] : current}
     />
   );
-  const remove = (item: PageWidget) => void change(`/api/page-widgets/${item.id}`, 'DELETE');
+  const remove = (item: PageWidget) =>
+    void change(() => api.request(pageWidgets.remove, { params: { id: String(item.id) } }));
   const dialogs = (
     <>
       <AlertDialog
@@ -266,10 +269,10 @@ export function usePageWidgets({
             return;
           }
           const stored = id !== null && !unsaved;
-          void change(
-            stored ? `/api/page-widgets/${id}` : '/api/page-widgets',
-            stored ? 'PUT' : 'POST',
-            body,
+          void change(() =>
+            stored
+              ? api.request(pageWidgets.update, { params: { id: String(id) }, body })
+              : api.request(pageWidgets.create, { body }),
           ).then((ok) => {
             if (ok && unsaved) edits?.onDiscard(unsaved.id);
             if (ok) setDraft(null);

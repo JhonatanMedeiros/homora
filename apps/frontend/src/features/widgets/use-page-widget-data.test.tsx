@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { pageWidgets } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor, act } from '@testing-library/react';
 import { usePageWidgetData } from './use-page-widget-data';
@@ -28,7 +30,7 @@ it('deduplicates inventory reads and discards the old inventory after an error',
   const fetchMock = vi.fn(async (url: string, options?: RequestInit) => {
     if (url === '/api/page-widgets' && options?.method === 'POST') {
       fail = true;
-      return { ok: true };
+      return { ok: true, json: async () => ({ ...widgets[0], id: 3 }) };
     }
     if (url === '/api/page-widgets')
       return { ok: true, json: async () => widgets.map((widget) => ({ ...widget })) };
@@ -48,7 +50,7 @@ it('deduplicates inventory reads and discards the old inventory after an error',
     fetchMock.mock.calls.filter(([url]) => url === '/api/connections/7/resources'),
   ).toHaveLength(1);
   await act(async () => {
-    await result.current.change('/api/page-widgets', 'POST', {});
+    await result.current.change(() => api.request(pageWidgets.create, { body: {} }));
   });
   await waitFor(() => expect(result.current.readings[1]?.status).toBe('error'));
   expect(result.current.readings[2]?.status).toBe('error');

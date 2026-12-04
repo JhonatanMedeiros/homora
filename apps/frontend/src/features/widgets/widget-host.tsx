@@ -14,9 +14,6 @@ import type {
   MonitoringCertificates,
   MonitoringIncidents,
   MonitoringMaintenance,
-  WeatherGeocodeResponse,
-  WeatherObservation,
-  WeatherProviderSummary,
 } from '@homora/widgets';
 import { parseWidgetMonitoringSource } from './use-widget-monitoring-source';
 import type {
@@ -25,29 +22,51 @@ import type {
   MonitoringMaintenanceQuery,
   MonitoringTargetOption,
 } from '@homora/widgets/ui';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import {
+  groups as groupRoutes,
+  pages as pageRoutes,
+  probes as probeRoutes,
+  services as serviceRoutes,
+  weather,
+  widgetSources,
+} from '@homora/contracts';
+import { ApiError, api } from '@/lib/api-client';
 
-async function getJson(path: string, signal: AbortSignal) {
-  const response = await fetch(path, { signal });
-  if (!response.ok) throw new Error('Monitoring source failed');
-  return response.json();
-}
+/**
+ * A widget source answer. Each widget owns the shape of its sources and the source contract passes
+ * them through (ADR 0048), so the host hands the answer over as the widget declares it.
+ */
+const widgetData = <T,>(value: unknown) => value as T;
+
+const monitoringSource = async <T,>(kind: string, query: URLSearchParams, signal: AbortSignal) =>
+  widgetData<T>(
+    await api
+      .request(widgetSources.monitoring, {
+        params: { kind },
+        query: Object.fromEntries(query),
+        signal,
+      })
+      .catch(() => {
+        throw new Error('Monitoring source failed');
+      }),
+  );
+
 async function readSummary(groups: number[], pages: number[], signal: AbortSignal) {
   const query = new URLSearchParams();
   if (groups.length > 0) query.set('groups', groups.join(','));
   if (pages.length > 0) query.set('pages', pages.join(','));
-  return getJson(`/api/widget-sources/monitoring/summary?${query}`, signal);
+  return monitoringSource<never>('summary', query, signal);
 }
 async function readScopes(signal: AbortSignal) {
   const [groups, pages] = await Promise.all([
-    getJson('/api/groups', signal),
-    getJson('/api/pages', signal),
+    api.request(groupRoutes.list, { signal }),
+    api.request(pageRoutes.list, { signal }),
   ]);
   return { groups, pages };
 }
 
 async function readProbes(signal: AbortSignal) {
-  return (await getJson('/api/probes', signal)) as { name: string }[];
+  return api.request(probeRoutes.list, { signal });
 }
 
 export async function readIncidents(
@@ -61,7 +80,7 @@ export async function readIncidents(
   });
   if (options.groups.length > 0) query.set('groups', JSON.stringify(options.groups));
   if (options.pages.length > 0) query.set('pages', JSON.stringify(options.pages));
-  return getJson(`/api/widget-sources/monitoring/incidents?${query}`, signal);
+  return monitoringSource('incidents', query, signal);
 }
 
 export async function readMaintenance(
@@ -71,7 +90,7 @@ export async function readMaintenance(
   const params = new URLSearchParams({ days: String(query.days), limit: String(query.limit) });
   if (query.groups.length > 0) params.set('groups', JSON.stringify(query.groups));
   if (query.pages.length > 0) params.set('pages', JSON.stringify(query.pages));
-  return getJson(`/api/widget-sources/monitoring/maintenance?${params}`, signal);
+  return monitoringSource('maintenance', params, signal);
 }
 
 export async function readProblems(query: MonitoringProblemsQuery, signal: AbortSignal) {
@@ -80,10 +99,7 @@ export async function readProblems(query: MonitoringProblemsQuery, signal: Abort
     includeDegraded: String(query.includeDegraded),
   });
   if (query.groups.length > 0 || query.pages.length > 0) {
-    const scopes = (await readScopes(signal)) as {
-      groups: { id: number; name: string }[];
-      pages: { id: number; name: string }[];
-    };
+    const scopes = await readScopes(signal);
     for (const key of ['groups', 'pages'] as const) {
       if (query[key].length === 0) continue;
       const ids = scopes[key]
@@ -92,9 +108,7 @@ export async function readProblems(query: MonitoringProblemsQuery, signal: Abort
       params.set(key, ids.length > 0 ? ids.join(',') : '0');
     }
   }
-  return parseWidgetMonitoringSource(
-    await getJson(`/api/widget-sources/monitoring/problems?${params}`, signal),
-  );
+  return parseWidgetMonitoringSource(await monitoringSource<unknown>('problems', params, signal));
 }
 
 export async function readAvailability(
@@ -105,7 +119,7 @@ export async function readAvailability(
     target: query.target,
     range: query.range,
   });
-  return getJson(`/api/widget-sources/monitoring/availability?${params}`, signal);
+  return monitoringSource('availability', params, signal);
 }
 
 async function readCertificates(
@@ -117,13 +131,13 @@ async function readCertificates(
     pages: JSON.stringify(query.pages),
     groups: JSON.stringify(query.groups),
   });
-  return getJson(`/api/widget-sources/monitoring/certificates?${params}`, signal);
+  return monitoringSource('certificates', params, signal);
 }
 
 async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[]> {
   const [services, probes] = await Promise.all([
-    getJson('/api/services', signal) as Promise<{ name: string }[]>,
-    getJson('/api/probes', signal) as Promise<{ name: string }[]>,
+    api.request(serviceRoutes.list, { signal }),
+    api.request(probeRoutes.list, { signal }),
   ]);
   const seen = new Set<string>();
   const items: MonitoringTargetOption[] = [];
@@ -143,10 +157,10 @@ async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[
 }
 
 async function readLatency(query: { target: string; range: string }, signal: AbortSignal) {
-  return getJson(`/api/widget-sources/monitoring/latency?${new URLSearchParams(query)}`, signal);
+  return monitoringSource<never>('latency', new URLSearchParams(query), signal);
 }
 async function readServiceTargets(signal: AbortSignal) {
-  return getJson('/api/widget-sources/monitoring/serviceTargets', signal);
+  return monitoringSource<never>('serviceTargets', new URLSearchParams(), signal);
 }
 
 export async function readWidgetSource<T = unknown>(
@@ -154,90 +168,80 @@ export async function readWidgetSource<T = unknown>(
   params: WidgetSourceParams,
   signal: AbortSignal,
 ): Promise<T> {
-  const query = new URLSearchParams();
+  const query: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) query.set(key, String(value));
+    if (value !== undefined) query[key] = String(value);
   }
-  const qs = query.toString();
-  const response = await fetch(
-    `/api/widget-sources/${encodeURIComponent(contract)}${qs ? `?${qs}` : ''}`,
-    { signal },
-  );
-  if (!response.ok) {
-    if (response.status === 403) {
+  try {
+    return widgetData<T>(
+      await api.request(widgetSources.read, { params: { contract }, query, signal }),
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403)
       throw new WidgetSourceError('policy-blocked', 'Blocked by network policy');
-    }
     throw new WidgetSourceError('fetch-failed', 'Widget source failed');
   }
-  return response.json() as Promise<T>;
 }
 
 type FilterStatus = NonNullable<NonNullable<Host['monitoring']>['filterStatus']>;
 export const WidgetStatusFilterContext = createContext<FilterStatus | undefined>(undefined);
 
-async function readWeatherError(response: Response): Promise<WeatherSourceError> {
-  let code = '';
-  try {
-    const body = await readJson(response, objectOf<{ error?: unknown }>());
-    if (typeof body.error === 'string') code = body.error;
-  } catch {
-    // Ignore non-JSON error payloads.
-  }
+function weatherError(error: unknown): WeatherSourceError {
+  const body = error instanceof ApiError ? error.body : null;
+  const code =
+    typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
+      ? body.error
+      : '';
   if (code === 'weather-provider-not-configured') {
     return new WeatherSourceError('provider-not-configured', 'Weather provider not configured');
   }
   if (code === 'weather-provider-auth-failed') {
     return new WeatherSourceError('provider-auth-failed', 'Weather provider authentication failed');
   }
-  if (code === 'weather-rate-limited' || response.status === 429) {
+  if (code === 'weather-rate-limited' || (error instanceof ApiError && error.status === 429)) {
     return new WeatherSourceError('rate-limited', 'Weather provider rate limited');
   }
   return new WeatherSourceError('provider-unavailable', 'Weather provider unavailable');
 }
 
+/** Runs a weather call; any failure becomes the error the weather widget explains. */
+const weatherCall = <T,>(request: Promise<T>) =>
+  request.catch((error: unknown) => {
+    throw weatherError(error);
+  });
+
 const weatherHost: WeatherHost = {
-  async read(query, signal) {
-    const params = new URLSearchParams({
-      provider: query.provider,
-      lat: String(query.latitude),
-      lon: String(query.longitude),
-      unit: query.unit,
-    });
+  read(query, signal) {
     const name = query.name?.trim();
-    if (name) params.set('name', name);
-    const response = await fetch(`/api/weather?${params}`, { signal });
-    if (!response.ok) throw await readWeatherError(response);
-    return readJson(response, objectOf<WeatherObservation>());
+    return weatherCall(
+      api.request(weather.forecast, {
+        query: {
+          provider: query.provider,
+          lat: query.latitude,
+          lon: query.longitude,
+          unit: query.unit,
+          ...(name ? { name } : {}),
+        },
+        signal,
+      }),
+    );
   },
-  async listProviders(signal) {
-    const response = await fetch('/api/weather/providers', { signal });
-    if (!response.ok) throw await readWeatherError(response);
-    return readJson(response, listOf(objectOf<WeatherProviderSummary>()));
+  listProviders(signal) {
+    return weatherCall(api.request(weather.providers, { signal }));
   },
-  async geocode(query, signal) {
-    const params = new URLSearchParams({
-      provider: query.provider,
-      q: query.query,
-    });
-    if (query.limit !== undefined) params.set('limit', String(query.limit));
-    const response = await fetch(`/api/weather/geocode?${params}`, { signal });
-    if (!response.ok) throw await readWeatherError(response);
-    return readJson(response, objectOf<WeatherGeocodeResponse>());
+  geocode(query, signal) {
+    return weatherCall(
+      api.request(weather.geocode, {
+        query: { provider: query.provider, q: query.query, limit: query.limit },
+        signal,
+      }),
+    );
   },
-  async saveApiKey(provider, apiKey) {
-    const response = await fetch(`/api/weather/providers/${encodeURIComponent(provider)}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ apiKey }),
-    });
-    if (!response.ok) throw await readWeatherError(response);
-    return readJson(response, objectOf<WeatherProviderSummary>());
+  saveApiKey(provider, apiKey) {
+    return weatherCall(api.request(weather.setKey, { params: { provider }, body: { apiKey } }));
   },
   async clearApiKey(provider) {
-    const response = await fetch(`/api/weather/providers/${encodeURIComponent(provider)}`, {
-      method: 'DELETE',
-    });
-    if (!response.ok) throw await readWeatherError(response);
+    await weatherCall(api.request(weather.clearKey, { params: { provider } }));
   },
 };
 
