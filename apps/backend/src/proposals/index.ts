@@ -11,6 +11,7 @@ import { configurationBaseState, isConfigurationChange } from './configuration-p
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
 import { createProposalReverts } from './proposal-revert.js';
+import { createAutoApprovals } from './auto-approval.js';
 export { RevertError } from './proposal-revert.js';
 import { createProposalBatches } from './proposal-batches.js';
 
@@ -400,6 +401,12 @@ export function createProposalService(
     proposeManaged,
     decide,
   });
+  const autoApprovals = createAutoApprovals({
+    sqlite,
+    transaction: configuration.transaction,
+    decide,
+    decideBatch: decideBatchAndAnnounce,
+  });
   const { list, listOwn, getOwn, withdraw } = createProposalQueries({
     sqlite,
     configuration,
@@ -413,8 +420,13 @@ export function createProposalService(
     revoke,
     rotate,
     propose,
-    proposeManaged,
-    proposeBatch,
+    // Agent proposals go through the auto-approval policy a person may have set (ADR 0048).
+    proposeManaged: (authorId: string, input: unknown) =>
+      autoApprovals.afterProposal(authorId, proposeManaged(authorId, input)),
+    proposeBatch: (authorId: string, items: { kind: string; change: unknown }[]) =>
+      autoApprovals.afterBatch(authorId, proposeBatch(authorId, items)),
+    autoApprovalPolicy: autoApprovals.policy,
+    setAutoApprovalPolicy: autoApprovals.setPolicy,
     proposeAgent,
     proposeRevert,
     revertInverse: inverseOf,

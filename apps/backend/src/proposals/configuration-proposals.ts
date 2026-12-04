@@ -208,7 +208,7 @@ export function configurationBefore(db: DatabaseSync, { kind, change }: Configur
   return { allowPrivate: createServiceConfiguration(db).newServicesAllowPrivate() };
 }
 
-/** The audit entry an approval records, matching what the web routes record for the same change. */
+/** The audit entry an approval records; where a web route audits the same change, the same action. */
 export function configurationAudit({ kind, change }: ConfigurationChange, affectedId?: number) {
   if (kind === 'monitor-settings')
     return {

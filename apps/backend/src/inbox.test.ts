@@ -14,7 +14,7 @@ function setup() {
     CREATE TABLE app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
     CREATE TABLE service_monitor_settings(service_id INTEGER PRIMARY KEY,failure_threshold INTEGER NOT NULL,recovery_threshold INTEGER NOT NULL,degraded_latency_ms INTEGER);
     CREATE TABLE service_incidents(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER NOT NULL REFERENCES monitors(id) ON DELETE CASCADE,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT NOT NULL,http_status INTEGER,failed_checks INTEGER NOT NULL DEFAULT 1,origin TEXT NOT NULL DEFAULT 'automatic');
-    CREATE TABLE inbox_notifications(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER REFERENCES monitors(id) ON DELETE SET NULL,incident_id INTEGER REFERENCES service_incidents(id) ON DELETE SET NULL,kind TEXT NOT NULL,service_name TEXT NOT NULL,confirmed_at INTEGER NOT NULL,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT,http_status INTEGER,read_at INTEGER,UNIQUE(incident_id,kind));`);
+    CREATE TABLE inbox_notifications(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER REFERENCES monitors(id) ON DELETE SET NULL,incident_id INTEGER REFERENCES service_incidents(id) ON DELETE SET NULL,kind TEXT NOT NULL,service_name TEXT NOT NULL,confirmed_at INTEGER NOT NULL,started_at INTEGER NOT NULL,ended_at INTEGER,reason TEXT,http_status INTEGER,read_at INTEGER,proposal_id TEXT,UNIQUE(incident_id,kind));`);
   const inbox = createInbox(db);
   return { db, inbox, store: createIncidentStore(db, inbox.record) };
 }

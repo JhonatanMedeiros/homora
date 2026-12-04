@@ -21,6 +21,7 @@ import { createOidcManager } from './auth/index.js';
 import type { OidcConfig } from './auth/index.js';
 import { registerAccountRoutes } from './routes/account.js';
 
+import { registerAgentAutoApprovalRoutes } from './routes/agent-auto-approval.js';
 import { registerAgentProposalRoutes } from './routes/agent-proposals.js';
 import type { DockerSource } from './discovery/index.js';
 import { registerDiscoveryRoutes } from './routes/discovery.js';
@@ -290,6 +291,7 @@ export function createApp(
     options.backgroundPath ? createBackgroundStore(options.backgroundPath) : undefined,
   );
   registerAgentProposalRoutes(app, proposals, serviceMonitor, auth, audit);
+  registerAgentAutoApprovalRoutes(app, proposals, auth);
   registerPublicStatusRoutes(app, publicStatus, auth, audit);
   registerServiceIncidentRoutes(app, incidents, observations, measurement, auth, audit);
   const incidentUpdates = createIncidentUpdateStore(sqlite);

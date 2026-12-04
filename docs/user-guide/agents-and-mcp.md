@@ -51,6 +51,21 @@ The Agents page shows the time each proposal has left. The review period default
 minutes for new proposals. Expired proposals stay visible and an administrator can recreate them (batches together);
 recreating checks the original diff against the current configuration, may fail, and never applies a change.
 
+### Apply without review
+
+Off by default. In an agent's details, **Apply without review** lets its proposals in chosen categories apply as soon as
+they are made:
+
+- **Organization:** renaming pages and groups, ordering cards, adding tags and favorites.
+- **Acknowledgements:** acknowledging an incident nobody acknowledged yet.
+- **Layout:** arranging the Summary and setting group columns.
+
+Only changes Homora can undo exactly qualify. Deletions (including removing a tag or a favorite), credentials,
+connections, agents, publishing, incidents, widget settings and maintenance always wait for you, and so do reverts.
+Each agent gets at most 20 an hour; after that, proposals wait as usual. Every change applied this way appears in your
+notifications with **Undo**, which reverses it at once unless someone changed the same thing since. Changing the setting
+is recorded in Activity. See [ADR 0048](../decisions/0048-agent-reverts-auto-approval-and-incidents.md).
+
 ## Connect a client
 
 Homora supports local stdio and stateless Streamable HTTP, with the same tokens, scopes and approval rules. After creating

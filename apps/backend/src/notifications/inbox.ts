@@ -7,7 +7,7 @@ const inboxRow = z
     id: z.number(),
     serviceId: z.number().nullable(),
     incidentId: z.number().nullable(),
-    kind: z.enum(['down', 'up', 'measurement-down', 'measurement-up']),
+    kind: z.enum(['down', 'up', 'measurement-down', 'measurement-up', 'auto-approved']),
     serviceName: z.string(),
     confirmedAt: z.number(),
     startedAt: z.number(),
@@ -15,6 +15,7 @@ const inboxRow = z
     reason: z.string().nullable(),
     httpStatus: z.number().nullable(),
     readAt: z.number().nullable(),
+    proposalId: z.string().nullable(),
     probe: z.number(),
   })
   .strict();
@@ -79,6 +80,7 @@ export function createInbox(db: DatabaseSync) {
           `SELECT n.id, n.service_id AS serviceId, n.incident_id AS incidentId,
         n.kind, n.service_name AS serviceName, n.confirmed_at AS confirmedAt, n.started_at AS startedAt,
         n.ended_at AS endedAt, n.reason, n.http_status AS httpStatus, n.read_at AS readAt,
+        n.proposal_id AS proposalId,
         (n.service_id IS NOT NULL AND services.id IS NULL) AS probe
         FROM inbox_notifications n LEFT JOIN services ON services.id = n.service_id
         WHERE (? IS NULL OR (n.confirmed_at, n.id) <

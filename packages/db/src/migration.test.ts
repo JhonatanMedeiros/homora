@@ -1353,3 +1353,62 @@ it('adds the external host flag keeping every service and its host link, off by 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+/** A database one migration behind, with an agent, its proposal and an inbox entry. */
+function seedBeforeAutoApprovals(path: string) {
+  const old = new DatabaseSync(path);
+  old.exec(
+    'CREATE TABLE __drizzle_migrations (id INTEGER PRIMARY KEY, hash TEXT NOT NULL, created_at NUMERIC NOT NULL)',
+  );
+  for (const migration of MIGRATIONS.slice(0, -1)) {
+    for (const statement of migration.sql) old.exec(statement);
+    old
+      .prepare('INSERT INTO __drizzle_migrations(hash,created_at) VALUES(?,?)')
+      .run(migration.hash, migration.folderMillis);
+  }
+  old.exec(`INSERT INTO agent_identities(id,name,token_hash,scopes,created_at)
+      VALUES('a1','bot','hash','["organization:propose"]',1);
+    INSERT INTO service_proposals(id,author_id,diff,base_hash,base_version,expires_at,state,created_at)
+      VALUES('p1','a1','{}','h',1,2,'pending',1);
+    INSERT INTO inbox_notifications(kind,service_name,confirmed_at,started_at)
+      VALUES('measurement-down','',1,1);`);
+  old.close();
+}
+
+it('adds an empty auto-approval policy and inbox proposal links, keeping agents, proposals and inbox entries; deleting an agent removes its policy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'homora-auto-approval-migration-'));
+  const path = join(dir, 'data.sqlite');
+  try {
+    seedBeforeAutoApprovals(path);
+    const database = createDatabase(path);
+    const db = getSqliteHandle(database.db);
+    expect(
+      db
+        .prepare(
+          'SELECT a.name,a.scopes,p.state FROM agent_identities a JOIN service_proposals p ON p.author_id=a.id',
+        )
+        .all(),
+    ).toEqual([{ name: 'bot', scopes: '["organization:propose"]', state: 'pending' }]);
+    expect(db.prepare('SELECT count(*) AS n FROM agent_auto_approvals').get()).toEqual({ n: 0 });
+    expect(db.prepare('SELECT proposal_id AS id FROM inbox_notifications').all()).toEqual([
+      { id: null },
+    ]);
+    expect(() =>
+      db
+        .prepare(
+          "INSERT INTO agent_auto_approvals(agent_id,category,enabled_by,created_at) VALUES('a1','connections','user:1',1)",
+        )
+        .run(),
+    ).toThrow('CHECK constraint failed');
+    db.prepare(
+      "INSERT INTO agent_auto_approvals(agent_id,category,enabled_by,created_at) VALUES('a1','layout','user:1',1)",
+    ).run();
+    db.prepare("DELETE FROM service_proposals WHERE author_id='a1'").run();
+    db.prepare("DELETE FROM agent_identities WHERE id='a1'").run();
+    expect(db.prepare('SELECT count(*) AS n FROM agent_auto_approvals').get()).toEqual({ n: 0 });
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    database.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

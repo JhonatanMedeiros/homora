@@ -211,7 +211,7 @@ export function isRevertible({ kind, change }: ManagedChange) {
   ].includes(kind);
 }
 
-type Proposed = { id: string; diff: unknown };
+type Proposed = { id: string; diff: unknown; state: string };
 
 /**
  * Reverts of approved proposals: an agent proposes one for review, and a person can apply one at

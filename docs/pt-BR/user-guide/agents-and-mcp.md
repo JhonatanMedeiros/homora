@@ -16,6 +16,12 @@ Se a proposta ficar desatualizada, crie outra para revisão.
 3. Revise as propostas na interface. Elas só são aplicadas depois da aprovação humana e podem expirar ou ficar desatualizadas.
 4. Revogue ou substitua o token quando necessário. A atividade registra decisões e ações relevantes.
 
+### Aplicar sem revisão
+
+Desligado por padrão. Nos detalhes de um agente, **Aplicar sem revisão** faz as propostas das categorias escolhidas serem aplicadas assim que criadas: **Organização** (renomear páginas e grupos, ordenar cards, adicionar tags e favoritos), **Reconhecimentos** (reconhecer um incidente que ninguém reconheceu) e **Layout** (organizar o Resumo e as colunas dos grupos).
+
+Só valem mudanças que o Homora consegue desfazer exatamente. Exclusões (inclusive remover uma tag ou um favorito), credenciais, conexões, agentes, publicação, incidentes, configuração de widgets e manutenção sempre esperam por você, assim como reversões. Cada agente tem no máximo 20 por hora; depois disso, as propostas esperam normalmente. Toda mudança aplicada assim aparece nas suas notificações com **Desfazer**, que a reverte na hora, a menos que alguém tenha mudado a mesma coisa depois. A mudança da configuração fica registrada na Atividade.
+
 ## Testar antes, prompts e recursos
 
 - A maioria das tools `propose_*` aceita `dryRun: true`: o Homora valida a mudança e devolve o que você revisaria, sem salvar nada. Propostas que consultam Docker ou Proxmox antes não oferecem essa opção.

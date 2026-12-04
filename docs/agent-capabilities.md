@@ -101,6 +101,15 @@ reviewer and proposal. An existing incident remains open until a later successfu
   `services:read` and return the same projections as `get_status_overview` and the card's status
   and alert thresholds. There are no subscriptions: the HTTP transport is stateless.
 
+### Auto-approval
+
+A person may enable, per agent, categories (`organization`, `acknowledgement`, `layout`) whose proposals the server
+approves right after they are stored, through the ordinary review with reviewer `policy:<agent id>`. Only changes with
+an exact inverse qualify (see `propose_revert`); tag sets that remove a tag, unpinning, batches with any ineligible item
+and reverts always wait. At most 20 per agent per rolling hour. The proposal response then has `state: "approved"` and
+`autoApproved: true`, and the person's notifications list it with Undo (`POST /api/proposals/:id/revert`). Agents cannot
+read or change the policy.
+
 ## Administrator-only (no MCP equivalent)
 
 Reviewing proposals (`POST /api/proposals/:id/review`), recreating an expired

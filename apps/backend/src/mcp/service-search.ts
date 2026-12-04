@@ -105,14 +105,12 @@ const filters = {
 };
 const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
-/** `list_services` with filters, and `search` across everything an agent can name. */
-export function registerMcpServiceSearchTools(
-  server: McpServer,
-  context: Pick<
-    McpToolContext,
-    'database' | 'configuration' | 'authorize' | 'unauthorized' | 'failed' | 'result' | 'publicUrl'
-  >,
-) {
+type SearchContext = Pick<
+  McpToolContext,
+  'database' | 'configuration' | 'authorize' | 'unauthorized' | 'failed' | 'result' | 'publicUrl'
+>;
+
+function registerListServices(server: McpServer, context: SearchContext) {
   const {
     database: db,
     configuration,
@@ -144,6 +142,10 @@ export function registerMcpServiceSearchTools(
       }
     },
   );
+}
+
+function registerSearch(server: McpServer, context: SearchContext) {
+  const { database: db, configuration, authorize, unauthorized, failed, result } = context;
   server.registerTool(
     'search',
     {
@@ -162,4 +164,10 @@ export function registerMcpServiceSearchTools(
       }
     },
   );
+}
+
+/** `list_services` with filters, and `search` across everything an agent can name. */
+export function registerMcpServiceSearchTools(server: McpServer, context: SearchContext) {
+  registerListServices(server, context);
+  registerSearch(server, context);
 }

@@ -203,6 +203,18 @@ export const en = {
   'agents.canRead': 'Can read',
   'agents.canSuggest': 'Can suggest (you always review)',
   'agents.suggestNone': 'Nothing. This agent only reads.',
+  'agents.autoApproval': 'Apply without review',
+  'agents.autoApprovalHint':
+    'Off by default. Only changes Homora can undo exactly qualify; deletions, credentials, publishing and incidents always wait for you. At most {limit} per hour, each listed in your notifications with Undo.',
+  'agents.autoApproval.organization': 'Organization',
+  'agents.autoApproval.organization.hint':
+    'Renaming pages and groups, ordering cards, adding tags and favorites.',
+  'agents.autoApproval.acknowledgement': 'Acknowledgements',
+  'agents.autoApproval.acknowledgement.hint': 'Acknowledging an incident nobody acknowledged yet.',
+  'agents.autoApproval.layout': 'Layout',
+  'agents.autoApproval.layout.hint': 'Arranging the Summary and setting group columns.',
+  'agents.autoApprovalLoadError': 'Could not load the approval settings.',
+  'agents.autoApprovalSaveError': 'Could not save the approval settings.',
   'agents.recentActivity': 'Recent activity',
   'agents.activityEmpty':
     'Nothing recorded yet. Reads are not logged; suggestions and reviews are.',
@@ -412,6 +424,19 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.canRead': 'Pode ler',
   'agents.canSuggest': 'Pode sugerir (você sempre revisa)',
   'agents.suggestNone': 'Nada. Este agente só lê.',
+  'agents.autoApproval': 'Aplicar sem revisão',
+  'agents.autoApprovalHint':
+    'Desligado por padrão. Só valem mudanças que o Homora consegue desfazer exatamente; exclusões, credenciais, publicação e incidentes sempre esperam por você. No máximo {limit} por hora, cada uma listada nas suas notificações com Desfazer.',
+  'agents.autoApproval.organization': 'Organização',
+  'agents.autoApproval.organization.hint':
+    'Renomear páginas e grupos, ordenar cards, adicionar tags e favoritos.',
+  'agents.autoApproval.acknowledgement': 'Reconhecimentos',
+  'agents.autoApproval.acknowledgement.hint':
+    'Reconhecer um incidente que ninguém reconheceu ainda.',
+  'agents.autoApproval.layout': 'Layout',
+  'agents.autoApproval.layout.hint': 'Organizar o Resumo e definir colunas de grupos.',
+  'agents.autoApprovalLoadError': 'Não foi possível carregar as configurações de aprovação.',
+  'agents.autoApprovalSaveError': 'Não foi possível salvar as configurações de aprovação.',
   'agents.recentActivity': 'Atividade recente',
   'agents.activityEmpty':
     'Nada registrado ainda. As consultas não são registradas; as sugestões e as revisões são.',
