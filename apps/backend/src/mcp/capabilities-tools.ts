@@ -166,6 +166,11 @@ export function registerMcpCapabilitiesTool(
             requiredScopes: ['scope for each item'],
             available: Boolean(proposalAuthor()),
           },
+          {
+            name: 'propose_revert',
+            requiredScopes: ['scope of the reverted change'],
+            available: Boolean(proposalAuthor()),
+          },
         ],
       });
     },

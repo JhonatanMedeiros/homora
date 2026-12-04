@@ -40,7 +40,11 @@ export function createManagedProposalCreator({
     state: 'pending';
   } | null;
 }) {
-  return function proposeManaged(authorId: string, input: unknown) {
+  return function proposeManaged(
+    authorId: string,
+    input: unknown,
+    options: { revertOf?: string } = {},
+  ) {
     let parsedChange = managedChangeSchema.parse(input);
     return transaction(() => {
       if (parsedChange.kind === 'probe' && parsedChange.change.op !== 'delete') {
@@ -338,7 +342,13 @@ export function createManagedProposalCreator({
                                             .map(({ id, name }) => ({ id, name })),
                                         }
                                       : null;
-      const diff = { kind: 'managed', change, before };
+      // A revert names the approval it undoes, so the review can say so (ADR 0048).
+      const diff = {
+        kind: 'managed',
+        change,
+        before,
+        ...(options.revertOf ? { revertOf: options.revertOf } : {}),
+      };
       const duplicate = findDuplicate(
         diff,
         baseHash,

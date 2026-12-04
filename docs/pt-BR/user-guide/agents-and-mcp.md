@@ -20,6 +20,7 @@ Se a proposta ficar desatualizada, crie outra para revisão.
 
 - A maioria das tools `propose_*` aceita `dryRun: true`: o Homora valida a mudança e devolve o que você revisaria, sem salvar nada. Propostas que consultam Docker ou Proxmox antes não oferecem essa opção.
 - Toda proposta salva inclui `reviewUrl`, a tela onde você aprova ou rejeita.
+- `propose_revert` pede para desfazer uma proposta que você aprovou. O Homora calcula o inverso exato; se alguém mudou a mesma coisa depois, ou se a mudança não pode ser revertida exatamente (exclusões, criações, conexões, incidentes), ele avisa e não propõe nada.
 - Clientes com suporte a prompts MCP oferecem fluxos prontos: `triage_incident`, `organize_home`, `onboard_homelab` e `weekly_report`. Eles só orientam o agente; cada tool continua conferindo os escopos.
 - Com `services:read`, clientes podem anexar `homora://status/overview` e `homora://services/{id}` como contexto.
 

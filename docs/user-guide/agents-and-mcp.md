@@ -142,6 +142,9 @@ Existing tokens do not gain new scopes automatically.
 - Most `propose_*` tools accept `dryRun: true`: Homora checks the change and returns what you would
   review, and saves nothing. Proposals that read Docker or Proxmox first do not offer it.
 - Each saved proposal includes `reviewUrl`, the screen where you approve or reject it.
+- `propose_revert` asks you to undo a proposal you approved. Homora works out the exact reverse; if someone
+  changed the same thing since, or the change cannot be reversed exactly (deleting, creating, connections,
+  incidents), it says so and proposes nothing.
 - Clients that support MCP prompts offer ready-made workflows: `triage_incident`, `organize_home`,
   `onboard_homelab` and `weekly_report`. They only guide the agent; every tool still checks scopes.
 - With `services:read`, clients can attach `homora://status/overview` and `homora://services/{id}`

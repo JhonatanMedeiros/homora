@@ -26,16 +26,17 @@ Agents reach the same features as the web UI through reviewed proposals
   `revert-unsupported`.
 - The revert proposal's diff records `revertOf` (the original proposal id) so the review shows what it undoes.
 
-Revertible changes: page create and rename, group create, rename and column count, card reorder, tag sets, pin and
+Revertible changes: page and group renames, group column count, card reorder within a group, tag sets, pin and
 unpin, an acknowledgement that replaced none, public visibility, alert thresholds, dependency link and unlink, Summary
-arrangement, link type rename and recolor, and new-service defaults.
+arrangement, link type rename and recolor, and new-service defaults. Creating a page or group is not revertible: its
+inverse is a deletion.
 
 ### 2. Auto-approval
 
 - **Off by default.** Only a signed-in person turns it on, per agent and per category, in **Manage → Agents**. Each
   change of the policy is audited (`agent-auto-approval-update`). Revoking or rotating an agent's token keeps its policy;
   deleting the identity removes it.
-- **Categories**: `organization` (pages, groups, card order, tags, favorites), `acknowledgement`, and `layout`
+- **Categories**: `organization` (page and group renames, card order, tags, favorites), `acknowledgement`, and `layout`
   (Summary arrangement and group columns). Public visibility, alert thresholds and dependencies are revertible but
   belong to no category, so they are always reviewed.
 - **Only revertible changes qualify**: a proposal is auto-approved only if its change is in an enabled category _and_

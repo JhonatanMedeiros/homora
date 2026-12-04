@@ -2,10 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import type { McpToolContext } from './tool-context.js';
-
-/** Whether a proposed incident note or report asks to appear on the public status page. */
-export const publishes = (change: unknown) =>
-  (change as { isPublic?: unknown } | null | undefined)?.isPublic === true;
+import { publishes } from './proposal-scopes.js';
 
 /** An agent proposes opening an incident by hand; approval notifies the channels (ADR 0048). */
 export function registerMcpIncidentReportTool(

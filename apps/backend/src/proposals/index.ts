@@ -10,6 +10,8 @@ import { managedHash } from './managed-proposals.js';
 import { configurationBaseState, isConfigurationChange } from './configuration-proposals.js';
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
+import { createProposalReverts } from './proposal-revert.js';
+export { RevertError } from './proposal-revert.js';
 import { createProposalBatches } from './proposal-batches.js';
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -392,6 +394,12 @@ export function createProposalService(
     configHash,
     managedBaseHash,
   });
+  const { inverseOf, proposeRevert, revertNow } = createProposalReverts({
+    sqlite,
+    transaction,
+    proposeManaged,
+    decide,
+  });
   const { list, listOwn, getOwn, withdraw } = createProposalQueries({
     sqlite,
     configuration,
@@ -408,6 +416,9 @@ export function createProposalService(
     proposeManaged,
     proposeBatch,
     proposeAgent,
+    proposeRevert,
+    revertInverse: inverseOf,
+    revertNow,
     dryRun,
     recreate,
     proposalTtlMinutes,

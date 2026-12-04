@@ -1,4 +1,3 @@
-import { publishes } from './incident-report-tool.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import { z } from 'zod';
@@ -21,7 +20,7 @@ import {
   publicVisibilityChangeSchema,
 } from '../proposals/managed-proposals.js';
 import type { McpToolContext } from './tool-context.js';
-import { CONFIGURATION_SCOPES } from './configuration-proposal-tools.js';
+import { proposalScopeOf, publishes } from './proposal-scopes.js';
 
 export function registerMcpProposalTools(
   server: McpServer,
@@ -232,30 +231,8 @@ export function registerMcpProposalTools(
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
     async ({ items }) => {
-      const scopes = {
-        service: 'proposals:create',
-        group: 'groups:propose',
-        'card-order': 'proposals:create',
-        widget: 'widgets:propose',
-        'connection-setup': 'connections:propose',
-        maintenance: 'maintenance:propose',
-        page: 'organization:propose',
-        probe: 'probes:propose',
-        tag: 'organization:propose',
-        acknowledgement: 'incidents:propose',
-        link: 'organization:propose',
-        pin: 'organization:propose',
-        'public-visibility': 'public-status:propose',
-        'incident-update': 'incidents:propose',
-        'incident-report': 'incidents:report',
-        ...CONFIGURATION_SCOPES,
-      } as const;
-      // Group columns are a layout change, so they need layout:propose like the single tool.
       const scopeOf = (item: (typeof items)[number]) =>
-        item.kind === 'group' &&
-        (item.change as { op?: unknown } | null | undefined)?.op === 'set-columns'
-          ? 'layout:propose'
-          : scopes[item.kind];
+        proposalScopeOf(item.kind, item.change) ?? 'proposals:create';
       const author = proposalAuthor();
       if (
         !author ||
