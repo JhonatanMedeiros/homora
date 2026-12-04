@@ -1,8 +1,17 @@
 import { isPortableWidget } from '@homora/widgets';
-import { isSummaryWidgetType } from '@homora/widgets/summary';
+import { isSummaryWidgetType, summaryWidgetTypes } from '@homora/widgets/summary';
 import { resolveWidget } from '@homora/integrations';
 import { createServiceAttention } from './service-attention.js';
-import { createSummaryLayouts, createPageWidgetStore, SUMMARY_TYPES_SQL } from '../pages/index.js';
+import { createSummaryLayouts, createPageWidgetStore } from '../pages/index.js';
+import { count, eq, ne, notInArray, or } from 'drizzle-orm';
+import {
+  integrationInstances,
+  pageWidgets,
+  pages,
+  servicePins,
+  summaryLayoutItems,
+  syncDatabase,
+} from '@homora/db';
 import type { DatabaseSync } from 'node:sqlite';
 import {
   MAX_PAGES,
@@ -50,6 +59,7 @@ export function createConfigurationTransfer({
   ensureGroup,
   nextServicePosition,
   bumpVersion,
+  version,
   selectLinks,
   writeLinks,
   ensureType,
@@ -61,10 +71,12 @@ export function createConfigurationTransfer({
   ensureGroup: (name: string, columns?: number | null, pageId?: number) => void;
   nextServicePosition: (category: string) => number;
   bumpVersion: () => void;
+  version: () => number;
   selectLinks: () => Map<number, ServiceLink[]>;
   writeLinks: (id: number, links: unknown) => void;
   ensureType: (name: unknown, color: unknown) => number | null;
 }) {
+  const db = syncDatabase(sqlite);
   const widgetStore = createPageWidgetStore(sqlite);
   /** The Summary widgets a page holds, as `summaryWidgetKey`s. */
   const summaryKeysOf = (pageId: number, page: string) =>
@@ -79,19 +91,29 @@ export function createConfigurationTransfer({
    * How an import treats each page's Summary. A page is untouched while it holds only unnamed
    * Summary widgets without options and no arrangement of its own.
    */
+  const orderedPages = () =>
+    db
+      .select({ id: pages.id, name: pages.name })
+      .from(pages)
+      .orderBy(pages.position, pages.id)
+      .all();
+  const widgetCount = () => db.select({ n: count() }).from(pageWidgets).get()?.n ?? 0;
   function summaryState(parsed: ParsedImport, onlyPage?: number) {
-    const pages = sqlite.prepare('SELECT id,name FROM pages').all() as {
-      id: number;
-      name: string;
-    }[];
+    const pageRows = db.select({ id: pages.id, name: pages.name }).from(pages).all();
     const touched = new Set(
-      (
-        sqlite
-          .prepare(
-            `SELECT page_id AS id FROM page_widgets WHERE type NOT IN (${SUMMARY_TYPES_SQL}) OR name<>'' OR config<>'{}' UNION SELECT page_id FROM summary_layout_items`,
-          )
-          .all() as { id: number }[]
-      ).map((row) => row.id),
+      db
+        .select({ id: pageWidgets.pageId })
+        .from(pageWidgets)
+        .where(
+          or(
+            notInArray(pageWidgets.type, [...summaryWidgetTypes]),
+            ne(pageWidgets.name, ''),
+            ne(pageWidgets.config, '{}'),
+          ),
+        )
+        .union(db.select({ id: summaryLayoutItems.pageId }).from(summaryLayoutItems))
+        .all()
+        .map((row) => row.id),
     );
     /** Pages whose Summary widgets the file lists, by lower-cased name. */
     const described = new Set(
@@ -118,7 +140,7 @@ export function createConfigurationTransfer({
     };
     const replace: number[] = [];
     const keep = new Set<string>();
-    for (const page of pages) {
+    for (const page of pageRows) {
       const name = page.name.toLocaleLowerCase();
       if (described.has(name) && !touched.has(page.id) && changes(page.id, name)) {
         replace.push(page.id);
@@ -127,7 +149,7 @@ export function createConfigurationTransfer({
       for (const key of summaryKeysOf(page.id, page.name)) keep.add(key);
     }
     // A new page that the file does not describe receives the usual widgets first.
-    const known = new Set(pages.map((page) => page.name.toLocaleLowerCase()));
+    const known = new Set(pageRows.map((page) => page.name.toLocaleLowerCase()));
     for (const widget of parsed.document.widgets ?? []) {
       const page = widget.page.toLocaleLowerCase();
       const { type } = widget;
@@ -140,31 +162,25 @@ export function createConfigurationTransfer({
   return {
     /** Groups and cards in current order, for export. */
     exportData() {
-      const pageNames = new Map(
-        (
-          sqlite.prepare('SELECT id,name FROM pages ORDER BY position,id').all() as {
-            id: number;
-            name: string;
-          }[]
-        ).map((row) => [row.id, row.name]),
-      );
+      const pageNames = new Map(orderedPages().map((row) => [row.id, row.name]));
       // Layouts name widgets by their position in the exported list.
       const exported = new Map<number, number>();
-      const widgets = (
-        sqlite
-          .prepare(
-            `SELECT w.id,w.type,w.name,w.config,w.size,p.name AS page,c.name AS sourceName FROM page_widgets w JOIN pages p ON p.id=w.page_id LEFT JOIN integration_instances c ON c.id=w.connection_id WHERE w.version=1 ORDER BY p.position,w.position,w.id`,
-          )
-          .all() as {
-          id: number;
-          type: string;
-          name: string;
-          config: string;
-          size: string;
-          page: string;
-          sourceName: string | null;
-        }[]
-      )
+      const widgets = db
+        .select({
+          id: pageWidgets.id,
+          type: pageWidgets.type,
+          name: pageWidgets.name,
+          config: pageWidgets.config,
+          size: pageWidgets.size,
+          page: pages.name,
+          sourceName: integrationInstances.name,
+        })
+        .from(pageWidgets)
+        .innerJoin(pages, eq(pages.id, pageWidgets.pageId))
+        .leftJoin(integrationInstances, eq(integrationInstances.id, pageWidgets.connectionId))
+        .where(eq(pageWidgets.version, 1))
+        .orderBy(pages.position, pageWidgets.position, pageWidgets.id)
+        .all()
         .flatMap<PortableWidget & { id: number }>((row) => {
           let raw: unknown;
           try {
@@ -236,9 +252,11 @@ export function createConfigurationTransfer({
         services: (() => {
           const links = selectLinks();
           const pins = new Set(
-            (
-              sqlite.prepare('SELECT service_id AS id FROM service_pins').all() as { id: number }[]
-            ).map((row) => row.id),
+            db
+              .select({ id: servicePins.serviceId })
+              .from(servicePins)
+              .all()
+              .map((row) => row.id),
           );
           return selectServices().map(({ checkInsecure, ...row }) => {
             void checkInsecure; // A TLS exception must be granted again after import.
@@ -256,24 +274,13 @@ export function createConfigurationTransfer({
     previewImport(parsed: ParsedImport) {
       const rows = selectServices();
       return {
-        version: (
-          sqlite.prepare('SELECT version FROM config_version WHERE id=1').get() as {
-            version: number;
-          }
-        ).version,
+        version: version(),
         plan: planImport(parsed, {
-          widgetCount: (
-            sqlite.prepare('SELECT COUNT(*) AS n FROM page_widgets').get() as { n: number }
-          ).n,
+          widgetCount: widgetCount(),
           summaryWidgets: summaryState(parsed).keep,
           groups: selectGroups().map((group) => group.name),
           services: rows.map((row) => ({ category: row.category, url: row.url, alias: row.alias })),
-          pages: (
-            sqlite.prepare('SELECT id,name FROM pages ORDER BY position,id').all() as {
-              id: number;
-              name: string;
-            }[]
-          ).map((page) => page.name),
+          pages: orderedPages().map((page) => page.name),
         }),
       };
     },
@@ -297,19 +304,13 @@ export function createConfigurationTransfer({
       | { status: 'stale' }
       | { status: 'applied'; plan: ImportPlan; created: number; widgetsCreated: number } {
       return transaction(() => {
-        const current = (
-          sqlite.prepare('SELECT version FROM config_version WHERE id=1').get() as {
-            version: number;
-          }
-        ).version;
+        const current = version();
         if (
           (options.expectedVersion !== undefined && options.expectedVersion !== current) ||
           (options.guard && !options.guard())
         )
           return { status: 'stale' as const };
-        const existingPages = sqlite
-          .prepare('SELECT id,name FROM pages ORDER BY position,id')
-          .all() as { id: number; name: string }[];
+        const existingPages = orderedPages();
         if (
           options.pageId !== undefined &&
           !existingPages.some((page) => page.id === options.pageId)
@@ -319,9 +320,7 @@ export function createConfigurationTransfer({
         const summary = summaryState(parsed, options.pageId);
         const plan = planImport(parsed, {
           summaryWidgets: summary.keep,
-          widgetCount: (
-            sqlite.prepare('SELECT COUNT(*) AS n FROM page_widgets').get() as { n: number }
-          ).n,
+          widgetCount: widgetCount(),
           groups: selectGroups().map((group) => group.name),
           services: selectServices().map((row) => ({
             category: row.category,
@@ -335,11 +334,11 @@ export function createConfigurationTransfer({
           existingPages.map((page) => [page.name.toLocaleLowerCase(), page.id]),
         );
         if (options.pageId === undefined) {
-          let count = existingPages.length;
+          let pageCount = existingPages.length;
           for (const page of plan.pages) {
             const key = page.name.toLocaleLowerCase();
             if (pageIds.has(key)) continue;
-            if (count >= MAX_PAGES) {
+            if (pageCount >= MAX_PAGES) {
               plan.issues.push({
                 path: `pages.${page.name}`,
                 code: 'page-limit',
@@ -356,7 +355,7 @@ export function createConfigurationTransfer({
             // Unless the file brings the page's widgets, it starts with the usual Summary.
             if (!summary.described.has(key)) widgetStore.seedSummary(createdId);
             pageIds.set(key, createdId);
-            count += 1;
+            pageCount += 1;
           }
         }
         const insertMonitor = sqlite.prepare(

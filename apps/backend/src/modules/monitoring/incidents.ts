@@ -1,5 +1,14 @@
 import type { MonitoringService } from './service-source.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, desc, eq, inArray, isNull, lt, or, gte, sql } from 'drizzle-orm';
+import {
+  appSettings,
+  serviceIncidents,
+  serviceMonitorSettings,
+  services as serviceTable,
+  syncDatabase,
+} from '@homora/db';
+import { z } from 'zod';
 import {
   DEFAULT_MONITOR_SETTINGS,
   SLA_TARGET_DEFAULT,
@@ -30,10 +39,20 @@ const toIncident = (row: Row): Incident => ({
   ...row,
   origin: row.origin === 'manual' ? 'manual' : 'automatic',
 });
-const COLUMNS =
-  'id,service_id AS serviceId,started_at AS startedAt,ended_at AS endedAt,reason,http_status AS httpStatus,failed_checks AS failedChecks,origin';
 /** The monitor never reads, resumes or closes an incident a person reported (ADR 0044). */
 const AUTOMATIC = "origin='automatic'";
+const automatic = eq(serviceIncidents.origin, 'automatic');
+// Aggregates over the history stay SQL (ADR 0050); their rows are checked here.
+const countRow = z.object({ n: z.number() });
+const averageRow = z.object({ ms: z.number().nullable() });
+const firstRow = z.object({ at: z.number().nullable() });
+const spanRow = z.object({ s: z.number(), e: z.number() });
+const historyRow = z.object({
+  at: z.number(),
+  status: z.enum(['available', 'unavailable']),
+  reason: z.string().nullable(),
+  httpStatus: z.number().nullable(),
+});
 
 /** Where a service is within the run of checks that may become, or end, an incident. */
 type Streak = {
@@ -82,14 +101,19 @@ export function createIncidentStore(
   const streaks = new Map<number, Streak>();
   let overviewCache: { at: number; body: StatusOverview } | null = null;
 
+  const orm = syncDatabase(db);
   const readSettings = () => {
     const map = new Map<number, MonitorSettings>();
-    for (const r of db
-      .prepare(
-        'SELECT service_id AS id,failure_threshold AS f,recovery_threshold AS r,degraded_latency_ms AS d FROM service_monitor_settings',
-      )
-      .all() as { id: number; f: number; r: number; d: number | null }[])
-      map.set(r.id, { failureThreshold: r.f, recoveryThreshold: r.r, degradedLatencyMs: r.d });
+    for (const { serviceId, ...settings } of orm
+      .select({
+        serviceId: serviceMonitorSettings.serviceId,
+        failureThreshold: serviceMonitorSettings.failureThreshold,
+        recoveryThreshold: serviceMonitorSettings.recoveryThreshold,
+        degradedLatencyMs: serviceMonitorSettings.degradedLatencyMs,
+      })
+      .from(serviceMonitorSettings)
+      .all())
+      map.set(serviceId, settings);
     return map;
   };
 
@@ -100,16 +124,27 @@ export function createIncidentStore(
     'UPDATE service_incidents SET failed_checks=?,reason=?,http_status=? WHERE id=?',
   );
   const close = db.prepare('UPDATE service_incidents SET ended_at=? WHERE id=?');
-  const openOf = db.prepare(
-    `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND ended_at IS NULL AND ${AUTOMATIC} ORDER BY started_at DESC LIMIT 1`,
-  );
+  // Read on every check of a failing service, so it is prepared once.
+  const openOf = orm
+    .select()
+    .from(serviceIncidents)
+    .where(
+      and(
+        eq(serviceIncidents.serviceId, sql.placeholder('serviceId')),
+        isNull(serviceIncidents.endedAt),
+        automatic,
+      ),
+    )
+    .orderBy(desc(serviceIncidents.startedAt))
+    .limit(1)
+    .prepare();
 
   /** Streak of a service, resumed from its open incident after a restart. */
   function streakOf(serviceId: number): Streak {
     let streak = streaks.get(serviceId);
     if (streak) return streak;
     streak = fresh();
-    const open = openOf.get(serviceId) as Row | undefined;
+    const open = openOf.get({ serviceId });
     if (open) {
       streak.incidentId = open.id;
       streak.fails = open.failedChecks;
@@ -255,12 +290,9 @@ export function createIncidentStore(
         for (const service of services) {
           const streak = fresh();
           const config = settings.get(service.id) ?? DEFAULT_MONITOR_SETTINGS;
-          for (const row of rows.all(service.id, serviceSignature(service, caHash)) as {
-            at: number;
-            status: 'available' | 'unavailable';
-            reason: string | null;
-            httpStatus: number | null;
-          }[])
+          for (const row of z
+            .array(historyRow)
+            .parse(rows.all(service.id, serviceSignature(service, caHash))))
             if (
               apply(
                 service.id,
@@ -288,11 +320,19 @@ export function createIncidentStore(
 
     /** Both origins, newest first; `automaticOnly` for readers whose contract has no reported incidents. */
     list(serviceId: number, limit = 20, before?: number, automaticOnly = false) {
-      const rows = db
-        .prepare(
-          `SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND (? IS NULL OR id<?) ${automaticOnly ? `AND ${AUTOMATIC}` : ''} ORDER BY id DESC LIMIT ?`,
+      const rows = orm
+        .select()
+        .from(serviceIncidents)
+        .where(
+          and(
+            eq(serviceIncidents.serviceId, serviceId),
+            before === undefined ? undefined : lt(serviceIncidents.id, before),
+            automaticOnly ? automatic : undefined,
+          ),
         )
-        .all(serviceId, before ?? null, before ?? null, limit + 1) as Row[];
+        .orderBy(desc(serviceIncidents.id))
+        .limit(limit + 1)
+        .all();
       const incidents = rows.slice(0, limit).map(toIncident);
       return { incidents, nextBefore: rows.length > limit ? (incidents.at(-1)?.id ?? null) : null };
     },
@@ -302,40 +342,57 @@ export function createIncidentStore(
      * newest. The device contract has no reported incidents yet.
      */
     ofCardsSince(since: number, limit: number): Incident[] {
-      return (
-        db
-          .prepare(
-            `SELECT ${COLUMNS} FROM service_incidents
-             WHERE (ended_at IS NULL OR ended_at>=?) AND ${AUTOMATIC} AND service_id IN (SELECT id FROM services)
-             ORDER BY ended_at IS NOT NULL,started_at DESC,id DESC LIMIT ?`,
-          )
-          .all(since, limit) as Row[]
-      ).map(toIncident);
+      return orm
+        .select()
+        .from(serviceIncidents)
+        .where(
+          and(
+            or(isNull(serviceIncidents.endedAt), gte(serviceIncidents.endedAt, since)),
+            automatic,
+            inArray(
+              serviceIncidents.serviceId,
+              orm.select({ id: serviceTable.id }).from(serviceTable),
+            ),
+          ),
+        )
+        .orderBy(
+          sql`${serviceIncidents.endedAt} IS NOT NULL`,
+          desc(serviceIncidents.startedAt),
+          desc(serviceIncidents.id),
+        )
+        .limit(limit)
+        .all()
+        .map(toIncident);
     },
 
     find(serviceId: number, incidentId: number): Incident | null {
-      const row = db
-        .prepare(`SELECT ${COLUMNS} FROM service_incidents WHERE service_id=? AND id=?`)
-        .get(serviceId, incidentId) as Row | undefined;
+      const row = orm
+        .select()
+        .from(serviceIncidents)
+        .where(and(eq(serviceIncidents.serviceId, serviceId), eq(serviceIncidents.id, incidentId)))
+        .get();
       return row ? toIncident(row) : null;
     },
 
     /** The outage the monitor sees on each service right now; reported incidents are not outages. */
     open(): Record<number, Incident> {
       const result: Record<number, Incident> = {};
-      for (const row of db
-        .prepare(
-          `SELECT ${COLUMNS} FROM service_incidents WHERE ended_at IS NULL AND ${AUTOMATIC} ORDER BY id`,
-        )
-        .all() as Row[])
+      for (const row of orm
+        .select()
+        .from(serviceIncidents)
+        .where(and(isNull(serviceIncidents.endedAt), automatic))
+        .orderBy(asc(serviceIncidents.id))
+        .all())
         result[row.serviceId] = toIncident(row);
       return result;
     },
 
     slaTarget(): number {
-      const row = db.prepare('SELECT value FROM app_settings WHERE key=?').get(SLA_KEY) as
-        | { value: string }
-        | undefined;
+      const row = orm
+        .select({ value: appSettings.value })
+        .from(appSettings)
+        .where(eq(appSettings.key, SLA_KEY))
+        .get();
       const value = Number(row?.value);
       return Number.isFinite(value) && value >= 90 && value < 100 ? value : SLA_TARGET_DEFAULT;
     },
@@ -383,33 +440,33 @@ export function createIncidentStore(
     overview(uptime30d: () => Record<number, UptimeSummary>, now = Date.now()): StatusOverview {
       if (overviewCache && now - overviewCache.at < OVERVIEW_CACHE_MS) return overviewCache.body;
       const count = (from: number, to: number) =>
-        (
+        countRow.parse(
           db
             .prepare(
               'SELECT COUNT(*) AS n FROM service_incidents WHERE started_at>=? AND started_at<?',
             )
-            .get(from, to) as { n: number }
+            .get(from, to),
         ).n;
-      const mttr = db
-        .prepare(
-          'SELECT AVG(ended_at-started_at) AS ms FROM service_incidents WHERE ended_at IS NOT NULL AND ended_at>=?',
-        )
-        .get(now - 30 * DAY) as { ms: number | null };
+      const mttr = averageRow.parse(
+        db
+          .prepare(
+            'SELECT AVG(ended_at-started_at) AS ms FROM service_incidents WHERE ended_at IS NOT NULL AND ended_at>=?',
+          )
+          .get(now - 30 * DAY),
+      );
       // The clean stretch cannot be longer than the time Homora has been watching.
-      const first = (
-        db.prepare('SELECT MIN(observed_at) AS at FROM service_observation_history').get() as {
-          at: number | null;
-        }
+      const first = firstRow.parse(
+        db.prepare('SELECT MIN(observed_at) AS at FROM service_observation_history').get(),
       ).at;
       const windowStart = Math.max(now - 30 * DAY, first ?? now);
       const spans = db
         .prepare(
           'SELECT started_at AS s,COALESCE(ended_at,?) AS e FROM service_incidents WHERE COALESCE(ended_at,?)>=? ORDER BY started_at',
         )
-        .all(now, now, windowStart) as { s: number; e: number }[];
+        .all(now, now, windowStart);
       let longest = 0;
       let cursor = windowStart;
-      for (const span of spans) {
+      for (const span of z.array(spanRow).parse(spans)) {
         longest = Math.max(longest, span.s - cursor);
         cursor = Math.max(cursor, span.e);
       }

@@ -62,17 +62,6 @@
   "apps/backend/src/modules/monitoring/degraded-since.ts": [
     "all { id: number; threshold: number | null }[]"
   ],
-  "apps/backend/src/modules/monitoring/incidents.ts": [
-    "all Row[]",
-    "all Row[]",
-    "all Row[]",
-    "all { at: number; status: 'available' | 'unavailable'; reason: string | null; httpStatus: number | null; }[]",
-    "all { id: number; f: number; r: number; d: number | null }[]",
-    "all { s: number; e: number }[]",
-    "get { at: number | null; }",
-    "get { ms: number | null }",
-    "get { n: number }"
-  ],
   "apps/backend/src/modules/monitoring/maintenance-summary.ts": [
     "get { endsAt: number } | undefined"
   ],
@@ -126,29 +115,6 @@
     "all { id: number; }[]"
   ],
   "apps/backend/src/modules/services/service-card-configuration.ts": ["all { id: number }[]"],
-  "apps/backend/src/modules/services/service-configuration-transfer.ts": [
-    "all { id: number }[]",
-    "all { id: number }[]",
-    "all { id: number; name: string }[]",
-    "all { id: number; name: string; }[]",
-    "all { id: number; name: string; }[]",
-    "all { id: number; name: string; }[]",
-    "all { id: number; type: string; name: string; config: string; size: string; page: string; sourceName: string | null; }[]",
-    "get { n: number }",
-    "get { n: number }",
-    "get { version: number; }",
-    "get { version: number; }"
-  ],
-  "apps/backend/src/modules/services/service-configuration.ts": [
-    "all HostRow[]",
-    "all ServiceRow[]",
-    "all { id: number }[]",
-    "all { id: number; name: string; }[]",
-    "get { position: number }",
-    "get { type: string } | undefined",
-    "get { value: string } | undefined",
-    "get { version: number }"
-  ],
   "apps/backend/src/modules/services/service-dependencies.ts": [
     "all Dependency[]",
     "all { id: number }[]",

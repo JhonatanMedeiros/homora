@@ -2,19 +2,8 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { drizzle } from 'drizzle-orm/sqlite-proxy';
-export {
-  monitors,
-  services,
-  serviceGroups,
-  pages,
-  integrationInstances,
-  integrationWidgets,
-  agentIdentities,
-  serviceProposals,
-  configVersion,
-  auditEvents,
-  weatherProviders,
-} from './schema.js';
+export * from './schema.js';
+export { syncDatabase, type SyncDatabase } from './sync-database.js';
 const sqliteHandles = new WeakMap<object, DatabaseSync>();
 export function getSqliteHandle(db: object) {
   const handle = sqliteHandles.get(db);

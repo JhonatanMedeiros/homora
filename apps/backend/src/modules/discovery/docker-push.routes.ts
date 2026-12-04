@@ -210,7 +210,6 @@ export function registerDockerPushRoutes(
           if (result === 'disabled')
             return reply.code(403).send(errorBody('docker-state-disabled'));
           if (result === 'invalid') return reply.code(400).send(errorBody('invalid-data'));
-          return;
         },
         {
           bodyLimit,
