@@ -11,7 +11,7 @@
     "mcp": "node dist/mcp-server.js"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.28",
+    "@better-auth/passkey": "1.7.29",
     "@fastify/rate-limit": "^11.3.0",
     "@homora/checks": "workspace:*",
     "@homora/db": "workspace:*",
@@ -23,12 +23,12 @@
     "@homora/utils": "workspace:*",
     "@homora/widgets": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "better-auth": "1.7.28",
+    "better-auth": "1.7.29",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
-    "i18next": "^27.2.9",
-    "nodemailer": "10.6.1",
-    "sharp": "^0.35.5",
+    "i18next": "^27.2.10",
+    "nodemailer": "10.6.2",
+    "sharp": "^0.35.6",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
@@ -36,7 +36,7 @@
     "@simplewebauthn/server": "13.3.3",
     "@types/node": "26.6.11",
     "ajv": "8.20.0",
-    "jose": "6.2.18",
+    "jose": "6.2.19",
     "smtp-server": "^3.21.8",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
