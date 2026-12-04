@@ -76,5 +76,5 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // The unit tests run on the JVM, where Android's own org.json is only a stub.
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20260814")
 }
