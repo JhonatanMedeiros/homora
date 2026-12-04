@@ -19,7 +19,7 @@ import { Input } from '@homora/ui/input';
 import { cn } from '@homora/ui/lib/utils';
 import { integrationDefinition, resolveWidget } from '@homora/integrations';
 import type { WidgetCategory, WidgetUI } from '@homora/widgets/ui';
-import { listWidgetUI } from './widget-ui-registry';
+import { listWidgetUI } from '@/lib/widget-ui';
 import type { Connection } from '@/features/connections/connection-model';
 import { t, tOr } from '@/i18n';
 

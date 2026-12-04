@@ -10,7 +10,7 @@ import type { BrowseState } from '@/features/dashboard/use-browse-state';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { detailsFor } from '@/features/home/details-props';
 import { HealthPill } from '@/features/dashboard/health-pill';
-import { OnboardingCard } from '@/features/onboarding/onboarding-card';
+import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
 import { useDetailsSelection } from '@/features/home/use-details-selection';
 import { useHomeArea } from '@/features/dashboard/use-home-area';
 import { summaryContent } from '@/features/summary/summary-content';

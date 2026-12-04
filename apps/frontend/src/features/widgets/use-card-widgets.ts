@@ -6,7 +6,7 @@ import {
   type WidgetStat,
 } from '@/features/connections/connection-model';
 import { integrations } from '@homora/contracts';
-import { readConnection } from '@/features/connections/connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 import { usePolling } from '@/hooks/use-polling';
 import { api } from '@/lib/api-client';
 

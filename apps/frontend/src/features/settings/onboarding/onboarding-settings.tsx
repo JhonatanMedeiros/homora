@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { Switch } from '@homora/ui/switch';
-import { SettingRow, SettingsGroup } from '@/features/settings/setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { t } from '@/i18n';
 import { useOnboarding } from './use-onboarding';
 

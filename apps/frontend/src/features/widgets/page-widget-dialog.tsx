@@ -8,7 +8,7 @@ import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { WidgetErrorBoundary } from './widget-error-boundary';
 import { WidgetGallery } from './widget-gallery';
 import { WidgetHost } from './widget-host';
-import { getWidgetUI } from './widget-ui-registry';
+import { getWidgetUI } from '@/lib/widget-ui';
 import type { Connection } from '@/features/connections/connection-model';
 import { useWidgetMonitoring } from './use-widget-monitoring';
 import type { PageRow } from '@/features/home-pages/use-pages';

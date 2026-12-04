@@ -1,5 +1,5 @@
 import { isSummaryWidgetType } from '@homora/widgets/summary';
-import { getWidgetUI } from '@/features/widgets/widget-ui-registry';
+import { getWidgetUI } from '@/lib/widget-ui';
 import { CircleAlert, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@homora/ui/alert';
 import { Badge } from '@homora/ui/badge';

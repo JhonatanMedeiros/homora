@@ -9,7 +9,7 @@ vi.mock('@homora/widgets/registry', () => ({
   getWidget: (type: string) =>
     type === 'inventory-example' ? { connectionData: 'resources' } : undefined,
 }));
-vi.mock('./widget-ui-registry', () => ({ getWidgetUI: () => ({}) }));
+vi.mock('@/lib/widget-ui', () => ({ getWidgetUI: () => ({}) }));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

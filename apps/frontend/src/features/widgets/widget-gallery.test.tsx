@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { WidgetGallery } from './widget-gallery';
-import { listWidgetUI } from './widget-ui-registry';
+import { listWidgetUI } from '@/lib/widget-ui';
 import { WidgetHost } from './widget-host';
 import { setLocale } from '@/i18n';
 import type { Connection } from '@/features/connections/connection-model';

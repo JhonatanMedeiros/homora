@@ -27,7 +27,7 @@ vi.mock('@homora/integrations', async (original) => ({
         : undefined,
 }));
 
-vi.mock('./widget-ui-registry', () => {
+vi.mock('@/lib/widget-ui', () => {
   const entry = {
     name: 'Synthetic',
     description: 'Synthetic description',

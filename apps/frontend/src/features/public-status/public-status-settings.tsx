@@ -10,7 +10,7 @@ import { Input } from '@homora/ui/input';
 import { Label } from '@homora/ui/label';
 import { InputGroup, InputGroupInput } from '@homora/ui/input-group';
 import { Switch } from '@homora/ui/switch';
-import { SettingRow, SettingsGroup } from '@/features/settings/setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { PublicStatusView } from './public-status-view';
 import { t } from '@/i18n';
 import { usePublicStatusSettings } from './use-public-status-settings';

@@ -8,7 +8,7 @@ import { Skeleton } from '@homora/ui/skeleton';
 import { Spinner } from '@homora/ui/spinner';
 import { LoadingRegion } from '@/components/skeletons';
 import { t } from '@/i18n';
-import { SettingsGroup } from './setting-row';
+import { SettingsGroup } from '@/components/setting-row';
 import { monitoring, type MonitoringTrust as Trust } from '@homora/contracts';
 import { api } from '@/lib/api-client';
 

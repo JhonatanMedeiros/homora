@@ -9,7 +9,7 @@ import type { ResourceLink } from '@homora/integrations';
 import { resourceLinks } from '@homora/contracts';
 import { usePolling } from '@/hooks/use-polling';
 import { api } from '@/lib/api-client';
-import { readConnection } from './connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 
 export type CardResource = { link: ResourceLink; view: LinkView; checkedAt?: string };
 

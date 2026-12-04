@@ -20,7 +20,7 @@ import type { PageRow } from '@/features/home-pages/use-pages';
 import { PageWidgetDialog, type WidgetDraft } from './page-widget-dialog';
 import { t, tOr } from '@/i18n';
 import { PageWidgetCard } from './page-widget-card';
-import { getWidgetUI, listWidgetUI } from './widget-ui-registry';
+import { getWidgetUI, listWidgetUI } from '@/lib/widget-ui';
 import { usePageWidgetData, type PageWidget, type PendingWidgets } from './use-page-widget-data';
 
 function newWidgetDraft(pageId: number): WidgetDraft {

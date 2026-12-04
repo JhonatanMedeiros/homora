@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isRecord } from '@homora/utils';
-import { readConnection } from '@/features/connections/connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 
 /** Loads node names from a host-inventory connection; 'failed' enables the editable text fallback. */
 export function useHostNodeOptions(connectionId: number) {

@@ -10,7 +10,7 @@ import { Textarea } from '@homora/ui/textarea';
 import { useCustomCss } from './use-custom-css';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { t, type MessageKey } from '@/i18n';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 /** The instance stylesheet: on/off, the text, and the rules it has to follow. */
 export function CustomCssSettings() {

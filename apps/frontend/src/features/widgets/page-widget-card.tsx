@@ -17,7 +17,7 @@ import { CardWidgets } from './card-widgets';
 import { WidgetErrorBoundary } from './widget-error-boundary';
 import { WidgetHost } from './widget-host';
 import { useWidgetMonitoring } from './use-widget-monitoring';
-import { getWidgetUI } from './widget-ui-registry';
+import { getWidgetUI } from '@/lib/widget-ui';
 import type { WidgetDraft } from './page-widget-dialog';
 import type { PageWidget } from './use-page-widget-data';
 import type { Connection } from '@/features/connections/connection-model';

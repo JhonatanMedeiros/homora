@@ -9,7 +9,7 @@ import type {
 } from '@/features/hosts/hosts';
 import { integrations } from '@homora/contracts';
 import { isRecord } from '@homora/utils';
-import { readConnection } from '@/features/connections/connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 import { useApiQuery } from '@/lib/server-state';
 import { usePolling } from '@/hooks/use-polling';
 

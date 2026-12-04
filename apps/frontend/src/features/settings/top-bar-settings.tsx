@@ -23,7 +23,7 @@ import {
   type TemplateProblem,
 } from '@/lib/web-search';
 import { Segmented } from './segmented';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 const PROBLEM_MESSAGE: Record<TemplateProblem, MessageKey> = {
   placeholder: 'settings.ui.webSearchErrorPlaceholder',

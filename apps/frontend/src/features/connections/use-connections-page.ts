@@ -13,7 +13,7 @@ import { integrations, services } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api } from '@/lib/api-client';
 import { useApiQuery } from '@/lib/server-state';
-import { readConnection } from '@/features/connections/connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 
 export type WidgetFormState = { id: number | null; name: string; connection: string; card: string };
 

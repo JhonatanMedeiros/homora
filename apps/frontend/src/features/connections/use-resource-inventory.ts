@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { groups as groupRoutes, resourceLinks, services } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api, explained } from '@/lib/api-client';
-import { readConnection } from './connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 import { parseInventory, parseLinks } from '@homora/integrations/resources/client';
 import type { CardRef, GroupRef } from './connection-model';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';

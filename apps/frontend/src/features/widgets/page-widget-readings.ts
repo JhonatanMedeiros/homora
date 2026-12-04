@@ -1,9 +1,9 @@
 import { getWidget } from '@homora/widgets/registry';
 import type { Connection, PageWidget } from '@homora/contracts';
 import { widgetStats } from '@/features/connections/connection-model';
-import { readConnection } from '@/features/connections/connection-reading';
+import { readConnection } from '@/lib/connection-reading';
 import type { CardWidgetState } from './use-card-widgets';
-import { getWidgetUI } from './widget-ui-registry';
+import { getWidgetUI } from '@/lib/widget-ui';
 
 type Ready = CardWidgetState & { status: 'ready' };
 
