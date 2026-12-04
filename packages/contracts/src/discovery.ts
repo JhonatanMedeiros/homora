@@ -53,8 +53,8 @@ export type PushSource = {
   /** The agent feeds monitors but stopped reporting its checks. */
   checksSilent?: boolean;
 };
-/** A new source with the token its agent sends; the token is shown once. */
-export type IssuedPushSource = PushSource & { token: string };
+/** A new source's id and the token its agent sends; the token is shown once. */
+export type IssuedPushSource = { id: string; token: string };
 /** One check an agent reports: what it runs, never where. */
 export type AgentCheck = {
   key: string;
@@ -72,9 +72,10 @@ export type AgentCheck = {
     stale: boolean;
   } | null;
 };
+/** Whether this host's container state is read, and which remote sources send theirs. */
 export type ContainerStateSettings = {
-  local: { available: boolean; enabled: boolean };
-  sources: { id: string; name: string; enabled: boolean }[];
+  local: { configured: boolean; enabled: boolean };
+  sources: { id: string; receivedAt: number | null }[];
 };
 
 const sourceParams = z.strictObject({ id: z.string().regex(/^[a-f0-9]{32}$/u) });

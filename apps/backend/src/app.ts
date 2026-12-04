@@ -2,7 +2,8 @@ import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptio
 import { z } from 'zod';
 import { createDatabase } from '@homora/db';
 import { createVault } from './core/vault.js';
-import { errorBody, sendSanitizedError } from './core/http/index.js';
+import { health } from '@homora/contracts';
+import { errorBody, registerRoute, sendSanitizedError } from './core/http/index.js';
 import { buildInfo, isQuietRequest } from './core/logger.js';
 import { setSecurityHeaders } from './core/http/security-headers.js';
 import { installAccessGuard } from './core/auth-guard.js';
@@ -28,7 +29,7 @@ import { registerReleaseNoteRoutes } from './modules/releases/index.js';
 import { registerServicesModule } from './modules/services/index.js';
 import { createWeatherService, registerWeatherRoutes } from './modules/weather/index.js';
 
-export const HEALTH_PATH = '/api/health';
+export const HEALTH_PATH = health.path;
 const migrationCountRow = z.object({ n: z.number() }).strict();
 
 type Database = ReturnType<typeof createDatabase>['db'];
@@ -93,7 +94,7 @@ export function createApp(
 
   const developmentMocks = options.developmentMocks === true;
   const build = buildInfo();
-  app.get(HEALTH_PATH, { config: { access: 'public' } }, async (_request, reply) => {
+  registerRoute(app, health, ({ reply }) => {
     let database: 'ok' | 'error' = 'ok';
     let schemaVersion: number | null = null;
     try {

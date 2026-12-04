@@ -1,4 +1,10 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
+import type {
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  onRequestHookHandler,
+  preHandlerHookHandler,
+} from 'fastify';
 import type { Access, BodyOf, ParamsOf, QueryOf, ResultOf, RouteContract } from '@homora/contracts';
 import { errorBody, type ErrorCode } from './errors.js';
 
@@ -30,6 +36,7 @@ export type ContractRouteOptions<C extends RouteContract = RouteContract> = {
   guard?(
     context: Omit<RouteContext<C>, 'body'>,
   ): FastifyReply | undefined | Promise<FastifyReply | undefined>;
+  onRequest?: onRequestHookHandler;
   preHandler?: preHandlerHookHandler;
   exposeHeadRoute?: boolean;
   bodyLimit?: number;
@@ -51,39 +58,18 @@ export function registerRoute<C extends RouteContract>(
   options: NoInfer<ContractRouteOptions<C>> = {},
 ) {
   const toBody = options.errorBody ?? webErrorBody;
-  const invalid = contract.invalid ?? 'invalid-data';
-  const invalidParams = contract.invalidParams ?? { status: 400, code: invalid };
   app.route({
     method: contract.method,
     url: contract.path,
     config: { access: contract.access },
     ...(options.exposeHeadRoute === undefined ? {} : { exposeHeadRoute: options.exposeHeadRoute }),
     ...(options.bodyLimit === undefined ? {} : { bodyLimit: options.bodyLimit }),
+    ...(options.onRequest ? { onRequest: options.onRequest } : {}),
     ...(options.preHandler ? { preHandler: options.preHandler } : {}),
     async handler(request, reply) {
-      const params = contract.params ? contract.params.safeParse(request.params) : undefined;
-      if (params && !params.success)
-        return reply.code(invalidParams.status).send(toBody(invalidParams.code));
-      const query = contract.query ? contract.query.safeParse(request.query ?? {}) : undefined;
-      if (query && !query.success) return reply.code(400).send(toBody(invalid));
-      if (options.guard) {
-        const stop = await options.guard({
-          params: (params?.data ?? {}) as ParamsOf<C>,
-          query: (query?.data ?? {}) as QueryOf<C>,
-          request,
-          reply,
-        });
-        if (stop === reply || reply.sent) return reply;
-      }
-      const body = contract.body ? contract.body.safeParse(request.body) : undefined;
-      if (body && !body.success) return reply.code(400).send(toBody(invalid));
-      const result = await handler({
-        params: (params?.data ?? {}) as ParamsOf<C>,
-        query: (query?.data ?? {}) as QueryOf<C>,
-        body: body?.data as BodyOf<C>,
-        request,
-        reply,
-      });
+      const input = await parseInput(contract, options, toBody, request, reply);
+      if (!input) return reply;
+      const result = await handler({ ...input, request, reply });
       if (result === reply || reply.sent) return reply;
       if (contract.response === null) return reply.code(contract.status ?? 204).send();
       const parsed = contract.response.safeParse(result);
@@ -101,4 +87,43 @@ export function registerRoute<C extends RouteContract>(
       return reply.code(contract.status ?? 200).send(parsed.data);
     },
   });
+}
+
+/**
+ * Parses the path parameters, the query, then (after the guard) the body. Null once an error
+ * reply is sent.
+ */
+async function parseInput<C extends RouteContract>(
+  contract: C,
+  options: ContractRouteOptions<C>,
+  toBody: (code: string) => unknown,
+  request: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const invalid = contract.invalid ?? 'invalid-data';
+  const invalidParams = contract.invalidParams ?? { status: 400, code: invalid };
+  const params = contract.params ? contract.params.safeParse(request.params) : undefined;
+  if (params && !params.success) {
+    void reply.code(invalidParams.status).send(toBody(invalidParams.code));
+    return null;
+  }
+  const query = contract.query ? contract.query.safeParse(request.query ?? {}) : undefined;
+  if (query && !query.success) {
+    void reply.code(400).send(toBody(invalid));
+    return null;
+  }
+  const parsed = {
+    params: (params?.data ?? {}) as ParamsOf<C>,
+    query: (query?.data ?? {}) as QueryOf<C>,
+  };
+  if (options.guard) {
+    const stop = await options.guard({ ...parsed, request, reply });
+    if (stop === reply || reply.sent) return null;
+  }
+  const body = contract.body ? contract.body.safeParse(request.body) : undefined;
+  if (body && !body.success) {
+    void reply.code(400).send(toBody(invalid));
+    return null;
+  }
+  return { ...parsed, body: body?.data as BodyOf<C> };
 }

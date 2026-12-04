@@ -67,7 +67,6 @@ export function registerWeatherRoutes(
         return reply.code(401).send(errorBody('auth-required'));
       if (!providerParamSchema.safeParse(params).success)
         return reply.code(400).send(errorBody('invalid-weather-provider'));
-      return;
     },
   };
   const record = async (request: FastifyRequest, action: string, detail: string) => {

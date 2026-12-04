@@ -1,36 +1,19 @@
-import {
-  DEVICE_ROUTE,
-  SESSION_ROUTE,
-  errorBody,
-  sendSanitizedError,
-} from '../../core/http/index.js';
+import { deviceApi, devices as routes } from '@homora/contracts';
+import { errorBody, registerRoute, sendSanitizedError } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
-import { z } from 'zod';
-import {
-  DEVICE_HOSTS_PATH,
-  DEVICE_INCIDENTS_PATH,
-  type DeviceHosts,
-  DEVICE_RANGES,
-  type DeviceIncidents,
-  DEVICE_SERVICE_PATH,
-  DEVICE_STATUS_PATH,
-  type DeviceRange,
-  type DeviceServiceDetail,
-  type DeviceStatus,
+import type {
+  DeviceHosts,
+  DeviceIncidents,
+  DeviceRange,
+  DeviceServiceDetail,
+  DeviceStatus,
 } from '@homora/device-contract';
-import { DEVICE_NAME_MAX } from '@homora/shared';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import { DeviceLimitError, type createDeviceStore } from './credentials.js';
 
 export const DEVICE_RATE_LIMIT = { max: 120, timeWindow: '1 minute' } as const;
-
-const createSchema = z.object({ name: z.string().trim().min(1).max(DEVICE_NAME_MAX) }).strict();
-const serviceSchema = z.object({
-  id: z.coerce.number().int().positive(),
-  range: z.enum(DEVICE_RANGES).default('24h'),
-});
 
 /** What device tokens can read. */
 export type DeviceReaders = {
@@ -67,29 +50,16 @@ export function registerDeviceRoutes(
       if (!token || !devices.authenticate(token))
         return reply.code(401).send(errorBody('auth-required'));
     };
-    scope.get(DEVICE_STATUS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
-      read.status(),
-    );
-    scope.get(DEVICE_HOSTS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
-      read.hosts(),
-    );
-    scope.get(DEVICE_INCIDENTS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
-      read.incidents(),
-    );
-    scope.get(
-      DEVICE_SERVICE_PATH,
-      { ...DEVICE_ROUTE, preHandler: requireDevice },
-      async (request, reply) => {
-        const parsed = serviceSchema.safeParse({
-          ...(request.params as object),
-          ...(request.query as object),
-        });
-        if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-        return (
-          read.service(parsed.data.id, parsed.data.range) ??
-          reply.code(404).send(errorBody('not-found'))
-        );
-      },
+    const device = { preHandler: requireDevice };
+    registerRoute(scope, deviceApi.status, () => read.status(), device);
+    registerRoute(scope, deviceApi.hosts, () => read.hosts(), device);
+    registerRoute(scope, deviceApi.incidents, () => read.incidents(), device);
+    registerRoute(
+      scope,
+      deviceApi.service,
+      ({ params, query, reply }) =>
+        read.service(params.id, query.range) ?? reply.code(404).send(errorBody('not-found')),
+      device,
     );
   });
 
@@ -108,30 +78,20 @@ export function registerDeviceRoutes(
     });
   };
 
-  app.get('/api/devices', SESSION_ROUTE, async () => ({ devices: devices.list() }));
-
-  app.post('/api/devices', SESSION_ROUTE, async (request, reply) => {
-    const parsed = createSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, routes.list, () => ({ devices: devices.list() }));
+  registerRoute(app, routes.issue, async ({ body, request, reply }) => {
     try {
-      const issued = devices.issue(parsed.data.name);
+      const issued = devices.issue(body.name);
       await record(request, 'device-create', issued.name);
-      return reply.code(201).send(issued);
+      return issued;
     } catch (error) {
       if (error instanceof DeviceLimitError) return reply.code(409).send(errorBody('device-limit'));
       throw error;
     }
   });
-
-  app.delete<{ Params: { id: string } }>(
-    '/api/devices/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const device = devices.list().find((item) => item.id === request.params.id);
-      if (!device || !devices.revoke(device.id))
-        return reply.code(404).send(errorBody('not-found'));
-      await record(request, 'device-revoke', device.name);
-      return reply.code(204).send();
-    },
-  );
+  registerRoute(app, routes.revoke, async ({ params, request, reply }) => {
+    const device = devices.list().find((item) => item.id === params.id);
+    if (!device || !devices.revoke(device.id)) return reply.code(404).send(errorBody('not-found'));
+    await record(request, 'device-revoke', device.name);
+  });
 }

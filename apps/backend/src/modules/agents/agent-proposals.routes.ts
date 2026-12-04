@@ -1,7 +1,8 @@
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { agents, opaqueIdSchema, proposals as routes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createProposalService } from './proposals/index.js';
-import { createAgentSchema, opaqueIdSchema, proposalReviewSchema } from './http-schemas.js';
+import { createAgentSchema } from './http-schemas.js';
 import { type createServiceMonitor, MaintenanceError } from '../monitoring/index.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
@@ -17,6 +18,37 @@ function maintenanceError(error: unknown) {
 
 type Proposals = ReturnType<typeof createProposalService>;
 
+const RECREATE_ERRORS = {
+  'Service not found': 'service-not-found',
+  'Group not found': 'group-not-found',
+  'Group not empty': 'group-not-empty',
+  'Connection not found': 'integration-not-found',
+  'Widget not found': 'widget-not-found',
+  'Identity unavailable': 'identity-not-found',
+  'Proposal diff changed': 'config-changed',
+  'Pending proposal limit reached': 'proposal-limit',
+  'Invalid order': 'batch-conflict',
+  'Invalid move': 'batch-conflict',
+} as const;
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : '');
+const refreshError = (error: unknown) => {
+  const message = messageOf(error);
+  return message === 'Target is gone'
+    ? 'proposal-target-gone'
+    : message === 'Proposal is not stale'
+      ? 'proposal-not-stale'
+      : 'proposal-unavailable';
+};
+const reviewError = (error: unknown, batch: boolean) =>
+  maintenanceError(error) ??
+  (messageOf(error) === 'Configuration has changed'
+    ? 'config-changed'
+    : batch && messageOf(error) === 'Batch changes conflict'
+      ? 'batch-conflict'
+      : 'proposal-unavailable');
+
+const noStore = (reply: FastifyReply) => reply.header('Cache-Control', 'no-store');
+
 export function registerAgentProposalRoutes(
   app: FastifyInstance,
   proposals: Proposals,
@@ -24,10 +56,115 @@ export function registerAgentProposalRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
+  /** The reviewer, recorded as the signed-in account; null once the reply is sent. */
+  const reviewer = async (request: FastifyRequest, reply: FastifyReply) => {
+    const session = await auth.session(request.headers);
+    if (session) return `user:${session.userId}`;
+    void reply.code(401).send(errorBody('auth-required'));
+    return null;
+  };
+  registerRoute(app, routes.list, () => proposals.list());
+  registerRoute(app, routes.settings, () => ({ ttlMinutes: proposals.proposalTtlMinutes() }));
+  registerRoute(
+    app,
+    routes.setSettings,
+    async ({ body, request, reply }) => {
+      const who = await reviewer(request, reply);
+      if (!who) return reply;
+      proposals.setProposalTtlMinutes(body.ttlMinutes, who);
+      return { ttlMinutes: body.ttlMinutes };
+    },
+    {
+      // The session is checked before the body.
+      guard: async ({ request, reply }) =>
+        (await auth.session(request.headers))
+          ? undefined
+          : reply.code(401).send(errorBody('auth-required')),
+    },
+  );
+  registerRoute(app, routes.recreate, async ({ params, request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    if (!opaqueIdSchema.safeParse(params.id).success)
+      return reply.code(404).send(errorBody('proposal-unavailable'));
+    try {
+      return proposals.recreate(params.id, who);
+    } catch (error) {
+      const code =
+        RECREATE_ERRORS[messageOf(error) as keyof typeof RECREATE_ERRORS] ?? 'proposal-unavailable';
+      return reply.code(409).send(errorBody(code));
+    }
+  });
+  registerRoute(app, routes.refreshStale, async ({ request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    noStore(reply);
+    return proposals.refreshStale(who);
+  });
+  registerRoute(app, routes.refresh, async ({ params, request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    if (!opaqueIdSchema.safeParse(params.id).success)
+      return reply.code(404).send(errorBody('proposal-unavailable'));
+    try {
+      noStore(reply);
+      return proposals.refresh(params.id, who);
+    } catch (error) {
+      return reply.code(409).send(errorBody(refreshError(error)));
+    }
+  });
+  registerAgentRoutes(app, proposals, auth, audit);
+  registerRoute(app, routes.reviewBatch, async ({ params, body, request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    try {
+      const state = proposals.decideBatch(params.id, body.approve, who);
+      if (state === 'approved') void monitor.invalidate();
+      noStore(reply);
+      return { state };
+    } catch (error) {
+      return reply.code(409).send(errorBody(reviewError(error, true)));
+    }
+  });
+  for (const [contract, batch] of [
+    [routes.undoBatch, true],
+    [routes.undo, false],
+  ] as const)
+    registerRoute(app, contract, async ({ params, request, reply }) => {
+      const who = await reviewer(request, reply);
+      if (!who) return reply;
+      try {
+        const state = proposals.undoRejection(params.id, batch, who);
+        noStore(reply);
+        return { state };
+      } catch {
+        return reply.code(409).send(errorBody('proposal-unavailable'));
+      }
+    });
+  registerRoute(app, routes.review, async ({ params, body, request, reply }) => {
+    try {
+      const who = await reviewer(request, reply);
+      if (!who) return reply;
+      const state = proposals.decide(params.id, body.approve, who);
+      if (state === 'approved') void monitor.invalidate();
+      noStore(reply);
+      return typeof state === 'string' ? { state } : state;
+    } catch (error) {
+      return reply.code(409).send(errorBody(reviewError(error, false)));
+    }
+  });
+}
+
+function registerAgentRoutes(
+  app: FastifyInstance,
+  proposals: Proposals,
+  auth: ReturnType<typeof createAuth>,
+  audit: AuditLog,
+) {
   const agentName = (id: string) =>
     (proposals.listAgents() as { id: string; name: string }[]).find((row) => row.id === id)?.name;
   const recordAgentEvent = async (
-    request: { headers: Parameters<typeof auth.session>[0]; ip: string },
+    request: FastifyRequest,
     action: string,
     name: string | undefined,
   ) => {
@@ -41,217 +178,35 @@ export function registerAgentProposalRoutes(
         ipAddress: request.ip,
       });
   };
-  app.get('/api/proposals', SESSION_ROUTE, async () => proposals.list());
-  app.get('/api/proposal-settings', SESSION_ROUTE, async () => ({
-    ttlMinutes: proposals.proposalTtlMinutes(),
-  }));
-  app.put('/api/proposal-settings', SESSION_ROUTE, async (request, reply) => {
-    const session = await auth.session(request.headers);
-    if (!session) return reply.code(401).send(errorBody('auth-required'));
-    const body = request.body as { ttlMinutes?: unknown } | null;
-    if (
-      !body ||
-      Object.keys(body).length !== 1 ||
-      typeof body.ttlMinutes !== 'number' ||
-      !Number.isInteger(body.ttlMinutes) ||
-      body.ttlMinutes < 1 ||
-      body.ttlMinutes > 120
-    )
-      return reply.code(400).send(errorBody('invalid-data'));
-    proposals.setProposalTtlMinutes(body.ttlMinutes, `user:${session.userId}`);
-    return { ttlMinutes: body.ttlMinutes };
-  });
-  app.post<{ Params: { id: string } }>(
-    '/api/proposals/:id/recreate',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const session = await auth.session(request.headers);
-      if (!session) return reply.code(401).send(errorBody('auth-required'));
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('proposal-unavailable'));
+  // The scopes include those of the installed integrations, so the server's schema checks the body.
+  registerRoute(
+    app,
+    { ...agents.issue, body: createAgentSchema },
+    async ({ body, request, reply }) => {
       try {
-        return reply
-          .code(201)
-          .send(proposals.recreate(request.params.id, `user:${session.userId}`));
-      } catch (error) {
-        const message = error instanceof Error ? error.message : '';
-        const codes = {
-          'Service not found': 'service-not-found',
-          'Group not found': 'group-not-found',
-          'Group not empty': 'group-not-empty',
-          'Connection not found': 'integration-not-found',
-          'Widget not found': 'widget-not-found',
-          'Identity unavailable': 'identity-not-found',
-          'Proposal diff changed': 'config-changed',
-          'Pending proposal limit reached': 'proposal-limit',
-          'Invalid order': 'batch-conflict',
-          'Invalid move': 'batch-conflict',
-        } as const;
-        const code = codes[message as keyof typeof codes] ?? 'proposal-unavailable';
-        return reply.code(409).send(errorBody(code));
+        const issued = proposals.issue(body.name, body.scopes);
+        await recordAgentEvent(request, 'agent-issue', issued.name);
+        return issued;
+      } catch {
+        return reply.code(400).send(errorBody('identity-invalid'));
       }
     },
   );
-  app.post('/api/proposals/refresh-stale', SESSION_ROUTE, async (request, reply) => {
-    const session = await auth.session(request.headers);
-    if (!session) return reply.code(401).send(errorBody('auth-required'));
-    reply.header('Cache-Control', 'no-store');
-    return proposals.refreshStale(`user:${session.userId}`);
+  registerRoute(app, agents.list, () => proposals.listAgents());
+  registerRoute(app, agents.revoke, async ({ params, request }) => {
+    const name = agentName(params.id);
+    proposals.revoke(params.id);
+    await recordAgentEvent(request, 'agent-revoke', name);
+    return { ok: true as const };
   });
-  app.post<{ Params: { id: string } }>(
-    '/api/proposals/:id/refresh',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const session = await auth.session(request.headers);
-      if (!session) return reply.code(401).send(errorBody('auth-required'));
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('proposal-unavailable'));
-      try {
-        reply.header('Cache-Control', 'no-store');
-        return proposals.refresh(request.params.id, `user:${session.userId}`);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : '';
-        return reply
-          .code(409)
-          .send(
-            errorBody(
-              message === 'Target is gone'
-                ? 'proposal-target-gone'
-                : message === 'Proposal is not stale'
-                  ? 'proposal-not-stale'
-                  : 'proposal-unavailable',
-            ),
-          );
-      }
-    },
-  );
-  app.post('/api/agents', SESSION_ROUTE, async (request, reply) => {
-    const parsed = createAgentSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('identity-invalid'));
+  registerRoute(app, agents.rotate, async ({ params, request, reply }) => {
     try {
-      const issued = proposals.issue(parsed.data.name, parsed.data.scopes);
-      await recordAgentEvent(request, 'agent-issue', issued.name);
-      return reply.code(201).send(issued);
+      const token = proposals.rotate(params.id);
+      await recordAgentEvent(request, 'agent-rotate', agentName(params.id));
+      reply.header('Cache-Control', 'no-store');
+      return { token };
     } catch {
-      return reply.code(400).send(errorBody('identity-invalid'));
+      return reply.code(404).send(errorBody('identity-not-found'));
     }
   });
-  app.get('/api/agents', SESSION_ROUTE, async () => proposals.listAgents());
-  app.post<{ Params: { id: string } }>(
-    '/api/agents/:id/revoke',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('identity-not-found'));
-      const name = agentName(request.params.id);
-      proposals.revoke(request.params.id);
-      await recordAgentEvent(request, 'agent-revoke', name);
-      return { ok: true };
-    },
-  );
-  app.post<{ Params: { id: string } }>(
-    '/api/agents/:id/rotate',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('identity-not-found'));
-      try {
-        const token = proposals.rotate(request.params.id);
-        await recordAgentEvent(request, 'agent-rotate', agentName(request.params.id));
-        reply.header('Cache-Control', 'no-store');
-        return { token };
-      } catch {
-        return reply.code(404).send(errorBody('identity-not-found'));
-      }
-    },
-  );
-  app.post<{ Params: { id: string } }>(
-    '/api/proposal-batches/:id/review',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('proposal-unavailable'));
-      const parsed = proposalReviewSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-decision'));
-      const session = await auth.session(request.headers);
-      if (!session) return reply.code(401).send(errorBody('auth-required'));
-      try {
-        const state = proposals.decideBatch(
-          request.params.id,
-          parsed.data.approve,
-          `user:${session.userId}`,
-        );
-        if (state === 'approved') void monitor.invalidate();
-        reply.header('Cache-Control', 'no-store');
-        return { state };
-      } catch (error) {
-        return reply
-          .code(409)
-          .send(
-            errorBody(
-              maintenanceError(error) ??
-                (error instanceof Error && error.message === 'Configuration has changed'
-                  ? 'config-changed'
-                  : error instanceof Error && error.message === 'Batch changes conflict'
-                    ? 'batch-conflict'
-                    : 'proposal-unavailable'),
-            ),
-          );
-      }
-    },
-  );
-  const undoRoute = (batch: boolean) =>
-    app.post<{ Params: { id: string } }>(
-      batch ? '/api/proposal-batches/:id/undo' : '/api/proposals/:id/undo',
-      SESSION_ROUTE,
-      async (request, reply) => {
-        if (!opaqueIdSchema.safeParse(request.params.id).success)
-          return reply.code(404).send(errorBody('proposal-unavailable'));
-        const session = await auth.session(request.headers);
-        if (!session) return reply.code(401).send(errorBody('auth-required'));
-        try {
-          const state = proposals.undoRejection(request.params.id, batch, `user:${session.userId}`);
-          reply.header('Cache-Control', 'no-store');
-          return { state };
-        } catch {
-          return reply.code(409).send(errorBody('proposal-unavailable'));
-        }
-      },
-    );
-  undoRoute(true);
-  undoRoute(false);
-  app.post<{ Params: { id: string } }>(
-    '/api/proposals/:id/review',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      if (!opaqueIdSchema.safeParse(request.params.id).success)
-        return reply.code(404).send(errorBody('proposal-unavailable'));
-      const parsed = proposalReviewSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-decision'));
-      try {
-        // The reviewer is recorded as the signed-in account (the guard guarantees a session).
-        const session = await auth.session(request.headers);
-        if (!session) return reply.code(401).send(errorBody('auth-required'));
-        const state = proposals.decide(
-          request.params.id,
-          parsed.data.approve,
-          `user:${session.userId}`,
-        );
-        if (state === 'approved') void monitor.invalidate();
-        reply.header('Cache-Control', 'no-store');
-        return typeof state === 'string' ? { state } : state;
-      } catch (error) {
-        return reply
-          .code(409)
-          .send(
-            errorBody(
-              maintenanceError(error) ??
-                (error instanceof Error && error.message === 'Configuration has changed'
-                  ? 'config-changed'
-                  : 'proposal-unavailable'),
-            ),
-          );
-      }
-    },
-  );
 }

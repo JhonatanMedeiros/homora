@@ -31,3 +31,6 @@ export * from './account.js';
 export * from './oidc.js';
 export * from './settings.js';
 export * from './discovery.js';
+export * from './devices.js';
+export * from './agents.js';
+export * from './health.js';

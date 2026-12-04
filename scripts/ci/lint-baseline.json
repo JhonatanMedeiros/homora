@@ -15,7 +15,7 @@
   "eslint(no-underscore-dangle)": 9,
   "eslint(no-unmodified-loop-condition)": 3,
   "eslint(no-useless-return)": 2,
-  "eslint(require-await)": 737,
+  "eslint(require-await)": 724,
   "eslint(require-unicode-regexp)": 995,
   "eslint(sort-vars)": 7,
   "import(max-dependencies)": 126,

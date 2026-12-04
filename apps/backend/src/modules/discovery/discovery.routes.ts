@@ -1,5 +1,6 @@
-import { SESSION_ROUTE, InputError, errorBody } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
+import { discovery } from '@homora/contracts';
+import { InputError, errorBody, registerRoute } from '../../core/http/index.js';
 import { z } from 'zod';
 import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
@@ -41,14 +42,22 @@ export function registerDiscoveryRoutes(
   monitor: Monitor,
   docker: DockerSource | undefined,
 ) {
-  app.get('/api/discovery', SESSION_ROUTE, async (request, reply) => {
-    if (!docker) return { enabled: false };
+  registerRoute(app, discovery.local, async ({ request, reply }) => {
+    if (!docker) return { enabled: false as const };
     try {
       const { parsed, entries, scanned, skipped, skippedTotal, rejected } = parseDocker(
         await docker.list(),
       );
       const preview = configuration.previewImport(parsed);
-      return { enabled: true, scanned, entries, skipped, skippedTotal, rejected, ...preview };
+      return {
+        enabled: true as const,
+        scanned,
+        entries,
+        skipped,
+        skippedTotal,
+        rejected,
+        ...preview,
+      };
     } catch (error) {
       request.log.warn({ err: error }, 'docker discovery failed');
       if (error instanceof InputError) return reply.code(502).send(errorBody(error.code));
@@ -56,46 +65,54 @@ export function registerDiscoveryRoutes(
     }
   });
 
-  app.post('/api/discovery/import', SESSION_ROUTE, async (request, reply) => {
-    if (!docker) return reply.code(404).send(errorBody('discovery-disabled'));
-    const body = importSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
-    let containers;
-    try {
-      containers = await docker.list();
-    } catch (error) {
-      request.log.warn({ err: error }, 'docker discovery failed');
-      if (error instanceof InputError) return reply.code(502).send(errorBody(error.code));
-      return reply.code(502).send(errorBody('docker-unavailable'));
-    }
-    const selected = [...new Set(body.data.ids)];
-    const { parsed, entries, rejected } = parseDocker(
-      containers,
-      new Set(selected),
-      toOverrides(body.data.overrides),
-    );
-    const digest = fingerprintReview(parsed);
-    if (body.data.preview) {
-      const review = configuration.previewImport(parsed);
+  // The overrides follow the label rules, so the server's schema checks the body.
+  registerRoute(
+    app,
+    { ...discovery.importLocal, body: importSchema },
+    async ({ body, request, reply }) => {
+      if (!docker) return reply.code(404).send(errorBody('discovery-disabled'));
+
+      let containers;
+      try {
+        containers = await docker.list();
+      } catch (error) {
+        request.log.warn({ err: error }, 'docker discovery failed');
+        if (error instanceof InputError) return reply.code(502).send(errorBody(error.code));
+        return reply.code(502).send(errorBody('docker-unavailable'));
+      }
+      const selected = [...new Set(body.ids)];
+      const { parsed, entries, rejected } = parseDocker(
+        containers,
+        new Set(selected),
+        toOverrides(body.overrides),
+      );
+      const digest = fingerprintReview(parsed);
+      if (body.preview) {
+        const review = configuration.previewImport(parsed);
+        return {
+          ...review,
+          fingerprint: digest,
+          results: importResults(selected, entries, rejected, review.plan),
+        };
+      }
+      if (body.fingerprint !== undefined && body.fingerprint !== digest)
+        return reply.code(409).send(errorBody('discovery-stale'));
+      const result = configuration.applyImport(parsed, {
+        keepPrivate: false,
+        expectedVersion: body.expectedVersion,
+        grantPrivate: body.keepPrivate === true,
+      });
+      if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
+      void monitor.invalidate();
       return {
-        ...review,
-        fingerprint: digest,
-        results: importResults(selected, entries, rejected, review.plan),
+        created: result.created,
+        plan: result.plan,
+        results: importResults(selected, entries, rejected, result.plan),
       };
-    }
-    if (body.data.fingerprint !== undefined && body.data.fingerprint !== digest)
-      return reply.code(409).send(errorBody('discovery-stale'));
-    const result = configuration.applyImport(parsed, {
-      keepPrivate: false,
-      expectedVersion: body.data.expectedVersion,
-      grantPrivate: body.data.keepPrivate === true,
-    });
-    if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
-    void monitor.invalidate();
-    return {
-      created: result.created,
-      plan: result.plan,
-      results: importResults(selected, entries, rejected, result.plan),
-    };
-  });
+    },
+    {
+      guard: ({ reply }) =>
+        docker ? undefined : reply.code(404).send(errorBody('discovery-disabled')),
+    },
+  );
 }
