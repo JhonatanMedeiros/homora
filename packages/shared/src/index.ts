@@ -18,3 +18,4 @@ export * from './services.js';
 export * from './summary-layout.js';
 export * from './transfer.js';
 export * from './uptime.js';
+export * from './resources.js';

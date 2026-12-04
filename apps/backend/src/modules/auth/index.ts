@@ -60,3 +60,4 @@ export { registerOidcRoutes } from './oidc.routes.js';
 export { registerOidcSettingsRoutes } from './oidc-settings.routes.js';
 export { registerAccountRoutes } from './account.routes.js';
 export { registerAuthModule } from './auth.module.js';
+export { createSessionAuditor, type SessionAuditor } from './session-audit.js';

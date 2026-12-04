@@ -1,41 +1,26 @@
-import { SESSION_ROUTE, parseId, errorBody } from '../../core/http/index.js';
+import type { FastifyInstance } from 'fastify';
+import { groups, services } from '@homora/contracts';
+import { ServiceValidationError, isServiceAlias } from '@homora/shared';
+import { errorBody, parseId, registerRoute } from '../../core/http/index.js';
+import type { AuditLog } from '../../core/audit.js';
 import type {
   createMeasurementGuard,
   createObservationStore,
   createServiceMonitor,
   createPublicStatus,
 } from '../monitoring/index.js';
-import type { FastifyInstance } from 'fastify';
-import {
-  ServiceValidationError,
-  isServiceAlias,
-  UPTIME_RANGES,
-  type UptimeRange,
-} from '@homora/shared';
+import { createSessionAuditor, type createAuth, type SessionAuditor } from '../auth/index.js';
+import type { createServiceAttention } from './service-attention.js';
 import {
   HostLinkError,
   ServiceLinkError,
   type createServiceConfiguration,
 } from './service-configuration.js';
-import {
-  acknowledgeBodySchema,
-  groupColumnsSchema,
-  groupCreateSchema,
-  groupNameSchema,
-  groupOrderSchema,
-  hostBodySchema,
-  pinBodySchema,
-  serviceDefaultsSchema,
-  serviceFormSchema,
-  serviceOrderSchema,
-} from './http-schemas.js';
-import type { createAuth } from '../auth/index.js';
-import type { AuditLog } from '../../core/audit.js';
-import type { createServiceAttention } from './service-attention.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
 type Observations = ReturnType<typeof createObservationStore>;
+type Auth = ReturnType<typeof createAuth>;
 const publicService = <
   T extends { allowPrivate: number | boolean; checkInsecure: number | boolean },
 >(
@@ -46,37 +31,48 @@ const publicService = <
   checkInsecure: Boolean(row.checkInsecure),
 });
 
+/** A card the form could not save: a taken alias, or the first rule it breaks. */
+function saveFailure(error: unknown) {
+  if (error instanceof Error && error.message.includes('UNIQUE constraint failed: services.alias'))
+    return { status: 409, body: errorBody('alias-exists') };
+  return {
+    status: 400,
+    body: errorBody(
+      error instanceof ServiceValidationError ||
+        error instanceof HostLinkError ||
+        error instanceof ServiceLinkError
+        ? error.code
+        : 'invalid-data',
+    ),
+  };
+}
+
 export function registerServiceConfigurationRoutes(
   app: FastifyInstance,
   configuration: Configuration,
   monitor: Monitor,
   observations: Observations,
   publicStatus: ReturnType<typeof createPublicStatus>,
-  auth: ReturnType<typeof createAuth>,
+  auth: Auth,
   audit: AuditLog,
   attention: ReturnType<typeof createServiceAttention>,
   measurement: Pick<ReturnType<typeof createMeasurementGuard>, 'present'>,
 ) {
-  app.get<{ Params: { alias: string } }>(
-    '/api/go/:alias',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      const row = isServiceAlias(request.params.alias)
-        ? configuration.findAlias(request.params.alias)
-        : undefined;
-      if (!row) return reply.code(404).send(errorBody('not-found'));
-      try {
-        const url = new URL(row.url);
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
-          throw new Error();
-        return { url: url.href };
-      } catch {
-        return reply.code(404).send(errorBody('not-found'));
-      }
-    },
-  );
-  app.get('/api/services', SESSION_ROUTE, async () => {
+  const record = createSessionAuditor(auth, audit);
+  registerRoute(app, services.openAlias, ({ params, reply }) => {
+    reply.header('Cache-Control', 'no-store');
+    const row = isServiceAlias(params.alias) ? configuration.findAlias(params.alias) : undefined;
+    if (!row) return reply.code(404).send(errorBody('not-found'));
+    try {
+      const url = new URL(row.url);
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
+        throw new Error();
+      return { url: url.href };
+    } catch {
+      return reply.code(404).send(errorBody('not-found'));
+    }
+  });
+  registerRoute(app, services.list, () => {
     const shared = publicStatus.publicIds();
     const pinned = attention.pinnedIds();
     const pinOrder = new Map(attention.pinnedOrder().map((id, index) => [id, index]));
@@ -87,206 +83,125 @@ export function registerServiceConfigurationRoutes(
       pinnedPosition: pinOrder.get(row.id) ?? null,
     }));
   });
-  app.get('/api/acknowledgements', SESSION_ROUTE, async () => attention.list());
-  const record = async (
-    request: { headers: Parameters<typeof auth.session>[0]; ip: string },
-    action: 'service-pin' | 'service-unpin' | 'service-acknowledge' | 'service-acknowledge-clear',
-    id: number,
-    detail = '',
-  ) => {
-    const session = await auth.session(request.headers);
-    audit.record({
-      actor: session ? `user:${session.userId}` : 'user:unknown',
-      action,
-      result: 'ok',
-      detail: `service:${id}${detail}`,
-      ipAddress: request.ip,
-    });
-  };
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/pin',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = pinBodySchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      if (!attention.setPinned(id, parsed.data.pinned))
-        return reply.code(404).send(errorBody('service-not-found'));
-      await record(request, parsed.data.pinned ? 'service-pin' : 'service-unpin', id);
-      return { pinned: parsed.data.pinned };
-    },
-  );
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/acknowledgement',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = acknowledgeBodySchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      const state = attention.acknowledge(
-        id,
-        parsed.data.incidentId ?? null,
-        parsed.data.muteMinutes,
-      );
-      if (!state) return reply.code(404).send(errorBody('service-not-found'));
-      await record(
-        request,
-        'service-acknowledge',
-        id,
-        parsed.data.muteMinutes ? ` mute:${parsed.data.muteMinutes}m` : '',
-      );
-      return state;
-    },
-  );
-  app.delete<{ Params: { id: string } }>(
-    '/api/services/:id/acknowledgement',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      if (!attention.clear(id)) return reply.code(404).send(errorBody('service-not-found'));
-      await record(request, 'service-acknowledge-clear', id);
-      return reply.code(204).send();
-    },
-  );
-  app.get('/api/service-defaults', SESSION_ROUTE, async () => ({
+  registerAttentionRoutes(app, attention, record);
+  registerRoute(app, services.defaults, () => ({
     allowPrivate: configuration.newServicesAllowPrivate(),
   }));
-  app.put('/api/service-defaults', SESSION_ROUTE, async (request, reply) => {
-    const parsed = serviceDefaultsSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, services.setDefaults, async ({ body, request }) => {
     const before = configuration.newServicesAllowPrivate();
-    configuration.setNewServicesAllowPrivate(parsed.data.allowPrivate);
-    if (before !== parsed.data.allowPrivate) {
-      const session = await auth.session(request.headers);
-      audit.record({
-        actor: session ? `user:${session.userId}` : 'user:unknown',
-        action: 'service-defaults-update',
-        result: 'ok',
-        detail: parsed.data.allowPrivate ? 'allow-private:on' : 'allow-private:off',
-        ipAddress: request.ip,
-      });
-    }
-    return { allowPrivate: parsed.data.allowPrivate };
+    configuration.setNewServicesAllowPrivate(body.allowPrivate);
+    if (before !== body.allowPrivate)
+      await record(
+        request,
+        'service-defaults-update',
+        body.allowPrivate ? 'allow-private:on' : 'allow-private:off',
+      );
+    return { allowPrivate: body.allowPrivate };
   });
-  app.get('/api/service-status', SESSION_ROUTE, async () =>
-    measurement.present(monitor.snapshot()),
+  registerRoute(app, services.status, () => measurement.present(monitor.snapshot()));
+  registerRoute(app, services.failureDetails, ({ params, reply }) => {
+    try {
+      return observations.detail(params.id);
+    } catch {
+      return reply.code(404).send(errorBody('service-not-found'));
+    }
+  });
+  registerRoute(app, services.uptime, async ({ query, reply }) =>
+    // Pre-serialized and shared: a large inventory would otherwise be copied once per request.
+    reply
+      .type('application/json; charset=utf-8')
+      .send(await observations.uptimeBody(query.range ?? '24h')),
   );
-  app.get<{ Params: { id: string } }>(
-    '/api/services/:id/status-detail',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      try {
-        return observations.detail(id);
-      } catch {
-        return reply.code(404).send(errorBody('service-not-found'));
-      }
-    },
-  );
-  const rangeOf = (value: unknown): UptimeRange | null =>
-    value === undefined ? '24h' : (UPTIME_RANGES.find((range) => range === value) ?? null);
-  app.get<{ Querystring: { range?: string } }>(
-    '/api/services/uptime',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const range = rangeOf(request.query.range);
-      if (!range) return reply.code(400).send(errorBody('invalid-query'));
-      // Pre-serialized and shared: a large inventory would otherwise be copied once per request.
-      return reply
-        .type('application/json; charset=utf-8')
-        .send(await observations.uptimeBody(range));
-    },
-  );
-  app.get<{ Params: { id: string }; Querystring: { range?: string } }>(
-    '/api/services/:id/uptime',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      const range = rangeOf(request.query.range);
-      if (!range) return reply.code(400).send(errorBody('invalid-query'));
-      const summary = id === null ? undefined : observations.uptime(range, Date.now(), id)[id];
-      return summary ?? reply.code(404).send(errorBody('service-not-found'));
-    },
-  );
-  app.get('/api/groups', SESSION_ROUTE, async () => configuration.listGroups());
+  registerRoute(app, services.serviceUptime, ({ params, query, reply }) => {
+    const id = parseId(params.id);
+    const range = query.range ?? '24h';
+    const summary = id === null ? undefined : observations.uptime(range, Date.now(), id)[id];
+    return summary ?? reply.code(404).send(errorBody('service-not-found'));
+  });
+  registerGroupRoutes(app, configuration);
+  registerCardRoutes(app, configuration, monitor, record);
+}
 
-  app.post('/api/groups', SESSION_ROUTE, async (request, reply) => {
-    const parsed = groupCreateSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-group-name'));
-    if (parsed.data.pageId !== undefined && !configuration.pageExists(parsed.data.pageId))
+function registerAttentionRoutes(
+  app: FastifyInstance,
+  attention: ReturnType<typeof createServiceAttention>,
+  record: SessionAuditor,
+) {
+  registerRoute(app, services.acknowledgements, () => attention.list());
+  registerRoute(app, services.pin, async ({ params, body, request, reply }) => {
+    if (!attention.setPinned(params.id, body.pinned))
+      return reply.code(404).send(errorBody('service-not-found'));
+    await record(request, body.pinned ? 'service-pin' : 'service-unpin', `service:${params.id}`);
+    return { pinned: body.pinned };
+  });
+  registerRoute(app, services.acknowledge, async ({ params, body, request, reply }) => {
+    const state = attention.acknowledge(params.id, body.incidentId ?? null, body.muteMinutes);
+    if (!state) return reply.code(404).send(errorBody('service-not-found'));
+    await record(
+      request,
+      'service-acknowledge',
+      `service:${params.id}${body.muteMinutes ? ` mute:${body.muteMinutes}m` : ''}`,
+    );
+    return state;
+  });
+  registerRoute(app, services.clearAcknowledgement, async ({ params, request, reply }) => {
+    if (!attention.clear(params.id)) return reply.code(404).send(errorBody('service-not-found'));
+    await record(request, 'service-acknowledge-clear', `service:${params.id}`);
+  });
+}
+
+function registerGroupRoutes(app: FastifyInstance, configuration: Configuration) {
+  registerRoute(app, groups.list, () => configuration.listGroups());
+  registerRoute(app, groups.create, ({ body, reply }) => {
+    if (body.pageId !== undefined && !configuration.pageExists(body.pageId))
       return reply.code(404).send(errorBody('page-not-found'));
     try {
-      return reply.code(201).send(configuration.createGroup(parsed.data.name, parsed.data.pageId));
+      return configuration.createGroup(body.name, body.pageId);
     } catch {
       return reply.code(409).send(errorBody('group-exists'));
     }
   });
-
-  app.put<{ Params: { id: string } }>('/api/groups/:id', SESSION_ROUTE, async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('group-not-found'));
-    const parsed = groupNameSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-group-name'));
+  registerRoute(app, groups.rename, ({ params, body, reply }) => {
     try {
-      const updated = configuration.renameGroup(id, parsed.data.name);
+      const updated = configuration.renameGroup(params.id, body.name);
       return updated ?? reply.code(404).send(errorBody('group-not-found'));
     } catch {
       return reply.code(409).send(errorBody('group-exists'));
     }
   });
-
-  app.put<{ Params: { id: string } }>(
-    '/api/groups/:id/columns',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('group-not-found'));
-      const parsed = groupColumnsSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-columns'));
-      return (
-        configuration.setGroupColumns(id, parsed.data.columns) ??
-        reply.code(404).send(errorBody('group-not-found'))
-      );
-    },
+  registerRoute(
+    app,
+    groups.setColumns,
+    ({ params, body, reply }) =>
+      configuration.setGroupColumns(params.id, body.columns) ??
+      reply.code(404).send(errorBody('group-not-found')),
   );
-
-  app.delete<{ Params: { id: string } }>(
-    '/api/groups/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('group-not-found'));
-      const result = configuration.deleteGroup(id);
-      if (result === 'missing') return reply.code(404).send(errorBody('group-not-found'));
-      if (result === 'not-empty') return reply.code(409).send(errorBody('group-not-empty'));
-      return { deleted: true };
-    },
+  registerRoute(app, groups.remove, ({ params, reply }) => {
+    const result = configuration.deleteGroup(params.id);
+    if (result === 'missing') return reply.code(404).send(errorBody('group-not-found'));
+    if (result === 'not-empty') return reply.code(409).send(errorBody('group-not-empty'));
+    return { deleted: true as const };
+  });
+  registerRoute(app, groups.order, ({ body, reply }) =>
+    configuration.reorderGroups(body.names)
+      ? { ok: true as const }
+      : reply.code(400).send(errorBody('invalid-group-order')),
   );
+  registerRoute(app, services.order, ({ body, reply }) =>
+    configuration.reorderServices(body.category, body.ids)
+      ? { ok: true as const }
+      : reply.code(400).send(errorBody('invalid-card-order')),
+  );
+}
 
-  app.put('/api/groups/order', SESSION_ROUTE, async (request, reply) => {
-    const parsed = groupOrderSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-group-order'));
-    return configuration.reorderGroups(parsed.data.names)
-      ? { ok: true }
-      : reply.code(400).send(errorBody('invalid-group-order'));
-  });
-
-  app.put('/api/services/order', SESSION_ROUTE, async (request, reply) => {
-    const parsed = serviceOrderSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-card-order'));
-    return configuration.reorderServices(parsed.data.category, parsed.data.ids)
-      ? { ok: true }
-      : reply.code(400).send(errorBody('invalid-card-order'));
-  });
-
-  app.post('/api/services', SESSION_ROUTE, async (request, reply) => {
-    const parsed = serviceFormSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const { host, links, ...input } = parsed.data;
+function registerCardRoutes(
+  app: FastifyInstance,
+  configuration: Configuration,
+  monitor: Monitor,
+  record: SessionAuditor,
+) {
+  registerRoute(app, services.create, async ({ body, request, reply }) => {
+    const { host, links, ...input } = body;
     try {
       // Only the UI create path applies the instance default, and only when the form sent no value.
       const created = configuration.createService(
@@ -294,124 +209,59 @@ export function registerServiceConfigurationRoutes(
         host ?? null,
         links,
       );
-      if (created.checkInsecure) {
-        const session = await auth.session(request.headers);
-        audit.record({
-          actor: session ? `user:${session.userId}` : 'user:unknown',
-          action: 'monitoring-tls-insecure',
-          result: 'ok',
-          detail: `service:${created.id}:on`,
-          ipAddress: request.ip,
-        });
-      }
+      if (created.checkInsecure)
+        await record(request, 'monitoring-tls-insecure', `service:${created.id}:on`);
       void monitor.invalidate();
-      return reply.code(201).send(publicService(created));
+      return publicService(created);
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.message.includes('UNIQUE constraint failed: services.alias')
-      )
-        return reply.code(409).send(errorBody('alias-exists'));
-      return reply
-        .code(400)
-        .send(
-          errorBody(
-            error instanceof ServiceValidationError ||
-              error instanceof HostLinkError ||
-              error instanceof ServiceLinkError
-              ? error.code
-              : 'invalid-data',
-          ),
-        );
+      const failure = saveFailure(error);
+      return reply.code(failure.status).send(failure.body);
     }
   });
-
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = serviceFormSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      const { host, links, ...input } = parsed.data;
-      try {
-        const before = configuration.findService(id);
-        const updated = configuration.updateService(id, input, host, links);
-        if (!updated) return reply.code(404).send(errorBody('service-not-found'));
-        if (Boolean(before?.checkInsecure) !== Boolean(updated.checkInsecure)) {
-          const session = await auth.session(request.headers);
-          audit.record({
-            actor: session ? `user:${session.userId}` : 'user:unknown',
-            action: 'monitoring-tls-insecure',
-            result: 'ok',
-            detail: `service:${id}:${updated.checkInsecure ? 'on' : 'off'}`,
-            ipAddress: request.ip,
-          });
-        }
-        void monitor.invalidate();
-        return publicService(updated);
-      } catch (error) {
-        if (
-          error instanceof Error &&
-          error.message.includes('UNIQUE constraint failed: services.alias')
-        )
-          return reply.code(409).send(errorBody('alias-exists'));
-        return reply
-          .code(400)
-          .send(
-            errorBody(
-              error instanceof ServiceValidationError ||
-                error instanceof HostLinkError ||
-                error instanceof ServiceLinkError
-                ? error.code
-                : 'invalid-data',
-            ),
-          );
-      }
-    },
-  );
-
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/host',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = hostBodySchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      try {
-        if (!configuration.setServiceHost(id, parsed.data.host, parsed.data.external))
-          return reply.code(404).send(errorBody('service-not-found'));
-      } catch (error) {
-        if (error instanceof HostLinkError) return reply.code(400).send(errorBody(error.code));
-        throw error;
-      }
-      const session = await auth.session(request.headers);
-      audit.record({
-        actor: session ? `user:${session.userId}` : 'user:unknown',
-        action: parsed.data.host
-          ? 'service-host-link'
-          : parsed.data.external
-            ? 'service-host-external'
-            : 'service-host-unlink',
-        result: 'ok',
-        detail: `service:${id}`,
-        ipAddress: request.ip,
-      });
-      return { host: parsed.data.host, hostExternal: Boolean(parsed.data.external) };
-    },
-  );
-
-  app.delete<{ Params: { id: string } }>(
-    '/api/services/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send({ deleted: false });
-      const deleted = configuration.deleteService(id);
-      if (deleted) void monitor.invalidate();
-      return reply.code(deleted ? 200 : 404).send({ deleted });
-    },
-  );
+  registerRoute(app, services.update, async ({ params, body, request, reply }) => {
+    const { id } = params;
+    const { host, links, ...input } = body;
+    try {
+      const before = configuration.findService(id);
+      const updated = configuration.updateService(id, input, host, links);
+      if (!updated) return reply.code(404).send(errorBody('service-not-found'));
+      if (Boolean(before?.checkInsecure) !== Boolean(updated.checkInsecure))
+        await record(
+          request,
+          'monitoring-tls-insecure',
+          `service:${id}:${updated.checkInsecure ? 'on' : 'off'}`,
+        );
+      void monitor.invalidate();
+      return publicService(updated);
+    } catch (error) {
+      const failure = saveFailure(error);
+      return reply.code(failure.status).send(failure.body);
+    }
+  });
+  registerRoute(app, services.setHost, async ({ params, body, request, reply }) => {
+    try {
+      if (!configuration.setServiceHost(params.id, body.host, body.external))
+        return reply.code(404).send(errorBody('service-not-found'));
+    } catch (error) {
+      if (error instanceof HostLinkError) return reply.code(400).send(errorBody(error.code));
+      throw error;
+    }
+    await record(
+      request,
+      body.host
+        ? 'service-host-link'
+        : body.external
+          ? 'service-host-external'
+          : 'service-host-unlink',
+      `service:${params.id}`,
+    );
+    return { host: body.host, hostExternal: Boolean(body.external) };
+  });
+  registerRoute(app, services.remove, ({ params, reply }) => {
+    const id = parseId(params.id);
+    if (id === null) return reply.code(404).send({ deleted: false });
+    const deleted = configuration.deleteService(id);
+    if (deleted) void monitor.invalidate();
+    return reply.code(deleted ? 200 : 404).send({ deleted });
+  });
 }

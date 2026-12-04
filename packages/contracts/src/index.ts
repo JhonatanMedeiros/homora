@@ -15,3 +15,6 @@ export {
   type RouteContract,
 } from './route.js';
 export { REST_V1_INFO, restV1 } from './rest-v1.js';
+export * from './common.js';
+export * from './service-schemas.js';
+export * from './services.js';

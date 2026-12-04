@@ -1,4 +1,7 @@
 import {
+  MAX_GROUP_COLUMNS,
+  RESOURCE_ID_PATTERN,
+  TAGS_MAX_PER_SERVICE,
   OPEN_TARGETS,
   CHECK_INTERVAL_MAX,
   CHECK_TYPES,
@@ -17,7 +20,6 @@ import {
   isVmid,
 } from '@homora/shared';
 import { z } from 'zod';
-import { MAX_GROUP_COLUMNS } from './group-limits.js';
 
 export const serviceInputSchema = z
   .object({
@@ -150,3 +152,34 @@ export const serviceOrderSchema = z
   .strict();
 
 export const serviceDefaultsSchema = z.object({ allowPrivate: z.boolean() }).strict();
+
+export const tagsBodySchema = z
+  .object({ tags: z.array(z.string().max(80)).max(TAGS_MAX_PER_SERVICE * 2) })
+  .strict();
+
+export const dependencyBodySchema = z
+  .object({ dependsOnId: z.number().int().safe().positive() })
+  .strict();
+
+const httpUrl = z
+  .string()
+  .max(2048)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+    } catch {
+      // Schema refinement: an unparseable URL is simply invalid input.
+      return false;
+    }
+  });
+
+export const resourceLinkBodySchema = z
+  .object({
+    integrationId: z.number().int().safe().positive(),
+    resourceUuid: z.string().regex(RESOURCE_ID_PATTERN),
+    resourceType: z.enum(['application', 'service']),
+    name: z.string().trim().min(1).max(200),
+    url: httpUrl.nullable(),
+  })
+  .strict();

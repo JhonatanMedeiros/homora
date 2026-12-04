@@ -1,8 +1,8 @@
-import { SESSION_ROUTE, errorBody, parseId } from '../../core/http/index.js';
+import { linkTypes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import type { createServiceConfiguration } from './service-configuration.js';
 import type { LinkTypeFailure } from './service-link-configuration.js';
-import { linkTypeCreateSchema, linkTypeUpdateSchema } from './http-schemas.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 
@@ -18,39 +18,20 @@ const STATUS: Record<LinkTypeFailure, number> = {
  * edit, delete. Deleting keeps the addresses that used the type; they just lose it.
  */
 export function registerServiceLinkTypeRoutes(app: FastifyInstance, configuration: Configuration) {
-  app.get('/api/link-types', SESSION_ROUTE, async () => configuration.listLinkTypes());
-
-  app.post('/api/link-types', SESSION_ROUTE, async (request, reply) => {
-    const body = linkTypeCreateSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-link-type'));
-    const result = configuration.createLinkType(body.data.name, body.data.color);
+  registerRoute(app, linkTypes.list, () => configuration.listLinkTypes());
+  registerRoute(app, linkTypes.create, ({ body, reply }) => {
+    const result = configuration.createLinkType(body.name, body.color);
     if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
-    return reply.code(201).send({ ...result.value, uses: 0 });
+    return { ...result.value, uses: 0 };
   });
-
-  app.put<{ Params: { id: string } }>(
-    '/api/link-types/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('link-type-not-found'));
-      const body = linkTypeUpdateSchema.safeParse(request.body);
-      if (!body.success) return reply.code(400).send(errorBody('invalid-link-type'));
-      const result = configuration.updateLinkType(id, body.data);
-      if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
-      return result.value;
-    },
-  );
-
-  app.delete<{ Params: { id: string } }>(
-    '/api/link-types/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('link-type-not-found'));
-      const result = configuration.removeLinkType(id);
-      if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
-      return { deleted: true, uses: result.value.uses };
-    },
-  );
+  registerRoute(app, linkTypes.update, ({ params, body, reply }) => {
+    const result = configuration.updateLinkType(params.id, body);
+    if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
+    return result.value;
+  });
+  registerRoute(app, linkTypes.remove, ({ params, reply }) => {
+    const result = configuration.removeLinkType(params.id);
+    if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
+    return { deleted: true as const, uses: result.value.uses };
+  });
 }

@@ -1,10 +1,10 @@
-import { SESSION_ROUTE, parseId, errorBody } from '../../core/http/index.js';
+import { hostSuggestions } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { createHostSuggestions } from './host-suggestions.js';
 import type { createIntegrationConnections } from '../integrations/index.js';
 import type { createServiceConfiguration } from './service-configuration.js';
-import { dismissalBodySchema } from './http-schemas.js';
 import { developmentHostSuggestions } from '@homora/integrations/backend/development';
 
 /**
@@ -26,7 +26,7 @@ export function registerHostSuggestionRoutes(
     listHosts: configuration.listHosts,
     log: app.log,
   });
-  app.get('/api/host-suggestions', SESSION_ROUTE, async (request, reply) => {
+  registerRoute(app, hostSuggestions.list, async ({ request, reply }) => {
     try {
       if (developmentMocks) {
         const open = configuration.listServices().filter((service) => !service.hostExternal);
@@ -42,17 +42,9 @@ export function registerHostSuggestionRoutes(
       return reply.code(502).send(errorBody('integration-query-failed'));
     }
   });
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/host-suggestion-dismissal',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = dismissalBodySchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      return suggestions.setDismissed(id, parsed.data.host, parsed.data.dismissed)
-        ? { dismissed: parsed.data.dismissed }
-        : reply.code(404).send(errorBody('service-not-found'));
-    },
+  registerRoute(app, hostSuggestions.dismiss, ({ params, body, reply }) =>
+    suggestions.setDismissed(params.id, body.host, body.dismissed)
+      ? { dismissed: body.dismissed }
+      : reply.code(404).send(errorBody('service-not-found')),
   );
 }

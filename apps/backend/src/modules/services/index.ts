@@ -27,7 +27,7 @@ export {
   serviceFormSchema,
   serviceOrderSchema,
   serviceProposalSchema,
-} from './http-schemas.js';
+} from '@homora/contracts';
 export { registerConfigTransferRoutes } from './config-transfer.routes.js';
 export { registerServiceConfigurationRoutes } from './service-configuration.routes.js';
 export { registerServiceTagRoutes } from './service-tags.routes.js';
