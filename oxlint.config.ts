@@ -36,28 +36,40 @@ const integrationImports = [
     message: 'Use the generic integration SDK entry points.',
   },
 ];
-// The regex engine has no lookahead, so the "everything except index" rule uses a negated group.
-const capability = (dir, message) => ({
-  group: [`**/${dir}/**`, `!**/${dir}/index`, `!**/${dir}/index.js`],
+// A file name other than `index` or `index.js`, spelled without lookahead.
+const notIndex =
+  '(?:[^i/][^/]*|i(?:[^n/][^/]*)?|in(?:[^d/][^/]*)?|ind(?:[^e/][^/]*)?|inde(?:[^x/][^/]*)?|index[^./][^/]*|index\\.(?:[^j/][^/]*)?|index\\.j(?:[^s/][^/]*)?|index\\.js[^/]+)';
+// Relative paths only, so that a package of the same name (`@homora/integrations`) is not matched.
+const relativeCapability = (dir, message) => ({
+  regex: `^\\.{1,2}/(?:[^/]+/)*${dir}/(?:[^/]+/.+|${notIndex})$`,
   message,
-  caseSensitive: true,
 });
-const backendCapabilityImports = [
-  capability('monitoring', 'Import the monitoring capability through monitoring/index.ts.'),
-  capability('transfer', 'Import configuration transfer through transfer/index.ts.'),
-  capability('discovery', 'Import Docker discovery through discovery/index.ts.'),
+/** Backend modules (apps/backend/src/modules/*); each is imported only through its index.ts. */
+export const backendModules = [
+  'agents',
+  'appearance',
+  'auth',
+  'devices',
+  'discovery',
+  'integrations',
+  'monitoring',
+  'notifications',
+  'onboarding',
+  'pages',
+  'releases',
+  'services',
+  'weather',
 ];
-// Tests of these may import a source file to mock or spy on it.
-const productionCapabilityImports = [
-  ...backendCapabilityImports,
-  ...['network', 'auth', 'appearance', 'services', 'pages', 'widget-monitoring'].map((dir) =>
-    capability(dir, `Import ${dir} through ${dir}/index.ts.`),
+const moduleImports = [
+  ...backendModules.map((dir) =>
+    relativeCapability(dir, `Import the ${dir} module through ${dir}/index.ts.`),
   ),
+  relativeCapability('network', 'Import the network policy through core/network/index.ts.'),
 ];
-// Inside a capability folder, files import each other directly.
-const capabilityFolders = [
-  'apps/backend/src/{monitoring,transfer,discovery,network,auth,appearance,services,pages,widget-monitoring}/**/*.ts',
-];
+// Tests may import a source file of another module to mock or spy on it.
+const testModuleImports = ['monitoring', 'discovery'].map((dir) =>
+  relativeCapability(dir, `Import the ${dir} module through ${dir}/index.ts.`),
+);
 const restrict = (patterns) => ({ 'eslint/no-restricted-imports': ['error', { patterns }] });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
@@ -227,8 +239,18 @@ export default defineConfig({
     },
     {
       files: ['apps/backend/src/**/*.ts', 'apps/backend/bench/**/*.ts'],
-      excludeFiles: capabilityFolders,
-      rules: restrict([...integrationImports, ...productionCapabilityImports]),
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([...integrationImports, ...moduleImports]),
+    },
+    {
+      // Core is what every module builds on, so it cannot depend on a module.
+      files: ['apps/backend/src/core/**/*.ts'],
+      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
+      rules: restrict([
+        ...integrationImports,
+        ...moduleImports,
+        { regex: '^(\\.\\./)+modules/', message: 'Core cannot import a backend module.' },
+      ]),
     },
     {
       files: [
@@ -237,13 +259,7 @@ export default defineConfig({
         'apps/backend/bench/**/*.test.ts',
         'apps/backend/bench/**/*.spec.ts',
       ],
-      excludeFiles: capabilityFolders,
-      rules: restrict(backendCapabilityImports),
-    },
-    {
-      files: capabilityFolders,
-      excludeFiles: ['**/*.test.*', '**/*.spec.*'],
-      rules: restrict(integrationImports),
+      rules: restrict(testModuleImports),
     },
     { files: ['apps/frontend/src/main.tsx'], rules: { 'react/only-export-components': 'off' } },
     {

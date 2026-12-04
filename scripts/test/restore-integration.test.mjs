@@ -10,9 +10,9 @@ import { rootCertificates } from 'node:tls';
 import { registerSourceLoader } from './support/source-loader.mjs';
 
 registerSourceLoader();
-const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
+const { createAuth } = await import('../../apps/backend/src/modules/auth/auth.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
-const { createVault } = await import('../../apps/backend/src/vault.ts');
+const { createVault } = await import('../../apps/backend/src/core/vault.ts');
 
 test('restores database (with its administrator account), key and integration to a different path', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-restore-full-'));

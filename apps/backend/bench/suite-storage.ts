@@ -2,13 +2,15 @@ import { rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { CHECK_INTERVAL_DEFAULT, type Service } from '@homora/shared';
-import { serializeConfiguration } from '../src/transfer/index.js';
-import { createServiceConfiguration } from '../src/services/index.js';
+import {
+  serializeConfiguration,
+  createServiceConfiguration,
+} from '../src/modules/services/index.js';
 import {
   createObservationStore,
   createServiceMonitor,
   type ServiceStatus,
-} from '../src/monitoring/index.js';
+} from '../src/modules/monitoring/index.js';
 import {
   loopLagMonitor,
   log,

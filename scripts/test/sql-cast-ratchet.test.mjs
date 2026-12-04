@@ -24,17 +24,18 @@ test('counts an object or array cast on a prepared sqlite read', () => {
 });
 
 test('an added cast fails and a removed cast fails', () => {
-  const baseline = { 'apps/backend/src/audit.ts': ['all Row[]'] };
+  const baseline = { 'apps/backend/src/core/audit.ts': ['all Row[]'] };
   assert.deepEqual(compare(baseline, baseline), { added: [], removed: [] });
   assert.deepEqual(
-    compare(baseline, { 'apps/backend/src/audit.ts': ['all Row[]', 'get { n: number }'] }).added,
-    [{ file: 'apps/backend/src/audit.ts', cast: 'get { n: number }', count: 1 }],
+    compare(baseline, { 'apps/backend/src/core/audit.ts': ['all Row[]', 'get { n: number }'] })
+      .added,
+    [{ file: 'apps/backend/src/core/audit.ts', cast: 'get { n: number }', count: 1 }],
   );
   assert.equal(compare(baseline, {}).removed.length, 1);
   assert.equal(
     compare(
-      { 'apps/backend/src/audit.ts': ['all Row[]', 'all Row[]'] },
-      { 'apps/backend/src/audit.ts': ['all Row[]', 'get { n: number }'] },
+      { 'apps/backend/src/core/audit.ts': ['all Row[]', 'all Row[]'] },
+      { 'apps/backend/src/core/audit.ts': ['all Row[]', 'get { n: number }'] },
     ).added.length,
     1,
   );

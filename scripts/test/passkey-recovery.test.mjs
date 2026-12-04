@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { registerSourceLoader } from './support/source-loader.mjs';
 
 registerSourceLoader();
-const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
+const { createAuth } = await import('../../apps/backend/src/modules/auth/auth.ts');
 const { createVirtualAuthenticator } =
   await import('../../apps/backend/src/test-support/test-passkey.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');

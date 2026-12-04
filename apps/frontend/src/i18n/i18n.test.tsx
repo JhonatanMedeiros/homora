@@ -66,7 +66,10 @@ it('translates known API messages when in English or Portuguese', () => {
 });
 
 it('has translations for all backend error codes', () => {
-  const source = readFileSync(resolve(__dirname, '../../../backend/src/api-error.ts'), 'utf8');
+  const source = readFileSync(
+    resolve(__dirname, '../../../backend/src/core/http/errors.ts'),
+    'utf8',
+  );
   const codes = [...source.matchAll(/^ {2}'([a-z-]+)':/gm)].map((match) => match[1]);
   expect(codes.length).toBeGreaterThan(40);
   for (const code of codes) {

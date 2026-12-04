@@ -1,68 +1,80 @@
-import { registerWidgetMonitoringRoutes } from './routes/widget-monitoring.js';
-import { registerWidgetSourceRoutes } from './routes/widget-sources.js';
-import { createDockerStateReader, resolveWidgetSource } from './pages/index.js';
-import { registerPageWidgetRoutes } from './routes/page-widgets.js';
-import { registerSummaryLayoutRoutes } from './routes/summary-layouts.js';
+import {
+  registerWidgetMonitoringRoutes,
+  registerWidgetSourceRoutes,
+  createDockerStateReader,
+  resolveWidgetSource,
+  registerPageWidgetRoutes,
+  registerSummaryLayoutRoutes,
+  createPages,
+  registerPageRoutes,
+} from './modules/pages/index.js';
 import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
 import { z } from 'zod';
 import { createDatabase } from '@homora/db';
-import { createAuth } from './auth/index.js';
-import { createVault } from './vault.js';
-import { createIncidentUpdateStore, createProbeStore } from './monitoring/index.js';
+import {
+  createAuth,
+  registerAuthRoutes,
+  registerOidcRoutes,
+  registerOidcSettingsRoutes,
+  createOidcManager,
+  type OidcConfig,
+  registerAccountRoutes,
+} from './modules/auth/index.js';
+import { createVault } from './core/vault.js';
+import {
+  createIncidentUpdateStore,
+  createProbeStore,
+  registerIncidentUpdateRoutes,
+  registerServiceMaintenanceRoutes,
+  registerPublicStatusRoutes,
+  registerServiceIncidentRoutes,
+  registerIncidentInvestigationRoutes,
+  registerOperationalSummaryRoutes,
+  registerMonitoringCoverageRoutes,
+  registerProbeRoutes,
+  registerMonitoringTrustRoutes,
+} from './modules/monitoring/index.js';
 import { createRuntime, monitorHealthStatus } from './runtime.js';
 import type { Incident, IncidentUpdate, ServiceStatus } from '@homora/shared';
-import { registerIncidentUpdateRoutes } from './routes/incident-updates.js';
-import { registerConnectionRoutes } from './routes/connections.js';
-import { integrationRegistry } from './integrations/integration-registry.js';
-import { registerAuthRoutes } from './routes/auth.js';
-import { registerOidcRoutes } from './routes/oidc.js';
-import { registerOidcSettingsRoutes } from './routes/oidc-settings.js';
-import { createOidcManager } from './auth/index.js';
-import type { OidcConfig } from './auth/index.js';
-import { registerAccountRoutes } from './routes/account.js';
+import { registerConnectionRoutes, integrationRegistry } from './modules/integrations/index.js';
 
-import { registerAgentProposalRoutes } from './routes/agent-proposals.js';
-import type { DockerSource } from './discovery/index.js';
-import { registerDiscoveryRoutes } from './routes/discovery.js';
-import { registerConfigTransferRoutes } from './routes/config-transfer.js';
-import { registerServiceConfigurationRoutes } from './routes/service-configuration.js';
-import { errorBody, sendSanitizedError } from './api-error.js';
-import { buildInfo, isQuietRequest } from './logger.js';
-import { createServiceAttention } from './services/index.js';
-import { registerServiceTagRoutes } from './routes/service-tags.js';
-import { registerServiceLinkTypeRoutes } from './routes/service-link-types.js';
-import { registerServiceMaintenanceRoutes } from './routes/service-maintenance.js';
-import { createDockerPush, createDockerState } from './discovery/index.js';
-import { registerDockerPushRoutes } from './routes/docker-push.js';
-import { registerRestRoutes } from './rest/routes.js';
-import { registerMcpHttp } from './mcp/http.js';
-import { setSecurityHeaders } from './security-headers.js';
+import {
+  registerAgentProposalRoutes,
+  registerRestRoutes,
+  registerMcpHttp,
+} from './modules/agents/index.js';
+import {
+  type DockerSource,
+  registerDiscoveryRoutes,
+  createDockerPush,
+  createDockerState,
+  registerDockerPushRoutes,
+} from './modules/discovery/index.js';
+import {
+  registerConfigTransferRoutes,
+  registerServiceConfigurationRoutes,
+  createServiceAttention,
+  registerServiceTagRoutes,
+  registerServiceLinkTypeRoutes,
+  type ExportedSettings,
+  registerHostSuggestionRoutes,
+  registerResourceLinkRoutes,
+  registerServiceDependencyRoutes,
+} from './modules/services/index.js';
+import { errorBody, sendSanitizedError } from './core/http/errors.js';
+import { buildInfo, isQuietRequest } from './core/logger.js';
+import { setSecurityHeaders } from './core/http/security-headers.js';
 import { installAccessGuard } from './core/auth-guard.js';
 import { createTransferRegistry, defineTransferSection } from './core/transfer-registry.js';
-import type { ExportedSettings } from './transfer/index.js';
-import { registerPublicStatusRoutes } from './routes/public-status.js';
-import { registerServiceIncidentRoutes } from './routes/service-incidents.js';
-import { registerIncidentInvestigationRoutes } from './routes/incident-investigation.js';
-import { registerOperationalSummaryRoutes } from './routes/operational-summary.js';
-import { registerMonitoringCoverageRoutes } from './routes/monitoring-coverage.js';
-import { registerInboxRoutes } from './routes/inbox.js';
-import { createOnboarding } from './onboarding/onboarding.js';
-import { registerOnboardingRoutes } from './routes/onboarding.js';
-import { registerHostSuggestionRoutes } from './routes/host-suggestions.js';
-import { registerResourceLinkRoutes } from './routes/resource-links.js';
-import { registerServiceDependencyRoutes } from './routes/service-dependencies.js';
-import { registerCustomCssRoutes } from './routes/custom-css.js';
-import { createPages } from './pages/index.js';
-import { registerPageRoutes } from './routes/pages.js';
-import { registerProbeRoutes } from './routes/probes.js';
-import { createBackgroundStore } from './appearance/index.js';
-import { createReleaseNotes } from './release-notes.js';
-import { DEMO_RELEASE_FEED } from './release-notes-demo.js';
-import { registerAppearanceRoutes } from './routes/appearance.js';
-import { registerNotificationRoutes } from './routes/notifications.js';
-import { registerMonitoringTrustRoutes } from './routes/monitoring-trust.js';
-import { createWeatherService } from './weather/index.js';
-import { registerWeatherRoutes } from './routes/weather.js';
+import { registerInboxRoutes, registerNotificationRoutes } from './modules/notifications/index.js';
+import { createOnboarding, registerOnboardingRoutes } from './modules/onboarding/index.js';
+import {
+  registerCustomCssRoutes,
+  createBackgroundStore,
+  registerAppearanceRoutes,
+} from './modules/appearance/index.js';
+import { createReleaseNotes, DEMO_RELEASE_FEED } from './modules/releases/index.js';
+import { createWeatherService, registerWeatherRoutes } from './modules/weather/index.js';
 import {
   createDeviceHosts,
   createDeviceStore,
@@ -70,8 +82,8 @@ import {
   deviceIncidents,
   deviceServiceDetail,
   deviceStatus,
-} from './devices/index.js';
-import { registerDeviceRoutes } from './routes/devices.js';
+  registerDeviceRoutes,
+} from './modules/devices/index.js';
 import { DEVICE_INCIDENT_DAYS, DEVICE_TIMELINE_LIMIT } from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';

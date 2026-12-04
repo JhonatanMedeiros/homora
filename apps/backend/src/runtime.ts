@@ -1,11 +1,11 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createVault } from './vault.js';
-import { createMonitoringTrustStore } from './monitoring/index.js';
-import { createProposalService } from './proposals/index.js';
-import { createServiceConfiguration } from './services/index.js';
-import { createAuditLog } from './audit.js';
-import { createAppearance, createCustomCss } from './appearance/index.js';
+import { createVault } from './core/vault.js';
+import { createMonitoringTrustStore } from './modules/monitoring/index.js';
+import { createProposalService } from './modules/agents/index.js';
+import { createServiceConfiguration } from './modules/services/index.js';
+import { createAuditLog } from './core/audit.js';
+import { createAppearance, createCustomCss } from './modules/appearance/index.js';
 import { openMonitoring, startRuntime } from './runtime-monitoring.js';
 import { createEventBus } from './core/events.js';
 

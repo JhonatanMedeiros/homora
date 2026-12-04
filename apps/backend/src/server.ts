@@ -3,12 +3,12 @@ import { dirname } from 'node:path';
 import { createDatabase, getSqliteHandle, MigrationHistoryError } from '@homora/db';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
-import { createDockerSource } from './discovery/index.js';
-import { createAuth, loadSessionSecret } from './auth/index.js';
-import { createVault } from './vault.js';
-import { migrateLegacyConnectionsAtStartup } from './integrations/legacy-integrations.js';
+import { createDockerSource } from './modules/discovery/index.js';
+import { createAuth, loadSessionSecret } from './modules/auth/index.js';
+import { createVault } from './core/vault.js';
+import { migrateLegacyConnectionsAtStartup } from './modules/integrations/index.js';
 import { createShutdownHandler, installFatalErrorHandlers } from './shutdown.js';
-import { buildInfo, createLogger } from './logger.js';
+import { buildInfo, createLogger } from './core/logger.js';
 const config = loadConfig();
 // One logger for the whole process, available before the application exists so that startup
 // problems (migrations, configuration) are logged too.

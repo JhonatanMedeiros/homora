@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { performance } from 'node:perf_hooks';
 import Fastify from 'fastify';
-import { registerIncidentInvestigationRoutes } from '../src/routes/incident-investigation.js';
+import { registerIncidentInvestigationRoutes } from '../src/modules/monitoring/index.js';
 
 const db = new DatabaseSync(':memory:');
 const app = Fastify();

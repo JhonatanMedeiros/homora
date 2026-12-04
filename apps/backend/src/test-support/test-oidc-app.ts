@@ -3,11 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../app.js';
-import { createAuth } from '../auth/index.js';
-import { createLogger } from '../logger.js';
-import type { OidcConfig } from '../auth/index.js';
+import { createAuth, type OidcConfig } from '../modules/auth/index.js';
+import { createLogger } from '../core/logger.js';
 import { createMockIdp, type MockIdp } from './test-oidc.js';
-import { createVault } from '../vault.js';
+import { createVault } from '../core/vault.js';
 
 export const account = {
   name: 'Administrator',

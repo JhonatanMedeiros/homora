@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -106,7 +106,7 @@ test('oxlint enforces integration imports without blocking test helpers or capab
     0,
   );
   assert.equal(
-    (await restricted(backend, "import type { T } from './monitoring/probe.js';")).length,
+    (await restricted(backend, "import type { T } from './modules/monitoring/probe.js';")).length,
     1,
   );
   assert.equal(
@@ -131,5 +131,47 @@ test('oxlint rejects React and application imports in compiled widget modules', 
       )
     ).length,
     0,
+  );
+});
+
+test('every backend module is imported only through its index', async () => {
+  const config = await readFile(join(repo, 'oxlint.config.ts'), 'utf8');
+  const listed = [...config.match(/backendModules = \[([^\]]*)\]/u)[1].matchAll(/'([^']+)'/gu)].map(
+    ([, name]) => name,
+  );
+  const folders = (await readdir(join(repo, 'apps/backend/src/modules'), { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  assert.deepEqual(new Set(listed), new Set(folders));
+
+  const inModule = 'apps/backend/src/modules/pages/boundary-probe.ts';
+  const cases = [
+    [inModule, "import { x } from '../services/service-tags.js';", 1],
+    [inModule, "import { x } from '../services/transfer/index.js';", 1],
+    [inModule, "import { x } from '../services/index.js';", 0],
+    [inModule, "import { x } from './pages.js';", 0],
+    [inModule, "import { x } from '../../core/network/network-request.js';", 1],
+    [inModule, "import { x } from '../../core/network/index.js';", 0],
+    [inModule, "import type { T } from '@homora/integrations/backend';", 0],
+    ['apps/backend/src/boundary-probe.ts', "import { x } from './modules/auth/auth.js';", 1],
+    ['apps/backend/src/core/boundary-probe.ts', "import { x } from '../modules/auth/index.js';", 1],
+    ['apps/backend/src/core/boundary-probe.ts', "import { x } from './http/errors.js';", 0],
+    [
+      'apps/backend/bench/boundary-probe.ts',
+      "import { x } from '../src/modules/auth/index.js';",
+      0,
+    ],
+    // Tests may reach into a module to mock one of its files, except monitoring and discovery.
+    ['apps/backend/src/boundary-probe.test.ts', "import { x } from './modules/auth/auth.js';", 0],
+    [
+      'apps/backend/src/boundary-probe.test.ts',
+      "import { x } from './modules/monitoring/probes.js';",
+      1,
+    ],
+  ];
+  const results = await Promise.all(cases.map(([file, source]) => restricted(file, source)));
+  assert.deepEqual(
+    results.map((found) => found.length),
+    cases.map(([, , expected]) => expected),
   );
 });

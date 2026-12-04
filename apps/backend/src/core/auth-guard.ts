@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ACCESS_POLICIES, type Access } from '@homora/contracts';
-import { errorBody } from '../api-error.js';
+import { errorBody } from './http/errors.js';
 
 /** A route was registered without an access policy; the application refuses to start. */
 export class MissingAccessPolicyError extends Error {

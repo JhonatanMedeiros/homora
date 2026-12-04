@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
 import type { Access, BodyOf, ParamsOf, QueryOf, ResultOf, RouteContract } from '@homora/contracts';
-import { errorBody, type ErrorCode } from '../../api-error.js';
+import { errorBody, type ErrorCode } from './errors.js';
 
 declare module 'fastify' {
   interface FastifyContextConfig {

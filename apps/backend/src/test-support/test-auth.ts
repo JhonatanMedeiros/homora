@@ -1,5 +1,5 @@
 import { getSqliteHandle } from '@homora/db';
-import { createAuth } from '../auth/index.js';
+import { createAuth } from '../modules/auth/index.js';
 
 export const TEST_EMAIL = 'admin@homora.test';
 export const TEST_PASSWORD = 'password-for-tests';

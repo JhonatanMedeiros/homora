@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { getSqliteHandle } from '@homora/db';
-import { createVault } from './vault.js';
+import { createVault } from './core/vault.js';
 import {
   createDegradedSince,
   createIncidentStore,
@@ -16,13 +16,13 @@ import {
   startServiceMonitor,
   type IncidentTransition,
   type ServiceStatus,
-} from './monitoring/index.js';
-import { createAgentChecks } from './discovery/index.js';
-import { createTagStore } from './services/index.js';
-import { createAuditLog } from './audit.js';
-import { createInbox, createNotifications } from './notifications/index.js';
+} from './modules/monitoring/index.js';
+import { createAgentChecks } from './modules/discovery/index.js';
+import { createTagStore } from './modules/services/index.js';
+import { createAuditLog } from './core/audit.js';
+import { createInbox, createNotifications } from './modules/notifications/index.js';
 import { recordMeasurement } from './runtime-measurement.js';
-import type { Log } from './logger.js';
+import type { Log } from './core/logger.js';
 
 type MonitorRows = Parameters<NonNullable<Parameters<typeof createServiceMonitor>[3]>>[0];
 type Measured = {
