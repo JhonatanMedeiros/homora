@@ -6,19 +6,22 @@ test('exports the configuration and imports it into an empty instance', async ({
   browser,
   extraInstance,
 }, testInfo) => {
-  await createAccount(page);
-  await addService(page, {
-    name: 'Jellyfin',
-    url: 'https://jellyfin.homora.test',
-    category: 'Media',
-  });
-  await page.goto('/manage/settings/backup');
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download YAML' }).click();
   const file = testInfo.outputPath('homora-config.yaml');
-  await (await downloading).saveAs(file);
-
-  const other = await extraInstance();
+  const [other] = await Promise.all([
+    extraInstance(),
+    (async () => {
+      await createAccount(page);
+      await addService(page, {
+        name: 'Jellyfin',
+        url: 'https://jellyfin.homora.test',
+        category: 'Media',
+      });
+      await page.goto('/manage/settings/backup');
+      const downloading = page.waitForEvent('download');
+      await page.getByRole('link', { name: 'Download YAML' }).click();
+      await (await downloading).saveAs(file);
+    })(),
+  ]);
   const context = await browser.newContext({ baseURL: other.url, locale: 'en-US' });
   try {
     const target = await context.newPage();

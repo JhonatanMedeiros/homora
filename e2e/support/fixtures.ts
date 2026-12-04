@@ -3,11 +3,13 @@ import { startInstance, type Instance } from './docker.js';
 
 export const test = base.extend<{
   homora: Instance;
+  monitoringTarget: boolean;
   /** Starts another empty instance; all of them are removed when the test ends. */
   extraInstance: () => Promise<Instance>;
 }>({
-  homora: async ({}, use, testInfo) => {
-    const instance = await startInstance();
+  monitoringTarget: [false, { option: true }],
+  homora: async ({ monitoringTarget }, use, testInfo) => {
+    const instance = await startInstance(monitoringTarget);
     try {
       await use(instance);
       if (testInfo.status !== testInfo.expectedStatus) {
@@ -21,15 +23,20 @@ export const test = base.extend<{
     }
   },
   extraInstance: async ({}, use) => {
-    const started: Instance[] = [];
+    const started: Promise<Instance>[] = [];
     try {
-      await use(async () => {
-        const instance = await startInstance();
+      await use(() => {
+        const instance = startInstance();
         started.push(instance);
         return instance;
       });
     } finally {
-      await Promise.all(started.map((instance) => instance.stop()));
+      const instances = await Promise.allSettled(started);
+      await Promise.all(
+        instances.flatMap((instance) =>
+          instance.status === 'fulfilled' ? [instance.value.stop()] : [],
+        ),
+      );
     }
   },
   baseURL: async ({ homora }, use) => {

@@ -19,7 +19,8 @@ instead. Keep the suite small; each test costs a container and seconds on every 
 
 1. Write the user's goal and the visible result before any code.
 2. Add `e2e/tests/<flow>.spec.ts`. Take the `homora` fixture (a fresh container, so no cleanup) and
-   reuse `e2e/support/actions.ts`; extend it only when two tests need the same action.
+   reuse `e2e/support/actions.ts`; extend it only when two tests need the same action. Opt into
+   `monitoringTarget` only for tests that need the stoppable HTTP target.
 3. Find elements by role and accessible name, as the English interface shows them. Do not add test
    identifiers to the product.
 4. Wait for something observable. Never `networkidle` (the interface keeps requests open), never a
