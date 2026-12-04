@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { createShutdownHandler } from './shutdown.js';
 
 it('closes resources and exits cleanly once, ignoring duplicate signals', async () => {
-  const close = vi.fn(async () => undefined);
+  const close = vi.fn(async () => {});
   const exit = vi.fn();
   const log = vi.fn();
   const shutdown = createShutdownHandler({ close, exit, log });
@@ -33,7 +33,12 @@ it('exits with a failure code when closing rejects', async () => {
 it('forces an exit when closing hangs past the timeout', async () => {
   vi.useFakeTimers();
   try {
-    const close = vi.fn(() => new Promise<void>(() => undefined));
+    const close = vi.fn(
+      () =>
+        new Promise<void>(() => {
+          // Stays pending so the shutdown timeout is what ends the process.
+        }),
+    );
     const exit = vi.fn();
     const log = vi.fn();
     const shutdown = createShutdownHandler({ close, exit, log, timeoutMs: 5_000 });

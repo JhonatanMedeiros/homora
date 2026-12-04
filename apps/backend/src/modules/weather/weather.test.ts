@@ -238,7 +238,9 @@ describe('weather service caching, deduplication, and vault credentials', () => 
     const transport: WeatherTransport = async (destination) => {
       if (destination.includes('api.open-meteo.com')) {
         fetchCount++;
-        await new Promise((resolve) => setTimeout(resolve, 15));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 15);
+        });
         return { status: 200, body: JSON.stringify(openMeteoForecastFixture.body) };
       }
       if (destination.includes('api.openweathermap.org/data/2.5/weather')) {

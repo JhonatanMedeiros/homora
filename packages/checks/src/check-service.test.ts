@@ -120,7 +120,9 @@ it('supplies private trust only for HTTP and for TLS at private addresses', asyn
 });
 it('tcp: connects to the port of the URL through the destination policy', async () => {
   const server = net.createServer((socket) => socket.end());
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const { port } = server.address() as net.AddressInfo;
   authorize('127.0.0.1');
   try {

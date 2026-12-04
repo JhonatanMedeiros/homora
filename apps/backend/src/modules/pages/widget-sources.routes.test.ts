@@ -105,7 +105,9 @@ it('caches, deduplicates concurrent requests, clamps limits, and falls back to s
   const p2 = app.inject(
     '/api/widget-sources/sample-source?url=http://10.0.0.5/data&limit=1&allowPrivate=true',
   );
-  await new Promise((r) => setTimeout(r, 10));
+  await new Promise((r) => {
+    setTimeout(r, 10);
+  });
   resolveFetch?.();
   const [r1, r2] = await Promise.all([p1, p2]);
 
@@ -210,7 +212,9 @@ it('does not cache or return an in-flight integration read after invalidation', 
   const path = '/api/widget-sources/integration-inflight-test?connectionId=19';
 
   const first = app.inject(path);
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
   cache.invalidateIntegration(19);
   releaseFirstRead?.();
   const invalidated = await first;
@@ -228,7 +232,9 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
     res.writeHead(302, { Location: 'https://example.com/other' });
     res.end();
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const addr = server.address();
   const port = typeof addr === 'object' && addr ? addr.port : 0;
 
@@ -263,5 +269,7 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
 
   await app.close();
   await app2.close();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+  });
 });

@@ -28,12 +28,17 @@ export async function startMockTarget(host: string, latencyMs: number, failRate 
     else reply();
   });
   server.keepAliveTimeout = 1000;
-  await new Promise<void>((resolve) => server.listen(0, host, resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, host, resolve);
+  });
   const port = (server.address() as { port: number }).port;
   return {
     host,
     port,
     hits: () => hits,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      }),
   };
 }

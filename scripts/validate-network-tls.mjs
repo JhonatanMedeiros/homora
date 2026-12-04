@@ -111,6 +111,9 @@ try {
   if ((await run(true)) !== 0) throw new Error('Trusted certificate was rejected.');
   console.log('TLS: Untrusted CA rejected; temporary trusted CA accepted.');
 } finally {
-  if (server) await new Promise((resolve) => server.close(resolve));
+  if (server)
+    await new Promise((resolve) => {
+      server.close(resolve);
+    });
   rmSync(dir, { recursive: true, force: true });
 }

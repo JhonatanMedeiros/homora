@@ -259,7 +259,9 @@ describe('configuring the provider in the interface', () => {
         if (mode === 'link') await t.post('config', providerOf(t.idp));
         const pending = mode === 'login' ? await t.beginLogin() : await t.beginLink(t.session);
         let release = () => {};
-        t.idp.state.tokenGate = new Promise<void>((resolve) => (release = resolve));
+        t.idp.state.tokenGate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
         const returning = t.callback(pending);
         await vi.waitFor(() => expect(t.idp.requests).toContain('/token'));
         const off = await t.post('preferences', { password, disabled: true });
@@ -466,7 +468,9 @@ describe('configuring the provider in the interface', () => {
       const t = await configured();
       const pending = await t.beginLogin();
       let release = () => {};
-      t.idp.state.tokenGate = new Promise<void>((resolve) => (release = resolve));
+      t.idp.state.tokenGate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const returning = t.callback(pending);
       await vi.waitFor(() => expect(t.idp.requests.at(-1)).toBe('/token'));
       const next = await createMockIdp();

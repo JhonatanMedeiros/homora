@@ -267,7 +267,9 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const result: Record<number, UptimeSummary> = {};
         for (let i = 0; i < rows.length; i += UPTIME_SLICE) {
           for (const row of rows.slice(i, i + UPTIME_SLICE)) result[row.id] = summarize(row);
-          await new Promise<void>((resolve) => setImmediate(resolve));
+          await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+          });
         }
         // One shared Buffer: sending a string would copy tens of MB per connection.
         const body = Buffer.from(JSON.stringify(result));

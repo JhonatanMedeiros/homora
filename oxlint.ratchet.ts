@@ -7,7 +7,6 @@ export const ratchet = {
   'unicorn/consistent-function-scoping': 'warn',
   'import/max-dependencies': 'warn',
   'vitest/valid-expect': 'warn',
-  'eslint/no-promise-executor-return': 'warn',
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',
   'unicorn/prefer-event-target': 'warn',

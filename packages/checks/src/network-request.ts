@@ -67,11 +67,11 @@ export async function getAuthorizedResponse(
   const dnsTimer = AbortSignal.timeout(timeoutMs);
   const { url, address } = await Promise.race([
     authorizeDestination(destination, policy),
-    new Promise<never>((_, reject) =>
+    new Promise<never>((_, reject) => {
       dnsTimer.addEventListener('abort', () => reject(new Error('DNS resolution timed out.')), {
         once: true,
-      }),
-    ),
+      });
+    }),
   ]);
   const remainingMs = timeoutMs - (Date.now() - startedAt);
   if (remainingMs <= 0) throw new Error('Timeout exceeded.');

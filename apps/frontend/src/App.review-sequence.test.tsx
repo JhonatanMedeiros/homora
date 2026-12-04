@@ -59,7 +59,10 @@ function setup(items: Item[]) {
     const review = /^\/api\/proposals\/(\w+)\/(review|undo)$/.exec(url);
     if (review && init?.method === 'POST') {
       calls.push(`${review[2]}:${review[1]}${init.body ? ':' + String(init.body) : ''}`);
-      if (gate.hold) await new Promise<void>((resolve) => (gate.release = resolve));
+      if (gate.hold)
+        await new Promise<void>((resolve) => {
+          gate.release = resolve;
+        });
       const state =
         review[2] === 'undo'
           ? 'pending'

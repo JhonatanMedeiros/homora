@@ -67,7 +67,12 @@ describe('local container state', () => {
     let answer: (value: unknown[]) => void = () => {};
     const listAll = vi
       .fn<() => Promise<unknown[]>>()
-      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      )
       .mockResolvedValue([]);
     const state = createDockerState(sqlite, source(listAll));
     state.setLocal(true);
@@ -97,7 +102,9 @@ describe('local container state', () => {
       paths.push(`${request.method} ${request.url}`);
       response.end(JSON.stringify(Array.from({ length: 1001 }, () => ({}))));
     });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
     try {
       const { port } = server.address() as { port: number };
       const docker = createDockerSource({ kind: 'tcp', host: '127.0.0.1', port });
@@ -105,7 +112,9 @@ describe('local container state', () => {
       expect(await docker.listAll()).toHaveLength(1001);
       expect(paths).toEqual(['GET /containers/json', 'GET /containers/json?all=true']);
     } finally {
-      await new Promise((resolve) => server.close(resolve));
+      await new Promise((resolve) => {
+        server.close(resolve);
+      });
     }
   });
 });

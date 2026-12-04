@@ -10,7 +10,9 @@ it('queries only the requested entity states with bounded concurrency and safe p
     expect(maxBodyBytes).toBe(32 * 1024);
     active++;
     maximumActive = Math.max(maximumActive, active);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     active--;
     if (path.endsWith('/light.room')) return { status: 404, body: null };
     if (path.endsWith('/switch.broken')) return { status: 503, body: null };
