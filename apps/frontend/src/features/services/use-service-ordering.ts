@@ -1,9 +1,9 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Service } from '@homora/shared';
 import type { ServiceGroup } from '@/lib/services';
+import { groups, pages, services } from '@homora/contracts';
 import { t } from '@/i18n';
-
-const json = { 'Content-Type': 'application/json' };
+import { api } from '@/lib/api-client';
 
 type Options = {
   setServices: Dispatch<SetStateAction<Service[]>>;
@@ -35,12 +35,9 @@ export function useServiceOrdering({
       }),
     );
     try {
-      const response = await fetch('/api/services/order', {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ category: service.category, ids: ordered.map((item) => item.id) }),
+      await api.request(services.order, {
+        body: { category: service.category, ids: ordered.map((item) => item.id) },
       });
-      if (!response.ok) throw Error();
       return null;
     } catch {
       void refresh();
@@ -51,10 +48,9 @@ export function useServiceOrdering({
   /** Moves a service to another group, appended at the end (same endpoint as editing it). */
   async function moveServiceToGroup(service: Service, category: string): Promise<string | null> {
     try {
-      const response = await fetch(`/api/services/${service.id}`, {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({
+      await api.request(services.update, {
+        params: { id: service.id },
+        body: {
           name: service.name,
           url: service.url,
           category,
@@ -69,9 +65,8 @@ export function useServiceOrdering({
           checkUrl: service.checkUrl ?? null,
           checkMatch: service.checkMatch ?? null,
           checkInsecure: service.checkInsecure === true,
-        }),
+        },
       });
-      if (!response.ok) throw Error();
       await refresh();
       return null;
     } catch {
@@ -87,12 +82,7 @@ export function useServiceOrdering({
     const failure = await moveServiceToGroup(service, service.category);
     if (failure) return failure;
     try {
-      const response = await fetch('/api/services/order', {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ category: service.category, ids }),
-      });
-      if (!response.ok) throw Error();
+      await api.request(services.order, { body: { category: service.category, ids } });
       await refresh();
       return null;
     } catch {
@@ -120,12 +110,7 @@ export function useServiceOrdering({
       }),
     );
     try {
-      const response = await fetch('/api/groups/order', {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ names: ordered }),
-      });
-      if (!response.ok) throw Error();
+      await api.request(groups.order, { body: { names: ordered } });
       return null;
     } catch {
       void refresh();
@@ -136,12 +121,7 @@ export function useServiceOrdering({
   /** Puts a group on another page. */
   async function moveGroupToPage(id: number, pageId: number): Promise<string | null> {
     try {
-      const response = await fetch(`/api/groups/${id}/page`, {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ pageId }),
-      });
-      if (!response.ok) throw Error();
+      await api.request(pages.setGroupPage, { params: { id }, body: { pageId } });
       await refresh();
       return null;
     } catch {
@@ -153,12 +133,7 @@ export function useServiceOrdering({
     const before = groupRows;
     setGroupRows((rows) => rows.map((row) => (row.id === id ? { ...row, columns } : row)));
     try {
-      const response = await fetch(`/api/groups/${id}/columns`, {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ columns }),
-      });
-      if (!response.ok) throw Error();
+      await api.request(groups.setColumns, { params: { id }, body: { columns } });
       return null;
     } catch {
       setGroupRows(before);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { CoreAgentScope } from '@homora/shared';
-import { anyOf, dto, okResponse } from './common.js';
+import { anyOf, dto, listOf, okResponse } from './common.js';
 import { defineRoute } from './route.js';
 
 /** Proposal and agent ids are opaque 32-digit hexadecimal strings. */
@@ -19,13 +19,39 @@ const proposalParams = z.strictObject({ id: opaqueIdSchema });
 const rawId = z.strictObject({ id: z.string() });
 const stateResponse = z.looseObject({ state: z.string() });
 
+/** An agent identity as the web lists it; the token is never listed. */
+export type AgentIdentity = {
+  id: string;
+  name: string;
+  /** JSON array of scopes, as stored. */
+  scopes: string;
+  revokedAt: number | null;
+  /** Epoch ms; older API responses may omit it. */
+  createdAt?: number;
+};
+
+/** A proposal as the review screen lists it; `diff` is the JSON change of its kind. */
+export type ProposalSummary = {
+  id: string;
+  diff: string;
+  expiresAt: number;
+  state: string;
+  author: string;
+  batchId?: string | null;
+  createdAt?: number;
+  /** Why a stale proposal cannot be approved as it is. */
+  staleReason?: 'config-changed' | 'target-gone' | 'batch' | 'agent' | 'recreate';
+  /** When the proposal was last re-based on the current configuration. */
+  refreshedAt?: number | null;
+};
+
 /** Agent identities and the proposals people review (ADR 0049). Agents never review their own. */
 export const agents = {
   list: defineRoute({
     method: 'GET',
     path: '/api/agents',
     access: 'session',
-    response: proposalData,
+    response: listOf<AgentIdentity>(),
   }),
   /** The token is shown once. Scopes include those the installed integrations declare. */
   issue: defineRoute({
@@ -34,7 +60,7 @@ export const agents = {
     access: 'session',
     body: dto<{ name: string; scopes: (CoreAgentScope | string)[] }>(),
     invalid: 'identity-invalid',
-    response: proposalData,
+    response: z.looseObject({ id: z.string(), name: z.string(), token: z.string() }),
     status: 201,
   }),
   revoke: defineRoute({
@@ -60,7 +86,7 @@ export const proposals = {
     method: 'GET',
     path: '/api/proposals',
     access: 'session',
-    response: proposalData,
+    response: listOf<ProposalSummary>(),
   }),
   settings: defineRoute({
     method: 'GET',
@@ -104,7 +130,12 @@ export const proposals = {
     ...proposal,
     body: proposalReviewSchema,
     invalid: 'invalid-decision',
-    response: proposalData,
+    // Approving an agent proposal issues its identity: the token is shown once.
+    response: z.looseObject({
+      state: z.string(),
+      agentId: z.string().optional(),
+      token: z.string().optional(),
+    }),
   }),
   reviewBatch: defineRoute({
     method: 'POST',

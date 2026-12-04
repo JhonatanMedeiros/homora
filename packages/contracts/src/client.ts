@@ -90,22 +90,20 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
           }
         | undefined;
       const hasBody = request?.body !== undefined;
-      const response = await (options.fetch ?? fetch)(url(contract, request), {
-        method: contract.method,
-        signal: request?.signal,
-        headers: {
-          ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-          ...request?.headers,
-        },
+      const headers = {
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...request?.headers,
+      };
+      // Only what the request needs: GET is fetch's default method.
+      const init: RequestInit = {
+        ...(contract.method === 'GET' ? {} : { method: contract.method }),
+        ...(request?.signal ? { signal: request.signal } : {}),
+        ...(Object.keys(headers).length > 0 ? { headers } : {}),
         ...(hasBody ? { body: JSON.stringify(request?.body) } : {}),
-      });
-      const text = await response.text();
-      let body: unknown;
-      try {
-        body = text ? JSON.parse(text) : undefined;
-      } catch {
-        body = undefined;
-      }
+      };
+      const response = await (options.fetch ?? fetch)(url(contract, request), init);
+      // An empty or non-JSON body reads as undefined: a 204, or an error page from a proxy.
+      const body: unknown = await response.json().catch(() => {});
       if (!response.ok) {
         const code = isRecord(body) && typeof body.code === 'string' ? body.code : undefined;
         throw fail(new ApiError(response.status, code, body));

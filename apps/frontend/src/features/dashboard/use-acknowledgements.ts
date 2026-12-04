@@ -1,72 +1,40 @@
-import { useCallback, useSyncExternalStore } from 'react';
-import type { Acknowledgement } from './acknowledgements';
-import { usePolling } from '@/hooks/use-polling';
+import { useCallback } from 'react';
+import { services, type Acknowledgement } from '@homora/contracts';
+import { api } from '@/lib/api-client';
+import { invalidate, useApiQuery } from '@/lib/server-state';
 
-type Marks = Record<number, Acknowledgement>;
+const none: Record<number, Acknowledgement> = {};
 
-// One copy shared by everything on screen (the Home and the bell), so a mark made in one place
-// shows in the other at once.
-let marks: Marks = {};
-const listeners = new Set<() => void>();
-const publish = (next: Marks) => {
-  marks = next;
-  listeners.forEach((listener) => listener());
-};
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-async function load() {
-  try {
-    const response = await fetch('/api/acknowledgements');
-    if (!response.ok) return;
-    const data = (await response.json()) as unknown;
-    if (data && typeof data === 'object' && !Array.isArray(data)) publish(data as Marks);
-  } catch {
-    /* Auxiliary: without it nothing is quieted, which is the safe side. */
-  }
-}
-
-const json = { 'Content-Type': 'application/json' };
-
-/** Marks put on offline services ("seen" or muted for a while), refreshed every minute. */
+/**
+ * Marks put on offline services ("seen" or muted for a while), refreshed every minute. The cache
+ * shares them between the Home and the bell, so a mark made in one place shows in the other at once.
+ */
 export function useAcknowledgements() {
-  const current = useSyncExternalStore(subscribe, () => marks);
-  usePolling(() => load(), 60_000);
+  // Auxiliary: without it nothing is quieted, which is the safe side.
+  const { data = none } = useApiQuery(services.acknowledgements, undefined, {
+    refetchInterval: 60_000,
+  });
   const acknowledge = useCallback(
     async (ids: number[], incidents: Record<number, number | undefined>, muteMinutes?: number) => {
-      try {
-        const responses = await Promise.all(
-          ids.map((id) =>
-            fetch(`/api/services/${id}/acknowledgement`, {
-              method: 'PUT',
-              headers: json,
-              body: JSON.stringify({
-                incidentId: incidents[id] ?? null,
-                ...(muteMinutes ? { muteMinutes } : {}),
-              }),
-            }),
-          ),
-        );
-        await load();
-        return responses.every((response) => response.ok);
-      } catch {
-        return false;
-      }
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          api.request(services.acknowledge, {
+            params: { id },
+            body: { incidentId: incidents[id] ?? null, ...(muteMinutes ? { muteMinutes } : {}) },
+          }),
+        ),
+      );
+      await invalidate(services.acknowledgements);
+      return results.every((result) => result.status === 'fulfilled');
     },
     [],
   );
   const clear = useCallback(async (ids: number[]) => {
-    try {
-      const responses = await Promise.all(
-        ids.map((id) => fetch(`/api/services/${id}/acknowledgement`, { method: 'DELETE' })),
-      );
-      await load();
-      return responses.every((response) => response.ok);
-    } catch {
-      return false;
-    }
+    const results = await Promise.allSettled(
+      ids.map((id) => api.request(services.clearAcknowledgement, { params: { id } })),
+    );
+    await invalidate(services.acknowledgements);
+    return results.every((result) => result.status === 'fulfilled');
   }, []);
-  return { marks: current, acknowledge, clear };
+  return { marks: data, acknowledge, clear };
 }

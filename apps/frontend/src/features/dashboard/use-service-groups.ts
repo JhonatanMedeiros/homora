@@ -1,7 +1,9 @@
 import { toast } from 'sonner';
 import { useCallback, useState, type FormEvent } from 'react';
 import type { useServices } from '@/features/services/use-services';
-import { apiError, t } from '@/i18n';
+import { groups } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, apiErrorText } from '@/lib/api-client';
 
 type ServicesData = ReturnType<typeof useServices>;
 
@@ -36,19 +38,15 @@ export function useServiceGroups({ data, activePageId, announce, onSaved }: Opti
     event.preventDefault();
     setGroupError('');
     try {
-      const response = await fetch(
-        editingGroup === null ? '/api/groups' : `/api/groups/${editingGroup}`,
-        {
-          method: editingGroup === null ? 'POST' : 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: groupDraft,
-            ...(editingGroup === null && pages.length > 1 && { pageId: activePageId }),
-          }),
-        },
-      );
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(apiError(body, t('error.saveGroup')));
+      if (editingGroup === null)
+        await api.request(groups.create, {
+          body: { name: groupDraft, ...(pages.length > 1 && { pageId: activePageId }) },
+        });
+      else
+        await api.request(groups.rename, {
+          params: { id: editingGroup },
+          body: { name: groupDraft },
+        });
       const wasEditing = editingGroup !== null;
       setEditingGroup(null);
       setGroupDraft('');
@@ -61,7 +59,7 @@ export function useServiceGroups({ data, activePageId, announce, onSaved }: Opti
       );
       if (wasEditing) document.querySelector<HTMLButtonElement>('[data-group-add]')?.focus();
     } catch (error) {
-      const message = error instanceof Error ? error.message : t('error.saveGroup');
+      const message = apiErrorText(error, t('error.saveGroup'));
       setGroupError(message);
       toast.error(message);
     }
@@ -70,14 +68,12 @@ export function useServiceGroups({ data, activePageId, announce, onSaved }: Opti
   async function deleteGroup(id: number) {
     try {
       const name = groupRows.find((group) => group.id === id)?.name;
-      const response = await fetch(`/api/groups/${id}`, { method: 'DELETE' });
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(apiError(body, t('error.removeGroup')));
+      await api.request(groups.remove, { params: { id } });
       await refresh();
       if (name) announce(t('group.removed', { name }));
       document.querySelector<HTMLButtonElement>('[data-group-add]')?.focus();
     } catch (error) {
-      const message = error instanceof Error ? error.message : t('error.removeGroup');
+      const message = apiErrorText(error, t('error.removeGroup'));
       setGroupError(message);
       toast.error(message);
     }

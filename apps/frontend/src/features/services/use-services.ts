@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type SetStateAction } from 'react';
 import type { HostLink, Service } from '@homora/shared';
-import { byPosition, isPrivateHost, type ServiceGroup, type ServiceStatus } from '@/lib/services';
+import { groups, pages as pageRoutes, services as serviceRoutes } from '@homora/contracts';
+import { byPosition, isPrivateHost, type ServiceGroup } from '@/lib/services';
 import { compareText, t } from '@/i18n';
-import type { PageRow } from '@/features/home-pages/use-pages';
 import { useServiceOrdering } from '@/features/services/use-service-ordering';
-import { getJson, listOf, mapOf, objectOf, readJson } from '@/lib/response';
-import { usePolling } from '@/hooks/use-polling';
+import { api } from '@/lib/api-client';
+import { invalidate, setApiData, useApiQuery } from '@/lib/server-state';
 
 const collator = compareText;
-const json = { 'Content-Type': 'application/json' };
 const PAGE_KEY = 'homora-page';
 
 function storedPage(): number | null {
@@ -21,53 +20,61 @@ function storedPage(): number | null {
 }
 
 /** Services screen data: list, groups, availability, and the ordering of both. */
+const listedEvery = (
+  next: SetStateAction<Service[]> | SetStateAction<ServiceGroup[]>,
+  current: unknown[],
+) => (typeof next === 'function' ? next(current as never) : next);
+
+/** Services screen data: list, groups, availability, and the ordering of both. */
 export function useServices() {
-  const [services, setServices] = useState<Service[]>([]);
-  const [groupRows, setGroupRows] = useState<ServiceGroup[]>([]);
-  const [pages, setPages] = useState<PageRow[]>([]);
+  const serviceQuery = useApiQuery(serviceRoutes.list);
+  // Groups and pages are optional extras: a failed read keeps the cards on screen.
+  const groupQuery = useApiQuery(groups.list);
+  const pageQuery = useApiQuery(pageRoutes.list);
+  const statusQuery = useApiQuery(serviceRoutes.status, undefined, { refetchInterval: 60_000 });
+  const services = useMemo(() => serviceQuery.data ?? [], [serviceQuery.data]);
+  const groupRows = useMemo(() => groupQuery.data ?? [], [groupQuery.data]);
+  const pages = useMemo(() => pageQuery.data ?? [], [pageQuery.data]);
+  const statuses = useMemo(() => statusQuery.data ?? {}, [statusQuery.data]);
   const [chosenPage, setChosenPage] = useState<number | null>(storedPage);
-  const [statuses, setStatuses] = useState<Record<number, ServiceStatus>>({});
-  const [loadError, setLoadError] = useState('');
-  const [loaded, setLoaded] = useState(false);
-  const [statusError, setStatusError] = useState(false);
+  const [cleared, setCleared] = useState(0);
+  const loaded = serviceQuery.data !== undefined;
+  // A failed reload keeps the cards on screen with the error; a later success clears it.
+  const failedAt = serviceQuery.isError ? serviceQuery.errorUpdatedAt : 0;
+  const loadError = failedAt > cleared ? t('error.loadServices') : '';
+  const setLoadError = useCallback((message: string) => setCleared(message ? 0 : Date.now()), []);
+  // Monitoring is auxiliary and does not block services; the page only notes the lag.
+  const statusError = statusQuery.isError;
   /** When the statuses on screen were read, so a lost connection can say how old they are. */
-  const [statusAt, setStatusAt] = useState<number | null>(null);
-  const [statusAttempt, setStatusAttempt] = useState(0);
+  const statusAt = statusQuery.dataUpdatedAt || null;
+
+  const setServices = useCallback(
+    (next: SetStateAction<Service[]>) =>
+      setApiData(
+        serviceRoutes.list,
+        undefined,
+        (current) => listedEvery(next, current ?? []) as Service[],
+      ),
+    [],
+  );
+  const setGroupRows = useCallback(
+    (next: SetStateAction<ServiceGroup[]>) =>
+      setApiData(
+        groups.list,
+        undefined,
+        (current) => listedEvery(next, current ?? []) as ServiceGroup[],
+      ),
+    [],
+  );
 
   const refresh = useCallback(async () => {
-    try {
-      const [response, groupResponse, pageResponse] = await Promise.all([
-        fetch('/api/services'),
-        fetch('/api/groups').catch(() => null),
-        fetch('/api/pages').catch(() => null),
-      ]);
-      if (!response.ok) throw new Error();
-      const [nextServices, nextGroups, nextPages] = await Promise.all([
-        readJson(response, listOf(objectOf<Service>({ id: 'number' }))),
-        groupResponse?.ok
-          ? readJson(
-              groupResponse,
-              listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })),
-            ).catch(() => null)
-          : null,
-        pageResponse?.ok
-          ? readJson(pageResponse, listOf(objectOf<PageRow>({ id: 'number' }))).catch(() => null)
-          : null,
-      ]);
-      setServices(nextServices);
-      setLoaded(true);
-      if (nextGroups) setGroupRows(nextGroups);
-      if (nextPages) setPages(nextPages);
-      setLoadError('');
-    } catch {
-      setLoadError(t('error.loadServices'));
-    }
+    await invalidate(serviceRoutes.list, groups.list, pageRoutes.list);
   }, []);
 
   async function deleteService(id: number): Promise<boolean> {
     try {
-      const response = await fetch(`/api/services/${id}`, { method: 'DELETE' });
-      return response.ok;
+      await api.request(serviceRoutes.remove, { params: { id: String(id) } });
+      return true;
     } catch {
       return false;
     }
@@ -76,12 +83,11 @@ export function useServices() {
   /** Links a card to a guest, unlinks it, or (with `external`) marks it as not running on a guest. */
   async function linkHost(id: number, host: HostLink | null, external?: boolean): Promise<boolean> {
     try {
-      const response = await fetch(`/api/services/${id}/host`, {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify(external === undefined ? { host } : { host, external }),
+      await api.request(serviceRoutes.setHost, {
+        params: { id },
+        body: external === undefined ? { host } : { host, external },
       });
-      return response.ok;
+      return true;
     } catch {
       return false;
     }
@@ -90,12 +96,7 @@ export function useServices() {
   /** Marks or unmarks a favorite; the list reloads so every view agrees. */
   async function pin(id: number, pinned: boolean): Promise<boolean> {
     try {
-      const response = await fetch(`/api/services/${id}/pin`, {
-        method: 'PUT',
-        headers: json,
-        body: JSON.stringify({ pinned }),
-      });
-      if (!response.ok) return false;
+      await api.request(serviceRoutes.pin, { params: { id }, body: { pinned } });
       await refresh();
       return true;
     } catch {
@@ -103,62 +104,7 @@ export function useServices() {
     }
   }
 
-  useEffect(() => {
-    let active = true;
-    getJson('/api/services', listOf(objectOf<Service>({ id: 'number' })))
-      .then((data) => {
-        if (active) {
-          setServices(data);
-          setLoaded(true);
-          setLoadError('');
-        }
-      })
-      .catch(() => {
-        if (active) setLoadError(t('error.loadServices'));
-      });
-    fetch('/api/groups')
-      .then((response) =>
-        response.ok
-          ? readJson(response, listOf(objectOf<ServiceGroup>({ id: 'number', name: 'string' })))
-          : [],
-      )
-      .then((data) => {
-        if (active) setGroupRows(data);
-      })
-      .catch(() => {});
-    fetch('/api/pages')
-      .then((response) =>
-        response.ok ? readJson(response, listOf(objectOf<PageRow>({ id: 'number' }))) : [],
-      )
-      .then((data) => {
-        if (active) setPages(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  usePolling(
-    async (signal) => {
-      try {
-        const response = await fetch('/api/service-status', { signal });
-        if (!response.ok) throw new Error();
-        const data = await readJson(response, mapOf(objectOf<ServiceStatus>()));
-        if (!signal.aborted) {
-          setStatuses(data);
-          setStatusError(false);
-          setStatusAt(Date.now());
-        }
-      } catch {
-        // Monitoring is auxiliary and does not block services; the page only notes the lag.
-        if (!signal.aborted) setStatusError(true);
-      }
-    },
-    60_000,
-    { resetKey: statusAttempt },
-  );
-  const retryStatuses = useCallback(() => setStatusAttempt((value) => value + 1), []);
+  const retryStatuses = useCallback(() => void statusQuery.refetch(), [statusQuery]);
 
   const groupPosition = useCallback(
     (name: string) => groupRows.find((group) => group.name === name)?.position ?? 9999,

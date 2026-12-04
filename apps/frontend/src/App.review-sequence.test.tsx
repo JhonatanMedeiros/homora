@@ -60,20 +60,14 @@ function setup(items: Item[]) {
     if (review && init?.method === 'POST') {
       calls.push(`${review[2]}:${review[1]}${init.body ? ':' + String(init.body) : ''}`);
       if (gate.hold) await new Promise<void>((resolve) => (gate.release = resolve));
-      proposals = proposals.map((p) =>
-        p.id === review[1]
-          ? {
-              ...p,
-              state:
-                review[2] === 'undo'
-                  ? 'pending'
-                  : JSON.parse(String(init.body)).approve
-                    ? 'approved'
-                    : 'rejected',
-            }
-          : p,
-      );
-      return { ok: true, json: async () => ({}) };
+      const state =
+        review[2] === 'undo'
+          ? 'pending'
+          : JSON.parse(String(init.body)).approve
+            ? 'approved'
+            : 'rejected';
+      proposals = proposals.map((p) => (p.id === review[1] ? { ...p, state } : p));
+      return { ok: true, json: async () => ({ state }) };
     }
     return { ok: true, json: async () => [] };
   });

@@ -161,8 +161,7 @@ function registerAgentRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  const agentName = (id: string) =>
-    (proposals.listAgents() as { id: string; name: string }[]).find((row) => row.id === id)?.name;
+  const agentName = (id: string) => proposals.listAgents().find((row) => row.id === id)?.name;
   const recordAgentEvent = async (
     request: FastifyRequest,
     action: string,

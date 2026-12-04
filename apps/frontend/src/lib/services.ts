@@ -20,15 +20,7 @@ export const emptyService: ServiceInput = {
   checkInterval: null,
 };
 
-export type ServiceGroup = {
-  id: number;
-  name: string;
-  position: number;
-  /** Page (tab of the Home) the group is on. */
-  pageId?: number;
-  /** Grid columns on wide viewports (1 to 6); null falls back to automatic responsive grid. */
-  columns?: number | null;
-};
+export type { ServiceGroup } from '@homora/contracts';
 /** What the status light shows: an online service that is slower than its limit reads `degraded`. */
 export type LightState = Availability | 'degraded' | 'maintenance';
 

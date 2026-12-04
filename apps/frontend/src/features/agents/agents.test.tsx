@@ -41,8 +41,10 @@ function mockApi(agents: unknown[] = []) {
     vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       calls.push({ url, method: init?.method, body: init?.body });
       if (url === '/api/agents' && init?.method === 'POST')
-        return { ok: true, json: async () => ({ id: 'new', token: 'tok_ABC-123' }) };
+        return { ok: true, json: async () => ({ id: 'new', name: 'Novo', token: 'tok_ABC-123' }) };
       if (url === '/api/agents') return { ok: true, json: async () => agents };
+      if (url === '/api/proposal-settings')
+        return { ok: true, json: async () => ({ ttlMinutes: 15 }) };
       if (url === '/api/proposals')
         return {
           ok: true,

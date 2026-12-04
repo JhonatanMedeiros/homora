@@ -1,8 +1,6 @@
-export type Acknowledgement = {
-  incidentId: number | null;
-  acknowledgedAt: number;
-  mutedUntil: number | null;
-};
+import type { Acknowledgement } from '@homora/contracts';
+
+export type { Acknowledgement };
 
 /**
  * Does the mark still quiet this service? A mute holds until its time; an acknowledgement holds for

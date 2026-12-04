@@ -13,7 +13,10 @@ import { useLinkTypes } from './use-link-types';
 import type { useServices } from './use-services';
 import { clearDraft, readDraft, writeDraft } from './service-draft';
 import type { Section } from './service-form-summary';
-import { apiError, t } from '@/i18n';
+import { monitoring, publicStatus, services as serviceRoutes } from '@homora/contracts';
+import { t } from '@/i18n';
+import { ApiError, api, apiErrorText } from '@/lib/api-client';
+import { useApiQuery } from '@/lib/server-state';
 import { emptyService } from '@/lib/services';
 import { linkDrafts, linkInputs, sameLinks, type LinkDraft } from '@/lib/service-links';
 
@@ -111,26 +114,19 @@ export function useServiceEditor({
   const hostData = useHostInventory(hostView || formOpen, linkedConnections);
   const linkTypes = useLinkTypes(formOpen, () => void refresh());
 
+  const privateDefault = useApiQuery(serviceRoutes.defaults).data?.allowPrivate === true;
   useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/service-defaults', { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((result: { allowPrivate?: unknown } | null) => {
-        const value = result?.allowPrivate === true;
-        privateDefaultRef.current = value;
-        // It can arrive after a "new service" form opened: seed it while the form is untouched.
-        if (value && initializedRoute.current === 'new') {
-          const seed = (current: ServiceInput) =>
-            current.name || current.url || current.allowPrivate
-              ? current
-              : { ...current, allowPrivate: true };
-          setForm(seed);
-          setOpened(seed);
-        }
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
+    privateDefaultRef.current = privateDefault;
+    // It can arrive after a "new service" form opened: seed it while the form is untouched.
+    if (privateDefault && initializedRoute.current === 'new') {
+      const seed = (current: ServiceInput) =>
+        current.name || current.url || current.allowPrivate
+          ? current
+          : { ...current, allowPrivate: true };
+      setForm(seed);
+      setOpened(seed);
+    }
+  }, [privateDefault]);
 
   function openForm(service?: Service, at: Section = 'look') {
     onOpenForm();
@@ -215,49 +211,42 @@ export function useServiceEditor({
     setSaving(true);
     setFormError('');
     try {
-      const response = await fetch(
-        editing === null ? '/api/services' : `/api/services/${editing}`,
-        {
-          method: editing === null ? 'POST' : 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...form,
-            host,
-            ...(sameLinks(linkDraft, linkBase.current) ? {} : { links: linkInputs(linkDraft) }),
-          }),
-        },
-      );
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(apiError(body, t('error.save')));
-      const savedId = editing ?? (body as { id?: number } | null)?.id;
+      const body = {
+        ...form,
+        host,
+        ...(sameLinks(linkDraft, linkBase.current) ? {} : { links: linkInputs(linkDraft) }),
+      };
+      const saved =
+        editing === null
+          ? await api.request(serviceRoutes.create, { body })
+          : await api.request(serviceRoutes.update, { params: { id: editing }, body });
+      const savedId = saved.id;
+      /** A follow-up write that failed is reported with its own message. */
+      const orFail = (message: string) => () => {
+        throw new Error(message);
+      };
       const wasShared =
         editing !== null && services.find((service) => service.id === editing)?.isPublic === true;
-      if (savedId !== undefined && shared !== wasShared) {
-        const visibility = await fetch(`/api/services/${savedId}/public`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ isPublic: shared }),
-        });
-        if (!visibility.ok) throw new Error(t('error.savePublic'));
+      if (shared !== wasShared) {
+        await api
+          .request(publicStatus.setServicePublic, {
+            params: { id: savedId },
+            body: { isPublic: shared },
+          })
+          .catch(orFail(t('error.savePublic')));
       }
-      if (savedId !== undefined) {
+      {
         const before = (editing !== null && monitorSettings?.[editing]) || DEFAULT_MONITOR_SETTINGS;
         if (monitorDraft && JSON.stringify(before) !== JSON.stringify(monitorDraft)) {
-          const alerts = await fetch(`/api/services/${savedId}/monitoring`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(monitorDraft),
-          });
-          if (!alerts.ok) throw new Error(t('error.saveMonitoring'));
+          await api
+            .request(monitoring.setSettings, { params: { id: savedId }, body: monitorDraft })
+            .catch(orFail(t('error.saveMonitoring')));
           onMonitoringSaved?.();
         }
         if (tagDraft && JSON.stringify(tagDraft) !== JSON.stringify(tagMap[savedId] ?? [])) {
-          const saved = await fetch(`/api/services/${savedId}/tags`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ tags: tagDraft }),
-          });
-          if (!saved.ok) throw new Error(t('error.saveTags'));
+          await api
+            .request(serviceRoutes.setTags, { params: { id: savedId }, body: { tags: tagDraft } })
+            .catch(orFail(t('error.saveTags')));
           onTagsSaved?.();
         }
         for (const id of depAdded) {
@@ -275,7 +264,12 @@ export function useServiceEditor({
       await refresh();
       announce(wasNew ? t('page.added') : t('page.saved'));
     } catch (error) {
-      const message = error instanceof Error && error.message ? error.message : t('error.save');
+      const message =
+        error instanceof ApiError
+          ? apiErrorText(error, t('error.save'))
+          : error instanceof Error && error.message
+            ? error.message
+            : t('error.save');
       setFormError(message);
     } finally {
       setSaving(false);

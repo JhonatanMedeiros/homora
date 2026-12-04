@@ -143,7 +143,7 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
             : undefined
         }
         pages={pages}
-        pageId={row?.pageId}
+        pageId={row?.pageId ?? undefined}
         onPage={(pageId) => row && onMoveGroupToPage(row, pageId)}
         canEdit={Boolean(row)}
         canRemove={!services.some((service) => service.category === category)}

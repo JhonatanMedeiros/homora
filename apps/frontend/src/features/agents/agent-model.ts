@@ -2,27 +2,10 @@ import { CORE_AGENT_SCOPES, type CheckType, type Service } from '@homora/shared'
 import { integrationScopeOptions } from '@homora/integrations';
 import { formatDateTime, t, tOr, type MessageKey } from '@/i18n';
 
-export type Agent = {
-  id: string;
-  name: string;
-  scopes: string;
-  revokedAt: number | null;
-  /** Epoch ms; older API responses may omit it. */
-  createdAt?: number;
-};
-export type Proposal = {
-  id: string;
-  diff: string;
-  expiresAt: number;
-  state: string;
-  author: string;
-  batchId?: string | null;
-  createdAt?: number;
-  /** Why a stale proposal cannot be approved as it is. */
-  staleReason?: 'config-changed' | 'target-gone' | 'batch' | 'agent' | 'recreate';
-  /** When the proposal was last re-based on the current configuration. */
-  refreshedAt?: number | null;
-};
+import type { AgentIdentity, ProposalSummary } from '@homora/contracts';
+
+export type Agent = AgentIdentity;
+export type Proposal = ProposalSummary;
 export type ServiceFields = {
   name?: string;
   url?: string;

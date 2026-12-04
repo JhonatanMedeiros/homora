@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { agentIdentities, syncDatabase } from '@homora/db';
 import { AGENT_SCOPES } from './agent-scopes.js';
 
@@ -54,10 +54,16 @@ export function createAgentIdentityService(sqlite: DatabaseSync) {
   }
 
   function list() {
-    return sqlite
-      .prepare(
-        'SELECT id,name,scopes,created_at as createdAt,revoked_at as revokedAt FROM agent_identities ORDER BY created_at DESC',
-      )
+    return syncDatabase(sqlite)
+      .select({
+        id: agentIdentities.id,
+        name: agentIdentities.name,
+        scopes: agentIdentities.scopes,
+        createdAt: agentIdentities.createdAt,
+        revokedAt: agentIdentities.revokedAt,
+      })
+      .from(agentIdentities)
+      .orderBy(desc(agentIdentities.createdAt))
       .all();
   }
 
