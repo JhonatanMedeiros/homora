@@ -103,6 +103,9 @@ export const en = {
   'scope.settings:propose': 'Propose settings changes',
   'scope.settings:propose.hint':
     'Suggests link types and whether new cards may monitor private addresses. Needs your approval.',
+  'scope.incidents:report': 'Propose reported incidents',
+  'scope.incidents:report.hint':
+    'Suggests opening an incident by hand, which notifies your channels once you approve it.',
   'scope.discovery:read': 'Read Docker suggestions',
   'scope.discovery:read.hint': 'Reads suggestions from Docker discovery when enabled.',
   'agents.batchConflict':
@@ -311,6 +314,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'scope.settings:propose': 'Propor mudanças de configuração',
   'scope.settings:propose.hint':
     'Sugere tipos de link e se novos cards podem monitorar endereços privados. Precisa da sua aprovação.',
+  'scope.incidents:report': 'Propor incidentes reportados',
+  'scope.incidents:report.hint':
+    'Sugere abrir um incidente manualmente, o que notifica seus canais quando você aprova.',
   'scope.discovery:read': 'Ler sugestões Docker',
   'scope.discovery:read.hint': 'Lê sugestões da descoberta Docker quando ativada.',
   'agents.batchConflict':

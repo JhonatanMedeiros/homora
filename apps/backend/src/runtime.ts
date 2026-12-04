@@ -2,7 +2,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createVault } from './vault.js';
 import { createMonitoringTrustStore } from './monitoring/index.js';
-import { createProposalService } from './proposals/index.js';
+import { createProposalService, type IncidentProposalWrite } from './proposals/index.js';
 import { createServiceConfiguration } from './services/index.js';
 import { createAuditLog } from './audit.js';
 import { createAppearance, createCustomCss } from './appearance/index.js';
@@ -44,12 +44,12 @@ export function createRuntime(
   const customCss = createCustomCss(sqlite);
   const deletedConnection: { current: (id: number) => void } = { current: () => {} };
   // Bound once the incident update routes exist. Proposals can resolve a report before that.
-  const late: { announceResolvedIncident?: (serviceId: number, incidentId: number) => void } = {};
+  const late: { announceIncidentProposal?: (write: IncidentProposalWrite) => void } = {};
   const proposals = createProposalService(
     sqlite,
     configuration,
     (id) => deletedConnection.current(id),
-    (serviceId, incidentId) => late.announceResolvedIncident?.(serviceId, incidentId),
+    (write) => late.announceIncidentProposal?.(write),
   );
   const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust);
   return {

@@ -86,6 +86,8 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `services:read`                            | Services, pages, groups, favorites, status overview, trust metadata, tags, link types, public status, history and dependencies         |
 | `probes:read`, `probes:propose`            | Read standalone probes; propose probe changes for review                                                                               |
 | `incidents:read`, `incidents:propose`      | Read incidents and their updates; propose acknowledgements, mutes or private incident notes for review                                 |
+| `incidents:report`                         | `propose_incident_report`: open an incident by hand, which notifies your channels once you approve it                                  |
+| `public-status:propose`                    | Also needed for `isPublic: true` on incident notes and reports; the review says **Makes this public**                                  |
 | `organization:propose`                     | Propose pages, card tags, favorites and resource links                                                                                 |
 | `notifications:read`                       | Read notification channel metadata without credentials                                                                                 |
 | `agents:read`, `audit:read`                | Agent identities and paginated audit events, respectively                                                                              |

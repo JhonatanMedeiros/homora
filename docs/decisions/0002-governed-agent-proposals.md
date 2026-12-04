@@ -12,7 +12,7 @@ A separately granted `agents:propose` scope allows proposals to create identitie
 
 ## Alternatives
 
-Direct agent administration or token delivery to the proposer would make a compromised agent able to issue credentials without human oversight. Automatic approval policies would require a separate authorization model and are excluded.
+Direct agent administration or token delivery to the proposer would make a compromised agent able to issue credentials without human oversight. Automatic approval policies would require a separate authorization model and were excluded here; [ADR 0048](0048-agent-reverts-auto-approval-and-incidents.md) adds one, off by default and limited to reversible changes that are not identity changes.
 
 ## Consequences
 

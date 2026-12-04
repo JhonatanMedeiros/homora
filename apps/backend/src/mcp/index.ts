@@ -21,6 +21,7 @@ import { failed, publicUrl, result, unauthorized } from './responses.js';
 import { reviewUrlOf, withProposalOptions } from './proposal-tool-options.js';
 import { registerMcpResources } from './resources.js';
 import { registerMcpPrompts } from './prompts.js';
+import { registerMcpIncidentReportTool } from './incident-report-tool.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -145,6 +146,13 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     result,
   });
   registerIntegrationTools(server, { options, authorize, result, failed });
+  registerMcpIncidentReportTool(server, {
+    proposalService,
+    authorize,
+    unauthorized,
+    failed,
+    result,
+  });
   registerMcpResources(server, { database, configuration, authorize, publicUrl });
   registerMcpPrompts(server);
   return server;

@@ -87,6 +87,17 @@ export const incidentUpdateChangeSchema = z
     incidentId: id,
     phase: z.enum(INCIDENT_PHASES),
     message: incidentMessageSchema,
+    // Publishing needs public-status:propose (ADR 0048).
+    isPublic: z.boolean().optional(),
+  })
+  .strict();
+/** Opens a manual incident with its first update, as "Report incident" does (ADR 0048). */
+export const incidentReportChangeSchema = z
+  .object({
+    serviceId: id,
+    phase: z.enum(INCIDENT_PHASES).exclude(['resolved']),
+    message: incidentMessageSchema,
+    isPublic: z.boolean().optional(),
   })
   .strict();
 const safeResourceUrl = z
@@ -276,6 +287,7 @@ export const managedChangeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('maintenance'), change: maintenanceChangeSchema }).strict(),
   z.object({ kind: z.literal('public-visibility'), change: publicVisibilityChangeSchema }).strict(),
   z.object({ kind: z.literal('incident-update'), change: incidentUpdateChangeSchema }).strict(),
+  z.object({ kind: z.literal('incident-report'), change: incidentReportChangeSchema }).strict(),
   ...configurationChangeOptions,
 ]);
 export type ManagedChange = z.infer<typeof managedChangeSchema>;
@@ -293,6 +305,7 @@ export function isIndependentChange(change?: ManagedChange) {
     change.kind === 'acknowledgement' ||
     change.kind === 'public-visibility' ||
     change.kind === 'incident-update' ||
+    change.kind === 'incident-report' ||
     isConfigurationChange(change) ||
     (change.kind === 'pin' && change.change.op !== 'reorder')
   );
@@ -346,11 +359,19 @@ export function applyManagedChange(db: DatabaseSync, input: ManagedChange, autho
     createIncidentUpdateStore(db).add(
       change.serviceId,
       change.incidentId,
-      { phase: change.phase, message: change.message, isPublic: false },
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
       `agent:${authorId}`,
       () => {},
     );
     affectedId = change.incidentId;
+  } else if (kind === 'incident-report') {
+    // The review records its own audit entry (auditManagedChange), with the person who approved.
+    affectedId = createIncidentUpdateStore(db).report(
+      change.serviceId,
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
+      `agent:${authorId}`,
+      () => {},
+    ).incident.id;
   } else if (kind === 'pin') {
     const attention = createServiceAttention(db);
     if (change.op === 'reorder') attention.setPinnedOrder(change.ids);

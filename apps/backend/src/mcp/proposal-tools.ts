@@ -1,3 +1,4 @@
+import { publishes } from './incident-report-tool.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import { z } from 'zod';
@@ -192,7 +193,7 @@ export function registerMcpProposalTools(
     'propose_batch',
     {
       description:
-        'Creates up to 20 proposals of any batchable kind (service, group, card-order, widget, connection-setup, maintenance, page, probe, tag, acknowledgement, link, pin, public-visibility, incident-update, monitor-settings, dependency, widget-config, summary-layout, link-type, service-defaults). The whole batch needs one human review.',
+        'Creates up to 20 proposals of any batchable kind (service, group, card-order, widget, connection-setup, maintenance, page, probe, tag, acknowledgement, link, pin, public-visibility, incident-update, incident-report, monitor-settings, dependency, widget-config, summary-layout, link-type, service-defaults). The whole batch needs one human review.',
       inputSchema: {
         items: z
           .array(
@@ -213,6 +214,7 @@ export function registerMcpProposalTools(
                   'pin',
                   'public-visibility',
                   'incident-update',
+                  'incident-report',
                   'monitor-settings',
                   'dependency',
                   'widget-config',
@@ -245,6 +247,7 @@ export function registerMcpProposalTools(
         pin: 'organization:propose',
         'public-visibility': 'public-status:propose',
         'incident-update': 'incidents:propose',
+        'incident-report': 'incidents:report',
         ...CONFIGURATION_SCOPES,
       } as const;
       // Group columns are a layout change, so they need layout:propose like the single tool.
@@ -254,7 +257,14 @@ export function registerMcpProposalTools(
           ? 'layout:propose'
           : scopes[item.kind];
       const author = proposalAuthor();
-      if (!author || items.some((item) => authorize(scopeOf(item)) !== author))
+      if (
+        !author ||
+        items.some(
+          (item) =>
+            authorize(scopeOf(item)) !== author ||
+            (publishes(item.change) && authorize('public-status:propose') !== author),
+        )
+      )
         return unauthorized();
       try {
         return result(
@@ -422,7 +432,7 @@ export function registerMcpProposalTools(
     'propose_incident_update',
     {
       description:
-        'Proposes a private note on an existing incident for human review. A "resolved" note closes an incident a person reported, never one the monitor opened. Only people publish updates on the status page.',
+        'Proposes a note on an existing incident for human review. A "resolved" note closes an incident a person reported, never one the monitor opened. Notes are private unless isPublic is true, which needs public-status:propose and shows the note on the public status page once approved.',
       // Advertised flat; managed-proposals.ts re-validates (trimming, control characters) on every call.
       inputSchema: z
         .object({
@@ -430,13 +440,15 @@ export function registerMcpProposalTools(
           incidentId: z.number().int().positive(),
           phase: z.enum(INCIDENT_PHASES),
           message: z.string().min(1).max(INCIDENT_MESSAGE_MAX),
+          isPublic: z.boolean().optional(),
         })
         .strict(),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     (change) => {
       const author = authorize('incidents:propose');
-      if (!author) return unauthorized();
+      if (!author || (publishes(change) && authorize('public-status:propose') !== author))
+        return unauthorized();
       try {
         return result(proposalService.proposeManaged(author, { kind: 'incident-update', change }));
       } catch (error) {

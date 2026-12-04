@@ -24,6 +24,7 @@ export const CORE_AGENT_SCOPES = [
   'monitoring:propose',
   'layout:propose',
   'settings:propose',
+  'incidents:report',
 ] as const;
 
 export type CoreAgentScope = (typeof CORE_AGENT_SCOPES)[number];

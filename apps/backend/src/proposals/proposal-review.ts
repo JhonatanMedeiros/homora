@@ -188,6 +188,22 @@ export function createProposalReviewService({
         );
       return;
     }
+    if (change.kind === 'incident-report') {
+      // Same event the "Report incident" route records, with the person who approved as the actor.
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(
+          human,
+          'incident-report',
+          proposalId,
+          'ok',
+          now,
+          `${change.change.serviceId}:${affectedId}:${change.change.phase}`,
+        );
+      return;
+    }
     if (change.kind === 'incident-update') {
       // Same event the UI route records, with the person who approved as the actor.
       sqlite

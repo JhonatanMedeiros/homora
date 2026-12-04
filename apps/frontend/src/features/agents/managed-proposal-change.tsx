@@ -152,6 +152,9 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
         })
       : null;
   const title = managedTitle(kind);
+  const publishes =
+    (kind === 'incident-update' || kind === 'incident-report') &&
+    (diff.change?.change as { isPublic?: unknown } | undefined)?.isPublic === true;
   const widensReach =
     kind === 'service-defaults' &&
     (diff.change?.change as { allowPrivate?: unknown } | undefined)?.allowPrivate === true;
@@ -176,7 +179,12 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
           />
         )}
       {kind === 'public-visibility' && <PublicVisibilityNote diff={diff} />}
-      {kind === 'incident-update' && <p>{t('proposal.managed.incidentNote')}</p>}
+      {diff.revertOf && <p>{t('managed.revertNote', { id: diff.revertOf })}</p>}
+      {kind === 'incident-update' && !publishes && <p>{t('proposal.managed.incidentNote')}</p>}
+      {kind === 'incident-report' && <p>{t('managed.incidentReportNote')}</p>}
+      {publishes && (
+        <p className="rounded-md border p-3 font-semibold">{t('managed.publishNote')}</p>
+      )}
       {kind === 'widget-config' && <p>{t('managed.widgetConfigNote')}</p>}
       {widensReach && (
         <p className="rounded-md border p-3 font-semibold">{t('managed.privateDefaultNote')}</p>

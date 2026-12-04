@@ -327,14 +327,16 @@ export function createApp(
     incidents.invalidateOverview();
     publicStatus.invalidate();
   };
-  late.announceResolvedIncident = (serviceId, incidentId) => {
+  late.announceIncidentProposal = ({ kind, serviceId, incidentId }) => {
     incidentChanged();
+    if (kind === 'changed') return;
     const incident = incidentUpdates.findIncident(serviceId, incidentId);
-    // Only a `resolved` update closes a reported incident, so the first one is the one that did.
-    const closing = incidentUpdates
-      .list(serviceId, incidentId)
-      ?.find((update) => update.phase === 'resolved');
-    if (incident && closing) announceReport('reported-resolved', incident, closing);
+    const updates = incidentUpdates.list(serviceId, incidentId) ?? [];
+    // A report's first update is the report; only a `resolved` update closes it.
+    const update =
+      kind === 'reported' ? updates[0] : updates.find((row) => row.phase === 'resolved');
+    if (incident && update)
+      announceReport(kind === 'reported' ? 'reported' : 'reported-resolved', incident, update);
   };
   registerIncidentUpdateRoutes(app, incidentUpdates, auth, audit, (write) => {
     incidentChanged();

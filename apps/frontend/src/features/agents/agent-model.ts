@@ -50,6 +50,8 @@ export type Diff = {
   kind?: string;
   change?: { kind?: string; change?: unknown };
   before?: unknown;
+  /** The approved proposal a revert undoes (ADR 0048). */
+  revertOf?: string;
 };
 
 const coreScopeOption = (id: (typeof CORE_AGENT_SCOPES)[number]) => ({
@@ -145,6 +147,7 @@ const MANAGED_TITLES: Record<string, MessageKey> = {
   'host-link': 'proposal.managed.host-link',
   'public-visibility': 'proposal.managed.public-visibility',
   'incident-update': 'proposal.managed.incident-update',
+  'incident-report': 'proposal.managed.incident-report',
   'connection-delete': 'proposal.managed.connection-delete',
   'connection-setup': 'proposal.managed.connection-setup',
   'monitor-settings': 'proposal.managed.monitor-settings',

@@ -63,3 +63,40 @@ it('labels alert thresholds and explains that only the listed widget fields chan
   );
   expect(screen.getByText(/só os campos abaixo mudam|only the fields below change/i)).toBeTruthy();
 });
+
+it('marks an agent report as notifying and a public note as making it public', () => {
+  const { rerender } = render(
+    <ManagedProposalChange
+      diff={{
+        kind: 'managed',
+        change: {
+          kind: 'incident-report',
+          change: { serviceId: 1, phase: 'investigating', message: 'Outage' },
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText(/notifica seus canais|notifies your channels/i)).toBeTruthy();
+  expect(screen.queryByText(/torna isto público|makes this public/i)).toBeNull();
+  rerender(
+    <ManagedProposalChange
+      diff={{
+        kind: 'managed',
+        revertOf: 'abc123',
+        change: {
+          kind: 'incident-update',
+          change: {
+            serviceId: 1,
+            incidentId: 2,
+            phase: 'monitoring',
+            message: 'x',
+            isPublic: true,
+          },
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText(/torna isto público|makes this public/i)).toBeTruthy();
+  expect(screen.queryByText(/adicionada de forma privada|added privately/i)).toBeNull();
+  expect(screen.getByText(/abc123/)).toBeTruthy();
+});

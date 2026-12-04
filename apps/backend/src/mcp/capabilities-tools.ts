@@ -67,7 +67,14 @@ export function registerMcpCapabilitiesTool(
         { name: 'list_probes', scopes: ['probes:read'] },
         { name: 'propose_probe', scopes: ['probes:propose'] },
         { name: 'propose_acknowledgement', scopes: ['incidents:propose'] },
-        { name: 'propose_incident_update', scopes: ['incidents:propose'] },
+        {
+          name: 'propose_incident_update',
+          scopes: ['incidents:propose'],
+        },
+        {
+          name: 'propose_incident_report',
+          scopes: ['incidents:report'],
+        },
         ...[
           'list_incidents',
           'get_incident',
