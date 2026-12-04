@@ -27,6 +27,26 @@ const MONITORING_EQUIVALENTS: Record<string, string[]> = {
 };
 
 /**
+ * A widget configuration as agents see it: addresses keep only their origin, because a feed or
+ * calendar address can carry a private token in its path or query.
+ */
+export function agentWidgetConfig(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => agentWidgetConfig(item));
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, agentWidgetConfig(item)]),
+    );
+  if (typeof value !== 'string') return value;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:', 'webcal:'].includes(url.protocol) ? `${url.origin}/` : value;
+  } catch {
+    // Not an address: plain text is returned as is.
+    return value;
+  }
+}
+
+/**
  * What page widgets and the setup screens show, for agents. Integration data is the same summary
  * the dashboard widget receives; inventories with names and addresses stay in the web UI.
  */
@@ -39,11 +59,13 @@ function findPageWidget(db: Context['database'], id: number) {
   const row = pageWidgetRow.safeParse(
     db
       .prepare(
-        'SELECT id,page_id AS pageId,type,name,connection_id AS connectionId FROM page_widgets WHERE id=?',
+        'SELECT id,page_id AS pageId,type,name,connection_id AS connectionId,config FROM page_widgets WHERE id=?',
       )
       .get(id),
   );
-  return row.success ? row.data : null;
+  if (!row.success) return null;
+  const { config, ...widget } = row.data;
+  return { ...widget, config: agentWidgetConfig(JSON.parse(config) as unknown) };
 }
 
 function registerWidgetData(server: McpServer, context: Context) {
@@ -52,7 +74,7 @@ function registerWidgetData(server: McpServer, context: Context) {
     'get_widget_data',
     {
       description:
-        'What a page widget shows. Integration widgets return their connection data, like get_integration_status (needs integrations:read); monitoring widgets name the tools that return the same data; widgets that read external sources (weather, feeds, public IP) are not fetched for agents.',
+        'What a page widget shows, with its configuration (addresses reduced to their origin). Integration widgets return their connection data, like get_integration_status (needs integrations:read); monitoring widgets name the tools that return the same data; widgets that read external sources (weather, feeds, public IP) are not fetched for agents.',
       inputSchema: { pageWidgetId: z.number().int().safe().positive() },
       annotations: { ...readOnly, openWorldHint: true },
     },

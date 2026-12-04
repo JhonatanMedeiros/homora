@@ -100,6 +100,9 @@ client and system user and grant minimum scopes. There are no infrastructure act
 
 | `discovery:read` | `list_discovery_suggestions`, `list_docker_push_sources`, `list_docker_push_suggestions`; `propose_discovered_card` and `propose_docker_push_card` also require `proposals:create` |
 | `hosts:read`, `hosts:propose` | `list_host_suggestions`, `propose_host_link` respectively (guest names are sensitive) |
+| `monitoring:propose` | `propose_monitor_settings` (alert thresholds), `propose_service_dependency` |
+| `layout:propose` | `propose_widget_config` (only the fields given change), `propose_summary_layout`, and `propose_group_change` with `op: "set-columns"` |
+| `settings:propose` | `propose_link_type`, `propose_service_defaults` (whether new cards may monitor private addresses; the review warns that this widens what Homora reaches) |
 
 Connection deletion proposals require human approval and remove the stored credentials. Remove
 card or page widgets and service host or resource links first. The review shows the name, type and
@@ -129,7 +132,8 @@ Existing tokens do not gain new scopes automatically.
 - `list_proxmox_resources` returns aggregate data when exactly one Proxmox connection exists; with several, pick one via
   `list_integrations` and `get_integration_status` (`integrations:read`), which make read-only requests under the
   destination policy.
-- Docker discovery is off by default; see [Docker discovery](docker-discovery.md).
+- Docker discovery is off by default; see [Docker discovery](docker-discovery.md). With `discovery:read` and
+  `proposals:create`, `propose_discovered_cards` proposes up to 20 suggested cards in one review.
 
 ## Proposals in detail
 

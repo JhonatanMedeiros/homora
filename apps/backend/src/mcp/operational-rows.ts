@@ -25,5 +25,6 @@ export const pageWidgetRow = z
     type: z.string(),
     name: z.string(),
     connectionId: z.number().nullable(),
+    config: z.string(),
   })
   .strict();

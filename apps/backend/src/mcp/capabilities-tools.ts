@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import { integrationTools } from '@homora/integrations/backend/mcp';
 import type { McpRuntimeContext } from './tool-context.js';
+import { CONFIGURATION_TOOLS } from './configuration-proposal-tools.js';
 
 export function registerMcpCapabilitiesTool(
   server: McpServer,
@@ -91,6 +92,7 @@ export function registerMcpCapabilitiesTool(
           scopes: ['proposals:create'],
         })),
         { name: 'propose_group_change', scopes: ['groups:propose'] },
+        ...CONFIGURATION_TOOLS.map(({ name, scope }) => ({ name, scopes: [scope] })),
         { name: 'propose_page_change', scopes: ['organization:propose'] },
         { name: 'propose_service_tags', scopes: ['organization:propose'] },
         { name: 'propose_resource_link', scopes: ['organization:propose'] },
@@ -120,6 +122,7 @@ export function registerMcpCapabilitiesTool(
           scopes: ['discovery:read'],
         })),
         { name: 'propose_docker_push_card', scopes: ['discovery:read', 'proposals:create'] },
+        { name: 'propose_discovered_cards', scopes: ['discovery:read', 'proposals:create'] },
         {
           name: 'list_discovery_suggestions',
           scopes: ['discovery:read'],

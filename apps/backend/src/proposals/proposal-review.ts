@@ -8,6 +8,7 @@ import {
   isIndependentChange,
   managedChangeSchema,
 } from './managed-proposals.js';
+import { configurationAudit, isConfigurationChange } from './configuration-proposals.js';
 import type { ManagedChange } from './managed-proposals.js';
 import { MaintenanceError } from '../monitoring/index.js';
 
@@ -70,6 +71,15 @@ export function createProposalReviewService({
     now: number,
     affectedId?: number,
   ) {
+    if (isConfigurationChange(change)) {
+      const { action, detail } = configurationAudit(change, affectedId);
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(human, action, proposalId, 'ok', now, detail);
+      return;
+    }
     if (change.kind === 'connection-delete') {
       sqlite
         .prepare(

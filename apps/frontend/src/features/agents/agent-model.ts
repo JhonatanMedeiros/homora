@@ -131,31 +131,41 @@ export const FIELDS: [keyof ServiceFields, MessageKey][] = [
   ['checkMatch', 'check.match.keyword'],
 ];
 
+const MANAGED_TITLES: Record<string, MessageKey> = {
+  pin: 'proposal.managed.pin',
+  link: 'proposal.managed.link',
+  acknowledgement: 'proposal.managed.acknowledgement',
+  tag: 'proposal.managed.tag',
+  probe: 'proposal.managed.probe',
+  page: 'proposal.managed.page',
+  group: 'proposal.managed.group',
+  'card-order': 'proposal.managed.card-order',
+  widget: 'proposal.managed.widget',
+  maintenance: 'proposal.managed.maintenance',
+  'host-link': 'proposal.managed.host-link',
+  'public-visibility': 'proposal.managed.public-visibility',
+  'incident-update': 'proposal.managed.incident-update',
+  'connection-delete': 'proposal.managed.connection-delete',
+  'connection-setup': 'proposal.managed.connection-setup',
+  'monitor-settings': 'proposal.managed.monitor-settings',
+  dependency: 'proposal.managed.dependency',
+  'widget-config': 'proposal.managed.widget-config',
+  'summary-layout': 'proposal.managed.summary-layout',
+  'link-type': 'proposal.managed.link-type',
+  'service-defaults': 'proposal.managed.service-defaults',
+};
+
+/** Title of a reviewed change of Homora's own settings; unknown kinds read as a generic change. */
+export function managedTitle(kind: string | undefined): MessageKey {
+  return (kind && MANAGED_TITLES[kind]) || 'proposal.unknown';
+}
+
 /** One-line description of what a proposal changes, used by the compact rows. */
 export function proposalSummary(diff: Diff | null, current?: Service): string {
   if (!diff) return t('proposal.unknown');
   if (diff.kind === 'agent') return t('proposal.agentChange');
   if (diff.kind === 'managed' && diff.change) {
-    const kind = diff.change.kind;
-    return t(
-      kind === 'group'
-        ? 'proposal.managed.group'
-        : kind === 'card-order'
-          ? 'proposal.managed.card-order'
-          : kind === 'widget'
-            ? 'proposal.managed.widget'
-            : kind === 'maintenance'
-              ? 'proposal.managed.maintenance'
-              : kind === 'host-link'
-                ? 'proposal.managed.host-link'
-                : kind === 'public-visibility'
-                  ? 'proposal.managed.public-visibility'
-                  : kind === 'incident-update'
-                    ? 'proposal.managed.incident-update'
-                    : kind === 'connection-delete'
-                      ? 'proposal.managed.connection-delete'
-                      : 'proposal.managed.connection-setup',
-    );
+    return t(managedTitle(diff.change.kind));
   }
   const name = diff.service?.name ?? current?.name;
   if (diff.op === 'create') return t('proposal.add', { name: name ?? t('proposal.newService') });

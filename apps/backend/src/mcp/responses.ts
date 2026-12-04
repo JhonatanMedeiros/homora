@@ -88,7 +88,9 @@ export function redactMcpValue(value: unknown): unknown {
     } else if (
       input.kind === 'managed' &&
       key === 'before' &&
-      (input.change as Record<string, unknown> | undefined)?.kind === 'connection-delete'
+      ['connection-delete', 'widget-config'].includes(
+        String((input.change as Record<string, unknown> | undefined)?.kind),
+      )
     ) {
       output[key] = null;
     } else if (

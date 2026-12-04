@@ -13,6 +13,9 @@ export const PROPOSAL_SCOPES = [
   'connections:propose',
   'hosts:propose',
   'agents:propose',
+  'monitoring:propose',
+  'layout:propose',
+  'settings:propose',
 ] as const;
 
 /**

@@ -20,6 +20,7 @@ import {
   publicVisibilityChangeSchema,
 } from '../proposals/managed-proposals.js';
 import type { McpToolContext } from './tool-context.js';
+import { CONFIGURATION_SCOPES } from './configuration-proposal-tools.js';
 
 export function registerMcpProposalTools(
   server: McpServer,
@@ -191,7 +192,7 @@ export function registerMcpProposalTools(
     'propose_batch',
     {
       description:
-        'Cria até 20 propostas de service, group, card-order, widget ou connection-setup. O lote inteiro requer uma única revisão humana.',
+        'Creates up to 20 proposals of any batchable kind (service, group, card-order, widget, connection-setup, maintenance, page, probe, tag, acknowledgement, link, pin, public-visibility, incident-update, monitor-settings, dependency, widget-config, summary-layout, link-type, service-defaults). The whole batch needs one human review.',
       inputSchema: {
         items: z
           .array(
@@ -212,6 +213,12 @@ export function registerMcpProposalTools(
                   'pin',
                   'public-visibility',
                   'incident-update',
+                  'monitor-settings',
+                  'dependency',
+                  'widget-config',
+                  'summary-layout',
+                  'link-type',
+                  'service-defaults',
                 ]),
                 change: z.unknown(),
               })
@@ -238,9 +245,16 @@ export function registerMcpProposalTools(
         pin: 'organization:propose',
         'public-visibility': 'public-status:propose',
         'incident-update': 'incidents:propose',
+        ...CONFIGURATION_SCOPES,
       } as const;
+      // Group columns are a layout change, so they need layout:propose like the single tool.
+      const scopeOf = (item: (typeof items)[number]) =>
+        item.kind === 'group' &&
+        (item.change as { op?: unknown } | null | undefined)?.op === 'set-columns'
+          ? 'layout:propose'
+          : scopes[item.kind];
       const author = proposalAuthor();
-      if (!author || items.some((item) => authorize(scopes[item.kind]) !== author))
+      if (!author || items.some((item) => authorize(scopeOf(item)) !== author))
         return unauthorized();
       try {
         return result(
@@ -506,12 +520,13 @@ export function registerMcpProposalTools(
     'propose_group_change',
     {
       title: 'Propor alteração de grupo',
-      description: 'Propõe criar, renomear, excluir ou ordenar grupos. Requer aprovação humana.',
+      description:
+        'Propõe criar, renomear, excluir ou ordenar grupos (groups:propose), ou definir as colunas de um grupo (op set-columns, layout:propose). Requer aprovação humana.',
       inputSchema: groupChangeDiscoverySchema,
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (change) => {
-      const author = authorize('groups:propose');
+      const author = authorize(change.op === 'set-columns' ? 'layout:propose' : 'groups:propose');
       if (!author) return unauthorized();
       try {
         return result(proposalService.proposeManaged(author, { kind: 'group', change }));

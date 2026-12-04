@@ -7,6 +7,7 @@ import { serviceProposalSchema } from '../services/index.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
 import { managedChangeSchema, managedHash } from './managed-proposals.js';
+import { configurationBaseState, isConfigurationChange } from './configuration-proposals.js';
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
 import { createProposalBatches } from './proposal-batches.js';
@@ -65,63 +66,65 @@ export function createProposalService(
   const managedBaseHash = (change?: import('./managed-proposals.js').ManagedChange) =>
     hash([
       managedHash(sqlite),
-      change?.kind === 'pin'
-        ? change.change.op === 'reorder'
-          ? {
-              pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
-              order:
-                sqlite
-                  .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
-                  .get() ?? null,
-            }
-          : (sqlite
-              .prepare('SELECT * FROM service_pins WHERE service_id=?')
-              .get(change.change.serviceId) ?? null)
-        : change?.kind === 'link'
-          ? sqlite
-              .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
-              .all(change.change.serviceId)
-          : change?.kind === 'acknowledgement'
+      change && isConfigurationChange(change)
+        ? configurationBaseState(sqlite, change)
+        : change?.kind === 'pin'
+          ? change.change.op === 'reorder'
             ? {
-                acknowledgements: sqlite
-                  .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
-                  .all(change.change.serviceId),
-                incidents: sqlite
-                  .prepare(
-                    'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
-                  )
-                  .all(change.change.serviceId),
+                pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
+                order:
+                  sqlite
+                    .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
+                    .get() ?? null,
               }
-            : change?.kind === 'public-visibility'
-              ? (sqlite
-                  .prepare('SELECT id,is_public FROM monitors WHERE id=?')
-                  .get(change.change.serviceId) ?? null)
-              : change?.kind === 'tag'
-                ? sqlite
+            : (sqlite
+                .prepare('SELECT * FROM service_pins WHERE service_id=?')
+                .get(change.change.serviceId) ?? null)
+          : change?.kind === 'link'
+            ? sqlite
+                .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
+                .all(change.change.serviceId)
+            : change?.kind === 'acknowledgement'
+              ? {
+                  acknowledgements: sqlite
+                    .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
+                    .all(change.change.serviceId),
+                  incidents: sqlite
                     .prepare(
-                      'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
+                      'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
                     )
-                    .all(change.change.serviceId)
-                : change?.kind === 'probe'
-                  ? change.change.op === 'create'
-                    ? // Only an identical probe already in place matters to a new one.
-                      sqlite
-                        .prepare(
-                          'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
-                        )
-                        .all(change.change.probe.name, change.change.probe.address)
-                    : sqlite
-                        .prepare(
-                          'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
-                        )
-                        .all(change.change.id)
-                  : change?.kind === 'incident-update'
-                    ? (sqlite
-                        .prepare(
-                          'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
-                        )
-                        .get(change.change.incidentId) ?? null)
-                    : null,
+                    .all(change.change.serviceId),
+                }
+              : change?.kind === 'public-visibility'
+                ? (sqlite
+                    .prepare('SELECT id,is_public FROM monitors WHERE id=?')
+                    .get(change.change.serviceId) ?? null)
+                : change?.kind === 'tag'
+                  ? sqlite
+                      .prepare(
+                        'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
+                      )
+                      .all(change.change.serviceId)
+                  : change?.kind === 'probe'
+                    ? change.change.op === 'create'
+                      ? // Only an identical probe already in place matters to a new one.
+                        sqlite
+                          .prepare(
+                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
+                          )
+                          .all(change.change.probe.name, change.change.probe.address)
+                      : sqlite
+                          .prepare(
+                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
+                          )
+                          .all(change.change.id)
+                    : change?.kind === 'incident-update'
+                      ? (sqlite
+                          .prepare(
+                            'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
+                          )
+                          .get(change.change.incidentId) ?? null)
+                      : null,
     ]);
   /**
    * A pending proposal that already asks for exactly this (same kind, same change, same base), so

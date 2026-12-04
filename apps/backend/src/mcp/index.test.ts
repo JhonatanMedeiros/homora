@@ -113,6 +113,7 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_docker_push_sources',
       'list_docker_push_suggestions',
       'propose_docker_push_card',
+      'propose_discovered_cards',
       'get_operational_summary',
       'get_monitoring_coverage',
       'get_service_insights',
@@ -121,6 +122,12 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_integration_catalog',
       'get_onboarding_status',
       'get_homora_version',
+      'propose_monitor_settings',
+      'propose_service_dependency',
+      'propose_widget_config',
+      'propose_summary_layout',
+      'propose_link_type',
+      'propose_service_defaults',
       'list_proxmox_resources',
     ]);
     for (const name of [

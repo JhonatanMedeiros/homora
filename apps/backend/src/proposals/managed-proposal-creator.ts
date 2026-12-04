@@ -10,6 +10,7 @@ import {
   managedChangeSchema,
   managedSnapshot,
 } from './managed-proposals.js';
+import { configurationBefore, isConfigurationChange } from './configuration-proposals.js';
 
 export function createManagedProposalCreator({
   sqlite,
@@ -120,8 +121,9 @@ export function createManagedProposalCreator({
                 snapshot.services.find((row) => row.id === targetId)?.category,
               ]
           : relevantGroups.map((row) => row.name);
-      const before =
-        change.kind === 'connection-delete'
+      const before = isConfigurationChange(change)
+        ? configurationBefore(sqlite, change)
+        : change.kind === 'connection-delete'
           ? {
               connections: snapshot.connections
                 .filter((row) => row.id === targetId)

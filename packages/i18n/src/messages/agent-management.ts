@@ -94,6 +94,15 @@ export const en = {
   'scope.connections:propose': 'Suggest connection setup',
   'scope.connections:propose.hint':
     'Suggests public connection settings; you enter credentials yourself.',
+  'scope.monitoring:propose': 'Propose monitoring changes',
+  'scope.monitoring:propose.hint':
+    'Suggests alert thresholds and dependencies between services. Needs your approval.',
+  'scope.layout:propose': 'Propose layout changes',
+  'scope.layout:propose.hint':
+    'Suggests widget settings, the Summary arrangement and group columns. Needs your approval.',
+  'scope.settings:propose': 'Propose settings changes',
+  'scope.settings:propose.hint':
+    'Suggests link types and whether new cards may monitor private addresses. Needs your approval.',
   'scope.discovery:read': 'Read Docker suggestions',
   'scope.discovery:read.hint': 'Reads suggestions from Docker discovery when enabled.',
   'agents.batchConflict':
@@ -293,6 +302,15 @@ export const ptBR: Record<keyof typeof en, string> = {
   'scope.connections:propose': 'Sugerir configuração de conexão',
   'scope.connections:propose.hint':
     'Sugere dados públicos da conexão; você informa as credenciais.',
+  'scope.monitoring:propose': 'Propor mudanças de monitoramento',
+  'scope.monitoring:propose.hint':
+    'Sugere limites de alerta e dependências entre serviços. Precisa da sua aprovação.',
+  'scope.layout:propose': 'Propor mudanças de layout',
+  'scope.layout:propose.hint':
+    'Sugere configurações de widgets, a organização do Resumo e as colunas dos grupos. Precisa da sua aprovação.',
+  'scope.settings:propose': 'Propor mudanças de configuração',
+  'scope.settings:propose.hint':
+    'Sugere tipos de link e se novos cards podem monitorar endereços privados. Precisa da sua aprovação.',
   'scope.discovery:read': 'Ler sugestões Docker',
   'scope.discovery:read.hint': 'Lê sugestões da descoberta Docker quando ativada.',
   'agents.batchConflict':

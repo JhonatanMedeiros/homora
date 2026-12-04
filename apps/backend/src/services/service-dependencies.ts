@@ -40,7 +40,30 @@ export function createServiceDependencies(sqlite: DatabaseSync) {
     }
     return false;
   }
+  /** Returns false when the record already existed. Runs inside the caller's transaction. */
+  function insert(serviceId: number, dependsOnId: number): boolean {
+    if (serviceId === dependsOnId) throw new DependencyError('dependency-self');
+    if (!exists(serviceId) || !exists(dependsOnId)) throw new DependencyError('service-not-found');
+    if (
+      sqlite
+        .prepare('SELECT 1 FROM service_dependencies WHERE service_id=? AND depends_on_id=?')
+        .get(serviceId, dependsOnId)
+    )
+      return false;
+    const count = sqlite
+      .prepare('SELECT COUNT(*) AS n FROM service_dependencies WHERE service_id=?')
+      .get(serviceId) as { n: number };
+    if (count.n >= MAX_DEPENDENCIES_PER_SERVICE) throw new DependencyError('dependency-limit');
+    if (reaches(dependsOnId, serviceId)) throw new DependencyError('dependency-cycle');
+    sqlite
+      .prepare(
+        'INSERT INTO service_dependencies(service_id,depends_on_id,created_at) VALUES(?,?,?)',
+      )
+      .run(serviceId, dependsOnId, Date.now());
+    return true;
+  }
   return {
+    insert,
     list(): Dependency[] {
       return sqlite
         .prepare(
@@ -53,28 +76,9 @@ export function createServiceDependencies(sqlite: DatabaseSync) {
       if (serviceId === dependsOnId) throw new DependencyError('dependency-self');
       sqlite.exec('BEGIN IMMEDIATE');
       try {
-        if (!exists(serviceId) || !exists(dependsOnId))
-          throw new DependencyError('service-not-found');
-        if (
-          sqlite
-            .prepare('SELECT 1 FROM service_dependencies WHERE service_id=? AND depends_on_id=?')
-            .get(serviceId, dependsOnId)
-        ) {
-          sqlite.exec('COMMIT');
-          return false;
-        }
-        const count = sqlite
-          .prepare('SELECT COUNT(*) AS n FROM service_dependencies WHERE service_id=?')
-          .get(serviceId) as { n: number };
-        if (count.n >= MAX_DEPENDENCIES_PER_SERVICE) throw new DependencyError('dependency-limit');
-        if (reaches(dependsOnId, serviceId)) throw new DependencyError('dependency-cycle');
-        sqlite
-          .prepare(
-            'INSERT INTO service_dependencies(service_id,depends_on_id,created_at) VALUES(?,?,?)',
-          )
-          .run(serviceId, dependsOnId, Date.now());
+        const created = insert(serviceId, dependsOnId);
         sqlite.exec('COMMIT');
-        return true;
+        return created;
       } catch (error) {
         sqlite.exec('ROLLBACK');
         throw error;

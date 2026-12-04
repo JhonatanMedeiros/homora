@@ -13,6 +13,7 @@ import { registerMcpDiscoveryTools } from './discovery-tools.js';
 import { registerIntegrationTools } from './integration-extensions.js';
 import { registerMcpMonitoringReadTools } from './monitoring-read-tools.js';
 import { registerMcpIntegrationReadTools } from './integration-read-tools.js';
+import { registerMcpConfigurationProposalTools } from './configuration-proposal-tools.js';
 import type { McpOptions } from './tool-context.js';
 import { createDockerPush } from '../discovery/index.js';
 import { createMcpIdentity } from './identity.js';
@@ -127,6 +128,13 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   registerMcpIntegrationReadTools(server, {
     database,
     options,
+    authorize,
+    unauthorized,
+    failed,
+    result,
+  });
+  registerMcpConfigurationProposalTools(server, {
+    proposalService,
     authorize,
     unauthorized,
     failed,

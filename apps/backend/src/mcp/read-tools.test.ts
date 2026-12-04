@@ -174,7 +174,8 @@ it('lists maintenance for every monitor without notes, and acknowledgements', as
 it('points monitoring widgets to the equivalent tools and does not fetch external sources', async () => {
   const f = fixture();
   f.db.exec(`INSERT INTO page_widgets(id,page_id,type,name,config,position) VALUES
-    (101,1,'recent-incidents','Incidents','{}',0),(102,1,'weather','Weather','{}',1)`);
+    (101,1,'recent-incidents','Incidents','{}',0),(102,1,'weather','Weather','{}',1),
+    (103,1,'calendar','Calendar','{"url":"https://cal.example.test/private-token/basic.ics?key=x","days":7}',2)`);
   const reader = await f.client(['widgets:read']);
   expect(
     json(await reader.callTool({ name: 'get_widget_data', arguments: { pageWidgetId: 101 } })),
