@@ -128,11 +128,12 @@ export function registerMcpOperationalTools(
           .prepare('SELECT id,name,type,enabled FROM notification_channels ORDER BY id')
           .all();
         return result(
-          rows.map(({ enabled, ...row }) => ({
-            ...row,
-            enabled: Boolean(enabled),
-            hasSecret: true,
-          })),
+          rows.map(({ enabled, ...row }) =>
+            Object.assign({}, row, {
+              enabled: Boolean(enabled),
+              hasSecret: true,
+            }),
+          ),
         );
       } catch (error) {
         return failed(error);

@@ -89,7 +89,12 @@ export function createInbox(db: DatabaseSync) {
         )
         .all(before ?? null, before ?? null, limit + 1);
       const parsed = z.array(inboxRow).parse(rows);
-      const items = parsed.slice(0, limit).map((row) => ({ ...row, probe: Boolean(row.probe) }));
+      const items = parsed.slice(0, limit).map((row) => {
+        const item: Omit<typeof row, 'probe'> & { probe: boolean } = Object.assign({}, row, {
+          probe: Boolean(row.probe),
+        });
+        return item;
+      });
       return {
         items,
         nextBefore: parsed.length > limit ? (items.at(-1)?.id ?? null) : null,

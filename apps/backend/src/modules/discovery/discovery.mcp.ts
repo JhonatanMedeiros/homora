@@ -43,7 +43,7 @@ export function registerMcpDiscoveryTools(
         const { entries, scanned } = parseDocker(await options.docker.list());
         return result({
           enabled: true,
-          entries: entries.map((entry) => ({ ...entry, url: publicUrl(entry.url) })),
+          entries: entries.map((entry) => Object.assign({}, entry, { url: publicUrl(entry.url) })),
           scanned,
         });
       } catch (error) {
@@ -105,7 +105,7 @@ export function registerMcpDiscoveryTools(
           version: source.version,
         },
         scanned,
-        entries: entries.map((entry) => ({ ...entry, url: publicUrl(entry.url) })),
+        entries: entries.map((entry) => Object.assign({}, entry, { url: publicUrl(entry.url) })),
       });
     },
   );

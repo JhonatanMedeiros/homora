@@ -69,7 +69,7 @@ function setup(items: Item[]) {
           : JSON.parse(String(init.body)).approve
             ? 'approved'
             : 'rejected';
-      proposals = proposals.map((p) => (p.id === review[1] ? { ...p, state } : p));
+      proposals = proposals.map((p) => (p.id === review[1] ? Object.assign({}, p, { state }) : p));
       return { ok: true, json: async () => ({ state }) };
     }
     return { ok: true, json: async () => [] };

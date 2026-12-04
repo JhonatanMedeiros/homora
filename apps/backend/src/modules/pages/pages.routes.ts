@@ -39,11 +39,12 @@ export function registerPageRoutes(
   };
   const view = () => {
     const counts = pages.groupCounts();
-    return pages.list().map((page) => ({
-      ...page,
-      groups: counts.get(page.id) ?? 0,
-      widgets: pages.widgetCount(page.id),
-    }));
+    return pages.list().map((page) =>
+      Object.assign({}, page, {
+        groups: counts.get(page.id) ?? 0,
+        widgets: pages.widgetCount(page.id),
+      }),
+    );
   };
 
   registerRoute(app, routes.list, () => view());

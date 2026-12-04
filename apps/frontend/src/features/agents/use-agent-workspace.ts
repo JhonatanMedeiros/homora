@@ -257,7 +257,7 @@ export function useAgentWorkspace(
     (proposal.state === 'pending' || proposal.state === 'stale') &&
     // oxlint-disable-next-line react/purity -- a proposal expires at the time of this render
     proposal.expiresAt <= Date.now()
-      ? { ...proposal, state: 'expired' }
+      ? Object.assign({}, proposal, { state: 'expired' })
       : proposal,
   );
   const pending = effective

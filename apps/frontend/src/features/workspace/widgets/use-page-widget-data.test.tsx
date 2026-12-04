@@ -33,7 +33,7 @@ it('deduplicates inventory reads and discards the old inventory after an error',
       return { ok: true, json: async () => ({ ...widgets[0], id: 3 }) };
     }
     if (url === '/api/page-widgets')
-      return { ok: true, json: async () => widgets.map((widget) => ({ ...widget })) };
+      return { ok: true, json: async () => widgets.map((widget) => Object.assign({}, widget)) };
     if (url === '/api/connections')
       return { ok: true, json: async () => [{ id: 7, name: 'Example' }] };
     if (url === '/api/connections/7/resources')

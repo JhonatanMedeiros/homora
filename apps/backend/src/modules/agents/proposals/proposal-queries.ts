@@ -93,7 +93,7 @@ export function createProposalQueries({
         proposal.baseHash !== (managed ? managedBaseHash(managed) : configHash());
       if (!stale) return proposal;
       const reason = incomplete ? 'batch' : staleReason(decoded, proposal.batchId);
-      return { ...proposal, state: 'stale', staleReason: reason };
+      return Object.assign({}, proposal, { state: 'stale', staleReason: reason });
     });
   }
 

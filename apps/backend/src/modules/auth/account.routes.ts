@@ -95,10 +95,9 @@ function registerSessionRoutes(
   actor: (request: FastifyRequest) => Promise<string | null>,
 ) {
   registerRoute(app, account.sessions, async ({ request }) =>
-    (await auth.listSessions(request.headers)).map(({ userAgent, ...session }) => ({
-      ...session,
-      ...describeUserAgent(userAgent),
-    })),
+    (await auth.listSessions(request.headers)).map(({ userAgent, ...session }) =>
+      Object.assign(session, describeUserAgent(userAgent)),
+    ),
   );
   registerRoute(app, account.revokeOtherSessions, async ({ request, reply }) => {
     const who = await actor(request);

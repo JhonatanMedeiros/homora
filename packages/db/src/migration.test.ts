@@ -29,7 +29,14 @@ const cardsOf = (database: ReturnType<typeof createDatabase>) =>
       allowPrivate: number;
       openTarget: string;
     }[]
-  ).map((row) => ({ ...row, allowPrivate: Boolean(row.allowPrivate) }));
+  ).map((row) => {
+    const card: Omit<typeof row, 'allowPrivate'> & { allowPrivate: boolean } = Object.assign(
+      {},
+      row,
+      { allowPrivate: Boolean(row.allowPrivate) },
+    );
+    return card;
+  });
 
 const MIGRATIONS = readMigrationFiles({
   migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)),

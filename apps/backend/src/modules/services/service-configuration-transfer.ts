@@ -245,10 +245,11 @@ export function createConfigurationTransfer({
         pages: [...pageNames.values()],
         widgets,
         summaryLayouts,
-        groups: selectGroups().map((group) => ({
-          ...group,
-          page: group.pageId === null ? undefined : pageNames.get(group.pageId),
-        })),
+        groups: selectGroups().map((group) =>
+          Object.assign({}, group, {
+            page: group.pageId === null ? undefined : pageNames.get(group.pageId),
+          }),
+        ),
         services: (() => {
           const links = selectLinks();
           const pins = new Set(
@@ -261,12 +262,11 @@ export function createConfigurationTransfer({
           return selectServices().map(({ checkInsecure, ...row }) => {
             // A TLS exception must be granted again after import.
             void checkInsecure;
-            return {
-              ...row,
+            return Object.assign({}, row, {
               pinned: pins.has(row.id),
               allowPrivate: Boolean(row.allowPrivate),
               links: links.get(row.id) ?? [],
-            };
+            });
           }) as Service[];
         })(),
       };

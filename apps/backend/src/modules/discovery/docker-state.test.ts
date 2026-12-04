@@ -248,7 +248,7 @@ it('protects settings and the source route, ingests from agents only and audits 
     const audit = sqlite
       .prepare("SELECT action,detail FROM audit_events WHERE action LIKE 'docker-state-%'")
       .all();
-    expect(audit.map((event) => ({ ...event }))).toEqual([
+    expect(audit.map((event) => Object.assign({}, event))).toEqual([
       { action: 'docker-state-enable', detail: 'local' },
       { action: 'docker-state-enable', detail: remote.id },
     ]);

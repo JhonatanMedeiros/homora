@@ -6,7 +6,6 @@ export const ratchet = {
   'vitest/require-to-throw-message': 'warn',
   'unicorn/consistent-function-scoping': 'warn',
   'import/max-dependencies': 'warn',
-  'oxc/no-map-spread': 'warn',
   'unicorn/no-array-callback-reference': 'warn',
   'vitest/require-mock-type-parameters': 'warn',
 };

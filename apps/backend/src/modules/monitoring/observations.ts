@@ -192,11 +192,12 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const events = historyRows
         .parse(rows)
         .slice(0, limit)
-        .map((row) => ({
-          id: row.id,
-          observedAt: row.observedAt,
-          ...observationSchema.parse(JSON.parse(row.observation) as unknown),
-        }));
+        .map((row) =>
+          Object.assign(
+            { id: row.id, observedAt: row.observedAt },
+            observationSchema.parse(JSON.parse(row.observation) as unknown),
+          ),
+        );
       return { events, nextBefore: rows.length > limit ? (events.at(-1)?.id ?? null) : null };
     },
     /**
@@ -211,14 +212,11 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const lastSuccess = events.find((event) => event.status === 'available');
       return {
         recent: reversed(events.slice(0, FAILURE_DETAIL_BARS)).map(
-          ({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) => ({
-            observedAt,
-            status,
-            reason,
-            httpStatus,
-            latencyMs,
-            ...(expectedStatus ? { expectedStatus } : {}),
-          }),
+          ({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) =>
+            Object.assign(
+              { observedAt, status, reason, httpStatus, latencyMs },
+              expectedStatus ? { expectedStatus } : {},
+            ),
         ),
         failingSince: failing ? (events[run - 1]?.observedAt ?? null) : null,
         // The outage began before the checks that were read, so `failingSince` is a lower bound.
@@ -416,11 +414,11 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const stale =
           age !== null &&
           (age < 0 || age > ((row.checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2 + 30) * 1000);
-        return {
-          id: row.id,
-          ...(stale ? { ...unchecked, lastAttempt: state.lastAttempt } : state),
-          stale,
-        };
+        return Object.assign(
+          { id: row.id },
+          stale ? Object.assign({}, unchecked, { lastAttempt: state.lastAttempt }) : state,
+          { stale },
+        );
       });
     },
   };

@@ -42,10 +42,11 @@ const ofType = (widgets: LayoutWidget[], type: string) =>
  */
 function desktopOrder(widgets: LayoutWidget[]): LayoutWidget[] {
   const waiting = widgets.filter((widget) => !isOwn(widget));
-  const order = summaryWidgetTypes.flatMap((type) => [
-    ...ofType(widgets, type),
-    ...(type === 'summary-latency' || type === 'summary-maintenance' ? waiting.splice(0, 1) : []),
-  ]);
+  const order = summaryWidgetTypes.flatMap((type) =>
+    ofType(widgets, type).concat(
+      type === 'summary-latency' || type === 'summary-maintenance' ? waiting.splice(0, 1) : [],
+    ),
+  );
   return [...order, ...waiting];
 }
 

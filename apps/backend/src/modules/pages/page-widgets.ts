@@ -45,11 +45,10 @@ export function createPageWidgets(
       } catch {
         // Invalid saved data stays isolated: the widget is returned with `config: null`.
       }
-      return {
-        ...row,
+      return Object.assign({}, row, {
         config,
         size: row.size === 'wide' ? ('wide' as const) : ('normal' as const),
-      };
+      });
     });
   /** A widget just written in this request's transaction. */
   const saved = (id: number) => {

@@ -25,7 +25,7 @@ async function fetchSources(signal?: AbortSignal): Promise<PushSource[]> {
     api.request(discovery.state, { signal }),
   ]);
   const shared = new Map((settings.sources ?? []).map((item) => [item.id, item]));
-  return data.sources.map((source) => ({ ...source, state: shared.get(source.id) }));
+  return data.sources.map((source) => Object.assign({}, source, { state: shared.get(source.id) }));
 }
 
 /** Loads remote discovery state and coordinates reviewable source/inventory actions. */
