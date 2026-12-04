@@ -82,13 +82,15 @@ export type AdapterContractOptions<Config, Data> = {
 /** Throws when the output is not bounded: long strings, huge arrays, non-finite numbers. */
 export function assertBounded(value: unknown, depth = 0) {
   expect(depth).toBeLessThanOrEqual(8);
-  if (typeof value === 'string') expect(value.length).toBeLessThanOrEqual(MAX_STRING);
-  else if (typeof value === 'number') expect(Number.isFinite(value)).toBe(true);
-  else if (Array.isArray(value)) {
-    expect(value.length).toBeLessThanOrEqual(MAX_ARRAY);
-    value.forEach((item) => assertBounded(item, depth + 1));
-  } else if (value && typeof value === 'object')
-    Object.values(value).forEach((item) => assertBounded(item, depth + 1));
+  expect(typeof value !== 'string' || value.length <= MAX_STRING).toBe(true);
+  expect(typeof value !== 'number' || Number.isFinite(value)).toBe(true);
+  expect(!Array.isArray(value) || value.length <= MAX_ARRAY).toBe(true);
+  const items = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object'
+      ? Object.values(value)
+      : [];
+  items.forEach((item) => assertBounded(item, depth + 1));
 }
 
 /** Rules for each request an adapter makes, regardless of the adapter. */
@@ -106,19 +108,15 @@ export function assertRequestIsSafe(request: FakeRequest, secrets: readonly stri
   expect(request.path).not.toContain('#');
   expect(request.path.split('?')[0]!.split('/')).not.toContain('..');
   expect(request.path).not.toMatch(/%2f|%5c|%00/i);
-  if (request.authorization !== undefined) {
-    expect(request.authorization.length).toBeLessThanOrEqual(4096);
-    expect(request.authorization).not.toMatch(/[\r\n]/);
-  }
-  if (request.maxBodyBytes !== undefined) {
-    expect(Number.isSafeInteger(request.maxBodyBytes)).toBe(true);
-    expect(request.maxBodyBytes).toBeGreaterThan(0);
-    expect(request.maxBodyBytes).toBeLessThanOrEqual(2_000_000);
-  }
-  if (request.apiKey !== undefined) {
-    expect(request.apiKey.length).toBeLessThanOrEqual(4096);
-    expect(request.apiKey).not.toMatch(/[\r\n]/);
-  }
+  expect((request.authorization ?? '').length).toBeLessThanOrEqual(4096);
+  expect(request.authorization ?? '').not.toMatch(/[\r\n]/);
+  expect(request.maxBodyBytes === undefined || Number.isSafeInteger(request.maxBodyBytes)).toBe(
+    true,
+  );
+  expect(request.maxBodyBytes ?? 1).toBeGreaterThan(0);
+  expect(request.maxBodyBytes ?? 1).toBeLessThanOrEqual(2_000_000);
+  expect((request.apiKey ?? '').length).toBeLessThanOrEqual(4096);
+  expect(request.apiKey ?? '').not.toMatch(/[\r\n]/);
   for (const secret of secrets) {
     expect(request.origin).not.toContain(secret);
     expect(request.path).not.toContain(secret);
@@ -268,7 +266,7 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           });
           const text = await rejection(adapter);
           expectGeneric(text);
-          if (sanitizes) expect(text).not.toBe(message);
+          expect(!sanitizes || text !== message).toBe(true);
         }
       });
       it.skipIf(!sanitizes)('does not forward text thrown by the transport', async () => {

@@ -57,6 +57,8 @@ describe('OIDC configuration', () => {
   });
 
   it('never repeats the secret in an error', () => {
+    let thrown = false;
+    let message = '';
     try {
       parse({
         ...base,
@@ -64,8 +66,11 @@ describe('OIDC configuration', () => {
         HOMORA_OIDC_CLIENT_SECRET: 'super-secret-value',
       });
     } catch (error) {
-      expect(String(error)).not.toContain('super-secret-value');
+      thrown = true;
+      message = String(error);
     }
+    expect(thrown).toBe(true);
+    expect(message).not.toContain('super-secret-value');
   });
 
   it('derives the provider id from the issuer, so another issuer never matches', () => {

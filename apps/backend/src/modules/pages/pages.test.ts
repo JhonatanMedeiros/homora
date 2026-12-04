@@ -78,8 +78,12 @@ it('reorders pages and rejects partial orders', async () => {
 it('records page changes in the audit log', async () => {
   const { req } = await setup();
   await req('POST', '/api/pages', { name: 'Audit' });
-  const events = await req('GET', '/api/audit');
-  if (events.statusCode === 200) {
-    expect(JSON.stringify(events.json())).toContain('page-update');
-  }
+  const events = await req('GET', '/api/activity');
+  expect(events.statusCode).toBe(200);
+  const body = events.json() as { events: { action: string; detail: string | null }[] };
+  expect(body.events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ action: 'page-update', detail: 'created:Audit' }),
+    ]),
+  );
 });

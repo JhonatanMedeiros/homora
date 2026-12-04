@@ -495,15 +495,6 @@
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "packages/shared/src/index.test.ts": 1
   },
-  "vitest(no-conditional-expect)": {
-    "apps/backend/src/modules/auth/oidc-config.test.ts": 1,
-    "apps/backend/src/modules/integrations/integration-catalog-coverage.test.ts": 1,
-    "apps/backend/src/modules/integrations/proxmox-host-link.test.ts": 2,
-    "apps/backend/src/modules/pages/pages.test.ts": 1,
-    "apps/frontend/src/features/settings/monitoring-settings.test.tsx": 1,
-    "apps/frontend/src/features/topology/map-layout.test.ts": 1,
-    "packages/integrations/test-support/adapter-contract.ts": 11
-  },
   "vitest(require-mock-type-parameters)": {
     "apps/backend/src/core/logging.test.ts": 2,
     "apps/backend/src/modules/agents/mcp/integration-flow.test.ts": 1,

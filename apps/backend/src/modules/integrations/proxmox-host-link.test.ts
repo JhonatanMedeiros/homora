@@ -164,7 +164,8 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
 
     // Link and unlink are audited without guest details.
     const audit = await send('GET', '/api/activity');
-    if (audit.statusCode === 200) expect(audit.body).not.toContain('dns-primary');
+    expect(audit.statusCode).toBe(200);
+    expect(audit.body).not.toContain('dns-primary');
   } finally {
     await app.close();
     db.close();
@@ -269,7 +270,8 @@ it('marks a card as not running on a guest, and a link or a bad body never leave
     // The change is audited as its own event.
     await send('PUT', `/api/services/${id}/host`, externalBody);
     const audit = await send('GET', '/api/activity');
-    if (audit.statusCode === 200) expect(audit.body).toContain('service-host-external');
+    expect(audit.statusCode).toBe(200);
+    expect(audit.body).toContain('service-host-external');
   } finally {
     await app.close();
     db.close();

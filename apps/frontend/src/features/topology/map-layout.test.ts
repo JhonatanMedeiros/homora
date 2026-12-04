@@ -79,7 +79,7 @@ it('keeps guests inside nodes and services inside guests, with no overlaps', () 
   const all = layout.containers.flatMap((container) => container.guests);
   all.forEach((a, i) =>
     all.slice(i + 1).forEach((b) => {
-      if (a.y >= 0) expect(overlaps(a, b)).toBe(false);
+      expect(a.y < 0 || !overlaps(a, b)).toBe(true);
     }),
   );
 });

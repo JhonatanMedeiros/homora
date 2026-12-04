@@ -11,8 +11,9 @@ it('registers every built-in definition with matching metadata and a bundled ico
       .map(({ type }) => type)
       .sort(),
   ).toEqual(definitions);
+  const brandIcons = new Set<string>(BRAND_ICON_NAMES);
   for (const definition of integrationDefinitions) {
     expect(integrationRegistry.get(definition.type)?.definition).toBe(definition);
-    if (definition.brandIcon) expect(BRAND_ICON_NAMES).toContain(definition.brandIcon);
+    expect(!definition.brandIcon || brandIcons.has(definition.brandIcon)).toBe(true);
   }
 });
