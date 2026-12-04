@@ -158,8 +158,12 @@ Home composition is one way:
   `features/home/services-screen.tsx` and `features/uptime/service-detail-screen.tsx`. The files in
   `pages/` re-export them so the route stays in the page.
 
-`lib/response.ts` reads a JSON body (`readJson`) and loads one (`getJson`). Call sites that already
-throw on a failed response use `getJson`. There is no generated API client.
+The web calls the API through `api` in `lib/api-client.ts`, a client typed and parsed by the route
+contracts in `@homora/contracts`. Data that several screens read is cached by React Query through
+`lib/server-state.ts` ([ADR 0051](decisions/0051-frontend-server-state-and-routing.md)). Better Auth
+endpoints are not Homora contracts and go through `lib/auth-request.ts`. The release feed is the one
+GET read as a byte-limited stream; it still takes its URL from the contract.
+`scripts/test/web-api-calls.test.mjs` fails on any other `fetch` and on `response.json() as Type`.
 
 ## Widgets
 

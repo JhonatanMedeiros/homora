@@ -15,4 +15,7 @@ infrastructure APIs directly.
 - `pages/` compose routes, `features/<name>/` own one capability, `components/`, `hooks/` and
   `lib/` hold only what several capabilities share. Shared folders never import features or pages,
   and features never import pages.
-- Read JSON answers with `readJson` from `src/lib/response.ts`, never `response.json() as Type`.
+- Call the API with `api.request(contract, …)` from `src/lib/api-client.ts`; shared server state
+  goes through `useApiQuery` and `invalidate` in `src/lib/server-state.ts`
+  ([ADR 0051](../../docs/decisions/0051-frontend-server-state-and-routing.md)). Never call `fetch`
+  directly or write `response.json() as Type`. Test doubles answer what the contract declares.

@@ -8,12 +8,12 @@ import { Checkbox } from '@homora/ui/checkbox';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FileField } from '@homora/ui/file-field';
 import { SectionTitle } from '@/components/section-title';
-import { apiError, t } from '@/i18n';
+import { t } from '@/i18n';
 import { useConfigTransferApi } from './use-config-transfer-api';
 import { ImportPreview } from './import-preview';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { MAX_FILE_BYTES, SOURCES, type Preview, type Source } from './transfer-model';
-import { objectOf, readJson } from '@/lib/response';
+import { ApiError, apiErrorText } from '@/lib/api-client';
 
 const FROM_FILE = 'file';
 
@@ -68,9 +68,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
     setBusy(true);
     setMessage('');
     try {
-      const response = await requestPreview(text, from);
-      if (!response.ok) throw new Error();
-      setPreview(await readJson(response, objectOf<Preview>()));
+      setPreview(await requestPreview(text, from));
     } catch {
       setPreview(null);
       setMessage(t('transfer.previewFailed'));
@@ -91,34 +89,32 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
     setBusy(true);
     setMessage('');
     try {
-      const response = await requestApply({
-        content,
-        source,
-        keepPrivate: source === 'homora' && keepPrivate,
-        ...(target !== FROM_FILE && { pageId: Number(target) }),
-        expectedVersion: preview.version,
-      });
-      const body = await readJson(
-        response,
-        objectOf<{ created?: number; widgetsCreated?: number; code?: string; error?: string }>(),
-      ).catch(() => null);
-      if (response.status === 409) {
+      let body;
+      try {
+        body = await requestApply({
+          content,
+          source,
+          keepPrivate: source === 'homora' && keepPrivate,
+          ...(target !== FROM_FILE && { pageId: Number(target) }),
+          expectedVersion: preview.version,
+        });
+      } catch (error) {
+        // The configuration changed since the preview: the user reviews it again.
+        if (!(error instanceof ApiError) || error.status !== 409) throw error;
         setMessage(t('transfer.stale'));
         toast.warning(t('transfer.stale'));
         setPreview(null);
         return;
       }
-      if (!response.ok) throw new Error(apiError(body, t('transfer.applyFailed')));
       reset();
       toast.success(
-        body?.widgetsCreated
+        body.widgetsCreated
           ? t('pageWidgets.importDone', { cards: body.created ?? 0, widgets: body.widgetsCreated })
-          : t('transfer.done', { count: body?.created ?? 0 }),
+          : t('transfer.done', { count: body.created ?? 0 }),
       );
       await onImported();
     } catch (error) {
-      const failure =
-        error instanceof Error && error.message ? error.message : t('transfer.applyFailed');
+      const failure = apiErrorText(error, t('transfer.applyFailed'));
       setMessage(failure);
       toast.error(failure);
     } finally {

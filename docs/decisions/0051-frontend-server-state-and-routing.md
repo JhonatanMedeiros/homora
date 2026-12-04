@@ -13,8 +13,11 @@ catalogs far from the components that show it.
 ## Decision
 
 - **Server state lives in `@tanstack/react-query`**, over the typed client of
-  [ADR 0048](0048-typed-http-contracts-and-route-access.md). Each domain owns its query keys,
-  mutations invalidate what they change, and polling uses `refetchInterval`. The loading rules of
+  [ADR 0048](0048-typed-http-contracts-and-route-access.md). A query key is derived from the
+  contract: `[path, params, query]`, so invalidating a contract refreshes every reading of it.
+  Mutations invalidate what they change, and polling uses `refetchInterval`. Every other API call
+  goes through the same client; only Better Auth endpoints, which are not Homora contracts, and the
+  byte-limited release feed call `fetch`, and a script test holds that list. The loading rules of
   [the standards](../standards.md) stay: a skeleton while a query is pending for the first time,
   silent refresh while it refetches, a spinner on the button of a running mutation.
 - **Routes are nested `react-router` routes** under an authenticated shell. View and filter state
@@ -35,6 +38,9 @@ catalogs far from the components that show it.
 
 ## Consequences
 
-Components read cached queries directly instead of receiving data through props. Tests create a
-fresh `QueryClient` per rendered tree and clear caches after each file, because the shared Vitest
-worker does not isolate modules.
+Components read cached queries directly instead of receiving data through props. There is one
+`QueryClient`, passed to each hook, so no provider has to wrap a component under test. The test
+setup cancels and clears it after every test, because the shared Vitest worker does not isolate
+modules, and delivers React Query notifications in microtasks, so tests on fake timers see them.
+Test doubles must answer what the contract declares: an answer the schema rejects is a failed
+request, as it would be in production.

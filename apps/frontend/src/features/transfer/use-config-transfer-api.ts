@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { configTransfer, pages as pageRoutes } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import type { Source } from './transfer-model';
 
 export type ConfigPageOption = { id: number; name: string };
@@ -8,21 +10,15 @@ export function useConfigTransferApi() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/pages', { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data: unknown) => {
-        if (Array.isArray(data)) setPages(data as ConfigPageOption[]);
-      })
+    api
+      .request(pageRoutes.list, { signal: controller.signal })
+      .then((data) => setPages(data.map(({ id, name }) => ({ id, name }))))
       .catch(() => {});
     return () => controller.abort();
   }, []);
 
   function preview(content: string, source: Source) {
-    return fetch('/api/config/import/preview', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content, source }),
-    });
+    return api.request(configTransfer.preview, { body: { content, source } });
   }
 
   function apply(input: {
@@ -32,11 +28,7 @@ export function useConfigTransferApi() {
     pageId?: number;
     expectedVersion: number;
   }) {
-    return fetch('/api/config/import/apply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
+    return api.request(configTransfer.apply, { body: input });
   }
 
   return { pages, preview, apply };
