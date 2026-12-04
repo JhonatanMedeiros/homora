@@ -92,3 +92,4 @@ export {
   publicVisibilityChangeSchema,
   publicVisibilityProposal,
 } from './monitoring.proposals.js';
+export { registerMonitoringModule } from './monitoring.module.js';

@@ -4,3 +4,4 @@ export { registerMcpHttp } from './mcp/http.js';
 export { createMcp } from './mcp/index.js';
 export { createProposalService } from './proposals/index.js';
 export type { McpToolContext, McpRuntimeContext } from './mcp/tool-context.js';
+export { registerAgentsModule } from './agents.module.js';

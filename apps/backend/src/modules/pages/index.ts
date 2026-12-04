@@ -11,3 +11,4 @@ export { registerPageWidgetRoutes } from './page-widgets.routes.js';
 export { registerSummaryLayoutRoutes } from './summary-layouts.routes.js';
 export { registerPageRoutes } from './pages.routes.js';
 export { pageChangeSchema, pageProposal } from './pages.proposals.js';
+export { registerPagesModule } from './pages.module.js';

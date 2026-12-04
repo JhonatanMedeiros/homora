@@ -9,3 +9,4 @@ export {
 export { type CustomCssStore, createCustomCss } from './custom-css.js';
 export { registerCustomCssRoutes } from './custom-css.routes.js';
 export { registerAppearanceRoutes } from './appearance.routes.js';
+export { appearanceTransferSections, registerAppearanceModule } from './appearance.module.js';

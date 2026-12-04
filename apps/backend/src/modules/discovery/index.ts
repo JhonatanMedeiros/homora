@@ -28,3 +28,4 @@ export { registerDiscoveryRoutes } from './discovery.routes.js';
 export { registerDockerPushRoutes } from './docker-push.routes.js';
 export { registerMcpDiscoveryTools } from './discovery.mcp.js';
 export { discoverySchema } from './discovery-schema.js';
+export { registerDiscoveryModule } from './discovery.module.js';

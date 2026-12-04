@@ -63,3 +63,4 @@ export {
   serviceTagsChangeSchema,
   tagProposal,
 } from './services.proposals.js';
+export { registerServicesModule } from './services.module.js';

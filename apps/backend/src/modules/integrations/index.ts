@@ -26,3 +26,4 @@ export {
   widgetChangeSchema,
   widgetProposal,
 } from './integrations.proposals.js';
+export { registerIntegrationsModule } from './integrations.module.js';
