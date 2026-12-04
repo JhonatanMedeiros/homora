@@ -10,7 +10,10 @@ import { HostMapControls } from '@/features/topology/host-map-controls';
 import { t } from '@/i18n';
 
 import { useHostMapState } from './use-host-map-state';
-import { hostMapView, impactText, type Props } from './host-map-view';
+import { hostMapView } from './host-map-view';
+import type { Props } from './host-map-props';
+import { UnlinkedActions } from './host-map-unlinked-actions';
+import { impactText } from '@/features/topology/host-map-impact';
 
 import { HostMapEditingBanner } from './host-map-editing-banner';
 /**
@@ -44,66 +47,23 @@ export function HostMap(props: Props) {
       </Alert>
     );
   const screen = hostMapView(base);
-  const {
-    edit,
-    cardDetails,
-    dependencies,
-    services,
-    connections,
-    inventories,
-    statuses,
-    blockedIds,
-    onRefresh,
-    onHome,
-    onChangeHost,
-    onAddService,
-    preferences,
-    selection,
-    setSelection,
-    dragging,
-    setDragging,
-    dropOver,
-    setDropOver,
-    query,
-    setQuery,
-    filter,
-    setFilter,
-    setGroupBy,
-    groupBy,
-    arrangement,
-    connectionsOn,
-    setConnectionsOn,
-    setOverrides,
-    search,
-    healthOf,
-    editing,
-    byGroup,
-    view,
-    layout,
-    viewport,
-    content,
-    moved,
-    zoom,
-    setZoom,
-    visible,
-    fit,
-    reset,
-    panTo,
-    pan,
-    impactOf,
-    selectedService,
-    selectedGuest,
-    selectedNode,
-    canEdit,
-    arranged,
-    moves,
-    problemIds,
-    noteOf,
-    unlinkedActions,
-    panelService,
-    nothingToShow,
-    hasDependencies,
-  } = screen;
+  const { edit, cardDetails, dependencies, services, connections, inventories, statuses } = screen;
+  const { blockedIds, onRefresh, onHome, onChangeHost, onAddService, preferences } = screen;
+  const { selection, setSelection, dragging, setDragging, dropOver, setDropOver, query } = screen;
+  const { setQuery, filter, setFilter, setGroupBy, groupBy, arrangement, connectionsOn } = screen;
+  const { setConnectionsOn, setOverrides, search, healthOf, editing, byGroup, view } = screen;
+  const { layout, viewport, content, moved, zoom, setZoom, visible, fit, reset, panTo } = screen;
+  const { pan, impactOf, selectedService, selectedGuest, selectedNode, canEdit, arranged } = screen;
+  const { moves, problemIds, noteOf, panelService, nothingToShow } = screen;
+  // Only the box of cards without a host offers to find and link their hosts.
+  const unlinked = screen.canEdit ? (
+    <UnlinkedActions
+      suggestions={screen.suggestions}
+      editing={screen.editing}
+      services={screen.services}
+    />
+  ) : null;
+  const { hasDependencies } = screen;
   return (
     <section
       aria-label={t('map.title')}
@@ -204,7 +164,7 @@ export function HostMap(props: Props) {
                 dropOver={dropOver}
                 canEdit={canEdit}
                 noteOf={noteOf}
-                containerActions={unlinkedActions}
+                containerActions={(container) => (container.kind === 'unlinked' ? unlinked : null)}
                 impactLabel={(service) => impactText(impactOf(service))}
                 onSelect={setSelection}
                 onPick={(service, dependsOnId) => void editing.pick(service, dependsOnId)}

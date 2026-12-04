@@ -16,14 +16,41 @@ import { api } from '@/lib/api-client';
 
 import { rangeLabel } from './uptime-format';
 
-/** The latest incidents of a service, newest first; the card shows the few that matter now. */
-export function RecentIncidents({
-  serviceId,
-  refreshKey,
-}: {
+type RecentIncidentsProps = {
   serviceId: number;
   refreshKey: number;
-}) {
+};
+
+/** One incident: when it began, how long it lasted and why. */
+function RecentIncident({ incident }: { incident: Incident }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mt-1.5 size-2 shrink-0 rounded-full',
+          incident.endedAt === null ? 'bg-destructive' : 'bg-warning',
+        )}
+      />
+      <div className="min-w-0">
+        <div className="font-medium">
+          {formatShortDateTime(incident.startedAt)} ·{' '}
+          {incident.endedAt === null
+            ? t('incidents.ongoing')
+            : formatDuration(incident.endedAt - incident.startedAt)}
+        </div>
+        <div className="text-muted-foreground">
+          {reasonText(incident.reason, incident.httpStatus)}
+          {incident.endedAt !== null &&
+            ` · ${t('incidents.recovered', { time: formatTime(incident.endedAt) })}`}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** The latest incidents of a service, newest first; the card shows the few that matter now. */
+export function RecentIncidents({ serviceId, refreshKey }: RecentIncidentsProps) {
   const [state, setState] = useState<
     { key: string; incidents: Incident[] } | { key: string; error: true }
   >();
@@ -55,28 +82,7 @@ export function RecentIncidents({
       {current && 'incidents' in current && (
         <ul className="flex flex-col gap-2">
           {current.incidents.map((incident) => (
-            <li key={incident.id} className="flex items-start gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'mt-1.5 size-2 shrink-0 rounded-full',
-                  incident.endedAt === null ? 'bg-destructive' : 'bg-warning',
-                )}
-              />
-              <div className="min-w-0">
-                <div className="font-medium">
-                  {formatShortDateTime(incident.startedAt)} ·{' '}
-                  {incident.endedAt === null
-                    ? t('incidents.ongoing')
-                    : formatDuration(incident.endedAt - incident.startedAt)}
-                </div>
-                <div className="text-muted-foreground">
-                  {reasonText(incident.reason, incident.httpStatus)}
-                  {incident.endedAt !== null &&
-                    ` · ${t('incidents.recovered', { time: formatTime(incident.endedAt) })}`}
-                </div>
-              </div>
-            </li>
+            <RecentIncident key={incident.id} incident={incident} />
           ))}
         </ul>
       )}
@@ -84,19 +90,15 @@ export function RecentIncidents({
   );
 }
 
-export function UptimeDetails({
-  id,
-  service,
-  summary,
-  range,
-  onRangeChange,
-}: {
+type UptimeDetailsProps = {
   id: string;
   service: Service;
   summary: UptimeSummary;
   range: UptimeRange;
   onRangeChange: (range: UptimeRange) => void;
-}) {
+};
+
+export function UptimeDetails({ id, service, summary, range, onRangeChange }: UptimeDetailsProps) {
   // The batch omits percentiles; this hook loads p95 for the expanded single-service detail.
   const p95 = useUptimeDetails(service.id, range, summary.checks);
   const ms = (value: number | null) =>

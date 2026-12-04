@@ -59,18 +59,8 @@ export function useServicesBase({
   const [topBar] = useTopBar();
   const mobile = useIsMobile();
   const viewPrefs = useViewPreferences();
-  const {
-    view,
-    setView,
-    arrange,
-    setArrange,
-    showDescriptions,
-    setShowDescriptions,
-    uptimeRange,
-    setUptimeRange,
-    problemsFirst,
-    widgetRail,
-  } = viewPrefs;
+  const { view, setView, arrange, setArrange, showDescriptions, setShowDescriptions } = viewPrefs;
+  const { uptimeRange, setUptimeRange, problemsFirst, widgetRail } = viewPrefs;
   const wide = useMinWidth(1280);
   const sources = useHealthSources(uptimeRange);
   const { overview } = sources;

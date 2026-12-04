@@ -6,6 +6,22 @@ import { ViewOptions } from '@/features/workspace/view-options';
 import type { Arrange, View } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n';
 
+type ServiceViewToolbarProps = {
+  arrange: Arrange;
+  onArrangeChange: (value: Arrange) => void;
+  view: View;
+  onViewChange: (value: View) => void;
+  showDescriptions: boolean;
+  onShowDescriptionsChange: (value: boolean) => void;
+  showHostSuggestions: boolean;
+  onHostSuggestions: () => void;
+  uptimeRange?: UptimeRange;
+  onUptimeRangeChange?: (range: UptimeRange) => void;
+  /** Organize is also where services are added, edited and removed. */
+  organizing?: boolean;
+  onToggleOrganizing?: () => void;
+};
+
 /** Home controls for host suggestions and switching the service arrangement and density. */
 export function ServiceViewToolbar({
   arrange,
@@ -20,21 +36,7 @@ export function ServiceViewToolbar({
   onUptimeRangeChange,
   organizing,
   onToggleOrganizing,
-}: {
-  arrange: Arrange;
-  onArrangeChange: (value: Arrange) => void;
-  view: View;
-  onViewChange: (value: View) => void;
-  showDescriptions: boolean;
-  onShowDescriptionsChange: (value: boolean) => void;
-  showHostSuggestions: boolean;
-  onHostSuggestions: () => void;
-  uptimeRange?: UptimeRange;
-  onUptimeRangeChange?: (range: UptimeRange) => void;
-  /** Organize is also where services are added, edited and removed. */
-  organizing?: boolean;
-  onToggleOrganizing?: () => void;
-}) {
+}: ServiceViewToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {showHostSuggestions && (

@@ -2,19 +2,17 @@ import { CHECK_TYPES, type CheckType } from '@homora/shared';
 import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 
+type CheckTypePickerProps = {
+  value: CheckType;
+  onChange: (value: CheckType) => void;
+  id?: string;
+};
+
 /**
  * The kind of check as a set of tiles (a radio group): picking one changes the fields the form
  * shows below. Arrow keys move between tiles like any radio group.
  */
-export function CheckTypePicker({
-  value,
-  onChange,
-  id,
-}: {
-  value: CheckType;
-  onChange: (value: CheckType) => void;
-  id?: string;
-}) {
+export function CheckTypePicker({ value, onChange, id }: CheckTypePickerProps) {
   return (
     <div
       id={id}

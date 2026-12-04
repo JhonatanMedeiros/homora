@@ -5,7 +5,7 @@ import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
 import { ResourceLine } from '@/features/integrations/resource-line';
-import { UptimePercent } from '@/features/monitoring/service-uptime';
+import { UptimePercent } from '@/features/monitoring/uptime-bars';
 import { cn } from '@homora/ui/lib/utils';
 import { HostLine, StatusMeta } from '@/features/workspace/service-card-common';
 import { ServiceLinksMenu } from '@/components/service-links-menu';

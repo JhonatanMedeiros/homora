@@ -20,7 +20,7 @@ export type RailProbe = {
 export const ITEM =
   'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground';
 
-export const PROBE_ORDER: Record<LightState, number> = {
+const PROBE_ORDER: Record<LightState, number> = {
   unavailable: 0,
   degraded: 1,
   unknown: 2,
@@ -28,7 +28,7 @@ export const PROBE_ORDER: Record<LightState, number> = {
   available: 4,
 };
 
-export const PROBE_BAR: Record<LightState, string> = {
+const PROBE_BAR: Record<LightState, string> = {
   available: 'bg-success/75',
   degraded: 'bg-warning',
   maintenance: 'bg-info',
@@ -37,7 +37,7 @@ export const PROBE_BAR: Record<LightState, string> = {
 };
 
 /** Short protocol names are the same in every language. */
-export const CHECK_BADGE: Record<CheckType, string> = {
+const CHECK_BADGE: Record<CheckType, string> = {
   http: 'HTTP',
   keyword: 'HTTP',
   json: 'HTTP',
@@ -100,7 +100,7 @@ export function HostsBlock({
 }
 
 /** "Rental Manager — origem" reads as a name and a detail; without a dash the detail is the host. */
-export function splitProbeName(probe: RailProbe) {
+function splitProbeName(probe: RailProbe) {
   const [head, ...rest] = probe.name.split(' — ');
   if (rest.length > 0) return { title: head, detail: rest.join(' — ') };
   let host = probe.address;
@@ -110,6 +110,47 @@ export function splitProbeName(probe: RailProbe) {
     // keep the address as written
   }
   return { title: probe.name, detail: host };
+}
+
+/** A probe with its state, protocol and latency; any of them opens Probes. */
+function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
+  const { title, detail } = splitProbeName(probe);
+  const bad = probe.state === 'unavailable';
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        ITEM,
+        'justify-start gap-2.5 py-2',
+        bad ? 'bg-destructive/10 ring-1 ring-destructive/30' : 'text-muted-foreground',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn('size-2 shrink-0 rounded-full', PROBE_DOT[probe.state])}
+      />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium text-foreground">{title}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="shrink-0 rounded border px-1 font-mono text-[10px] leading-4">
+            {CHECK_BADGE[probe.checkType]}
+          </span>
+          <span className="truncate">{detail}</span>
+        </span>
+      </span>
+      <span
+        className={cn(
+          'shrink-0 font-mono text-xs tabular-nums',
+          bad && 'font-medium text-destructive',
+          probe.state === 'degraded' && 'text-warning',
+        )}
+      >
+        {probe.meta ?? probe.label}
+        {probe.meta && <span className="sr-only"> {probe.label}</span>}
+      </span>
+    </button>
+  );
 }
 
 export function ProbesBlock({ items, onOpen }: { items: RailProbe[]; onOpen: () => void }) {
@@ -128,46 +169,9 @@ export function ProbesBlock({ items, onOpen }: { items: RailProbe[]; onOpen: () 
           <span key={probe.id} className={cn('h-1 flex-1 rounded-full', PROBE_BAR[probe.state])} />
         ))}
       </div>
-      {sorted.map((probe) => {
-        const { title, detail } = splitProbeName(probe);
-        const bad = probe.state === 'unavailable';
-        return (
-          <button
-            key={probe.id}
-            type="button"
-            onClick={onOpen}
-            className={cn(
-              ITEM,
-              'justify-start gap-2.5 py-2',
-              bad ? 'bg-destructive/10 ring-1 ring-destructive/30' : 'text-muted-foreground',
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn('size-2 shrink-0 rounded-full', PROBE_DOT[probe.state])}
-            />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-medium text-foreground">{title}</span>
-              <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="shrink-0 rounded border px-1 font-mono text-[10px] leading-4">
-                  {CHECK_BADGE[probe.checkType]}
-                </span>
-                <span className="truncate">{detail}</span>
-              </span>
-            </span>
-            <span
-              className={cn(
-                'shrink-0 font-mono text-xs tabular-nums',
-                bad && 'font-medium text-destructive',
-                probe.state === 'degraded' && 'text-warning',
-              )}
-            >
-              {probe.meta ?? probe.label}
-              {probe.meta && <span className="sr-only"> {probe.label}</span>}
-            </span>
-          </button>
-        );
-      })}
+      {sorted.map((probe) => (
+        <ProbeRow key={probe.id} probe={probe} onOpen={onOpen} />
+      ))}
     </section>
   );
 }

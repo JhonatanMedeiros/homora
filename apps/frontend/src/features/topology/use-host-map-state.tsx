@@ -21,7 +21,7 @@ import {
 } from '@/features/topology/host-map-filter';
 import { healthCompare, serviceHealth } from '@/features/topology/host-health';
 
-import { EMPTY_VIEW, type Props } from './host-map-view';
+import { EMPTY_VIEW, type Props } from './host-map-props';
 
 /** What HostMap keeps between renders. */
 export function useHostMapState({

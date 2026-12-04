@@ -5,6 +5,18 @@ import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t, tOr } from '@/i18n';
 import type { WidgetUI } from '@homora/widgets/ui';
 
+type GenericPreviewProps = {
+  type: string;
+  entry: WidgetUI;
+  parsedConfig: unknown | null;
+  connectionId: number | null;
+  name: string;
+  wide: boolean;
+  groups?: { name: string; pageId: number | null }[];
+  pages: PageRow[];
+  monitoring: ReturnType<typeof useWidgetMonitoring>;
+};
+
 export function GenericPreview({
   type,
   entry,
@@ -15,17 +27,7 @@ export function GenericPreview({
   groups,
   pages,
   monitoring,
-}: {
-  type: string;
-  entry: WidgetUI;
-  parsedConfig: unknown | null;
-  connectionId: number | null;
-  name: string;
-  wide: boolean;
-  groups?: { name: string; pageId: number | null }[];
-  pages: PageRow[];
-  monitoring: ReturnType<typeof useWidgetMonitoring>;
-}) {
+}: GenericPreviewProps) {
   const View = entry.View;
   return (
     <aside

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Service, type UptimeRange } from '@homora/shared';
+import { type MonitorSettings, type Service, type UptimeRange } from '@homora/shared';
 import { useNow } from '@/hooks/use-now';
 import { useStatusOverview } from '@/hooks/use-status-overview';
 import { useServiceDetail } from '@/features/monitoring/use-service-detail';
@@ -57,21 +57,10 @@ type Input = ReturnType<typeof useServiceDetailState> & {
   navigate: (path: string) => void;
 };
 
-/** Everything the screen shows about a service that exists, worked out from its readings. */
-export function serviceDetailModel(input: Input) {
-  const { id, service, statuses, blockedIds, overview, detail, now, allIncidents } = input;
-  const monitor = overview?.settings[id];
-  const incident = overview?.open[id];
-  const status = statuses[id];
-  const view = describeStatus(status, blockedIds.has(id), {
-    monitor,
-    downSince: incident?.startedAt ?? null,
-    now,
-    checkType: service.checkType,
-    maintenanceUntil: detail.maintenance?.find((item) => item.startsAt <= now && item.endsAt > now)
-      ?.endsAt,
-  });
-  const incidents = detail.incidents;
+type Incidents = Input['detail']['incidents'];
+
+/** The incidents of the last 30 days, the mean time to recover from them and how many are open. */
+function incidentFigures(incidents: Incidents, now: number, measuredOpen: boolean) {
   const recentIncidents = incidents?.filter((item) => item.startedAt >= now - 30 * DAY) ?? [];
   const recovered = recentIncidents.filter((item) => item.endedAt !== null);
   const mttr =
@@ -79,31 +68,77 @@ export function serviceDetailModel(input: Input) {
       ? recovered.reduce((sum, item) => sum + ((item.endedAt ?? 0) - item.startedAt), 0) /
         recovered.length
       : null;
-  const heat = detail.insights?.heat ?? [];
+  // A reported incident can be open beside a measured one.
+  const openIncidents =
+    incidents?.filter((item) => item.endedAt === null).length ?? (measuredOpen ? 1 : 0);
+  return { recentIncidents, mttr, openIncidents };
+}
+
+/** How far back the checks go, and the longest stretch without an incident in it. */
+function measuredSpan(
+  heat: { hour: number; up: number; down: number; unknown: number }[],
+  incidents: Incidents,
+  now: number,
+) {
   const oldest = heat.find((row) => row.up + row.down + row.unknown > 0)?.hour;
   const firstData = oldest ?? now - 30 * DAY;
-  /** How far back the checks actually go; a longer period only says what this stretch did. */
+  // A longer period than the checks cover only says what this stretch did.
   const measuredFor = oldest === undefined ? null : Math.max(0, now - oldest);
   const clean = incidents
     ? longestClean(incidents, Math.max(firstData, now - 90 * DAY), now)
     : null;
-  const target = overview?.sla.targetPct;
-  const kpis: { range: '24h' | '7d' | '30d'; context: string }[] = [
+  return { measuredFor, clean };
+}
+
+/** The periods with an availability figure, each compared with the one before it. */
+function kpiPeriods(): { range: '24h' | '7d' | '30d'; context: string }[] {
+  return [
     { range: '24h', context: t('detail.delta.day') },
     { range: '7d', context: t('detail.delta.week') },
     { range: '30d', context: t('detail.delta.month') },
   ];
+}
+
+/** The state of the card in words, as the cards show it. */
+function statusView(
+  input: Input,
+  monitor: Pick<MonitorSettings, 'degradedLatencyMs'> | undefined,
+  downSince: number | null,
+) {
+  const { id, service, statuses, blockedIds, detail, now } = input;
+  return describeStatus(statuses[id], blockedIds.has(id), {
+    monitor,
+    downSince,
+    now,
+    checkType: service.checkType,
+    maintenanceUntil: detail.maintenance?.find((item) => item.startsAt <= now && item.endsAt > now)
+      ?.endsAt,
+  });
+}
+
+/** Everything the screen shows about a service that exists, worked out from its readings. */
+export function serviceDetailModel(input: Input) {
+  const { id, statuses, overview, detail, now, allIncidents } = input;
+  const monitor = overview?.settings[id];
+  const incident = overview?.open[id];
+  const status = statuses[id];
+  const view = statusView(input, monitor, incident?.startedAt ?? null);
+  const incidents = detail.incidents;
+  const { recentIncidents, mttr, openIncidents } = incidentFigures(
+    incidents,
+    now,
+    Boolean(incident),
+  );
+  const heat = detail.insights?.heat ?? [];
+  const { measuredFor, clean } = measuredSpan(heat, incidents, now);
+  const target = overview?.sla.targetPct;
+  const kpis = kpiPeriods();
   const uptime90 = detail.insights ? heatUptime(heat) : null;
   const shown = allIncidents ? incidents : incidents?.slice(0, INITIAL_INCIDENTS);
-  // A reported incident can be open beside a measured one.
-  const openIncidents =
-    incidents?.filter((item) => item.endedAt === null).length ?? (incident ? 1 : 0);
   const shares = detail.insights ? reasonShares(detail.insights.reasons) : [];
-  const state = view.state;
   const latencySeries = detail.latency;
   // One or two buckets draw as stray dots, which reads as a broken chart.
   const measured = latencySeries?.points.filter((point) => point.checks > 0).length ?? 0;
-  const hasLatency = measured > 0;
 
   return {
     ...input,
@@ -122,10 +157,10 @@ export function serviceDetailModel(input: Input) {
     shown,
     openIncidents,
     shares,
-    state,
+    state: view.state,
     latencySeries,
     measured,
-    hasLatency,
+    hasLatency: measured > 0,
     heat,
   };
 }

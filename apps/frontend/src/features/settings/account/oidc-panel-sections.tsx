@@ -12,12 +12,40 @@ import { OidcAddress } from '@/features/settings/account/oidc-uri';
 import { oidcFailed, type OidcAccount, type OidcActions, type OidcRefusal } from './use-oidc';
 import { formatDateTime, t } from '@/i18n';
 
-export const PROBLEMS = {
+const PROBLEMS = {
   unreachable: 'account.oidcProblemUnreachable',
   issuer: 'account.oidcProblemIssuer',
   endpoints: 'account.oidcProblemEndpoints',
   signing: 'account.oidcProblemSigning',
 } as const;
+
+type ConfirmActionProps = {
+  description: string;
+  label: string;
+  destructive?: boolean;
+  onConfirm: (password: string) => Promise<true | OidcRefusal>;
+  onClose: () => void;
+};
+
+/** Cancel, and the action itself with a spinner while it runs. */
+function ConfirmButtons({
+  label,
+  destructive,
+  busy,
+  onClose,
+}: Pick<ConfirmActionProps, 'label' | 'onClose'> & { destructive: boolean; busy: boolean }) {
+  return (
+    <div className="flex flex-wrap justify-end gap-2">
+      <Button type="button" variant="outline" onClick={onClose}>
+        {t('account.oidcCancel')}
+      </Button>
+      <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={busy}>
+        {busy && <Spinner data-icon="inline-start" />}
+        {label}
+      </Button>
+    </div>
+  );
+}
 
 /** An action that only needs the password again, asked for where it was chosen. */
 export function ConfirmAction({
@@ -26,13 +54,7 @@ export function ConfirmAction({
   destructive = false,
   onConfirm,
   onClose,
-}: {
-  description: string;
-  label: string;
-  destructive?: boolean;
-  onConfirm: (password: string) => Promise<true | OidcRefusal>;
-  onClose: () => void;
-}) {
+}: ConfirmActionProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -71,15 +93,7 @@ export function ConfirmAction({
           />
         </Field>
         <FormError>{error}</FormError>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {t('account.oidcCancel')}
-          </Button>
-          <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={busy}>
-            {busy && <Spinner data-icon="inline-start" />}
-            {label}
-          </Button>
-        </div>
+        <ConfirmButtons label={label} destructive={destructive} busy={busy} onClose={onClose} />
       </FieldGroup>
     </form>
   );
@@ -105,33 +119,44 @@ export function Section({
   );
 }
 
+/** Tests the provider again; a failure is reported through `onError`. */
+function TestAgainButton({
+  onTest,
+  onError,
+}: {
+  onTest: OidcActions['test'];
+  onError: (error: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        onError('');
+        const result = await onTest();
+        if (oidcFailed(result)) onError(result.error);
+        setBusy(false);
+      }}
+    >
+      {busy && <Spinner data-icon="inline-start" />}
+      {t('account.oidcTestAgain')}
+    </Button>
+  );
+}
+
 /** Whether a sign-in could work now, and why the button is or is not offered. */
 export function Health({ account, onTest }: { account: OidcAccount; onTest: OidcActions['test'] }) {
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { status, failure, testedAt } = account.health;
   const visible = account.enabled && status !== 'failing' && account.identity?.current === true;
   return (
     <Section
       title={t('account.oidcProvider')}
-      action={
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            setError('');
-            const result = await onTest();
-            if (oidcFailed(result)) setError(result.error);
-            setBusy(false);
-          }}
-        >
-          {busy && <Spinner data-icon="inline-start" />}
-          {t('account.oidcTestAgain')}
-        </Button>
-      }
+      action={<TestAgainButton onTest={onTest} onError={setError} />}
     >
       {failure ? (
         <Alert variant="destructive">
@@ -158,14 +183,13 @@ export function Health({ account, onTest }: { account: OidcAccount; onTest: Oidc
   );
 }
 
-/** Automatic redirect and the length of a provider session. */
-export function Behaviour({
-  account,
-  onSave,
-}: {
+type BehaviourProps = {
   account: OidcAccount;
   onSave: OidcActions['setPreferences'];
-}) {
+};
+
+/** Automatic redirect and the length of a provider session. */
+export function Behaviour({ account, onSave }: BehaviourProps) {
   const [autoRedirect, setAutoRedirect] = useState(account.autoRedirect);
   const [longSession, setLongSession] = useState(account.longSession);
   const [password, setPassword] = useState('');

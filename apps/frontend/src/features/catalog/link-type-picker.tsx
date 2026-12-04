@@ -18,29 +18,9 @@ import { useLinkTypePicker, Props } from './use-link-type-picker';
 import { LinkTypeEditor } from './link-type-editor';
 export function LinkTypePicker(props: Props) {
   const panel = useLinkTypePicker(props);
-  const {
-    index,
-    value,
-    api,
-    onChange,
-    open,
-    setOpen,
-    query,
-    setQuery,
-    editing,
-    setEditing,
-    error,
-    setError,
-    busy,
-    current,
-    atLimit,
-    reset,
-    nextColor,
-    create,
-    text,
-    suggestions,
-    exists,
-  } = panel;
+  const { index, value, api, onChange, open, setOpen, query, setQuery, editing } = panel;
+  const { setEditing, error, setError, busy, current, atLimit, reset, nextColor, create } = panel;
+  const { text, suggestions, exists } = panel;
   return (
     <Popover
       open={open}

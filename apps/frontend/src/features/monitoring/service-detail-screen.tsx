@@ -1,22 +1,18 @@
-import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/incident-investigation-dialog';
-import { IncidentTimelineDialog } from '@/features/monitoring/incidents/incident-timeline-dialog';
-import { ReportIncidentDialog } from '@/features/monitoring/incidents/report-incident-dialog';
 import { type Service } from '@homora/shared';
-import { MaintenanceDialog } from '@/features/monitoring/maintenance-dialog';
 import { MaintenancePanel } from '@/features/monitoring/maintenance-panel';
 import { Button } from '@homora/ui/button';
-import { formatTime, t } from '@/i18n';
+import { t } from '@/i18n';
 import { type ServiceStatus } from '@/lib/services';
-import { formatDuration, reasonText } from '@/lib/failure-text';
 import { Skeletons } from '@/features/monitoring/detail-parts';
 
 import { serviceDetailModel, useServiceDetailState } from './service-detail-model';
-import { DetailHeading, DetailFigures, DetailLatency } from './service-detail-sections';
-import {
-  DetailPatterns,
-  DetailIncidents,
-  DetailChecks,
-} from '@/features/monitoring/service-detail-history';
+import { DetailHeading, LiveIncident } from './service-detail-sections';
+import { DetailDialogs } from './service-detail-dialogs';
+import { DetailFigures } from '@/features/monitoring/service-detail-figures';
+import { DetailLatency } from '@/features/monitoring/service-detail-latency';
+import { DetailChecks } from '@/features/monitoring/service-detail-checks';
+import { DetailIncidents } from '@/features/monitoring/service-detail-incidents';
+import { DetailPatterns } from '@/features/monitoring/service-detail-patterns';
 type Props = {
   id: number;
   services: Service[];
@@ -40,50 +36,13 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
     );
 
   const screen = serviceDetailModel({ ...state, id, service, statuses, blockedIds, navigate });
-  const { detail, scheduling, setScheduling, incident, kpis, setMaintenanceVersion, reporting } =
-    screen;
-  const { setReporting, reloadIncidents, investigationId, setInvestigationId, timelineId } = screen;
-  const { setTimelineId, now, incidents } = screen;
+  const { detail, kpis, setMaintenanceVersion, now } = screen;
 
   return (
     <div className="flex flex-col gap-5">
       <DetailHeading screen={screen} />
-      <ReportIncidentDialog
-        open={reporting}
-        serviceId={id}
-        serviceName={service.name}
-        onOpenChange={setReporting}
-        onReported={reloadIncidents}
-      />
-      {scheduling && (
-        <MaintenanceDialog
-          open
-          serviceId={id}
-          serviceName={service.name}
-          services={services}
-          onOpenChange={setScheduling}
-          onScheduled={() => setMaintenanceVersion((value) => value + 1)}
-        />
-      )}
-
-      {incident && (
-        <section
-          aria-label={t('detail.live.title')}
-          className="flex flex-wrap items-center gap-x-6 gap-y-1.5 rounded-xl border border-destructive/50 bg-destructive/14 px-4 py-3.5"
-        >
-          <b className="text-destructive">{t('detail.live.title')}</b>
-          <span>
-            {t('detail.live.since', {
-              time: formatTime(incident.startedAt),
-              duration: formatDuration(now - incident.startedAt),
-            })}
-          </span>
-          <span className="font-mono">{reasonText(incident.reason, incident.httpStatus)}</span>
-          <span className="text-muted-foreground">
-            {t('detail.live.checks', { count: incident.failedChecks })}
-          </span>
-        </section>
-      )}
+      <DetailDialogs screen={screen} services={services} />
+      <LiveIncident screen={screen} />
 
       {kpis.every(({ range: key }) => detail.uptime[key]?.uptimePct === null) && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -107,16 +66,6 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
       />
 
       <DetailChecks screen={screen} />
-      <IncidentInvestigationDialog
-        incidentId={investigationId}
-        onClose={() => setInvestigationId(null)}
-      />
-      <IncidentTimelineDialog
-        serviceId={id}
-        incident={incidents?.find((item) => item.id === timelineId) ?? null}
-        onClose={() => setTimelineId(null)}
-        onChanged={reloadIncidents}
-      />
     </div>
   );
 }

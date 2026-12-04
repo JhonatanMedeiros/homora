@@ -14,33 +14,10 @@ import type { ServicesScreen } from './use-services-screen';
 
 /** The map and the host list: Services arranged by where each one runs. */
 export function ServicesArrangements({ screen }: { screen: ServicesScreen }) {
-  const {
-    data,
-    onAddService,
-    navigate,
-    services,
-    statuses,
-    blockedIds,
-    refresh,
-    cardWidgets,
-    setArrange,
-    uptimeRange,
-    setUptimeRange,
-    problemsFirst,
-    uptime,
-    overview,
-    tagMap,
-    nodeFilter,
-    setNodeFilter,
-    list,
-    deps,
-    setLocalFocus,
-    mapView,
-    hostList,
-    hostData,
-    pageName,
-    dependencyNotes,
-  } = screen;
+  const { data, onAddService, navigate, services, statuses, blockedIds, refresh } = screen;
+  const { cardWidgets, setArrange, uptimeRange, setUptimeRange, problemsFirst, uptime } = screen;
+  const { overview, tagMap, nodeFilter, setNodeFilter, list, deps, setLocalFocus } = screen;
+  const { mapView, hostList, hostData, pageName, dependencyNotes } = screen;
   return (
     <>
       {mapView && services.length > 0 && (

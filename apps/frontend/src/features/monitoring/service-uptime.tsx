@@ -13,23 +13,13 @@ import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 import { deltaText, sparklinePaths } from '@/features/monitoring/uptime-view';
 
-import { formatPct, rangeLabel, summaryText } from './uptime-format';
+import { formatPct, rangeLabel } from './uptime-format';
 import { UptimeBars } from './uptime-bars';
 import { UptimeDetails } from './uptime-details';
-/** Availability percentage for the selected period, or a dash while there is too little data. */
-export function UptimePercent({ summary }: { summary?: UptimeSummary }) {
-  if (!summary) return null;
-  return (
-    <span
-      title={summary.uptimePct === null ? t('uptime.noneHint') : summaryText(summary)}
-      className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-    >
-      <span className="sr-only">{t('uptime.label', { range: rangeLabel(summary.range) })}: </span>
-      {formatPct(summary.uptimePct)}
-    </span>
-  );
-}
 
+// The card and the details panel read the uptime parts from here, as one module.
+export { UptimeBars, UptimePercent } from './uptime-bars';
+export { UptimeDetails } from './uptime-details';
 /** Latency of the period as a line; gaps without checks break it. */
 function Sparkline({ summary }: { summary: UptimeSummary }) {
   const paths = sparklinePaths(

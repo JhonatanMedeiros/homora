@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Service, UptimeSummary } from '@homora/shared';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ServiceUptime, UptimePercent } from '@/features/monitoring/service-uptime';
+import { ServiceUptime } from '@/features/monitoring/service-uptime';
+import { UptimePercent } from '@/features/monitoring/uptime-bars';
 
 afterEach(() => {
   cleanup();

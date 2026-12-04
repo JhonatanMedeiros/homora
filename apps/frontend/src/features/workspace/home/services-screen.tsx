@@ -31,61 +31,15 @@ export type { FocusRequest } from '@/features/workspace/use-service-page-focus';
 /** The Services view: service groups with status, filters, edit, and Organize mode. */
 export function ServicesPage(props: ServicesScreenProps) {
   const screen = useServicesScreen(props);
-  const {
-    data,
-    navigate,
-    services,
-    statuses,
-    blockedIds,
-    refresh,
-    activePageId,
-    resourceLinks,
-    resourceReview,
-    setResourceReview,
-    mobile,
-    setArrange,
-    uptimeRange,
-    setUptimeRange,
-    widgetRail,
-    setWidgetRail,
-    widgetsOpen,
-    setWidgetsOpen,
-    sources,
-    browse,
-    statusFilter,
-    setStatusFilter,
-    favoritesOnly,
-    organizing,
-    hostView,
-    hostData,
-    groupError,
-    removingGroup,
-    setRemovingGroup,
-    deleteGroup,
-    suggestOpen,
-    setSuggestOpen,
-    categories,
-    impacts,
-    railed,
-    panelled,
-    widgetsInRail,
-    details,
-    selectedService,
-    sheetService,
-    widgets,
-    hasWidgets,
-    widgetsFirst,
-    pinnedServices,
-    acknowledge,
-    health,
-    probeViews,
-    countsWithProbes,
-    probeIds,
-    probeStatusItems,
-    panelService,
-    detailsOf,
-    toolbar,
-  } = screen;
+  const { data, navigate, services, statuses, blockedIds, refresh, activePageId } = screen;
+  const { resourceLinks, resourceReview, setResourceReview, mobile, setArrange } = screen;
+  const { uptimeRange, setUptimeRange, widgetRail, setWidgetRail, widgetsOpen } = screen;
+  const { setWidgetsOpen, sources, browse, statusFilter, setStatusFilter, favoritesOnly } = screen;
+  const { organizing, hostView, hostData, groupError, removingGroup, setRemovingGroup } = screen;
+  const { deleteGroup, suggestOpen, setSuggestOpen, categories, impacts, railed } = screen;
+  const { panelled, widgetsInRail, details, selectedService, sheetService, widgets } = screen;
+  const { hasWidgets, widgetsFirst, pinnedServices, acknowledge, health, probeViews } = screen;
+  const { countsWithProbes, probeIds, probeStatusItems, panelService, detailsOf, toolbar } = screen;
   const categoryFilter = <ServicesCategoryFilter screen={screen} />;
 
   const body = (

@@ -2,7 +2,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/status-filter-model';
 import { t } from '@/i18n';
 
-export const FILTER_DOT: Record<Exclude<StatusFilter, 'all'>, string> = {
+const FILTER_DOT: Record<Exclude<StatusFilter, 'all'>, string> = {
   down: 'bg-destructive',
   degraded: 'bg-warning',
   maintenance: 'bg-info',
@@ -10,7 +10,7 @@ export const FILTER_DOT: Record<Exclude<StatusFilter, 'all'>, string> = {
   unmeasured: 'bg-muted-foreground',
 };
 
-export const RING: Record<Exclude<StatusFilter, 'all'>, string> = {
+const RING: Record<Exclude<StatusFilter, 'all'>, string> = {
   down: 'text-destructive',
   degraded: 'text-warning',
   maintenance: 'text-info',

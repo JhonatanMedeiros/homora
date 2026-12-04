@@ -12,75 +12,52 @@ import type { ServicesScreen } from './use-services-screen';
 
 /** The title row: state filter, view options, impact and the group editor. */
 export function ServicesHeader({ screen }: { screen: ServicesScreen }) {
-  const {
-    services,
-    pageIdOf,
-    topBar,
-    mobile,
-    setArrange,
-    problemsFirst,
-    statusFilter,
-    setStatusFilter,
-    setNodeFilter,
-    deps,
-    organizing,
-    addButton,
-    hostView,
-    openForm,
-    editingGroup,
-    cancelRename,
-    groupDraft,
-    setGroupDraft,
-    saveGroup,
-    offline,
-    railed,
-    countsWithProbes,
-    toolbar,
-  } = screen;
+  const { services, pageIdOf, topBar, mobile, setArrange, problemsFirst, statusFilter } = screen;
+  const { setStatusFilter, setNodeFilter, deps, organizing, addButton, hostView } = screen;
+  const { openForm, editingGroup, cancelRename, groupDraft, setGroupDraft, saveGroup } = screen;
+  const { offline, railed, countsWithProbes, toolbar } = screen;
   return (
-    <>
-      <ServiceDashboardHeader
-        organizing={organizing}
-        topBar={topBar}
-        compact={mobile}
-        stateFilter={
-          !organizing && !hostView && !railed && services.length > 0 ? (
-            <StatusFilter
-              selected={statusFilter}
-              counts={countsWithProbes}
-              onSelect={setStatusFilter}
-            />
-          ) : undefined
-        }
-        serviceCount={services.length}
-        toolbar={toolbar}
-        showImpact
-        impact={{
-          nodes: offline,
-          pageCount: (node) =>
-            new Set(node.affected.map((service) => pageIdOf(service.category))).size,
-          indirect: (node) => {
-            const direct = new Set(node.affected.map((service) => service.id));
-            return dependentsOf([...direct], deps.dependencies).filter((id) => !direct.has(id))
-              .length;
-          },
-          onSeeImpact: (node) => {
-            setNodeFilter({ connectionId: node.connectionId, node: node.node });
-            setArrange('host');
-          },
-        }}
-        savedOrderNote={organizing && problemsFirst}
-        groupEditor={{
-          renaming: editingGroup !== null,
-          draft: groupDraft,
-          onDraftChange: setGroupDraft,
-          onSubmit: (event) => void saveGroup(event),
-          onCancelRename: cancelRename,
-          onAddService: () => openForm(),
-          addButton,
-        }}
-      />
-    </>
+    <ServiceDashboardHeader
+      organizing={organizing}
+      topBar={topBar}
+      compact={mobile}
+      stateFilter={
+        !organizing && !hostView && !railed && services.length > 0 ? (
+          <StatusFilter
+            selected={statusFilter}
+            counts={countsWithProbes}
+            onSelect={setStatusFilter}
+          />
+        ) : undefined
+      }
+      serviceCount={services.length}
+      toolbar={toolbar}
+      showImpact
+      impact={{
+        nodes: offline,
+        pageCount: (node) =>
+          new Set(node.affected.map((service) => pageIdOf(service.category))).size,
+        indirect: (node) => {
+          const direct = new Set(node.affected.map((service) => service.id));
+          return dependentsOf([...direct], deps.dependencies).filter((id) => !direct.has(id))
+            .length;
+        },
+        onSeeImpact: (node) => {
+          setNodeFilter({ connectionId: node.connectionId, node: node.node });
+          setArrange('host');
+        },
+      }}
+      savedOrderNote={organizing && problemsFirst}
+      groupEditor={{
+        renaming: editingGroup !== null,
+        draft: groupDraft,
+        onDraftChange: setGroupDraft,
+        onSubmit: (event) => void saveGroup(event),
+        onCancelRename: cancelRename,
+        onAddService: () => openForm(),
+        addButton,
+      }}
+    />
   );
 }
 
@@ -134,36 +111,33 @@ export function ServicesNotices({ screen }: { screen: ServicesScreen }) {
 /** Narrows the cards to one tag. */
 export function ServicesTagFilter({ screen }: { screen: ServicesScreen }) {
   const { tagFilter, setTagFilter, organizing, hostView, allTags } = screen;
+  if (organizing || hostView || allTags.length === 0) return null;
   return (
-    <>
-      {!organizing && !hostView && allTags.length > 0 && (
-        <div
-          role="group"
-          aria-label={t('filter.byTag')}
-          className="flex flex-wrap items-center gap-1.5"
+    <div
+      role="group"
+      aria-label={t('filter.byTag')}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      <span aria-hidden="true" className="text-xs text-muted-foreground">
+        {t('form.tags')}
+      </span>
+      {allTags.map((tag) => (
+        <button
+          key={tag}
+          type="button"
+          aria-pressed={tagFilter === tag}
+          onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+          className={cn(
+            'rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+            tagFilter === tag
+              ? 'border-primary bg-primary/10 text-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+          )}
         >
-          <span aria-hidden="true" className="text-xs text-muted-foreground">
-            {t('form.tags')}
-          </span>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              aria-pressed={tagFilter === tag}
-              onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
-              className={cn(
-                'rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11',
-                tagFilter === tag
-                  ? 'border-primary bg-primary/10 text-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )}
-            >
-              #{tag}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
+          #{tag}
+        </button>
+      ))}
+    </div>
   );
 }
 

@@ -8,7 +8,6 @@ import { edgePath, mapEdges } from '@/features/topology/map-edges';
 import { useContainerDrag, type ContainerMoves } from '@/features/topology/use-container-drag';
 import { useLinkDrag } from '@/features/topology/use-link-drag';
 import type { ServiceStatus } from '@/lib/services';
-import { t } from '@/i18n';
 
 export type HostMapSelection =
   | { kind: 'service'; id: number }
@@ -52,13 +51,6 @@ export type Props = {
   onStartPicking: (serviceId: number) => void;
   onEdit: (service: Service) => void;
 };
-
-export const guestState = (status: string) =>
-  status === 'running'
-    ? t('hosts.state.running')
-    : status === 'stopped'
-      ? t('hosts.state.stopped')
-      : t('hosts.state.other');
 
 /** What the diagram keeps between renders and works out before drawing. */
 export function useHostMapDiagram({

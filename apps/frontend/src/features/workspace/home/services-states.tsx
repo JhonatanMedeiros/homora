@@ -7,158 +7,117 @@ import { t } from '@/i18n';
 
 import type { ServicesScreen } from './use-services-screen';
 
-/** The cards, by group, with everything a card shows and can do. */
-export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
-  const {
-    data,
+type GroupsProps = Parameters<typeof ServiceGroups>[0];
+
+/** What the groups show: the cards, their state and what is known about them. */
+function groupData(screen: ServicesScreen): GroupsProps['data'] {
+  const { services, groupRows, statuses, sortedIn, blockedIds, pages, pageIdOf } = screen;
+  const { cardWidgets, resourceLinks, uptimeRange, uptime, overview, inMaintenance } = screen;
+  const { tagMap, allCategories, impacts, dependencyNotes, shownGroups } = screen;
+  return {
+    groups: shownGroups,
     services,
     groupRows,
-    statuses,
-    sortedIn,
-    blockedIds,
     pages,
-    pageIdOf,
-    cardWidgets,
-    resourceLinks,
-    setResourceReview,
-    showDescriptions,
-    uptimeRange,
-    setUptimeRange,
-    collapseHealthy,
-    uptime,
-    overview,
-    inMaintenance,
-    tagMap,
-    setTagFilter,
-    list,
-    organizing,
-    focusService,
-    focusNonce,
-    hostView,
-    openForm,
-    hostData,
-    beginRename,
-    setRemovingGroup,
-    compact,
     allCategories,
-    isDown,
+    pageIdOf,
+    sortedIn,
+    statuses,
+    blockedIds,
+    widgets: cardWidgets,
+    resourceLink: resourceLinks.byService,
+    uptime,
+    uptimeRange,
+    monitorSettings: overview?.settings,
+    incidents: overview?.open,
+    maintenanceUntil: Object.fromEntries(
+      Object.entries(inMaintenance).map(([id, window]) => [id, window.endsAt]),
+    ),
+    tags: tagMap,
     impacts,
     dependencyNotes,
-    details,
-    shownGroups,
-    confirming,
-    setConfirming,
-    remove,
-    moveToGroup,
-    reorder,
-  } = screen;
+  };
+}
+
+/** What a card and a group can do. */
+function groupActions(screen: ServicesScreen): GroupsProps['actions'] {
+  const { data, setResourceReview, setUptimeRange, setTagFilter, hostData, openForm } = screen;
+  const { beginRename, setRemovingGroup, details, setConfirming, remove, moveToGroup } = screen;
+  const { reorder } = screen;
+  return {
+    onUptimeRangeChange: setUptimeRange,
+    onTag: setTagFilter,
+    hostOf: (service) => hostLabel(service, hostData.connections, hostData.inventories),
+    onEditService: openForm,
+    onDetails: (service) => details.open(service.id),
+    onRemoveService: (service) => void remove(service),
+    onCancelRemoval: (id) => setConfirming((current) => (current === id ? null : current)),
+    onResource: setResourceReview,
+    onPlaceService: (service, position, total) =>
+      void reorder(data.placeService(service, position), position, service, total),
+    onMoveServiceToGroup: (service, group) => void moveToGroup(service, group),
+    onMoveGroup: (category, direction) => void reorder(data.moveGroup(category, direction)),
+    onMoveGroupToPage: (group, pageId) => void reorder(data.moveGroupToPage(group.id, pageId)),
+    onSetGroupColumns: (group, columns) => void reorder(data.setGroupColumns(group.id, columns)),
+    onRenameGroup: (group) => {
+      beginRename(group.id, group.name);
+    },
+    onRemoveGroup: (group) => setRemovingGroup({ id: group.id, name: group.name }),
+  };
+}
+
+/** The cards, by group, with everything a card shows and can do. */
+export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
+  const { showDescriptions, collapseHealthy, list, organizing, focusService, focusNonce } = screen;
+  const { hostView, compact, isDown, confirming } = screen;
+  if (hostView) return null;
   return (
-    <>
-      {!hostView && (
-        <ServiceGroups
-          data={{
-            groups: shownGroups,
-            services,
-            groupRows,
-            pages,
-            allCategories,
-            pageIdOf,
-            sortedIn,
-            statuses,
-            blockedIds,
-            widgets: cardWidgets,
-            resourceLink: resourceLinks.byService,
-            uptime,
-            uptimeRange,
-            monitorSettings: overview?.settings,
-            incidents: overview?.open,
-            maintenanceUntil: Object.fromEntries(
-              Object.entries(inMaintenance).map(([id, window]) => [id, window.endsAt]),
-            ),
-            tags: tagMap,
-            impacts,
-            dependencyNotes,
-          }}
-          presentation={{
-            organizing,
-            list,
-            compact,
-            collapseHealthy,
-            isDown,
-            showDescriptions,
-            revealServiceId: focusService?.id,
-            revealNonce: focusNonce,
-            confirming,
-          }}
-          actions={{
-            onUptimeRangeChange: setUptimeRange,
-            onTag: setTagFilter,
-            hostOf: (service) => hostLabel(service, hostData.connections, hostData.inventories),
-            onEditService: openForm,
-            onDetails: (service) => details.open(service.id),
-            onRemoveService: (service) => void remove(service),
-            onCancelRemoval: (id) => setConfirming((current) => (current === id ? null : current)),
-            onResource: setResourceReview,
-            onPlaceService: (service, position, total) =>
-              void reorder(data.placeService(service, position), position, service, total),
-            onMoveServiceToGroup: (service, group) => void moveToGroup(service, group),
-            onMoveGroup: (category, direction) => void reorder(data.moveGroup(category, direction)),
-            onMoveGroupToPage: (group, pageId) =>
-              void reorder(data.moveGroupToPage(group.id, pageId)),
-            onSetGroupColumns: (group, columns) =>
-              void reorder(data.setGroupColumns(group.id, columns)),
-            onRenameGroup: (group) => {
-              beginRename(group.id, group.name);
-            },
-            onRemoveGroup: (group) => setRemovingGroup({ id: group.id, name: group.name }),
-          }}
-        />
-      )}
-    </>
+    <ServiceGroups
+      data={groupData(screen)}
+      presentation={{
+        organizing,
+        list,
+        compact,
+        collapseHealthy,
+        isDown,
+        showDescriptions,
+        revealServiceId: focusService?.id,
+        revealNonce: focusNonce,
+        confirming,
+      }}
+      actions={groupActions(screen)}
+    />
+  );
+}
+
+/** On a phone, the bar that ends Organize mode. */
+function OrganizeBar({ screen }: { screen: ServicesScreen }) {
+  const { setOrganizing, setConfirming } = screen;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+      <span className="font-mono text-xs text-muted-foreground">{t('organize.bar')}</span>
+      <Button
+        type="button"
+        aria-label={t('organize.finish')}
+        onClick={() => {
+          setOrganizing(false);
+          setConfirming(null);
+        }}
+      >
+        {t('page.done')}
+      </Button>
+    </div>
   );
 }
 
 /** The phone Organize bar, the first load, and what an empty page says. */
 export function ServicesStates({ screen }: { screen: ServicesScreen }) {
-  const {
-    data,
-    onAddService,
-    services,
-    paged,
-    tagFilter,
-    setTagFilter,
-    statusFilter,
-    setStatusFilter,
-    selected,
-    setSelected,
-    favoritesOnly,
-    setFavoritesOnly,
-    list,
-    organizing,
-    setOrganizing,
-    hostView,
-    categories,
-    groups,
-    probeViews,
-    setConfirming,
-  } = screen;
+  const { data, onAddService, services, paged, tagFilter, setTagFilter, statusFilter } = screen;
+  const { setStatusFilter, selected, setSelected, favoritesOnly, setFavoritesOnly, list } = screen;
+  const { organizing, hostView, categories, groups, probeViews } = screen;
   return (
     <>
-      {organizing && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-          <span className="font-mono text-xs text-muted-foreground">{t('organize.bar')}</span>
-          <Button
-            type="button"
-            aria-label={t('organize.finish')}
-            onClick={() => {
-              setOrganizing(false);
-              setConfirming(null);
-            }}
-          >
-            {t('page.done')}
-          </Button>
-        </div>
-      )}
+      {organizing && <OrganizeBar screen={screen} />}
       {!data.loaded && !data.loadError && (
         <ServicesSkeleton label={t('common.loading')} list={list} />
       )}

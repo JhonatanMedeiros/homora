@@ -1,15 +1,10 @@
 import { HostMapEdges } from '@/features/topology/host-map-edges';
 
 import { useHostMapDiagram, type Props } from './use-host-map-diagram';
-import { serviceRenderer } from './host-map-tiles';
-import { guestRenderer } from './host-map-guests';
-import { containerRenderer } from './host-map-containers';
+import { renderContainer } from './host-map-containers';
 
 export function HostMapDiagram(props: Props) {
   const base = useHostMapDiagram(props);
-  const renderService = serviceRenderer(base);
-  const renderGuest = guestRenderer(base, renderService);
-  const renderContainer = containerRenderer(base, renderService, renderGuest);
   const { layout, zoom, diagram, edges, focus, draftPath } = base;
   return (
     <div style={{ width: layout.width * zoom, height: layout.height * zoom }} className="shrink-0">
@@ -32,7 +27,7 @@ export function HostMapDiagram(props: Props) {
             draft={draftPath}
           />
         )}
-        {layout.containers.map(renderContainer)}
+        {layout.containers.map((container) => renderContainer(base, container))}
       </div>
     </div>
   );

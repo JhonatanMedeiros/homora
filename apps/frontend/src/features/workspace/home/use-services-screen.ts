@@ -12,43 +12,12 @@ export type { ServicesScreenProps } from './use-services-base';
 /** The state and actions of the Services view; the sections read what they draw from it. */
 export function useServicesScreen(props: ServicesScreenProps) {
   const base = useServicesBase(props);
-  const {
-    data,
-    navigate,
-    services,
-    groupRows,
-    pages,
-    activePageId,
-    mobile,
-    view,
-    setView,
-    arrange,
-    setArrange,
-    showDescriptions,
-    setShowDescriptions,
-    uptimeRange,
-    setUptimeRange,
-    problemsFirst,
-    widgetRail,
-    wide,
-    sources,
-    overview,
-    statusFilter,
-    favoritesOnly,
-    organizing,
-    setOrganizing,
-    hostView,
-    openForm,
-    hostData,
-    cancelRename,
-    setSuggestOpen,
-    onPage,
-    isDown,
-    groups,
-    statusCounts,
-    impacts,
-    setConfirming,
-  } = base;
+  const { data, navigate, services, groupRows, pages, activePageId, mobile, view, setView } = base;
+  const { arrange, setArrange, showDescriptions, setShowDescriptions, uptimeRange } = base;
+  const { setUptimeRange, problemsFirst, widgetRail, wide, sources, overview, statusFilter } = base;
+  const { favoritesOnly, organizing, setOrganizing, hostView, openForm, hostData } = base;
+  const { cancelRename, setSuggestOpen, onPage, isDown, groups, statusCounts, impacts } = base;
+  const { setConfirming } = base;
   // Wide Home: views and groups on the left, page widgets on the right.
   const railed = wide && !mobile && !hostView && services.length > 0;
   // The right column shows the selected service; Organize needs the width for its rows.

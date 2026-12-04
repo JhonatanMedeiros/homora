@@ -12,8 +12,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stubSignedIn() {
+/** Signed in, with `extra` answering the paths a test needs. */
+function stubSignedIn(extra: Record<string, unknown> = {}) {
   const fetchMock = vi.fn(async (url: string) => {
+    if (url in extra) return { ok: true, json: () => Promise.resolve(extra[url]) };
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
     if (url === '/api/account')
@@ -380,32 +382,24 @@ it('keeps the shortcuts inert on the login screen and the public status page', a
   expect(screen.queryByPlaceholderText(SEARCH_BOX)).toBeNull();
 });
 
-it('keeps every other old management link working', async () => {
+it.each([
+  ['/manage', '/manage/integrations'],
+  ['/manage/services', '/services'],
+  ['/manage/settings/monitoring', '/manage/settings/alerts'],
+])('keeps the old management link %s working', async (old, now) => {
   stubSignedIn();
-  for (const [old, now] of [
-    ['/manage', '/manage/integrations'],
-    ['/manage/services', '/services'],
-    ['/manage/settings/monitoring', '/manage/settings/alerts'],
-  ]) {
-    window.history.replaceState(null, '', old);
-    render(<App />);
-    await waitFor(() => expect(window.location.pathname).toBe(now));
-    cleanup();
-  }
+  window.history.replaceState(null, '', old);
+  render(<App />);
+  await waitFor(() => expect(window.location.pathname).toBe(now));
 });
 
 it('names the Home page in the URL, so a link and Back reopen it', async () => {
-  const signedIn = stubSignedIn();
-  const pages = [
-    { id: 1, name: 'Casa', position: 0, groups: 0, widgets: 0 },
-    { id: 2, name: 'Laboratório', position: 1, groups: 0, widgets: 0 },
-  ];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) =>
-      url === '/api/pages' ? { ok: true, json: async () => pages } : signedIn(url),
-    ),
-  );
+  stubSignedIn({
+    '/api/pages': [
+      { id: 1, name: 'Casa', position: 0, groups: 0, widgets: 0 },
+      { id: 2, name: 'Laboratório', position: 1, groups: 0, widgets: 0 },
+    ],
+  });
   const activePage = () =>
     document.querySelector('[data-homora="page-tabs"] [data-page-tab][aria-current="page"]')
       ?.textContent;

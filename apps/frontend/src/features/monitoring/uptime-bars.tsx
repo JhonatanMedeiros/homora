@@ -6,7 +6,21 @@ import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 import { barState } from '@/features/monitoring/uptime-view';
 
-import { BAR_COLOR, rangeLabel, summaryText, describeBucket } from './uptime-format';
+import { BAR_COLOR, formatPct, rangeLabel, summaryText, describeBucket } from './uptime-format';
+
+/** Availability percentage for the selected period, or a dash while there is too little data. */
+export function UptimePercent({ summary }: { summary?: UptimeSummary }) {
+  if (!summary) return null;
+  return (
+    <span
+      title={summary.uptimePct === null ? t('uptime.noneHint') : summaryText(summary)}
+      className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+    >
+      <span className="sr-only">{t('uptime.label', { range: rangeLabel(summary.range) })}: </span>
+      {formatPct(summary.uptimePct)}
+    </span>
+  );
+}
 
 /**
  * A quiet, non-interactive version of the bucket bar for dense tiles: no tooltip and no focus stop,
@@ -32,16 +46,14 @@ export function UptimeMiniBar({
   );
 }
 
-export function UptimeBars({
-  summary,
-  monitor,
-  axis = true,
-}: {
+type UptimeBarsProps = {
   summary: UptimeSummary;
   monitor?: Pick<MonitorSettings, 'degradedLatencyMs'>;
   /** Start and end labels under the bar. The card leaves them out; the drawer shows them. */
   axis?: boolean;
-}) {
+};
+
+export function UptimeBars({ summary, monitor, axis = true }: UptimeBarsProps) {
   const range = summary.range;
   const count = summary.buckets.length;
   const ref = useRef<HTMLDivElement>(null);

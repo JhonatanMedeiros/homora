@@ -33,15 +33,7 @@ export function ConnectionLogo({ type }: { type: string }) {
   );
 }
 
-export function GalleryOption({
-  title,
-  description,
-  badge,
-  meta,
-  needle,
-  onPick,
-  children,
-}: {
+type GalleryOptionProps = {
   title: string;
   description: string;
   badge?: string;
@@ -50,7 +42,17 @@ export function GalleryOption({
   needle: string;
   onPick: () => void;
   children: React.ReactNode;
-}) {
+};
+
+export function GalleryOption({
+  title,
+  description,
+  badge,
+  meta,
+  needle,
+  onPick,
+  children,
+}: GalleryOptionProps) {
   return (
     <button
       type="button"
