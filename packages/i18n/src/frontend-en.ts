@@ -22,6 +22,7 @@ import { en as incidentUpdates } from './messages/incident-updates.js';
 import { en as checks } from './messages/checks.js';
 import { en as probes } from './messages/probes.js';
 import { en as home } from './messages/home.js';
+import { en as onboarding } from './messages/onboarding.js';
 import { en as summaryGrid } from './messages/summary-grid.js';
 import { en as devices } from './messages/devices.js';
 
@@ -51,6 +52,7 @@ export const en = {
   ...probes,
   ...pageWidgets,
   ...home,
+  ...onboarding,
   ...summaryGrid,
   ...devices,
 } as const;
