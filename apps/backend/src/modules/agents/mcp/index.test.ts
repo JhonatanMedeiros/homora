@@ -133,11 +133,11 @@ it('validates proposal inputs and lists services without secrets', async () => {
     };
     for (const [name, schema] of Object.entries(strict)) {
       const expected = new Set(
-        schema.options.flatMap((option) => Object.keys((option as z.ZodObject).shape)),
+        schema.options.flatMap((option: z.ZodType) => Object.keys((option as z.ZodObject).shape)),
       );
       const published = tools.tools.find((t) => t.name === name)?.inputSchema.properties ?? {};
       expect(new Set(Object.keys(published)), name).toEqual(expected);
-      const ops = schema.options.map((option) => (option as z.ZodObject).shape.op.value);
+      const ops = schema.options.map((option: z.ZodType) => (option as z.ZodObject).shape.op.value);
       expect((published.op as { enum: string[] }).enum, name).toEqual(ops);
     }
     const result = await client.callTool({ name: 'list_services', arguments: {} });

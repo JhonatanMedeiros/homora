@@ -1,12 +1,28 @@
 import {
   DEGRADED_LATENCY_MAX,
+  INCIDENT_MESSAGE_MAX,
   DEGRADED_LATENCY_MIN,
   INCIDENT_PHASES,
   MAINTENANCE_NOTE_MAX,
   THRESHOLD_MAX,
 } from '@homora/shared';
 import { z } from 'zod';
-import { incidentMessageSchema } from './incident-updates.js';
+
+/**
+ * Plain text written by a person: line breaks and tabs are the only control characters kept, and
+ * nothing renders it as markup.
+ */
+export const incidentMessageSchema = z
+  .string()
+  .transform((value) => value.replaceAll(/\r\n?/gu, '\n').trim())
+  .pipe(
+    z
+      .string()
+      .min(1)
+      .max(INCIDENT_MESSAGE_MAX)
+      // oxlint-disable-next-line no-control-regex -- refusing control characters is the point
+      .refine((value) => !/[\u0000-\u0008\u000B-\u001F\u007F]/u.test(value)),
+  );
 
 export const publicStatusSettingsSchema = z
   .object({
@@ -63,5 +79,23 @@ export const incidentQuerySchema = z
   .object({
     limit: z.coerce.number().int().min(1).max(100).optional(),
     before: z.coerce.number().int().positive().optional(),
+  })
+  .strict();
+
+export const monitoringTrustSchema = z.object({ bundle: z.string().max(65_536) }).strict();
+
+/** A probe as the form sends it; the store applies the rules of each field. */
+export const probeBodySchema = z
+  .object({
+    name: z.string().max(200),
+    address: z.string().max(2100),
+    checkType: z.string().max(20).optional(),
+    checkInterval: z.number().int().safe().nullable().optional(),
+    expectedStatus: z
+      .union([z.string().max(10), z.number().int()])
+      .nullable()
+      .optional(),
+    checkMatch: z.string().max(400).nullable().optional(),
+    allowPrivate: z.boolean().optional(),
   })
   .strict();

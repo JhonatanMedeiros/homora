@@ -113,7 +113,8 @@ export function createPublicStatus(
     // the services: they are never shown as down, and never as up either.
     const blind = measurement?.current()?.startedAt ?? null;
     const board = monitors.list({ audience: 'public', now });
-    const iso = (value: number | null) => (value === null ? null : new Date(value).toISOString());
+    const time = (value: number) => new Date(value).toISOString();
+    const iso = (value: number | null) => (value === null ? null : time(value));
     const publicUpdates = sqlite.prepare(
       `SELECT phase,message,created_at AS at,edited_at AS editedAt FROM incident_updates
        WHERE incident_id=? AND is_public=1 ORDER BY created_at DESC,id DESC LIMIT ?`,
@@ -132,7 +133,7 @@ export function createPublicStatus(
       .parse(incidents)
       .map((row) => ({
         name: row.name,
-        startedAt: iso(row.startedAt),
+        startedAt: time(row.startedAt),
         endedAt: iso(row.endedAt),
         reported: row.origin === 'manual',
         updates: z
@@ -144,7 +145,7 @@ export function createPublicStatus(
                   {
                     phase: update.phase as IncidentPhase,
                     message: update.message,
-                    at: iso(update.at),
+                    at: time(update.at),
                     editedAt: iso(update.editedAt),
                   },
                 ]
@@ -163,8 +164,8 @@ export function createPublicStatus(
       .parse(maintenance)
       .map((row) => ({
         name: row.name,
-        startsAt: iso(row.startsAt),
-        endsAt: iso(row.endsAt),
+        startsAt: time(row.startsAt),
+        endsAt: time(row.endsAt),
         active: row.startsAt <= now,
       }));
     return {

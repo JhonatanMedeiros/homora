@@ -1,11 +1,11 @@
-import { SESSION_ROUTE, errorBody, parseId } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
+import { incidents as incidentRoutes, monitoring } from '@homora/contracts';
+import { errorBody, parseId, registerRoute } from '../../core/http/index.js';
+import type { AuditLog } from '../../core/audit.js';
+import { createSessionAuditor, type createAuth } from '../auth/index.js';
 import type { createIncidentStore } from './incidents.js';
 import type { createMeasurementGuard } from './measurement.js';
 import type { createObservationStore } from './observations.js';
-import { incidentQuerySchema, latencyQuerySchema, monitorSettingsSchema } from './http-schemas.js';
-import type { createAuth } from '../auth/index.js';
-import type { AuditLog } from '../../core/audit.js';
 
 /** Incidents, the banner numbers and the per-service alert thresholds (never touched by imports or agents). */
 export function registerServiceIncidentRoutes(
@@ -16,7 +16,13 @@ export function registerServiceIncidentRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  app.get('/api/status-overview', SESSION_ROUTE, async () => {
+  const record = createSessionAuditor(auth, audit);
+  /** A service id from the path, or null when no such service exists. */
+  const known = (raw: string | number) => {
+    const id = typeof raw === 'number' ? raw : parseId(raw);
+    return id !== null && incidents.serviceExists(id) ? id : null;
+  };
+  registerRoute(app, monitoring.statusOverview, () => {
     const open = measurement.current();
     return {
       ...incidents.overview(() => observations.uptime('30d')),
@@ -31,75 +37,46 @@ export function registerServiceIncidentRoutes(
         : null,
     };
   });
-  app.get<{ Params: { id: string }; Querystring: Record<string, string> }>(
-    '/api/services/:id/incidents',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      const query = incidentQuerySchema.safeParse(request.query);
-      if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
-      if (id === null || !incidents.serviceExists(id))
-        return reply.code(404).send(errorBody('service-not-found'));
-      return incidents.list(id, query.data.limit, query.data.before);
-    },
+  registerRoute(app, incidentRoutes.list, ({ params, query, reply }) => {
+    const id = known(params.id);
+    if (id === null) return reply.code(404).send(errorBody('service-not-found'));
+    return incidents.list(id, query.limit, query.before);
+  });
+  registerRoute(
+    app,
+    incidentRoutes.get,
+    ({ params, reply }) =>
+      incidents.find(params.id, params.incidentId) ?? reply.code(404).send(errorBody('not-found')),
   );
-  app.get<{ Params: { id: string; incidentId: string } }>(
-    '/api/services/:id/incidents/:incidentId',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const serviceId = parseId(request.params.id);
-      const incidentId = parseId(request.params.incidentId);
-      if (serviceId === null || incidentId === null)
-        return reply.code(404).send(errorBody('not-found'));
-      const incident = incidents.find(serviceId, incidentId);
-      if (!incident) return reply.code(404).send(errorBody('not-found'));
-      return incident;
-    },
+  registerRoute(app, monitoring.latency, ({ params, query, reply }) => {
+    const id = known(params.id);
+    if (id === null) return reply.code(404).send(errorBody('service-not-found'));
+    return observations.latency(id, query.range ?? '24h');
+  });
+  registerRoute(app, monitoring.insights, ({ params, reply }) =>
+    known(params.id) === null
+      ? reply.code(404).send(errorBody('service-not-found'))
+      : observations.insights(params.id),
   );
-  app.get<{ Params: { id: string }; Querystring: Record<string, string> }>(
-    '/api/services/:id/latency',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      const query = latencyQuerySchema.safeParse(request.query);
-      if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
-      if (id === null || !incidents.serviceExists(id))
-        return reply.code(404).send(errorBody('service-not-found'));
-      return observations.latency(id, query.data.range ?? '24h');
+  registerRoute(
+    app,
+    monitoring.setSettings,
+    async ({ params, body, request }) => {
+      const before = incidents.settingsOf(params.id);
+      incidents.setSettings(params.id, body);
+      if (JSON.stringify(before) !== JSON.stringify(body))
+        await record(
+          request,
+          'service-monitoring-update',
+          `${params.id}:${body.failureThreshold}/${body.recoveryThreshold}/${body.degradedLatencyMs ?? 'off'}`,
+        );
+      return body;
     },
-  );
-  app.get<{ Params: { id: string } }>(
-    '/api/services/:id/insights',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null || !incidents.serviceExists(id))
-        return reply.code(404).send(errorBody('service-not-found'));
-      return observations.insights(id);
-    },
-  );
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/monitoring',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null || !incidents.serviceExists(id))
-        return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = monitorSettingsSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      const before = incidents.settingsOf(id);
-      incidents.setSettings(id, parsed.data);
-      if (JSON.stringify(before) !== JSON.stringify(parsed.data)) {
-        const session = await auth.session(request.headers);
-        audit.record({
-          actor: session ? `user:${session.userId}` : 'user:unknown',
-          action: 'service-monitoring-update',
-          result: 'ok',
-          detail: `${id}:${parsed.data.failureThreshold}/${parsed.data.recoveryThreshold}/${parsed.data.degradedLatencyMs ?? 'off'}`,
-          ipAddress: request.ip,
-        });
-      }
-      return parsed.data;
+    {
+      guard: ({ params, reply }) =>
+        known(params.id) === null
+          ? reply.code(404).send(errorBody('service-not-found'))
+          : undefined,
     },
   );
 }

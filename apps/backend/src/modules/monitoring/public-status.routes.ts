@@ -1,16 +1,10 @@
-import {
-  PUBLIC_ROUTE,
-  SESSION_ROUTE,
-  errorBody,
-  sendSanitizedError,
-  parseId,
-} from '../../core/http/index.js';
+import { publicStatus as routes } from '@homora/contracts';
+import { errorBody, registerRoute, sendSanitizedError } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import type { createPublicStatus } from './public-status.js';
-import { publicStatusSettingsSchema, servicePublicSchema } from './http-schemas.js';
 
 type Auth = ReturnType<typeof createAuth>;
 type PublicStatus = ReturnType<typeof createPublicStatus>;
@@ -38,7 +32,7 @@ export function registerPublicStatusRoutes(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-requests'));
       return sendSanitizedError(error, request, reply);
     });
-    scope.get(PUBLIC_STATUS_PATH, PUBLIC_ROUTE, async (_request, reply) => {
+    registerRoute(scope, routes.read, ({ reply }) => {
       const body = publicStatus.snapshot();
       // Off or nothing shared: indistinguishable from a route that does not exist.
       if (!body) return reply.code(404).send(errorBody('not-found'));
@@ -52,64 +46,40 @@ export function registerPublicStatusRoutes(
   };
   const admin = () => ({ ...publicStatus.settings(), preview: publicStatus.preview() });
 
-  app.get('/api/public-status/admin', SESSION_ROUTE, async () => admin());
-
-  app.put('/api/public-status/admin', SESSION_ROUTE, async (request, reply) => {
-    const parsed = publicStatusSettingsSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, routes.admin, () => admin());
+  registerRoute(app, routes.setAdmin, async ({ body, request }) => {
     const before = publicStatus.settings();
     const who = await actor(request.headers);
-    if (parsed.data.title !== undefined) publicStatus.setTitle(parsed.data.title);
-    if (parsed.data.description !== undefined) publicStatus.setDescription(parsed.data.description);
-    if (parsed.data.enabled !== undefined) publicStatus.setEnabled(parsed.data.enabled);
+    if (body.title !== undefined) publicStatus.setTitle(body.title);
+    if (body.description !== undefined) publicStatus.setDescription(body.description);
+    if (body.enabled !== undefined) publicStatus.setEnabled(body.enabled);
     const after = publicStatus.settings();
-    if (before.enabled !== after.enabled)
+    const changed = (detail: string) =>
       audit.record({
         actor: who,
         action: 'public-status-update',
         result: 'ok',
-        detail: after.enabled ? 'enabled' : 'disabled',
+        detail,
         ipAddress: request.ip,
       });
-    if (before.title !== after.title)
-      audit.record({
-        actor: who,
-        action: 'public-status-update',
-        result: 'ok',
-        detail: 'title',
-        ipAddress: request.ip,
-      });
-    if (before.description !== after.description)
-      audit.record({
-        actor: who,
-        action: 'public-status-update',
-        result: 'ok',
-        detail: 'description',
-        ipAddress: request.ip,
-      });
+    if (before.enabled !== after.enabled) changed(after.enabled ? 'enabled' : 'disabled');
+    if (before.title !== after.title) changed('title');
+    if (before.description !== after.description) changed('description');
     return admin();
   });
-
-  app.put<{ Params: { id: string } }>(
-    '/api/services/:id/public',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-      const parsed = servicePublicSchema.safeParse(request.body);
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      const before = publicStatus.publicIds().has(id);
-      if (!publicStatus.setServicePublic(id, parsed.data.isPublic))
-        return reply.code(404).send(errorBody('service-not-found'));
-      if (before !== parsed.data.isPublic)
-        audit.record({
-          actor: await actor(request.headers),
-          action: 'service-public',
-          result: 'ok',
-          detail: `${id}:${parsed.data.isPublic ? 'public' : 'private'}`,
-          ipAddress: request.ip,
-        });
-      return { id, isPublic: parsed.data.isPublic };
-    },
-  );
+  registerRoute(app, routes.setServicePublic, async ({ params, body, request, reply }) => {
+    const { id } = params;
+    const before = publicStatus.publicIds().has(id);
+    if (!publicStatus.setServicePublic(id, body.isPublic))
+      return reply.code(404).send(errorBody('service-not-found'));
+    if (before !== body.isPublic)
+      audit.record({
+        actor: await actor(request.headers),
+        action: 'service-public',
+        result: 'ok',
+        detail: `${id}:${body.isPublic ? 'public' : 'private'}`,
+        ipAddress: request.ip,
+      });
+    return { id, isPublic: body.isPublic };
+  });
 }

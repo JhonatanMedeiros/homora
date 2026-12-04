@@ -22,7 +22,14 @@ export type ContractHandler<C extends RouteContract> = (
   context: RouteContext<C>,
 ) => ResultOf<C> | FastifyReply | Promise<ResultOf<C> | FastifyReply>;
 
-export type ContractRouteOptions = {
+export type ContractRouteOptions<C extends RouteContract = RouteContract> = {
+  /**
+   * Runs after the path parameters and query parse and before the body does, for routes that
+   * answered a missing record or session before an invalid body. Returning the reply stops there.
+   */
+  guard?(
+    context: Omit<RouteContext<C>, 'body'>,
+  ): FastifyReply | undefined | Promise<FastifyReply | undefined>;
   preHandler?: preHandlerHookHandler;
   exposeHeadRoute?: boolean;
   bodyLimit?: number;
@@ -41,7 +48,7 @@ export function registerRoute<C extends RouteContract>(
   app: FastifyInstance,
   contract: C,
   handler: ContractHandler<C>,
-  options: ContractRouteOptions = {},
+  options: NoInfer<ContractRouteOptions<C>> = {},
 ) {
   const toBody = options.errorBody ?? webErrorBody;
   const invalid = contract.invalid ?? 'invalid-data';
@@ -59,6 +66,15 @@ export function registerRoute<C extends RouteContract>(
         return reply.code(invalidParams.status).send(toBody(invalidParams.code));
       const query = contract.query ? contract.query.safeParse(request.query ?? {}) : undefined;
       if (query && !query.success) return reply.code(400).send(toBody(invalid));
+      if (options.guard) {
+        const stop = await options.guard({
+          params: (params?.data ?? {}) as ParamsOf<C>,
+          query: (query?.data ?? {}) as QueryOf<C>,
+          request,
+          reply,
+        });
+        if (stop === reply || reply.sent) return reply;
+      }
       const body = contract.body ? contract.body.safeParse(request.body) : undefined;
       if (body && !body.success) return reply.code(400).send(toBody(invalid));
       const result = await handler({

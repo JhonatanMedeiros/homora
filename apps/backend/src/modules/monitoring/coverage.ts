@@ -1,3 +1,4 @@
+import type { CoverageItem } from '@homora/contracts';
 import type { DatabaseSync } from 'node:sqlite';
 import { CHECK_INTERVAL_DEFAULT, periodicEvidenceFreshness } from '@homora/shared';
 import { createMonitoringSource } from './service-source.js';
@@ -23,7 +24,7 @@ export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
       intervalSeconds: target.checkInterval ?? CHECK_INTERVAL_DEFAULT,
       usable: !!observation,
     });
-    const reason =
+    const reason: CoverageItem['reason'] | null =
       !target.checkUrl && !target.url
         ? 'missing-target'
         : freshness === 'stale'

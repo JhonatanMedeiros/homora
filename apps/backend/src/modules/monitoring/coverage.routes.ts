@@ -1,8 +1,9 @@
-import { SESSION_ROUTE } from '../../core/http/route-access.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
+import { monitoring } from '@homora/contracts';
+import { registerRoute } from '../../core/http/index.js';
 import { monitoringCoverage } from './coverage.js';
 
 export function registerMonitoringCoverageRoutes(app: FastifyInstance, db: DatabaseSync) {
-  app.get('/api/monitoring/coverage', SESSION_ROUTE, async () => monitoringCoverage(db));
+  registerRoute(app, monitoring.coverage, () => monitoringCoverage(db));
 }

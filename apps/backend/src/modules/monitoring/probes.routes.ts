@@ -1,26 +1,11 @@
-import { SESSION_ROUTE, errorBody, parseId } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
+import { probes as routes } from '@homora/contracts';
 import { ProbeValidationError } from '@homora/shared';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { AuditLog } from '../../core/audit.js';
-import type { createAuth } from '../auth/index.js';
+import { createSessionAuditor, type createAuth } from '../auth/index.js';
 import type { createServiceMonitor } from './monitor.js';
 import type { ProbeStore } from './probes.js';
-
-const probeSchema = z
-  .object({
-    name: z.string().max(200),
-    address: z.string().max(2100),
-    checkType: z.string().max(20).optional(),
-    checkInterval: z.number().int().safe().nullable().optional(),
-    expectedStatus: z
-      .union([z.string().max(10), z.number().int()])
-      .nullable()
-      .optional(),
-    checkMatch: z.string().max(400).nullable().optional(),
-    allowPrivate: z.boolean().optional(),
-  })
-  .strict();
 
 export function registerProbeRoutes(
   app: FastifyInstance,
@@ -29,63 +14,37 @@ export function registerProbeRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  const record = async (
-    request: { headers: Parameters<typeof auth.session>[0]; ip: string },
-    action: 'probe-create' | 'probe-update' | 'probe-delete',
-    id: number,
-  ) => {
-    const session = await auth.session(request.headers);
-    audit.record({
-      actor: session ? `user:${session.userId}` : 'user:unknown',
-      action,
-      result: 'ok',
-      detail: `probe:${id}`,
-      ipAddress: request.ip,
-    });
-  };
+  const record = createSessionAuditor(auth, audit);
   const invalid = (error: unknown) =>
     error instanceof ProbeValidationError
       ? errorBody(`invalid-probe-${error.code.slice('invalid-'.length)}` as 'invalid-probe-name')
       : errorBody('invalid-data');
 
-  app.get('/api/probes', SESSION_ROUTE, async () => probes.list());
-  app.post('/api/probes', SESSION_ROUTE, async (request, reply) => {
-    const parsed = probeSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, routes.list, () => probes.list());
+  registerRoute(app, routes.create, async ({ body, request, reply }) => {
     try {
-      const created = probes.create(parsed.data as Parameters<ProbeStore['create']>[0]);
+      const created = probes.create(body as Parameters<ProbeStore['create']>[0]);
       void monitor.invalidate();
-      await record(request, 'probe-create', created.id);
-      return reply.code(201).send(created);
+      await record(request, 'probe-create', `probe:${created.id}`);
+      return created;
     } catch (error) {
       return reply.code(400).send(invalid(error));
     }
   });
-  app.put<{ Params: { id: string } }>('/api/probes/:id', SESSION_ROUTE, async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('probe-not-found'));
-    const parsed = probeSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+  registerRoute(app, routes.update, async ({ params, body, request, reply }) => {
     try {
-      const updated = probes.update(id, parsed.data as Parameters<ProbeStore['update']>[1]);
+      const updated = probes.update(params.id, body as Parameters<ProbeStore['update']>[1]);
       if (!updated) return reply.code(404).send(errorBody('probe-not-found'));
       void monitor.invalidate();
-      await record(request, 'probe-update', id);
+      await record(request, 'probe-update', `probe:${params.id}`);
       return updated;
     } catch (error) {
       return reply.code(400).send(invalid(error));
     }
   });
-  app.delete<{ Params: { id: string } }>(
-    '/api/probes/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null || !probes.remove(id))
-        return reply.code(404).send(errorBody('probe-not-found'));
-      void monitor.invalidate();
-      await record(request, 'probe-delete', id);
-      return reply.code(204).send();
-    },
-  );
+  registerRoute(app, routes.remove, async ({ params, request, reply }) => {
+    if (!probes.remove(params.id)) return reply.code(404).send(errorBody('probe-not-found'));
+    void monitor.invalidate();
+    await record(request, 'probe-delete', `probe:${params.id}`);
+  });
 }

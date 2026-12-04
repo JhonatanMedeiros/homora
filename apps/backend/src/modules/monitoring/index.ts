@@ -72,7 +72,7 @@ export {
   monitorSettingsSchema,
   publicStatusSettingsSchema,
   servicePublicSchema,
-} from './http-schemas.js';
+} from '@homora/contracts';
 export { registerIncidentUpdateRoutes } from './incident-updates.routes.js';
 export { registerServiceMaintenanceRoutes } from './maintenance.routes.js';
 export { registerPublicStatusRoutes } from './public-status.routes.js';

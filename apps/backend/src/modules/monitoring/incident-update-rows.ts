@@ -1,6 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
-  INCIDENT_MESSAGE_MAX,
   INCIDENT_PHASES,
   type Incident,
   type IncidentPhase,
@@ -38,21 +37,7 @@ export type IncidentAuthor = `user:${string}` | `agent:${string}`;
 export type IncidentAudit = (entry: { action: string; detail: string }) => void;
 export type UpdateInput = { phase: IncidentPhase; message: string; isPublic: boolean };
 
-/**
- * Plain text written by a person: line breaks and tabs are the only control characters kept, and
- * nothing renders it as markup.
- */
-export const incidentMessageSchema = z
-  .string()
-  .transform((value) => value.replaceAll(/\r\n?/gu, '\n').trim())
-  .pipe(
-    z
-      .string()
-      .min(1)
-      .max(INCIDENT_MESSAGE_MAX)
-      // oxlint-disable-next-line no-control-regex -- refusing control characters is the point
-      .refine((value) => !/[\u0000-\u0008\u000B-\u001F\u007F]/u.test(value)),
-  );
+export { incidentMessageSchema } from '@homora/contracts';
 
 const id = z.number().int().positive().safe();
 const time = z.number().int().nonnegative().safe();
