@@ -57,6 +57,7 @@ export function IncidentEvidenceDialog({
       })
       .then((value) => {
         if (!controller.signal.aborted) setDetail(value);
+        return null;
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);

@@ -62,6 +62,7 @@ export function RecentIncidents({ serviceId, refreshKey }: RecentIncidentsProps)
       .then((data) => {
         if (!Array.isArray(data?.incidents)) throw new TypeError();
         if (active) setState({ key, incidents: data.incidents });
+        return null;
       })
       .catch(() => active && setState({ key, error: true }));
     return () => {

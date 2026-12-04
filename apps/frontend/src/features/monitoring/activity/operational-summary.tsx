@@ -53,6 +53,7 @@ export function OperationalSummary() {
       .request(monitoring.operationalSummary, { query: { range }, signal: controller.signal })
       .then((result) => {
         if (isCurrent()) setData(result);
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setFailed(true);

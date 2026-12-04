@@ -61,6 +61,7 @@ export function ImpactConsultation({
           setValue({ edges, at: Date.now() });
           setState('ready');
         }
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setState('error');

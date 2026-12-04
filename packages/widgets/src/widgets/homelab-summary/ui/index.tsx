@@ -27,6 +27,7 @@ function useScopes(readScopes: Monitoring['readScopes']) {
     void readScopes(controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setScopes({ ...data, loading: false, error: false });
+        return null;
       },
       () => {
         if (!controller.signal.aborted)

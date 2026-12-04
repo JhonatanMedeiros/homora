@@ -394,6 +394,7 @@ export function Editor({
       .listProviders(controller.signal)
       .then((list) => {
         if (!controller.signal.aborted && list.length > 0) setProviders(list);
+        return null;
       })
       .catch(() => {
         // Keep fallback provider list on transient failure.

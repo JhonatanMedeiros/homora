@@ -77,10 +77,11 @@ export async function fetchApi<C extends Read>(contract: C, where?: Where<C>) {
 }
 
 /** Marks every cached answer of these routes as stale and reads again the ones on screen. */
-export const invalidate = (...contracts: RouteContract[]) =>
-  Promise.all(
+export async function invalidate(...contracts: RouteContract[]): Promise<void> {
+  await Promise.all(
     contracts.map((contract) => queryClient.invalidateQueries({ queryKey: [contract.path] })),
-  ).then(() => {});
+  );
+}
 
 /** Replaces a cached answer, such as after a write that returned the new value. */
 export const setApiData = <C extends Read>(

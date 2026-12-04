@@ -61,6 +61,7 @@ export function AccountPage({
     let active = true;
     void listPasskeys.current().then((result) => {
       if (active && !failed(result)) setPasskeyCount(result.length);
+      return null;
     });
     return () => {
       active = false;

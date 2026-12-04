@@ -84,6 +84,7 @@ function useLoaded<T extends object>(key: string, version: number, read: () => P
       .current()
       .then((result) => {
         if (isCurrent()) setState({ version, result });
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setState({ version, result: { failed: true } });

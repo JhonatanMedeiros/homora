@@ -95,6 +95,7 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
     });
     void change(() => api.request(pageWidgets.order, { body: { pageId, ids } })).then((ok) => {
       if (!ok) void reload();
+      return null;
     });
   };
   return {

@@ -46,6 +46,7 @@ export function MonitoringCoverage() {
       .request(monitoring.coverage, { signal: controller.signal })
       .then((result) => {
         if (isCurrent()) setData(result);
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setFailed(true);

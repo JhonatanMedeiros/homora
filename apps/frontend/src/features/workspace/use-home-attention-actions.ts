@@ -26,6 +26,7 @@ export function useHomeAttentionActions({ data, attention, overview }: Input) {
         onClick: () =>
           void data.pin(service.id, !next).then((ok) => {
             if (!ok) toast.error(t('pinned.failed'));
+            return null;
           }),
       },
     });
@@ -44,6 +45,7 @@ export function useHomeAttentionActions({ data, attention, overview }: Input) {
         onClick: () =>
           void attention.clear(ids).then((ok) => {
             if (!ok) toast.error(t('attention.clearFailed'));
+            return null;
           }),
       },
     });

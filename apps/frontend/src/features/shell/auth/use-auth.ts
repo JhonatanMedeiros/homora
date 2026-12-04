@@ -94,6 +94,7 @@ export function useAuth() {
         .request(account.status)
         .then((value) => {
           if (!value.authenticated) expire();
+          return null;
         })
         .catch(() => {});
     };
@@ -110,16 +111,18 @@ export function useAuth() {
     api
       .request(account.status)
       .then((value: AuthStatus) => {
-        if (!active) return;
+        if (!active) return null;
         // Only on arrival: a later check (after signing out, or a retry) stays on the page.
         if (attempt === 0 && shouldRedirect(value, returned !== null)) {
           setRedirecting(value.oidc?.enabled ? value.oidc.name : null);
           void signInWithOidc({ auto: true }).then((result) => {
             // The provider does not answer: the sign-in page takes over, without an alarm.
             if (active && oidcFailed(result)) setRedirecting(null);
+            return null;
           });
         }
         setStatus(value);
+        return null;
       })
       .catch(() => {
         if (active) setError(t('auth.serverUnreachable'));

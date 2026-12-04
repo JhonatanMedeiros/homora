@@ -527,7 +527,7 @@ export function createAuth({
     setup(input: AccountInput): Promise<void> {
       const run = setupQueue.then(async () => {
         if (countUsers() > 0) throw new AccountExistsError();
-        await instance.api.signUpEmail({ body: input });
+        return void (await instance.api.signUpEmail({ body: input }));
       });
       setupQueue = run.catch(() => {});
       return run;

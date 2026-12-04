@@ -88,6 +88,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
         clearAnswer();
         clearWidgets();
       }
+      return null;
     });
   }, []);
 

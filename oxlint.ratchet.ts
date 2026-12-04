@@ -6,7 +6,6 @@ export const ratchet = {
   'vitest/require-to-throw-message': 'warn',
   'unicorn/consistent-function-scoping': 'warn',
   'import/max-dependencies': 'warn',
-  'promise/always-return': 'warn',
   'vitest/valid-expect': 'warn',
   'eslint/no-promise-executor-return': 'warn',
   'eslint/no-inline-comments': 'warn',

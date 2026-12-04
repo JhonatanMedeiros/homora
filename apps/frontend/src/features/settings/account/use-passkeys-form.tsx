@@ -59,9 +59,10 @@ export function usePasskeysForm({
   useEffect(() => {
     let active = true;
     void listPasskeys.current().then((result) => {
-      if (!active) return;
+      if (!active) return null;
       if (failed(result)) setError(result.error);
       else setPasskeys(result);
+      return null;
     });
     return () => {
       active = false;

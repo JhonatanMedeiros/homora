@@ -38,6 +38,7 @@ const build = (name) => {
       dir,
     );
     done.add(name);
+    return null;
   });
   started.set(name, job);
   return job;

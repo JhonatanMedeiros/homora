@@ -59,6 +59,7 @@ export function useServicePageActions({
               setMessage(undoFailure);
               toast.error(undoFailure);
             }
+            return null;
           }),
       },
     });

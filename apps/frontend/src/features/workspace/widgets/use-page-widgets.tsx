@@ -262,6 +262,7 @@ export function usePageWidgets({
           ).then((ok) => {
             if (ok && unsaved) edits?.onDiscard(unsaved.id);
             if (ok) setDraft(null);
+            return null;
           });
         }}
       />

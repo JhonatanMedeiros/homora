@@ -74,6 +74,7 @@ export function MaintenanceReview({
           setWindows(data);
           setReadAt(Date.now());
         }
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setFailed(true);
@@ -89,6 +90,7 @@ export function MaintenanceReview({
                   Number.isSafeInteger(item.id) && item.id > 0 && typeof item.name === 'string',
               ),
             );
+          return null;
         })
         .catch(() => {});
     return () => controller.abort();

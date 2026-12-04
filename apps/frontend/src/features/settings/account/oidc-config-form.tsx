@@ -28,6 +28,7 @@ function useRedirectUri(issuer: string, origin: string) {
           issuer,
           uri: `${origin}/api/auth/callback/oidc-${hex.join('').slice(0, 16)}`,
         });
+      return null;
     });
     return () => {
       active = false;

@@ -85,6 +85,7 @@ export function IncidentInvestigationDialog({
     void readInvestigation(incidentId, controller.signal)
       .then((result) => {
         if (isCurrent()) setValue(result);
+        return null;
       })
       .catch(() => {
         if (isCurrent()) setFailedId(incidentId);
