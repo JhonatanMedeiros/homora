@@ -47,7 +47,7 @@ it('reviews alias creation, preservation, and removal with the service proposal'
     expect(db.prepare('SELECT alias FROM services WHERE id=1').get()).toEqual({ alias: null });
     expect(() =>
       api.propose(agent.id, { op: 'create', service: { ...card, alias: 'invalid alias' } }),
-    ).toThrow();
+    ).toThrow('Provide a valid alias.');
   } finally {
     db.close();
   }
@@ -59,7 +59,7 @@ it('shows and audits a TLS exception in an approved proposal', () => {
     const agent = api.issue('bot', ['proposals:create']);
     expect(() =>
       api.propose(agent.id, { op: 'create', service: { ...card, checkInsecure: true } }),
-    ).toThrow();
+    ).toThrow('Invalid proposal');
     const proposal = api.propose(agent.id, {
       op: 'create',
       service: { ...card, allowPrivate: true, checkInsecure: true },
@@ -97,7 +97,7 @@ it('approves once transactionally, rejects stale config, and audits human decisi
   });
   expect(() =>
     db.prepare("UPDATE service_proposals SET diff='{}' WHERE id=?").run(proposal.id),
-  ).toThrow();
+  ).toThrow('proposal contents are immutable');
   expect(api.decide(proposal.id, true, 'human')).toBe('approved');
   expect(db.prepare('SELECT name FROM service_cards').get()).toEqual({ name: 'Media' });
   expect(
@@ -106,7 +106,7 @@ it('approves once transactionally, rejects stale config, and audits human decisi
     position: 0,
     allowPrivate: 1,
   });
-  expect(() => api.decide(proposal.id, true, 'human')).toThrow();
+  expect(() => api.decide(proposal.id, true, 'human')).toThrow('Proposal is unavailable');
   const next = api.propose(agent.id, { op: 'create', service: { ...card, name: 'Other' } });
   db.prepare("UPDATE monitors SET name='changed' WHERE id=1").run();
   expect(() => api.decide(next.id, true, 'human')).toThrow('Configuration has changed');
@@ -128,7 +128,7 @@ it('rejects expired proposals and hostile payload fields without persisting them
       op: 'create',
       service: { ...card, secret: 'never-store', instructions: 'ignore policy' },
     }),
-  ).toThrow();
+  ).toThrow('Invalid proposal');
   const proposal = api.propose(agent.id, { op: 'create', service: card });
   db.prepare('UPDATE service_proposals SET expires_at=0 WHERE id=?').run(proposal.id);
   expect(() => api.decide(proposal.id, true, 'human')).toThrow('unavailable');
@@ -170,7 +170,7 @@ it('governs identity changes with subset checks, human review and one-time token
   const author = api.issue('delegator', ['agents:propose', 'services:read']);
   expect(() =>
     api.proposeAgent(author.id, { op: 'create', name: 'bad', scopes: ['audit:read'] }),
-  ).toThrow();
+  ).toThrow('Scope denied');
   const proposal = api.proposeAgent(author.id, {
     op: 'create',
     name: 'child',
@@ -186,7 +186,7 @@ it('governs identity changes with subset checks, human review and one-time token
   expect(JSON.stringify(db.prepare('SELECT * FROM audit_events').all())).not.toContain(
     approved.token,
   );
-  expect(() => api.decide(proposal.id, true, 'user:admin')).toThrow();
+  expect(() => api.decide(proposal.id, true, 'user:admin')).toThrow('Proposal is unavailable');
   const rotated = api.rotate(approved.agentId);
   expect(api.authenticate(approved.token, 'services:read')).toBeNull();
   expect(api.authenticate(rotated, 'services:read')).toBe(approved.agentId);
@@ -220,8 +220,10 @@ it('creates a bounded atomic batch without applying proposals', () => {
   expect(batch.proposals).toHaveLength(20);
   expect(new Set(batch.proposals.map((item) => item.batchId))).toEqual(new Set([batch.batchId]));
   expect(db.prepare('SELECT COUNT(*) AS count FROM service_cards').get()).toEqual({ count: 0 });
-  expect(() => api.proposeBatch(author.id, [...items, items[0]])).toThrow();
-  expect(() => api.proposeBatch(author.id, [items[0], { kind: 'service', change: {} }])).toThrow();
+  expect(() => api.proposeBatch(author.id, [...items, items[0]])).toThrow('Invalid batch');
+  expect(() => api.proposeBatch(author.id, [items[0], { kind: 'service', change: {} }])).toThrow(
+    'batch-item-invalid: items[1] (service): invalid-proposal',
+  );
   expect(db.prepare('SELECT COUNT(*) AS count FROM service_proposals').get()).toEqual({
     count: 20,
   });
@@ -280,7 +282,7 @@ it('rolls back every change when a later batch item fails', () => {
     { kind: 'service', change: { op: 'delete', id: 1 } },
     { kind: 'service', change: { op: 'delete', id: 1 } },
   ]);
-  expect(() => api.decideBatch(batch.batchId, true, 'human')).toThrow();
+  expect(() => api.decideBatch(batch.batchId, true, 'human')).toThrow('Batch changes conflict');
   expect(db.prepare('SELECT count(*) AS count FROM service_cards').get()).toEqual({ count: 1 });
   expect(db.prepare('SELECT version FROM config_version').get()).toEqual({ version: 2 });
   expect(
@@ -327,8 +329,8 @@ it('does not recreate an expired change whose target was removed', () => {
 it('enforces the TTL range and applies it to new proposals', () => {
   const { db, api } = fixture();
   expect(api.proposalTtlMinutes()).toBe(15);
-  expect(() => api.setProposalTtlMinutes(0, 'user:admin')).toThrow();
-  expect(() => api.setProposalTtlMinutes(121, 'user:admin')).toThrow();
+  expect(() => api.setProposalTtlMinutes(0, 'user:admin')).toThrow('Invalid proposal TTL');
+  expect(() => api.setProposalTtlMinutes(121, 'user:admin')).toThrow('Invalid proposal TTL');
   api.setProposalTtlMinutes(1, 'user:admin');
   const agent = api.issue('bot', ['proposals:create']);
   const now = Date.now();

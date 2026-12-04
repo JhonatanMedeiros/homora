@@ -18,7 +18,9 @@ describe('monitor target and signature', () => {
   it('resolves paths against the link origin only for applicable types', () => {
     expect(resolveCheckTarget({ ...card, checkUrl: null })).toBe('https://public.example/old');
     expect(resolveCheckTarget({ ...card, checkUrl: null, checkType: 'tls' })).toBe(card.url);
-    expect(() => resolveCheckTarget({ ...card, url: null, checkUrl: null })).toThrow();
+    expect(() => resolveCheckTarget({ ...card, url: null, checkUrl: null })).toThrow(
+      'Monitor has no check target',
+    );
   });
   it('signs the effective target and relevant settings', () => {
     const original = serviceSignature(card);

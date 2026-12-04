@@ -379,7 +379,7 @@ describe('HOMORA_ALLOWED_ORIGINS', () => {
       '*,https://ok.test',
       'https://u:p@example.test',
     ])
-      expect(() => parseAllowedOrigins(value)).toThrow();
+      expect(() => parseAllowedOrigins(value)).toThrow('Invalid allowed origin');
     expect(parseAllowedOrigins()).toEqual([]);
   });
 });

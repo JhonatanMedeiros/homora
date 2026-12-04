@@ -64,7 +64,7 @@ describe('inbox incident events', () => {
     db.exec(
       "CREATE TRIGGER fail_inbox BEFORE INSERT ON inbox_notifications BEGIN SELECT RAISE(ABORT, 'failure'); END;",
     );
-    expect(() => store.observe([service], { 1: state('unavailable', 1) })).toThrow();
+    expect(() => store.observe([service], { 1: state('unavailable', 1) })).toThrow('failure');
     expect(
       db.prepare('SELECT count(*) AS n FROM service_incidents WHERE service_id=1').get(),
     ).toEqual({ n: 0 });

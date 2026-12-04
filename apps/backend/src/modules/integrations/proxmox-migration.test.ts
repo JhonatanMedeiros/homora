@@ -122,7 +122,7 @@ it('supports independent Proxmox connections without a legacy configuration', as
         tokenId: 'user@pve!bad',
         secret: 'secret',
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Provide a valid HTTPS URL.');
   } finally {
     database.close();
     rmSync(dir, { recursive: true, force: true });
@@ -171,7 +171,7 @@ it('rolls back the migration if the legacy key is missing', async () => {
     unlinkSync(`${path}.key`);
     await expect(
       createIntegrationConnections(database.db, vault).listConnections(),
-    ).rejects.toThrow();
+    ).rejects.toThrow('ENOENT');
     expect(
       sqlite
         .prepare('SELECT public_config,secret_ref FROM integration_instances WHERE id=42')

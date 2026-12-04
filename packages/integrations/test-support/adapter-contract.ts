@@ -163,8 +163,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
       for (const { label, config } of options.invalidConfigs)
         it(`rejects ${label}`, async () => {
           const { transport, adapter } = respond({ status: 200, body: {} });
-          expect(() => adapter.validate(config as Config)).toThrow();
-          await expect(adapter.collect(config as Config)).rejects.toThrow();
+          expect(() => adapter.validate(config as Config)).toThrow(Error);
+          await expect(adapter.collect(config as Config)).rejects.toThrow(Error);
           expect(transport).not.toHaveBeenCalled();
         });
       for (const field of options.pathFields ?? [])
@@ -172,8 +172,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           it(`rejects ${JSON.stringify(value)} in ${field} before any request`, async () => {
             const { transport, adapter } = respond({ status: 200, body: {} });
             const config = { ...validConfig, [field]: value } as Config;
-            expect(() => adapter.validate(config)).toThrow();
-            await expect(adapter.collect(config)).rejects.toThrow();
+            expect(() => adapter.validate(config)).toThrow(Error);
+            await expect(adapter.collect(config)).rejects.toThrow(Error);
             expect(transport).not.toHaveBeenCalled();
           });
     });

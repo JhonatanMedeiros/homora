@@ -281,7 +281,7 @@ it('rejects an outdated or revoked snapshot inside the card transaction', async 
       keepPrivate: false,
       expectedVersion: version,
       guard: () => {
-        expect(() => two.ingest(identity.token, payload('during'))).toThrow();
+        expect(() => two.ingest(identity.token, payload('during'))).toThrow('database is locked');
         return one.isCurrent(identity.id, locked.version);
       },
     });
@@ -376,10 +376,10 @@ it('rolls back lifecycle changes if their audit record cannot be stored', () => 
     sqlite.exec(
       "CREATE TRIGGER fail_push_audit BEFORE INSERT ON audit_events WHEN NEW.action LIKE 'docker-source-%' BEGIN SELECT RAISE(ABORT, 'audit failure'); END;",
     );
-    expect(() => push.rotate(source.id, actor)).toThrow();
-    expect(() => push.revoke(source.id, actor)).toThrow();
-    expect(() => push.remove(source.id, actor)).toThrow();
-    expect(() => push.create('other', actor)).toThrow();
+    expect(() => push.rotate(source.id, actor)).toThrow('audit failure');
+    expect(() => push.revoke(source.id, actor)).toThrow('audit failure');
+    expect(() => push.remove(source.id, actor)).toThrow('audit failure');
+    expect(() => push.create('other', actor)).toThrow('audit failure');
     expect(push.list()).toHaveLength(1);
     expect(push.ingest(source.token, { containers: [] })).toBe('ok');
   } finally {

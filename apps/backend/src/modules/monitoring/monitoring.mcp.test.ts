@@ -630,7 +630,9 @@ it('proposes deletion only for unlinked connections and requires human approval'
     db.prepare(
       "INSERT INTO page_widgets(page_id,type,name,config,connection_id) VALUES(1,'test','Widget','{}',1)",
     ).run();
-    expect(() => proposals.decide(proposal.id, true, 'user:admin')).toThrow();
+    expect(() => proposals.decide(proposal.id, true, 'user:admin')).toThrow(
+      'connection-has-widgets',
+    );
     expect(
       db.prepare('SELECT secret_ref FROM integration_instances WHERE id=1').get(),
     ).toBeDefined();

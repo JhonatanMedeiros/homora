@@ -553,7 +553,7 @@ describe('configuring the provider in the interface', () => {
       const t = await configured();
       await rm(join(t.directory, 'homora.sqlite.key'));
       const weather = createWeatherService(t.sqlite, t.vault);
-      expect(() => weather.setProviderApiKey('openweathermap', 'a'.repeat(32))).toThrow();
+      expect(() => weather.setProviderApiKey('openweathermap', 'a'.repeat(32))).toThrow('ENOENT');
     });
   });
 });

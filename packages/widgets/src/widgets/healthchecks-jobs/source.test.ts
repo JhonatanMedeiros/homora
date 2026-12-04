@@ -45,6 +45,6 @@ it('rejects malformed data rather than showing it as a successful reading', asyn
         now: () => 123,
         readIntegration: vi.fn(async () => data),
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Could not parse source response.');
   }
 });

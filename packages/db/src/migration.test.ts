@@ -121,7 +121,9 @@ it('adds integrations and widgets to legacy database without altering services a
       .values({ integrationId: instance.id, type: 'inventory', name: 'Resources' });
     expect(cardsOf(database)[0].name).toBe('App');
     expect(cardsOf(database)[0].allowPrivate).toBe(false);
-    await expect(database.db.delete(integrationInstances)).rejects.toThrow();
+    await expect(database.db.delete(integrationInstances)).rejects.toThrow(
+      'Failed query: delete from "integration_instances"',
+    );
     database.close();
     database = createDatabase(path);
     expect(await database.db.select().from(integrationInstances)).toHaveLength(1);
@@ -215,7 +217,7 @@ it('adiciona histórico e lotes preservando dados da versão anterior', () => {
     expect(check.prepare('SELECT * FROM service_observation_history').all()).toEqual([]);
     expect(() =>
       check.prepare('UPDATE service_proposals SET batch_id=? WHERE id=?').run('changed', 'old'),
-    ).toThrow();
+    ).toThrow('proposal contents are immutable');
     check.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -462,7 +464,7 @@ it('adds suggestion dismissals on top of the host link without touching existing
     );
     expect(() =>
       check.exec("INSERT INTO host_suggestion_dismissals VALUES(7,3,'pve1',101,'lxc',2)"),
-    ).toThrow();
+    ).toThrow('UNIQUE constraint failed');
     check.exec('DELETE FROM monitors WHERE id=7');
     expect(check.prepare('SELECT * FROM host_suggestion_dismissals').all()).toEqual([]);
     check.close();
@@ -499,8 +501,12 @@ it('adds service dependencies on top of the previous schema, rejecting self link
       { name: 'B' },
     ]);
     check.exec('INSERT INTO service_dependencies VALUES(1,2,1)');
-    expect(() => check.exec('INSERT INTO service_dependencies VALUES(1,2,2)')).toThrow();
-    expect(() => check.exec('INSERT INTO service_dependencies VALUES(1,1,2)')).toThrow();
+    expect(() => check.exec('INSERT INTO service_dependencies VALUES(1,2,2)')).toThrow(
+      'UNIQUE constraint failed',
+    );
+    expect(() => check.exec('INSERT INTO service_dependencies VALUES(1,1,2)')).toThrow(
+      'CHECK constraint failed',
+    );
     check.exec('DELETE FROM monitors WHERE id=2');
     expect(check.prepare('SELECT * FROM service_dependencies').all()).toEqual([]);
     check.close();
@@ -547,8 +553,12 @@ it('adds pages with a default Home that holds every existing group, and keeps na
     expect(check.prepare('SELECT name,category FROM service_cards').all()).toEqual([
       { name: 'A', category: 'Media' },
     ]);
-    expect(() => check.exec("INSERT INTO pages(name,position) VALUES('HOME',1)")).toThrow();
-    expect(() => check.exec('DELETE FROM pages WHERE id=1')).toThrow();
+    expect(() => check.exec("INSERT INTO pages(name,position) VALUES('HOME',1)")).toThrow(
+      'UNIQUE constraint failed',
+    );
+    expect(() => check.exec('DELETE FROM pages WHERE id=1')).toThrow(
+      'FOREIGN KEY constraint failed',
+    );
     check.exec("INSERT INTO pages(name,position) VALUES('Lab',1)");
     // Opening it again changes nothing.
     check.close();
@@ -610,7 +620,7 @@ it('adds resource links without touching existing cards, connections or widgets,
     );
     insert.run(1, 'u1');
     insert.run(2, 'u2');
-    expect(() => insert.run(1, 'u3')).toThrow();
+    expect(() => insert.run(1, 'u3')).toThrow('UNIQUE constraint failed');
     check.exec('DELETE FROM monitors WHERE id=1');
     expect(check.prepare('SELECT service_id FROM integration_resource_links').all()).toEqual([
       { service_id: 2 },
@@ -812,7 +822,7 @@ it('rolls back a failed page widget migration and can migrate a restored backup'
     const broken = new DatabaseSync(path);
     broken.exec('CREATE TABLE page_widgets (existing TEXT)');
     broken.close();
-    expect(() => createDatabase(path)).toThrow();
+    expect(() => createDatabase(path)).toThrow('`page_widgets` already exists');
     const check = new DatabaseSync(path);
     expect(check.prepare('SELECT name,service_id FROM integration_widgets').all()).toEqual([
       { name: 'Unlinked', service_id: null },
@@ -870,7 +880,9 @@ it('adds extra addresses and link types without touching cards; deleting cascade
     check.exec(
       "INSERT INTO link_types(id,name,color) VALUES(1,'LAN','green'); INSERT INTO service_links(id,service_id,type_id,url) VALUES(1,7,1,'http://192.168.1.5')",
     );
-    expect(() => check.exec("INSERT INTO link_types(name,color) VALUES('lan','blue')")).toThrow();
+    expect(() => check.exec("INSERT INTO link_types(name,color) VALUES('lan','blue')")).toThrow(
+      'UNIQUE constraint failed',
+    );
     check.exec('DELETE FROM link_types WHERE id=1');
     expect(check.prepare('SELECT type_id,name,open_target FROM service_links').get()).toEqual({
       type_id: null,
@@ -910,7 +922,9 @@ it('adds unique optional aliases without changing existing services', () => {
       { name: 'Second', url: 'https://two.test', alias: null },
     ]);
     check.exec("UPDATE services SET alias='example' WHERE id=1");
-    expect(() => check.exec("UPDATE services SET alias='example' WHERE id=2")).toThrow();
+    expect(() => check.exec("UPDATE services SET alias='example' WHERE id=2")).toThrow(
+      'UNIQUE constraint failed',
+    );
     check.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -950,12 +964,12 @@ it('adds favorites and acknowledgements without touching cards; deleting a card 
     check.exec(
       'INSERT INTO service_pins(service_id,pinned_at) VALUES(7,1); INSERT INTO service_acknowledgements(service_id,acknowledged_at) VALUES(7,1)',
     );
-    expect(() =>
-      check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(7,2)'),
-    ).toThrow();
-    expect(() =>
-      check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(99,2)'),
-    ).toThrow();
+    expect(() => check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(7,2)')).toThrow(
+      'UNIQUE constraint failed',
+    );
+    expect(() => check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(99,2)')).toThrow(
+      'FOREIGN KEY constraint failed',
+    );
     check.exec('DELETE FROM monitors WHERE id=7');
     expect(check.prepare('SELECT COUNT(*) AS n FROM service_pins').get()).toEqual({ n: 0 });
     expect(check.prepare('SELECT COUNT(*) AS n FROM service_acknowledgements').get()).toEqual({
@@ -1176,15 +1190,19 @@ it('splits cards from monitors keeping every row, id and relation, and lets a pr
     ]);
     expect(rows('SELECT id FROM service_cards WHERE id=20')).toEqual([]);
     // A card cannot be pinned, tagged or linked to a probe, and cannot exist without a monitor.
-    expect(() =>
-      check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(20,1)'),
-    ).toThrow();
-    expect(() => check.exec("INSERT INTO service_tags(service_id,tag) VALUES(20,'x')")).toThrow();
+    expect(() => check.exec('INSERT INTO service_pins(service_id,pinned_at) VALUES(20,1)')).toThrow(
+      'FOREIGN KEY constraint failed',
+    );
+    expect(() => check.exec("INSERT INTO service_tags(service_id,tag) VALUES(20,'x')")).toThrow(
+      'FOREIGN KEY constraint failed',
+    );
     expect(() =>
       check.exec("INSERT INTO services(id,url,category,description) VALUES(99,'http://x/','C','')"),
-    ).toThrow();
+    ).toThrow('FOREIGN KEY constraint failed');
     // Aliases stay unique across cards.
-    expect(() => check.exec("UPDATE services SET alias='cloud' WHERE id=9")).toThrow();
+    expect(() => check.exec("UPDATE services SET alias='cloud' WHERE id=9")).toThrow(
+      'UNIQUE constraint failed',
+    );
 
     // Deleting a card alone drops its own data but keeps what was monitored and recorded.
     check.exec('DELETE FROM services WHERE id=7');

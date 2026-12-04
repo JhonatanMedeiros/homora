@@ -83,7 +83,9 @@ it('reports a missing or offline node as unavailable and never falls back to the
 
 it('still fails on permission errors and invalid responses instead of reporting a scope', async () => {
   for (const status of [401, 403, 500])
-    await expect(adapterFor(status, { data: [] }).collectNode(config, 'pve1')).rejects.toThrow();
+    await expect(adapterFor(status, { data: [] }).collectNode(config, 'pve1')).rejects.toThrow(
+      'Invalid Proxmox response.',
+    );
   await expect(adapterFor(200, {}).collectNode(config, 'pve1')).rejects.toThrow('Invalid Proxmox');
 });
 
@@ -96,7 +98,7 @@ it('rejects a malformed node name before any request', () => {
         credentials: { tokenId: config.tokenId, secret: config.secret },
         transport,
       }),
-    ).toThrow();
+    ).toThrow('Provide valid values for this integration.');
   expect(transport).not.toHaveBeenCalled();
 });
 

@@ -22,13 +22,15 @@ describe('validateService', () => {
   it.each(['javascript:alert(1)', 'http://user:pass@localhost', 'invalid'])(
     'rejects invalid URL: %s',
     (url) => {
-      expect(() => validateService({ name: 'Test', category: 'Home', url })).toThrow();
+      expect(() => validateService({ name: 'Test', category: 'Home', url })).toThrow(
+        'Provide a valid HTTP or HTTPS URL without credentials.',
+      );
     },
   );
   it('rejects missing required fields', () => {
-    expect(() =>
-      validateService({ name: '', category: 'Home', url: 'http://localhost' }),
-    ).toThrow();
+    expect(() => validateService({ name: '', category: 'Home', url: 'http://localhost' })).toThrow(
+      'Provide a valid name and category.',
+    );
   });
 });
 

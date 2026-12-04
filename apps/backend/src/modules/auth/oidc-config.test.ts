@@ -44,16 +44,44 @@ describe('OIDC configuration', () => {
   });
 
   it.each([
-    ['plain HTTP issuer', { HOMORA_OIDC_ISSUER: 'http://idp.example.test' }],
-    ['issuer with credentials', { HOMORA_OIDC_ISSUER: 'https://user:pass@idp.example.test' }],
-    ['issuer with a query', { HOMORA_OIDC_ISSUER: 'https://idp.example.test/?a=1' }],
-    ['issuer that is not a URL', { HOMORA_OIDC_ISSUER: 'idp.example.test' }],
-    ['missing client id', { HOMORA_OIDC_CLIENT_ID: '' }],
-    ['missing client secret', { HOMORA_OIDC_CLIENT_SECRET: '' }],
-    ['markup in the label', { HOMORA_OIDC_NAME: '<b>x</b>' }],
-    ['long label', { HOMORA_OIDC_NAME: 'x'.repeat(41) }],
-  ])('rejects %s', (_name, override) => {
-    expect(() => parse({ ...base, ...override })).toThrow();
+    [
+      'plain HTTP issuer',
+      { HOMORA_OIDC_ISSUER: 'http://idp.example.test' },
+      'HOMORA_OIDC_ISSUER must be an HTTPS URL without credentials, query or fragment.',
+    ],
+    [
+      'issuer with credentials',
+      { HOMORA_OIDC_ISSUER: 'https://user:pass@idp.example.test' },
+      'HOMORA_OIDC_ISSUER must be an HTTPS URL without credentials, query or fragment.',
+    ],
+    [
+      'issuer with a query',
+      { HOMORA_OIDC_ISSUER: 'https://idp.example.test/?a=1' },
+      'HOMORA_OIDC_ISSUER must be an HTTPS URL without credentials, query or fragment.',
+    ],
+    [
+      'issuer that is not a URL',
+      { HOMORA_OIDC_ISSUER: 'idp.example.test' },
+      'HOMORA_OIDC_ISSUER must be an HTTPS URL without credentials, query or fragment.',
+    ],
+    ['missing client id', { HOMORA_OIDC_CLIENT_ID: '' }, 'HOMORA_OIDC_CLIENT_ID is required.'],
+    [
+      'missing client secret',
+      { HOMORA_OIDC_CLIENT_SECRET: '' },
+      'HOMORA_OIDC_CLIENT_SECRET is required.',
+    ],
+    [
+      'markup in the label',
+      { HOMORA_OIDC_NAME: '<b>x</b>' },
+      'HOMORA_OIDC_NAME must be plain text with up to 40 characters.',
+    ],
+    [
+      'long label',
+      { HOMORA_OIDC_NAME: 'x'.repeat(41) },
+      'HOMORA_OIDC_NAME must be plain text with up to 40 characters.',
+    ],
+  ])('rejects %s', (_name, override, message) => {
+    expect(() => parse({ ...base, ...override })).toThrow(message);
   });
 
   it('never repeats the secret in an error', () => {

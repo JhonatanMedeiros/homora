@@ -41,8 +41,10 @@ it('reads and projects bounded checks without leaking API fields', async () => {
     maxBodyBytes: 1_000_000,
   });
   expect(JSON.stringify(result)).not.toMatch(/secret/);
-  await expect(query('other', {})).rejects.toThrow();
-  await expect(query('job-checks', { extra: true })).rejects.toThrow();
+  await expect(query('other', {})).rejects.toThrow('Invalid Healthchecks widget query.');
+  await expect(query('job-checks', { extra: true })).rejects.toThrow(
+    'Invalid Healthchecks widget query.',
+  );
 });
 
 it('rejects unavailable and malformed results and bounds returned rows', async () => {
@@ -65,9 +67,9 @@ it('rejects unavailable and malformed results and bounds returned rows', async (
   });
   expect(((await query('job-checks', {})) as { checks: unknown[] }).checks).toHaveLength(50);
   body = { checks: [{ name: 'bad', status: 'up', last_ping: 'bad' }] };
-  await expect(query('job-checks', {})).rejects.toThrow();
+  await expect(query('job-checks', {})).rejects.toThrow('invalid-data');
   body = { checks: Array.from({ length: 10001 }, () => ({})) };
-  await expect(query('job-checks', {})).rejects.toThrow();
+  await expect(query('job-checks', {})).rejects.toThrow('invalid-data');
 });
 
 it('rejects invalid credentials and preserves all documented statuses', async () => {
@@ -87,7 +89,7 @@ it('rejects invalid credentials and preserves all documented statuses', async ()
     credentials: { secret: 'synthetic-secret' },
     transport,
   });
-  await expect(query('job-checks', {})).rejects.toThrow();
+  await expect(query('job-checks', {})).rejects.toThrow('invalid-data');
   status = 200;
   expect(
     ((await query('job-checks', {})) as { checks: { status: string }[] }).checks.map(

@@ -144,7 +144,7 @@ it('dns: succeeds when the name resolves and fails when the policy lookup does',
     httpStatus: null,
   });
   vi.mocked(authorizeDestination).mockRejectedValue(new Error('not found'));
-  await expect(checkService('https://nas.lan/', false, 'dns')).rejects.toThrow();
+  await expect(checkService('https://nas.lan/', false, 'dns')).rejects.toThrow('not found');
 });
 
 it('tls: separates valid, expiring, expired and untrusted certificates', async () => {

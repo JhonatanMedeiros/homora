@@ -11,7 +11,7 @@ it('protects token and rejects connections without TLS', async () => {
     const vault = createVault(base);
     expect(() =>
       vault.save({ url: 'http://example.com', tokenId: 'root@pam!homora', secret: 'secret' }),
-    ).toThrow();
+    ).toThrow('Provide a valid HTTPS URL.');
     await vault.save({
       url: 'https://pve.example.com:8006',
       tokenId: 'root@pam!homora',

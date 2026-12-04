@@ -111,7 +111,9 @@ describe('account and activity API', () => {
     expect((await open.call('GET', '/api/account', undefined, { cookie: other })).statusCode).toBe(
       401,
     );
-    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow();
+    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow(
+      'Invalid email or password',
+    );
     await expect(open.auth.createSessionCookie(TEST_EMAIL, NEW_PASSWORD)).resolves.toContain('=');
   });
 
@@ -178,7 +180,9 @@ describe('account and activity API', () => {
     await expect(
       open.auth.createSessionCookie('ana@homora.test', TEST_PASSWORD),
     ).resolves.toContain('=');
-    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow();
+    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow(
+      'Invalid email or password',
+    );
   });
 
   it('requires a session to change the e-mail and throttles password guesses', async () => {

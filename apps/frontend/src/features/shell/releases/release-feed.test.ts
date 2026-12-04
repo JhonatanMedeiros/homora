@@ -54,7 +54,7 @@ it('preserves GitHub pull request and commit links from an escaped Atom entry', 
 it('rejects DTDs and ignores links outside the fixed project', () => {
   expect(() =>
     parseReleases('<!DOCTYPE feed [<!ENTITY x SYSTEM "file:///etc/passwd">]><feed/>'),
-  ).toThrow();
+  ).toThrow('Invalid release feed');
   expect(
     parseReleases(
       feed(entry('v0.1.0').replace('github.com/JhonatanMedeiros', 'example.test/other')),
@@ -83,6 +83,11 @@ it('rejects oversized, malformed and unavailable responses', async () => {
   fetchMock.mockResolvedValueOnce(new Response('x'.repeat(2_000_001)));
   fetchMock.mockResolvedValueOnce(new Response('not xml'));
   fetchMock.mockResolvedValueOnce(new Response('', { status: 403 }));
-  for (let i = 0; i < 3; i++)
-    await expect(fetchReleases(new AbortController().signal)).rejects.toThrow();
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(
+    'Release list too large',
+  );
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(SyntaxError);
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(
+    'Release list unavailable',
+  );
 });

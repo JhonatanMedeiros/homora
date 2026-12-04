@@ -89,7 +89,7 @@ describe('manifest schema', () => {
       createIntegrationRegistry([
         createManifestRegistration(broken((m) => void (m.brandIcon = 'x'))),
       ]),
-    ).toThrow();
+    ).toThrow('Invalid integration definition "uptime-kuma": unknown brand icon x');
   });
 });
 
@@ -111,7 +111,9 @@ describe('template injection', () => {
     it(`never lets ${JSON.stringify(slug)} reach a request path`, async () => {
       const transport = vi.fn(async () => ({ status: 200, body: { heartbeatList: {} } }));
       const adapter = createManifestAdapter(uptimeKumaManifest, transport);
-      await expect(adapter.collect({ url: 'https://k.test', slug })).rejects.toThrow();
+      await expect(adapter.collect({ url: 'https://k.test', slug })).rejects.toThrow(
+        'Provide a valid status page identifier.',
+      );
       expect(transport).not.toHaveBeenCalled();
     });
   it('encodes values that pass a permissive pattern', async () => {
@@ -144,7 +146,7 @@ describe('interpreter bounds', () => {
     const step = { op: 'pick', out: 'n', path: ['n'], type: 'integer', min: 0, max: 10 } as const;
     await expect(extract(step, { n: 5 })).resolves.toEqual({ n: 5 });
     for (const n of [-1, 11, 1.5, Infinity, '5', null])
-      await expect(extract(step, { n })).rejects.toThrow();
+      await expect(extract(step, { n })).rejects.toThrow('Invalid response from Jellyfin.');
   });
   it('counts, sums and takes the last element within limits', async () => {
     await expect(
@@ -164,7 +166,7 @@ describe('interpreter bounds', () => {
         { op: 'sum', out: 's', path: ['a'], field: ['v'], max: 10 },
         { a: [{ v: 6 }, { v: 5 }] },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
     await expect(
       extract(
         { op: 'last', out: 'l', path: ['a'], field: ['v'], type: 'string', maxLength: 3 },
@@ -176,10 +178,10 @@ describe('interpreter bounds', () => {
         { op: 'last', out: 'l', path: ['a'], field: ['v'], type: 'string', maxLength: 3 },
         { a: [] },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
     await expect(
       extract({ op: 'count', out: 'c', path: ['a'], max: 1 }, { a: [1, 2] }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
   });
   it('maps states through a closed table and never partially succeeds', async () => {
     const step = {
@@ -198,7 +200,7 @@ describe('interpreter bounds', () => {
   it('does not read inherited properties', async () => {
     await expect(
       extract({ op: 'pick', out: 'x', path: ['toString'], type: 'string', maxLength: 50 }, {}),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
   });
   it('rejects a secret reflected by the remote service', async () => {
     const manifest = clone(
@@ -210,7 +212,7 @@ describe('interpreter bounds', () => {
         { url: 'https://h.test', entityId: 'sensor.a', secret: 'abc123' },
         { entity_id: 'sensor.a', state: 'x abc123 y' },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Home Assistant.');
   });
 });
 

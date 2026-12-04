@@ -43,7 +43,9 @@ it('derives metadata from the definition and delegates reads to the supplied hoo
   });
   expect(await registry.prepare(jellyfinManifest.type, context)()).toEqual({ name: 'example' });
   expect(prepare).toHaveBeenCalledWith(context);
-  expect(() => registry.prepareInventory(jellyfinManifest.type, context)).toThrow();
+  expect(() => registry.prepareInventory(jellyfinManifest.type, context)).toThrow(
+    'Integration type unavailable.',
+  );
 });
 
 it('exposes metadata without disclosing implementation or configs and rejects duplicates', () => {

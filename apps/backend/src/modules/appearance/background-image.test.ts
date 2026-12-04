@@ -189,7 +189,7 @@ describe('background API', () => {
     });
     expect(removed.json().appearance.image).toBeNull();
     expect((await current()).image).toBeNull();
-    await expect(stat(path)).rejects.toThrow();
+    await expect(stat(path)).rejects.toThrow('ENOENT');
     expect(
       (
         await app.inject({
@@ -205,7 +205,7 @@ describe('background API', () => {
     const { app, headers, path, upload } = await setup();
     await upload(await solid('#556677').png().toBuffer());
     await app.inject({ method: 'DELETE', url: '/api/appearance', headers });
-    await expect(stat(path)).rejects.toThrow();
+    await expect(stat(path)).rejects.toThrow('ENOENT');
   });
 
   it('replaces the picture with a new random name and leaves no temporary file', async () => {
@@ -228,7 +228,7 @@ describe('background API', () => {
     expect(response.statusCode).toBe(422);
     expect(response.json().code).toBe('appearance-contrast');
     expect((await current()).image).toBeNull();
-    await expect(stat(path)).rejects.toThrow();
+    await expect(stat(path)).rejects.toThrow('ENOENT');
   });
 
   it.each([
@@ -240,7 +240,7 @@ describe('background API', () => {
     expect(response.statusCode).toBe(status);
     expect(response.json().code).toBe(code);
     expect((await current()).image).toBeNull();
-    await expect(stat(path)).rejects.toThrow();
+    await expect(stat(path)).rejects.toThrow('ENOENT');
   });
 
   it('rejects an SVG declared as an image type', async () => {

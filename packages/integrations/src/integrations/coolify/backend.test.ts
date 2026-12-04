@@ -190,7 +190,9 @@ describe('Coolify adapter', () => {
   it('never calls the network for an invalid config', async () => {
     const transport = vi.fn();
     const adapter = createCoolifyAdapter(transport);
-    await expect(adapter.inventory({ url: 'http://x.test', secret: token })).rejects.toThrow();
+    await expect(adapter.inventory({ url: 'http://x.test', secret: token })).rejects.toThrow(
+      'https-url-required',
+    );
     expect(transport).not.toHaveBeenCalled();
   });
 });
