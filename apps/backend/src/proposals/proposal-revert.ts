@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
 import { createIncidentStore } from '../monitoring/index.js';
 import { createSummaryLayouts } from '../pages/index.js';
 import { createServiceConfiguration } from '../services/index.js';
@@ -13,6 +14,13 @@ export class RevertError extends Error {
 }
 
 type Before = Record<string, unknown> | null;
+const nameRow = z.object({ name: z.string() }).optional();
+const columnsRow = z.object({ columns: z.number().nullable() }).optional();
+const publicRow = z.object({ isPublic: z.number() }).optional();
+const linkTypeRow = z.object({ name: z.string(), color: z.string() }).optional();
+const approvedRow = z.object({ authorId: z.string(), diff: z.string() }).optional();
+const tagRows = z.array(z.object({ tag: z.string() }));
+const idRows = z.array(z.object({ id: z.number() }));
 type Row = Record<string, unknown>;
 
 const unsupported = () => {
@@ -41,18 +49,18 @@ function revertNames(db: DatabaseSync, { kind, change }: ManagedChange, before: 
     const old = rowsOf(before, kind === 'page' ? 'pages' : 'groups').find(
       (row) => row.id === change.id,
     );
-    const current = db.prepare(`SELECT name FROM ${table} WHERE id=?`).get(change.id) as
-      | { name: string }
-      | undefined;
+    const current = nameRow.parse(
+      db.prepare(`SELECT name FROM ${table} WHERE id=?`).get(change.id),
+    );
     if (typeof old?.name !== 'string') return unsupported();
     unless(current?.name === change.name);
     return { op: 'rename', id: change.id, name: old.name };
   }
   if (kind === 'group' && change.op === 'set-columns') {
     const old = rowsOf(before, 'groups').find((row) => row.id === change.id);
-    const current = db.prepare('SELECT columns FROM service_groups WHERE id=?').get(change.id) as
-      | { columns: number | null }
-      | undefined;
+    const current = columnsRow.parse(
+      db.prepare('SELECT columns FROM service_groups WHERE id=?').get(change.id),
+    );
     if (!old || !('columns' in old)) return unsupported();
     unless(current !== undefined && current.columns === change.columns);
     return { op: 'set-columns', id: change.id, columns: old.columns };
@@ -69,11 +77,13 @@ function revertOrganization(db: DatabaseSync, { kind, change }: ManagedChange, b
     return { op: change.op === 'pin' ? 'unpin' : 'pin', serviceId: change.serviceId };
   }
   if (kind === 'tag') {
-    const tags = (
-      db
-        .prepare('SELECT tag FROM service_tags WHERE service_id=? ORDER BY tag')
-        .all(change.serviceId) as { tag: string }[]
-    ).map((row) => row.tag);
+    const tags = tagRows
+      .parse(
+        db
+          .prepare('SELECT tag FROM service_tags WHERE service_id=? ORDER BY tag')
+          .all(change.serviceId),
+      )
+      .map((row) => row.tag);
     unless(sameMembers(tags, change.tags));
     return { serviceId: change.serviceId, tags: (before?.tags as string[] | undefined) ?? [] };
   }
@@ -84,11 +94,13 @@ function revertOrganization(db: DatabaseSync, { kind, change }: ManagedChange, b
       .filter((row) => row.category === change.category)
       .reduce<Row[]>((ordered, row) => insertByPosition(ordered, row), [])
       .map((row) => row.id);
-    const current = (
-      db
-        .prepare('SELECT id FROM service_cards WHERE category=? ORDER BY position,id')
-        .all(change.category) as { id: number }[]
-    ).map((row) => row.id);
+    const current = idRows
+      .parse(
+        db
+          .prepare('SELECT id FROM service_cards WHERE category=? ORDER BY position,id')
+          .all(change.category),
+      )
+      .map((row) => row.id);
     unless(isDeepStrictEqual(current, change.ids));
     unless(sameMembers(old, current));
     return { op: 'reorder', category: change.category, ids: old };
@@ -109,9 +121,9 @@ function revertMonitoring(db: DatabaseSync, { kind, change }: ManagedChange, bef
     return { op: 'clear', serviceId: change.serviceId };
   }
   if (kind === 'public-visibility') {
-    const current = db
-      .prepare('SELECT is_public AS isPublic FROM monitors WHERE id=?')
-      .get(change.serviceId) as { isPublic: number } | undefined;
+    const current = publicRow.parse(
+      db.prepare('SELECT is_public AS isPublic FROM monitors WHERE id=?').get(change.serviceId),
+    );
     unless(current !== undefined && Boolean(current.isPublic) === change.isPublic);
     return { serviceId: change.serviceId, isPublic: !change.isPublic };
   }
@@ -158,9 +170,9 @@ function revertSettings(db: DatabaseSync, { kind, change }: ManagedChange, befor
   }
   if (kind === 'link-type' && change.op === 'update') {
     const old = rowsOf(before, 'linkTypes')[0];
-    const current = db.prepare('SELECT name,color FROM link_types WHERE id=?').get(change.id) as
-      | { name: string; color: string }
-      | undefined;
+    const current = linkTypeRow.parse(
+      db.prepare('SELECT name,color FROM link_types WHERE id=?').get(change.id),
+    );
     if (!old) return unsupported();
     unless(
       current !== undefined &&
@@ -225,11 +237,13 @@ export function createProposalReverts(context: {
 }) {
   const { sqlite, transaction, proposeManaged, decide } = context;
   function approved(proposalId: string) {
-    const row = sqlite
-      .prepare(
-        "SELECT author_id AS authorId,diff FROM service_proposals WHERE id=? AND state='approved'",
-      )
-      .get(proposalId) as { authorId: string; diff: string } | undefined;
+    const row = approvedRow.parse(
+      sqlite
+        .prepare(
+          "SELECT author_id AS authorId,diff FROM service_proposals WHERE id=? AND state='approved'",
+        )
+        .get(proposalId),
+    );
     if (!row) throw new RevertError('proposal-not-approved');
     const diff = JSON.parse(row.diff) as { kind?: string; change?: unknown; before?: unknown };
     if (diff.kind !== 'managed') throw new RevertError('revert-unsupported');

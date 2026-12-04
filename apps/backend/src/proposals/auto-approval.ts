@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 import {
   AUTO_APPROVAL_CATEGORIES,
   AUTO_APPROVAL_HOURLY_LIMIT,
@@ -52,9 +53,10 @@ const approvedAs = <T extends Proposal>(proposal: T) => ({
 
 /** One inbox entry per applied proposal, named after the agent; its Undo reverts the proposal. */
 function recordInbox(sqlite: DatabaseSync, agentId: string, proposals: Proposal[]) {
-  const agent = sqlite.prepare('SELECT name FROM agent_identities WHERE id=?').get(agentId) as
-    | { name: string }
-    | undefined;
+  const agent = z
+    .object({ name: z.string() })
+    .optional()
+    .parse(sqlite.prepare('SELECT name FROM agent_identities WHERE id=?').get(agentId));
   const now = Date.now();
   for (const proposal of proposals)
     sqlite
@@ -96,11 +98,14 @@ function writePolicy(
 }
 
 function policyOf(sqlite: DatabaseSync, agentId: string): AutoApprovalCategory[] {
-  return (
-    sqlite
-      .prepare('SELECT category FROM agent_auto_approvals WHERE agent_id=? ORDER BY category')
-      .all(agentId) as { category: AutoApprovalCategory }[]
-  ).map((row) => row.category);
+  return z
+    .array(z.object({ category: z.enum(AUTO_APPROVAL_CATEGORIES) }))
+    .parse(
+      sqlite
+        .prepare('SELECT category FROM agent_auto_approvals WHERE agent_id=? ORDER BY category')
+        .all(agentId),
+    )
+    .map((row) => row.category);
 }
 
 /** Every proposal is in an enabled category, still pending, and the hourly limit has room. */
@@ -112,9 +117,13 @@ function isEligible(sqlite: DatabaseSync, agentId: string, proposals: Proposal[]
     return proposal.state === 'pending' && category !== null && allowed.includes(category);
   });
   if (!qualifies) return false;
-  const recent = sqlite
-    .prepare('SELECT COUNT(*) AS n FROM service_proposals WHERE reviewer=? AND reviewed_at>?')
-    .get(`policy:${agentId}`, Date.now() - HOUR_MS) as { n: number };
+  const recent = z
+    .object({ n: z.number() })
+    .parse(
+      sqlite
+        .prepare('SELECT COUNT(*) AS n FROM service_proposals WHERE reviewer=? AND reviewed_at>?')
+        .get(`policy:${agentId}`, Date.now() - HOUR_MS),
+    );
   return recent.n + proposals.length <= AUTO_APPROVAL_HOURLY_LIMIT;
 }
 

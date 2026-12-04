@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 import { managedChangeSchema } from './managed-proposals.js';
 
 /** What an approved incident proposal did, so the app notifies and refreshes the public page. */
@@ -12,12 +13,15 @@ type Pending =
   | { kind: 'update'; serviceId: number; incidentId: number; closesOpenReport: boolean }
   | { kind: 'report'; serviceId: number };
 
+const idRow = z.object({ id: z.number() }).optional();
 const openReport = (sqlite: DatabaseSync, serviceId: number) =>
-  sqlite
-    .prepare(
-      "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
-    )
-    .get(serviceId) as { id: number } | undefined;
+  idRow.parse(
+    sqlite
+      .prepare(
+        "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
+      )
+      .get(serviceId),
+  );
 
 /**
  * Reads the incident proposals among `diffs` before they are decided, and returns what to announce

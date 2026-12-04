@@ -8,6 +8,9 @@ import {
 } from '@homora/shared';
 import { t } from '@/i18n';
 import { apiError } from '@/i18n/api-errors';
+import { objectOf, readJson } from '@/lib/response';
+
+const policyOf = objectOf<{ categories: AutoApprovalCategory[] }>({ categories: 'array' });
 
 /** The agent's policy, loaded and saved through the server, which is the only source of truth. */
 function useAutoApprovalPolicy(agentId: string) {
@@ -19,8 +22,8 @@ function useAutoApprovalPolicy(agentId: string) {
     fetch(`/api/agents/${agentId}/auto-approval`)
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        const body = (await response.json()) as { categories?: AutoApprovalCategory[] };
-        if (current) setCategories(Array.isArray(body.categories) ? body.categories : []);
+        const body = await readJson(response, policyOf);
+        if (current) setCategories(body.categories);
         return null;
       })
       .catch(() => current && setError(t('agents.autoApprovalLoadError')));
@@ -40,11 +43,14 @@ function useAutoApprovalPolicy(agentId: string) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ categories: next }),
     }).catch(() => null);
-    const body = (await response?.json().catch(() => null)) as {
-      categories?: AutoApprovalCategory[];
-    } | null;
-    if (response?.ok && Array.isArray(body?.categories)) setCategories(body.categories);
-    else setError(apiError(body, t('agents.autoApprovalSaveError')));
+    const body: unknown = await response?.json().catch(() => null);
+    if (response?.ok) {
+      const saved = await readJson({ json: () => Promise.resolve(body) }, policyOf).catch(
+        () => null,
+      );
+      if (saved) setCategories(saved.categories);
+      else setError(t('agents.autoApprovalSaveError'));
+    } else setError(apiError(body, t('agents.autoApprovalSaveError')));
     setSaving(false);
   }
   return { categories, saving, error, toggle };
