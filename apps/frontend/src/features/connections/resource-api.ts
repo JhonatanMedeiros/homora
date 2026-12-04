@@ -1,12 +1,8 @@
 import type { Service } from '@homora/shared';
-import { t } from '@/i18n';
-import { requestJson } from '@/lib/api';
+import { resourceLinks, services } from '@homora/contracts';
 import type { ResourceType } from '@homora/integrations';
-
-const json = { 'Content-Type': 'application/json' };
-
-const send = (url: string, init: RequestInit) =>
-  requestJson(url, t('connections.operationFailed'), init);
+import { connectionCall } from './connection-model';
+import { api } from '@/lib/api-client';
 
 export type LinkTarget = {
   integrationId: number;
@@ -18,14 +14,10 @@ export type LinkTarget = {
 };
 
 export const putLink = (serviceId: number, target: LinkTarget) =>
-  send(`/api/services/${serviceId}/resource-link`, {
-    method: 'PUT',
-    headers: json,
-    body: JSON.stringify(target),
-  });
+  connectionCall(api.request(resourceLinks.set, { params: { id: serviceId }, body: target }));
 
 export const deleteLink = (serviceId: number) =>
-  send(`/api/services/${serviceId}/resource-link`, { method: 'DELETE' });
+  connectionCall(api.request(resourceLinks.remove, { params: { id: serviceId } }));
 
 export type NewCard = {
   name: string;
@@ -39,14 +31,8 @@ export type NewCard = {
 
 /** Creates a card; the response carries its id. */
 export async function createCard(card: NewCard): Promise<number> {
-  const body = await send('/api/services', {
-    method: 'POST',
-    headers: json,
-    body: JSON.stringify(card),
-  });
-  const id = (body as { id?: unknown } | null)?.id;
-  if (typeof id !== 'number') throw new TypeError(t('connections.operationFailed'));
-  return id;
+  const created = await connectionCall(api.request(services.create, { body: card }));
+  return created.id;
 }
 
 /**
@@ -54,24 +40,23 @@ export async function createCard(card: NewCard): Promise<number> {
  * the card is sent back unchanged; the host link is omitted, which leaves it as it is.
  */
 export function updateCard(service: Service, change: { name: string; url: string }) {
-  const keys = [
-    'description',
-    'icon',
-    'category',
-    'allowPrivate',
-    'checkInsecure',
-    'checkType',
-    'expectedStatus',
-    'checkPath',
-    'checkUrl',
-    'checkMatch',
-    'checkInterval',
-  ] as const;
-  const body: Record<string, unknown> = { ...change };
-  for (const key of keys) if (service[key] !== undefined) body[key] = service[key];
-  return send(`/api/services/${service.id}`, {
-    method: 'PUT',
-    headers: json,
-    body: JSON.stringify(body),
-  });
+  return connectionCall(
+    api.request(services.update, {
+      params: { id: service.id },
+      body: {
+        description: service.description,
+        icon: service.icon,
+        category: service.category,
+        allowPrivate: service.allowPrivate,
+        checkInsecure: service.checkInsecure,
+        checkType: service.checkType,
+        expectedStatus: service.expectedStatus,
+        checkPath: service.checkPath,
+        checkUrl: service.checkUrl,
+        checkMatch: service.checkMatch,
+        checkInterval: service.checkInterval,
+        ...change,
+      },
+    }),
+  );
 }

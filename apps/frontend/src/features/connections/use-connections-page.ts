@@ -3,13 +3,16 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   emptyForm,
   extraFields,
-  request,
+  connectionCall,
   type Connection,
   type ConnectionFormState,
   type IntegrationWidget,
   type Kind,
 } from '@/features/connections/connection-model';
+import { integrations, services } from '@homora/contracts';
 import { t } from '@/i18n';
+import { api } from '@/lib/api-client';
+import { readConnection } from '@/features/connections/connection-reading';
 
 export type WidgetFormState = { id: number | null; name: string; connection: string; card: string };
 
@@ -44,26 +47,22 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
 
   const load = useCallback(async () => {
     const [data, widgetData] = await Promise.all([
-      request('/api/connections'),
-      request('/api/widgets'),
+      connectionCall(api.request(integrations.connections)),
+      connectionCall(api.request(integrations.widgets)),
     ]);
-    if (!Array.isArray(data) || !Array.isArray(widgetData))
-      throw new TypeError(t('connections.invalidResponse'));
-    setItems(data as Connection[]);
-    setWidgets(widgetData as IntegrationWidget[]);
+    setItems(data);
+    setWidgets(widgetData);
   }, []);
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      request('/api/connections', { signal: controller.signal }),
-      request('/api/widgets', { signal: controller.signal }),
+      api.request(integrations.connections, { signal: controller.signal }),
+      api.request(integrations.widgets, { signal: controller.signal }),
     ])
       .then(([data, widgetData]) => {
-        if (!Array.isArray(data) || !Array.isArray(widgetData))
-          throw new TypeError(t('connections.invalidResponse'));
         if (!controller.signal.aborted) {
-          setItems(data as Connection[]);
-          setWidgets(widgetData as IntegrationWidget[]);
+          setItems(data);
+          setWidgets(widgetData);
         }
       })
       .catch(() => {
@@ -76,10 +75,10 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
   }, []);
   useEffect(() => {
     const controller = new AbortController();
-    request('/api/services', { signal: controller.signal })
+    api
+      .request(services.list, { signal: controller.signal })
       .then((list) => {
-        if (Array.isArray(list) && !controller.signal.aborted)
-          setCards((list as { id: number; name: string }[]).map(({ id, name }) => ({ id, name })));
+        if (!controller.signal.aborted) setCards(list.map(({ id, name }) => ({ id, name })));
       })
       .catch(() => {
         // Without the card list, the widget simply cannot be linked to a card from here.
@@ -162,25 +161,26 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setBusy(true);
     setMessage('');
     try {
-      if (wasNew) {
-        await request('/api/widgets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            integrationId: Number(widgetForm.connection),
-            name: widgetForm.name,
-            ...(widgetForm.card ? { serviceId: Number(widgetForm.card) } : {}),
+      if (widgetForm.id === null) {
+        await connectionCall(
+          api.request(integrations.createWidget, {
+            body: {
+              integrationId: Number(widgetForm.connection),
+              name: widgetForm.name,
+              ...(widgetForm.card ? { serviceId: Number(widgetForm.card) } : {}),
+            },
           }),
-        });
+        );
       } else {
-        await request(`/api/widgets/${widgetForm.id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: widgetForm.name.trim(),
-            serviceId: widgetForm.card ? Number(widgetForm.card) : null,
+        await connectionCall(
+          api.request(integrations.updateWidget, {
+            params: { id: widgetForm.id },
+            body: {
+              name: widgetForm.name.trim(),
+              serviceId: widgetForm.card ? Number(widgetForm.card) : null,
+            },
           }),
-        });
+        );
       }
       setWidgetForm(null);
       await load();
@@ -202,7 +202,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setBusy(true);
     setMessage('');
     try {
-      await request(`/api/widgets/${widget.id}`, { method: 'DELETE' });
+      await connectionCall(api.request(integrations.removeWidget, { params: { id: widget.id } }));
       setWidgets((current) => current.filter((item) => item.id !== widget.id));
       if (widgetResult?.id === widget.id) setWidgetResult(null);
       toast.success(t('widgets.removed'));
@@ -218,9 +218,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setBusy(true);
     setMessage('');
     try {
-      const response = (await request(`/api/connections/${widget.integrationId}/data`)) as {
-        data: unknown;
-      };
+      const response = await connectionCall(readConnection(widget.integrationId));
       setWidgetResult({ id: widget.id, data: response.data });
     } catch (error) {
       const failure = error instanceof Error ? error.message : t('widgets.queryFailed');
@@ -259,18 +257,17 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
             .filter(([key, value]) => value !== '' || (editing !== null && optional.has(key))),
         ),
       };
-      const saved = (await request(
-        editing === null ? '/api/connections' : `/api/connections/${editing}`,
-        {
-          method: editing === null ? 'POST' : 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        },
-      )) as Connection;
+      const saved = await connectionCall(
+        editing === null
+          ? api.request(integrations.createConnection, { body: payload })
+          : api.request(integrations.updateConnection, { params: { id: editing }, body: payload }),
+      );
       let testFailed = false;
       if (testAfterSave) {
         try {
-          await request(`/api/connections/${saved.id}/test`, { method: 'POST' });
+          await connectionCall(
+            api.request(integrations.testConnection, { params: { id: saved.id } }),
+          );
           toast.success(t('connections.testOk', { name: saved.name }));
         } catch (error) {
           testFailed = true;
@@ -301,14 +298,18 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     if (operation !== 'data') setResult(null);
     try {
       if (operation === 'delete') {
-        await request(`/api/connections/${item.id}`, { method: 'DELETE' });
+        await connectionCall(
+          api.request(integrations.removeConnection, { params: { id: item.id } }),
+        );
         setSelectedId(null);
         setConfirmingRemoval(false);
         await load();
         toast.success(t('connections.removed'));
       } else if (operation === 'test') {
         try {
-          await request(`/api/connections/${item.id}/test`, { method: 'POST' });
+          await connectionCall(
+            api.request(integrations.testConnection, { params: { id: item.id } }),
+          );
           toast.success(t('connections.testOk', { name: item.name }));
         } catch (error) {
           toast.error(error instanceof Error ? error.message : t('connections.operationFailed'));
@@ -316,11 +317,8 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
         // The result of the test, success or failure, is stored; the list shows it.
         await load();
       } else {
-        const response = (await request(`/api/connections/${item.id}/data?refresh=true`)) as {
-          data: unknown;
-          checkedAt?: string;
-        };
-        setResult({ id: item.id, ...response });
+        const response = await connectionCall(readConnection(item.id, undefined, 'data', true));
+        setResult({ id: item.id, data: response.data, checkedAt: response.checkedAt });
       }
     } catch (error) {
       const failure = error instanceof Error ? error.message : t('connections.operationFailed');

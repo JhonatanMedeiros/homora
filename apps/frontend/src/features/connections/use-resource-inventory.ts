@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiError, t } from '@/i18n';
+import { groups as groupRoutes, resourceLinks, services } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, apiErrorText } from '@/lib/api-client';
+import { readConnection } from './connection-reading';
 import { parseInventory, parseLinks } from '@homora/integrations/resources/client';
 import type { CardRef, GroupRef } from './connection-model';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
@@ -9,13 +12,6 @@ export type InventoryState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; resources: IntegrationResource[]; checkedAt?: string };
-
-async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
-  const response = await fetch(url, { signal });
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(apiError(body, t('resources.loadError')));
-  return body;
-}
 
 /**
  * Inventory of one integration connection plus the cards, groups and links needed to act on it.
@@ -32,26 +28,14 @@ export function useResourceInventory(connectionId: number | null) {
 
   const loadSide = useCallback(async (signal?: AbortSignal) => {
     const [linkBody, cardBody, groupBody] = await Promise.all([
-      getJson('/api/resource-links', signal).catch(() => []),
-      getJson('/api/services', signal).catch(() => []),
-      getJson('/api/groups', signal).catch(() => []),
+      api.request(resourceLinks.list, { signal }).catch(() => []),
+      api.request(services.list, { signal }).catch(() => []),
+      api.request(groupRoutes.list, { signal }).catch(() => []),
     ]);
     if (signal?.aborted) return;
     setLinks(parseLinks(linkBody));
-    setCards(
-      Array.isArray(cardBody)
-        ? (cardBody as CardRef[])
-            .filter((card) => typeof card?.id === 'number' && typeof card.name === 'string')
-            .map(({ id, name, url }) => ({ id, name, url: typeof url === 'string' ? url : '' }))
-        : [],
-    );
-    setGroups(
-      Array.isArray(groupBody)
-        ? (groupBody as GroupRef[])
-            .filter((group) => typeof group?.name === 'string')
-            .map(({ id, name }) => ({ id, name }))
-        : [],
-    );
+    setCards(cardBody.map(({ id, name, url }) => ({ id, name, url })));
+    setGroups(groupBody.map(({ id, name }) => ({ id, name })));
   }, []);
 
   const loadInventory = useCallback(
@@ -59,9 +43,10 @@ export function useResourceInventory(connectionId: number | null) {
       if (connectionId === null) return;
       const mine = ++generation.current;
       try {
-        const body = await getJson(
-          `/api/connections/${connectionId}/resources${refresh ? '?refresh=true' : ''}`,
-          signal,
+        const body = await readConnection(connectionId, signal, 'resources', refresh).catch(
+          (error: unknown) => {
+            throw new Error(apiErrorText(error, t('resources.loadError')), { cause: error });
+          },
         );
         const parsed = parseInventory(body);
         if (signal?.aborted || mine !== generation.current) return;

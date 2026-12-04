@@ -6,17 +6,14 @@ import {
   type LinkView,
 } from '@homora/integrations/resources/client';
 import type { ResourceLink } from '@homora/integrations';
+import { resourceLinks } from '@homora/contracts';
 import { usePolling } from '@/hooks/use-polling';
+import { api } from '@/lib/api-client';
+import { readConnection } from './connection-reading';
 
 export type CardResource = { link: ResourceLink; view: LinkView; checkedAt?: string };
 
 const REFRESH_MS = 60_000;
-
-async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error();
-  return response.json();
-}
 
 /**
  * Integration state of every linked card, once a minute. Each connection is read once per cycle and a
@@ -31,7 +28,7 @@ export function useResourceLinks() {
     async (signal) => {
       let links: ResourceLink[];
       try {
-        links = parseLinks(await getJson('/api/resource-links', signal));
+        links = parseLinks(await api.request(resourceLinks.list, { signal }));
       } catch {
         return;
       }
@@ -43,9 +40,7 @@ export function useResourceLinks() {
       await Promise.all(
         [...new Set(links.map((link) => link.integrationId))].map(async (id) => {
           try {
-            const parsed = parseInventory(
-              await getJson(`/api/connections/${id}/resources`, signal),
-            );
+            const parsed = parseInventory(await readConnection(id, signal, 'resources'));
             inventories.set(id, parsed ?? { resources: null });
           } catch {
             inventories.set(id, { resources: null });
