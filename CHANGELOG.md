@@ -3,6 +3,11 @@
 ## [0.10.0](https://github.com/JhonatanMedeiros/homora/compare/v0.9.0...v0.10.0) (2026-12-04)
 
 
+### Database migrations and upgrades
+
+Version 0.10.0 adds migrations 0057–0060 for incident updates and manual incidents, remote agent checks, SMTP configuration, and performance indexes. Back up your Homora data before upgrading.
+
+
 ### 🚀 New features
 
 * **agent:** run checks from remote networks with the push agent ([#455](https://github.com/JhonatanMedeiros/homora/issues/455)) ([3412da4](https://github.com/JhonatanMedeiros/homora/commit/3412da47e6e6cdbf6db4c4735e9cb25f32c3d260))
