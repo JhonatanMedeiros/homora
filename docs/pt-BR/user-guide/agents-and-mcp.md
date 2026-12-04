@@ -16,6 +16,13 @@ Se a proposta ficar desatualizada, crie outra para revisão.
 3. Revise as propostas na interface. Elas só são aplicadas depois da aprovação humana e podem expirar ou ficar desatualizadas.
 4. Revogue ou substitua o token quando necessário. A atividade registra decisões e ações relevantes.
 
+## Testar antes, prompts e recursos
+
+- A maioria das tools `propose_*` aceita `dryRun: true`: o Homora valida a mudança e devolve o que você revisaria, sem salvar nada. Propostas que consultam Docker ou Proxmox antes não oferecem essa opção.
+- Toda proposta salva inclui `reviewUrl`, a tela onde você aprova ou rejeita.
+- Clientes com suporte a prompts MCP oferecem fluxos prontos: `triage_incident`, `organize_home`, `onboard_homelab` e `weekly_report`. Eles só orientam o agente; cada tool continua conferindo os escopos.
+- Com `services:read`, clientes podem anexar `homora://status/overview` e `homora://services/{id}` como contexto.
+
 ## Organizar o dashboard com agente externo
 
 O Homora não inclui chat ou modelo para esse fluxo. No cliente MCP escolhido, peça ao agente

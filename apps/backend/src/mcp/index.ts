@@ -18,6 +18,9 @@ import type { McpOptions } from './tool-context.js';
 import { createDockerPush } from '../discovery/index.js';
 import { createMcpIdentity } from './identity.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
+import { reviewUrlOf, withProposalOptions } from './proposal-tool-options.js';
+import { registerMcpResources } from './resources.js';
+import { registerMcpPrompts } from './prompts.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -32,6 +35,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const dockerPush = createDockerPush(database);
   const proposalService = createProposalService(database, configuration);
   const server = new McpServer({ name: 'homora', version: '0.1.0' });
+  withProposalOptions(server, { dryRun: proposalService.dryRun, reviewUrl: reviewUrlOf() });
   const publicStatusEnabled = () => {
     try {
       const row = database
@@ -141,5 +145,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     result,
   });
   registerIntegrationTools(server, { options, authorize, result, failed });
+  registerMcpResources(server, { database, configuration, authorize, publicUrl });
+  registerMcpPrompts(server);
   return server;
 }

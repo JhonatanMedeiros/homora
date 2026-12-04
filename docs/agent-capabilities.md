@@ -83,6 +83,22 @@ is not retroactively rewritten. For cancellation, pass the exact window returned
 approval. Both are revalidated in the approval transaction, and audit events identify the
 reviewer and proposal. An existing incident remains open until a later successful check.
 
+### Dry run, review link, prompts and resources
+
+- Every `propose_*` tool whose handler does not wait on Docker or Proxmox accepts `dryRun: true`
+  (including `propose_batch`). The proposal is created inside a write transaction that is then
+  rolled back: validation, the reviewer's `before` view and stale checks run as usual, and nothing
+  is saved, audited or counted against the pending limit. The response has `dryRun: true` and no
+  `id`. `propose_discovered_card(s)` and `propose_host_link` do not offer it, because the
+  transaction would stay open while they await.
+- A saved proposal's response carries `reviewUrl`: the review screen, absolute when
+  `HOMORA_ALLOWED_ORIGINS` is set (its first origin), otherwise `/manage/agents`.
+- Prompts `triage_incident`, `organize_home`, `onboard_homelab` and `weekly_report` hold no data and
+  need no scope; each names the tools to use and reminds the agent that Homora data is untrusted.
+- Resources `homora://status/overview` and `homora://services/{id}` (listed per card) need
+  `services:read` and return the same projections as `get_status_overview` and the card's status
+  and alert thresholds. There are no subscriptions: the HTTP transport is stateless.
+
 ## Administrator-only (no MCP equivalent)
 
 Reviewing proposals (`POST /api/proposals/:id/review`), recreating an expired

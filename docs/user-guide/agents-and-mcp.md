@@ -135,6 +135,16 @@ Existing tokens do not gain new scopes automatically.
 - Docker discovery is off by default; see [Docker discovery](docker-discovery.md). With `discovery:read` and
   `proposals:create`, `propose_discovered_cards` proposes up to 20 suggested cards in one review.
 
+## Trying a change first, prompts and resources
+
+- Most `propose_*` tools accept `dryRun: true`: Homora checks the change and returns what you would
+  review, and saves nothing. Proposals that read Docker or Proxmox first do not offer it.
+- Each saved proposal includes `reviewUrl`, the screen where you approve or reject it.
+- Clients that support MCP prompts offer ready-made workflows: `triage_incident`, `organize_home`,
+  `onboard_homelab` and `weekly_report`. They only guide the agent; every tool still checks scopes.
+- With `services:read`, clients can attach `homora://status/overview` and `homora://services/{id}`
+  as context.
+
 ## Proposals in detail
 
 ### Organizing the dashboard with an external agent

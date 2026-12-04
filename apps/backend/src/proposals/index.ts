@@ -28,6 +28,18 @@ export function createProposalService(
   const batchContext = { insideBatch: false, currentBatchId: null as string | null };
   const transaction = <T>(work: () => T): T =>
     batchContext.insideBatch ? work() : configuration.transaction(work);
+  /**
+   * Runs a proposal creation and undoes everything it wrote, audit included: the caller learns
+   * whether the change is valid and what the reviewer would see, and nothing is saved.
+   */
+  function dryRun<T>(work: () => T): T {
+    sqlite.exec('BEGIN IMMEDIATE');
+    try {
+      return work();
+    } finally {
+      sqlite.exec('ROLLBACK');
+    }
+  }
   function proposalTtlMinutes() {
     const row = sqlite
       .prepare("SELECT value FROM app_settings WHERE key='proposal_ttl_minutes'")
@@ -414,6 +426,7 @@ export function createProposalService(
     proposeManaged,
     proposeBatch,
     proposeAgent,
+    dryRun,
     recreate,
     proposalTtlMinutes,
     setProposalTtlMinutes,

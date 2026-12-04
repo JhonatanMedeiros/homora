@@ -148,9 +148,11 @@ it('validates proposal inputs and lists services without secrets', async () => {
       propose_widget_change: widgetChangeSchema,
     };
     for (const [name, schema] of Object.entries(strict)) {
-      const expected = new Set(
-        schema.options.flatMap((option) => Object.keys((option as z.ZodObject).shape)),
-      );
+      // Every synchronous proposal tool also accepts dryRun.
+      const expected = new Set([
+        ...schema.options.flatMap((option) => Object.keys((option as z.ZodObject).shape)),
+        'dryRun',
+      ]);
       const published = tools.tools.find((t) => t.name === name)?.inputSchema.properties ?? {};
       expect(new Set(Object.keys(published)), name).toEqual(expected);
       const ops = schema.options.map((option) => (option as z.ZodObject).shape.op.value);
