@@ -156,7 +156,7 @@ it('opens failure details from the card and loads the recent checks', async () =
   fireEvent.click(button);
   expect(button.getAttribute('aria-expanded')).toBe('true');
   expect(await screen.findByText(/Sem resposta \(tempo esgotado/)).toBeTruthy();
-  expect(fetchMock).toHaveBeenCalledWith('/api/services/1/status-detail');
+  expect(fetchMock).toHaveBeenCalledWith('/api/services/1/status-detail', {});
   expect(screen.getByText('Fora do ar desde')).toBeTruthy();
   expect(screen.getByRole('img', { name: '1 de 2 checagens recentes falharam' })).toBeTruthy();
   expect(screen.getByText(/O que tentar/)).toBeTruthy();

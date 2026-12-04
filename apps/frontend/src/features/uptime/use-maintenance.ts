@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import type { Maintenance, MaintenanceOverview } from '@homora/shared';
-import { objectOf, readJson } from '@/lib/response';
+import type { Maintenance } from '@homora/shared';
+import { maintenance } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { usePolling } from '@/hooks/use-polling';
 
 /**
@@ -16,9 +17,7 @@ export function useMaintenance() {
   usePolling(
     async (signal) => {
       try {
-        const response = await fetch('/api/maintenance', { signal });
-        if (!response.ok) throw new Error();
-        const data = await readJson(response, objectOf<MaintenanceOverview>());
+        const data = await api.request(maintenance.list, { signal });
         if (signal.aborted) return;
         if (Array.isArray(data?.windows)) setWindows(data.windows);
         setLoaded(true);

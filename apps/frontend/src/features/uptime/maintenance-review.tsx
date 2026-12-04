@@ -3,7 +3,9 @@ import type { Maintenance, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
 import { ImpactConsultation } from '@/features/hosts/impact-consultation';
+import { maintenance, services as serviceRoutes } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n';
+import { api } from '@/lib/api-client';
 import { useNow } from '@/hooks/use-now';
 
 /** Non-persistent, human-reviewed preparation. It never creates or applies a proposal. */
@@ -33,32 +35,23 @@ export function MaintenanceReview({
     const controller = new AbortController();
     setWindows(null);
     setFailed(false);
-    void fetch(`/api/services/${serviceId}/maintenance`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('unavailable');
-        const value: unknown = await response.json();
-        if (
-          !value ||
-          typeof value !== 'object' ||
-          !Array.isArray((value as { windows?: unknown }).windows)
-        )
-          throw new Error('invalid');
-        const rows = (value as { windows: unknown[] }).windows;
-        if (
-          !rows.every(
+    void api
+      .request(maintenance.ofService, { params: { id: serviceId }, signal: controller.signal })
+      .then(({ windows: rows }) => {
+        // Overlaps are computed from these numbers: a malformed window would hide a conflict.
+        const valid =
+          Array.isArray(rows) &&
+          rows.every(
             (row) =>
-              row &&
-              typeof row === 'object' &&
-              Number.isSafeInteger((row as Maintenance).id) &&
-              (row as Maintenance).id > 0 &&
-              (row as Maintenance).serviceId === serviceId &&
-              Number.isSafeInteger((row as Maintenance).startsAt) &&
-              Number.isSafeInteger((row as Maintenance).endsAt) &&
-              (row as Maintenance).endsAt >= (row as Maintenance).startsAt,
-          )
-        )
-          throw new Error('invalid');
-        return rows as Maintenance[];
+              Number.isSafeInteger(row.id) &&
+              row.id > 0 &&
+              row.serviceId === serviceId &&
+              Number.isSafeInteger(row.startsAt) &&
+              Number.isSafeInteger(row.endsAt) &&
+              row.endsAt >= row.startsAt,
+          );
+        if (!valid) throw new Error('invalid');
+        return rows;
       })
       .then((data) => {
         if (!controller.signal.aborted) {
@@ -70,20 +63,14 @@ export function MaintenanceReview({
         if (!controller.signal.aborted) setFailed(true);
       });
     if (!services)
-      void fetch('/api/services', { signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error('unavailable');
-          const data: unknown = await response.json();
-          if (Array.isArray(data) && !controller.signal.aborted)
+      void api
+        .request(serviceRoutes.list, { signal: controller.signal })
+        .then((data) => {
+          if (!controller.signal.aborted)
             setNames(
-              data.filter((item: unknown): item is Pick<Service, 'id' | 'name'> =>
-                Boolean(
-                  item &&
-                  typeof item === 'object' &&
-                  Number.isSafeInteger((item as Service).id) &&
-                  (item as Service).id > 0 &&
-                  typeof (item as Service).name === 'string',
-                ),
+              data.filter(
+                (item) =>
+                  Number.isSafeInteger(item.id) && item.id > 0 && typeof item.name === 'string',
               ),
             );
         })
@@ -118,14 +105,16 @@ export function MaintenanceReview({
           <p className="text-xs text-muted-foreground">{t('maintenanceReview.ephemeral')}</p>
           {failed ? (
             <p role="alert">{t('maintenanceReview.loadError')}</p>
-          ) : !windows ? (
-            <p role="status">{t('common.loading')}</p>
-          ) : valid ? (
-            <p className="text-sm">
-              {t(overlaps ? 'maintenanceReview.overlap' : 'maintenanceReview.noOverlap')}
-            </p>
+          ) : windows ? (
+            valid ? (
+              <p className="text-sm">
+                {t(overlaps ? 'maintenanceReview.overlap' : 'maintenanceReview.noOverlap')}
+              </p>
+            ) : (
+              <p className="text-sm">{t('maintenanceReview.enterWindow')}</p>
+            )
           ) : (
-            <p className="text-sm">{t('maintenanceReview.enterWindow')}</p>
+            <p role="status">{t('common.loading')}</p>
           )}
           {windows && readAt !== null && (
             <p className="text-xs text-muted-foreground">

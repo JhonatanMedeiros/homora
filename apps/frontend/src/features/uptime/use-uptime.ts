@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { UptimeRange, UptimeSummary } from '@homora/shared';
-import { objectOf, readJson } from '@/lib/response';
+import { services } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { usePolling } from '@/hooks/use-polling';
 
 /** Uptime of every service for one period, in a single request (cards never fetch one by one). */
@@ -12,9 +13,7 @@ export function useUptime(range: UptimeRange) {
   usePolling(
     async (signal) => {
       try {
-        const response = await fetch(`/api/services/uptime?range=${range}`, { signal });
-        if (!response.ok) throw new Error();
-        const data = await readJson(response, objectOf<Record<number, UptimeSummary>>());
+        const data = await api.request(services.uptime, { query: { range }, signal });
         if (signal.aborted) return;
         // Keep only well-formed summaries; anything else just means "no history to show".
         const valid: Record<number, UptimeSummary> = {};

@@ -14,7 +14,9 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Spinner } from '@homora/ui/spinner';
-import { apiError, t } from '@/i18n';
+import { maintenance } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, explained } from '@/lib/api-client';
 import { fromLocalInput, toLocalInput, validWindow } from '@/features/uptime/maintenance-view';
 import { MaintenanceReview } from './maintenance-review';
 
@@ -52,15 +54,13 @@ export function MaintenanceDialog({
     setSaving(true);
     setError('');
     try {
-      const response = await fetch(`/api/services/${serviceId}/maintenance`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ startsAt, endsAt, note: note.trim() }),
-      });
-      if (!response.ok) {
-        const body: unknown = await response.json().catch(() => null);
-        throw new Error(apiError(body, t('maint.error')));
-      }
+      await explained(
+        api.request(maintenance.create, {
+          params: { id: serviceId },
+          body: { startsAt, endsAt, note: note.trim() },
+        }),
+        t('maint.error'),
+      );
       toast.success(t('maint.scheduled'));
       onScheduled();
       onOpenChange(false);

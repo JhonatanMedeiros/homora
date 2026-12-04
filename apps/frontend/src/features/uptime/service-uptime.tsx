@@ -18,7 +18,8 @@ import { formatDateTime, formatNumber, formatShortDateTime, formatTime, t } from
 import { cn } from '@homora/ui/lib/utils';
 import { formatDuration, reasonText } from '@/lib/failure-text';
 import { barState, deltaText, sparklinePaths, type BarState } from '@/features/uptime/uptime-view';
-import { objectOf, readJson } from '@/lib/response';
+import { incidents as incidentRoutes } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 const BAR_COLOR: Record<BarState, string> = {
   up: 'bg-success/85',
@@ -400,8 +401,6 @@ export function ServiceUptime({
   );
 }
 
-type IncidentList = { incidents: Incident[] };
-
 /** The latest incidents of a service, newest first; the card shows the few that matter now. */
 function RecentIncidents({ serviceId, refreshKey }: { serviceId: number; refreshKey: number }) {
   const [state, setState] = useState<
@@ -410,11 +409,8 @@ function RecentIncidents({ serviceId, refreshKey }: { serviceId: number; refresh
   const key = `${serviceId}:${refreshKey}`;
   useEffect(() => {
     let active = true;
-    fetch(`/api/services/${serviceId}/incidents?limit=3`)
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, objectOf<IncidentList>({ incidents: 'array' }));
-      })
+    api
+      .request(incidentRoutes.list, { params: { id: String(serviceId) }, query: { limit: 3 } })
       .then((data) => {
         if (!Array.isArray(data?.incidents)) throw new TypeError();
         if (active) setState({ key, incidents: data.incidents });

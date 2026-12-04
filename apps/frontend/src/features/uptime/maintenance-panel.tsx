@@ -6,7 +6,9 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
 import { cn } from '@homora/ui/lib/utils';
-import { apiError, formatDateTime, t } from '@/i18n';
+import { maintenance } from '@homora/contracts';
+import { formatDateTime, t } from '@/i18n';
+import { api, explained } from '@/lib/api-client';
 import { MaintenanceSummary } from './maintenance-summary';
 
 /**
@@ -30,11 +32,10 @@ export function MaintenanceList({
     setError('');
     setBusy(item.id);
     try {
-      const response = await fetch(`/api/maintenance/${item.id}`, { method: 'DELETE' });
-      if (!response.ok) {
-        const body: unknown = await response.json().catch(() => null);
-        throw new Error(apiError(body, t('maint.cancelError')));
-      }
+      await explained(
+        api.request(maintenance.remove, { params: { id: item.id } }),
+        t('maint.cancelError'),
+      );
       toast.success(t('maint.cancelled'));
       onChanged();
     } catch (failure) {

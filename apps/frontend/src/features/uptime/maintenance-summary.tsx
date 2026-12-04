@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@homora/ui/button';
+import { maintenance } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n';
+import { api } from '@/lib/api-client';
 
 type Summary = {
   state: 'pending' | 'insufficient' | 'available' | 'unavailable';
@@ -28,13 +30,10 @@ export function MaintenanceSummary({
     setState('loading');
     setValue(null);
     try {
-      const response = await fetch(`/api/services/${serviceId}/maintenance/${windowId}/summary`, {
+      const result: Summary = await api.request(maintenance.summary, {
+        params: { id: serviceId, windowId },
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error('unavailable');
-      const data: unknown = await response.json();
-      if (!data || typeof data !== 'object') throw new Error('invalid');
-      const result = data as Summary;
       if (
         !['pending', 'insufficient', 'available', 'unavailable'].includes(result.state) ||
         !Number.isFinite(Date.parse(result.evaluatedAt)) ||

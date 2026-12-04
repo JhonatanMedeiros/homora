@@ -81,7 +81,7 @@ it('opens latency, p95 and the period selector, and reports the chosen period', 
   expect(await screen.findByText('210 ms')).toBeTruthy();
   expect(screen.getByText('87 ms')).toBeTruthy();
   expect(screen.getByText(/desde a última alteração/)).toBeTruthy();
-  expect(fetchMock).toHaveBeenCalledWith('/api/services/4/uptime?range=24h');
+  expect(fetchMock).toHaveBeenCalledWith('/api/services/4/uptime?range=24h', {});
   fireEvent.click(screen.getByRole('radio', { name: '7 d' }));
   await waitFor(() => expect(onRangeChange).toHaveBeenCalledWith('7d'));
 });

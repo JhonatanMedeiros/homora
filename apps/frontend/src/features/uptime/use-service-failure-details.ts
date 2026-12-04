@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ServiceStatus } from '@/lib/services';
-import { objectOf, readJson } from '@/lib/response';
+import { services } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export type FailureCheck = Pick<ServiceStatus, 'status' | 'reason' | 'httpStatus' | 'latencyMs'> & {
   observedAt: number;
@@ -18,11 +19,8 @@ export function useServiceFailureDetails(serviceId: number, lastAttempt: string 
   const [detail, setDetail] = useState<FailureDetailsState>('loading');
   useEffect(() => {
     let active = true;
-    fetch(`/api/services/${serviceId}/status-detail`)
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, objectOf<FailureDetails>({ recent: 'array' }));
-      })
+    api
+      .request(services.failureDetails, { params: { id: serviceId } })
       .then((data) => active && setDetail(data))
       .catch(() => active && setDetail('error'));
     return () => {
