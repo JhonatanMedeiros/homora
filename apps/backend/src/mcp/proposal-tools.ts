@@ -75,8 +75,9 @@ export function registerMcpProposalTools(
   server.registerTool(
     'list_maintenance',
     {
-      description: 'List active and upcoming maintenance windows for one service.',
-      inputSchema: { serviceId: z.number().int().safe().positive() },
+      description:
+        'List active and upcoming maintenance windows, for one service or for all when serviceId is omitted.',
+      inputSchema: { serviceId: z.number().int().safe().positive().optional() },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     async ({ serviceId }) => {

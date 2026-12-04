@@ -45,6 +45,12 @@ Sugestões de configuração de conexão não criam uma conexão automaticamente
 
 Com `incidents:read`, `get_incident` também retorna as atualizações escritas por pessoas, inclusive as privadas. Com `incidents:propose`, `propose_incident_update` sugere uma nota privada num incidente existente, aplicada só após sua aprovação; agentes nunca publicam atualizações nem abrem incidentes.
 
+Com `services:read`, `list_services` aceita filtros (`query`, `group`, `page`, `tag`, `status`) e `search` encontra serviços, grupos, páginas e tags por texto (monitores avulsos também, com `probes:read`). `get_service_insights` retorna disponibilidade, percentis de latência, motivos de falha, a sequência de falhas atual e os limites de alerta para 24h, 7d ou 30d; `get_monitoring_coverage` lista os monitores cujo estado não é confiável (sem destino, desatualizado, desconhecido, bloqueado ou em manutenção). `get_onboarding_status` e `get_homora_version` retornam o checklist de primeiros passos e a versão em execução; as notas de versão não são buscadas para agentes.
+
+Com `incidents:read`, `get_operational_summary` conta os incidentes abertos e recuperados em 24 horas ou 7 dias, e `list_acknowledgements` mostra quais alertas uma pessoa reconheceu ou silenciou. `list_maintenance` lista as janelas de todos os monitores quando `serviceId` é omitido.
+
+Com `widgets:read`, `get_widget_data` diz o que um widget de página mostra: widgets de integração retornam os dados da conexão (exige também `integrations:read`), widgets de monitoramento indicam as ferramentas com os mesmos dados, e widgets que leem fontes externas (tempo, feeds, IP público) não são consultados para agentes. `list_integration_catalog` (`integrations:read`) lista os tipos de integração e seus campos de configuração.
+
 `investigate_incident` exige `incidents:read` e `services:read` e retorna evidências históricas limitadas e lacunas, sem erros brutos ou nomes dos serviços. Incidentes simultâneos são uma hipótese de relação, não um diagnóstico.
 
 São retornadas até cinco hipóteses de sobreposição, com as janelas mais recentes primeiro. Incidentes do mesmo monitor com janelas registradas idênticas compartilham uma hipótese e uma contagem; cada sobreposição preservada continua sendo um fato separado. Indicadores de dados ausentes informam quando hipóteses ou fatos de sobreposição foram omitidos. IDs relacionados e contagens não incluem nomes.

@@ -111,6 +111,19 @@ Existing tokens do not gain new scopes automatically.
 - Any proposal scope permits `list_proposals` and `get_proposal` for the identity's own proposals, and `withdraw_proposal`
   for its own unexpired pending ones (audited).
 - `get_group`, `list_group_services` and `get_service_status` require `services:read`.
+- With `services:read`, `list_services` accepts filters (`query`, `group`, `page`, `tag`, `status`) and `search` finds
+  services, groups, pages and tags by text (probes too with `probes:read`). `get_service_insights` returns uptime,
+  latency percentiles, failure reasons, the current failing streak and alert thresholds for 24h, 7d or 30d;
+  `get_monitoring_coverage` lists monitors whose state cannot be trusted (no target, stale, unknown, blocked or in
+  maintenance). `get_onboarding_status` and `get_homora_version` return the Getting started checklist and the running
+  version; release notes are not fetched for agents.
+- With `incidents:read`, `get_operational_summary` counts incidents opened and recovered over 24 hours or 7 days, and
+  `list_acknowledgements` shows which alerts a person acknowledged or muted. `list_maintenance` lists every monitor's
+  windows when `serviceId` is omitted.
+- With `widgets:read`, `get_widget_data` tells what a page widget shows: integration widgets return their connection
+  data (also needs `integrations:read`), monitoring widgets name the tools with the same data, and widgets that read
+  external sources (weather, feeds, public IP) are not fetched for agents. `list_integration_catalog`
+  (`integrations:read`) lists the integration types and their setup fields.
 - `agents:read` lists identities without tokens or hashes. `audit:read` gives paginated history without IP addresses or
   event details.
 - `list_proxmox_resources` returns aggregate data when exactly one Proxmox connection exists; with several, pick one via

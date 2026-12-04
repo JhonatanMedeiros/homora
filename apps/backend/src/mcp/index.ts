@@ -4,12 +4,15 @@ import { createProposalService } from '../proposals/index.js';
 import { createServiceConfiguration } from '../services/index.js';
 import { registerMcpOperationalTools } from './operational-tools.js';
 import { registerMcpServiceTools } from './service-tools.js';
+import { registerMcpServiceSearchTools } from './service-search.js';
 import { registerMcpProposalTools } from './proposal-tools.js';
 import { registerMcpCapabilitiesTool } from './capabilities-tools.js';
 import { registerMcpIntegrationTools } from './integration-tools.js';
 import { registerMcpHostTools } from './host-tools.js';
 import { registerMcpDiscoveryTools } from './discovery-tools.js';
 import { registerIntegrationTools } from './integration-extensions.js';
+import { registerMcpMonitoringReadTools } from './monitoring-read-tools.js';
+import { registerMcpIntegrationReadTools } from './integration-read-tools.js';
 import type { McpOptions } from './tool-context.js';
 import { createDockerPush } from '../discovery/index.js';
 import { createMcpIdentity } from './identity.js';
@@ -64,6 +67,15 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     publicUrl,
     groupsWithPage,
   });
+  registerMcpServiceSearchTools(server, {
+    database,
+    configuration,
+    authorize,
+    unauthorized,
+    failed,
+    result,
+    publicUrl,
+  });
   registerMcpOperationalTools(server, {
     database,
     authorize,
@@ -110,6 +122,15 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     result,
     publicUrl,
     proposalService,
+  });
+  registerMcpMonitoringReadTools(server, { database, authorize, unauthorized, failed, result });
+  registerMcpIntegrationReadTools(server, {
+    database,
+    options,
+    authorize,
+    unauthorized,
+    failed,
+    result,
   });
   registerIntegrationTools(server, { options, authorize, result, failed });
   return server;

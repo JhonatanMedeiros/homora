@@ -53,7 +53,6 @@ it('validates proposal inputs and lists services without secrets', async () => {
     expect(tools.tools.map((t) => t.name)).toEqual([
       'get_homora_capabilities',
       'list_trusted_ca',
-      'list_services',
       'list_service_status',
       'get_service',
       'list_pages',
@@ -65,6 +64,8 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_agents',
       'get_agent',
       'list_audit_history',
+      'list_services',
+      'search',
       'list_pins',
       'list_probes',
       'get_status_overview',
@@ -112,6 +113,14 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_docker_push_sources',
       'list_docker_push_suggestions',
       'propose_docker_push_card',
+      'get_operational_summary',
+      'get_monitoring_coverage',
+      'get_service_insights',
+      'list_acknowledgements',
+      'get_widget_data',
+      'list_integration_catalog',
+      'get_onboarding_status',
+      'get_homora_version',
       'list_proxmox_resources',
     ]);
     for (const name of [

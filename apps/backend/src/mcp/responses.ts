@@ -36,15 +36,17 @@ export const failed = (error?: unknown) => ({
             ? 'connection-has-widgets: Remove or unlink the widgets before deleting this connection.'
             : error instanceof Error && error.message === 'connection-not-found'
               ? 'connection-not-found: The connection does not exist.'
-              : error instanceof IntegrationRowsLimitError
-                ? 'integration-rows-limit: The integration returned too many rows.'
-                : error instanceof BatchItemError
-                  ? `${error.message}. The whole batch was rejected and nothing was changed.`
-                  : error instanceof Error && STABLE_REASONS.has(error.message)
-                    ? `${error.message}: The widget change was rejected.`
-                    : error instanceof Error && error.message === 'Pending proposal limit reached'
-                      ? 'Pending proposal limit reached (100). Wait for review or expiry, or withdraw one with withdraw_proposal.'
-                      : 'The request could not be completed.',
+              : error instanceof Error && error.message === 'service-not-found'
+                ? 'service-not-found: No service or probe has this ID.'
+                : error instanceof IntegrationRowsLimitError
+                  ? 'integration-rows-limit: The integration returned too many rows.'
+                  : error instanceof BatchItemError
+                    ? `${error.message}. The whole batch was rejected and nothing was changed.`
+                    : error instanceof Error && STABLE_REASONS.has(error.message)
+                      ? `${error.message}: The widget request was rejected.`
+                      : error instanceof Error && error.message === 'Pending proposal limit reached'
+                        ? 'Pending proposal limit reached (100). Wait for review or expiry, or withdraw one with withdraw_proposal.'
+                        : 'The request could not be completed.',
     },
   ],
   isError: true as const,

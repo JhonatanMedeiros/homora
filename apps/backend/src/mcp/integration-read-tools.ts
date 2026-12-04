@@ -1,0 +1,118 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { monitoringSources } from '@homora/widgets';
+import { getWidget } from '@homora/widgets/registry';
+import { integrationRegistry } from '../integrations/integration-registry.js';
+import { createOnboarding } from '../onboarding/onboarding.js';
+import { buildInfo } from '../logger.js';
+import { pageWidgetRow } from './operational-rows.js';
+import type { McpRuntimeContext } from './tool-context.js';
+
+type Context = Pick<
+  McpRuntimeContext,
+  'database' | 'options' | 'authorize' | 'unauthorized' | 'failed' | 'result'
+>;
+const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+
+/** Monitoring widgets read data an agent already has through these tools. */
+const MONITORING_EQUIVALENTS: Record<string, string[]> = {
+  [monitoringSources.summary.contract]: ['get_status_overview'],
+  [monitoringSources.problems.contract]: ['list_service_status', 'get_monitoring_coverage'],
+  [monitoringSources.incidents.contract]: ['list_incidents', 'get_operational_summary'],
+  [monitoringSources.availability.contract]: ['get_service_insights'],
+  [monitoringSources.latency.contract]: ['get_service_insights'],
+  [monitoringSources.serviceTargets.contract]: ['list_services'],
+  [monitoringSources.certificates.contract]: ['list_service_status'],
+  [monitoringSources.maintenance.contract]: ['list_maintenance'],
+};
+
+/**
+ * What page widgets and the setup screens show, for agents. Integration data is the same summary
+ * the dashboard widget receives; inventories with names and addresses stay in the web UI.
+ */
+export function registerMcpIntegrationReadTools(server: McpServer, context: Context) {
+  registerWidgetData(server, context);
+  registerSetupReads(server, context);
+}
+
+function findPageWidget(db: Context['database'], id: number) {
+  const row = pageWidgetRow.safeParse(
+    db
+      .prepare(
+        'SELECT id,page_id AS pageId,type,name,connection_id AS connectionId FROM page_widgets WHERE id=?',
+      )
+      .get(id),
+  );
+  return row.success ? row.data : null;
+}
+
+function registerWidgetData(server: McpServer, context: Context) {
+  const { database: db, options, authorize, unauthorized, failed, result } = context;
+  server.registerTool(
+    'get_widget_data',
+    {
+      description:
+        'What a page widget shows. Integration widgets return their connection data, like get_integration_status (needs integrations:read); monitoring widgets name the tools that return the same data; widgets that read external sources (weather, feeds, public IP) are not fetched for agents.',
+      inputSchema: { pageWidgetId: z.number().int().safe().positive() },
+      annotations: { ...readOnly, openWorldHint: true },
+    },
+    async ({ pageWidgetId }) => {
+      if (!authorize('widgets:read')) return unauthorized();
+      try {
+        const widget = findPageWidget(db, pageWidgetId);
+        if (!widget) return failed(new Error('widget-not-found'));
+        if (widget.connectionId !== null) {
+          if (!authorize('integrations:read')) return unauthorized();
+          const data = await options.connections?.connectionData(widget.connectionId);
+          return data ? result({ widget, data }) : failed(new Error('connection-not-found'));
+        }
+        const contract = getWidget(widget.type)?.source?.contract;
+        const tools = contract ? MONITORING_EQUIVALENTS[contract] : undefined;
+        if (tools) return result({ widget, data: null, equivalentTools: tools });
+        // Fetching feeds, weather or addresses on an agent's request would widen outbound access.
+        return result({ widget, data: null, reason: contract ? 'external-source' : 'no-data' });
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+}
+
+function registerSetupReads(server: McpServer, context: Context) {
+  const { database: db, authorize, unauthorized, failed, result } = context;
+  const read = (scope: string, value: () => unknown) => () => {
+    if (!authorize(scope)) return unauthorized();
+    try {
+      return result(value());
+    } catch (error) {
+      return failed(error);
+    }
+  };
+  server.registerTool(
+    'list_integration_catalog',
+    {
+      description:
+        'Integration types Homora supports, with the setup fields each one needs. Use it before propose_connection_setup.',
+      annotations: readOnly,
+    },
+    read('integrations:read', () => integrationRegistry.describe()),
+  );
+  server.registerTool(
+    'get_onboarding_status',
+    {
+      description:
+        'The Getting started checklist: each step, whether it is done (derived from real state) or skipped, and whether the person dismissed it.',
+      annotations: readOnly,
+    },
+    read('services:read', () => createOnboarding(db).get()),
+  );
+  server.registerTool(
+    'get_homora_version',
+    {
+      description:
+        'The running Homora version, build commit and release tag. Release notes are not fetched for agents.',
+      annotations: readOnly,
+    },
+    read('services:read', () => buildInfo()),
+  );
+}
