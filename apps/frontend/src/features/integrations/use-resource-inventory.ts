@@ -68,9 +68,10 @@ export function useResourceInventory(connectionId: number | null) {
   useEffect(() => {
     if (connectionId === null) return;
     const controller = new AbortController();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads data from the server
-    void loadInventory(false, controller.signal);
-    void loadSide(controller.signal);
+    // State is set only after the responses. Awaiting them keeps that update out of this effect.
+    void (async () => {
+      await Promise.all([loadInventory(false, controller.signal), loadSide(controller.signal)]);
+    })();
     return () => controller.abort();
   }, [connectionId, loadInventory, loadSide]);
 

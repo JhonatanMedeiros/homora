@@ -305,7 +305,6 @@ export default defineConfig({
       rules: {
         'react/only-export-components': 'off',
         'react/purity': 'off',
-        'react/set-state-in-effect': 'off',
         // Upstream names a variant prop `size`, which explicit-length-check reads as a collection,
         // and the context value is the object shadcn passes through.
         'react/jsx-no-constructed-context-values': 'off',

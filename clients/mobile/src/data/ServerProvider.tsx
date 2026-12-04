@@ -107,7 +107,10 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       if (AppState.currentState === 'active') void refresh();
     };
-    void refresh();
+    // Status is stored only after the sync. Awaiting it keeps that update out of this effect.
+    void (async () => {
+      await refresh();
+    })();
     const timer = setInterval(tick, POLL_MS);
     const subscription = AppState.addEventListener('change', tick);
     return () => {

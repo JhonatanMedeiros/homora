@@ -65,6 +65,19 @@ export function useHostMapViewport(layout: MapLayout) {
     },
     [layout],
   );
+  // The first time there is something to draw, fit it: smaller when it overflows the window,
+  // larger (up to `ZOOM.max`) when a wide window would leave it small. Measuring happens when the
+  // canvas is attached, because its size is not known while rendering.
+  const bindViewport = useCallback(
+    (node: HTMLDivElement | null) => {
+      viewport.current = node;
+      if (fitted.current || !node || layout.width === 0 || node.clientWidth === 0) return;
+      fitted.current = true;
+      const wanted = fitValue();
+      if (wanted !== ZOOM.default) setZoom(wanted);
+    },
+    [layout, fitValue],
+  );
   /** Shows everything, going smaller than the map would pick on its own if it has to. */
   const fit = () => {
     const next = fitValue({ min: ZOOM.min, max: AUTO_ZOOM.max });
@@ -88,16 +101,6 @@ export function useHostMapViewport(layout: MapLayout) {
       h: box.height / zoom,
     });
   }, [zoom]);
-
-  // The first time there is something to draw, fit it: smaller when it overflows the window,
-  // larger (up to `ZOOM.max`) when a wide window would leave it small.
-  useLayoutEffect(() => {
-    const box = viewport.current;
-    if (fitted.current || !box || layout.width === 0 || box.clientWidth === 0) return;
-    fitted.current = true;
-    const wanted = fitValue();
-    if (wanted !== ZOOM.default) setZoom(wanted);
-  }, [layout, fitValue]);
 
   useEffect(() => {
     const box = viewport.current;
@@ -219,7 +222,7 @@ export function useHostMapViewport(layout: MapLayout) {
   };
 
   return {
-    viewport,
+    viewport: bindViewport,
     content,
     moved,
     zoom,

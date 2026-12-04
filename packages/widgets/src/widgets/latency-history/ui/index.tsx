@@ -179,16 +179,17 @@ function Editor({
   const { monitoring, t } = useWidgetHost();
   const readServiceTargets = monitoring?.readServiceTargets;
   const [targets, setTargets] = useState<{ target: string; name: string }[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [fetchFailed, setFetchFailed] = useState(false);
+  // No reader means the list cannot be loaded. That is known while rendering.
+  const failed = !readServiceTargets || fetchFailed;
   useEffect(() => {
+    if (!readServiceTargets) return;
     const controller = new AbortController();
-    if (readServiceTargets)
-      readServiceTargets(controller.signal)
-        .then(setTargets)
-        .catch(() => {
-          if (!controller.signal.aborted) setFailed(true);
-        });
-    else setFailed(true);
+    void readServiceTargets(controller.signal)
+      .then(setTargets)
+      .catch(() => {
+        if (!controller.signal.aborted) setFetchFailed(true);
+      });
     return () => controller.abort();
   }, [readServiceTargets]);
   return (

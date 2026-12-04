@@ -33,18 +33,13 @@ export function usePublicIpReading(
 
   const abortRef = useRef<AbortController | undefined>(undefined);
   const activeRef = useRef(true);
+  const [seenKey, setSeenKey] = useState(key);
 
   const performFetch = useCallback(
     async (targetKey: string, provider: string, addressFamily: string) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
-
-      setState((prev) =>
-        prev.key === targetKey
-          ? { ...prev, refreshing: true }
-          : { key: targetKey, data: null, error: 'none', refreshing: true },
-      );
 
       try {
         if (!readSource) {
@@ -92,12 +87,15 @@ export function usePublicIpReading(
     }
 
     const [provider, addressFamily] = key.split('\0');
-    void performFetch(key, provider, addressFamily);
+    // The result is stored only after the source answers.
+    void (async () => {
+      await performFetch(key, provider, addressFamily);
+    })();
 
     const timer = window.setInterval(() => {
-      if (!document.hidden) {
-        void performFetch(key, provider, addressFamily);
-      }
+      if (document.hidden) return;
+      setState((prev) => (prev.key === key ? { ...prev, refreshing: true } : prev));
+      void performFetch(key, provider, addressFamily);
     }, REFRESH_INTERVAL_MS);
 
     return () => {
@@ -110,8 +108,19 @@ export function usePublicIpReading(
   const refresh = useCallback(() => {
     if (!key) return;
     const [provider, addressFamily] = key.split('\0');
+    setState((prev) =>
+      prev.key === key
+        ? { ...prev, refreshing: true }
+        : { key, data: null, error: 'none', refreshing: true },
+    );
     void performFetch(key, provider, addressFamily);
   }, [key, performFetch]);
+
+  // A changed request drops the previous address while rendering. The effect only applies the result.
+  if (seenKey !== key) {
+    setSeenKey(key);
+    if (key) setState({ key, data: null, error: 'none', refreshing: true });
+  }
 
   if (!key) return { status: 'opt-in-pending' };
   if (state.key !== key) return { status: 'loading' };

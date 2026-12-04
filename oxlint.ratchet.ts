@@ -11,7 +11,6 @@ export const ratchet = {
   'eslint/no-shadow': 'warn',
   'eslint/no-promise-executor-return': 'warn',
   'react/exhaustive-effect-dependencies': 'warn',
-  'react/set-state-in-effect': 'warn',
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',
   'unicorn/prefer-event-target': 'warn',
