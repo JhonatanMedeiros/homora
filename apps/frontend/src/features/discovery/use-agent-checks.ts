@@ -1,22 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { apiError, t } from '@/i18n';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import { discovery } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, explained } from '@/lib/api-client';
 import type { AgentCheck } from './push-source-model';
 
 async function fetchChecks(sourceId: string, signal?: AbortSignal) {
-  const response = await fetch(`/api/discovery/sources/${sourceId}/checks`, { signal });
-  if (!response.ok) throw new Error(t('agentChecks.loadFailed'));
-  const data = await readJson(response, objectOf<{ checks: unknown }>({ checks: 'array' }));
-  return listOf(
-    objectOf<AgentCheck>({
-      key: 'string',
-      name: 'string',
-      type: 'string',
-      interval: 'number',
-      reported: 'boolean',
-    }),
-  )(data.checks);
+  return (await api.request(discovery.sourceChecks, { params: { id: sourceId }, signal })).checks;
 }
 
 /** One agent's reported checks, and turning one into a monitor (ADR 0045). */
@@ -43,14 +33,10 @@ export function useAgentChecks(sourceId: string, onAccepted: () => void | Promis
     setAdding(check.key);
     setError('');
     try {
-      const response = await fetch(
-        `/api/discovery/sources/${sourceId}/checks/${encodeURIComponent(check.key)}/accept`,
-        { method: 'POST' },
+      await explained(
+        api.request(discovery.acceptCheck, { params: { id: sourceId, key: check.key } }),
+        t('push.failed'),
       );
-      if (!response.ok) {
-        const body: unknown = await response.json().catch(() => null);
-        throw new Error(apiError(body, t('push.failed')));
-      }
       toast.success(t('agentChecks.addedToast', { name: check.name }));
       await reload();
       await onAccepted();

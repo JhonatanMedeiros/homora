@@ -198,7 +198,8 @@ export const discovery = {
     body: dto<{
       ids: string[];
       inventoryVersion: number;
-      expectedVersion: number;
+      // A preview evaluates the selection before there is a version to confirm.
+      expectedVersion?: number;
       keepPrivate?: boolean;
       overrides?: ReviewOverrides;
       preview?: boolean;

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { discovery } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 /** `enabled` is null while loading and when this installation has no local Docker access. */
 export function useLocalContainerState() {
@@ -10,10 +12,8 @@ export function useLocalContainerState() {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch('/api/discovery/state', { signal: controller.signal });
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        if (!controller.signal.aborted && data?.local?.configured === true)
+        const data = await api.request(discovery.state, { signal: controller.signal });
+        if (!controller.signal.aborted && data.local?.configured === true)
           setEnabled(data.local.enabled === true);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
@@ -27,12 +27,7 @@ export function useLocalContainerState() {
     setBusy(true);
     setFailed(false);
     try {
-      const response = await fetch('/api/discovery/state', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: value }),
-      });
-      if (!response.ok) throw new Error();
+      await api.request(discovery.setLocalState, { body: { enabled: value } });
       setEnabled(value);
     } catch {
       setFailed(true);

@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDiscoveryReview } from './use-discovery-review';
-import { apiError, t } from '@/i18n';
-import {
-  localDiscoverySuggestions,
-  type Found,
-  type LocalDiscoveryState,
-} from './local-discovery-model';
+import { discovery } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, apiErrorText } from '@/lib/api-client';
+import { localDiscoverySuggestions, type LocalDiscoveryState } from './local-discovery-model';
 
 /** Local Docker scan state, selection, and reviewable card import actions. */
 export function useLocalDiscovery(onImported: () => void | Promise<void>) {
@@ -18,24 +16,15 @@ export function useLocalDiscovery(onImported: () => void | Promise<void>) {
     const controller = new AbortController();
     async function scan() {
       try {
-        const response = await fetch('/api/discovery', { signal: controller.signal });
-        const body: unknown = await response.json().catch(() => null);
+        const body = await api.request(discovery.local, { signal: controller.signal });
         if (controller.signal.aborted) return;
-        if (!response.ok) {
-          setState({ status: 'error', message: apiError(body, t('discovery.failed')) });
-        } else if (
-          !body ||
-          typeof body !== 'object' ||
-          (body as { enabled?: unknown }).enabled !== true
-        ) {
-          setState({ status: 'disabled' });
-        } else {
-          setState({ status: 'ready', found: body as Found });
+        if (body.enabled) {
+          setState({ status: 'ready', found: body });
           setSelected(new Set());
-        }
-      } catch {
+        } else setState({ status: 'disabled' });
+      } catch (error) {
         if (!controller.signal.aborted)
-          setState({ status: 'error', message: t('discovery.failed') });
+          setState({ status: 'error', message: apiErrorText(error, t('discovery.failed')) });
       } finally {
         if (!controller.signal.aborted) setBusy(false);
       }
@@ -50,8 +39,8 @@ export function useLocalDiscovery(onImported: () => void | Promise<void>) {
   }
 
   const review = useDiscoveryReview({
-    endpoint: '/api/discovery/import',
-    extra: {},
+    send: (body, signal) => api.request(discovery.importLocal, { body, signal }),
+    sendKey: 'local',
     onDone: async () => {
       await onImported();
       setReload((value) => value + 1);

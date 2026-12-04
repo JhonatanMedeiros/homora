@@ -1,6 +1,8 @@
 import { toast } from 'sonner';
-import { useEffect, useState } from 'react';
-import { apiError, t } from '@/i18n';
+import { useEffect, useRef, useState } from 'react';
+import type { DiscoveryImport, ReviewOverrides } from '@homora/contracts';
+import { t } from '@/i18n';
+import { ApiError, apiErrorText } from '@/lib/api-client';
 import {
   overridesOf,
   type Evaluation,
@@ -12,19 +14,30 @@ import {
 
 const CHECK_DELAY_MS = 350;
 
+/** What a review sends; the source adds its own fields, such as the reviewed inventory version. */
+export type ReviewRequest = {
+  ids: string[];
+  overrides: ReviewOverrides;
+  preview?: true;
+  expectedVersion?: number;
+  fingerprint?: string;
+  keepPrivate?: true;
+};
+export type SendReview = (request: ReviewRequest, signal?: AbortSignal) => Promise<DiscoveryImport>;
+
 /**
  * Review of selected Docker suggestions before anything is created. The server evaluates the
  * selection and edits without persisting (`preview`), and the confirmation sends back the version
  * and fingerprint it showed, so a source, configuration or label change in between is rejected.
  */
 export function useDiscoveryReview({
-  endpoint,
-  extra,
+  send,
+  sendKey,
   onDone,
 }: {
-  endpoint: string;
-  /** Source-specific fields sent with every request, such as the reviewed inventory version. */
-  extra: object;
+  send: SendReview;
+  /** Changes when `send` reaches another source or inventory, which evaluates the review again. */
+  sendKey: string;
   onDone: () => void | Promise<void>;
 }) {
   const [items, setItems] = useState<ReviewItem[] | null>(null);
@@ -35,35 +48,34 @@ export function useDiscoveryReview({
   const [outcome, setOutcome] = useState<ReviewResult[] | null>(null);
   const [allowPrivate, setAllowPrivate] = useState(false);
   const [recheck, setRecheck] = useState(0);
-  const extraKey = JSON.stringify(extra);
+  const latestSend = useRef(send);
+  useEffect(() => {
+    latestSend.current = send;
+  });
 
   useEffect(() => {
     if (!items || outcome) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
+        const body = await latestSend.current(
+          {
             ids: items.map((item) => item.id),
             overrides: overridesOf(items, edits),
             preview: true,
-            ...(JSON.parse(extraKey) as object),
-          }),
-        });
-        const body: unknown = await response.json().catch(() => null);
+          },
+          controller.signal,
+        );
         if (controller.signal.aborted) return;
-        if (response.ok && body && typeof body === 'object') setEvaluation(body as Evaluation);
+        if ('fingerprint' in body) setEvaluation(body);
         else {
           setEvaluation(null);
-          setNotice(apiError(body, t('discovery.reviewFailed')));
+          setNotice(t('discovery.reviewFailed'));
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
           setEvaluation(null);
-          setNotice(t('discovery.reviewFailed'));
+          setNotice(apiErrorText(error, t('discovery.reviewFailed')));
         }
       }
     }, CHECK_DELAY_MS);
@@ -71,7 +83,7 @@ export function useDiscoveryReview({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [endpoint, extraKey, items, edits, outcome, recheck]);
+  }, [sendKey, items, edits, outcome, recheck]);
 
   function open(next: ReviewItem[]) {
     setItems(next);
@@ -105,30 +117,26 @@ export function useDiscoveryReview({
     setBusy(true);
     setNotice('');
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      let data: DiscoveryImport;
+      try {
+        data = await send({
           ids: items.map((item) => item.id),
           overrides: overridesOf(items, edits),
           expectedVersion: evaluation.version,
           fingerprint: evaluation.fingerprint,
           ...(allowPrivate ? { keepPrivate: true } : {}),
-          ...extra,
-        }),
-      });
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) {
-        const failure = apiError(body, t('discovery.reviewFailed'));
-        setNotice(response.status === 409 ? `${failure} ${t('discovery.changed')}` : failure);
+        });
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error;
+        const failure = apiErrorText(error, t('discovery.reviewFailed'));
+        setNotice(error.status === 409 ? `${failure} ${t('discovery.changed')}` : failure);
         toast.error(failure);
         setEvaluation(null);
         setRecheck((value) => value + 1);
         return;
       }
-      const data = body as { created?: number; results?: ReviewResult[] };
-      setOutcome(data.results ?? []);
-      toast.success(t('discovery.added', { count: data.created ?? 0 }));
+      setOutcome(data.results);
+      toast.success(t('discovery.added', { count: 'created' in data ? data.created : 0 }));
       await onDone();
     } catch {
       setNotice(t('discovery.reviewFailed'));
