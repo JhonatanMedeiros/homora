@@ -9,6 +9,12 @@ const run = promisify(execFile);
 export const IMAGE = process.env.HOMORA_E2E_IMAGE ?? 'homora-e2e:local';
 /** Marks everything the tests create, so an interrupted run can be cleaned up. */
 export const LABEL = 'homora.e2e=true';
+/**
+ * One bridge for the whole run: creating or removing a Docker network while another worker's
+ * browser is open changes host IPv4 addresses on Linux, making Chromium abort in-flight requests
+ * with net::ERR_NETWORK_CHANGED.
+ */
+export const NETWORK = 'homora-e2e';
 
 export async function docker(...args: string[]) {
   return (await run('docker', args)).stdout.trim();
@@ -53,7 +59,6 @@ type Names = { name: string; targetHost: string; port: number; url: string };
 /** The target answers HTTP on port 8000; Homora reaches it by container name on the network. */
 async function startContainers({ name, targetHost, port, url }: Names) {
   const label = ['--label', LABEL];
-  await docker('network', 'create', ...label, name);
   await docker('volume', 'create', ...label, name);
   await docker(
     'run',
@@ -62,7 +67,7 @@ async function startContainers({ name, targetHost, port, url }: Names) {
     '--name',
     targetHost,
     '--network',
-    name,
+    NETWORK,
     IMAGE,
     'node',
     '-e',
@@ -75,7 +80,7 @@ async function startContainers({ name, targetHost, port, url }: Names) {
     '--name',
     name,
     '--network',
-    name,
+    NETWORK,
     '-p',
     `127.0.0.1:${port}:8080`,
     '-e',
@@ -100,7 +105,6 @@ export async function startInstance(): Promise<Instance> {
   const stop = async () => {
     await docker('rm', '-f', '-v', name, targetHost).catch(() => null);
     await docker('volume', 'rm', name).catch(() => null);
-    await docker('network', 'rm', name).catch(() => null);
   };
   try {
     await startContainers({ name, targetHost, port, url });
