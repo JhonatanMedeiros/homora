@@ -39,6 +39,9 @@ export type RequestArgs<C extends RouteContract> = Optional<'params', ParamsInpu
     headers?: Record<string, string>;
     /** Raw bytes sent as the body, for uploads; the contract then declares no JSON body. */
     file?: Blob;
+    /** `manual` tells a gateway's redirect (status 0) apart from a network failure. */
+    redirect?: RequestRedirect;
+    cache?: RequestCache;
   };
 
 export type ApiClient = {
@@ -93,6 +96,8 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
             signal?: AbortSignal;
             headers?: Record<string, string>;
             file?: Blob;
+            redirect?: RequestRedirect;
+            cache?: RequestCache;
           }
         | undefined;
       const hasBody = request?.body !== undefined;
@@ -106,6 +111,8 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       const init: RequestInit = {
         ...(contract.method === 'GET' ? {} : { method: contract.method }),
         ...(request?.signal ? { signal: request.signal } : {}),
+        ...(request?.redirect ? { redirect: request.redirect } : {}),
+        ...(request?.cache ? { cache: request.cache } : {}),
         ...(Object.keys(headers).length > 0 ? { headers } : {}),
         ...(hasBody ? { body: JSON.stringify(request?.body) } : {}),
         ...(file ? { body: file } : {}),

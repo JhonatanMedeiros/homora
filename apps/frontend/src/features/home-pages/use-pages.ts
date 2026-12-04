@@ -1,60 +1,43 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiError, t } from '@/i18n';
-import { getJson, listOf, objectOf } from '@/lib/response';
+import { pages as pageRoutes, type PageView } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, apiErrorText } from '@/lib/api-client';
 
-export type PageRow = {
-  id: number;
-  name: string;
-  position: number;
-  groups: number;
-  widgets?: number;
-};
+export type PageRow = PageView;
 
-const json = { 'Content-Type': 'application/json' };
-
+/** Every change answers the whole list; null means it was saved, text says why not. */
 async function mutatePages(
-  url: string,
-  init: RequestInit,
+  write: Promise<PageRow[]>,
   onPages?: (next: PageRow[]) => void,
 ): Promise<string | null> {
   try {
-    const response = await fetch(url, init);
-    const body: unknown = await response.json().catch(() => null);
-    if (!response.ok) return apiError(body, t('pages.saveFailed'));
-    if (Array.isArray(body)) onPages?.(body as PageRow[]);
+    onPages?.(await write);
     return null;
-  } catch {
-    return t('pages.saveFailed');
+  } catch (error) {
+    return apiErrorText(error, t('pages.saveFailed'));
   }
 }
 
 export const addPage = (name: string, onPages?: (next: PageRow[]) => void) =>
-  mutatePages(
-    '/api/pages',
-    { method: 'POST', headers: json, body: JSON.stringify({ name }) },
-    onPages,
-  );
+  mutatePages(api.request(pageRoutes.create, { body: { name } }), onPages);
 
 export const renamePage = (id: number, name: string, onPages?: (next: PageRow[]) => void) =>
   mutatePages(
-    `/api/pages/${id}`,
-    { method: 'PUT', headers: json, body: JSON.stringify({ name }) },
+    api.request(pageRoutes.rename, { params: { id: String(id) }, body: { name } }),
     onPages,
   );
 
 export const removePage = (id: number, moveTo?: number, onPages?: (next: PageRow[]) => void) =>
   mutatePages(
-    `/api/pages/${id}${moveTo === undefined ? '' : `?moveTo=${moveTo}`}`,
-    { method: 'DELETE' },
+    api.request(pageRoutes.remove, {
+      params: { id: String(id) },
+      query: moveTo === undefined ? {} : { moveTo },
+    }),
     onPages,
   );
 
 export const reorderPages = (ids: number[], onPages?: (next: PageRow[]) => void) =>
-  mutatePages(
-    '/api/pages/order',
-    { method: 'PUT', headers: json, body: JSON.stringify({ ids }) },
-    onPages,
-  );
+  mutatePages(api.request(pageRoutes.order, { body: { ids } }), onPages);
 
 /** The pages (tabs of the Home) and the changes the manager can make to them. */
 export function usePages(enabled = true) {
@@ -64,7 +47,7 @@ export function usePages(enabled = true) {
 
   const reload = useCallback(async () => {
     try {
-      setPages(await getJson('/api/pages', listOf(objectOf<PageRow>({ id: 'number' }))));
+      setPages(await api.request(pageRoutes.list));
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);

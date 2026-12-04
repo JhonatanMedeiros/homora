@@ -77,7 +77,12 @@ it('renders and saves a synthetic widget through the generic host', async () => 
   setLocale('en');
   const fetcher = vi.fn(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.click(await screen.findByRole('button', { name: 'Add widget' }));
   fireEvent.click(await screen.findByRole('button', { name: /Synthetic description/ }));
   fireEvent.change(screen.getByLabelText('Synthetic label'), { target: { value: 'changed' } });
@@ -121,7 +126,7 @@ it('spans two columns only in the strip', async () => {
         new Response(JSON.stringify(url === '/api/page-widgets' ? [widget] : [])),
     ),
   );
-  const pages = [{ id: 1, name: 'Home', position: 0, groups: 0 }];
+  const pages = [{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }];
   const view = render(<PageWidgets pageId={1} pages={pages} />);
   expect((await screen.findByRole('listitem')).classList.contains('sm:col-span-2')).toBe(true);
   view.rerender(<PageWidgets pageId={1} pages={pages} layout="rail" />);
@@ -157,7 +162,12 @@ it('selects only a compatible connection and delivers its shared reading to conn
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   expect(await screen.findAllByText('{"value":42}')).toHaveLength(2);
   expect(fetcher.mock.calls.filter(([url]) => url === '/api/connections/7/data')).toHaveLength(1);
   fireEvent.click(screen.getByRole('button', { name: 'Add widget' }));

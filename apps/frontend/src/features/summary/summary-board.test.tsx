@@ -81,7 +81,7 @@ function show(phone = false) {
   render(
     <SummaryBoard
       pageId={1}
-      pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
       groups={[]}
       phone={phone}
       content={content}

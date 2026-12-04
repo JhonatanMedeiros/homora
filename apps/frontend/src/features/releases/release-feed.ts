@@ -1,4 +1,8 @@
-const RELEASES_URL = '/api/release-notes';
+import { releaseNotes } from '@homora/contracts';
+import { api } from '@/lib/api-client';
+
+// Read as a byte-limited stream, so it is the one GET that does not go through api.request.
+const RELEASES_URL = api.url(releaseNotes.read);
 const MAX_BYTES = 2_000_000;
 const MAX_NOTES = 30_000;
 
@@ -60,7 +64,7 @@ function decodeEntities(value: string): string {
     apos: "'",
     nbsp: ' ',
   };
-  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (original, entity: string) => {
+  return value.replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (original, entity: string) => {
     if (entity[0] !== '#') return named[entity.toLowerCase()] ?? original;
     const number =
       entity[1]?.toLowerCase() === 'x'
@@ -76,15 +80,15 @@ function decodeEntities(value: string): string {
 function plainNotes(html: string): string {
   return decodeEntities(
     html
-      .replace(
+      .replaceAll(
         /<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a\s*>/gi,
         (_match, url: string, text: string) =>
-          `[${text.replace(/<[^>]*>/g, '')}](${decodeEntities(url)})`,
+          `[${text.replaceAll(/<[^>]*>/g, '')}](${decodeEntities(url)})`,
       )
-      .replace(/<h[1-6]\b[^>]*>/gi, '\n### ')
-      .replace(/<li\b[^>]*>/gi, '\n- ')
-      .replace(/<br\s*\/?>|<\/(?:p|h[1-6]|li|ul|ol)>/gi, '\n')
-      .replace(/<[^>]*>/g, ''),
+      .replaceAll(/<h[1-6]\b[^>]*>/gi, '\n### ')
+      .replaceAll(/<li\b[^>]*>/gi, '\n- ')
+      .replaceAll(/<br\s*\/?>|<\/(?:p|h[1-6]|li|ul|ol)>/gi, '\n')
+      .replaceAll(/<[^>]*>/g, ''),
   );
 }
 
@@ -93,7 +97,7 @@ export function parseReleases(xml: string): Release[] {
   const document = new DOMParser().parseFromString(xml, 'application/xml');
   if (document.querySelector('parsererror') || document.documentElement.localName !== 'feed')
     throw new Error('Invalid release feed');
-  return Array.from(document.getElementsByTagName('entry'))
+  return Array.from(document.querySelectorAll('entry'))
     .slice(0, 20)
     .flatMap((entry) => {
       const link = entry.querySelector('link[rel="alternate"]')?.getAttribute('href');
@@ -114,11 +118,11 @@ export function parseReleases(xml: string): Release[] {
         return [];
       }
       const version = parseVersion(tag);
-      const date = entry.getElementsByTagName('updated')[0]?.textContent ?? '';
+      const date = entry.querySelectorAll('updated')[0]?.textContent ?? '';
       if (!version || version.pre || Number.isNaN(Date.parse(date))) return [];
-      const html = entry.getElementsByTagName('content')[0]?.textContent ?? '';
+      const html = entry.querySelectorAll('content')[0]?.textContent ?? '';
       const body = plainNotes(html);
-      const title = entry.getElementsByTagName('title')[0]?.textContent?.slice(0, 160) || tag;
+      const title = entry.querySelectorAll('title')[0]?.textContent?.slice(0, 160) || tag;
       return [
         {
           tag,
@@ -146,8 +150,8 @@ export async function fetchReleases(
   if (declared > MAX_BYTES) throw new Error('Release list too large');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let text = '',
-    bytes = 0;
+  let bytes = 0,
+    text = '';
   try {
     while (true) {
       const { value, done } = await reader.read();

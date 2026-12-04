@@ -1,18 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { OnboardingState, OnboardingStepId } from '@homora/shared';
-import { requestJson } from '@/lib/api';
-import { listOf, objectOf } from '@/lib/response';
+import { onboarding } from '@homora/contracts';
 import { t } from '@/i18n';
-
-const PATH = '/api/onboarding';
-type Step = OnboardingState['steps'][number];
-const parseState = (value: unknown): OnboardingState => {
-  const parsed = objectOf<OnboardingState>({ dismissed: 'boolean', steps: 'array' })(value);
-  listOf(objectOf<Step>({ id: 'string', level: 'string', done: 'boolean', skipped: 'boolean' }))(
-    parsed.steps,
-  );
-  return parsed;
-};
+import { api, explained } from '@/lib/api-client';
 
 // Shared by the Home card and the Settings switch, so hiding in one shows at once in the other.
 let state: OnboardingState | null = null;
@@ -28,7 +18,7 @@ const publish = (next: OnboardingState) => {
 
 export async function refreshOnboarding() {
   try {
-    publish(parseState(await requestJson(PATH, t('onboarding.saveError'))));
+    publish(await api.request(onboarding.read));
   } catch {
     // The checklist is a convenience: when it cannot load, the Home simply goes without it.
   }
@@ -36,13 +26,7 @@ export async function refreshOnboarding() {
 
 async function save(change: { dismissed?: boolean; skipped?: OnboardingStepId[] }) {
   publish(
-    parseState(
-      await requestJson(PATH, t('onboarding.saveError'), {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(change),
-      }),
-    ),
+    await explained(api.request(onboarding.save, { body: change }), t('onboarding.saveError')),
   );
 }
 

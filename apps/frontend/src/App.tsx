@@ -1,5 +1,7 @@
 import { useTheme } from '@/hooks/use-theme';
 import { isServiceAlias } from '@homora/shared';
+import { services } from '@homora/contracts';
+import { api, ApiError } from '@/lib/api-client';
 import { Fragment, useEffect, useState } from 'react';
 import {
   BrowserRouter,
@@ -126,27 +128,23 @@ function GoAlias() {
   useEffect(() => {
     if (!isServiceAlias(alias)) return;
     const controller = new AbortController();
-    void fetch(`/api/go/${alias}`, { signal: controller.signal, cache: 'no-store' })
-      .then(async (response) => {
-        if (response.status === 401) {
-          window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
-          return;
-        }
-        if (response.status === 404) {
-          setState('missing');
-          return;
-        }
-        if (!response.ok) throw new Error();
-        const body: unknown = await response.json();
-        if (!body || typeof body !== 'object' || !('url' in body) || typeof body.url !== 'string')
-          throw new Error();
+    void api
+      .request(services.openAlias, {
+        params: { alias },
+        signal: controller.signal,
+        cache: 'no-store',
+      })
+      .then((body) => {
         const url = new URL(body.url);
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
           throw new Error();
         if (!controller.signal.aborted) window.location.assign(url.href);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setState('error');
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401)
+          window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
+        else setState(error instanceof ApiError && error.status === 404 ? 'missing' : 'error');
       });
     return () => controller.abort();
   }, [alias, pathname]);

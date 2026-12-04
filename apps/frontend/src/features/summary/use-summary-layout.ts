@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { StoredSummaryLayout, SummaryChange } from '@homora/shared';
-import { apiError, t } from '@/i18n';
+import { summaryLayouts } from '@homora/contracts';
+import { t } from '@/i18n';
+import { api, ApiError, apiErrorText } from '@/lib/api-client';
 
 export type SummarySave = { ok: true } | { ok: false; message: string };
 
@@ -11,13 +13,10 @@ export function useSummaryLayouts() {
 
   const reload = useCallback(async () => {
     try {
-      const response = await fetch('/api/summary-layouts');
-      if (!response.ok) throw new Error();
-      const body: unknown = await response.json();
-      if (!Array.isArray(body)) throw new TypeError();
-      setLayouts(body as StoredSummaryLayout[]);
+      const body = await api.request(summaryLayouts.list);
+      setLayouts(body);
       setFailed(false);
-      return body as StoredSummaryLayout[];
+      return body;
     } catch {
       setFailed(true);
       return null;
@@ -32,25 +31,17 @@ export function useSummaryLayouts() {
 
   const save = useCallback(async (pageId: number, change: SummaryChange): Promise<SummarySave> => {
     try {
-      const response = await fetch(`/api/pages/${pageId}/summary-layout`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(change),
+      const saved = await api.request(summaryLayouts.save, {
+        params: { id: String(pageId) },
+        body: change,
       });
-      const body = (await response.json().catch(() => null)) as unknown;
-      if (!response.ok) {
-        // A newer arrangement is on the server: say what each choice does now.
-        const conflict = (body as { code?: string } | null)?.code === 'summary-layout-conflict';
-        const message = conflict
-          ? t('summarygrid.conflict')
-          : apiError(body, t('summarygrid.saveFailed'));
-        return { ok: false, message };
-      }
-      const saved = body as StoredSummaryLayout;
       setLayouts((rows) => [...(rows ?? []).filter((row) => row.pageId !== pageId), saved]);
       return { ok: true };
-    } catch {
-      return { ok: false, message: t('summarygrid.saveFailed') };
+    } catch (error) {
+      // A newer arrangement is on the server: say what each choice does now.
+      if (error instanceof ApiError && error.code === 'summary-layout-conflict')
+        return { ok: false, message: t('summarygrid.conflict') };
+      return { ok: false, message: apiErrorText(error, t('summarygrid.saveFailed')) };
     }
   }, []);
 

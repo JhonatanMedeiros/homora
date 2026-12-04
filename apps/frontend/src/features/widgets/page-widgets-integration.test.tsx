@@ -34,7 +34,12 @@ it('shows a clock without querying a connection and opens a prefilled creation f
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   await screen.findByText('Office');
   expect(document.querySelector('time')).toBeTruthy();
   expect(fetcher.mock.calls.some(([url]) => url.includes('/data'))).toBe(false);
@@ -47,7 +52,12 @@ it('adds a widget from the gallery, with a prefilled form', async () => {
     'fetch',
     vi.fn(async () => new Response('[]')),
   );
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar widget' }));
   fireEvent.click(await screen.findByRole('button', { name: /Relógio/ }));
   expect(await screen.findByText('Será adicionado em Home.')).toBeTruthy();
@@ -74,7 +84,12 @@ it('reorders a widget from its card menu', async () => {
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.pointerDown(await screen.findByRole('button', { name: 'Ações: A' }), {
     button: 0,
     ctrlKey: false,
@@ -121,7 +136,12 @@ it('isolates a failed connection from a clock on the same page', async () => {
       return new Response('{}', { status: 503 });
     }),
   );
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   await waitFor(() => expect(screen.getByText('Clock')).toBeTruthy());
   // The Proxmox widget points at a connection that is not listed, so it says what is missing.
   await waitFor(() => expect(screen.getByText(/Precisa de uma conexão/)).toBeTruthy());
@@ -148,7 +168,12 @@ it('removes a widget after confirmation without sending an empty JSON body', asy
     return new Response(JSON.stringify(url === '/api/page-widgets' && !removed ? [widget] : []));
   });
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.pointerDown(await screen.findByRole('button', { name: 'Ações: Office' }), {
     button: 0,
     ctrlKey: false,
@@ -184,7 +209,12 @@ it('adds another widget from the tile after the cards', async () => {
         ),
     ),
   );
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar widget' }));
   expect(await screen.findByRole('button', { name: /Relógio/ })).toBeTruthy();
 });
@@ -207,7 +237,12 @@ it('reorders by dragging a card past another one', async () => {
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   const [first, second] = (await screen.findAllByRole('listitem')) as [HTMLElement, HTMLElement];
   const dataTransfer = { setData: vi.fn(), effectAllowed: '', dropEffect: '' };
   fireEvent.dragStart(second, { dataTransfer });
@@ -243,7 +278,12 @@ it('creates and edits a countdown with localized fields', async () => {
       new Response(JSON.stringify(url === '/api/page-widgets' ? [widget] : [])),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   expect(await screen.findByText('<Event>')).toBeTruthy();
   expect(screen.getByRole('timer').getAttribute('aria-live')).toBe('off');
   fireEvent.pointerDown(screen.getByRole('button', { name: 'Ações: Contagem regressiva' }), {
@@ -297,7 +337,12 @@ it('shows or hides past countdowns in English', async () => {
         ),
     ),
   );
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   expect(await screen.findByText('Event 1')).toBeTruthy();
   expect(screen.getByRole('timer').textContent).toContain('ago');
   expect(screen.queryByText('Event 2')).toBeNull();
@@ -306,7 +351,12 @@ it('shows or hides past countdowns in English', async () => {
 it('adds a local note with Markdown text', async () => {
   const fetcher = vi.fn(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar widget' }));
   fireEvent.click(await screen.findByRole('button', { name: /Uma nota curta/ }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Nota' }), { target: { value: '**Olá**' } });
@@ -334,7 +384,12 @@ it('edits an existing note and preserves its text in the request', async () => {
     async (url: string) => new Response(JSON.stringify(url === '/api/page-widgets' ? [note] : [])),
   );
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.pointerDown(await screen.findByRole('button', { name: 'Ações: Lab' }), {
     button: 0,
     ctrlKey: false,
@@ -386,7 +441,12 @@ it('isolates invalid note configuration', async () => {
         ),
     ),
   );
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   expect(await screen.findByText('Invalid note')).toBeTruthy();
   expect(await screen.findByText(/dados inválidos/i)).toBeTruthy();
 });
@@ -394,7 +454,12 @@ it('isolates invalid note configuration', async () => {
 it('saves a clock without leaking note text into its configuration', async () => {
   const fetcher = vi.fn(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
-  render(<PageWidgets pageId={1} pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]} />);
+  render(
+    <PageWidgets
+      pageId={1}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+    />,
+  );
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar widget' }));
   fireEvent.click(await screen.findByRole('button', { name: /Relógio/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Adicionar widget' }));

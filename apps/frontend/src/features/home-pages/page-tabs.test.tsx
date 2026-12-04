@@ -6,8 +6,8 @@ import { PageTabs } from './page-tabs';
 import { setLocale } from '@/i18n';
 
 const pages = [
-  { id: 1, name: 'Home', position: 0, groups: 1 },
-  { id: 2, name: 'Media', position: 1, groups: 1 },
+  { id: 1, name: 'Home', position: 0, groups: 1, widgets: 0 },
+  { id: 2, name: 'Media', position: 1, groups: 1, widgets: 0 },
 ];
 beforeEach(() => setLocale('en'));
 afterEach(() => {
@@ -51,7 +51,7 @@ it('selects a page when its tab is activated', () => {
 });
 
 it('shows the active page menu and add button even with a single page, and creates a page', async () => {
-  const created = { id: 3, name: 'Network', position: 1, groups: 0 };
+  const created = { id: 3, name: 'Network', position: 1, groups: 0, widgets: 0 };
   const calls: [string, RequestInit | undefined][] = [];
   vi.stubGlobal(
     'fetch',
@@ -99,6 +99,7 @@ it('hides the add button when the page limit is reached', () => {
     name: `Page ${index + 1}`,
     position: index,
     groups: 0,
+    widgets: 0,
   }));
   render(
     <PageTabs

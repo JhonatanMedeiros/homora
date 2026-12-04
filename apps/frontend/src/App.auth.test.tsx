@@ -339,7 +339,8 @@ it('resolves a short address only after completing the recovery-code challenge',
       };
     if (url === '/api/auth/two-factor/verify-backup-code')
       return { ok: true, json: async () => ({}) };
-    if (url === '/api/go/plex') return { ok: false, status: 404 };
+    if (url === '/api/go/plex')
+      return { ok: false, status: 404, json: async () => ({ code: 'not-found' }) };
     return { ok: true, json: async () => [] };
   });
   vi.stubGlobal('fetch', fetchMock);

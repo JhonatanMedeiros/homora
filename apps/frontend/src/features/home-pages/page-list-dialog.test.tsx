@@ -10,6 +10,7 @@ function makePages(count: number) {
     name: `Page ${index + 1}`,
     position: index,
     groups: 0,
+    widgets: 0,
   }));
 }
 

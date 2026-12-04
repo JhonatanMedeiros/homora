@@ -23,7 +23,7 @@ function renderDialog(draft: WidgetDraft) {
       draft={draft}
       chosen={true}
       connections={[]}
-      pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
       busy={false}
       error=""
       onChange={vi.fn()}
@@ -84,7 +84,7 @@ it('shows an incomplete hint in the preview until required options are valid', (
       }}
       chosen={true}
       connections={[]}
-      pages={[{ id: 1, name: 'Home', position: 0, groups: 0 }]}
+      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
       busy={false}
       error=""
       onChange={vi.fn()}
@@ -112,7 +112,7 @@ it('shows validation instead of a save error and retains real save errors for va
   const props = {
     chosen: true,
     connections: [],
-    pages: [{ id: 1, name: 'Home', position: 0, groups: 0 }],
+    pages: [{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }],
     busy: false,
     error: 'Could not save widgets. Try again.',
     onChange: vi.fn(),
