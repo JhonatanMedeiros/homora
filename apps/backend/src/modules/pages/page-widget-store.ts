@@ -171,7 +171,7 @@ export function createPageWidgetStore(sqlite: DatabaseSync) {
 
   return {
     list,
-    find,
+    get: find,
     count,
     countAdded,
     idsOf,

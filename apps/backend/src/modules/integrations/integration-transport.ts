@@ -25,7 +25,7 @@ export function createIntegrationTransport(
     /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(key) &&
     !['constructor', 'prototype', '__proto__'].includes(key);
   const safePath = (path: readonly string[]) =>
-    Array.isArray(path) && path.length > 0 && path.length <= 6 && path.every(safeKey);
+    Array.isArray(path) && path.length > 0 && path.length <= 6 && path.every((key) => safeKey(key));
   const readPath = (value: unknown, path: readonly string[]): unknown => {
     let current = value;
     for (const key of path) {

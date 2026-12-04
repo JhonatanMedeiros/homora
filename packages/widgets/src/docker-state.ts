@@ -202,7 +202,7 @@ export function summarizeDockerState(
   }
   return {
     counts,
-    attention: pick(containers.filter(needsDockerAttention)),
+    attention: pick(containers.filter((container) => needsDockerAttention(container))),
     inactive: pick(
       containers.filter((item) => item.state === 'stopped' || item.state === 'paused'),
     ),

@@ -28,7 +28,9 @@ const started = new Map();
 const build = (name) => {
   if (started.has(name)) return started.get(name);
   const { dir, deps, hasCatalog } = meta.get(name);
-  const job = Promise.all(deps.filter((d) => meta.has(d)).map(build)).then(async () => {
+  const job = Promise.all(
+    deps.filter((d) => meta.has(d)).map((dependency) => build(dependency)),
+  ).then(async () => {
     if (hasCatalog) await run('node', ['scripts/integration-catalog.mjs', '--check'], dir);
     // @homora/ui ships sources only; its project is a type check.
     const project = name === '@homora/ui' ? 'tsconfig.json' : 'tsconfig.build.json';
@@ -43,4 +45,4 @@ const build = (name) => {
   started.set(name, job);
   return job;
 };
-await Promise.all([...meta.keys()].map(build));
+await Promise.all([...meta.keys()].map((dependency) => build(dependency)));

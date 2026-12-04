@@ -4,7 +4,7 @@ import { serviceTags, syncDatabase } from '@homora/db';
 import { normalizeTag, TAGS_MAX_PER_SERVICE } from '@homora/shared';
 
 export const normalizeTags = (input: string[]) =>
-  [...new Set(input.map(normalizeTag).filter((tag): tag is string => tag !== null))]
+  [...new Set(input.map((tag) => normalizeTag(tag)).filter((tag): tag is string => tag !== null))]
     .slice(0, TAGS_MAX_PER_SERVICE)
     .sort();
 

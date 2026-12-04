@@ -198,7 +198,7 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
       return z
         .array(channelRow)
         .parse(db.prepare('SELECT * FROM notification_channels ORDER BY id').all())
-        .map(publicRow);
+        .map((channel) => publicRow(channel));
     },
     save,
     remove(id: number) {

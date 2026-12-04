@@ -61,7 +61,7 @@ export function registerPageRoutes(
     return view();
   });
   registerRoute(app, routes.rename, async ({ params, body, request, reply }) => {
-    const before = pages.find(params.id);
+    const before = pages.get(params.id);
     const result = pages.rename(params.id, body.name);
     if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
     if (before && before.name !== result.value.name)
@@ -80,10 +80,9 @@ export function registerPageRoutes(
   registerRoute(app, routes.setGroupPage, async ({ params, body, request, reply }) => {
     const result = pages.setGroupPage(params.id, body.pageId);
     if (!result.ok)
-      return reply.code(404).send(
-        // oxlint-disable-next-line unicorn/prefer-array-some -- find is the page lookup, not Array#find
-        errorBody(pages.find(body.pageId) ? 'group-not-found' : 'page-not-found'),
-      );
+      return reply
+        .code(404)
+        .send(errorBody(pages.get(body.pageId) ? 'group-not-found' : 'page-not-found'));
     await record(request, `group-moved:${result.value.name}>${result.value.page}`);
   });
 }

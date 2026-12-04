@@ -54,7 +54,7 @@ export function createProbeStore(sqlite: DatabaseSync) {
       return z
         .array(probeRow)
         .parse(sqlite.prepare(`SELECT ${COLUMNS} ${PROBES} ORDER BY m.name,m.id`).all())
-        .map(toProbe);
+        .map((row) => toProbe(row));
     },
     get(id: number): Probe | null {
       const row = find(id);

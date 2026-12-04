@@ -152,9 +152,9 @@ export function createManifestAdapter(
         typeof value === 'string'
           ? secrets.some((secret) => value.includes(secret))
           : Array.isArray(value)
-            ? value.some(containsSecret)
+            ? value.some((entry) => containsSecret(entry))
             : value !== null && typeof value === 'object'
-              ? Object.values(value).some(containsSecret)
+              ? Object.values(value).some((entry) => containsSecret(entry))
               : false;
       if (containsSecret(out)) fail();
       return out;

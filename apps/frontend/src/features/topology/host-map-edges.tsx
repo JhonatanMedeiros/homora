@@ -17,7 +17,7 @@ type Props = {
  */
 export function HostMapEdges({ width, height, edges, focus, draft }: Props) {
   const touches = (edge: MapEdge) => edge.serviceId === focus || edge.dependsOnId === focus;
-  const anyFocused = focus !== null && edges.some(touches);
+  const anyFocused = focus !== null && edges.some((edge) => touches(edge));
   return (
     <svg
       aria-hidden="true"

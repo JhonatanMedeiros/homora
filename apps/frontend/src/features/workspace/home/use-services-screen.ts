@@ -73,7 +73,12 @@ export function useServicesScreen(props: ServicesScreenProps) {
     browsing: !organizing && !hostView,
   });
   const panelService =
-    selectedService ?? defaultSelection(services.filter(onPage), isDown, health.quietNow);
+    selectedService ??
+    defaultSelection(
+      services.filter((service) => onPage(service)),
+      isDown,
+      health.quietNow,
+    );
   const detailsOf = (service: (typeof services)[number]) =>
     detailsFor(service, {
       data,

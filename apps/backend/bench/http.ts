@@ -216,7 +216,7 @@ export function startProbe(session: Session, everyMs = 20) {
       running = false;
       await loop;
       agent.destroy();
-      const sorted = latencies.filter(Number.isFinite).sort((a, b) => a - b);
+      const sorted = latencies.filter((latency) => Number.isFinite(latency)).sort((a, b) => a - b);
       const at = (p: number) =>
         sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] ?? 0;
       return {

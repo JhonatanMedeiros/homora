@@ -59,9 +59,9 @@ describe('incidents', () => {
       db.prepare(
         'INSERT INTO service_incidents(id,service_id,started_at,reason) VALUES(?,?,?,?)',
       ).run(9, 1, t0, 'no-response');
-      expect(store.find(1, 9)).toMatchObject({ id: 9, serviceId: 1, startedAt: t0 });
-      expect(store.find(2, 9)).toBeNull();
-      expect(store.find(1, 10)).toBeNull();
+      expect(store.get(1, 9)).toMatchObject({ id: 9, serviceId: 1, startedAt: t0 });
+      expect(store.get(2, 9)).toBeNull();
+      expect(store.get(1, 10)).toBeNull();
     } finally {
       db.close();
     }

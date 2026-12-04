@@ -70,7 +70,10 @@ function merge<T extends SummaryPhoneItem>(
   const known = new Set(ordered.map((widget) => widget.id));
   const kept = saved.filter((item) => known.has(item.widgetId));
   const present = new Set(kept.map((item) => item.widgetId));
-  return [...kept, ...ordered.filter((widget) => !present.has(widget.id)).map(make)];
+  return [
+    ...kept,
+    ...ordered.filter((widget) => !present.has(widget.id)).map((widget) => make(widget)),
+  ];
 }
 
 export function resolveDesktop(
@@ -82,7 +85,7 @@ export function resolveDesktop(
     return { widgetId: widget.id, width, height };
   };
   const ordered = desktopOrder(widgets);
-  return saved ? merge(saved, ordered, make) : ordered.map(make);
+  return saved ? merge(saved, ordered, make) : ordered.map((widget) => make(widget));
 }
 
 export function resolvePhone(
@@ -91,7 +94,7 @@ export function resolvePhone(
 ): SummaryPhoneItem[] {
   const make = (widget: LayoutWidget): SummaryPhoneItem => ({ widgetId: widget.id });
   const ordered = phoneOrder(widgets);
-  return saved ? merge(saved, ordered, make) : ordered.map(make);
+  return saved ? merge(saved, ordered, make) : ordered.map((widget) => make(widget));
 }
 
 /** Moves an entry to the place another holds; unknown widgets change nothing. */

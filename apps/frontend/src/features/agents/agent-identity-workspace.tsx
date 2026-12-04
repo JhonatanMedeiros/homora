@@ -107,7 +107,7 @@ export function AgentIdentityWorkspace({
             </Empty>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {activeAgents.map(cardFor)}
+              {activeAgents.map((agent) => cardFor(agent))}
               <li className="flex">
                 <button
                   type="button"
@@ -139,7 +139,7 @@ export function AgentIdentityWorkspace({
             </CollapsibleTrigger>
             <CollapsibleContent>
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {revokedAgents.map(cardFor)}
+                {revokedAgents.map((agent) => cardFor(agent))}
               </ul>
             </CollapsibleContent>
           </Collapsible>

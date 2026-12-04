@@ -202,7 +202,7 @@ export function createIntegrationConnections(
       migrateLegacy();
       return (await db.select().from(integrationInstances))
         .filter((row) => !isHiddenLegacyConnection(row))
-        .map(publicRow);
+        .map((row) => publicRow(row));
     },
     createConnection(input: ConnectionInput) {
       migrateLegacy();

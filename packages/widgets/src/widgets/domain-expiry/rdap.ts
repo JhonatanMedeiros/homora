@@ -52,7 +52,7 @@ export function parseRdapBootstrap(body: string): RdapBootstrapMap {
     if (!Array.isArray(suffixes) || !Array.isArray(rawUrls)) continue;
 
     const httpsUrls = rawUrls
-      .map(normalizeHttpsBaseUrl)
+      .map((raw) => normalizeHttpsBaseUrl(raw))
       .filter((url): url is string => url !== null);
     if (httpsUrls.length === 0) continue;
 

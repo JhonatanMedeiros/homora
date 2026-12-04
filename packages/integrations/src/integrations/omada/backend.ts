@@ -244,7 +244,7 @@ export function createOmadaAdapter(
         (value): value is OmadaError => value instanceof OmadaError,
       );
       // Credentials, TLS and rate limits are fatal for every section: never a partial success.
-      const fatal = failures.find(isFatal);
+      const fatal = failures.find((error) => isFatal(error));
       if (fatal) throw fatal;
 
       const unavailable: OmadaUnavailable = {};

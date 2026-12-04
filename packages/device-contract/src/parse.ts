@@ -71,7 +71,7 @@ function readService(value: unknown): DeviceServiceStatus | null {
     pinnedPosition: numberOr(value.pinnedPosition, null),
     icon: typeof value.icon === 'string' ? value.icon : '',
     url: isOpenableUrl(value.url) ? value.url : null,
-    links: listOf(value.links).flatMap(readLink),
+    links: listOf(value.links).flatMap((entry) => readLink(entry)),
   };
 }
 
@@ -96,7 +96,7 @@ export function parseDeviceStatus(value: unknown): DeviceStatus | null {
     generatedAt: value.generatedAt,
     features: DEVICE_FEATURES.filter((feature) => offered.includes(feature)),
     summary: { total, online, offline, unknown, degraded: numberOr(summary.degraded, 0) },
-    groups: listOf(value.groups).flatMap(readGroup),
+    groups: listOf(value.groups).flatMap((entry) => readGroup(entry)),
     services,
   };
 }

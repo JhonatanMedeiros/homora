@@ -237,7 +237,7 @@ export function hostRailItems(
         node: node.name,
         state: node.status,
         total: cards.length,
-        down: cards.filter(isDown).length,
+        down: cards.filter((service) => isDown(service)).length,
       });
     }
   }

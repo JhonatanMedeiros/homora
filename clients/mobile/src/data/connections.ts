@@ -27,7 +27,9 @@ export function parseConnections(text: string | null): Connection[] {
   }
   const list = (value as { connections?: unknown } | null)?.connections ?? [value];
   return Array.isArray(list)
-    ? list.filter(isConnection).map(({ url, token, name }) => named({ url, token }, name))
+    ? list
+        .filter((entry): entry is Connection => isConnection(entry))
+        .map(({ url, token, name }) => named({ url, token }, name))
     : [];
 }
 

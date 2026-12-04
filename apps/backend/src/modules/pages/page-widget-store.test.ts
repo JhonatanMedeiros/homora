@@ -37,7 +37,7 @@ it('keeps each page numbered through inserts, moves and removals', () => {
     ['a', 1],
     ['b', 2],
   ]);
-  store.move(store.find(a)!, lab, 0);
+  store.move(store.get(a)!, lab, 0);
   expect(names(home)).toEqual([
     ['c', 0],
     ['b', 1],

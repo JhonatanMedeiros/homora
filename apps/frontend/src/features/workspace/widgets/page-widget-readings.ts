@@ -15,7 +15,7 @@ const sourceOf = (widget: PageWidget) =>
 async function readSources(connected: PageWidget[], signal: AbortSignal) {
   const results = new Map<string, unknown>();
   await Promise.all(
-    [...new Set(connected.map(sourceOf))].map(async (key) => {
+    [...new Set(connected.map((widget) => sourceOf(widget)))].map(async (key) => {
       const [id, endpoint] = key.split(':');
       try {
         const reading = await readConnection(
