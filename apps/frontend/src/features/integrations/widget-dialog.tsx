@@ -6,7 +6,7 @@ import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
 import type { Connection } from './connection-model';
-import type { WidgetFormState } from './use-connections-page';
+import type { WidgetFormState } from '@/features/integrations/use-integration-widgets';
 
 type Props = {
   form: WidgetFormState | null;

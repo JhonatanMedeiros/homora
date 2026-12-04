@@ -18,22 +18,10 @@ import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { PageWidgetDialog, type WidgetDraft } from './page-widget-dialog';
 import { t, tOr } from '@/i18n';
 import { PageWidgetCard } from './page-widget-card';
-import { getWidgetUI, listWidgetUI } from '@/lib/widget-ui';
+import { getWidgetUI } from '@/lib/widget-ui';
 import { usePageWidgetData, type PageWidget, type PendingWidgets } from './use-page-widget-data';
 
-export function newWidgetDraft(pageId: number): WidgetDraft {
-  const [type, ui] = listWidgetUI().find(([, entry]) => entry.category !== 'overview')!;
-  return {
-    id: null,
-    pageId,
-    type,
-    name: '',
-    config: ui.defaultConfig,
-    connectionId: null,
-    size: 'normal',
-  };
-}
-
+import { newWidgetDraft } from './new-widget-draft';
 export type Options = {
   pageId: number;
   pages: PageRow[];

@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   emptyForm,
   extraFields,
@@ -9,13 +9,11 @@ import {
   type IntegrationWidget,
   type Kind,
 } from '@/features/integrations/connection-model';
-import { integrations, services } from '@homora/contracts';
+import { integrations } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api } from '@/lib/api-client';
-import { useApiQuery } from '@/lib/server-state';
 import { readConnection } from '@/lib/connection-reading';
-
-export type WidgetFormState = { id: number | null; name: string; connection: string; card: string };
+import { useIntegrationWidgets } from './use-integration-widgets';
 
 const snapshot = (form: ConnectionFormState | null) => (form ? JSON.stringify(form) : '');
 
@@ -23,14 +21,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
   const [items, setItems] = useState<Connection[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [widgets, setWidgets] = useState<IntegrationWidget[]>([]);
-  const [widgetForm, setWidgetForm] = useState<WidgetFormState | null>(null);
-  // Without the card list, a widget simply cannot be linked to a card from here.
-  const cardQuery = useApiQuery(services.list);
-  const cards = useMemo(
-    () => (cardQuery.data ?? []).map(({ id, name }) => ({ id, name })),
-    [cardQuery.data],
-  );
-  const [widgetResult, setWidgetResult] = useState<{ id: number; data: unknown } | null>(null);
   const [form, setForm] = useState<ConnectionFormState | null>(initialDraft ?? null);
   const [formBase, setFormBase] = useState(snapshot(initialDraft ?? null));
   const [editing, setEditing] = useState<number | null>(null);
@@ -43,7 +33,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [resourcesOf, setResourcesOf] = useState<Connection | null>(null);
-  const [removingWidget, setRemovingWidget] = useState<IntegrationWidget | null>(null);
   const [result, setResult] = useState<{ id: number; data: unknown; checkedAt?: string } | null>(
     null,
   );
@@ -59,6 +48,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setItems(data);
     setWidgets(widgetData);
   }, []);
+  const widgetActions = useIntegrationWidgets({ items, setWidgets, setBusy, setMessage, load });
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
@@ -137,90 +127,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setSelectedId(item?.id ?? null);
     setConfirmingRemoval(false);
     setMessage('');
-  }
-
-  const newWidget = () =>
-    setWidgetForm({ id: null, name: '', connection: String(items?.[0]?.id ?? ''), card: '' });
-  const editWidget = (widget: IntegrationWidget) =>
-    setWidgetForm({
-      id: widget.id,
-      name: widget.name,
-      connection: String(widget.integrationId),
-      card: widget.serviceId ? String(widget.serviceId) : '',
-    });
-  async function saveWidget(event: FormEvent) {
-    event.preventDefault();
-    if (!widgetForm) return;
-    const wasNew = widgetForm.id === null;
-    setBusy(true);
-    setMessage('');
-    try {
-      if (widgetForm.id === null) {
-        await connectionCall(
-          api.request(integrations.createWidget, {
-            body: {
-              integrationId: Number(widgetForm.connection),
-              name: widgetForm.name,
-              ...(widgetForm.card ? { serviceId: Number(widgetForm.card) } : {}),
-            },
-          }),
-        );
-      } else {
-        await connectionCall(
-          api.request(integrations.updateWidget, {
-            params: { id: widgetForm.id },
-            body: {
-              name: widgetForm.name.trim(),
-              serviceId: widgetForm.card ? Number(widgetForm.card) : null,
-            },
-          }),
-        );
-      }
-      setWidgetForm(null);
-      await load();
-      toast.success(wasNew ? t('widgets.created') : t('widgets.updated'));
-    } catch (error) {
-      const failure =
-        error instanceof Error
-          ? error.message
-          : wasNew
-            ? t('widgets.createFailed')
-            : t('widgets.updateFailed');
-      toast.error(failure);
-      setMessage(failure);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function removeWidget(widget: IntegrationWidget) {
-    setBusy(true);
-    setMessage('');
-    try {
-      await connectionCall(api.request(integrations.removeWidget, { params: { id: widget.id } }));
-      setWidgets((current) => current.filter((item) => item.id !== widget.id));
-      if (widgetResult?.id === widget.id) setWidgetResult(null);
-      toast.success(t('widgets.removed'));
-    } catch (error) {
-      const failure = error instanceof Error ? error.message : t('widgets.removeFailed');
-      setMessage(failure);
-      toast.error(failure);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function queryWidget(widget: IntegrationWidget) {
-    setBusy(true);
-    setMessage('');
-    try {
-      const response = await connectionCall(readConnection(widget.integrationId));
-      setWidgetResult({ id: widget.id, data: response.data });
-    } catch (error) {
-      const failure = error instanceof Error ? error.message : t('widgets.queryFailed');
-      setMessage(failure);
-      toast.error(failure);
-    } finally {
-      setBusy(false);
-    }
   }
 
   async function save(event?: FormEvent, testAfterSave = false) {
@@ -330,14 +236,11 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     return acc;
   }, {});
   return {
+    ...widgetActions,
     items,
     loadFailed,
     setLoadFailed,
     widgets,
-    widgetForm,
-    setWidgetForm,
-    cards,
-    widgetResult,
     form,
     setForm,
     editing,
@@ -357,8 +260,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     setDiscarding,
     resourcesOf,
     setResourcesOf,
-    removingWidget,
-    setRemovingWidget,
     result,
     busy,
     testing,
@@ -371,11 +272,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
     leaveForm,
     cancelForm,
     closeDialog,
-    newWidget,
-    editWidget,
-    saveWidget,
-    removeWidget,
-    queryWidget,
     save,
     action,
   };
