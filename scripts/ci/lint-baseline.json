@@ -604,25 +604,5 @@
     "packages/integrations/test-support/adapter-contract.ts": 4,
     "packages/shared/src/index.test.ts": 2,
     "packages/widgets/src/widgets/healthchecks-jobs/source.test.ts": 1
-  },
-  "vitest(valid-expect)": {
-    "apps/backend/src/core/logging.test.ts": 1,
-    "apps/backend/src/modules/agents/mcp/governance.test.ts": 1,
-    "apps/backend/src/modules/agents/mcp/index.test.ts": 6,
-    "apps/backend/src/modules/agents/mcp/integration-flow.test.ts": 1,
-    "apps/backend/src/modules/agents/mcp/managed-flow.test.ts": 1,
-    "apps/backend/src/modules/agents/mcp/public-visibility-flow.test.ts": 2,
-    "apps/backend/src/modules/auth/app-auth.test.ts": 3,
-    "apps/backend/src/modules/auth/app-two-factor.test.ts": 3,
-    "apps/backend/src/modules/discovery/docker-discovery.test.ts": 1,
-    "apps/backend/src/modules/monitoring/monitoring.mcp.test.ts": 4,
-    "apps/backend/src/modules/services/host-suggestions.test.ts": 1,
-    "apps/frontend/src/features/integrations/presentations/sdk.test.ts": 2,
-    "apps/frontend/src/i18n/i18n.test.tsx": 4,
-    "apps/frontend/src/lib/brand-icons.test.ts": 6,
-    "packages/db/src/migration.test.ts": 3,
-    "packages/i18n/src/catalog.test.ts": 1,
-    "packages/integrations/src/adapter-contract.test.ts": 1,
-    "packages/shared/src/appearance.test.ts": 1
   }
 }

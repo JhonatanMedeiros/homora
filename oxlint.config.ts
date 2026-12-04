@@ -147,6 +147,9 @@ export default defineConfig({
     'unicorn/prefer-string-replace-all': 'off',
     // Tests assert through branches. The rule would forbid that shape.
     'vitest/no-conditional-in-test': 'off',
+    // Vitest passes the second argument to chai as the failure message. One argument is still
+    // required, and a third is still rejected.
+    'vitest/valid-expect': ['error', { maxArgs: 2, minArgs: 1 }],
     // The adapter harness and the agent package assert through helpers other than `expect`.
     'vitest/expect-expect': [
       'error',
