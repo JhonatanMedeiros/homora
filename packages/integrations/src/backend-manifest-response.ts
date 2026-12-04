@@ -38,6 +38,27 @@ function typed(
 
 const sameLiteral = (a: unknown, b: Literal) => a === b;
 
+type ManifestRowFields = Extract<Extraction, { op: 'rows' }>['fields'];
+
+/** Copies bounded fields onto one row; a missing value rejects the whole step. */
+function fillManifestRow(
+  row: ManifestRow,
+  item: unknown,
+  group: unknown,
+  fields: ManifestRowFields,
+  fail: () => never,
+) {
+  for (const [name, spec] of Object.entries(fields)) {
+    const value = typed(
+      walkManifestPath(spec.source === 'item' ? item : group, spec.path),
+      spec.type,
+      spec,
+    );
+    if (value === undefined) fail();
+    row[name] = value;
+  }
+}
+
 function stateOf(
   value: unknown,
   states: Readonly<Record<string, readonly Literal[]>>,
@@ -140,15 +161,7 @@ export function extractManifestStep(
             return fail();
           const latest = Array.isArray(history) ? history.at(-1) : undefined;
           const row: ManifestRow = {};
-          for (const [name, spec] of Object.entries(step.fields)) {
-            const value = typed(
-              walkManifestPath(spec.source === 'item' ? item : group, spec.path),
-              spec.type,
-              spec,
-            );
-            if (value === undefined) return fail();
-            row[name] = value;
-          }
+          fillManifestRow(row, item, group, step.fields, fail);
           row[step.lookup.out] = stateOf(
             walkManifestPath(latest, step.lookup.field),
             step.lookup.states,

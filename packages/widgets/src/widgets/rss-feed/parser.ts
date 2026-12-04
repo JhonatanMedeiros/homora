@@ -150,6 +150,10 @@ function parseBoundedXml(xml: string): XmlNode {
       current.text += chunk.slice(0, MAX_TEXT_LENGTH - current.text.length);
     }
   };
+  const ancestorIndex = (closeName: string) => {
+    for (let i = stack.length - 1; i > 0; i--) if (stack[i]!.name === closeName) return i;
+    return -1;
+  };
 
   while (index < len) {
     const lt = xml.indexOf('<', index);
@@ -208,13 +212,7 @@ function parseBoundedXml(xml: string): XmlNode {
         stack.pop();
       } else {
         // Recover gracefully if an unclosed optional tag was skipped, as long as an ancestor matches.
-        let matchIdx = -1;
-        for (let i = stack.length - 1; i > 0; i--) {
-          if (stack[i]!.name === closeName) {
-            matchIdx = i;
-            break;
-          }
-        }
+        const matchIdx = ancestorIndex(closeName);
         if (matchIdx === -1) throw new FeedParseError('Mismatched closing XML tag.');
         stack.length = matchIdx;
       }

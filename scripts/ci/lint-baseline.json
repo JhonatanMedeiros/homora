@@ -1,14 +1,4 @@
 {
-  "eslint(max-depth)": {
-    "apps/backend/src/modules/agents/proposals/proposal-review.ts": 1,
-    "apps/backend/src/modules/auth/auth.routes.ts": 1,
-    "apps/backend/src/modules/monitoring/observations.ts": 1,
-    "apps/backend/src/modules/notifications/notification-transitions.ts": 1,
-    "apps/frontend/src/features/topology/host-map-filter.ts": 1,
-    "packages/integrations/src/backend-manifest-response.ts": 1,
-    "packages/widgets/src/widgets/rss-feed/parser.ts": 1,
-    "scripts/auth-reset.mjs": 6
-  },
   "eslint(no-await-in-loop)": {
     "apps/agent/src/main.ts": 2,
     "apps/backend/bench/http.ts": 3,

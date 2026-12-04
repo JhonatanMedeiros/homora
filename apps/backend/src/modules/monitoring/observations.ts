@@ -133,6 +133,19 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const history = db.prepare(
           'INSERT OR IGNORE INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(?,?,?,?)',
         );
+        const recordHistory = (
+          serviceId: number,
+          serviceSignature: string,
+          parsed: z.infer<typeof observationSchema>,
+          json: string,
+        ) => {
+          if (!parsed.lastAttempt) return;
+          const observedAt = Date.parse(parsed.lastAttempt);
+          if (observedAt >= now - HISTORY_RETENTION && observedAt <= now) {
+            const stored = history.run(serviceId, serviceSignature, observedAt, json);
+            if (stored.changes > 0) rollup?.record(serviceId, observedAt, parsed.status);
+          }
+        };
         if (published === null) db.prepare('DELETE FROM service_observations').run();
         for (const service of services) {
           const state = states[service.id];
@@ -149,13 +162,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           next.set(service.id, { state, sig, key: json });
           if (before && before.sig === sig && before.key === json) continue;
           insert.run(service.id, sig, json);
-          if (parsed.lastAttempt) {
-            const observedAt = Date.parse(parsed.lastAttempt);
-            if (observedAt >= now - HISTORY_RETENTION && observedAt <= now) {
-              const stored = history.run(service.id, sig, observedAt, json);
-              if (stored.changes > 0) rollup?.record(service.id, observedAt, parsed.status);
-            }
-          }
+          recordHistory(service.id, sig, parsed, json);
         }
         if (published) for (const id of published.keys()) if (!next.has(id)) remove.run(id);
         db.exec('COMMIT');

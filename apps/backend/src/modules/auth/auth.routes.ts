@@ -122,6 +122,23 @@ export function registerAuthRoutes(
           detail: String(audit.recentFailedLogins(ipAddress) + 1),
           ipAddress,
         });
+      const recordCompletedSecondStep = (userId: string) => {
+        const who = `user:${userId}`;
+        audit.record({
+          actor: who,
+          action: 'login',
+          result: 'ok',
+          detail: clientLabel(request.headers['user-agent']),
+          ipAddress,
+        });
+        if (pathname === TWO_FACTOR_ROUTES.verifyRecoveryCode)
+          audit.record({
+            actor: who,
+            action: 'two-factor-recovery-used',
+            result: 'ok',
+            ipAddress,
+          });
+      };
       if (twoFactorRoute && response.status !== 200) {
         const translated = twoFactorErrorBody(text);
         if (translated) text = JSON.stringify(translated);
@@ -137,23 +154,7 @@ export function registerAuthRoutes(
           // Second step of a sign-in: only here the login counts as completed.
           if (ok) {
             const userId = (JSON.parse(text ?? '{}') as { user?: { id?: string } }).user?.id;
-            if (userId) {
-              const who = `user:${userId}`;
-              audit.record({
-                actor: who,
-                action: 'login',
-                result: 'ok',
-                detail: clientLabel(request.headers['user-agent']),
-                ipAddress,
-              });
-              if (pathname === TWO_FACTOR_ROUTES.verifyRecoveryCode)
-                audit.record({
-                  actor: who,
-                  action: 'two-factor-recovery-used',
-                  result: 'ok',
-                  ipAddress,
-                });
-            }
+            if (userId) recordCompletedSecondStep(userId);
           } else if (response.status !== 429) failedLogin();
         } else if (actor) {
           const action =

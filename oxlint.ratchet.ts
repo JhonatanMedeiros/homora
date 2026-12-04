@@ -7,7 +7,6 @@ export const ratchet = {
   'unicorn/consistent-function-scoping': 'warn',
   'import/max-dependencies': 'warn',
   'vitest/valid-expect': 'warn',
-  'eslint/max-depth': 'warn',
   'unicorn/no-useless-undefined': 'warn',
   'oxc/no-map-spread': 'warn',
   'unicorn/no-array-callback-reference': 'warn',
