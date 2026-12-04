@@ -57,22 +57,23 @@ async function waitUntilReady(url: string, deadline = Date.now() + 30_000): Prom
 type Names = { name: string; targetHost: string; port: number; url: string };
 
 /** The target answers HTTP on port 8000; Homora reaches it by container name on the network. */
-async function startContainers({ name, targetHost, port, url }: Names) {
+async function startContainers({ name, targetHost, port, url }: Names, monitoringTarget: boolean) {
   const label = ['--label', LABEL];
   await docker('volume', 'create', ...label, name);
-  await docker(
-    'run',
-    '-d',
-    ...label,
-    '--name',
-    targetHost,
-    '--network',
-    NETWORK,
-    IMAGE,
-    'node',
-    '-e',
-    "require('node:http').createServer((_, response) => response.end('ok')).listen(8000)",
-  );
+  if (monitoringTarget)
+    await docker(
+      'run',
+      '-d',
+      ...label,
+      '--name',
+      targetHost,
+      '--network',
+      NETWORK,
+      IMAGE,
+      'node',
+      '-e',
+      "require('node:http').createServer((_, response) => response.end('ok')).listen(8000)",
+    );
   await docker(
     'run',
     '-d',
@@ -92,22 +93,24 @@ async function startContainers({ name, targetHost, port, url }: Names) {
 }
 
 /**
- * A Homora container with an empty volume and a private network, plus a small HTTP target that
+ * A Homora container with an empty volume on the shared network, optionally with an HTTP target
  * the monitoring tests can stop. Docker's address range is private, which is why a service must
  * allow private networks to monitor the target.
  */
-export async function startInstance(): Promise<Instance> {
+export async function startInstance(monitoringTarget = false): Promise<Instance> {
   const name = `homora-e2e-${randomUUID().slice(0, 8)}`;
   const targetHost = `${name}-target`;
   const port = await freePort();
   // The API accepts requests only from its own origin, which includes the published port.
   const url = `http://localhost:${port}`;
   const stop = async () => {
-    await docker('rm', '-f', '-v', name, targetHost).catch(() => null);
+    await docker('rm', '-f', '-v', name, ...(monitoringTarget ? [targetHost] : [])).catch(
+      () => null,
+    );
     await docker('volume', 'rm', name).catch(() => null);
   };
   try {
-    await startContainers({ name, targetHost, port, url });
+    await startContainers({ name, targetHost, port, url }, monitoringTarget);
     await waitUntilReady(url);
   } catch (error) {
     await stop();
