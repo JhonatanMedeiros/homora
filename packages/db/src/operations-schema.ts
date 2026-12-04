@@ -19,6 +19,29 @@ export const agentIdentities = sqliteTable('agent_identities', {
   createdAt: integer('created_at').notNull(),
 });
 
+/**
+ * Categories of proposals a person lets an agent's changes apply without review (ADR 0048). An
+ * empty table, the default, means every proposal waits for a person.
+ */
+export const agentAutoApprovals = sqliteTable(
+  'agent_auto_approvals',
+  {
+    agentId: text('agent_id')
+      .notNull()
+      .references(() => agentIdentities.id, { onDelete: 'cascade' }),
+    category: text('category').notNull(),
+    enabledBy: text('enabled_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.agentId, table.category] }),
+    check(
+      'agent_auto_approvals_category_check',
+      sql`${table.category} IN ('organization','acknowledgement','layout')`,
+    ),
+  ],
+);
+
 export const serviceProposals = sqliteTable(
   'service_proposals',
   {

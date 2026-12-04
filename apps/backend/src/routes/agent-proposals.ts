@@ -6,6 +6,7 @@ import type { createServiceMonitor } from '../monitoring/index.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../audit.js';
 import { MaintenanceError } from '../monitoring/index.js';
+import { RevertError } from '../proposals/index.js';
 
 function maintenanceError(error: unknown) {
   const code =
@@ -199,6 +200,27 @@ export function registerAgentProposalRoutes(
     );
   undoRoute(true);
   undoRoute(false);
+  // Undo of an approved agent change (the inbox action after an auto-approval, ADR 0048).
+  app.post<{ Params: { id: string } }>('/api/proposals/:id/revert', async (request, reply) => {
+    if (!opaqueIdSchema.safeParse(request.params.id).success)
+      return reply.code(404).send(errorBody('proposal-unavailable'));
+    const session = await auth.session(request.headers);
+    if (!session) return reply.code(401).send(errorBody('auth-required'));
+    try {
+      const id = proposals.revertNow(request.params.id, `user:${session.userId}`);
+      void monitor.invalidate();
+      reply.header('Cache-Control', 'no-store');
+      return { state: 'reverted', proposalId: id };
+    } catch (error) {
+      const code =
+        error instanceof RevertError && error.code !== 'proposal-not-approved'
+          ? error.code
+          : error instanceof Error && error.message === 'Configuration has changed'
+            ? 'config-changed'
+            : 'proposal-unavailable';
+      return reply.code(409).send(errorBody(code));
+    }
+  });
   app.post<{ Params: { id: string } }>('/api/proposals/:id/review', async (request, reply) => {
     if (!opaqueIdSchema.safeParse(request.params.id).success)
       return reply.code(404).send(errorBody('proposal-unavailable'));

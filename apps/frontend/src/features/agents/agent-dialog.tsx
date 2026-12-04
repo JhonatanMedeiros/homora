@@ -5,6 +5,7 @@ import { Button } from '@homora/ui/button';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { eventTitleKey, type ActivityEvent } from '@/features/activity/activity-model';
 import { formatAgo, t } from '@/i18n';
+import { AutoApprovalSettings } from './auto-approval-settings';
 import { isWriteScope, parseScopes, scopeLabel, type Agent } from './agent-model';
 
 type Confirm = 'rotate' | 'revoke' | null;
@@ -74,6 +75,9 @@ export function AgentDialog({
             scopes={scopes.filter(isWriteScope)}
             empty={t('agents.suggestNone')}
           />
+          {!agent.revokedAt && scopes.some((scope) => isWriteScope(scope)) && (
+            <AutoApprovalSettings agentId={agent.id} />
+          )}
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">{t('agents.recentActivity')}</h3>
             {events.length === 0 ? (

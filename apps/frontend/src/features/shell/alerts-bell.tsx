@@ -14,11 +14,12 @@ import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { formatDuration, reasonText } from '@/lib/failure-text';
 import { objectOf, readJson } from '@/lib/response';
 import { usePolling } from '@/hooks/use-polling';
+import { AutoApprovalRow } from './auto-approval-row';
 
 type Item = {
   id: number;
   serviceId: number | null;
-  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up';
+  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up' | 'auto-approved';
   serviceName: string;
   confirmedAt: number;
   startedAt: number;
@@ -26,6 +27,8 @@ type Item = {
   reason: string | null;
   httpStatus: number | null;
   readAt: number | null;
+  /** The agent proposal an auto-approval applied; its Undo reverts it. */
+  proposalId?: string | null;
   /** Monitored without a dashboard card. */
   probe?: boolean;
 };
@@ -178,20 +181,31 @@ export function AlertsBell({
             </Empty>
           )}
           <ul className="flex flex-col gap-0.5">
-            {data?.items.map((item) => (
-              <NotificationRow
-                key={item.id}
-                item={item}
-                busy={busy}
-                pressed={busyKey === String(item.id)}
-                onOpen={(serviceId) => {
-                  setOpen(false);
-                  onService(serviceId, item.probe === true);
-                  if (item.readAt === null) void mark(`/api/inbox/${item.id}/read`, null);
-                }}
-                onRead={() => void mark(`/api/inbox/${item.id}/read`, String(item.id))}
-              />
-            ))}
+            {data?.items.map((item) =>
+              item.kind === 'auto-approved' ? (
+                <AutoApprovalRow
+                  key={item.id}
+                  item={{ ...item, proposalId: item.proposalId ?? null }}
+                  when={formatWhen(item.confirmedAt)}
+                  busy={busy}
+                  onDone={() => void load()}
+                  onRead={() => void mark(`/api/inbox/${item.id}/read`, String(item.id))}
+                />
+              ) : (
+                <NotificationRow
+                  key={item.id}
+                  item={item}
+                  busy={busy}
+                  pressed={busyKey === String(item.id)}
+                  onOpen={(serviceId) => {
+                    setOpen(false);
+                    onService(serviceId, item.probe === true);
+                    if (item.readAt === null) void mark(`/api/inbox/${item.id}/read`, null);
+                  }}
+                  onRead={() => void mark(`/api/inbox/${item.id}/read`, String(item.id))}
+                />
+              ),
+            )}
           </ul>
         </div>
         {data?.nextBefore && (

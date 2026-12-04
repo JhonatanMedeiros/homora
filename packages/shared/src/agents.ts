@@ -21,6 +21,19 @@ export const CORE_AGENT_SCOPES = [
   'discovery:read',
   'hosts:read',
   'hosts:propose',
+  'monitoring:propose',
+  'layout:propose',
+  'settings:propose',
+  'incidents:report',
 ] as const;
 
 export type CoreAgentScope = (typeof CORE_AGENT_SCOPES)[number];
+
+/**
+ * Categories of agent proposals a person may let apply without review (ADR 0048). Only reversible
+ * changes qualify; deletions, credentials, publication and incidents never do.
+ */
+export const AUTO_APPROVAL_CATEGORIES = ['organization', 'acknowledgement', 'layout'] as const;
+export type AutoApprovalCategory = (typeof AUTO_APPROVAL_CATEGORIES)[number];
+/** Auto-approvals per agent per rolling hour; past it, proposals wait for review. */
+export const AUTO_APPROVAL_HOURLY_LIMIT = 20;

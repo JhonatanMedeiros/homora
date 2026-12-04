@@ -30,6 +30,12 @@ import { createServiceAttention } from '../services/index.js';
 import { createResourceLinks } from '../services/index.js';
 import { isNodeName, isVmid, RESOURCE_ID_PATTERN } from '@homora/integrations';
 import { deleteConnectionRow } from '../integrations/delete-connection.js';
+import { MAX_GROUP_COLUMNS } from '@homora/shared';
+import {
+  applyConfigurationChange,
+  configurationChangeOptions,
+  isConfigurationChange,
+} from './configuration-proposals.js';
 
 const id = z.number().int().safe().positive();
 const name = z.string().trim().min(1).max(40);
@@ -81,6 +87,17 @@ export const incidentUpdateChangeSchema = z
     incidentId: id,
     phase: z.enum(INCIDENT_PHASES),
     message: incidentMessageSchema,
+    // Publishing needs public-status:propose (ADR 0048).
+    isPublic: z.boolean().optional(),
+  })
+  .strict();
+/** Opens a manual incident with its first update, as "Report incident" does (ADR 0048). */
+export const incidentReportChangeSchema = z
+  .object({
+    serviceId: id,
+    phase: z.enum(INCIDENT_PHASES).exclude(['resolved']),
+    message: incidentMessageSchema,
+    isPublic: z.boolean().optional(),
   })
   .strict();
 const safeResourceUrl = z
@@ -132,6 +149,13 @@ export const groupChangeSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('rename'), id, name }).strict(),
   z.object({ op: z.literal('delete'), id }).strict(),
   z.object({ op: z.literal('reorder'), names: z.array(name).max(200) }).strict(),
+  z
+    .object({
+      op: z.literal('set-columns'),
+      id,
+      columns: z.number().int().min(1).max(MAX_GROUP_COLUMNS).nullable(),
+    })
+    .strict(),
 ]);
 export const cardOrderSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('reorder'), category: name, ids: z.array(id).max(1000) }).strict(),
@@ -263,6 +287,8 @@ export const managedChangeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('maintenance'), change: maintenanceChangeSchema }).strict(),
   z.object({ kind: z.literal('public-visibility'), change: publicVisibilityChangeSchema }).strict(),
   z.object({ kind: z.literal('incident-update'), change: incidentUpdateChangeSchema }).strict(),
+  z.object({ kind: z.literal('incident-report'), change: incidentReportChangeSchema }).strict(),
+  ...configurationChangeOptions,
 ]);
 export type ManagedChange = z.infer<typeof managedChangeSchema>;
 
@@ -279,6 +305,8 @@ export function isIndependentChange(change?: ManagedChange) {
     change.kind === 'acknowledgement' ||
     change.kind === 'public-visibility' ||
     change.kind === 'incident-update' ||
+    change.kind === 'incident-report' ||
+    isConfigurationChange(change) ||
     (change.kind === 'pin' && change.change.op !== 'reorder')
   );
 }
@@ -321,18 +349,29 @@ function exactMembers(current: (string | number)[], requested: (string | number)
  * `authorId` is the proposing agent, known only when an approved proposal is applied.
  */
 export function applyManagedChange(db: DatabaseSync, input: ManagedChange, authorId = 'pending') {
-  const { kind, change } = managedChangeSchema.parse(input);
+  const parsed = managedChangeSchema.parse(input);
+  const { kind, change } = parsed;
   let affectedId: number | undefined;
-  if (kind === 'incident-update') {
+  if (isConfigurationChange(parsed)) {
+    affectedId = applyConfigurationChange(db, parsed) ?? affectedId;
+  } else if (kind === 'incident-update') {
     // The review records its own audit entry (auditManagedChange), with the person who approved.
     createIncidentUpdateStore(db).add(
       change.serviceId,
       change.incidentId,
-      { phase: change.phase, message: change.message, isPublic: false },
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
       `agent:${authorId}`,
       () => {},
     );
     affectedId = change.incidentId;
+  } else if (kind === 'incident-report') {
+    // The review records its own audit entry (auditManagedChange), with the person who approved.
+    affectedId = createIncidentUpdateStore(db).report(
+      change.serviceId,
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
+      `agent:${authorId}`,
+      () => {},
+    ).incident.id;
   } else if (kind === 'pin') {
     const attention = createServiceAttention(db);
     if (change.op === 'reorder') attention.setPinnedOrder(change.ids);
@@ -415,6 +454,12 @@ export function applyManagedChange(db: DatabaseSync, input: ManagedChange, autho
       db.prepare(
         'INSERT INTO service_groups(name,position,page_id) VALUES(?,(SELECT COALESCE(MAX(position),-1)+1 FROM service_groups),(SELECT id FROM pages ORDER BY position,id LIMIT 1))',
       ).run(change.name);
+    } else if (change.op === 'set-columns') {
+      if (
+        !db.prepare('UPDATE service_groups SET columns=? WHERE id=?').run(change.columns, change.id)
+          .changes
+      )
+        throw new Error('Group not found');
     } else if (change.op === 'reorder') {
       const rows = db.prepare('SELECT name FROM service_groups ORDER BY position,name').all() as {
         name: string;

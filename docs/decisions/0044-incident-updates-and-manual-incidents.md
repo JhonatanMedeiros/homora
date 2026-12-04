@@ -131,6 +131,8 @@ What the code does today, and what this design must not break:
   `author` `agent:<id>` and the proposal's audit trail. A proposed `resolved` update closes a manual incident only on
   approval, like one written by a person.
 - **Agents cannot open manual incidents** in this issue, and nothing an agent does is published directly.
+  _Amended by [ADR 0048](0048-agent-reverts-auto-approval-and-incidents.md):_ agents may propose a manual incident
+  (`incidents:report`) and a public update (`public-status:propose`); both are always reviewed by a person.
 
 ### 7. Export, backup and audit
 

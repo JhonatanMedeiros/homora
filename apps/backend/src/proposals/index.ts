@@ -6,9 +6,13 @@ import { createServiceConfiguration, type ServiceChange } from '../services/inde
 import { serviceProposalSchema } from '../services/index.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
-import { managedChangeSchema, managedHash } from './managed-proposals.js';
+import { managedHash } from './managed-proposals.js';
+import { configurationBaseState, isConfigurationChange } from './configuration-proposals.js';
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
+import { createProposalReverts } from './proposal-revert.js';
+import { createAutoApprovals } from './auto-approval.js';
+export { RevertError } from './proposal-revert.js';
 import { createProposalBatches } from './proposal-batches.js';
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -17,16 +21,30 @@ import { agentChangeSchema } from '../agents/agent-changes.js';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import { z } from 'zod';
 export { agentChangeSchema, AGENT_SCOPES };
+import { incidentAnnouncements, type IncidentProposalWrite } from './incident-announcements.js';
+export type { IncidentProposalWrite };
 export function createProposalService(
   sqlite: DatabaseSync,
   configuration = createServiceConfiguration(sqlite),
   onConnectionDeleted: (id: number) => void = () => {},
-  onIncidentResolved: (serviceId: number, incidentId: number) => void = () => {},
+  onIncidentWrite: (write: IncidentProposalWrite) => void = () => {},
 ) {
   const configHash = configuration.configHash;
   const batchContext = { insideBatch: false, currentBatchId: null as string | null };
   const transaction = <T>(work: () => T): T =>
     batchContext.insideBatch ? work() : configuration.transaction(work);
+  /**
+   * Runs a proposal creation and undoes everything it wrote, audit included: the caller learns
+   * whether the change is valid and what the reviewer would see, and nothing is saved.
+   */
+  function dryRun<T>(work: () => T): T {
+    sqlite.exec('BEGIN IMMEDIATE');
+    try {
+      return work();
+    } finally {
+      sqlite.exec('ROLLBACK');
+    }
+  }
   function proposalTtlMinutes() {
     const row = sqlite
       .prepare("SELECT value FROM app_settings WHERE key='proposal_ttl_minutes'")
@@ -65,63 +83,71 @@ export function createProposalService(
   const managedBaseHash = (change?: import('./managed-proposals.js').ManagedChange) =>
     hash([
       managedHash(sqlite),
-      change?.kind === 'pin'
-        ? change.change.op === 'reorder'
-          ? {
-              pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
-              order:
-                sqlite
-                  .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
-                  .get() ?? null,
-            }
-          : (sqlite
-              .prepare('SELECT * FROM service_pins WHERE service_id=?')
-              .get(change.change.serviceId) ?? null)
-        : change?.kind === 'link'
-          ? sqlite
-              .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
-              .all(change.change.serviceId)
-          : change?.kind === 'acknowledgement'
+      change && isConfigurationChange(change)
+        ? configurationBaseState(sqlite, change)
+        : change?.kind === 'pin'
+          ? change.change.op === 'reorder'
             ? {
-                acknowledgements: sqlite
-                  .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
-                  .all(change.change.serviceId),
-                incidents: sqlite
-                  .prepare(
-                    'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
-                  )
-                  .all(change.change.serviceId),
+                pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
+                order:
+                  sqlite
+                    .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
+                    .get() ?? null,
               }
-            : change?.kind === 'public-visibility'
-              ? (sqlite
-                  .prepare('SELECT id,is_public FROM monitors WHERE id=?')
-                  .get(change.change.serviceId) ?? null)
-              : change?.kind === 'tag'
-                ? sqlite
+            : (sqlite
+                .prepare('SELECT * FROM service_pins WHERE service_id=?')
+                .get(change.change.serviceId) ?? null)
+          : change?.kind === 'link'
+            ? sqlite
+                .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
+                .all(change.change.serviceId)
+            : change?.kind === 'acknowledgement'
+              ? {
+                  acknowledgements: sqlite
+                    .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
+                    .all(change.change.serviceId),
+                  incidents: sqlite
                     .prepare(
-                      'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
+                      'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
                     )
-                    .all(change.change.serviceId)
-                : change?.kind === 'probe'
-                  ? change.change.op === 'create'
-                    ? // Only an identical probe already in place matters to a new one.
-                      sqlite
-                        .prepare(
-                          'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
-                        )
-                        .all(change.change.probe.name, change.change.probe.address)
-                    : sqlite
-                        .prepare(
-                          'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
-                        )
-                        .all(change.change.id)
-                  : change?.kind === 'incident-update'
-                    ? (sqlite
-                        .prepare(
-                          'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
-                        )
-                        .get(change.change.incidentId) ?? null)
-                    : null,
+                    .all(change.change.serviceId),
+                }
+              : change?.kind === 'public-visibility'
+                ? (sqlite
+                    .prepare('SELECT id,is_public FROM monitors WHERE id=?')
+                    .get(change.change.serviceId) ?? null)
+                : change?.kind === 'tag'
+                  ? sqlite
+                      .prepare(
+                        'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
+                      )
+                      .all(change.change.serviceId)
+                  : change?.kind === 'probe'
+                    ? change.change.op === 'create'
+                      ? // Only an identical probe already in place matters to a new one.
+                        sqlite
+                          .prepare(
+                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
+                          )
+                          .all(change.change.probe.name, change.change.probe.address)
+                      : sqlite
+                          .prepare(
+                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
+                          )
+                          .all(change.change.id)
+                    : change?.kind === 'incident-update'
+                      ? (sqlite
+                          .prepare(
+                            'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
+                          )
+                          .get(change.change.incidentId) ?? null)
+                      : change?.kind === 'incident-report'
+                        ? sqlite
+                            .prepare(
+                              "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
+                            )
+                            .all(change.change.serviceId)
+                        : null,
     ]);
   /**
    * A pending proposal that already asks for exactly this (same kind, same change, same base), so
@@ -329,52 +355,26 @@ export function createProposalService(
     revoke,
     rotate,
   });
-  /** Manual incidents an approval may close, with whether each is open before it is applied. */
-  function openManualIncidents(diffs: string[]) {
-    const open = new Map<number, number>();
-    for (const diff of diffs) {
-      const parsed = managedChangeSchema.safeParse(
-        (JSON.parse(diff) as { change?: unknown }).change,
-      );
-      if (!parsed.success || parsed.data.kind !== 'incident-update') continue;
-      const { serviceId, incidentId, phase } = parsed.data.change;
-      if (
-        phase === 'resolved' &&
-        sqlite
-          .prepare(
-            "SELECT 1 FROM service_incidents WHERE id=? AND origin='manual' AND ended_at IS NULL",
-          )
-          .get(incidentId)
-      )
-        open.set(incidentId, serviceId);
-    }
-    return open;
-  }
-  function announceResolved(open: Map<number, number>) {
-    for (const [incidentId, serviceId] of open)
-      if (
-        sqlite
-          .prepare('SELECT 1 FROM service_incidents WHERE id=? AND ended_at IS NOT NULL')
-          .get(incidentId)
-      )
-        onIncidentResolved(serviceId, incidentId);
-  }
   function decideBatchAndAnnounce(batchId: string, accept: boolean, human: string) {
     const rows = sqlite
       .prepare('SELECT diff FROM service_proposals WHERE batch_id=?')
       .all(batchId) as { diff: string }[];
-    const open = openManualIncidents(rows.map((row) => row.diff));
+    const announce = incidentAnnouncements(
+      sqlite,
+      rows.map((row) => row.diff),
+      onIncidentWrite,
+    );
     const decision = decideBatch(batchId, accept, human);
-    announceResolved(open);
+    if (decision === 'approved') announce();
     return decision;
   }
   function decide(id: string, accept: boolean, human: string) {
     const row = sqlite.prepare('SELECT diff FROM service_proposals WHERE id=?').get(id) as
       | { diff: string }
       | undefined;
-    const open = openManualIncidents(row ? [row.diff] : []);
+    const announce = incidentAnnouncements(sqlite, row ? [row.diff] : [], onIncidentWrite);
     const decision = review(id, accept, human);
-    if (decision === 'approved') announceResolved(open);
+    if (decision === 'approved') announce();
     if (decision === 'approved' && row) {
       const decoded = JSON.parse(row.diff) as {
         kind?: string;
@@ -395,6 +395,18 @@ export function createProposalService(
     configHash,
     managedBaseHash,
   });
+  const { inverseOf, proposeRevert, revertNow } = createProposalReverts({
+    sqlite,
+    transaction,
+    proposeManaged,
+    decide,
+  });
+  const autoApprovals = createAutoApprovals({
+    sqlite,
+    transaction: configuration.transaction,
+    decide,
+    decideBatch: decideBatchAndAnnounce,
+  });
   const { list, listOwn, getOwn, withdraw } = createProposalQueries({
     sqlite,
     configuration,
@@ -408,9 +420,18 @@ export function createProposalService(
     revoke,
     rotate,
     propose,
-    proposeManaged,
-    proposeBatch,
+    // Agent proposals go through the auto-approval policy a person may have set (ADR 0048).
+    proposeManaged: (authorId: string, input: unknown) =>
+      autoApprovals.afterProposal(authorId, proposeManaged(authorId, input)),
+    proposeBatch: (authorId: string, items: { kind: string; change: unknown }[]) =>
+      autoApprovals.afterBatch(authorId, proposeBatch(authorId, items)),
+    autoApprovalPolicy: autoApprovals.policy,
+    setAutoApprovalPolicy: autoApprovals.setPolicy,
     proposeAgent,
+    proposeRevert,
+    revertInverse: inverseOf,
+    revertNow,
+    dryRun,
     recreate,
     proposalTtlMinutes,
     setProposalTtlMinutes,

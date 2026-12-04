@@ -94,6 +94,18 @@ export const en = {
   'scope.connections:propose': 'Suggest connection setup',
   'scope.connections:propose.hint':
     'Suggests public connection settings; you enter credentials yourself.',
+  'scope.monitoring:propose': 'Propose monitoring changes',
+  'scope.monitoring:propose.hint':
+    'Suggests alert thresholds and dependencies between services. Needs your approval.',
+  'scope.layout:propose': 'Propose layout changes',
+  'scope.layout:propose.hint':
+    'Suggests widget settings, the Summary arrangement and group columns. Needs your approval.',
+  'scope.settings:propose': 'Propose settings changes',
+  'scope.settings:propose.hint':
+    'Suggests link types and whether new cards may monitor private addresses. Needs your approval.',
+  'scope.incidents:report': 'Propose reported incidents',
+  'scope.incidents:report.hint':
+    'Suggests opening an incident by hand, which notifies your channels once you approve it.',
   'scope.discovery:read': 'Read Docker suggestions',
   'scope.discovery:read.hint': 'Reads suggestions from Docker discovery when enabled.',
   'agents.batchConflict':
@@ -189,8 +201,20 @@ export const en = {
   'agents.approvedCount': '{count} approved',
   'agents.open': 'Open {name}',
   'agents.canRead': 'Can read',
-  'agents.canSuggest': 'Can suggest (you always review)',
+  'agents.canSuggest': 'Can suggest (you review, unless allowed below)',
   'agents.suggestNone': 'Nothing. This agent only reads.',
+  'agents.autoApproval': 'Apply without review',
+  'agents.autoApprovalHint':
+    'Off by default. Only changes Homora can undo exactly qualify; deletions, credentials, publishing and incidents always wait for you. At most {limit} per hour, each listed in your notifications with Undo.',
+  'agents.autoApproval.organization': 'Organization',
+  'agents.autoApproval.organization.hint':
+    'Renaming pages and groups, ordering cards, adding tags and favorites.',
+  'agents.autoApproval.acknowledgement': 'Acknowledgements',
+  'agents.autoApproval.acknowledgement.hint': 'Acknowledging an incident nobody acknowledged yet.',
+  'agents.autoApproval.layout': 'Layout',
+  'agents.autoApproval.layout.hint': 'Arranging the Summary and setting group columns.',
+  'agents.autoApprovalLoadError': 'Could not load the approval settings.',
+  'agents.autoApprovalSaveError': 'Could not save the approval settings.',
   'agents.recentActivity': 'Recent activity',
   'agents.activityEmpty':
     'Nothing recorded yet. Reads are not logged; suggestions and reviews are.',
@@ -293,6 +317,18 @@ export const ptBR: Record<keyof typeof en, string> = {
   'scope.connections:propose': 'Sugerir configuração de conexão',
   'scope.connections:propose.hint':
     'Sugere dados públicos da conexão; você informa as credenciais.',
+  'scope.monitoring:propose': 'Propor mudanças de monitoramento',
+  'scope.monitoring:propose.hint':
+    'Sugere limites de alerta e dependências entre serviços. Precisa da sua aprovação.',
+  'scope.layout:propose': 'Propor mudanças de layout',
+  'scope.layout:propose.hint':
+    'Sugere configurações de widgets, a organização do Resumo e as colunas dos grupos. Precisa da sua aprovação.',
+  'scope.settings:propose': 'Propor mudanças de configuração',
+  'scope.settings:propose.hint':
+    'Sugere tipos de link e se novos cards podem monitorar endereços privados. Precisa da sua aprovação.',
+  'scope.incidents:report': 'Propor incidentes reportados',
+  'scope.incidents:report.hint':
+    'Sugere abrir um incidente manualmente, o que notifica seus canais quando você aprova.',
   'scope.discovery:read': 'Ler sugestões Docker',
   'scope.discovery:read.hint': 'Lê sugestões da descoberta Docker quando ativada.',
   'agents.batchConflict':
@@ -386,8 +422,21 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.approvedCount': '{count} aprovadas',
   'agents.open': 'Abrir {name}',
   'agents.canRead': 'Pode ler',
-  'agents.canSuggest': 'Pode sugerir (você sempre revisa)',
+  'agents.canSuggest': 'Pode sugerir (você revisa, exceto o permitido abaixo)',
   'agents.suggestNone': 'Nada. Este agente só lê.',
+  'agents.autoApproval': 'Aplicar sem revisão',
+  'agents.autoApprovalHint':
+    'Desligado por padrão. Só valem mudanças que o Homora consegue desfazer exatamente; exclusões, credenciais, publicação e incidentes sempre esperam por você. No máximo {limit} por hora, cada uma listada nas suas notificações com Desfazer.',
+  'agents.autoApproval.organization': 'Organização',
+  'agents.autoApproval.organization.hint':
+    'Renomear páginas e grupos, ordenar cards, adicionar tags e favoritos.',
+  'agents.autoApproval.acknowledgement': 'Reconhecimentos',
+  'agents.autoApproval.acknowledgement.hint':
+    'Reconhecer um incidente que ninguém reconheceu ainda.',
+  'agents.autoApproval.layout': 'Layout',
+  'agents.autoApproval.layout.hint': 'Organizar o Resumo e definir colunas de grupos.',
+  'agents.autoApprovalLoadError': 'Não foi possível carregar as configurações de aprovação.',
+  'agents.autoApprovalSaveError': 'Não foi possível salvar as configurações de aprovação.',
   'agents.recentActivity': 'Atividade recente',
   'agents.activityEmpty':
     'Nada registrado ainda. As consultas não são registradas; as sugestões e as revisões são.',

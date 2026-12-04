@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AGENT_SCOPES } from '../agents/agent-scopes.js';
 import { integrationTools } from '@homora/integrations/backend/mcp';
 import type { McpRuntimeContext } from './tool-context.js';
+import { CONFIGURATION_TOOLS } from './configuration-proposal-tools.js';
 
 export function registerMcpCapabilitiesTool(
   server: McpServer,
@@ -54,6 +55,11 @@ export function registerMcpCapabilitiesTool(
           'get_group',
           'list_group_services',
           'get_service_status',
+          'search',
+          'get_monitoring_coverage',
+          'get_service_insights',
+          'get_onboarding_status',
+          'get_homora_version',
         ].map((name) => ({
           name,
           scopes: ['services:read'],
@@ -61,8 +67,20 @@ export function registerMcpCapabilitiesTool(
         { name: 'list_probes', scopes: ['probes:read'] },
         { name: 'propose_probe', scopes: ['probes:propose'] },
         { name: 'propose_acknowledgement', scopes: ['incidents:propose'] },
-        { name: 'propose_incident_update', scopes: ['incidents:propose'] },
-        ...['list_incidents', 'get_incident'].map((name) => ({ name, scopes: ['incidents:read'] })),
+        {
+          name: 'propose_incident_update',
+          scopes: ['incidents:propose'],
+        },
+        {
+          name: 'propose_incident_report',
+          scopes: ['incidents:report'],
+        },
+        ...[
+          'list_incidents',
+          'get_incident',
+          'get_operational_summary',
+          'list_acknowledgements',
+        ].map((name) => ({ name, scopes: ['incidents:read'] })),
         { name: 'investigate_incident', scopes: ['incidents:read', 'services:read'] },
         { name: 'list_notification_channels', scopes: ['notifications:read'] },
         ...['list_agents', 'get_agent'].map((name) => ({ name, scopes: ['agents:read'] })),
@@ -81,6 +99,7 @@ export function registerMcpCapabilitiesTool(
           scopes: ['proposals:create'],
         })),
         { name: 'propose_group_change', scopes: ['groups:propose'] },
+        ...CONFIGURATION_TOOLS.map(({ name, scope }) => ({ name, scopes: [scope] })),
         { name: 'propose_page_change', scopes: ['organization:propose'] },
         { name: 'propose_service_tags', scopes: ['organization:propose'] },
         { name: 'propose_resource_link', scopes: ['organization:propose'] },
@@ -93,7 +112,9 @@ export function registerMcpCapabilitiesTool(
         { name: 'list_widgets', scopes: ['widgets:read'] },
         { name: 'list_page_widgets', scopes: ['widgets:read'] },
         { name: 'propose_widget_change', scopes: ['widgets:propose'] },
+        { name: 'get_widget_data', scopes: ['widgets:read'] },
         { name: 'list_integrations', scopes: ['integrations:read'] },
+        { name: 'list_integration_catalog', scopes: ['integrations:read'] },
         ...['get_integration_status', 'test_connection'].map((name) => ({
           name,
           scopes: ['integrations:read'],
@@ -108,6 +129,7 @@ export function registerMcpCapabilitiesTool(
           scopes: ['discovery:read'],
         })),
         { name: 'propose_docker_push_card', scopes: ['discovery:read', 'proposals:create'] },
+        { name: 'propose_discovered_cards', scopes: ['discovery:read', 'proposals:create'] },
         {
           name: 'list_discovery_suggestions',
           scopes: ['discovery:read'],
@@ -142,6 +164,11 @@ export function registerMcpCapabilitiesTool(
           {
             name: 'propose_batch',
             requiredScopes: ['scope for each item'],
+            available: Boolean(proposalAuthor()),
+          },
+          {
+            name: 'propose_revert',
+            requiredScopes: ['scope of the reverted change'],
             available: Boolean(proposalAuthor()),
           },
         ],

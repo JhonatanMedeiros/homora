@@ -10,6 +10,7 @@ export {
   createServiceConfiguration,
 } from './service-configuration.js';
 export { DependencyError, createServiceDependencies } from './service-dependencies.js';
+export { createServiceLinkConfiguration } from './service-link-configuration.js';
 export { type LinkTypeFailure } from './service-link-configuration.js';
 export { type TagStore, createTagStore, normalizeTags } from './service-tags.js';
 export {

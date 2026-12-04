@@ -146,6 +146,9 @@ export const ERROR_MESSAGES = {
   'proposal-not-stale': 'The proposal is already up to date.',
   'batch-conflict': 'The changes in this batch conflict. No changes were applied.',
   'config-changed': 'The configuration changed. Review it again.',
+  'revert-superseded':
+    'This was changed again since it was approved, so it cannot be undone automatically.',
+  'revert-unsupported': 'This change cannot be undone automatically.',
   'invalid-weather-provider': 'Unsupported weather provider.',
   'weather-provider-keyless': 'This weather provider does not use an API key.',
   'invalid-weather-api-key': 'Provide a valid weather API key.',
