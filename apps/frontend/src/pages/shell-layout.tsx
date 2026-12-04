@@ -1,7 +1,9 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { AlertsBell } from '@/features/shell/alerts-bell';
 import { useBrowseState } from '@/features/workspace/use-browse-state';
-import { useLocation, useNavigate } from 'react-router';
+import { Outlet, useNavigate } from 'react-router';
+import type { ShellContext, ShellPlace } from './shell-context';
+import type { FocusRequest } from './services-page';
 import { AppShell } from '@/features/shell/app-shell';
 import { PageTabs } from '@/features/workspace/home-pages/page-tabs';
 import { CommandPalette } from '@/features/shell/command-palette';
@@ -14,73 +16,42 @@ import { useCustomCss } from '@/features/settings/use-custom-css';
 import { useProfile } from '@/features/settings/account/use-profile';
 import { useTheme } from '@/hooks/use-theme';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
-import { isHomeSection, navPath, type NavId, type Tab } from '@/features/shell/app-nav';
+import { isHomeSection, navPath, type NavId } from '@/features/shell/app-nav';
 import { ShellHealth } from '@/features/workspace/shell-health';
 import { t } from '@/i18n';
 import { Button } from '@homora/ui/button';
 import { settingsPath } from '@/features/settings/sections';
 import { useServices } from '@/features/catalog/use-services';
-import { ServicesPage, type FocusRequest } from '@/pages/services-page';
-import { HomePage } from '@/pages/home-page';
-import { MaintenancePage } from '@/pages/maintenance-page';
-import { ServiceDetailPage } from '@/pages/service-detail-page';
-import { SectionSkeleton } from '@/components/skeletons';
 
-const SettingsPage = lazy(() =>
-  import('@/pages/settings-page').then((module) => ({ default: module.SettingsPage })),
-);
-const Agents = lazy(() =>
-  import('@/features/agents/agents').then((module) => ({ default: module.Agents })),
-);
-const AccountPage = lazy(() =>
-  import('@/pages/account-page').then((module) => ({ default: module.AccountPage })),
-);
-const ProbesPage = lazy(() =>
-  import('@/pages/probes-page').then((module) => ({ default: module.ProbesPage })),
-);
-const ActivityPage = lazy(() =>
-  import('@/pages/activity-page').then((module) => ({ default: module.ActivityPage })),
-);
-const IntegrationsPage = lazy(() =>
-  import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
-);
-
-export function DashboardPage({
-  onLogout,
-  tab,
-  form = null,
-  valid = true,
-  detail = null,
-  token,
-  setToken,
-}: {
+type Session = {
   onLogout: () => void;
+  /** An agent token shown once, kept while its dialog is open; leaving the page warns. */
   token: string;
   setToken: (token: string) => void;
-  tab: Tab;
-  form?: 'new' | number | null;
-  valid?: boolean;
-  detail?: number | null;
-}) {
+};
+
+export function ShellLayout({ place, onLogout, token, setToken }: Session & { place: ShellPlace }) {
+  const { tab, valid } = place;
+  const detail = place.detail && valid;
   const routerNavigate = useNavigate();
-  const location = useLocation();
   const navigate = (path: string, replace = false) => routerNavigate(path, { replace });
   const data = useServices();
   const browse = useBrowseState(data.activePageId);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const { toggleTheme } = useTheme();
-  const { profile, failed: profileFailed, setProfile } = useProfile();
+  const profileState = useProfile();
+  const { profile } = profileState;
   const viewPrefs = useViewPreferences();
   // Fetches the instance appearance and applies it to the page.
   useAppearance();
   // Adds the custom stylesheet unless this tab is in safe mode (?safe=1).
   useCustomCss();
 
-  const mapView = tab === 'services' && detail === null && viewPrefs.arrange === 'map';
+  const mapView = tab === 'services' && !detail && viewPrefs.arrange === 'map';
   const active: NavId = mapView ? 'map' : tab;
   /** The pages apply to the Summary and to the Services view. */
-  const paged = valid && detail === null && (tab === 'home' || tab === 'services');
+  const paged = valid && !detail && (tab === 'home' || tab === 'services');
 
   const go = (id: NavId) => {
     // The map is an arrangement of Services: choosing it, or leaving it, changes that preference.
@@ -114,17 +85,25 @@ export function DashboardPage({
     },
   });
 
-  const section = (page: ReactNode) => (
-    <Suspense fallback={<SectionSkeleton label={t('common.loading')} />}>{page}</Suspense>
-  );
+  const context: ShellContext = {
+    data,
+    browse,
+    navigate,
+    addService,
+    focusRequest,
+    clearFocusRequest: () => setFocusRequest(null),
+    profile: profileState,
+    token,
+    setToken,
+  };
 
   return (
     <AppShell
       tab={tab}
       active={active}
-      detail={detail !== null}
+      detail={detail}
       title={
-        !valid || detail !== null
+        !valid || detail
           ? undefined
           : tab === 'home'
             ? t('home.title')
@@ -173,7 +152,7 @@ export function DashboardPage({
           );
         }}
       />
-      {data.loaded && (!isHomeSection(tab) || detail !== null) && (
+      {data.loaded && (!isHomeSection(tab) || detail) && (
         <ShellHealth data={data} navigate={navigate} />
       )}
       <ShortcutsDialog
@@ -200,8 +179,10 @@ export function DashboardPage({
         onGoToCard={(service) => {
           // The card only exists in the Services view, arranged by group.
           if (viewPrefs.arrange !== 'group') viewPrefs.setArrange('group');
-          if (tab !== 'services' || detail !== null) navigate('/services');
-          data.selectPage(data.pageIdOf(service.category));
+          data.selectPage(
+            data.pageIdOf(service.category),
+            tab !== 'services' || detail ? '/services' : undefined,
+          );
           setFocusRequest((previous) => ({ id: service.id, nonce: (previous?.nonce ?? 0) + 1 }));
         }}
         view={viewPrefs.view}
@@ -210,65 +191,7 @@ export function DashboardPage({
         onShowDescriptionsChange={viewPrefs.setShowDescriptions}
       />
       {valid ? (
-        detail === null ? (
-          tab === 'home' ? (
-            <HomePage
-              data={data}
-              browse={browse}
-              navigate={navigate}
-              onEditService={(id, formSection) =>
-                routerNavigate(`/manage/services/${id}/edit`, { state: { section: formSection } })
-              }
-            />
-          ) : tab === 'maintenance' ? (
-            <MaintenancePage data={data} browse={browse} navigate={navigate} />
-          ) : tab === 'services' ? (
-            <ServicesPage
-              data={data}
-              browse={browse}
-              focusRequest={focusRequest}
-              onFocusHandled={() => setFocusRequest(null)}
-              formRoute={form}
-              formSection={location.state?.section === 'access' ? 'access' : undefined}
-              navigate={navigate}
-              onAddService={addService}
-            />
-          ) : tab === 'integrations' ? (
-            section(<IntegrationsPage onImported={data.refresh} />)
-          ) : tab === 'probes' ? (
-            section(<ProbesPage />)
-          ) : tab === 'activity' ? (
-            section(<ActivityPage />)
-          ) : tab === 'account' ? (
-            section(
-              <AccountPage profile={profile} failed={profileFailed} onProfileChange={setProfile} />,
-            )
-          ) : tab === 'settings' ? (
-            section(<SettingsPage onImported={data.refresh} />)
-          ) : (
-            section(
-              <Agents
-                services={data.services}
-                onApplied={data.refresh}
-                token={token}
-                setToken={setToken}
-                onSetupConnection={(draft) =>
-                  routerNavigate('/manage/integrations', { state: { connectionDraft: draft } })
-                }
-              />,
-            )
-          )
-        ) : (
-          <ServiceDetailPage
-            key={detail}
-            id={detail}
-            services={data.services}
-            loaded={data.loaded}
-            statuses={data.statuses}
-            blockedIds={data.blockedIds}
-            navigate={navigate}
-          />
-        )
+        <Outlet context={context} />
       ) : (
         <section>
           <h1 className="text-3xl">{t('route.notFound')}</h1>

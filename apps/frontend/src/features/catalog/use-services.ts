@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type SetStateAction } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import type { HostLink, Service } from '@homora/shared';
 import { groups, pages as pageRoutes, services as serviceRoutes } from '@homora/contracts';
 import { byPosition, isPrivateHost, type ServiceGroup } from '@/lib/services';
@@ -9,17 +10,22 @@ import { invalidate, setApiData, useApiQuery } from '@/lib/server-state';
 
 const collator = compareText;
 const PAGE_KEY = 'homora-page';
+/** The search parameter that names the Home page on screen, so a link or Back reopens it. */
+export const PAGE_PARAM = 'page';
+
+function pageNumber(value: string | null): number | null {
+  const number = Number(value);
+  return value && Number.isSafeInteger(number) && number > 0 ? number : null;
+}
 
 function storedPage(): number | null {
   try {
-    const value = Number(localStorage.getItem(PAGE_KEY));
-    return Number.isSafeInteger(value) && value > 0 ? value : null;
+    return pageNumber(localStorage.getItem(PAGE_KEY));
   } catch {
     return null;
   }
 }
 
-/** Services screen data: list, groups, availability, and the ordering of both. */
 const listedEvery = (
   next: SetStateAction<Service[]> | SetStateAction<ServiceGroup[]>,
   current: unknown[],
@@ -36,7 +42,11 @@ export function useServices() {
   const groupRows = useMemo(() => groupQuery.data ?? [], [groupQuery.data]);
   const pages = useMemo(() => pageQuery.data ?? [], [pageQuery.data]);
   const statuses = useMemo(() => statusQuery.data ?? {}, [statusQuery.data]);
-  const [chosenPage, setChosenPage] = useState<number | null>(storedPage);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The URL names the page; without one, the page last chosen in this browser.
+  const chosenPage =
+    pageNumber(new URLSearchParams(location.search).get(PAGE_PARAM)) ?? storedPage();
   const [cleared, setCleared] = useState(0);
   const loaded = serviceQuery.data !== undefined;
   // A failed reload keeps the cards on screen with the error; a later success clears it.
@@ -129,14 +139,20 @@ export function useServices() {
   const activePageId = pages.some((page) => page.id === chosenPage)
     ? (chosenPage as number)
     : (pages[0]?.id ?? 0);
-  const selectPage = useCallback((id: number) => {
-    setChosenPage(id);
-    try {
-      localStorage.setItem(PAGE_KEY, String(id));
-    } catch {
-      /* storage unavailable: the choice lasts until the tab closes */
-    }
-  }, []);
+  /** Shows a page, here or at `pathname`, and remembers it for the next visit. */
+  const selectPage = useCallback(
+    (id: number, pathname = location.pathname) => {
+      try {
+        localStorage.setItem(PAGE_KEY, String(id));
+      } catch {
+        /* storage unavailable: the URL still carries the choice */
+      }
+      const search = new URLSearchParams(pathname === location.pathname ? location.search : '');
+      search.set(PAGE_PARAM, String(id));
+      navigate({ pathname, search: `?${search}` });
+    },
+    [location.pathname, location.search, navigate],
+  );
   /** The page a group is on; a group without a row (cards only) sits on the first page. */
   const pageIdOf = useCallback(
     (category: string) =>

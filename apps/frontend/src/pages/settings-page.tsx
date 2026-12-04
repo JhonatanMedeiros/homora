@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link, matchPath, useLocation } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
 import {
   Item,
@@ -32,8 +32,7 @@ import { t } from '@/i18n';
  * from the palette.
  */
 export function SettingsPage({ onImported }: { onImported: () => void | Promise<void> }) {
-  const { pathname } = useLocation();
-  const param = matchPath('/manage/settings/:section', pathname)?.params.section;
+  const param = useParams().section;
   const open: SettingsSection | null = isSettingsSection(param) ? param : null;
   // Wide screens always show a subpage; phones show the list until one is chosen.
   const current = open ?? 'appearance';

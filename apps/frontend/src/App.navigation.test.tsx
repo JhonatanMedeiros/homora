@@ -379,3 +379,45 @@ it('keeps the shortcuts inert on the login screen and the public status page', a
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByPlaceholderText(SEARCH_BOX)).toBeNull();
 });
+
+it('keeps every other old management link working', async () => {
+  stubSignedIn();
+  for (const [old, now] of [
+    ['/manage', '/manage/integrations'],
+    ['/manage/services', '/services'],
+    ['/manage/settings/monitoring', '/manage/settings/alerts'],
+  ]) {
+    window.history.replaceState(null, '', old);
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe(now));
+    cleanup();
+  }
+});
+
+it('names the Home page in the URL, so a link and Back reopen it', async () => {
+  const signedIn = stubSignedIn();
+  const pages = [
+    { id: 1, name: 'Casa', position: 0, groups: 0, widgets: 0 },
+    { id: 2, name: 'Laboratório', position: 1, groups: 0, widgets: 0 },
+  ];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) =>
+      url === '/api/pages' ? { ok: true, json: async () => pages } : signedIn(url, init),
+    ),
+  );
+  const activePage = () =>
+    document.querySelector('[data-homora="page-tabs"] [data-page-tab][aria-current="page"]')
+      ?.textContent;
+  window.history.replaceState(null, '', '/services?page=2');
+  render(<App />);
+  await waitFor(() => expect(activePage()).toContain('Laboratório'));
+
+  fireEvent.click(screen.getByRole('button', { name: /^Casa/ }));
+  await waitFor(() => expect(activePage()).toContain('Casa'));
+  expect(window.location.pathname).toBe('/services');
+  expect(new URLSearchParams(window.location.search).get('page')).toBe('1');
+
+  window.history.back();
+  await waitFor(() => expect(activePage()).toContain('Laboratório'));
+});

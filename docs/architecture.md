@@ -144,7 +144,11 @@ policy live in `@homora/checks`; `network/` re-exports them. See
 
 ## Frontend
 
-`pages/` compose routes. `features/<domain>/` own one product area's presentation. `components/`,
+`src/app-routes.tsx` holds the route tree: the legacy redirects, then the shell (`pages/shell-layout.tsx`)
+as a layout route whose pages are its children. The shell loads the services once and hands them,
+with the browse filters and the profile, to the page through the outlet context (`useShell`). The
+Home page on screen is the `page` search parameter, with the page last chosen in the browser as the
+default. `pages/` compose routes. `features/<domain>/` own one product area's presentation. `components/`,
 `hooks/` and `lib/` do not import a feature or a page. A feature does not import a page. Oxlint
 enforces those edges.
 
