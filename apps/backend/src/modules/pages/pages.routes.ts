@@ -79,9 +79,10 @@ export function registerPageRoutes(
   registerRoute(app, routes.setGroupPage, async ({ params, body, request, reply }) => {
     const result = pages.setGroupPage(params.id, body.pageId);
     if (!result.ok)
-      return reply
-        .code(404)
-        .send(errorBody(pages.find(body.pageId) ? 'group-not-found' : 'page-not-found'));
+      return reply.code(404).send(
+        // oxlint-disable-next-line unicorn/prefer-array-some -- find is the page lookup, not Array#find
+        errorBody(pages.find(body.pageId) ? 'group-not-found' : 'page-not-found'),
+      );
     await record(request, `group-moved:${result.value.name}>${result.value.page}`);
   });
 }

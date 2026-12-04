@@ -25,7 +25,13 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
     data: MonitoringCertificates | null;
     failed: boolean;
     now: number;
-  }>({ key, data: null, failed: false, now: Date.now() });
+  }>({
+    key,
+    data: null,
+    failed: false,
+    // oxlint-disable-next-line react/purity -- the first reading is stamped at render
+    now: Date.now(),
+  });
   useEffect(() => {
     let active = true;
     let controller: AbortController | undefined;

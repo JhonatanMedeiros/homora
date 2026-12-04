@@ -50,7 +50,7 @@ import {
 export function withinParseBudget(content: string): boolean {
   let openers = 0;
   for (let i = 0; i < content.length; i++) {
-    const c = content.charCodeAt(i);
+    const c = content.codePointAt(i);
     if ((c === 91 || c === 123) && ++openers > MAX_FLOW_OPENERS) return false;
   }
   return true;

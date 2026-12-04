@@ -56,6 +56,7 @@ function classifyEntry(
 export function DomainExpiryContent({
   config,
   reading,
+  // oxlint-disable-next-line react/purity -- callers omit now to mean the time of this render
   now = Date.now(),
 }: {
   config: DomainExpiryConfig;

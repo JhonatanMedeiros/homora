@@ -71,8 +71,8 @@ export function usePasskeysForm({
     if (count !== undefined) onCountChange?.(count);
   }, [count, onCountChange]);
 
-  const reset = (next: Stage = { name: 'idle' }) => {
-    setStage(next);
+  const reset = (next?: Stage) => {
+    setStage(next ?? { name: 'idle' });
     setName('');
     setPassword('');
     setError('');

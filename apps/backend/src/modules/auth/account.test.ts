@@ -20,8 +20,14 @@ async function setup(sessionOnly = false) {
     method: 'GET' | 'POST' | 'PATCH',
     url: string,
     payload?: InjectOptions['payload'],
-    headers: Record<string, string> = { cookie },
-  ) => app.inject({ method, url, payload, headers: { origin: ORIGIN, ...headers } });
+    headers?: Record<string, string>,
+  ) =>
+    app.inject({
+      method,
+      url,
+      payload,
+      headers: { origin: ORIGIN, ...(headers ?? { cookie }) },
+    });
   return { database, auth, app, cookie, call };
 }
 

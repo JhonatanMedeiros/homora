@@ -95,6 +95,7 @@ export function createPageWidgets(
       return done(saved(current.id));
     },
     remove(id: number | null) {
+      // oxlint-disable-next-line unicorn/prefer-array-some -- find is the store lookup, not Array#find
       if (id === null || !store.find(id)) return failed('widget-not-found');
       transaction(() => store.remove(id));
       return done(null);

@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { reversed } from '@homora/utils';
 import { describe, expect, it } from 'vitest';
 import { createProposalService } from './index.js';
 import { CARD_SCHEMA } from '../../../test-support/test-card-schema.js';
@@ -165,11 +166,13 @@ describe('managed proposals', () => {
       expect(db.prepare("SELECT position FROM service_groups WHERE name='New'").get()).toEqual({
         position: 4,
       });
-      const names = (
-        db.prepare('SELECT name FROM service_groups ORDER BY position').all() as { name: string }[]
-      )
-        .map((row) => row.name)
-        .reverse();
+      const names = reversed(
+        (
+          db.prepare('SELECT name FROM service_groups ORDER BY position').all() as {
+            name: string;
+          }[]
+        ).map((row) => row.name),
+      );
       const reorder = api.proposeManaged(agent.id, {
         kind: 'group',
         change: { op: 'reorder', names },

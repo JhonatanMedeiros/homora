@@ -16,6 +16,7 @@ import {
   uptimeServicesOf,
   uptimeSummarizerOf,
 } from './uptime.js';
+import { reversed } from '@homora/utils';
 
 // The history and its aggregates stay SQL (ADR 0050); their rows are checked here.
 const historyRows = z.array(
@@ -202,17 +203,16 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const failing = run > 0;
       const lastSuccess = events.find((event) => event.status === 'available');
       return {
-        recent: events
-          .slice(0, FAILURE_DETAIL_BARS)
-          .reverse()
-          .map(({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) => ({
+        recent: reversed(events.slice(0, FAILURE_DETAIL_BARS)).map(
+          ({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) => ({
             observedAt,
             status,
             reason,
             httpStatus,
             latencyMs,
             ...(expectedStatus ? { expectedStatus } : {}),
-          })),
+          }),
+        ),
         failingSince: failing ? (events[run - 1]?.observedAt ?? null) : null,
         // The outage began before the checks that were read, so `failingSince` is a lower bound.
         failingSinceIsApproximate: failing && run === events.length,

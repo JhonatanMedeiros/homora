@@ -195,6 +195,8 @@ export function startProbe(session: Session, everyMs = 20) {
   let running = true;
   const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
   const loop = (async () => {
+    // `stop()` clears `running` from outside this probe loop.
+    // oxlint-disable-next-line eslint/no-unmodified-loop-condition
     while (running) {
       const startedAt = process.hrtime.bigint();
       try {

@@ -22,15 +22,20 @@ describe('API authentication', () => {
     return {
       localApp,
       sqlite: getSqliteHandle(db.db),
-      signIn: (password: string, headers: Record<string, string> = { origin }) =>
+      signIn: (password: string, headers?: Record<string, string>) =>
         localApp.inject({
           method: 'POST',
           url: '/api/auth/sign-in/email',
-          headers,
+          headers: headers ?? { origin },
           payload: { email: account.email, password },
         }),
-      setup: (headers: Record<string, string> = { origin }, payload: object = account) =>
-        localApp.inject({ method: 'POST', url: '/api/auth/setup', headers, payload }),
+      setup: (headers?: Record<string, string>, payload: object = account) =>
+        localApp.inject({
+          method: 'POST',
+          url: '/api/auth/setup',
+          headers: headers ?? { origin },
+          payload,
+        }),
       done: async () => {
         await localApp.close();
         db.close();

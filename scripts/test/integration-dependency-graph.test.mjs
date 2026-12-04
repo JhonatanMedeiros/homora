@@ -39,12 +39,12 @@ test('detects indirect workspace dependencies and source imports, and handles cy
   const root = await mkdtemp(join(tmpdir(), 'homora-graph-'));
   try {
     for (const parent of ['apps', 'packages']) await mkdir(join(root, parent));
-    async function workspace(parent, dir, name, dependencies = {}) {
+    const workspace = async (parent, dir, name, dependencies = {}) => {
       const folder = join(root, parent, dir);
       await mkdir(join(folder, 'src'), { recursive: true });
       await writeFile(join(folder, 'package.json'), JSON.stringify({ name, dependencies }));
       return folder;
-    }
+    };
     const sdk = await workspace('packages', 'integrations', '@homora/integrations', {
       '@homora/middle': 'workspace:*',
     });

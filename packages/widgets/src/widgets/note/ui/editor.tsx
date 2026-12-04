@@ -12,20 +12,18 @@ export function Editor({
   const { t } = useWidgetHost();
   const setConfig = (patch: Partial<NoteConfig>) => onChange({ ...config, ...patch });
   return (
-    <>
-      <Field>
-        <FieldLabel htmlFor="pw-note">{t('pageWidgets.noteText')}</FieldLabel>
-        <Textarea
-          id="pw-note"
-          rows={6}
-          maxLength={MAX_NOTE_LENGTH}
-          value={config.text}
-          onChange={(event) => setConfig({ text: event.target.value })}
-        />
-        <p className="text-xs text-muted-foreground">
-          {t('pageWidgets.noteHint', { max: MAX_NOTE_LENGTH })}
-        </p>
-      </Field>
-    </>
+    <Field>
+      <FieldLabel htmlFor="pw-note">{t('pageWidgets.noteText')}</FieldLabel>
+      <Textarea
+        id="pw-note"
+        rows={6}
+        maxLength={MAX_NOTE_LENGTH}
+        value={config.text}
+        onChange={(event) => setConfig({ text: event.target.value })}
+      />
+      <p className="text-xs text-muted-foreground">
+        {t('pageWidgets.noteHint', { max: MAX_NOTE_LENGTH })}
+      </p>
+    </Field>
   );
 }

@@ -143,7 +143,7 @@ export function useServicePageModel({
     }))
     .filter(
       (group) =>
-        group.items.length ||
+        group.items.length > 0 ||
         (selected === null && activeStatusFilter === 'all' && activeTag === null),
     );
 

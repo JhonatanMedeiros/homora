@@ -65,7 +65,7 @@ export async function workspaceGraph(root) {
         true,
         ts.ScriptKind.TSX,
       );
-      function add(specifier) {
+      const add = (specifier) => {
         if (!specifier) return;
         const target =
           specifier.startsWith('.') || specifier.startsWith('/')
@@ -75,8 +75,8 @@ export async function workspaceGraph(root) {
                 (item) => specifier === item.name || specifier.startsWith(`${item.name}/`),
               )?.name;
         if (target && target !== workspace.name) edges.add(target);
-      }
-      function visit(node) {
+      };
+      const visit = (node) => {
         if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
           add(literal(node.moduleSpecifier));
         if (
@@ -86,7 +86,7 @@ export async function workspaceGraph(root) {
         )
           add(literal(node.arguments[0]));
         ts.forEachChild(node, visit);
-      }
+      };
       visit(source);
     }
   }

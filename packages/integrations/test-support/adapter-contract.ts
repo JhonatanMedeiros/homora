@@ -233,9 +233,10 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           expectGeneric(await rejection(adapter));
         }
       });
-      if (fixtures.echoSecret)
-        for (const secret of secrets)
-          it('never returns a secret echoed by the remote service', async () => {
+      for (const secret of secrets)
+        it.skipIf(!fixtures.echoSecret)(
+          'never returns a secret echoed by the remote service',
+          async () => {
             const { adapter } = respond({ status: 200, body: fixtures.echoSecret!(secret) });
             try {
               const data = await adapter.collect(validConfig);
@@ -243,7 +244,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
             } catch (error) {
               expectGeneric(error instanceof Error ? error.message : String(error));
             }
-          });
+          },
+        );
       const statuses = [
         ...(options.authenticated === false ? [] : [401, 403]),
         404,
@@ -269,13 +271,12 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           if (sanitizes) expect(text).not.toBe(message);
         }
       });
-      if (sanitizes)
-        it('does not forward text thrown by the transport', async () => {
-          const adapter = options.create(async () => {
-            throw new Error(`failed ${secrets.join(' ')} ${REMOTE_BODY_MARKER}`);
-          });
-          expectGeneric(await rejection(adapter));
+      it.skipIf(!sanitizes)('does not forward text thrown by the transport', async () => {
+        const adapter = options.create(async () => {
+          throw new Error(`failed ${secrets.join(' ')} ${REMOTE_BODY_MARKER}`);
         });
+        expectGeneric(await rejection(adapter));
+      });
       it('rejects an invalid-JSON signal from the transport', async () => {
         const adapter = options.create(async () => {
           throw new Error('Invalid JSON response.');

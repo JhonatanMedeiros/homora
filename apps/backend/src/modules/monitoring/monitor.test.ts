@@ -1,3 +1,4 @@
+import { findLast } from '@homora/utils';
 import { describe, expect, it, vi } from 'vitest';
 import {
   classify,
@@ -478,7 +479,7 @@ describe('monitor logging', () => {
     healthy = true;
     clock += 120_000;
     await monitor.run(true);
-    expect(lines.filter((line) => line.msg.startsWith('service ')).at(-1)).toMatchObject({
+    expect(findLast(lines, (line) => line.msg.startsWith('service '))).toMatchObject({
       level: 'info',
       msg: 'service unavailable -> available: responding',
     });

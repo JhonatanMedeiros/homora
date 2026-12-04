@@ -13,8 +13,8 @@ export default defineConfig(({ mode }) => {
       throw new Error('Invalid port in configuration.');
     return port;
   };
-  const port = parsePort(env.HOMORA_WEB_PORT, 5173),
-    apiPort = parsePort(env.HOMORA_API_PORT, 3000);
+  const apiPort = parsePort(env.HOMORA_API_PORT, 3000),
+    port = parsePort(env.HOMORA_WEB_PORT, 5173);
   if (port === apiPort) throw new Error('API and web interface ports must be different.');
   return {
     plugins: [

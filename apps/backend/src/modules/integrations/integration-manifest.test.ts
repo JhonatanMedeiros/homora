@@ -133,8 +133,11 @@ describe('interpreter bounds', () => {
   const run = (manifest: IntegrationManifest, config: Record<string, string>, body: unknown) =>
     createManifestAdapter(manifest, async () => ({ status: 200, body })).collect(config);
   const extract = (step: IntegrationManifest['extract'][number], body: unknown) => {
-    const manifest = { ...clone(jellyfinManifest), extract: [step] };
-    manifest.display = { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] };
+    const manifest = {
+      ...clone(jellyfinManifest),
+      extract: [step],
+      display: { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] },
+    };
     return run(manifest, { url: 'https://j.test' }, body);
   };
   it('rejects numbers outside their bounds and non-finite numbers', async () => {

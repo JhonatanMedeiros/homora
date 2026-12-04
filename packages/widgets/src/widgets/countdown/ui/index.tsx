@@ -48,7 +48,7 @@ export function Countdown({ config }: { config: CountdownConfig }) {
         {extra}
       </span>
       <time dateTime={result.target.toISOString()} className="text-sm text-muted-foreground">
-        {date} ({config.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone})
+        {date} ({config.timeZone || new Intl.DateTimeFormat().resolvedOptions().timeZone})
       </time>
     </div>
   );

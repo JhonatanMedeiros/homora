@@ -1,3 +1,4 @@
+import { reversed } from '@homora/utils';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createAppTestContext } from './test-support/app-test-context.js';
 import { integrationDefinitions } from '@homora/integrations';
@@ -266,14 +267,14 @@ describe('Services API', () => {
     const groups = (
       await app.inject({ method: 'GET', url: '/api/groups', headers: { cookie } })
     ).json() as { name: string }[];
-    const reversed = groups.map((group) => group.name).reverse();
+    const names = reversed(groups.map((group) => group.name));
     expect(
       (
         await app.inject({
           method: 'PUT',
           url: '/api/groups/order',
           headers,
-          payload: { names: reversed },
+          payload: { names },
         })
       ).statusCode,
     ).toBe(200);
@@ -283,7 +284,7 @@ describe('Services API', () => {
           name: string;
         }[]
       ).map((group) => group.name),
-    ).toEqual(reversed);
+    ).toEqual(names);
     expect(
       (
         await app.inject({

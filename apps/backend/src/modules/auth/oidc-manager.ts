@@ -100,7 +100,6 @@ export function createOidcManager({
         return unseal(sealed, schema);
       } catch {
         unreadable = true;
-        return;
       }
     };
     const provider = read(current?.provider, providerSchema);

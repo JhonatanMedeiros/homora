@@ -179,17 +179,18 @@ export function IncidentInvestigationDialog({
                         )}
                       <span>
                         {t('investigation.evidence')}{' '}
-                        {item.evidenceIds.map((id, index) => (
-                          <span key={id}>
-                            {index > 0 && ', '}
-                            <a className="underline" href={`#evidence-${id}`}>
-                              {id}
-                              {facts.find((fact) => fact.id === id)
-                                ? ` · ${monitorName(facts.find((fact) => fact.id === id)!.subject.id)}`
-                                : ''}
-                            </a>
-                          </span>
-                        ))}
+                        {item.evidenceIds.map((id, index) => {
+                          const fact = facts.find((entry) => entry.id === id);
+                          return (
+                            <span key={id}>
+                              {index > 0 && ', '}
+                              <a className="underline" href={`#evidence-${id}`}>
+                                {id}
+                                {fact ? ` · ${monitorName(fact.subject.id)}` : ''}
+                              </a>
+                            </span>
+                          );
+                        })}
                       </span>
                     </li>
                   ))}

@@ -1,4 +1,4 @@
-import i18next from 'i18next';
+import { createInstance } from 'i18next';
 import { locales, supportedLocales, type Locale } from '@homora/i18n';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ export { locales };
 export type { Locale };
 export type { MessageKey };
 
-const i18n = i18next.createInstance();
+const i18n = createInstance();
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)

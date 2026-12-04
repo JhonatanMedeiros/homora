@@ -16,18 +16,18 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 - **Format with oxfmt only** (`pnpm exec oxfmt <files>`, from the repository root). Prettier does
   not find this configuration and rewrites quotes and line widths across files.
-- **The pre-commit `oxlint --fix` can break types:** it rewrites `getElementById('id')` to
-  `querySelector('#id')`, which loses the element type. Write
-  `querySelector<HTMLElement>('#id')`.
 - **A commit that moves files can change their code.** The pre-commit hook runs `oxlint --fix` on
   every staged file, so old code that only moved is rewritten too, and has broken types and
   weakened assertions. After such a commit, review the non-import changes and run `pnpm type-check`.
 - **The pre-commit `oxlint --fix` turns `return undefined` into `return;`,** and a bare return at
   the end of a function then counts against `no-useless-return`. A test double that answers
   nothing returns `null`.
-- **`pnpm lint` reports a rule over its allowed count.** Warnings are counted per rule in
-  `scripts/ci/lint-baseline.json`. `pnpm exec oxlint <files>` shows yours; fix them instead of
-  raising the number.
+- **`pnpm lint` reports a rule over its allowed count.** Warnings are counted per file and
+  rule in `scripts/ci/lint-baseline.json`. Moving a warning from one file to another still fails.
+  `pnpm exec oxlint <files>` shows yours; fix them instead of raising the number.
+- **`unicorn/prefer-query-selector` is off.** Its `--fix` rewrites `getElementById` to
+  `querySelector` and drops the element type. Do not turn that rule back on while pre-commit
+  runs `oxlint --fix`.
 - **Splitting a component can add warnings.** Each new piece over 50 lines counts against
   `max-lines-per-function`, constants exported from a `.tsx` file count against
   `only-export-components`, and an inline render prop that returns JSX is an error

@@ -101,11 +101,14 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main().catch((error: unknown) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    await main();
+  } catch (error: unknown) {
     // Configuration messages name fields and entries only; anything else stays generic.
     console.error(
       error instanceof ConfigurationError ? error.message : 'Invalid agent configuration.',
     );
     process.exitCode = 1;
-  });
+  }
+}

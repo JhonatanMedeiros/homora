@@ -8,7 +8,7 @@ function SafeLink({ href, children }: ComponentProps<'a'>) {
       {children}
     </a>
   ) : (
-    <>{children}</>
+    children
   );
 }
 

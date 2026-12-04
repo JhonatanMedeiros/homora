@@ -18,16 +18,27 @@ import {
   rgbToHex,
   sameUrl,
   splitDurationMs,
+  findLast,
+  reversed,
   textDiff,
 } from './index.js';
 import { isValidCaPem } from './node.js';
 
 describe('@homora/utils', () => {
+  it('copies an array in reverse and finds the last match', () => {
+    const values = ['a', 'b', 'c'];
+    expect(reversed(values)).toEqual(['c', 'b', 'a']);
+    expect(values).toEqual(['a', 'b', 'c']);
+    const items = [{ id: 1 }, { id: 2 }, { id: 1 }];
+    expect(findLast(items, (item) => item.id === 1)).toBe(items[2]);
+    expect(findLast(items, (item) => item.id === 3)).toBeUndefined();
+  });
+
   it('detects ASCII control characters', () => {
     expect(hasControlChars('hello world')).toBe(false);
     expect(hasControlChars('hello\nworld')).toBe(true);
     expect(hasControlChars('hello\u0000world')).toBe(true);
-    expect(hasControlChars('hello\x7Fworld')).toBe(true);
+    expect(hasControlChars('hello\u007Fworld')).toBe(true);
   });
 
   it('computes textDiff only when at least 3 characters are shared', () => {

@@ -254,7 +254,9 @@ export function useAgentWorkspace(
   }
 
   const effective = (proposals ?? []).map((proposal) =>
-    (proposal.state === 'pending' || proposal.state === 'stale') && proposal.expiresAt <= Date.now()
+    (proposal.state === 'pending' || proposal.state === 'stale') &&
+    // oxlint-disable-next-line react/purity -- a proposal expires at the time of this render
+    proposal.expiresAt <= Date.now()
       ? { ...proposal, state: 'expired' }
       : proposal,
   );

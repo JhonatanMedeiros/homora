@@ -21,9 +21,11 @@ export function registerMcpHttp(
   origins: Set<string>,
   apiPort: number,
 ) {
-  const hosts = new Set([...origins].map((origin) => new URL(origin).host));
-  hosts.add(`localhost:${apiPort}`);
-  hosts.add(`127.0.0.1:${apiPort}`);
+  const hosts = new Set([
+    ...[...origins].map((origin) => new URL(origin).host),
+    `localhost:${apiPort}`,
+    `127.0.0.1:${apiPort}`,
+  ]);
   void app.register(async (scope) => {
     await scope.register(rateLimit, {
       max: 120,

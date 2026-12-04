@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createDockerPush } from './push.js';
+import { reversed } from '@homora/utils';
 
 describe('Docker push sources', () => {
   it('stores only a token hash and rejects unauthorized, invalid and revoked updates', () => {
@@ -355,7 +356,7 @@ it('does not change the inventory version when Docker reorders containers', () =
       Labels: { 'homora.url': `https://${id}.example.test` },
     }));
     expect(push.ingest(source.token, { containers })).toBe('ok');
-    expect(push.ingest(source.token, { containers: [...containers].reverse() })).toBe('ok');
+    expect(push.ingest(source.token, { containers: reversed(containers) })).toBe('ok');
     expect(push.snapshot(source.id)?.version).toBe(1);
   } finally {
     db.close();

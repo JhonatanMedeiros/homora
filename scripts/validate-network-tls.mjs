@@ -24,11 +24,11 @@ if (!ip) throw new Error('A private, non-loopback IPv4 address is required for t
 const dir = mkdtempSync(join(tmpdir(), 'homora-tls-test-'));
 let server;
 try {
-  const caKey = join(dir, 'ca.key'),
-    ca = join(dir, 'ca.pem'),
-    key = join(dir, 'server.key'),
+  const ca = join(dir, 'ca.pem'),
+    caKey = join(dir, 'ca.key'),
+    cert = join(dir, 'server.pem'),
     csr = join(dir, 'server.csr'),
-    cert = join(dir, 'server.pem');
+    key = join(dir, 'server.key');
   execFileSync(
     'openssl',
     [

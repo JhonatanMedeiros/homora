@@ -177,7 +177,6 @@ export function extractManifestStep(
         );
         out[name] = (out[name] as number) + 1;
       }
-      return;
     }
   }
 }

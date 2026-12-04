@@ -130,6 +130,7 @@ it('sorts with unavailable services first', () => {
   const names = screen
     .getAllByRole('option')
     .map((option) => option.textContent ?? '')
+    // oxlint-disable-next-line unicorn/prefer-array-find -- the assertion needs every matching name
     .filter((text) => /Wiki|Proxmox|Grafana/.test(text));
   expect(names[0]).toContain('Proxmox');
 });

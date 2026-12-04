@@ -1,3 +1,4 @@
+export * from './array.js';
 export * from './color.js';
 export * from './object.js';
 export * from './text.js';

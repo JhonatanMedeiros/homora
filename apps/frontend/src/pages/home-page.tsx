@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import type { Service } from '@homora/shared';
 import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-host';
 import { LoadErrorAlert } from '@/components/load-error-alert';
@@ -40,7 +41,14 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
   const pending = usePendingProposals('summary', true);
   const selection = useDetailsSelection(false);
   const sheetService = services.find((service) => service.id === selection.sheetId) ?? null;
-  const toServices = () => navigate('/services');
+  const toServices = useCallback(() => navigate('/services'), [navigate]);
+  const filterByStatus = useCallback(
+    (filter: StatusFilter) => {
+      browse.setStatusFilter(filter);
+      toServices();
+    },
+    [browse, toServices],
+  );
   const toProbes = () => navigate('/manage/probes');
   const openEntry = (id: number) => {
     if (health.probeIds.has(id)) toProbes();
@@ -112,12 +120,7 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         <ServicesEmpty hasServices={false} onAdd={() => navigate('/manage/services/new')} />
       )}
       {ready && (
-        <WidgetStatusFilterContext.Provider
-          value={(filter) => {
-            browse.setStatusFilter(filter);
-            toServices();
-          }}
-        >
+        <WidgetStatusFilterContext.Provider value={filterByStatus}>
           <SummaryBoard
             key={activePageId}
             pageId={activePageId}

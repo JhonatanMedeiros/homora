@@ -18,7 +18,7 @@ export function splitDurationMs(ms: number): DurationParts {
 export function isTimeZone(value: string): boolean {
   if (!value) return false;
   try {
-    new Intl.DateTimeFormat('en', { timeZone: value });
+    new Intl.DateTimeFormat('en', { timeZone: value }).format();
     return true;
   } catch {
     return false;

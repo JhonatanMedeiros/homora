@@ -128,6 +128,39 @@ export default defineConfig({
     ...ratchet,
     // The JSX runtime is automatic, so React does not need to be in scope.
     'react/react-in-jsx-scope': 'off',
+    // These stay off. A frozen warning budget would not make them rules, and several of the
+    // suggested fixes change behavior or fight the framework.
+    // Size and style counts that will not reach zero.
+    'eslint/max-classes-per-file': 'off',
+    'eslint/max-lines': 'off',
+    'eslint/max-lines-per-function': 'off',
+    // `async` here implements a signature or a Fastify handler. Fastify uses the returned promise.
+    'eslint/require-await': 'off',
+    'oxc/no-async-endpoint-handlers': 'off',
+    // `u` on every expression, and `Number()` in place of parseInt/parseFloat, reject strings the
+    // current calls accept. In-place sort and replace, and querySelector, are rewritten by --fix
+    // into a different operation or a lost element type.
+    'eslint/require-unicode-regexp': 'off',
+    'unicorn/no-array-sort': 'off',
+    'unicorn/prefer-number-coercion': 'off',
+    'unicorn/prefer-query-selector': 'off',
+    'unicorn/prefer-string-replace-all': 'off',
+    // Tests assert through branches. The rule would forbid that shape.
+    'vitest/no-conditional-in-test': 'off',
+    // The adapter harness and the agent package assert through helpers other than `expect`.
+    'vitest/expect-expect': [
+      'error',
+      {
+        assertFunctionNames: [
+          'expect',
+          'expectGeneric',
+          'assert.deepEqual',
+          'assert.equal',
+          'assert.rejects',
+          'assert.throws',
+        ],
+      },
+    ],
     // Rules the previous ESLint setup (recommended + typescript-eslint recommended) enforced.
     'typescript/no-explicit-any': 'error',
     'typescript/no-require-imports': 'error',
@@ -273,6 +306,10 @@ export default defineConfig({
         'react/only-export-components': 'off',
         'react/purity': 'off',
         'react/set-state-in-effect': 'off',
+        // Upstream names a variant prop `size`, which explicit-length-check reads as a collection,
+        // and the context value is the object shadcn passes through.
+        'react/jsx-no-constructed-context-values': 'off',
+        'unicorn/explicit-length-check': 'off',
       },
     },
   ],

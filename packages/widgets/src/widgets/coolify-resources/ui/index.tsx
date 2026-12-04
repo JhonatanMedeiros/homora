@@ -30,11 +30,7 @@ function View({ config }: { config: Config }) {
               </div>
             ))}
           </div>
-        ) : !selected ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t('coolifyResources.error')}
-          </p>
-        ) : (
+        ) : selected ? (
           <>
             {selected.rows.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('coolifyResources.empty')}</p>
@@ -91,6 +87,10 @@ function View({ config }: { config: Config }) {
               </p>
             )}
           </>
+        ) : (
+          <p role="alert" className="text-sm text-destructive">
+            {t('coolifyResources.error')}
+          </p>
         )
       ) : (
         <p>{t('coolifyResources.preview')}</p>

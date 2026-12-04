@@ -55,8 +55,8 @@ export function TwoFactorForm({
     return () => onLockedChange?.(false);
   }, [locked, onLockedChange]);
 
-  const reset = (next: Stage = { name: 'idle' }) => {
-    setStage(next);
+  const reset = (next?: Stage) => {
+    setStage(next ?? { name: 'idle' });
     setPassword('');
     setCode('');
     setError('');
