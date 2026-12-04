@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { createHostSuggestions } from '../services/index.js';
@@ -27,7 +28,7 @@ export function registerHostSuggestionRoutes(
     listHosts: configuration.listHosts,
     log: app.log,
   });
-  app.get('/api/host-suggestions', async (request, reply) => {
+  app.get('/api/host-suggestions', SESSION_ROUTE, async (request, reply) => {
     try {
       if (developmentMocks) {
         const open = configuration.listServices().filter((service) => !service.hostExternal);
@@ -45,6 +46,7 @@ export function registerHostSuggestionRoutes(
   });
   app.put<{ Params: { id: string } }>(
     '/api/services/:id/host-suggestion-dismissal',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('service-not-found'));

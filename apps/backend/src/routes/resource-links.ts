@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
@@ -30,6 +31,19 @@ const bodySchema = z
   })
   .strict();
 
+function auditor(auth: ReturnType<typeof createAuth>, audit: AuditLog) {
+  return async (request: FastifyRequest, action: string, detail: string) => {
+    const session = await auth.session(request.headers);
+    audit.record({
+      actor: session ? `user:${session.userId}` : 'user:unknown',
+      action,
+      result: 'ok',
+      detail,
+      ipAddress: request.ip,
+    });
+  };
+}
+
 /**
  * Links between cards and external resources. Session required (the `/api/` hook); every change is
  * audited with ids only. Nothing here writes to external services, and external data never rewrites a card:
@@ -42,33 +56,33 @@ export function registerResourceLinkRoutes(
   audit: AuditLog,
 ) {
   const links = createResourceLinks(sqlite);
-  const record = async (request: FastifyRequest, action: string, detail: string) => {
-    const session = await auth.session(request.headers);
-    audit.record({
-      actor: session ? `user:${session.userId}` : 'user:unknown',
-      action,
-      result: 'ok',
-      detail,
-      ipAddress: request.ip,
-    });
-  };
-  app.get('/api/resource-links', async () => links.list());
-  app.put<{ Params: { id: string } }>('/api/services/:id/resource-link', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-    const parsed = bodySchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    try {
-      const link = links.set(id, parsed.data);
-      await record(request, 'resource-link-set', `service:${id} connection:${link.integrationId}`);
-      return link;
-    } catch (error) {
-      if (!(error instanceof ResourceLinkError)) throw error;
-      return reply.code(error.code === 'invalid-data' ? 400 : 404).send(errorBody(error.code));
-    }
-  });
+  const record = auditor(auth, audit);
+  app.get('/api/resource-links', SESSION_ROUTE, async () => links.list());
+  app.put<{ Params: { id: string } }>(
+    '/api/services/:id/resource-link',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
+      const parsed = bodySchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      try {
+        const link = links.set(id, parsed.data);
+        await record(
+          request,
+          'resource-link-set',
+          `service:${id} connection:${link.integrationId}`,
+        );
+        return link;
+      } catch (error) {
+        if (!(error instanceof ResourceLinkError)) throw error;
+        return reply.code(error.code === 'invalid-data' ? 400 : 404).send(errorBody(error.code));
+      }
+    },
+  );
   app.delete<{ Params: { id: string } }>(
     '/api/services/:id/resource-link',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('service-not-found'));

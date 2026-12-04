@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ProbeValidationError } from '@homora/shared';
@@ -48,8 +49,8 @@ export function registerProbeRoutes(
       ? errorBody(`invalid-probe-${error.code.slice('invalid-'.length)}` as 'invalid-probe-name')
       : errorBody('invalid-data');
 
-  app.get('/api/probes', async () => probes.list());
-  app.post('/api/probes', async (request, reply) => {
+  app.get('/api/probes', SESSION_ROUTE, async () => probes.list());
+  app.post('/api/probes', SESSION_ROUTE, async (request, reply) => {
     const parsed = probeSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     try {
@@ -61,7 +62,7 @@ export function registerProbeRoutes(
       return reply.code(400).send(invalid(error));
     }
   });
-  app.put<{ Params: { id: string } }>('/api/probes/:id', async (request, reply) => {
+  app.put<{ Params: { id: string } }>('/api/probes/:id', SESSION_ROUTE, async (request, reply) => {
     const id = parseId(request.params.id);
     if (id === null) return reply.code(404).send(errorBody('probe-not-found'));
     const parsed = probeSchema.safeParse(request.body);
@@ -76,12 +77,16 @@ export function registerProbeRoutes(
       return reply.code(400).send(invalid(error));
     }
   });
-  app.delete<{ Params: { id: string } }>('/api/probes/:id', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null || !probes.remove(id))
-      return reply.code(404).send(errorBody('probe-not-found'));
-    void monitor.invalidate();
-    await record(request, 'probe-delete', id);
-    return reply.code(204).send();
-  });
+  app.delete<{ Params: { id: string } }>(
+    '/api/probes/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null || !probes.remove(id))
+        return reply.code(404).send(errorBody('probe-not-found'));
+      void monitor.invalidate();
+      await record(request, 'probe-delete', id);
+      return reply.code(204).send();
+    },
+  );
 }

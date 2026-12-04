@@ -51,7 +51,8 @@ export function registerRestEndpoints(
   app.route({
     method: ['HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'TRACE'],
     url: '/api/v1/*',
-    config: { access: 'public' },
+    // Part of the token API: answered without a browser origin check, like the routes it covers.
+    config: { access: 'agent-rest' },
     handler: (_request, reply) =>
       Promise.resolve(reply.header('Allow', 'GET').code(405).send({ code: 'method-not-allowed' })),
   });

@@ -1,3 +1,4 @@
+import { AGENT_MCP_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type { DatabaseSync } from 'node:sqlite';
@@ -37,7 +38,7 @@ export function registerMcpHttp(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-requests'));
       return sendSanitizedError(error, request, reply);
     });
-    scope.post('/mcp', async (request, reply) => {
+    scope.post('/mcp', AGENT_MCP_ROUTE, async (request, reply) => {
       if (!request.headers.host || !hosts.has(request.headers.host))
         return reply.code(403).send(errorBody('origin-not-allowed'));
       if (request.headers.origin && !origins.has(request.headers.origin))

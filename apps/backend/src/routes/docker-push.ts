@@ -1,3 +1,4 @@
+import { MACHINE_PUSH_ROUTE, SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
@@ -52,7 +53,7 @@ export function registerDockerPushRoutes(
     const session = await auth.session(request.headers);
     return session ? { id: `user:${session.userId}`, ipAddress: request.ip } : null;
   };
-  app.get('/api/discovery/sources', () => {
+  app.get('/api/discovery/sources', SESSION_ROUTE, () => {
     // Silence is the agent-checks rule (it allows for a Homora restart), not raw receipt age.
     const silent = new Set(
       agentChecks
@@ -66,8 +67,8 @@ export function registerDockerPushRoutes(
         .map((source) => Object.assign(source, { checksSilent: silent.has(source.id) })),
     };
   });
-  app.get('/api/discovery/state', async () => state.settings());
-  app.put('/api/discovery/state', async (request, reply) => {
+  app.get('/api/discovery/state', SESSION_ROUTE, async () => state.settings());
+  app.put('/api/discovery/state', SESSION_ROUTE, async (request, reply) => {
     const body = stateSettingSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
     const who = await actor(request);
@@ -76,7 +77,7 @@ export function registerDockerPushRoutes(
       return reply.code(409).send(errorBody('discovery-disabled'));
     return reply.code(204).send();
   });
-  app.put('/api/discovery/sources/:id/state', async (request, reply) => {
+  app.put('/api/discovery/sources/:id/state', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     const body = stateSettingSchema.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send(errorBody('invalid-data'));
@@ -86,7 +87,7 @@ export function registerDockerPushRoutes(
       return reply.code(404).send(errorBody('not-found'));
     return reply.code(204).send();
   });
-  app.post('/api/discovery/sources', async (request, reply) => {
+  app.post('/api/discovery/sources', SESSION_ROUTE, async (request, reply) => {
     const body = createSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
     const who = await actor(request);
@@ -101,7 +102,7 @@ export function registerDockerPushRoutes(
       throw error;
     }
   });
-  app.post('/api/discovery/sources/:id/rotate', async (request, reply) => {
+  app.post('/api/discovery/sources/:id/rotate', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     const who = await actor(request);
@@ -109,7 +110,7 @@ export function registerDockerPushRoutes(
     const token = push.rotate(params.data.id, who);
     return token ? { token } : reply.code(404).send(errorBody('not-found'));
   });
-  app.post('/api/discovery/sources/:id/revoke', async (request, reply) => {
+  app.post('/api/discovery/sources/:id/revoke', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     const who = await actor(request);
@@ -117,7 +118,7 @@ export function registerDockerPushRoutes(
     if (!push.revoke(params.data.id, who)) return reply.code(404).send(errorBody('not-found'));
     return reply.code(204).send();
   });
-  app.delete('/api/discovery/sources/:id', async (request, reply) => {
+  app.delete('/api/discovery/sources/:id', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     const who = await actor(request);
@@ -125,7 +126,7 @@ export function registerDockerPushRoutes(
     if (!push.remove(params.data.id, who)) return reply.code(404).send(errorBody('not-found'));
     return reply.code(204).send();
   });
-  app.get('/api/discovery/sources/:id/suggestions', async (request, reply) => {
+  app.get('/api/discovery/sources/:id/suggestions', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     const source = push.snapshot(params.data.id);
@@ -148,7 +149,7 @@ export function registerDockerPushRoutes(
       ...configuration.previewImport(parsed),
     };
   });
-  app.get('/api/discovery/sources/:id/checks', (request, reply) => {
+  app.get('/api/discovery/sources/:id/checks', SESSION_ROUTE, (request, reply) => {
     const params = idSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
     return {
@@ -156,19 +157,23 @@ export function registerDockerPushRoutes(
       checks: agentChecks.list(params.data.id),
     };
   });
-  app.post('/api/discovery/sources/:id/checks/:key/accept', async (request, reply) => {
-    const params = checkParamsSchema.safeParse(request.params);
-    if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
-    const who = await actor(request);
-    if (!who) return reply.code(401).send(errorBody('auth-required'));
-    const result = agentChecks.accept(params.data.id, params.data.key, who);
-    if (result.status === 'not-found')
-      return reply.code(404).send(errorBody('agent-check-unavailable'));
-    if (result.status === 'exists') return reply.code(409).send(errorBody('agent-check-exists'));
-    void monitor.invalidate();
-    return reply.code(201).send({ monitorId: result.monitorId });
-  });
-  app.post('/api/discovery/sources/:id/import', async (request, reply) => {
+  app.post(
+    '/api/discovery/sources/:id/checks/:key/accept',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const params = checkParamsSchema.safeParse(request.params);
+      if (!params.success) return reply.code(400).send(errorBody('invalid-data'));
+      const who = await actor(request);
+      if (!who) return reply.code(401).send(errorBody('auth-required'));
+      const result = agentChecks.accept(params.data.id, params.data.key, who);
+      if (result.status === 'not-found')
+        return reply.code(404).send(errorBody('agent-check-unavailable'));
+      if (result.status === 'exists') return reply.code(409).send(errorBody('agent-check-exists'));
+      void monitor.invalidate();
+      return reply.code(201).send({ monitorId: result.monitorId });
+    },
+  );
+  app.post('/api/discovery/sources/:id/import', SESSION_ROUTE, async (request, reply) => {
     const params = idSchema.safeParse(request.params);
     const body = importSchema.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send(errorBody('invalid-data'));
@@ -232,6 +237,7 @@ export function registerDockerPushRoutes(
       scope.post(
         path,
         {
+          ...MACHINE_PUSH_ROUTE,
           bodyLimit,
           onRequest: async (request, reply) => {
             if (request.headers.origin)

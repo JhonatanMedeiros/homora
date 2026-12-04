@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import {
   EmailUnchangedError,
@@ -25,12 +26,12 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     return session ? `user:${session.userId}` : null;
   };
 
-  app.get('/api/account', async (request, reply) => {
+  app.get('/api/account', SESSION_ROUTE, async (request, reply) => {
     const profile = await auth.profile(request.headers);
     return profile ?? reply.code(401).send(errorBody('auth-required'));
   });
 
-  app.patch('/api/account', async (request, reply) => {
+  app.patch('/api/account', SESSION_ROUTE, async (request, reply) => {
     const parsed = profileSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-profile'));
     const who = await actor(request);
@@ -40,7 +41,7 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     return auth.profile(request.headers);
   });
 
-  app.patch('/api/account/email', async (request, reply) => {
+  app.patch('/api/account/email', SESSION_ROUTE, async (request, reply) => {
     const parsed = changeEmailSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-email'));
     const who = await actor(request);
@@ -68,7 +69,7 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     return auth.profile(request.headers);
   });
 
-  app.post('/api/account/password', async (request, reply) => {
+  app.post('/api/account/password', SESSION_ROUTE, async (request, reply) => {
     const parsed = changePasswordSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-new-password'));
     const who = await actor(request);
@@ -99,14 +100,14 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     return { ok: true };
   });
 
-  app.get('/api/account/sessions', async (request) =>
+  app.get('/api/account/sessions', SESSION_ROUTE, async (request) =>
     (await auth.listSessions(request.headers)).map(({ userAgent, ...session }) => ({
       ...session,
       ...describeUserAgent(userAgent),
     })),
   );
 
-  app.post('/api/account/sessions/revoke-others', async (request, reply) => {
+  app.post('/api/account/sessions/revoke-others', SESSION_ROUTE, async (request, reply) => {
     const who = await actor(request);
     if (!who) return reply.code(401).send(errorBody('auth-required'));
     await auth.revokeOtherSessions(request.headers);
@@ -121,6 +122,7 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
 
   app.post<{ Params: { id: string } }>(
     '/api/account/sessions/:id/revoke',
+    SESSION_ROUTE,
     async (request, reply) => {
       const who = await actor(request);
       if (!who) return reply.code(401).send(errorBody('auth-required'));
@@ -136,7 +138,7 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     },
   );
 
-  app.get('/api/activity', async (request, reply) => {
+  app.get('/api/activity', SESSION_ROUTE, async (request, reply) => {
     const parsed = auditQuerySchema.safeParse(request.query);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-query'));
     return audit.list(parsed.data);

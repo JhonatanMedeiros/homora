@@ -1,3 +1,4 @@
+import { AUTH_FLOW_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
@@ -105,7 +106,7 @@ export function registerOidcRoutes(
     }
   };
 
-  app.post('/api/auth/oidc/login', async (request, reply) => {
+  app.post('/api/auth/oidc/login', AUTH_FLOW_ROUTE, async (request, reply) => {
     const blocked = guardStart(request, reply);
     if (blocked) return blocked;
     const parsed = loginSchema.safeParse(request.body ?? {});
@@ -123,7 +124,7 @@ export function registerOidcRoutes(
     return start(request, reply, 'login', preferences.longSession);
   });
 
-  app.post('/api/auth/oidc/link', async (request, reply) => {
+  app.post('/api/auth/oidc/link', AUTH_FLOW_ROUTE, async (request, reply) => {
     const blocked = guardStart(request, reply);
     if (blocked) return blocked;
     const parsed = passwordSchema.safeParse(request.body);
@@ -169,6 +170,7 @@ export function registerOidcRoutes(
   // provider in use answers.
   app.get<{ Params: { provider: string } }>(
     oidcCallbackPath(':provider'),
+    AUTH_FLOW_ROUTE,
     async (request, reply) => {
       const { provider } = request.params;
       const active = auth.oidc;

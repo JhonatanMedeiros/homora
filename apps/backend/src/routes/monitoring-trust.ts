@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { createAuth } from '../auth/index.js';
@@ -15,11 +16,11 @@ export function registerMonitoringTrustRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  app.get('/api/monitoring/trust', async () => {
+  app.get('/api/monitoring/trust', SESSION_ROUTE, async () => {
     const { trust, invalid } = store.read();
     return { certificates: trust?.certificates ?? [], invalid };
   });
-  app.put('/api/monitoring/trust', async (request, reply) => {
+  app.put('/api/monitoring/trust', SESSION_ROUTE, async (request, reply) => {
     const session = await auth.session(request.headers);
     if (!session) return reply.code(401).send(errorBody('auth-required'));
     const parsed = bodySchema.safeParse(request.body);
@@ -40,7 +41,7 @@ export function registerMonitoringTrustRoutes(
     void monitor.invalidate();
     return { certificates: trust.certificates, invalid: false };
   });
-  app.delete('/api/monitoring/trust', async (request, reply) => {
+  app.delete('/api/monitoring/trust', SESSION_ROUTE, async (request, reply) => {
     const session = await auth.session(request.headers);
     if (!session) return reply.code(401).send(errorBody('auth-required'));
     store.remove();

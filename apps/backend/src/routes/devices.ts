@@ -1,3 +1,4 @@
+import { DEVICE_ROUTE, SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
@@ -62,20 +63,30 @@ export function registerDeviceRoutes(
       if (!token || !devices.authenticate(token))
         return reply.code(401).send(errorBody('auth-required'));
     };
-    scope.get(DEVICE_STATUS_PATH, { preHandler: requireDevice }, async () => read.status());
-    scope.get(DEVICE_HOSTS_PATH, { preHandler: requireDevice }, async () => read.hosts());
-    scope.get(DEVICE_INCIDENTS_PATH, { preHandler: requireDevice }, async () => read.incidents());
-    scope.get(DEVICE_SERVICE_PATH, { preHandler: requireDevice }, async (request, reply) => {
-      const parsed = serviceSchema.safeParse({
-        ...(request.params as object),
-        ...(request.query as object),
-      });
-      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-      return (
-        read.service(parsed.data.id, parsed.data.range) ??
-        reply.code(404).send(errorBody('not-found'))
-      );
-    });
+    scope.get(DEVICE_STATUS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
+      read.status(),
+    );
+    scope.get(DEVICE_HOSTS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
+      read.hosts(),
+    );
+    scope.get(DEVICE_INCIDENTS_PATH, { ...DEVICE_ROUTE, preHandler: requireDevice }, async () =>
+      read.incidents(),
+    );
+    scope.get(
+      DEVICE_SERVICE_PATH,
+      { ...DEVICE_ROUTE, preHandler: requireDevice },
+      async (request, reply) => {
+        const parsed = serviceSchema.safeParse({
+          ...(request.params as object),
+          ...(request.query as object),
+        });
+        if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+        return (
+          read.service(parsed.data.id, parsed.data.range) ??
+          reply.code(404).send(errorBody('not-found'))
+        );
+      },
+    );
   });
 
   const record = async (
@@ -93,9 +104,9 @@ export function registerDeviceRoutes(
     });
   };
 
-  app.get('/api/devices', async () => ({ devices: devices.list() }));
+  app.get('/api/devices', SESSION_ROUTE, async () => ({ devices: devices.list() }));
 
-  app.post('/api/devices', async (request, reply) => {
+  app.post('/api/devices', SESSION_ROUTE, async (request, reply) => {
     const parsed = createSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     try {
@@ -108,10 +119,15 @@ export function registerDeviceRoutes(
     }
   });
 
-  app.delete<{ Params: { id: string } }>('/api/devices/:id', async (request, reply) => {
-    const device = devices.list().find((item) => item.id === request.params.id);
-    if (!device || !devices.revoke(device.id)) return reply.code(404).send(errorBody('not-found'));
-    await record(request, 'device-revoke', device.name);
-    return reply.code(204).send();
-  });
+  app.delete<{ Params: { id: string } }>(
+    '/api/devices/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const device = devices.list().find((item) => item.id === request.params.id);
+      if (!device || !devices.revoke(device.id))
+        return reply.code(404).send(errorBody('not-found'));
+      await record(request, 'device-revoke', device.name);
+      return reply.code(204).send();
+    },
+  );
 }

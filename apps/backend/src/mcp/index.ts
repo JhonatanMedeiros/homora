@@ -10,7 +10,8 @@ import { registerMcpIntegrationTools } from './integration-tools.js';
 import { registerMcpHostTools } from './host-tools.js';
 import { registerMcpDiscoveryTools } from './discovery-tools.js';
 import { registerIntegrationTools } from './integration-extensions.js';
-import type { McpOptions } from './tool-context.js';
+import type { McpOptions, McpRuntimeContext } from './tool-context.js';
+import { defineMcpTools, registerMcpModules } from '../core/mcp-registry.js';
 import { createDockerPush } from '../discovery/index.js';
 import { createMcpIdentity } from './identity.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
@@ -43,16 +44,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     proposalService,
     () => options.token ?? process.env.HOMORA_AGENT_TOKEN,
   );
-  registerMcpCapabilitiesTool(server, {
-    authorize,
-    unauthorized,
-    result,
-    proposalAuthor,
-    options,
-    dockerPush,
-    publicStatusEnabled,
-  });
-  registerMcpServiceTools(server, {
+  const context = {
     database,
     configuration,
     proposalService,
@@ -63,54 +55,21 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     result,
     publicUrl,
     groupsWithPage,
-  });
-  registerMcpOperationalTools(server, {
-    database,
-    authorize,
-    unauthorized,
-    failed,
-    result,
-    publicUrl,
-  });
-  registerMcpProposalTools(server, {
-    database,
-    proposalService,
-    token,
-    authorize,
-    unauthorized,
-    failed,
-    result,
     proposalAuthor,
-  });
-  registerMcpIntegrationTools(server, {
-    database,
-    options,
-    authorize,
-    unauthorized,
-    failed,
-    result,
-    proposalService,
-  });
-  registerMcpHostTools(server, {
-    database,
-    options,
-    configuration,
-    authorize,
-    unauthorized,
-    failed,
-    result,
-    proposalService,
-  });
-  registerMcpDiscoveryTools(server, {
     options,
     dockerPush,
-    authorize,
-    unauthorized,
-    failed,
-    result,
-    publicUrl,
-    proposalService,
-  });
-  registerIntegrationTools(server, { options, authorize, result, failed });
+    publicStatusEnabled,
+  } satisfies McpRuntimeContext;
+  // The order is the order agents see the tools in.
+  registerMcpModules(server, context, [
+    defineMcpTools('capabilities', registerMcpCapabilitiesTool),
+    defineMcpTools('services', registerMcpServiceTools),
+    defineMcpTools('monitoring', registerMcpOperationalTools),
+    defineMcpTools('proposals', registerMcpProposalTools),
+    defineMcpTools('integrations', registerMcpIntegrationTools),
+    defineMcpTools('hosts', registerMcpHostTools),
+    defineMcpTools('discovery', registerMcpDiscoveryTools),
+    defineMcpTools('integration-extensions', registerIntegrationTools),
+  ]);
   return server;
 }

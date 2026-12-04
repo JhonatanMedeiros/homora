@@ -17,6 +17,9 @@ import {
 } from '../integrations/http-schemas.js';
 import { parseId } from './params.js';
 import { InputError, errorBody } from '../api-error.js';
+
+// The route-access constant inline: this file is at its import budget.
+const SESSION_ROUTE = { config: { access: 'session' } } as const;
 import { isLegacyUnavailableCode } from '@homora/integrations';
 
 type Db = ReturnType<typeof createDatabase>['db'];
@@ -35,10 +38,10 @@ export function registerConnectionRoutes(
 ): ReturnType<typeof createIntegrationConnections> {
   const connections = createIntegrationConnections(db, vault, Date.now, onConnectionChanged);
 
-  app.get('/api/connections', async () => connections.listConnections());
-  app.get('/api/widgets', async () => connections.listWidgets());
+  app.get('/api/connections', SESSION_ROUTE, async () => connections.listConnections());
+  app.get('/api/widgets', SESSION_ROUTE, async () => connections.listWidgets());
 
-  app.post('/api/widgets', async (request, reply) => {
+  app.post('/api/widgets', SESSION_ROUTE, async (request, reply) => {
     const parsed = createWidgetSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-widget'));
     let widget;
@@ -61,25 +64,33 @@ export function registerConnectionRoutes(
     return reply.code(201).send(widget);
   });
 
-  app.patch<{ Params: { id: string } }>('/api/widgets/:id', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('widget-not-found'));
-    const parsed = updateWidgetSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const widget = await connections.updateWidget(id, parsed.data);
-    if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
-    return widget ?? reply.code(404).send(errorBody('widget-not-found'));
-  });
+  app.patch<{ Params: { id: string } }>(
+    '/api/widgets/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('widget-not-found'));
+      const parsed = updateWidgetSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const widget = await connections.updateWidget(id, parsed.data);
+      if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
+      return widget ?? reply.code(404).send(errorBody('widget-not-found'));
+    },
+  );
 
-  app.delete<{ Params: { id: string } }>('/api/widgets/:id', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('widget-not-found'));
-    return (await connections.deleteWidget(id))
-      ? { ok: true }
-      : reply.code(404).send(errorBody('widget-not-found'));
-  });
+  app.delete<{ Params: { id: string } }>(
+    '/api/widgets/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('widget-not-found'));
+      return (await connections.deleteWidget(id))
+        ? { ok: true }
+        : reply.code(404).send(errorBody('widget-not-found'));
+    },
+  );
 
-  app.post('/api/connections', async (request, reply) => {
+  app.post('/api/connections', SESSION_ROUTE, async (request, reply) => {
     const parsed = createConnectionSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     try {
@@ -89,30 +100,40 @@ export function registerConnectionRoutes(
     }
   });
 
-  app.put<{ Params: { id: string } }>('/api/connections/:id', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
-    const parsed = updateConnectionSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    try {
-      const updated = await connections.updateConnection(id, parsed.data);
-      return updated ?? reply.code(404).send(errorBody('integration-not-found'));
-    } catch (error) {
-      return reply.code(400).send(connectionInputError(error));
-    }
-  });
+  app.put<{ Params: { id: string } }>(
+    '/api/connections/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
+      const parsed = updateConnectionSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      try {
+        const updated = await connections.updateConnection(id, parsed.data);
+        return updated ?? reply.code(404).send(errorBody('integration-not-found'));
+      } catch (error) {
+        return reply.code(400).send(connectionInputError(error));
+      }
+    },
+  );
 
-  app.delete<{ Params: { id: string } }>('/api/connections/:id', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
-    const result = await connections.deleteConnection(id);
-    if (result === 'missing') return reply.code(404).send(errorBody('integration-not-found'));
-    if (result === 'has-widgets') return reply.code(409).send(errorBody('integration-has-widgets'));
-    return { ok: true };
-  });
+  app.delete<{ Params: { id: string } }>(
+    '/api/connections/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
+      const result = await connections.deleteConnection(id);
+      if (result === 'missing') return reply.code(404).send(errorBody('integration-not-found'));
+      if (result === 'has-widgets')
+        return reply.code(409).send(errorBody('integration-has-widgets'));
+      return { ok: true };
+    },
+  );
 
   app.get<{ Params: { id: string }; Querystring: { refresh?: string } }>(
     '/api/connections/:id/data',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
@@ -139,6 +160,7 @@ export function registerConnectionRoutes(
   // the public status page, and not exposed through MCP in this release.
   app.get<{ Params: { id: string }; Querystring: { refresh?: string } }>(
     '/api/connections/:id/guests',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
@@ -166,6 +188,7 @@ export function registerConnectionRoutes(
   // sessions only (the /api/ hook), never part of the public status page or MCP.
   app.get<{ Params: { id: string }; Querystring: { refresh?: string } }>(
     '/api/connections/:id/resources',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
@@ -189,17 +212,21 @@ export function registerConnectionRoutes(
     },
   );
 
-  app.post<{ Params: { id: string } }>('/api/connections/:id/test', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
-    try {
-      return (await connections.testConnection(id))
-        ? { ok: true }
-        : reply.code(404).send(errorBody('integration-not-found'));
-    } catch (error) {
-      request.log.warn({ err: error, connection: id }, 'integration connection test failed');
-      return reply.code(502).send(errorBody('integration-test-failed'));
-    }
-  });
+  app.post<{ Params: { id: string } }>(
+    '/api/connections/:id/test',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('integration-not-found'));
+      try {
+        return (await connections.testConnection(id))
+          ? { ok: true }
+          : reply.code(404).send(errorBody('integration-not-found'));
+      } catch (error) {
+        request.log.warn({ err: error, connection: id }, 'integration connection test failed');
+        return reply.code(502).send(errorBody('integration-test-failed'));
+      }
+    },
+  );
   return connections;
 }

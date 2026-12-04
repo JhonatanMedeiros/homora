@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { InvalidPasswordError, RateLimitedError, SessionNotFoundError } from '../auth/index.js';
@@ -175,11 +176,11 @@ export function registerOidcSettingsRoutes(
     return run;
   };
 
-  app.get('/api/account/oidc', async (request) =>
+  app.get('/api/account/oidc', SESSION_ROUTE, async (request) =>
     view((await auth.session(request.headers))?.userId),
   );
 
-  app.post('/api/account/oidc/config', async (request, reply) => {
+  app.post('/api/account/oidc/config', SESSION_ROUTE, async (request, reply) => {
     const parsed = configSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const input = parsed.data;
@@ -254,7 +255,7 @@ export function registerOidcSettingsRoutes(
     return view(session.userId);
   });
 
-  app.post('/api/account/oidc/preferences', async (request, reply) => {
+  app.post('/api/account/oidc/preferences', SESSION_ROUTE, async (request, reply) => {
     const parsed = preferencesBody.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const { password: given, ...changes } = parsed.data;
@@ -283,7 +284,7 @@ export function registerOidcSettingsRoutes(
     return done ? view(session.userId) : reply;
   });
 
-  app.post('/api/account/oidc/draft/discard', async (request, reply) => {
+  app.post('/api/account/oidc/draft/discard', SESSION_ROUTE, async (request, reply) => {
     const parsed = passwordSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const session = await confirmed(request, reply, parsed.data.password, 'oidc-config');
@@ -293,7 +294,7 @@ export function registerOidcSettingsRoutes(
     return view(session.userId);
   });
 
-  app.post('/api/account/oidc/remove', async (request, reply) => {
+  app.post('/api/account/oidc/remove', SESSION_ROUTE, async (request, reply) => {
     const parsed = passwordSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const session = await confirmed(request, reply, parsed.data.password, 'oidc-config');
@@ -318,7 +319,7 @@ export function registerOidcSettingsRoutes(
   });
 
   const testLimiter = createRateLimitStorage();
-  app.post('/api/account/oidc/test', async (request, reply) => {
+  app.post('/api/account/oidc/test', SESSION_ROUTE, async (request, reply) => {
     const limit = await testLimiter.consume(`oidc-test:${request.ip}`, {
       window: SIGN_IN_WINDOW_SECONDS,
       max: TESTS_PER_WINDOW,
@@ -328,7 +329,7 @@ export function registerOidcSettingsRoutes(
     return view((await auth.session(request.headers))?.userId);
   });
 
-  app.post('/api/account/oidc/unlink', async (request, reply) => {
+  app.post('/api/account/oidc/unlink', SESSION_ROUTE, async (request, reply) => {
     const parsed = passwordSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const linked = auth.oidcLinks.list().length > 0;

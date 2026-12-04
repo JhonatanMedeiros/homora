@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -10,6 +11,7 @@ const emptyQuery = z.object({}).strict();
 export function registerIncidentInvestigationRoutes(app: FastifyInstance, db: DatabaseSync) {
   app.get<{ Params: { id: string } }>(
     '/api/incidents/:id/investigation',
+    SESSION_ROUTE,
     async (request, reply) => {
       if (!emptyQuery.safeParse(request.query).success)
         return reply.code(400).send(errorBody('invalid-query'));

@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { availabilityRanges, monitoringSources } from '@homora/widgets';
@@ -108,6 +109,7 @@ export function registerWidgetMonitoringRoutes(
   });
   app.get<{ Params: { kind: string }; Querystring: Record<string, string> }>(
     '/api/widget-sources/monitoring/:kind',
+    SESSION_ROUTE,
     async (request, reply) => {
       const { kind } = request.params;
       if (!isSource(kind)) return reply.code(404).send(errorBody('not-found'));

@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { customCssProblem } from '@homora/shared';
@@ -25,9 +26,9 @@ export function registerCustomCssRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  app.get('/api/appearance/custom-css', async () => customCss.get());
+  app.get('/api/appearance/custom-css', SESSION_ROUTE, async () => customCss.get());
 
-  app.put('/api/appearance/custom-css', async (request, reply) => {
+  app.put('/api/appearance/custom-css', SESSION_ROUTE, async (request, reply) => {
     const body = bodySchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
     if (body.data.css !== undefined) {
@@ -64,7 +65,7 @@ export function registerCustomCssRoutes(
     return after;
   });
 
-  app.get('/api/appearance/custom.css', async (_request, reply) => {
+  app.get('/api/appearance/custom.css', SESSION_ROUTE, async (_request, reply) => {
     const { css, enabled } = customCss.get();
     return reply
       .header('Content-Type', 'text/css; charset=utf-8')

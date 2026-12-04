@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import {
   SourceInvalidQueryError,
@@ -107,6 +108,7 @@ export function registerWidgetSourceRoutes(
 
   app.get<{ Params: { contract: string }; Querystring: Record<string, string> }>(
     '/api/widget-sources/:contract',
+    SESSION_ROUTE,
     async (request, reply) => {
       const reader = resolveSource(request.params.contract);
       if (!reader) return reply.code(404).send(errorBody('not-found'));

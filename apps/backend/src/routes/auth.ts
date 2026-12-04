@@ -1,3 +1,4 @@
+import { AUTH_FLOW_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { fromNodeHeaders } from 'better-auth/node';
 import {
@@ -45,7 +46,7 @@ export function registerAuthRoutes(
   audit: AuditLog,
   oidc: OidcManager,
 ) {
-  app.get('/api/auth/status', async (request) => {
+  app.get('/api/auth/status', AUTH_FLOW_ROUTE, async (request) => {
     const status = {
       configured: auth.configured(),
       authenticated: (await auth.session(request.headers)) !== null,
@@ -64,7 +65,7 @@ export function registerAuthRoutes(
       },
     };
   });
-  app.post('/api/auth/setup', async (request, reply) => {
+  app.post('/api/auth/setup', AUTH_FLOW_ROUTE, async (request, reply) => {
     if (auth.configured()) return reply.code(403).send(errorBody('account-exists'));
     const parsed = setupSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('account-setup-failed'));
@@ -78,6 +79,7 @@ export function registerAuthRoutes(
     }
   });
   app.route({
+    ...AUTH_FLOW_ROUTE,
     method: ['GET', 'POST'],
     url: `${AUTH_BASE_PATH}/*`,
     async handler(request, reply) {

@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { createServiceConfiguration } from '../services/index.js';
@@ -9,8 +10,7 @@ import {
   serializeConfiguration,
 } from '../transfer/index.js';
 import { errorBody } from '../api-error.js';
-import type { AppearanceStore } from '../appearance/index.js';
-import type { CustomCssStore } from '../appearance/index.js';
+import type { ExportedSettings } from '../transfer/index.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
@@ -35,30 +35,32 @@ export function registerConfigTransferRoutes(
   app: FastifyInstance,
   configuration: Configuration,
   monitor: Monitor,
-  settings?: { appearance: AppearanceStore; customCss: CustomCssStore },
+  /** Instance settings the modules contribute to an export (see `core/transfer-registry.ts`). */
+  exportSettings: () => ExportedSettings = () => ({}),
 ) {
-  app.get<{ Querystring: { format?: string } }>('/api/config/export', async (request, reply) => {
-    const format = request.query.format === 'json' ? 'json' : 'yaml';
-    const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
-    return reply
-      .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
-      .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
-      .send(
-        serializeConfiguration(groups, services, format, {
-          pages,
-          widgets,
-          summaryLayouts,
-          ...(settings && {
-            appearance: settings.appearance.get(),
-            customCss: (({ enabled, css }) => ({ enabled, css }))(settings.customCss.get()),
+  app.get<{ Querystring: { format?: string } }>(
+    '/api/config/export',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const format = request.query.format === 'json' ? 'json' : 'yaml';
+      const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
+      return reply
+        .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
+        .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
+        .send(
+          serializeConfiguration(groups, services, format, {
+            pages,
+            widgets,
+            summaryLayouts,
+            ...exportSettings(),
           }),
-        }),
-      );
-  });
+        );
+    },
+  );
 
   app.post(
     '/api/config/import/preview',
-    { bodyLimit: MAX_TRANSFER_CHARS + 1024 },
+    { ...SESSION_ROUTE, bodyLimit: MAX_TRANSFER_CHARS + 1024 },
     async (request, reply) => {
       const body = previewSchema.safeParse(request.body);
       if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
@@ -70,7 +72,7 @@ export function registerConfigTransferRoutes(
 
   app.post(
     '/api/config/import/apply',
-    { bodyLimit: MAX_TRANSFER_CHARS + 1024 },
+    { ...SESSION_ROUTE, bodyLimit: MAX_TRANSFER_CHARS + 1024 },
     async (request, reply) => {
       const body = applySchema.safeParse(request.body);
       if (!body.success) return reply.code(400).send(errorBody('invalid-data'));

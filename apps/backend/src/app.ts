@@ -37,7 +37,10 @@ import { registerDockerPushRoutes } from './routes/docker-push.js';
 import { registerRestRoutes } from './rest/routes.js';
 import { registerMcpHttp } from './mcp/http.js';
 import { setSecurityHeaders } from './security-headers.js';
-import { PUBLIC_STATUS_PATH, registerPublicStatusRoutes } from './routes/public-status.js';
+import { installAccessGuard } from './core/auth-guard.js';
+import { createTransferRegistry, defineTransferSection } from './core/transfer-registry.js';
+import type { ExportedSettings } from './transfer/index.js';
+import { registerPublicStatusRoutes } from './routes/public-status.js';
 import { registerServiceIncidentRoutes } from './routes/service-incidents.js';
 import { registerIncidentInvestigationRoutes } from './routes/incident-investigation.js';
 import { registerOperationalSummaryRoutes } from './routes/operational-summary.js';
@@ -69,20 +72,10 @@ import {
   deviceStatus,
 } from './devices/index.js';
 import { registerDeviceRoutes } from './routes/devices.js';
-import {
-  DEVICE_INCIDENT_DAYS,
-  DEVICE_READ_PATHS,
-  DEVICE_TIMELINE_LIMIT,
-} from '@homora/device-contract';
+import { DEVICE_INCIDENT_DAYS, DEVICE_TIMELINE_LIMIT } from '@homora/device-contract';
 
 export const HEALTH_PATH = '/api/health';
 const migrationCountRow = z.object({ n: z.number() }).strict();
-/** Machine routes: they check a source token and refuse a browser `Origin` themselves. */
-const DOCKER_AGENT_PATHS = new Set([
-  '/docker-push/inventory',
-  '/docker-push/state',
-  '/docker-push/checks',
-]);
 
 type Database = ReturnType<typeof createDatabase>['db'];
 
@@ -147,52 +140,29 @@ export function createApp(
     serviceMonitor,
     publicStatus,
     agentChecks,
-    deletedConnection,
-    late,
+    events,
     start,
   } = createRuntime(db, vault, log);
-  registerMonitoringTrustRoutes(app, monitoringTrust, serviceMonitor, auth, audit);
-  const stop = start();
-  app.addHook('onClose', stop);
-
   const allowedOrigins = new Set([
     `http://127.0.0.1:${webPort}`,
     `http://localhost:${webPort}`,
     ...configuredOrigins,
   ]);
-  app.addHook('onRequest', async (request, reply) => {
+  app.addHook('onRequest', async (_request, reply) => {
     setSecurityHeaders(reply.header('Cache-Control', 'no-store'));
-    if (
-      request.url.split('?')[0] !== '/mcp' &&
-      !(request.routeOptions.url ?? request.url.split('?')[0]!).startsWith('/api/v1/') &&
-      !DOCKER_AGENT_PATHS.has(request.url.split('?')[0]!) &&
-      !['GET', 'HEAD', 'OPTIONS'].includes(request.method) &&
-      !allowedOrigins.has(request.headers.origin ?? '')
-    )
-      return reply.code(403).send(errorBody('origin-not-allowed'));
   });
-  app.addHook('onRequest', async (request, reply) => {
-    // The path the router matched, not the one received: the router decodes percent-encoding, so
-    // the received text (`/%61pi/…`) can differ from the route that will answer. An unmatched
-    // request has no route and keeps the received path.
-    const path = request.routeOptions.url ?? request.url.split('?')[0]!;
-    if (
-      path.startsWith('/api/') &&
-      !path.startsWith('/api/auth/') &&
-      !path.startsWith('/api/v1/') &&
-      // The one anonymous exception: exact path, read-only.
-      !(request.method === 'GET' && path === PUBLIC_STATUS_PATH) &&
-      !(request.method === 'GET' && path === HEALTH_PATH) &&
-      // These check the device token themselves instead of the web session.
-      !(request.method === 'GET' && DEVICE_READ_PATHS.includes(path)) &&
-      !(await auth.session(request.headers))
-    )
-      return reply.code(401).send(errorBody('auth-required'));
+  // Installed before the first route: a route without a declared access policy fails startup.
+  installAccessGuard(app, {
+    allowedOrigins,
+    hasSession: async (request) => (await auth.session(request.headers)) !== null,
   });
+  registerMonitoringTrustRoutes(app, monitoringTrust, serviceMonitor, auth, audit);
+  const stop = start();
+  app.addHook('onClose', stop);
 
   registerRestRoutes(app, sqlite, proposals, measurement, audit);
   const releaseNotes = createReleaseNotes();
-  app.get('/api/release-notes', async (_request, reply) => {
+  app.get('/api/release-notes', { config: { access: 'session' } }, async (_request, reply) => {
     if (options.developmentMocks === true) return { feed: DEMO_RELEASE_FEED, demo: true };
     const feed = await releaseNotes();
     return feed === null
@@ -201,7 +171,7 @@ export function createApp(
   });
 
   const build = buildInfo();
-  app.get(HEALTH_PATH, async (_request, reply) => {
+  app.get(HEALTH_PATH, { config: { access: 'public' } }, async (_request, reply) => {
     let database: 'ok' | 'error' = 'ok';
     let schemaVersion: number | null = null;
     try {
@@ -231,7 +201,9 @@ export function createApp(
     });
   });
 
-  app.get('/', async (_req, reply) => reply.redirect(`http://localhost:${webPort}/`));
+  app.get('/', { config: { access: 'public' } }, async (_req, reply) =>
+    reply.redirect(`http://localhost:${webPort}/`),
+  );
   const oidc = createOidcManager({
     sqlite,
     vault,
@@ -255,16 +227,19 @@ export function createApp(
     allowLoopbackHttp: options.oidcAllowLoopbackHttp === true,
   });
   registerAccountRoutes(app, auth, audit);
-  app.get('/api/integrations/catalog', async () => integrationRegistry.describe());
-  let invalidateIntegrationWidgetCache = (_id: number) => {};
+  app.get('/api/integrations/catalog', { config: { access: 'session' } }, async () =>
+    integrationRegistry.describe(),
+  );
   const connections = registerConnectionRoutes(
     app,
     db,
     vault,
     options.developmentMocks === true,
-    (id) => invalidateIntegrationWidgetCache(id),
+    (connectionId) => events.publish('connection.changed', { connectionId }),
   );
-  deletedConnection.current = connections.invalidateConnection;
+  events.subscribe('connection.deleted', ({ connectionId }) =>
+    connections.invalidateConnection(connectionId),
+  );
   registerMcpHttp(
     app,
     sqlite,
@@ -323,24 +298,33 @@ export function createApp(
       log.error({ err: error }, 'could not queue incident notifications');
     }
   };
-  const incidentChanged = () => {
+  events.subscribe('monitor.changed', () => {
     incidents.invalidateOverview();
     publicStatus.invalidate();
-  };
-  late.announceResolvedIncident = (serviceId, incidentId) => {
-    incidentChanged();
+  });
+  events.subscribe('incident.reported', ({ kind, incident, update }) =>
+    announceReport(kind, incident, update),
+  );
+  events.subscribe('incident.resolved', ({ serviceId, incidentId }) => {
+    events.publish('monitor.changed', { serviceId });
     const incident = incidentUpdates.findIncident(serviceId, incidentId);
     // Only a `resolved` update closes a reported incident, so the first one is the one that did.
     const closing = incidentUpdates
       .list(serviceId, incidentId)
       ?.find((update) => update.phase === 'resolved');
     if (incident && closing) announceReport('reported-resolved', incident, closing);
-  };
+  });
   registerIncidentUpdateRoutes(app, incidentUpdates, auth, audit, (write) => {
-    incidentChanged();
-    if (write.kind === 'reported') announceReport('reported', write.incident, write.update);
-    if (write.kind === 'resolved')
-      announceReport('reported-resolved', write.incident, write.update);
+    events.publish(
+      'monitor.changed',
+      write.kind === 'changed' ? {} : { serviceId: write.incident.serviceId },
+    );
+    if (write.kind !== 'changed')
+      events.publish('incident.reported', {
+        kind: write.kind === 'reported' ? 'reported' : 'reported-resolved',
+        incident: write.incident,
+        update: write.update,
+      });
   });
   registerIncidentInvestigationRoutes(app, sqlite);
   registerOperationalSummaryRoutes(app, sqlite);
@@ -364,7 +348,9 @@ export function createApp(
     resolveWidgetSource(createDockerStateReader(dockerState.read)),
     (id, operation, params) => connections.widgetQuery(id, operation, params),
   );
-  invalidateIntegrationWidgetCache = widgetSourceCache.invalidateIntegration;
+  events.subscribe('connection.changed', ({ connectionId }) =>
+    widgetSourceCache.invalidateIntegration(connectionId),
+  );
   registerServiceMaintenanceRoutes(app, maintenance, serviceMonitor, auth, audit, sqlite);
   registerServiceTagRoutes(app, tagStore);
   const attention = createServiceAttention(sqlite);
@@ -390,10 +376,15 @@ export function createApp(
   );
   registerServiceDependencyRoutes(app, sqlite, auth, audit);
   registerResourceLinkRoutes(app, sqlite, auth, audit);
-  registerConfigTransferRoutes(app, configuration, serviceMonitor, {
-    appearance,
-    customCss,
-  });
+  const transfer = createTransferRegistry<ExportedSettings>();
+  transfer.register(defineTransferSection('appearance', () => appearance.get()));
+  transfer.register(
+    defineTransferSection('customCss', () => {
+      const { enabled, css } = customCss.get();
+      return { enabled, css };
+    }),
+  );
+  registerConfigTransferRoutes(app, configuration, serviceMonitor, transfer.read);
   registerDiscoveryRoutes(app, configuration, serviceMonitor, dockerSource);
   registerDockerPushRoutes(
     app,

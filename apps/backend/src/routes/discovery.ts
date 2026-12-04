@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { createServiceConfiguration } from '../services/index.js';
@@ -46,7 +47,7 @@ export function registerDiscoveryRoutes(
   monitor: Monitor,
   docker: DockerSource | undefined,
 ) {
-  app.get('/api/discovery', async (request, reply) => {
+  app.get('/api/discovery', SESSION_ROUTE, async (request, reply) => {
     if (!docker) return { enabled: false };
     try {
       const { parsed, entries, scanned, skipped, skippedTotal, rejected } = parseDocker(
@@ -61,7 +62,7 @@ export function registerDiscoveryRoutes(
     }
   });
 
-  app.post('/api/discovery/import', async (request, reply) => {
+  app.post('/api/discovery/import', SESSION_ROUTE, async (request, reply) => {
     if (!docker) return reply.code(404).send(errorBody('discovery-disabled'));
     const body = importSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-data'));

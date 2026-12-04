@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
@@ -28,23 +29,31 @@ export function registerPageWidgetRoutes(
   resolve?: (type: string) => WidgetDefinition<unknown> | undefined,
 ) {
   const widgets = createPageWidgets(sqlite, resolve);
-  app.get('/api/page-widgets', async () => widgets.list());
-  app.post('/api/page-widgets', async (request, reply) => {
+  app.get('/api/page-widgets', SESSION_ROUTE, async () => widgets.list());
+  app.post('/api/page-widgets', SESSION_ROUTE, async (request, reply) => {
     const result = widgets.create(request.body);
     return result.ok ? reply.code(201).send(result.value) : refuse(reply, result.reason);
   });
-  app.put('/api/page-widgets/order', async (request, reply) => {
+  app.put('/api/page-widgets/order', SESSION_ROUTE, async (request, reply) => {
     const parsed = orderSchema.safeParse(request.body);
     if (!parsed.success) return refuse(reply, 'invalid-data');
     const result = widgets.reorder(parsed.data.pageId, parsed.data.ids);
     return result.ok ? result.value : refuse(reply, result.reason);
   });
-  app.put<{ Params: { id: string } }>('/api/page-widgets/:id', async (request, reply) => {
-    const result = widgets.update(parseId(request.params.id), request.body);
-    return result.ok ? result.value : refuse(reply, result.reason);
-  });
-  app.delete<{ Params: { id: string } }>('/api/page-widgets/:id', async (request, reply) => {
-    const result = widgets.remove(parseId(request.params.id));
-    return result.ok ? reply.code(204).send() : refuse(reply, result.reason);
-  });
+  app.put<{ Params: { id: string } }>(
+    '/api/page-widgets/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const result = widgets.update(parseId(request.params.id), request.body);
+      return result.ok ? result.value : refuse(reply, result.reason);
+    },
+  );
+  app.delete<{ Params: { id: string } }>(
+    '/api/page-widgets/:id',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const result = widgets.remove(parseId(request.params.id));
+      return result.ok ? reply.code(204).send() : refuse(reply, result.reason);
+    },
+  );
 }

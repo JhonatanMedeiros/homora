@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import type {
   createIncidentStore,
@@ -23,7 +24,7 @@ export function registerServiceIncidentRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  app.get('/api/status-overview', async () => {
+  app.get('/api/status-overview', SESSION_ROUTE, async () => {
     const open = measurement.current();
     return {
       ...incidents.overview(() => observations.uptime('30d')),
@@ -40,6 +41,7 @@ export function registerServiceIncidentRoutes(
   });
   app.get<{ Params: { id: string }; Querystring: Record<string, string> }>(
     '/api/services/:id/incidents',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       const query = incidentQuerySchema.safeParse(request.query);
@@ -51,6 +53,7 @@ export function registerServiceIncidentRoutes(
   );
   app.get<{ Params: { id: string; incidentId: string } }>(
     '/api/services/:id/incidents/:incidentId',
+    SESSION_ROUTE,
     async (request, reply) => {
       const serviceId = parseId(request.params.id);
       const incidentId = parseId(request.params.incidentId);
@@ -63,6 +66,7 @@ export function registerServiceIncidentRoutes(
   );
   app.get<{ Params: { id: string }; Querystring: Record<string, string> }>(
     '/api/services/:id/latency',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       const query = latencyQuerySchema.safeParse(request.query);
@@ -72,30 +76,38 @@ export function registerServiceIncidentRoutes(
       return observations.latency(id, query.data.range ?? '24h');
     },
   );
-  app.get<{ Params: { id: string } }>('/api/services/:id/insights', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null || !incidents.serviceExists(id))
-      return reply.code(404).send(errorBody('service-not-found'));
-    return observations.insights(id);
-  });
-  app.put<{ Params: { id: string } }>('/api/services/:id/monitoring', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null || !incidents.serviceExists(id))
-      return reply.code(404).send(errorBody('service-not-found'));
-    const parsed = monitorSettingsSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const before = incidents.settingsOf(id);
-    incidents.setSettings(id, parsed.data);
-    if (JSON.stringify(before) !== JSON.stringify(parsed.data)) {
-      const session = await auth.session(request.headers);
-      audit.record({
-        actor: session ? `user:${session.userId}` : 'user:unknown',
-        action: 'service-monitoring-update',
-        result: 'ok',
-        detail: `${id}:${parsed.data.failureThreshold}/${parsed.data.recoveryThreshold}/${parsed.data.degradedLatencyMs ?? 'off'}`,
-        ipAddress: request.ip,
-      });
-    }
-    return parsed.data;
-  });
+  app.get<{ Params: { id: string } }>(
+    '/api/services/:id/insights',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null || !incidents.serviceExists(id))
+        return reply.code(404).send(errorBody('service-not-found'));
+      return observations.insights(id);
+    },
+  );
+  app.put<{ Params: { id: string } }>(
+    '/api/services/:id/monitoring',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null || !incidents.serviceExists(id))
+        return reply.code(404).send(errorBody('service-not-found'));
+      const parsed = monitorSettingsSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const before = incidents.settingsOf(id);
+      incidents.setSettings(id, parsed.data);
+      if (JSON.stringify(before) !== JSON.stringify(parsed.data)) {
+        const session = await auth.session(request.headers);
+        audit.record({
+          actor: session ? `user:${session.userId}` : 'user:unknown',
+          action: 'service-monitoring-update',
+          result: 'ok',
+          detail: `${id}:${parsed.data.failureThreshold}/${parsed.data.recoveryThreshold}/${parsed.data.degradedLatencyMs ?? 'off'}`,
+          ipAddress: request.ip,
+        });
+      }
+      return parsed.data;
+    },
+  );
 }

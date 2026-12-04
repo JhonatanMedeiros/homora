@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import {
   IMAGE_MAX_BYTES,
@@ -45,9 +46,9 @@ export function registerAppearanceRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  app.get('/api/appearance', async () => ({ appearance: appearance.get() }));
+  app.get('/api/appearance', SESSION_ROUTE, async () => ({ appearance: appearance.get() }));
 
-  app.put('/api/appearance', async (request, reply) => {
+  app.put('/api/appearance', SESSION_ROUTE, async (request, reply) => {
     const parsed = parseAppearance(request.body);
     if (!parsed) return reply.code(400).send(errorBody('invalid-data'));
     const stored = appearance.get();
@@ -75,7 +76,7 @@ export function registerAppearanceRoutes(
     return { appearance: appearance.get() };
   });
 
-  app.delete('/api/appearance', async (request) => {
+  app.delete('/api/appearance', SESSION_ROUTE, async (request) => {
     appearance.reset();
     await background?.remove();
     audit.record({
@@ -103,7 +104,7 @@ export function registerAppearanceRoutes(
 
     scope.put(
       '/api/appearance/background',
-      { bodyLimit: IMAGE_MAX_BYTES },
+      { ...SESSION_ROUTE, bodyLimit: IMAGE_MAX_BYTES },
       async (request, reply) => {
         if (!background) return reply.code(503).send(errorBody('image-storage-unavailable'));
         if (!Buffer.isBuffer(request.body))
@@ -147,7 +148,7 @@ export function registerAppearanceRoutes(
       },
     );
 
-    scope.delete('/api/appearance/background', async (request) => {
+    scope.delete('/api/appearance/background', SESSION_ROUTE, async (request) => {
       const current = appearance.get();
       if (current.image) {
         appearance.set({ ...current, image: null });
@@ -165,6 +166,7 @@ export function registerAppearanceRoutes(
 
     scope.get<{ Params: { name: string } }>(
       '/api/appearance/background/:name',
+      SESSION_ROUTE,
       async (request, reply) => {
         const { name } = request.params;
         const current = appearance.get();

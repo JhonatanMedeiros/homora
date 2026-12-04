@@ -1,3 +1,4 @@
+import { PUBLIC_ROUTE, SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type { createAuth } from '../auth/index.js';
@@ -33,7 +34,7 @@ export function registerPublicStatusRoutes(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-requests'));
       return sendSanitizedError(error, request, reply);
     });
-    scope.get(PUBLIC_STATUS_PATH, async (_request, reply) => {
+    scope.get(PUBLIC_STATUS_PATH, PUBLIC_ROUTE, async (_request, reply) => {
       const body = publicStatus.snapshot();
       // Off or nothing shared: indistinguishable from a route that does not exist.
       if (!body) return reply.code(404).send(errorBody('not-found'));
@@ -47,9 +48,9 @@ export function registerPublicStatusRoutes(
   };
   const admin = () => ({ ...publicStatus.settings(), preview: publicStatus.preview() });
 
-  app.get('/api/public-status/admin', async () => admin());
+  app.get('/api/public-status/admin', SESSION_ROUTE, async () => admin());
 
-  app.put('/api/public-status/admin', async (request, reply) => {
+  app.put('/api/public-status/admin', SESSION_ROUTE, async (request, reply) => {
     const parsed = publicStatusSettingsSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
     const before = publicStatus.settings();
@@ -85,22 +86,26 @@ export function registerPublicStatusRoutes(
     return admin();
   });
 
-  app.put<{ Params: { id: string } }>('/api/services/:id/public', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('service-not-found'));
-    const parsed = servicePublicSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const before = publicStatus.publicIds().has(id);
-    if (!publicStatus.setServicePublic(id, parsed.data.isPublic))
-      return reply.code(404).send(errorBody('service-not-found'));
-    if (before !== parsed.data.isPublic)
-      audit.record({
-        actor: await actor(request.headers),
-        action: 'service-public',
-        result: 'ok',
-        detail: `${id}:${parsed.data.isPublic ? 'public' : 'private'}`,
-        ipAddress: request.ip,
-      });
-    return { id, isPublic: parsed.data.isPublic };
-  });
+  app.put<{ Params: { id: string } }>(
+    '/api/services/:id/public',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('service-not-found'));
+      const parsed = servicePublicSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const before = publicStatus.publicIds().has(id);
+      if (!publicStatus.setServicePublic(id, parsed.data.isPublic))
+        return reply.code(404).send(errorBody('service-not-found'));
+      if (before !== parsed.data.isPublic)
+        audit.record({
+          actor: await actor(request.headers),
+          action: 'service-public',
+          result: 'ok',
+          detail: `${id}:${parsed.data.isPublic ? 'public' : 'private'}`,
+          ipAddress: request.ip,
+        });
+      return { id, isPublic: parsed.data.isPublic };
+    },
+  );
 }

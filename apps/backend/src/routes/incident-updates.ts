@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Incident, IncidentUpdate } from '@homora/shared';
 import { errorBody } from '../api-error.js';
@@ -57,85 +58,105 @@ function updateTarget(params: UpdateParams) {
 }
 
 function registerReads(app: FastifyInstance, { updates }: Context) {
-  app.get<{ Params: { id: string; incidentId: string } }>(UPDATE_PATH, (request, reply) => {
-    const serviceId = parseId(request.params.id);
-    const incidentId = parseId(request.params.incidentId);
-    const list =
-      serviceId === null || incidentId === null ? null : updates.list(serviceId, incidentId);
-    if (!list) return reply.code(404).send(errorBody('incident-not-found'));
-    return reply.send({ updates: list });
-  });
+  app.get<{ Params: { id: string; incidentId: string } }>(
+    UPDATE_PATH,
+    SESSION_ROUTE,
+    (request, reply) => {
+      const serviceId = parseId(request.params.id);
+      const incidentId = parseId(request.params.incidentId);
+      const list =
+        serviceId === null || incidentId === null ? null : updates.list(serviceId, incidentId);
+      if (!list) return reply.code(404).send(errorBody('incident-not-found'));
+      return reply.send({ updates: list });
+    },
+  );
 }
 
 function registerReports(app: FastifyInstance, { updates, writer, onWrite }: Context) {
-  app.post<{ Params: { id: string } }>('/api/services/:id/incidents', async (request, reply) => {
-    const serviceId = parseId(request.params.id);
-    if (serviceId === null) return reply.code(404).send(errorBody('service-not-found'));
-    const parsed = incidentReportSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const { actor, audit } = await writer(request);
-    try {
-      const result = updates.report(serviceId, parsed.data, actor, audit);
-      onWrite({ kind: 'reported', ...result });
-      return reply.code(201).send(result);
-    } catch (error) {
-      return failed(reply, error);
-    }
-  });
+  app.post<{ Params: { id: string } }>(
+    '/api/services/:id/incidents',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const serviceId = parseId(request.params.id);
+      if (serviceId === null) return reply.code(404).send(errorBody('service-not-found'));
+      const parsed = incidentReportSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const { actor, audit } = await writer(request);
+      try {
+        const result = updates.report(serviceId, parsed.data, actor, audit);
+        onWrite({ kind: 'reported', ...result });
+        return reply.code(201).send(result);
+      } catch (error) {
+        return failed(reply, error);
+      }
+    },
+  );
 
-  app.post<{ Params: { id: string; incidentId: string } }>(UPDATE_PATH, async (request, reply) => {
-    const serviceId = parseId(request.params.id);
-    const incidentId = parseId(request.params.incidentId);
-    if (serviceId === null || incidentId === null)
-      return reply.code(404).send(errorBody('incident-not-found'));
-    const parsed = incidentUpdateSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const { actor, audit } = await writer(request);
-    try {
-      const { incident, update, resolved } = updates.add(
-        serviceId,
-        incidentId,
-        parsed.data,
-        actor,
-        audit,
-      );
-      onWrite(resolved ? { kind: 'resolved', incident, update } : { kind: 'changed' });
-      return reply.code(201).send({ incident, update });
-    } catch (error) {
-      return failed(reply, error);
-    }
-  });
+  app.post<{ Params: { id: string; incidentId: string } }>(
+    UPDATE_PATH,
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const serviceId = parseId(request.params.id);
+      const incidentId = parseId(request.params.incidentId);
+      if (serviceId === null || incidentId === null)
+        return reply.code(404).send(errorBody('incident-not-found'));
+      const parsed = incidentUpdateSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const { actor, audit } = await writer(request);
+      try {
+        const { incident, update, resolved } = updates.add(
+          serviceId,
+          incidentId,
+          parsed.data,
+          actor,
+          audit,
+        );
+        onWrite(resolved ? { kind: 'resolved', incident, update } : { kind: 'changed' });
+        return reply.code(201).send({ incident, update });
+      } catch (error) {
+        return failed(reply, error);
+      }
+    },
+  );
 }
 
 function registerEdits(app: FastifyInstance, { updates, writer, onWrite }: Context) {
-  app.patch<{ Params: UpdateParams }>(`${UPDATE_PATH}/:updateId`, async (request, reply) => {
-    const target = updateTarget(request.params);
-    if (!target) return reply.code(404).send(errorBody('update-not-found'));
-    const parsed = incidentUpdateEditSchema.safeParse(request.body);
-    if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
-    const { audit } = await writer(request);
-    try {
-      const { serviceId, incidentId, updateId } = target;
-      const update = updates.edit(serviceId, incidentId, updateId, parsed.data, audit);
-      onWrite({ kind: 'changed' });
-      return update;
-    } catch (error) {
-      return failed(reply, error);
-    }
-  });
+  app.patch<{ Params: UpdateParams }>(
+    `${UPDATE_PATH}/:updateId`,
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const target = updateTarget(request.params);
+      if (!target) return reply.code(404).send(errorBody('update-not-found'));
+      const parsed = incidentUpdateEditSchema.safeParse(request.body);
+      if (!parsed.success) return reply.code(400).send(errorBody('invalid-data'));
+      const { audit } = await writer(request);
+      try {
+        const { serviceId, incidentId, updateId } = target;
+        const update = updates.edit(serviceId, incidentId, updateId, parsed.data, audit);
+        onWrite({ kind: 'changed' });
+        return update;
+      } catch (error) {
+        return failed(reply, error);
+      }
+    },
+  );
 
-  app.delete<{ Params: UpdateParams }>(`${UPDATE_PATH}/:updateId`, async (request, reply) => {
-    const target = updateTarget(request.params);
-    if (!target) return reply.code(404).send(errorBody('update-not-found'));
-    const { audit } = await writer(request);
-    try {
-      updates.remove(target.serviceId, target.incidentId, target.updateId, audit);
-      onWrite({ kind: 'changed' });
-      return reply.code(204).send();
-    } catch (error) {
-      return failed(reply, error);
-    }
-  });
+  app.delete<{ Params: UpdateParams }>(
+    `${UPDATE_PATH}/:updateId`,
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const target = updateTarget(request.params);
+      if (!target) return reply.code(404).send(errorBody('update-not-found'));
+      const { audit } = await writer(request);
+      try {
+        updates.remove(target.serviceId, target.incidentId, target.updateId, audit);
+        onWrite({ kind: 'changed' });
+        return reply.code(204).send();
+      } catch (error) {
+        return failed(reply, error);
+      }
+    },
+  );
 }
 
 /**

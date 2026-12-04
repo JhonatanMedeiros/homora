@@ -67,7 +67,7 @@ describe('request logging and the error handler', () => {
 
   it('logs the original error, route and method of a 5xx, and keeps the response body', async () => {
     const { log, app, cookie, close } = await setup();
-    app.get('/api/boom/:id', async () => {
+    app.get('/api/boom/:id', { config: { access: 'session' } }, async () => {
       throw new Error('disk exploded');
     });
     try {
@@ -95,7 +95,7 @@ describe('request logging and the error handler', () => {
 
   it('never writes cookies, Authorization, tokens, passwords or secrets to the log', async () => {
     const { log, app, cookie, close } = await setup();
-    app.post('/api/leaky', async (request) => {
+    app.post('/api/leaky', { config: { access: 'session' } }, async (request) => {
       // Even if a handler attaches sensitive objects by mistake, redaction removes them.
       request.log.error(
         {

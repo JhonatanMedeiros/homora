@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { WEATHER_PROVIDER_IDS, WEATHER_UNITS } from '@homora/widgets';
@@ -51,10 +52,11 @@ export function registerWeatherRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  app.get('/api/weather/providers', async () => weather.listProviders());
+  app.get('/api/weather/providers', SESSION_ROUTE, async () => weather.listProviders());
 
   app.put<{ Params: { provider: string } }>(
     '/api/weather/providers/:provider',
+    SESSION_ROUTE,
     async (request, reply) => {
       const session = await auth.session(request.headers);
       if (!session) return reply.code(401).send(errorBody('auth-required'));
@@ -80,6 +82,7 @@ export function registerWeatherRoutes(
 
   app.delete<{ Params: { provider: string } }>(
     '/api/weather/providers/:provider',
+    SESSION_ROUTE,
     async (request, reply) => {
       const session = await auth.session(request.headers);
       if (!session) return reply.code(401).send(errorBody('auth-required'));
@@ -103,6 +106,7 @@ export function registerWeatherRoutes(
 
   app.get<{ Querystring: Record<string, string> }>(
     '/api/weather/geocode',
+    SESSION_ROUTE,
     async (request, reply) => {
       const query = geocodeQuerySchema.safeParse(request.query);
       if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
@@ -118,19 +122,23 @@ export function registerWeatherRoutes(
     },
   );
 
-  app.get<{ Querystring: Record<string, string> }>('/api/weather', async (request, reply) => {
-    const query = weatherQuerySchema.safeParse(request.query);
-    if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
-    try {
-      return await weather.getWeather({
-        provider: query.data.provider,
-        latitude: query.data.lat,
-        longitude: query.data.lon,
-        unit: query.data.unit,
-        name: query.data.name,
-      });
-    } catch (error) {
-      return sendWeatherError(reply, error);
-    }
-  });
+  app.get<{ Querystring: Record<string, string> }>(
+    '/api/weather',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const query = weatherQuerySchema.safeParse(request.query);
+      if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
+      try {
+        return await weather.getWeather({
+          provider: query.data.provider,
+          latitude: query.data.lat,
+          longitude: query.data.lon,
+          unit: query.data.unit,
+          name: query.data.name,
+        });
+      } catch (error) {
+        return sendWeatherError(reply, error);
+      }
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { DatabaseSync } from 'node:sqlite';
@@ -28,14 +29,18 @@ const STATUS = {
 /** The Summary: read every page's arrangement and save one edit of it. */
 export function registerSummaryLayoutRoutes(app: FastifyInstance, sqlite: DatabaseSync) {
   const layouts = createSummaryLayouts(sqlite);
-  app.get('/api/summary-layouts', async () => layouts.list());
-  app.put<{ Params: { id: string } }>('/api/pages/:id/summary-layout', async (request, reply) => {
-    const pageId = parseId(request.params.id);
-    const parsed = bodySchema.safeParse(request.body);
-    if (pageId === null || !parsed.success)
-      return reply.code(400).send(errorBody('invalid-summary-layout'));
-    const result = layouts.save(pageId, parsed.data);
-    if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
-    return result.layout;
-  });
+  app.get('/api/summary-layouts', SESSION_ROUTE, async () => layouts.list());
+  app.put<{ Params: { id: string } }>(
+    '/api/pages/:id/summary-layout',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const pageId = parseId(request.params.id);
+      const parsed = bodySchema.safeParse(request.body);
+      if (pageId === null || !parsed.success)
+        return reply.code(400).send(errorBody('invalid-summary-layout'));
+      const result = layouts.save(pageId, parsed.data);
+      if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
+      return result.layout;
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import { SESSION_ROUTE } from '../core/http/route-access.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { createAuth } from '../auth/index.js';
@@ -51,9 +52,9 @@ export function registerPageRoutes(
     }));
   };
 
-  app.get('/api/pages', async () => view());
+  app.get('/api/pages', SESSION_ROUTE, async () => view());
 
-  app.post('/api/pages', async (request, reply) => {
+  app.post('/api/pages', SESSION_ROUTE, async (request, reply) => {
     const body = nameSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-page-name'));
     const result = pages.create(body.data.name);
@@ -62,7 +63,7 @@ export function registerPageRoutes(
     return reply.code(201).send(view());
   });
 
-  app.put('/api/pages/order', async (request, reply) => {
+  app.put('/api/pages/order', SESSION_ROUTE, async (request, reply) => {
     const body = orderSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(errorBody('invalid-page-order'));
     const result = pages.reorder(body.data.ids);
@@ -71,7 +72,7 @@ export function registerPageRoutes(
     return view();
   });
 
-  app.put<{ Params: { id: string } }>('/api/pages/:id', async (request, reply) => {
+  app.put<{ Params: { id: string } }>('/api/pages/:id', SESSION_ROUTE, async (request, reply) => {
     const id = parseId(request.params.id);
     if (id === null) return reply.code(404).send(errorBody('page-not-found'));
     const body = nameSchema.safeParse(request.body);
@@ -86,6 +87,7 @@ export function registerPageRoutes(
 
   app.delete<{ Params: { id: string }; Querystring: { moveTo?: string } }>(
     '/api/pages/:id',
+    SESSION_ROUTE,
     async (request, reply) => {
       const id = parseId(request.params.id);
       if (id === null) return reply.code(404).send(errorBody('page-not-found'));
@@ -101,17 +103,21 @@ export function registerPageRoutes(
     },
   );
 
-  app.put<{ Params: { id: string } }>('/api/groups/:id/page', async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('group-not-found'));
-    const body = groupPageSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
-    const result = pages.setGroupPage(id, body.data.pageId);
-    if (!result.ok)
-      return reply
-        .code(404)
-        .send(errorBody(pages.find(body.data.pageId) ? 'group-not-found' : 'page-not-found'));
-    await record(request, `group-moved:${result.value.name}>${result.value.page}`);
-    return reply.code(204).send();
-  });
+  app.put<{ Params: { id: string } }>(
+    '/api/groups/:id/page',
+    SESSION_ROUTE,
+    async (request, reply) => {
+      const id = parseId(request.params.id);
+      if (id === null) return reply.code(404).send(errorBody('group-not-found'));
+      const body = groupPageSchema.safeParse(request.body);
+      if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
+      const result = pages.setGroupPage(id, body.data.pageId);
+      if (!result.ok)
+        return reply
+          .code(404)
+          .send(errorBody(pages.find(body.data.pageId) ? 'group-not-found' : 'page-not-found'));
+      await record(request, `group-moved:${result.value.name}>${result.value.page}`);
+      return reply.code(204).send();
+    },
+  );
 }
