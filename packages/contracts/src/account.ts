@@ -44,6 +44,12 @@ export type AuthStatus = {
     | { enabled: true; name: string; linked: boolean; autoRedirect: boolean };
 };
 
+const profileResponse = z.looseObject({
+  name: z.string(),
+  email: z.string(),
+  twoFactorEnabled: z.boolean(),
+}) satisfies z.ZodType<AccountProfile>;
+
 export const account = {
   status: defineRoute({
     method: 'GET',
@@ -66,7 +72,7 @@ export const account = {
     method: 'GET',
     path: '/api/account',
     access: 'session',
-    response: dto<AccountProfile>(),
+    response: profileResponse,
   }),
   setProfile: defineRoute({
     method: 'PATCH',
@@ -74,7 +80,7 @@ export const account = {
     access: 'session',
     body: profileSchema,
     invalid: 'invalid-profile',
-    response: dto<AccountProfile>(),
+    response: profileResponse,
   }),
   setEmail: defineRoute({
     method: 'PATCH',
@@ -82,7 +88,7 @@ export const account = {
     access: 'session',
     body: changeEmailSchema,
     invalid: 'invalid-email',
-    response: dto<AccountProfile>(),
+    response: profileResponse,
   }),
   setPassword: defineRoute({
     method: 'POST',

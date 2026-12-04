@@ -25,7 +25,11 @@ it('displays services, filters, and submits a new entry', async () => {
     if (_url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
     if (_url === '/api/connections') return { ok: true, json: async () => [] };
-    if (init?.method === 'POST') services.push({ id: 2, ...JSON.parse(String(init.body)) });
+    if (init?.method === 'POST') {
+      const created = { id: 2, ...JSON.parse(String(init.body)) };
+      services.push(created);
+      return { ok: true, json: async () => created };
+    }
     return { ok: true, json: async () => [...services] };
   });
   vi.stubGlobal('fetch', fetchMock);

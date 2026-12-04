@@ -1,41 +1,30 @@
-import { apiError, t } from '@/i18n';
+import { account } from '@homora/contracts';
+import { t } from '@/i18n';
 import type { Profile } from './account-model';
-import { objectOf, readJson } from '@/lib/response';
+import { api, apiErrorText } from '@/lib/api-client';
+import { setApiData } from '@/lib/server-state';
+
+type Saved = { profile?: Profile; error?: string };
+
+/** Keeps every view of the profile (the user menu, the Account page) on the saved value. */
+const saved = (profile: Profile): Saved => {
+  setApiData(account.profile, undefined, () => profile);
+  return { profile };
+};
 
 export function useAccountMutations() {
-  async function saveProfile(name: string): Promise<{ profile?: Profile; error?: string }> {
-    const response = await fetch('/api/account', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }),
-    }).catch(() => null);
-    if (!response?.ok) {
-      return {
-        error: apiError(await response?.json().catch(() => null), t('account.profileFailed')),
-      };
-    }
-    return {
-      profile: await readJson(response, objectOf<Profile>({ name: 'string', email: 'string' })),
-    };
+  async function saveProfile(name: string): Promise<Saved> {
+    return api.request(account.setProfile, { body: { name } }).then(saved, (error: unknown) => ({
+      error: apiErrorText(error, t('account.profileFailed')),
+    }));
   }
 
-  async function changeEmail(
-    email: string,
-    currentPassword: string,
-  ): Promise<{ profile?: Profile; error?: string }> {
-    const response = await fetch('/api/account/email', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, currentPassword }),
-    }).catch(() => null);
-    if (!response?.ok) {
-      return {
-        error: apiError(await response?.json().catch(() => null), t('account.profileFailed')),
-      };
-    }
-    return {
-      profile: await readJson(response, objectOf<Profile>({ name: 'string', email: 'string' })),
-    };
+  async function changeEmail(email: string, currentPassword: string): Promise<Saved> {
+    return api
+      .request(account.setEmail, { body: { email, currentPassword } })
+      .then(saved, (error: unknown) => ({
+        error: apiErrorText(error, t('account.profileFailed')),
+      }));
   }
 
   async function changePassword(input: {
@@ -43,13 +32,10 @@ export function useAccountMutations() {
     newPassword: string;
     revokeOthers: boolean;
   }): Promise<string | null> {
-    const response = await fetch('/api/account/password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    }).catch(() => null);
-    if (response?.ok) return null;
-    return apiError(await response?.json().catch(() => null), t('account.passwordFailed'));
+    return api.request(account.setPassword, { body: input }).then(
+      () => null,
+      (error: unknown) => apiErrorText(error, t('account.passwordFailed')),
+    );
   }
 
   return { saveProfile, changeEmail, changePassword };

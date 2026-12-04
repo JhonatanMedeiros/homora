@@ -14,7 +14,7 @@ import {
 } from '@homora/ui/item';
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
-import { apiError, formatAgo, formatDateTime, formatIn, t } from '@/i18n';
+import { formatAgo, formatDateTime, formatIn, t } from '@/i18n';
 import { useAccountSessions } from './use-account-sessions';
 import type { AccountSession } from './account-model';
 
@@ -28,18 +28,15 @@ export function SessionsList({ refreshKey }: { refreshKey: number }) {
   const [confirming, setConfirming] = useState<string | null>(null);
   const { sessions, error, revoke } = useAccountSessions(refreshKey);
 
-  async function end(url: string, success: string) {
+  async function end(target: string, success: string) {
     setConfirming(null);
-    const response = await revoke(url);
-    if (response?.ok) {
-      toast.success(success);
-    } else {
-      toast.error(apiError(await response?.json().catch(() => null), t('account.sessionFailed')));
-    }
+    const failure = await revoke(target);
+    if (failure === null) toast.success(success);
+    else toast.error(failure);
   }
-  const confirmOrEnd = (key: string, url: string, success: string) => {
+  const confirmOrEnd = (key: string, target: string, success: string) => {
     if (confirming === key) {
-      void end(url, success);
+      void end(target, success);
     } else {
       setConfirming(key);
     }
@@ -61,13 +58,7 @@ export function SessionsList({ refreshKey }: { refreshKey: number }) {
               className={
                 confirmButton('others') ? undefined : 'text-destructive hover:text-destructive'
               }
-              onClick={() =>
-                confirmOrEnd(
-                  'others',
-                  '/api/account/sessions/revoke-others',
-                  t('account.othersEnded'),
-                )
-              }
+              onClick={() => confirmOrEnd('others', 'others', t('account.othersEnded'))}
               onBlur={() => setConfirming((value) => (value === 'others' ? null : value))}
             >
               {confirmButton('others') ? t('account.confirmEndOthers') : t('account.endOthers')}
@@ -122,11 +113,7 @@ export function SessionsList({ refreshKey }: { refreshKey: number }) {
                           : 'text-destructive hover:text-destructive'
                       }
                       onClick={() =>
-                        confirmOrEnd(
-                          session.id,
-                          `/api/account/sessions/${encodeURIComponent(session.id)}/revoke`,
-                          t('account.sessionEnded'),
-                        )
+                        confirmOrEnd(session.id, session.id, t('account.sessionEnded'))
                       }
                       onBlur={() => setConfirming((value) => (value === session.id ? null : value))}
                     >

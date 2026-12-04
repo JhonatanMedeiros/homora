@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { account } from '@homora/contracts';
 import { Link } from 'react-router';
 import { Badge } from '@homora/ui/badge';
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
-import {
-  eventTitleKey,
-  type ActivityEvent,
-  type ActivityPage,
-} from '@/features/activity/activity-model';
+import { eventTitleKey, type ActivityEvent } from '@/features/activity/activity-model';
 import { formatAgo, formatDateTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
-import { objectOf, readJson } from '@/lib/response';
+import { invalidate, useApiQuery } from '@/lib/server-state';
 
 const SHOWN = 5;
 const DAY = 24 * 60 * 60 * 1000;
@@ -24,26 +21,12 @@ const recentFailures = (events: ActivityEvent[], now = Date.now()) =>
 
 /** The latest sign-ins to this account, so an unfamiliar one is noticed. */
 export function SignInActivity({ refreshKey = 0 }: { refreshKey?: number }) {
-  const [events, setEvents] = useState<ActivityEvent[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
+  const query = useApiQuery(account.activity, { query: { kind: 'access', limit: 50 } });
   useEffect(() => {
-    let active = true;
-    fetch('/api/activity?kind=access&limit=50')
-      .then((response) =>
-        response.ok ? readJson(response, objectOf<ActivityPage>({ events: 'array' })) : null,
-      )
-      .then((page) => (page && Array.isArray(page.events) ? page : null))
-      .catch(() => null)
-      .then((page) => {
-        if (!active) return;
-        setFailed(!page);
-        if (page) setEvents(page.events);
-      });
-    return () => {
-      active = false;
-    };
+    if (refreshKey > 0) void invalidate(account.activity);
   }, [refreshKey]);
+  const events = query.data?.events ?? null;
+  const failed = query.isError;
 
   const failures = events ? recentFailures(events) : 0;
 

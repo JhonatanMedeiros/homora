@@ -1,5 +1,7 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
+import { account } from '@homora/contracts';
 import { apiError, t } from '@/i18n';
 import { failed, signInWithPasskey } from '@/features/account/use-passkeys';
 import {
@@ -10,13 +12,13 @@ import {
 } from '@/features/account/use-oidc';
 import { watchSession } from '@/lib/session-guard';
 import { clearDraft } from '@/features/services/service-draft';
-import { objectOf, readJson } from '@/lib/response';
+import { api } from '@/lib/api-client';
+import { anyAnswer, authRequest, type AuthAnswer } from '@/lib/auth-request';
 
 /** "Try again in 40 s" for a rate-limited response, or null when the wait is unknown. */
-function throttleMessage(response: Response): string | null {
-  if (response.status !== 429) return null;
-  const seconds = Math.ceil(Number(response.headers?.get('x-retry-after')));
-  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+function throttleMessage(answer: AuthAnswer<unknown>): string | null {
+  if (answer.ok || answer.status !== 429 || answer.retryAfter === null) return null;
+  const seconds = answer.retryAfter;
   const wait =
     seconds < 60
       ? t('auth.waitSeconds', { seconds })
@@ -36,6 +38,9 @@ export type AuthStatus = {
 };
 /** `name` is only needed to create the first account. */
 export type Credentials = { email: string; password: string; name?: string; rememberMe?: boolean };
+
+// A sign-in that needs a second step says so; any other success is a session.
+const signedIn = z.looseObject({ twoFactorRedirect: z.boolean().optional() }).nullish().catch(null);
 
 /** Remembers in this browser that the person signed out, until they sign in again. */
 const SIGNED_OUT_KEY = 'homora.signed-out';
@@ -137,17 +142,10 @@ export function useAuth() {
     // A tab left in the background may have outlived its session: check when it comes back.
     const recheck = () => {
       if (document.visibilityState !== 'visible') return;
-      fetch('/api/auth/status')
-        .then((response) =>
-          response.ok
-            ? readJson(
-                response,
-                objectOf<AuthStatus>({ configured: 'boolean', authenticated: 'boolean' }),
-              )
-            : null,
-        )
+      api
+        .request(account.status)
         .then((value) => {
-          if (value && !value.authenticated) expire();
+          if (!value.authenticated) expire();
         })
         .catch(() => {});
     };
@@ -161,14 +159,8 @@ export function useAuth() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/status')
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return readJson(
-          r,
-          objectOf<AuthStatus>({ configured: 'boolean', authenticated: 'boolean' }),
-        );
-      })
+    api
+      .request(account.status)
       .then((value: AuthStatus) => {
         if (!active) return;
         // Only on arrival: a later check (after signing out, or a retry) stays on the page.
@@ -198,25 +190,17 @@ export function useAuth() {
     setError('');
     try {
       if (!status?.configured) {
-        const setup = await fetch('/api/auth/setup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password }),
-        });
-        if (!setup.ok) throw new Error(t('auth.setupFailed'));
+        await api
+          .request(account.setup, { body: { name: name ?? '', email, password } })
+          .catch(() => {
+            throw new Error(t('auth.setupFailed'));
+          });
         setStatus({ configured: true, authenticated: false });
       }
-      const login = await fetch('/api/auth/sign-in/email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, rememberMe }),
-      });
+      const login = await authRequest('sign-in/email', signedIn, { email, password, rememberMe });
       if (!login.ok) throw new Error(throttleMessage(login) ?? t('auth.loginFailed'));
       // A successful response is not a session yet when the account asks for a second step.
-      const result = await Promise.resolve()
-        .then(() => readJson(login, objectOf<{ twoFactorRedirect?: boolean }>()))
-        .catch(() => null);
-      if (result?.twoFactorRedirect === true) {
+      if (login.data?.twoFactorRedirect === true) {
         setChallenge(true);
         return true;
       }
@@ -235,19 +219,22 @@ export function useAuth() {
   async function verifyTwoFactor(code: string, recovery: boolean) {
     setError('');
     try {
-      const response = await fetch(
-        recovery ? '/api/auth/two-factor/verify-backup-code' : '/api/auth/two-factor/verify-totp',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code }),
-        },
+      const verified = await authRequest(
+        recovery ? 'two-factor/verify-backup-code' : 'two-factor/verify-totp',
+        anyAnswer,
+        { code },
       );
-      if (!response.ok) {
-        const body = await readJson(response, objectOf<{ code?: unknown }>()).catch(() => null);
+      if (!verified.ok) {
+        const body = verified.body;
         // An expired or exhausted challenge cannot be retried: start again from the password.
-        if (body?.code === 'two-factor-challenge-expired') setChallenge(false);
-        throw new Error(throttleMessage(response) ?? apiError(body, t('auth.twoFactorFailed')));
+        if (
+          typeof body === 'object' &&
+          body !== null &&
+          'code' in body &&
+          body.code === 'two-factor-challenge-expired'
+        )
+          setChallenge(false);
+        throw new Error(throttleMessage(verified) ?? apiError(body, t('auth.twoFactorFailed')));
       }
       setChallenge(false);
       setExpired(false);
@@ -297,8 +284,8 @@ export function useAuth() {
     // A deliberate sign-out leaves nothing typed behind; an expired session keeps it.
     clearDraft();
     try {
-      const response = await fetch('/api/auth/sign-out', { method: 'POST' });
-      if (!response.ok) throw new Error();
+      const signedOut = await authRequest('sign-out', anyAnswer, {});
+      if (!signedOut.ok) throw new Error();
       stored(() => localStorage.setItem(SIGNED_OUT_KEY, '1'));
       // Keep what the sign-in page offers (passkeys, provider), then refresh it: the link may
       // have changed while signed in.

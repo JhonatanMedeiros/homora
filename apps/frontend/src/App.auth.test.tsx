@@ -17,7 +17,7 @@ it('allows sign-in after account creation even if first login fails', async () =
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: false, authenticated: false }) };
-    if (url === '/api/auth/setup') return { ok: true };
+    if (url === '/api/auth/setup') return { ok: true, json: async () => ({ ok: true }) };
     if (url === '/api/auth/sign-in/email') return { ok: ++attempts > 1 };
     if (url === '/api/connections') return { ok: true, json: async () => [] };
     return { ok: true, json: async () => [] };
@@ -257,7 +257,7 @@ it('warns when Caps Lock is on while typing the password', async () => {
 });
 
 it('does not flash the sign-in page while an existing session is being checked', async () => {
-  let answer: (value: unknown) => void = () => undefined;
+  let answer: (value: unknown) => void = () => {};
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {

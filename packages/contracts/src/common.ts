@@ -18,7 +18,10 @@ export const idParams = z.strictObject({ id: numericId });
  * body must be stripped of undeclared fields (public and agent APIs) declare a full schema instead.
  */
 export const dto = <T>() =>
-  z.custom<T>((value) => typeof value === 'object' && value !== null, 'Expected an object');
+  z.custom<T>(
+    (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
+    'Expected an object',
+  );
 
 /** A list of `dto<T>()` items. */
 export const listOf = <T>() => z.array(dto<T>());

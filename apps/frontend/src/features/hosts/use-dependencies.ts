@@ -1,67 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { dependencies as dependencyRoutes } from '@homora/contracts';
 import type { Dependency } from '@/features/hosts/dependencies';
-import { apiError, t } from '@/i18n';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import { t } from '@/i18n';
+import { ApiError, api, apiErrorText } from '@/lib/api-client';
+import { invalidate, useApiQuery } from '@/lib/server-state';
 
-const json = { 'Content-Type': 'application/json' };
+const none: Dependency[] = [];
+const reload = () => invalidate(dependencyRoutes.list);
 
 /** Manual dependencies between cards. Writes return an error message, or null on success. */
 export function useDependencies() {
-  const [dependencies, setDependencies] = useState<Dependency[]>([]);
+  // Dependencies are auxiliary: the page keeps working without them.
+  const { data: dependencies = none } = useApiQuery(dependencyRoutes.list);
 
-  const reload = useCallback(async () => {
+  const add = useCallback(async (serviceId: number, dependsOnId: number) => {
     try {
-      const response = await fetch('/api/service-dependencies');
-      if (response.ok) setDependencies(await readJson(response, listOf(objectOf<Dependency>())));
-    } catch {
-      /* dependencies are auxiliary: the page keeps working without them */
+      await api.request(dependencyRoutes.add, { params: { id: serviceId }, body: { dependsOnId } });
+    } catch (error) {
+      return apiErrorText(error, t('dependencies.saveError'));
     }
+    await reload();
+    return null;
   }, []);
-  useEffect(() => {
-    let active = true;
-    fetch('/api/service-dependencies')
-      .then((response) => (response.ok ? readJson(response, listOf(objectOf<Dependency>())) : null))
-      .then((data) => {
-        if (active && data) setDependencies(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+  const remove = useCallback(async (serviceId: number, dependsOnId: number) => {
+    try {
+      await api.request(dependencyRoutes.remove, {
+        params: { id: String(serviceId), other: String(dependsOnId) },
+      });
+    } catch (error) {
+      // Already gone is what the person asked for.
+      if (!(error instanceof ApiError && error.status === 404)) return t('dependencies.saveError');
+    }
+    await reload();
+    return null;
   }, []);
-
-  const add = useCallback(
-    async (serviceId: number, dependsOnId: number): Promise<string | null> => {
-      try {
-        const response = await fetch(`/api/services/${serviceId}/dependencies`, {
-          method: 'POST',
-          headers: json,
-          body: JSON.stringify({ dependsOnId }),
-        });
-        if (!response.ok)
-          return apiError(await response.json().catch(() => null), t('dependencies.saveError'));
-        await reload();
-        return null;
-      } catch {
-        return t('dependencies.saveError');
-      }
-    },
-    [reload],
-  );
-  const remove = useCallback(
-    async (serviceId: number, dependsOnId: number): Promise<string | null> => {
-      try {
-        const response = await fetch(`/api/services/${serviceId}/dependencies/${dependsOnId}`, {
-          method: 'DELETE',
-        });
-        if (!response.ok && response.status !== 404) return t('dependencies.saveError');
-        await reload();
-        return null;
-      } catch {
-        return t('dependencies.saveError');
-      }
-    },
-    [reload],
-  );
   return { dependencies, add, remove, reload };
 }
