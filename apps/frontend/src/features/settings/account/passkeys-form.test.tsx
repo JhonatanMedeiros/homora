@@ -41,7 +41,7 @@ const passkey = (id: string, name: string | null, backedUp = true) => ({
 
 function stub(
   state: { list: ReturnType<typeof passkey>[]; origins?: string[] },
-  handler: (path: string, body: Record<string, unknown>) => Response | undefined = () => {},
+  handler: (path: string, body: Record<string, unknown>) => Response | null = () => null,
 ) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
@@ -84,7 +84,7 @@ it('adds a passkey after the password and the device prompt, and lists several',
         ? json({ challenge: 'abc' })
         : json({ code: 'invalid-current-password' }, 400);
     if (path.endsWith('/verify-registration')) return json(passkey('p2', 'Phone', false));
-    return;
+    return null;
   });
   render(<PasskeysForm twoFactorEnabled />);
   expect(await screen.findByText('Laptop')).toBeTruthy();
@@ -113,7 +113,7 @@ it('adds a passkey after the password and the device prompt, and lists several',
 
 it('reports a cancelled prompt and a duplicate authenticator in plain words', async () => {
   stub({ list: [] }, (path) =>
-    path.endsWith('/generate-register-options') ? json({ challenge: 'abc' }) : undefined,
+    path.endsWith('/generate-register-options') ? json({ challenge: 'abc' }) : null,
   );
   render(<PasskeysForm twoFactorEnabled={false} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Add a passkey' }));
@@ -148,7 +148,7 @@ it('renames a passkey and removes one only with the password, warning about the 
       return body.password === 'right-password'
         ? json({ status: true })
         : json({ code: 'invalid-current-password' }, 400);
-    return;
+    return null;
   });
   render(<PasskeysForm twoFactorEnabled={false} onChanged={onChanged} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Rename: Laptop' }));
