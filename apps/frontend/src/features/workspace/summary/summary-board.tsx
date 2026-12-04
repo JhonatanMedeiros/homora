@@ -18,7 +18,8 @@ import {
 } from '@/features/workspace/summary/draft';
 import { resolveDesktop, resolvePhone } from '@/features/workspace/summary/model';
 import type { SummaryContent } from '@/features/workspace/summary/summary-content';
-import { SummaryGrid, type GridEntry } from '@/features/workspace/summary/summary-grid';
+import { SummaryGrid } from '@/features/workspace/summary/summary-grid';
+import { type GridEntry } from '@/features/workspace/summary/use-summary-grid';
 import { SummaryColumn } from '@/features/workspace/summary/summary-column';
 import {
   ConfirmDeletion,

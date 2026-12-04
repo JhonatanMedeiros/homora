@@ -13,7 +13,7 @@ import { hostOf, type ServiceStatus } from '@/lib/services';
 import { type MapEdit } from '@/features/topology/use-host-map-editing';
 import { type MapView } from '@/features/topology/host-map-filter';
 import { isProblem, nodeSummary } from '@/features/topology/host-health';
-import type { HostMapServicePanelProps } from '@/features/topology/host-map-service-panel';
+import type { HostMapServicePanelProps } from '@/features/topology/use-host-map-service-panel';
 import { t } from '@/i18n';
 
 import type { useHostMapState } from './use-host-map-state';

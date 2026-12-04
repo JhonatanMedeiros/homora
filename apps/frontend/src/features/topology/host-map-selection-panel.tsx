@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
-import {
-  HostMapServicePanel,
-  type HostMapServicePanelProps,
-} from '@/features/topology/host-map-service-panel';
+import { HostMapServicePanel } from '@/features/topology/host-map-service-panel';
+import { type HostMapServicePanelProps } from '@/features/topology/use-host-map-service-panel';
 import { Button } from '@homora/ui/button';
 import { StatusLight } from '@/components/status-light';
 import { describeStatus } from '@/lib/status-text';

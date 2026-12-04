@@ -1,4 +1,4 @@
-import type { GridEntry } from './summary-grid';
+import type { GridEntry } from '@/features/workspace/summary/use-summary-grid';
 import { ArrowDown, ArrowUp, Pencil, X } from 'lucide-react';
 import { useState } from 'react';
 import type { SummaryPhoneItem } from '@homora/shared';
