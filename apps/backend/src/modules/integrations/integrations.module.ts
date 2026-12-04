@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { SESSION_ROUTE } from '../../core/http/index.js';
+import { integrations } from '@homora/contracts';
+import { registerRoute } from '../../core/http/index.js';
 import type { EventBus } from '../../core/events.js';
 import { registerConnectionRoutes } from './connections.routes.js';
 import { integrationRegistry } from './integration-registry.js';
@@ -18,7 +19,7 @@ export function registerIntegrationsModule(
   app: FastifyInstance,
   { db, vault, events, developmentMocks }: IntegrationsModuleDependencies,
 ) {
-  app.get('/api/integrations/catalog', SESSION_ROUTE, async () => integrationRegistry.describe());
+  registerRoute(app, integrations.catalog, () => integrationRegistry.describe());
   const connections = registerConnectionRoutes(app, db, vault, developmentMocks, (connectionId) =>
     events.publish('connection.changed', { connectionId }),
   );

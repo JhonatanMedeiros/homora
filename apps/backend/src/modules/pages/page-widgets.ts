@@ -45,9 +45,18 @@ export function createPageWidgets(
       } catch {
         // Invalid saved data stays isolated: the widget is returned with `config: null`.
       }
-      return { ...row, config, size: row.size === 'wide' ? 'wide' : 'normal' };
+      return {
+        ...row,
+        config,
+        size: row.size === 'wide' ? ('wide' as const) : ('normal' as const),
+      };
     });
-  const find = (id: number) => list().find((row) => row.id === id);
+  /** A widget just written in this request's transaction. */
+  const saved = (id: number) => {
+    const row = list().find((widget) => widget.id === id);
+    if (!row) throw new Error('A saved widget could not be read back.');
+    return row;
+  };
   return {
     list,
     create(raw: unknown) {
@@ -55,7 +64,7 @@ export function createPageWidgets(
       if (!checked.ok) return failed('invalid-widget');
       if (!store.hasRoom(checked.value.pageId)) return failed('widget-limit');
       const id = transaction(() => store.insert(checked.value));
-      return done(find(id));
+      return done(saved(id));
     },
     /** `ids` must be exactly the widgets of the page, in their new order. */
     reorder(pageId: number, ids: number[]) {
@@ -83,7 +92,7 @@ export function createPageWidgets(
       if (current.pageId !== value.pageId && !store.pageHasRoom(value.pageId))
         return failed('widget-limit');
       transaction(() => store.update(current, value));
-      return done(find(current.id));
+      return done(saved(current.id));
     },
     remove(id: number | null) {
       if (id === null || !store.find(id)) return failed('widget-not-found');

@@ -1,5 +1,6 @@
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
+import { widgetSources } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import { z } from 'zod';
 import { availabilityRanges, monitoringSources } from '@homora/widgets';
 import {
@@ -106,42 +107,38 @@ export function registerWidgetMonitoringRoutes(
     caHash,
     observations,
   });
-  app.get<{ Params: { kind: string }; Querystring: Record<string, string> }>(
-    '/api/widget-sources/monitoring/:kind',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const { kind } = request.params;
-      if (!isSource(kind)) return reply.code(404).send(errorBody('not-found'));
-      const invalid = () => reply.code(400).send(errorBody('invalid-query'));
-      const rule = rules[kind];
-      const query = querySchema.safeParse(request.query);
-      if (!query.success) return invalid();
-      const parsed: ParsedQuery = {
-        ...query.data,
-        limit:
-          request.query.limit === undefined && rule.defaultLimit !== undefined
-            ? rule.defaultLimit
-            : query.data.limit,
-      };
-      const { days, groups, pages, minimumMinutes, includeDegraded, target, range, limit } = parsed;
-      const groupNames = rule.named ? parseNames(groups) : [];
-      const pageNames = rule.named ? parseNames(pages) : [];
-      if (!groupNames || !pageNames) return invalid();
-      if (target !== undefined && !rule.targeted) return invalid();
-      if (rule.accepts && !rule.accepts(parsed)) return invalid();
-      const value = sources.read(kind, {
-        limit,
-        days,
-        groups,
-        pages,
-        groupNames,
-        pageNames,
-        minimumMinutes,
-        includeDegraded: includeDegraded === 'true',
-        target,
-        range,
-      });
-      return value === null ? reply.code(503).send(errorBody('internal-error')) : value;
-    },
-  );
+  registerRoute(app, widgetSources.monitoring, ({ params, query: raw, reply }) => {
+    const { kind } = params;
+    if (!isSource(kind)) return reply.code(404).send(errorBody('not-found'));
+    const invalid = () => reply.code(400).send(errorBody('invalid-query'));
+    const rule = rules[kind];
+    const query = querySchema.safeParse(raw);
+    if (!query.success) return invalid();
+    const parsed: ParsedQuery = {
+      ...query.data,
+      limit:
+        raw.limit === undefined && rule.defaultLimit !== undefined
+          ? rule.defaultLimit
+          : query.data.limit,
+    };
+    const { days, groups, pages, minimumMinutes, includeDegraded, target, range, limit } = parsed;
+    const groupNames = rule.named ? parseNames(groups) : [];
+    const pageNames = rule.named ? parseNames(pages) : [];
+    if (!groupNames || !pageNames) return invalid();
+    if (target !== undefined && !rule.targeted) return invalid();
+    if (rule.accepts && !rule.accepts(parsed)) return invalid();
+    const value = sources.read(kind, {
+      limit,
+      days,
+      groups,
+      pages,
+      groupNames,
+      pageNames,
+      minimumMinutes,
+      includeDegraded: includeDegraded === 'true',
+      target,
+      range,
+    });
+    return value === null ? reply.code(503).send(errorBody('internal-error')) : value;
+  });
 }

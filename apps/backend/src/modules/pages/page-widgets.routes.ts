@@ -1,13 +1,9 @@
-import { SESSION_ROUTE, errorBody, parseId } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
-import { z } from 'zod';
+import { pageWidgets } from '@homora/contracts';
 import type { WidgetDefinition } from '@homora/widgets';
-import { MAX_PAGE_WIDGETS } from '@homora/shared';
+import { errorBody, parseId, registerRoute } from '../../core/http/index.js';
 import { createPageWidgets, type PageWidgetFailure } from './page-widgets.js';
-
-const id = z.number().int().safe().positive();
-const orderSchema = z.object({ pageId: id, ids: z.array(id).max(MAX_PAGE_WIDGETS) }).strict();
 
 const failures = {
   'invalid-widget': [400, 'invalid-widget'],
@@ -27,31 +23,21 @@ export function registerPageWidgetRoutes(
   resolve?: (type: string) => WidgetDefinition<unknown> | undefined,
 ) {
   const widgets = createPageWidgets(sqlite, resolve);
-  app.get('/api/page-widgets', SESSION_ROUTE, async () => widgets.list());
-  app.post('/api/page-widgets', SESSION_ROUTE, async (request, reply) => {
-    const result = widgets.create(request.body);
-    return result.ok ? reply.code(201).send(result.value) : refuse(reply, result.reason);
-  });
-  app.put('/api/page-widgets/order', SESSION_ROUTE, async (request, reply) => {
-    const parsed = orderSchema.safeParse(request.body);
-    if (!parsed.success) return refuse(reply, 'invalid-data');
-    const result = widgets.reorder(parsed.data.pageId, parsed.data.ids);
+  registerRoute(app, pageWidgets.list, () => widgets.list());
+  registerRoute(app, pageWidgets.create, ({ body, reply }) => {
+    const result = widgets.create(body);
     return result.ok ? result.value : refuse(reply, result.reason);
   });
-  app.put<{ Params: { id: string } }>(
-    '/api/page-widgets/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const result = widgets.update(parseId(request.params.id), request.body);
-      return result.ok ? result.value : refuse(reply, result.reason);
-    },
-  );
-  app.delete<{ Params: { id: string } }>(
-    '/api/page-widgets/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const result = widgets.remove(parseId(request.params.id));
-      return result.ok ? reply.code(204).send() : refuse(reply, result.reason);
-    },
-  );
+  registerRoute(app, pageWidgets.order, ({ body, reply }) => {
+    const result = widgets.reorder(body.pageId, body.ids);
+    return result.ok ? result.value : refuse(reply, result.reason);
+  });
+  registerRoute(app, pageWidgets.update, ({ params, body, reply }) => {
+    const result = widgets.update(parseId(params.id), body);
+    return result.ok ? result.value : refuse(reply, result.reason);
+  });
+  registerRoute(app, pageWidgets.remove, ({ params, reply }) => {
+    const result = widgets.remove(parseId(params.id));
+    return result.ok ? undefined : refuse(reply, result.reason);
+  });
 }

@@ -47,7 +47,7 @@ const webErrorBody = (code: string) => errorBody(code as ErrorCode);
 export function registerRoute<C extends RouteContract>(
   app: FastifyInstance,
   contract: C,
-  handler: ContractHandler<C>,
+  handler: NoInfer<ContractHandler<C>>,
   options: NoInfer<ContractRouteOptions<C>> = {},
 ) {
   const toBody = options.errorBody ?? webErrorBody;

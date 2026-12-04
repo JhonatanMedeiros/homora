@@ -1,15 +1,11 @@
-import { SESSION_ROUTE, errorBody, parseId } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
+import { pages as routes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import type { PageFailure, PagesStore } from './pages.js';
 
 type Auth = ReturnType<typeof createAuth>;
-
-const nameSchema = z.object({ name: z.string().max(200) }).strict();
-const orderSchema = z.object({ ids: z.array(z.number().int().safe().positive()).max(50) }).strict();
-const groupPageSchema = z.object({ pageId: z.number().int().safe().positive() }).strict();
 
 const STATUS: Record<PageFailure, number> = {
   'invalid-page-name': 400,
@@ -50,72 +46,42 @@ export function registerPageRoutes(
     }));
   };
 
-  app.get('/api/pages', SESSION_ROUTE, async () => view());
-
-  app.post('/api/pages', SESSION_ROUTE, async (request, reply) => {
-    const body = nameSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-page-name'));
-    const result = pages.create(body.data.name);
+  registerRoute(app, routes.list, () => view());
+  registerRoute(app, routes.create, async ({ body, request, reply }) => {
+    const result = pages.create(body.name);
     if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
     await record(request, `created:${result.value.name}`);
-    return reply.code(201).send(view());
+    return view();
   });
-
-  app.put('/api/pages/order', SESSION_ROUTE, async (request, reply) => {
-    const body = orderSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-page-order'));
-    const result = pages.reorder(body.data.ids);
+  registerRoute(app, routes.order, async ({ body, request, reply }) => {
+    const result = pages.reorder(body.ids);
     if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
     await record(request, 'reordered');
     return view();
   });
-
-  app.put<{ Params: { id: string } }>('/api/pages/:id', SESSION_ROUTE, async (request, reply) => {
-    const id = parseId(request.params.id);
-    if (id === null) return reply.code(404).send(errorBody('page-not-found'));
-    const body = nameSchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-page-name'));
-    const before = pages.find(id);
-    const result = pages.rename(id, body.data.name);
+  registerRoute(app, routes.rename, async ({ params, body, request, reply }) => {
+    const before = pages.find(params.id);
+    const result = pages.rename(params.id, body.name);
     if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
     if (before && before.name !== result.value.name)
       await record(request, `renamed:${before.name}>${result.value.name}`);
     return view();
   });
-
-  app.delete<{ Params: { id: string }; Querystring: { moveTo?: string } }>(
-    '/api/pages/:id',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('page-not-found'));
-      const moveTo = request.query.moveTo === undefined ? undefined : parseId(request.query.moveTo);
-      if (moveTo === null) return reply.code(400).send(errorBody('invalid-data'));
-      const result = pages.remove(id, moveTo);
-      if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
-      await record(
-        request,
-        `deleted:${result.value.name} (${result.value.movedGroups} groups moved)`,
-      );
-      return view();
-    },
-  );
-
-  app.put<{ Params: { id: string } }>(
-    '/api/groups/:id/page',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const id = parseId(request.params.id);
-      if (id === null) return reply.code(404).send(errorBody('group-not-found'));
-      const body = groupPageSchema.safeParse(request.body);
-      if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
-      const result = pages.setGroupPage(id, body.data.pageId);
-      if (!result.ok)
-        return reply
-          .code(404)
-          .send(errorBody(pages.find(body.data.pageId) ? 'group-not-found' : 'page-not-found'));
-      await record(request, `group-moved:${result.value.name}>${result.value.page}`);
-      return reply.code(204).send();
-    },
-  );
+  registerRoute(app, routes.remove, async ({ params, query, request, reply }) => {
+    const result = pages.remove(params.id, query.moveTo);
+    if (!result.ok) return reply.code(STATUS[result.code]).send(errorBody(result.code));
+    await record(
+      request,
+      `deleted:${result.value.name} (${result.value.movedGroups} groups moved)`,
+    );
+    return view();
+  });
+  registerRoute(app, routes.setGroupPage, async ({ params, body, request, reply }) => {
+    const result = pages.setGroupPage(params.id, body.pageId);
+    if (!result.ok)
+      return reply
+        .code(404)
+        .send(errorBody(pages.find(body.pageId) ? 'group-not-found' : 'page-not-found'));
+    await record(request, `group-moved:${result.value.name}>${result.value.page}`);
+  });
 }

@@ -48,7 +48,3 @@ export const updateWidgetSchema = z
   })
   .strict()
   .refine((value) => value.serviceId !== undefined || value.name !== undefined);
-
-export const refreshQuerySchema = z
-  .object({ refresh: z.enum(['true', 'false']).optional() })
-  .strict();
