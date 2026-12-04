@@ -146,6 +146,6 @@ describe('deltaPoints', () => {
     expect(deltaPoints(99.31, 99.51)).toBe(-0.2);
     expect(deltaPoints(null, 99)).toBeNull();
     expect(deltaPoints(99, null)).toBeNull();
-    expect(deltaPoints(99, undefined)).toBeNull();
+    expect(deltaPoints(99)).toBeNull();
   });
 });

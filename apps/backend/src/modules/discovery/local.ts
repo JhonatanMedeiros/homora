@@ -31,7 +31,7 @@ const TIMEOUT_MS = 5000;
  * an unprivileged proxy). Administrator setting, not user input. Without credentials, path,
  * or HTTPS: secure transport is the local socket or the proxy private network.
  */
-export function parseDockerHost(value: string | undefined): DockerHost | null {
+export function parseDockerHost(value?: string): DockerHost | null {
   if (value === undefined || value.trim() === '') return null;
   const text = value.trim();
   if (text.startsWith('unix://')) {

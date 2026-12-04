@@ -380,6 +380,6 @@ describe('HOMORA_ALLOWED_ORIGINS', () => {
       'https://u:p@example.test',
     ])
       expect(() => parseAllowedOrigins(value)).toThrow();
-    expect(parseAllowedOrigins(undefined)).toEqual([]);
+    expect(parseAllowedOrigins()).toEqual([]);
   });
 });

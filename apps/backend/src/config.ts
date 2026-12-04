@@ -11,7 +11,7 @@ import {
   resolvePasskeyConfig,
 } from './modules/auth/index.js';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
-export function parseAllowedOrigins(value: string | undefined): string[] {
+export function parseAllowedOrigins(value?: string): string[] {
   if (value === undefined || value.trim() === '') return [];
   const origins = value.split(',').map((part) => part.trim());
   if (origins.some((origin) => !origin)) throw new Error('Invalid allowed origin.');

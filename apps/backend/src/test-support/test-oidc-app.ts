@@ -55,7 +55,7 @@ export async function fresh(options: Options = {}) {
   const logger = createLogger({ level: 'warn', stream: { write: (line) => lines.push(line) } });
   const directory = await mkdtemp(join(tmpdir(), 'homora-oidc-'));
   const vault = createVault(join(directory, 'homora.sqlite'));
-  const build = (oidc: OidcConfig | undefined) => {
+  const build = (oidc?: OidcConfig) => {
     const auth = createAuth({
       sqlite,
       secret: 'x'.repeat(48),

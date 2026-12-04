@@ -105,9 +105,9 @@ it('summarises a node: online, degraded by a problem below it, offline, unknown'
 
 it('turns metrics into whole percents and omits what is missing', () => {
   expect(cpuPercent(0.126)).toBe(13);
-  expect(cpuPercent(undefined)).toBeNull();
+  expect(cpuPercent()).toBeNull();
   expect(cpuPercent(3)).toBe(100);
   expect(usagePercent({ used: 1, total: 4 })).toBe(25);
   expect(usagePercent({ used: 1, total: 0 })).toBeNull();
-  expect(usagePercent(undefined)).toBeNull();
+  expect(usagePercent()).toBeNull();
 });

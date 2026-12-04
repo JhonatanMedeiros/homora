@@ -70,7 +70,7 @@ export function useServer() {
 }
 
 export function ServerProvider({ children }: { children: ReactNode }) {
-  const [servers, setServers] = useState<readonly Connection[] | undefined>(undefined);
+  const [servers, setServers] = useState<readonly Connection[] | undefined>();
   const [status, setStatus] = useState<DeviceStatus | null>(null);
   const [failure, setFailure] = useState<FetchFailure | null>(null);
   const [favorites, setChosenFavorites] = useState<readonly number[] | null>(null);

@@ -90,7 +90,7 @@ describe('local container state', () => {
 
   it('cannot be turned on without Docker access', async () => {
     const { sqlite } = database();
-    const state = createDockerState(sqlite, undefined);
+    const state = createDockerState(sqlite);
     expect(state.setLocal(true)).toBe(false);
     expect(state.settings().local).toEqual({ configured: false, enabled: false });
     expect((await state.read('', 20)).source.status).toBe('disabled');

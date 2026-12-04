@@ -51,7 +51,7 @@ const containers: DockerContainer[] = [
 ];
 
 it('parses Docker address strictly as local socket or proxy http, without credentials or path', () => {
-  expect(parseDockerHost(undefined)).toBeNull();
+  expect(parseDockerHost()).toBeNull();
   expect(parseDockerHost('  ')).toBeNull();
   expect(parseDockerHost('unix:///var/run/docker.sock')).toEqual({
     kind: 'unix',

@@ -52,7 +52,7 @@ type Local = { snapshot: DockerStateSnapshot | null; readAt: number };
  */
 export function createDockerState(
   sqlite: DatabaseSync,
-  source: DockerSource | undefined,
+  source?: DockerSource,
   now: () => number = Date.now,
 ) {
   let cached: Local | undefined;

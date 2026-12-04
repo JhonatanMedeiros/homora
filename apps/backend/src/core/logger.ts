@@ -10,7 +10,7 @@ export const noopLog: Log = { debug: noop, info: noop, warn: noop, error: noop }
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error', 'fatal', 'silent'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
-export function parseLogLevel(value: string | undefined): LogLevel {
+export function parseLogLevel(value?: string): LogLevel {
   if (value === undefined || value.trim() === '') return 'info';
   const level = value.trim().toLowerCase();
   if (!(LOG_LEVELS as readonly string[]).includes(level))

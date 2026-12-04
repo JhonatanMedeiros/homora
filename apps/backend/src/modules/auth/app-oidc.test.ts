@@ -416,7 +416,7 @@ describe('OIDC sign-in', () => {
       const first = await fresh();
       const session = await first.signIn();
       await first.link(session);
-      const { app } = first.build(undefined);
+      const { app } = first.build();
       const headers = { origin: 'http://localhost:5173', cookie: session };
       const info = await app.inject({ method: 'GET', url: '/api/account/oidc', headers });
       expect(info.json()).toMatchObject({ enabled: false, identity: { current: false } });

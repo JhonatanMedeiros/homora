@@ -33,7 +33,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('logger configuration', () => {
   it('reads HOMORA_LOG_LEVEL, defaulting to info, and rejects unknown levels', () => {
-    expect(parseLogLevel(undefined)).toBe('info');
+    expect(parseLogLevel()).toBe('info');
     expect(parseLogLevel('')).toBe('info');
     expect(parseLogLevel('WARN')).toBe('warn');
     expect(parseLogLevel('silent')).toBe('silent');

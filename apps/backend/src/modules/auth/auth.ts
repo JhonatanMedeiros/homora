@@ -104,7 +104,7 @@ export function createAuth({
   const { countUsers } = rows;
   // Outlives the rebuilds below, so saving the provider never resets the attempt limits.
   const rateLimitStorage = createRateLimitStorage();
-  const buildInstance = (oidcConfig: OidcConfig | undefined) =>
+  const buildInstance = (oidcConfig?: OidcConfig) =>
     betterAuth({
       appName: 'Homora',
       database: sqlite,
@@ -306,7 +306,7 @@ export function createAuth({
   // provider that does not answer must never be able to hold up sessions or the password. The
   // other exists only while a provider is in use, runs its sign-in and is rebuilt when it changes
   // (ADR 0032). Sessions and links live in the database and survive both.
-  const instance = buildInstance(undefined);
+  const instance = buildInstance();
   let provider = oidc;
   let federated = provider && buildInstance(provider);
 

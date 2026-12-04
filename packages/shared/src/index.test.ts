@@ -39,7 +39,7 @@ describe('normalizeIcon', () => {
     expect(normalizeIcon('brand:nao-existe')).toBe('');
     expect(normalizeIcon('brand:../x')).toBe('');
     expect(normalizeIcon('abcdefghij')).toBe('abcdefgh');
-    expect(normalizeIcon(undefined)).toBe('');
+    expect(normalizeIcon()).toBe('');
   });
   it('accepts built-in icons by name', () => {
     expect(normalizeIcon('lucide:server')).toBe('lucide:server');
