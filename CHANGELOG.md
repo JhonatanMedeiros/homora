@@ -1,5 +1,51 @@
 # Changelog
 
+## [0.10.0](https://github.com/JhonatanMedeiros/homora/compare/v0.9.0...v0.10.0) (2026-12-04)
+
+
+### 🚀 New features
+
+* **agent:** run checks from remote networks with the push agent ([#455](https://github.com/JhonatanMedeiros/homora/issues/455)) ([3412da4](https://github.com/JhonatanMedeiros/homora/commit/3412da47e6e6cdbf6db4c4735e9cb25f32c3d260))
+* **api:** add read-only scoped REST API ([#452](https://github.com/JhonatanMedeiros/homora/issues/452)) ([d8083f2](https://github.com/JhonatanMedeiros/homora/commit/d8083f2e5dfde5ed3ae3329e553aef10af11c237))
+* identify builds without a release tag ([#450](https://github.com/JhonatanMedeiros/homora/issues/450)) ([17ae1b0](https://github.com/JhonatanMedeiros/homora/commit/17ae1b0f1b407d603cebf5cfec6a9a5cef976076))
+* **monitoring:** add incident updates and manual incidents ([#454](https://github.com/JhonatanMedeiros/homora/issues/454)) ([493589d](https://github.com/JhonatanMedeiros/homora/commit/493589ddc35913d1c11c4598b91625702542c542))
+* **monitoring:** add PostgreSQL, MySQL and Redis checks ([#449](https://github.com/JhonatanMedeiros/homora/issues/449)) ([68478bf](https://github.com/JhonatanMedeiros/homora/commit/68478bfacdbc59f9d4a9e7ca2f1efbc833bd595a)), closes [#442](https://github.com/JhonatanMedeiros/homora/issues/442)
+* **notifications:** add Slack channel ([dbe6d34](https://github.com/JhonatanMedeiros/homora/commit/dbe6d341cce7b62b7bb5f22a5246767f72bff20c))
+* **notifications:** add SMTP email channel ([#453](https://github.com/JhonatanMedeiros/homora/issues/453)) ([3400e78](https://github.com/JhonatanMedeiros/homora/commit/3400e780daf9fba189a6e0615748db77ecdeba8b))
+* **notifications:** sign webhook deliveries ([#451](https://github.com/JhonatanMedeiros/homora/issues/451)) ([8c2ecc9](https://github.com/JhonatanMedeiros/homora/commit/8c2ecc9e2bc4b2ccdec368e88b2fc7ffa0fd84ae))
+* **onboarding:** add a getting started checklist to the Home ([#467](https://github.com/JhonatanMedeiros/homora/issues/467)) ([9a4d14d](https://github.com/JhonatanMedeiros/homora/commit/9a4d14d170df6265206115daf56ee7a09b2ec5bd)), closes [#459](https://github.com/JhonatanMedeiros/homora/issues/459)
+
+
+### 🩹 Bug fixes
+
+* **frontend:** give every control a 44 px touch target on phones ([#448](https://github.com/JhonatanMedeiros/homora/issues/448)) ([71ce7fe](https://github.com/JhonatanMedeiros/homora/commit/71ce7fe6fc74431a26dc0a3d2fc3bd3b95ce13ce))
+* harden security headers, OIDC probing, database pruning and background polling ([#458](https://github.com/JhonatanMedeiros/homora/issues/458)) ([e4fbc3f](https://github.com/JhonatanMedeiros/homora/commit/e4fbc3fb7595e026f173cd910e27a93df8818b16))
+
+
+### 🔐 Security
+
+* refuse framing on every response ([#447](https://github.com/JhonatanMedeiros/homora/issues/447)) ([4616970](https://github.com/JhonatanMedeiros/homora/commit/4616970ce697fd0dab838e7650b2f44574e3b771)), closes [#438](https://github.com/JhonatanMedeiros/homora/issues/438)
+
+
+### 🧩 Dependencies
+
+* bump @types/node from 24.19.4 to 26.6.11 ([#465](https://github.com/JhonatanMedeiros/homora/issues/465)) ([0c797b9](https://github.com/JhonatanMedeiros/homora/commit/0c797b97f62566013ab3c2625cf4b97a2bcbece0))
+* bump com.google.android.gms:play-services-wearable ([#464](https://github.com/JhonatanMedeiros/homora/issues/464)) ([7643b0f](https://github.com/JhonatanMedeiros/homora/commit/7643b0f70c8cb3afad1f9b561c91da3743241d54))
+* bump gradle-wrapper from 9.6.1 to 9.9.3 in /clients/wear ([#466](https://github.com/JhonatanMedeiros/homora/issues/466)) ([6e93b8e](https://github.com/JhonatanMedeiros/homora/commit/6e93b8ecb1c4e3812bc1534622a698a1d9327052))
+* bump nginx from 1.29-alpine to 1.31-alpine ([#461](https://github.com/JhonatanMedeiros/homora/issues/461)) ([18a48ca](https://github.com/JhonatanMedeiros/homora/commit/18a48ca58cf32580cc32a09fab30e219010547d8))
+* bump org.json:json from 20250517 to 20260814 in /clients/wear ([#462](https://github.com/JhonatanMedeiros/homora/issues/462)) ([d0bb597](https://github.com/JhonatanMedeiros/homora/commit/d0bb597383057ba8a061fe8dfae3e214e75d3878))
+* bump the minor-and-patch group with 16 updates ([#463](https://github.com/JhonatanMedeiros/homora/issues/463)) ([cc3bfca](https://github.com/JhonatanMedeiros/homora/commit/cc3bfca682e5b7f9c1c17a2f660cd15b3e431b6f))
+
+
+### 📝 Documentation
+
+* record live validation of six integrations ([#457](https://github.com/JhonatanMedeiros/homora/issues/457)) ([04095f6](https://github.com/JhonatanMedeiros/homora/commit/04095f6d0aa3f4d3f4b82a481a47645a197c19c1))
+
+
+### 🧰 Improvements
+
+* separate capability boundaries and the monitor read model ([#460](https://github.com/JhonatanMedeiros/homora/issues/460)) ([4d68292](https://github.com/JhonatanMedeiros/homora/commit/4d68292f62f2a0fad3166c6655e122f5debc82d8))
+
 ## [0.9.0](https://github.com/JhonatanMedeiros/homora/compare/v0.8.0...v0.9.0) (2026-12-01)
 
 
