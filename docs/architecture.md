@@ -145,10 +145,13 @@ policy live in `@homora/checks`; `network/` re-exports them. See
 ## Frontend
 
 `src/app-routes.tsx` holds the route tree: the legacy redirects, then the shell (`pages/shell-layout.tsx`)
-as a layout route whose pages are its children. The shell loads the services once and hands them,
-with the browse filters and the profile, to the page through the outlet context (`useShell`). The
-Home page on screen is the `page` search parameter, with the page last chosen in the browser as the
-default. `pages/` compose routes. `features/<domain>/` own one product area's presentation. `components/`,
+as a layout route whose pages are its children, drawn by `pages/shell-pages.tsx`. The shell loads
+the services once and hands them, with the browse filters and the profile, to the page through the
+outlet context (`useShell`). What the card views show lives in search parameters: `page` (the Home
+page, with the page last chosen in the browser as the default), `status`, `favorites`, `node` and
+`tag`. A filter change replaces the history entry, and the shell carries the parameters between the
+Summary, Services, Maintenance and the card form (`features/workspace/browse-params.ts`). The view
+and the arrangement stay stored preferences of the browser. `pages/` compose routes. `features/<domain>/` own one product area's presentation. `components/`,
 `hooks/` and `lib/` do not import a feature or a page. A feature does not import a page. Oxlint
 enforces those edges.
 

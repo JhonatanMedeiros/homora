@@ -45,7 +45,7 @@
   "unicorn(no-immediate-mutation)": 3,
   "unicorn(no-negated-condition)": 4,
   "unicorn(no-object-as-default-parameter)": 8,
-  "unicorn(no-useless-undefined)": 20,
+  "unicorn(no-useless-undefined)": 17,
   "unicorn(prefer-array-find)": 3,
   "unicorn(prefer-array-some)": 3,
   "unicorn(prefer-code-point)": 4,

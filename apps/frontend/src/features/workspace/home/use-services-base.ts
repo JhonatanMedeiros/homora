@@ -1,9 +1,10 @@
 import { useServicePageActions } from '@/features/workspace/use-service-page-actions';
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useDependencies } from '@/features/topology/use-dependencies';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { useHealthSources } from '@/features/workspace/health';
 import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
+import { useSearchParam } from '@/hooks/use-search-param';
 import { useMinWidth } from '@/hooks/use-min-width';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTags } from '@/features/catalog/use-tags';
@@ -65,7 +66,10 @@ export function useServicesBase({
   const sources = useHealthSources(uptimeRange);
   const { overview } = sources;
   const { tags: tagMap, reload: reloadTags } = useTags();
-  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  // The tag lives in the URL with the other filters, so a link opens the same cards.
+  const [tagFilter, setTagParam] = useSearchParam('tag');
+  const setTagFilter: Dispatch<SetStateAction<string | null>> = (next) =>
+    setTagParam(typeof next === 'function' ? next(tagFilter) : next);
   const ownBrowse = useBrowseState(activePageId);
   const browse = sharedBrowse ?? ownBrowse;
   const { statusFilter, selected, setSelected, favoritesOnly } = browse;

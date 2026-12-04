@@ -20,9 +20,12 @@ catalogs far from the components that show it.
   byte-limited release feed call `fetch`, and a script test holds that list. The loading rules of
   [the standards](../standards.md) stay: a skeleton while a query is pending for the first time,
   silent refresh while it refetches, a spinner on the button of a running mutation.
-- **Routes are nested `react-router` routes** under an authenticated shell. View and filter state
-  that should survive a link or the Back button lives in URL search parameters, with the stored
-  preference as the default. Legacy URLs keep redirecting.
+- **Routes are nested `react-router` routes** under an authenticated shell. The Home page and the
+  filters of the card views (status, favorites, node, tag) live in URL search parameters, so a link
+  or a reload opens the same view; a filter change replaces the history entry instead of adding
+  one, and the page defaults to the one last chosen in the browser. The view and the arrangement
+  stay stored preferences: they already survive a reload, and a link should not change them for
+  the next visit. Legacy URLs keep redirecting.
 - **Features are grouped into eight domains** with one-way dependencies enforced by oxlint. From
   the lowest: `topology`, `monitoring`, `catalog`, `integrations`, `agents`, `workspace`,
   `settings` and `shell`; each imports only the domains before it, so the Home composes everything

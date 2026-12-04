@@ -415,3 +415,18 @@ it('names the Home page in the URL, so a link and Back reopen it', async () => {
   window.history.back();
   await waitFor(() => expect(activePage()).toContain('Laboratório'));
 });
+
+it('keeps the browse filters in the URL, across the views and back from another section', async () => {
+  stubSignedIn();
+  window.history.replaceState(null, '', '/services?status=down&tag=media');
+  render(<App />);
+  await screen.findByRole('navigation', { name: 'Navegação principal' });
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Início' }));
+  expect(window.location.pathname).toBe('/');
+  expect(window.location.search).toBe('?status=down&tag=media');
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Integrações' }));
+  expect(window.location.search).toBe('');
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
+  expect(window.location.pathname).toBe('/services');
+  expect(window.location.search).toBe('?status=down&tag=media');
+});

@@ -35,14 +35,13 @@ function Section({ children }: { children: ReactNode }) {
 
 export function HomeRoute() {
   const { data, browse, navigate } = useShell();
-  const routerNavigate = useNavigate();
   return (
     <HomePage
       data={data}
       browse={browse}
       navigate={navigate}
       onEditService={(id, formSection) =>
-        routerNavigate(`/manage/services/${id}/edit`, { state: { section: formSection } })
+        navigate(`/manage/services/${id}/edit`, false, { section: formSection })
       }
     />
   );

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertsBell } from '@/features/shell/alerts-bell';
 import { useBrowseState } from '@/features/workspace/use-browse-state';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import { browseSearch, isBrowsePath } from '@/features/workspace/browse-params';
 import type { ShellContext, ShellPlace } from './shell-context';
 import type { FocusRequest } from './services-page';
 import { AppShell } from '@/features/shell/app-shell';
@@ -34,7 +35,21 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
   const { tab, valid } = place;
   const detail = place.detail && valid;
   const routerNavigate = useNavigate();
-  const navigate = (path: string, replace = false) => routerNavigate(path, { replace });
+  const location = useLocation();
+  // The filters of the last browse view, for coming back to it from another section.
+  const lastBrowse = useRef('');
+  const browsing = isBrowsePath(location.pathname);
+  useEffect(() => {
+    if (browsing) lastBrowse.current = browseSearch(location.search);
+  }, [browsing, location.search]);
+  /** Moves within the shell; a browse view opens with the filters of the one before it. */
+  const navigate = (path: string, replace = false, state?: unknown) => {
+    const [pathname, query] = path.split('?');
+    const carried = browsing ? browseSearch(location.search) : lastBrowse.current;
+    const search =
+      query === undefined && isBrowsePath(pathname) ? carried : query ? `?${query}` : '';
+    routerNavigate({ pathname, search }, { replace, state });
+  };
   const data = useServices();
   const browse = useBrowseState(data.activePageId);
   const [paletteOpen, setPaletteOpen] = useState(false);

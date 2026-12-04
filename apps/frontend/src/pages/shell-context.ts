@@ -15,7 +15,8 @@ export type ShellContext = {
   setToken: (token: string) => void;
   data: ReturnType<typeof useServices>;
   browse: BrowseState;
-  navigate: (path: string, replace?: boolean) => void;
+  /** Moves within the shell, carrying the browse filters between the views that show cards. */
+  navigate: (path: string, replace?: boolean, state?: unknown) => void;
   addService: () => void;
   focusRequest: FocusRequest | null;
   clearFocusRequest: () => void;
