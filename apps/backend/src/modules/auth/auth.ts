@@ -1,5 +1,6 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
+import { authRows } from './auth-rows.js';
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
@@ -99,8 +100,8 @@ export function createAuth({
   providerReadyMs = PROVIDER_READY_MS,
 }: Options) {
   const passkeyConfig = resolvePasskeyConfig({ webPort, allowedOrigins, rpId: passkeyRpId });
-  const countUsers = () =>
-    (sqlite.prepare('SELECT COUNT(*) AS count FROM "user"').get() as { count: number }).count;
+  const rows = authRows(sqlite);
+  const { countUsers } = rows;
   // Outlives the rebuilds below, so saving the provider never resets the attempt limits.
   const rateLimitStorage = createRateLimitStorage();
   const buildInstance = (oidc: OidcConfig | undefined) =>
@@ -333,11 +334,7 @@ export function createAuth({
 
   /** The linked OIDC identities; they outlive the configuration that created them. */
   function oidcLinks() {
-    return sqlite
-      .prepare(
-        "SELECT id, providerId, userId, createdAt FROM account WHERE providerId LIKE 'oidc-%'",
-      )
-      .all() as { id: string; providerId: string; userId: string; createdAt: string }[];
+    return rows.oidcLinks();
   }
 
   function forgetAttempts() {

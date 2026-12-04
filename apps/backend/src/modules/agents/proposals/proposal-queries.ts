@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, desc, eq, lte, max, sql } from 'drizzle-orm';
+import { auditEvents, serviceProposals, syncDatabase } from '@homora/db';
 import type { createServiceConfiguration } from '../../services/index.js';
 import { isIndependentChange, managedChangeSchema } from './managed-proposals.js';
 import type { StaleReason } from './proposal-refresh.js';
@@ -19,11 +21,14 @@ export function createProposalQueries({
   managedBaseHash: (change?: import('./managed-proposals.js').ManagedChange) => string;
   staleReason: (decoded: Record<string, unknown>, batchId: string | null) => StaleReason;
 }) {
+  const db = syncDatabase(sqlite);
   function list() {
     const now = Date.now();
-    const expired = sqlite
-      .prepare("SELECT id,author_id FROM service_proposals WHERE state='pending' AND expires_at<=?")
-      .all(now) as { id: string; author_id: string }[];
+    const expired = db
+      .select({ id: serviceProposals.id, author_id: serviceProposals.authorId })
+      .from(serviceProposals)
+      .where(and(eq(serviceProposals.state, 'pending'), lte(serviceProposals.expiresAt, now)))
+      .all();
     for (const proposal of expired) {
       sqlite.exec('BEGIN IMMEDIATE');
       try {
@@ -44,17 +49,33 @@ export function createProposalQueries({
         throw error;
       }
     }
-    const rows = sqlite
-      .prepare(
-        "SELECT id,author_id as author,diff,base_hash as baseHash,base_version as baseVersion,expires_at as expiresAt,state,created_at as createdAt,reviewed_at as reviewedAt,reviewer,batch_id as batchId,(SELECT MAX(created_at) FROM audit_events e WHERE e.proposal_id=service_proposals.id AND e.action='proposal-refresh') as refreshedAt FROM service_proposals ORDER BY created_at DESC",
-      )
-      .all() as {
-      state: string;
-      diff: string;
-      baseHash: string;
-      baseVersion: number;
-      batchId: string | null;
-    }[];
+    const lastRefresh = db
+      .select({ at: max(auditEvents.createdAt) })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.proposalId, serviceProposals.id),
+          eq(auditEvents.action, 'proposal-refresh'),
+        ),
+      );
+    const rows = db
+      .select({
+        id: serviceProposals.id,
+        author: serviceProposals.authorId,
+        diff: serviceProposals.diff,
+        baseHash: serviceProposals.baseHash,
+        baseVersion: serviceProposals.baseVersion,
+        expiresAt: serviceProposals.expiresAt,
+        state: serviceProposals.state,
+        createdAt: serviceProposals.createdAt,
+        reviewedAt: serviceProposals.reviewedAt,
+        reviewer: serviceProposals.reviewer,
+        batchId: serviceProposals.batchId,
+        refreshedAt: sql<number | null>`(${lastRefresh})`,
+      })
+      .from(serviceProposals)
+      .orderBy(desc(serviceProposals.createdAt))
+      .all();
     const nonPendingBatches = new Set<string>();
     for (const row of rows) {
       if (row.batchId && row.state !== 'pending') nonPendingBatches.add(row.batchId);

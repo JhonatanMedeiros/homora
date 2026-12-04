@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, count, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
+import { agentIdentities, auditEvents, syncDatabase, user } from '@homora/db';
 import type { AuditKind, AuditOutcome } from '@homora/shared';
 
 import { noopLog, type Log } from './logger.js';
@@ -121,19 +123,6 @@ export type AuditFilter = {
   limit?: number;
 };
 
-type Row = {
-  id: number;
-  actor: string;
-  action: string;
-  result: string;
-  created_at: number;
-  detail: string | null;
-  ip_address: string | null;
-  proposal_id: string | null;
-  user_name: string | null;
-  agent_name: string | null;
-};
-
 /**
  * Activity feed over `audit_events`. Never store passwords or typed e-mail addresses here: a
  * failed sign-in keeps only the client address and the attempt count.
@@ -181,40 +170,48 @@ export function createAuditLog(
     /** Failed sign-ins from one address inside the throttle window. */
     recentFailedLogins(ipAddress: string) {
       return (
-        sqlite
-          .prepare(
-            "SELECT COUNT(*) AS count FROM audit_events WHERE action='login' AND result='failed' AND ip_address=? AND created_at>=?",
+        syncDatabase(sqlite)
+          .select({ n: count() })
+          .from(auditEvents)
+          .where(
+            and(
+              eq(auditEvents.action, 'login'),
+              eq(auditEvents.result, 'failed'),
+              eq(auditEvents.ipAddress, ipAddress),
+              gte(auditEvents.createdAt, now() - FAILED_LOGIN_WINDOW_MS),
+            ),
           )
-          .get(ipAddress, now() - FAILED_LOGIN_WINDOW_MS) as { count: number }
-      ).count;
+          .get()?.n ?? 0
+      );
     },
     list({ kind, outcome, before, limit = 50 }: AuditFilter = {}) {
-      const where: string[] = [];
-      const params: (string | number)[] = [];
-      if (kind) {
-        where.push(`e.action IN (${ACTIONS_BY_KIND[kind].map(() => '?').join(',')})`);
-        params.push(...ACTIONS_BY_KIND[kind]);
-      }
-      if (outcome) {
-        where.push(`e.result IN (${RESULTS_BY_OUTCOME[outcome].map(() => '?').join(',')})`);
-        params.push(...RESULTS_BY_OUTCOME[outcome]);
-      }
-      if (before !== undefined) {
-        where.push('e.id < ?');
-        params.push(before);
-      }
       const size = Math.min(Math.max(limit, 1), 100);
-      const rows = sqlite
-        .prepare(
-          `SELECT e.id,e.actor,e.action,e.result,e.created_at,e.detail,e.ip_address,e.proposal_id,
-                  u.name AS user_name, a.name AS agent_name
-           FROM audit_events e
-           LEFT JOIN "user" u ON e.actor = 'user:' || u.id
-           LEFT JOIN agent_identities a ON e.actor = a.id
-           ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
-           ORDER BY e.id DESC LIMIT ?`,
+      const rows = syncDatabase(sqlite)
+        .select({
+          id: auditEvents.id,
+          actor: auditEvents.actor,
+          action: auditEvents.action,
+          result: auditEvents.result,
+          created_at: auditEvents.createdAt,
+          detail: auditEvents.detail,
+          ip_address: auditEvents.ipAddress,
+          proposal_id: auditEvents.proposalId,
+          user_name: user.name,
+          agent_name: agentIdentities.name,
+        })
+        .from(auditEvents)
+        .leftJoin(user, eq(auditEvents.actor, sql`'user:' || ${user.id}`))
+        .leftJoin(agentIdentities, eq(auditEvents.actor, agentIdentities.id))
+        .where(
+          and(
+            kind ? inArray(auditEvents.action, [...ACTIONS_BY_KIND[kind]]) : undefined,
+            outcome ? inArray(auditEvents.result, [...RESULTS_BY_OUTCOME[outcome]]) : undefined,
+            before === undefined ? undefined : lt(auditEvents.id, before),
+          ),
         )
-        .all(...params, size + 1) as Row[];
+        .orderBy(desc(auditEvents.id))
+        .limit(size + 1)
+        .all();
       const page = rows.slice(0, size);
       return {
         events: page.map((row) => ({

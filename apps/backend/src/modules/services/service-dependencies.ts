@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, count, eq, sql } from 'drizzle-orm';
+import { serviceDependencies, syncDatabase } from '@homora/db';
 import { MAX_DEPENDENCIES_PER_SERVICE, type Dependency } from '@homora/shared';
 
 export { MAX_DEPENDENCIES_PER_SERVICE, type Dependency };
@@ -22,9 +24,13 @@ export class DependencyError extends Error {
 export function createServiceDependencies(sqlite: DatabaseSync) {
   const exists = (id: number) =>
     Boolean(sqlite.prepare('SELECT id FROM monitors WHERE id=?').get(id));
-  const dependsOn = sqlite.prepare(
-    'SELECT depends_on_id AS id FROM service_dependencies WHERE service_id=?',
-  );
+  const db = syncDatabase(sqlite);
+  // Read once per visited service during a cycle check, so it is prepared once.
+  const dependsOn = db
+    .select({ id: serviceDependencies.dependsOnId })
+    .from(serviceDependencies)
+    .where(eq(serviceDependencies.serviceId, sql.placeholder('id')))
+    .prepare();
   /** True when `from` already depends on `target`, directly or through other services. */
   function reaches(from: number, target: number) {
     const seen = new Set<number>();
@@ -34,17 +40,20 @@ export function createServiceDependencies(sqlite: DatabaseSync) {
       if (current === target) return true;
       if (seen.has(current)) continue;
       seen.add(current);
-      for (const row of dependsOn.all(current) as { id: number }[]) stack.push(row.id);
+      for (const row of dependsOn.all({ id: current })) stack.push(row.id);
     }
     return false;
   }
   return {
     list(): Dependency[] {
-      return sqlite
-        .prepare(
-          'SELECT service_id AS serviceId, depends_on_id AS dependsOnId FROM service_dependencies ORDER BY service_id, depends_on_id',
-        )
-        .all() as Dependency[];
+      return db
+        .select({
+          serviceId: serviceDependencies.serviceId,
+          dependsOnId: serviceDependencies.dependsOnId,
+        })
+        .from(serviceDependencies)
+        .orderBy(asc(serviceDependencies.serviceId), asc(serviceDependencies.dependsOnId))
+        .all();
     },
     /** Returns false when the record already existed. */
     add(serviceId: number, dependsOnId: number): boolean {
@@ -61,10 +70,13 @@ export function createServiceDependencies(sqlite: DatabaseSync) {
           sqlite.exec('COMMIT');
           return false;
         }
-        const count = sqlite
-          .prepare('SELECT COUNT(*) AS n FROM service_dependencies WHERE service_id=?')
-          .get(serviceId) as { n: number };
-        if (count.n >= MAX_DEPENDENCIES_PER_SERVICE) throw new DependencyError('dependency-limit');
+        const existing =
+          db
+            .select({ n: count() })
+            .from(serviceDependencies)
+            .where(eq(serviceDependencies.serviceId, serviceId))
+            .get()?.n ?? 0;
+        if (existing >= MAX_DEPENDENCIES_PER_SERVICE) throw new DependencyError('dependency-limit');
         if (reaches(dependsOnId, serviceId)) throw new DependencyError('dependency-cycle');
         sqlite
           .prepare(

@@ -1,11 +1,8 @@
-import type { MonitoringService } from './service-source.js';
+import { monitoringTargets, type MonitoringService } from './service-source.js';
+import { serviceObservations, syncDatabase } from '@homora/db';
+import { readConfigVersion } from '../../core/config-version.js';
 import type { DatabaseSync } from 'node:sqlite';
-import {
-  CHECK_INTERVAL_DEFAULT,
-  type ServiceInsights,
-  type UptimeRange,
-  type UptimeSummary,
-} from '@homora/shared';
+import { CHECK_INTERVAL_DEFAULT, type UptimeRange, type UptimeSummary } from '@homora/shared';
 import { z } from 'zod';
 import type { ServiceStatus } from './monitor.js';
 import type { RollupStore } from './rollup.js';
@@ -20,6 +17,25 @@ import {
   uptimeSummarizerOf,
 } from './uptime.js';
 
+// The history and its aggregates stay SQL (ADR 0050); their rows are checked here.
+const historyRows = z.array(
+  z.object({ id: z.number(), observedAt: z.number(), observation: z.string() }),
+);
+const latencyRows = z.array(z.object({ at: z.number(), latency: z.number() }));
+const lastLatencyRow = z.object({ observedAt: z.number(), latencyMs: z.number() });
+const reasonRows = z.array(
+  z.object({ reason: z.string(), httpStatus: z.number().nullable(), n: z.number() }),
+);
+const recentRows = z.array(
+  z.object({
+    observedAt: z.number(),
+    status: z.enum(['available', 'unavailable', 'unknown']),
+    reason: z.string(),
+    httpStatus: z.number().nullable(),
+    latencyMs: z.number().nullable(),
+  }),
+);
+const round = (value: number | null) => (value === null ? null : Math.round(value));
 const observationSchema = z
   .object({
     status: z.enum(['available', 'unavailable', 'unknown']),
@@ -70,6 +86,7 @@ const percentileOf = (sorted: number[], q: number) =>
 
 export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
   const trust = monitoringTrustReader(db);
+  const orm = syncDatabase(db);
   /** Availability of the period before `range`, per service, from the hourly rollup. */
   const previousOf = (range: UptimeRange, now: number) => {
     const { span } = UPTIME_WINDOWS[range];
@@ -90,12 +107,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
   /** Uptime is expensive on large inventories and moves slowly, so it is cached briefly. */
   const uptimeCache = new Map<string, { at: number; version: string; body: Buffer }>();
   const uptimeInFlight = new Map<string, Promise<Buffer>>();
-  const configVersion = () =>
-    (
-      db.prepare('SELECT version FROM config_version WHERE id=1').get() as
-        | { version: number }
-        | undefined
-    )?.version ?? 0;
+  const configVersion = () => readConfigVersion(db);
   return {
     clear() {
       db.prepare('DELETE FROM service_observations').run();
@@ -168,12 +180,15 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           before ?? null,
           before ?? null,
           limit + 1,
-        ) as { id: number; observedAt: number; observation: string }[];
-      const events = rows.slice(0, limit).map((row) => ({
-        id: row.id,
-        observedAt: row.observedAt,
-        ...observationSchema.parse(JSON.parse(row.observation) as unknown),
-      }));
+        );
+      const events = historyRows
+        .parse(rows)
+        .slice(0, limit)
+        .map((row) => ({
+          id: row.id,
+          observedAt: row.observedAt,
+          ...observationSchema.parse(JSON.parse(row.observation) as unknown),
+        }));
       return { events, nextBefore: rows.length > limit ? (events.at(-1)?.id ?? null) : null };
     },
     /**
@@ -278,17 +293,13 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           `SELECT observed_at AS at,${LATENCY_SQL} AS latency FROM service_observation_history
            WHERE service_id=? AND signature=? AND observed_at>=? AND observed_at<=? AND ${STATUS_SQL}='available' AND ${LATENCY_SQL} IS NOT NULL`,
         )
-        .all(id, signature(row, trust()?.hash), Math.max(start, now - HISTORY_RETENTION), now) as {
-        at: number;
-        latency: number;
-      }[];
+        .all(id, signature(row, trust()?.hash), Math.max(start, now - HISTORY_RETENTION), now);
       const slots: number[][] = Array.from({ length: count }, () => []);
       const all: number[] = [];
-      for (const { at, latency } of rows) {
+      for (const { at, latency } of latencyRows.parse(rows)) {
         slots[Math.min(count - 1, Math.max(0, Math.floor((at - start) / bucket)))]?.push(latency);
         all.push(latency);
       }
-      const round = (value: number | null) => (value === null ? null : Math.round(value));
       all.sort((a, b) => a - b);
       return {
         range,
@@ -314,16 +325,16 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const row = uptimeServicesOf(db, id)[0];
       if (!row) throw new Error('Service not found');
       return (
-        (db
-          .prepare(
-            `SELECT observed_at AS observedAt,${LATENCY_SQL} AS latencyMs FROM service_observation_history
+        lastLatencyRow.optional().parse(
+          db
+            .prepare(
+              `SELECT observed_at AS observedAt,${LATENCY_SQL} AS latencyMs FROM service_observation_history
          WHERE service_id=? AND signature=? AND observed_at>=? AND observed_at<=?
            AND ${STATUS_SQL}='available' AND ${LATENCY_SQL} IS NOT NULL AND ${LATENCY_SQL}>=0
          ORDER BY observed_at DESC LIMIT 1`,
-          )
-          .get(id, signature(row, trust()?.hash), now - HISTORY_RETENTION, now) as
-          | { observedAt: number; latencyMs: number }
-          | undefined) ?? null
+            )
+            .get(id, signature(row, trust()?.hash), now - HISTORY_RETENTION, now),
+        ) ?? null
       );
     },
     /**
@@ -340,60 +351,48 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
            FROM service_observation_history WHERE service_id=? AND signature=? AND observed_at>=? AND ${STATUS_SQL}='unavailable'
            GROUP BY reason,httpStatus ORDER BY n DESC LIMIT 6`,
         )
-        .all(id, signature(row, trust()?.hash), now - HISTORY_RETENTION) as {
-        reason: string;
-        httpStatus: number | null;
-        n: number;
-      }[];
+        .all(id, signature(row, trust()?.hash), now - HISTORY_RETENTION);
       return {
         generatedAt: now,
         heat: rollup ? rollup.hourly(id, now - 90 * 24 * 3_600_000, now + 3_600_000) : [],
-        reasons: reasons.map((item) => ({
+        reasons: reasonRows.parse(reasons).map((item) => ({
           reason: item.reason,
           httpStatus: item.httpStatus,
           count: item.n,
         })),
-        recent: (
-          db
-            .prepare(
-              `SELECT observed_at AS observedAt,${STATUS_SQL} AS status,json_extract(observation,'$.reason') AS reason,json_extract(observation,'$.httpStatus') AS httpStatus,${LATENCY_SQL} AS latencyMs
+        recent: recentRows
+          .parse(
+            db
+              .prepare(
+                `SELECT observed_at AS observedAt,${STATUS_SQL} AS status,json_extract(observation,'$.reason') AS reason,json_extract(observation,'$.httpStatus') AS httpStatus,${LATENCY_SQL} AS latencyMs
                FROM service_observation_history WHERE service_id=? AND observed_at<=? ORDER BY observed_at DESC LIMIT 20`,
-            )
-            .all(id, now) as ServiceInsights['recent']
-        ).map(({ observedAt, status, reason, httpStatus, latencyMs }) => ({
-          observedAt,
-          status,
-          reason,
-          httpStatus,
-          latencyMs,
-        })),
+              )
+              .all(id, now),
+          )
+          .map(({ observedAt, status, reason, httpStatus, latencyMs }) => ({
+            observedAt,
+            status,
+            reason,
+            httpStatus,
+            latencyMs,
+          })),
       };
     },
     list(now = Date.now()) {
       const caHash = trust()?.hash;
-      const rows = db
-        .prepare(
-          `SELECT s.id,s.link_url AS url,s.allow_private AS allowPrivate,s.check_insecure AS checkInsecure,s.check_type AS checkType,s.check_interval AS checkInterval,s.expected_status AS expectedStatus,s.check_path AS checkPath,s.check_url AS checkUrl,s.check_match AS checkMatch,o.signature,o.observation
-        FROM monitor_targets s LEFT JOIN service_observations o ON o.service_id=s.id ORDER BY s.id`,
-        )
-        .all() as unknown as Array<
-        Pick<
-          MonitoringService,
-          | 'id'
-          | 'url'
-          | 'allowPrivate'
-          | 'checkInsecure'
-          | 'checkType'
-          | 'checkInterval'
-          | 'expectedStatus'
-          | 'checkPath'
-          | 'checkUrl'
-          | 'checkMatch'
-        > & {
-          signature: string | null;
-          observation: string | null;
-        }
-      >;
+      const saved = new Map(
+        orm
+          .select()
+          .from(serviceObservations)
+          .all()
+          .map((row) => [row.serviceId, row]),
+      );
+      const rows = monitoringTargets(db).map((target) =>
+        Object.assign(target, {
+          signature: saved.get(target.id)?.signature ?? null,
+          observation: saved.get(target.id)?.observation ?? null,
+        }),
+      );
       return rows.map((row) => {
         let state: ServiceStatus = unchecked;
         if (row.observation && row.signature === signature(row, caHash)) {

@@ -1,4 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, count, eq, isNotNull, ne, sql } from 'drizzle-orm';
+import { pages, serviceGroups, syncDatabase } from '@homora/db';
+import { bumpConfigVersion } from '../../core/config-version.js';
 import { MAX_PAGES, normalizePageName, type Page } from '@homora/shared';
 import { createPageWidgetStore } from './page-widget-store.js';
 
@@ -13,6 +16,7 @@ export type PageFailure =
 type Result<T> = { ok: true; value: T } | { ok: false; code: PageFailure };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: PageFailure): Result<never> => ({ ok: false, code });
+const sameName = (name: string) => sql`${pages.name} = ${name} COLLATE NOCASE`;
 
 /**
  * Pages (tabs of the Home). Rules: 1 to 12 pages, names of 1 to 40 characters unique ignoring
@@ -32,18 +36,21 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
       throw error;
     }
   };
-  const list = () =>
-    sqlite.prepare('SELECT id,name,position FROM pages ORDER BY position,id').all() as Page[];
-  const find = (id: number) =>
-    sqlite.prepare('SELECT id,name,position FROM pages WHERE id=?').get(id) as Page | undefined;
+  const db = syncDatabase(sqlite);
+  const pageColumns = { id: pages.id, name: pages.name, position: pages.position };
+  const list = (): Page[] =>
+    db.select(pageColumns).from(pages).orderBy(asc(pages.position), asc(pages.id)).all();
+  const find = (id: number): Page | undefined =>
+    db.select(pageColumns).from(pages).where(eq(pages.id, id)).get();
   const nameTaken = (name: string, exceptId?: number) =>
     Boolean(
-      sqlite
-        .prepare('SELECT id FROM pages WHERE name=? COLLATE NOCASE AND id IS NOT ?')
-        .get(name, exceptId ?? null),
+      db
+        .select({ id: pages.id })
+        .from(pages)
+        .where(and(sameName(name), exceptId === undefined ? undefined : ne(pages.id, exceptId)))
+        .get(),
     );
-  const bumpVersion = () =>
-    sqlite.prepare('UPDATE config_version SET version=version+1 WHERE id=1').run();
+  const bumpVersion = () => bumpConfigVersion(sqlite);
   const renumber = () => {
     const update = sqlite.prepare('UPDATE pages SET position=? WHERE id=?');
     list().forEach((page, position) => update.run(position, page.id));
@@ -54,23 +61,22 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
     find,
     /** The first page: where new groups go unless told otherwise. */
     firstId(): number {
-      const row = sqlite.prepare('SELECT id FROM pages ORDER BY position,id LIMIT 1').get() as
-        | { id: number }
-        | undefined;
+      const row = list()[0];
       if (!row) throw new Error('There is always at least one page');
       return row.id;
     },
     findByName(name: string): Page | undefined {
-      return sqlite
-        .prepare('SELECT id,name,position FROM pages WHERE name=? COLLATE NOCASE')
-        .get(name) as Page | undefined;
+      return db.select(pageColumns).from(pages).where(sameName(name)).get();
     },
     /** Groups on each page, for the settings screen and for deletion warnings. */
     groupCounts(): Map<number, number> {
-      const rows = sqlite
-        .prepare('SELECT page_id AS id, COUNT(*) AS n FROM service_groups GROUP BY page_id')
-        .all() as { id: number; n: number }[];
-      return new Map(rows.map((row) => [row.id, row.n]));
+      const rows = db
+        .select({ id: serviceGroups.pageId, n: count() })
+        .from(serviceGroups)
+        .where(isNotNull(serviceGroups.pageId))
+        .groupBy(serviceGroups.pageId)
+        .all();
+      return new Map(rows.flatMap((row) => (row.id === null ? [] : [[row.id, row.n] as const])));
     },
     /** Widgets someone added; the Summary's own are replaced by those of any other page. */
     widgetCount: widgets.countAdded,
@@ -106,11 +112,9 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
         const page = find(id);
         if (!page) return fail('page-not-found');
         if (list().length <= 1) return fail('page-last');
-        const groups = (
-          sqlite.prepare('SELECT COUNT(*) AS n FROM service_groups WHERE page_id=?').get(id) as {
-            n: number;
-          }
-        ).n;
+        const groups =
+          db.select({ n: count() }).from(serviceGroups).where(eq(serviceGroups.pageId, id)).get()
+            ?.n ?? 0;
         if (groups > 0 || widgets.countAdded(id) > 0) {
           if (moveTo === undefined) return fail('page-move-required');
           if (moveTo === id || !find(moveTo)) return fail('page-not-found');
@@ -146,9 +150,11 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
       return transaction(() => {
         const page = find(pageId);
         if (!page) return fail('page-not-found');
-        const group = sqlite.prepare('SELECT name FROM service_groups WHERE id=?').get(groupId) as
-          | { name: string }
-          | undefined;
+        const group = db
+          .select({ name: serviceGroups.name })
+          .from(serviceGroups)
+          .where(eq(serviceGroups.id, groupId))
+          .get();
         if (!group) return fail('page-not-found');
         sqlite.prepare('UPDATE service_groups SET page_id=? WHERE id=?').run(pageId, groupId);
         bumpVersion();

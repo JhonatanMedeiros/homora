@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, eq } from 'drizzle-orm';
+import { summaryLayoutItems, summaryLayouts, syncDatabase } from '@homora/db';
 import { resolveWidget } from '@homora/integrations';
 import {
   parseSummaryLayout,
@@ -11,14 +13,6 @@ import {
 import { summaryPlacement } from '@homora/widgets';
 import { createPageWidgetStore } from './page-widget-store.js';
 import { checkPageWidget, type PageWidgetValue } from './page-widget-validation.js';
-
-type ItemRow = {
-  pageId: number;
-  device: string;
-  widgetId: number;
-  width: number | null;
-  height: number | null;
-};
 
 type Failure =
   | 'page-not-found'
@@ -39,34 +33,47 @@ export type SummaryEdit = {
 
 /** Reads the Summary of each page and saves one edit of it at a time. */
 export function createSummaryLayouts(sqlite: DatabaseSync) {
+  const db = syncDatabase(sqlite);
   const items = () =>
-    sqlite
-      .prepare(
-        'SELECT page_id AS pageId,device,widget_id AS widgetId,width,height FROM summary_layout_items ORDER BY page_id,device,position,id',
+    db
+      .select({
+        pageId: summaryLayoutItems.pageId,
+        device: summaryLayoutItems.device,
+        widgetId: summaryLayoutItems.widgetId,
+        width: summaryLayoutItems.width,
+        height: summaryLayoutItems.height,
+      })
+      .from(summaryLayoutItems)
+      .orderBy(
+        asc(summaryLayoutItems.pageId),
+        asc(summaryLayoutItems.device),
+        asc(summaryLayoutItems.position),
+        asc(summaryLayoutItems.id),
       )
-      .all() as ItemRow[];
+      .all();
 
   function list(): StoredSummaryLayout[] {
     const rows = items();
-    return (
-      sqlite
-        .prepare('SELECT page_id AS pageId,revision FROM summary_layouts ORDER BY page_id')
-        .all() as { pageId: number; revision: number }[]
-    ).map(({ pageId, revision }) => {
-      const desktop: SummaryDesktopItem[] = [];
-      const phone: SummaryPhoneItem[] = [];
-      for (const { pageId: page, device, widgetId, width, height } of rows) {
-        if (page !== pageId) continue;
-        if (device === 'phone') phone.push({ widgetId });
-        else if (width !== null && height !== null) desktop.push({ widgetId, width, height });
-      }
-      return {
-        pageId,
-        revision,
-        desktop: desktop.length > 0 ? desktop : null,
-        phone: phone.length > 0 ? phone : null,
-      };
-    });
+    return db
+      .select({ pageId: summaryLayouts.pageId, revision: summaryLayouts.revision })
+      .from(summaryLayouts)
+      .orderBy(asc(summaryLayouts.pageId))
+      .all()
+      .map(({ pageId, revision }) => {
+        const desktop: SummaryDesktopItem[] = [];
+        const phone: SummaryPhoneItem[] = [];
+        for (const { pageId: page, device, widgetId, width, height } of rows) {
+          if (page !== pageId) continue;
+          if (device === 'phone') phone.push({ widgetId });
+          else if (width !== null && height !== null) desktop.push({ widgetId, width, height });
+        }
+        return {
+          pageId,
+          revision,
+          desktop: desktop.length > 0 ? desktop : null,
+          phone: phone.length > 0 ? phone : null,
+        };
+      });
   }
 
   /** Replaces a page's arrangement. Must run inside the caller's transaction. */
@@ -114,9 +121,11 @@ export function createSummaryLayouts(sqlite: DatabaseSync) {
       };
       if (!sqlite.prepare('SELECT id FROM pages WHERE id=?').get(pageId))
         return fail('page-not-found');
-      const current = sqlite
-        .prepare('SELECT revision FROM summary_layouts WHERE page_id=?')
-        .get(pageId) as { revision: number } | undefined;
+      const current = db
+        .select({ revision: summaryLayouts.revision })
+        .from(summaryLayouts)
+        .where(eq(summaryLayouts.pageId, pageId))
+        .get();
       if ((current?.revision ?? 0) !== edit.revision) return fail('summary-layout-conflict');
 
       // Only this page's widgets go; one already deleted or moved away is left as it is.

@@ -12,6 +12,8 @@ import {
   type DockerStateSnapshot,
 } from '@homora/widgets';
 import { z } from 'zod';
+import { and, asc, eq } from 'drizzle-orm';
+import { appSettings, dockerPushSources, dockerPushState, syncDatabase } from '@homora/db';
 import type { DockerSource } from './local.js';
 import { PUSH_FRESHNESS_MS } from './push.js';
 
@@ -84,14 +86,15 @@ export function createDockerState(
       throw error;
     }
   };
+  const db = syncDatabase(sqlite);
   const localConfigured = () => source?.listAll !== undefined;
   const localEnabled = () =>
     localConfigured() &&
-    (
-      sqlite.prepare('SELECT value FROM app_settings WHERE key=?').get(LOCAL_SETTING) as
-        | { value: string }
-        | undefined
-    )?.value === 'true';
+    db
+      .select({ value: appSettings.value })
+      .from(appSettings)
+      .where(eq(appSettings.key, LOCAL_SETTING))
+      .get()?.value === 'true';
 
   function readLocal(): Promise<Local> {
     if (cached && now() - cached.readAt < LOCAL_STATE_CACHE_MS) return Promise.resolve(cached);
@@ -115,16 +118,18 @@ export function createDockerState(
   }
 
   const remoteRows = () =>
-    sqlite
-      .prepare(
-        'SELECT s.id AS id,s.name AS name,t.received_at AS receivedAt,t.payload AS payload FROM docker_push_state t JOIN docker_push_sources s ON s.id=t.source_id WHERE s.revoked=0 ORDER BY s.name',
-      )
-      .all() as {
-      id: string;
-      name: string;
-      receivedAt: number | null;
-      payload: string | null;
-    }[];
+    db
+      .select({
+        id: dockerPushSources.id,
+        name: dockerPushSources.name,
+        receivedAt: dockerPushState.receivedAt,
+        payload: dockerPushState.payload,
+      })
+      .from(dockerPushState)
+      .innerJoin(dockerPushSources, eq(dockerPushSources.id, dockerPushState.sourceId))
+      .where(eq(dockerPushSources.revoked, false))
+      .orderBy(asc(dockerPushSources.name))
+      .all();
 
   function stored(payload: string | null): DockerStateSnapshot | null {
     if (payload === null) return null;
@@ -180,9 +185,11 @@ export function createDockerState(
       if (!/^[a-f0-9]{64}$/.test(token)) return 'unauthorized' as const;
       const hash = createHash('sha256').update(token).digest('hex');
       return transaction(() => {
-        const found = sqlite
-          .prepare('SELECT id FROM docker_push_sources WHERE token_hash=? AND revoked=0')
-          .get(hash) as { id: string } | undefined;
+        const found = db
+          .select({ id: dockerPushSources.id })
+          .from(dockerPushSources)
+          .where(and(eq(dockerPushSources.tokenHash, hash), eq(dockerPushSources.revoked, false)))
+          .get();
         if (!found) return 'unauthorized' as const;
         if (!sqlite.prepare('SELECT 1 FROM docker_push_state WHERE source_id=?').get(found.id))
           return 'disabled' as const;

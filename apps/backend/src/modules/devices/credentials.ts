@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, count, desc, eq } from 'drizzle-orm';
+import { deviceTokens, syncDatabase } from '@homora/db';
 import { DEVICE_LIMIT, type Device, type IssuedDevice } from '@homora/shared';
 
 const TOKEN_PREFIX = 'hmd_';
@@ -12,18 +14,23 @@ export class DeviceLimitError extends Error {}
 
 /** Owns the read-only credentials of the phone and watch apps. */
 export function createDeviceStore(sqlite: DatabaseSync, now: () => number = Date.now) {
-  const columns = 'id,name,created_at AS createdAt,last_used_at AS lastUsedAt';
+  const db = syncDatabase(sqlite);
   return {
     list(): Device[] {
-      return sqlite
-        .prepare(`SELECT ${columns} FROM device_tokens ORDER BY created_at DESC,id`)
-        .all() as Device[];
+      return db
+        .select({
+          id: deviceTokens.id,
+          name: deviceTokens.name,
+          createdAt: deviceTokens.createdAt,
+          lastUsedAt: deviceTokens.lastUsedAt,
+        })
+        .from(deviceTokens)
+        .orderBy(desc(deviceTokens.createdAt), asc(deviceTokens.id))
+        .all();
     },
     issue(name: string): IssuedDevice {
-      const { n } = sqlite.prepare('SELECT COUNT(*) AS n FROM device_tokens').get() as {
-        n: number;
-      };
-      if (n >= DEVICE_LIMIT) throw new DeviceLimitError();
+      if ((db.select({ n: count() }).from(deviceTokens).get()?.n ?? 0) >= DEVICE_LIMIT)
+        throw new DeviceLimitError();
       const id = randomBytes(16).toString('hex');
       const token = `${TOKEN_PREFIX}${randomBytes(32).toString('base64url')}`;
       const createdAt = now();
@@ -34,9 +41,11 @@ export function createDeviceStore(sqlite: DatabaseSync, now: () => number = Date
     },
     authenticate(token: string): boolean {
       if (!token.startsWith(TOKEN_PREFIX) || token.length > 128) return false;
-      const row = sqlite
-        .prepare('SELECT id,last_used_at AS lastUsedAt FROM device_tokens WHERE token_hash=?')
-        .get(hash(token)) as { id: string; lastUsedAt: number | null } | undefined;
+      const row = db
+        .select({ id: deviceTokens.id, lastUsedAt: deviceTokens.lastUsedAt })
+        .from(deviceTokens)
+        .where(eq(deviceTokens.tokenHash, hash(token)))
+        .get();
       if (!row) return false;
       const at = now();
       if (row.lastUsedAt === null || at - row.lastUsedAt >= LAST_USED_RESOLUTION_MS)

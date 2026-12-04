@@ -1,41 +1,13 @@
 {
-  "apps/backend/src/core/audit.ts": ["all Row[]", "get { count: number }"],
   "apps/backend/src/modules/agents/agent-identities.ts": [
     "get { id: string; scopes: string } | undefined"
   ],
   "apps/backend/src/modules/agents/mcp/index.ts": ["get { value: string } | undefined"],
   "apps/backend/src/modules/agents/proposals/proposal-batches.ts": ["all (typeof original)[]"],
-  "apps/backend/src/modules/agents/proposals/proposal-queries.ts": [
-    "all { id: string; author_id: string }[]",
-    "all { state: string; diff: string; baseHash: string; baseVersion: number; batchId: string | null; }[]"
-  ],
   "apps/backend/src/modules/agents/proposals/proposal-refresh.ts": [
     "all { id: string; diff: string }[]"
   ],
-  "apps/backend/src/modules/agents/proposals/proposal-review.ts": [
-    "all { id: string }[]",
-    "all { id: string; author_id: string; diff: string; base_hash: string; base_version: number; expires_at: number; state: string; }[]"
-  ],
   "apps/backend/src/modules/appearance/appearance.ts": ["get { value: string } | undefined"],
-  "apps/backend/src/modules/auth/auth.ts": [
-    "all { id: string; providerId: string; userId: string; createdAt: string }[]",
-    "get { count: number }"
-  ],
-  "apps/backend/src/modules/devices/credentials.ts": [
-    "all Device[]",
-    "get { id: string; lastUsedAt: number | null } | undefined",
-    "get { n: number; }"
-  ],
-  "apps/backend/src/modules/discovery/push.ts": [
-    "all { id: string; name: string; revoked: number; createdAt: number; receivedAt: number | null; inventoryVersion: number; checksReceivedAt: number | null; agentMonitors: number; }[]",
-    "get { n: number; }",
-    "get { n: number; }",
-    "get { version: number; receivedAt: number | null; revoked: number } | undefined"
-  ],
-  "apps/backend/src/modules/discovery/state.ts": [
-    "all { id: string; name: string; receivedAt: number | null; payload: string | null; }[]",
-    "get { id: string } | undefined"
-  ],
   "apps/backend/src/modules/integrations/integrations.mcp.ts": [
     "all { id: number; type: string; name: string; }[]"
   ],
@@ -50,11 +22,6 @@
     "get { endsAt: number } | undefined"
   ],
   "apps/backend/src/modules/monitoring/maintenance.ts": ["all Maintenance[]", "all Maintenance[]"],
-  "apps/backend/src/modules/monitoring/observations.ts": [
-    "all { at: number; latency: number; }[]",
-    "all { id: number; observedAt: number; observation: string }[]",
-    "all { reason: string; httpStatus: number | null; n: number; }[]"
-  ],
   "apps/backend/src/modules/monitoring/operational-summary.ts": ["all EventRow[]"],
   "apps/backend/src/modules/monitoring/rollup.ts": [
     "all HourlyRow[]",
@@ -68,16 +35,6 @@
   ],
   "apps/backend/src/modules/pages/page-widget-store.ts": ["get { n: number }", "get { n: number }"],
   "apps/backend/src/modules/pages/page-widget-validation.ts": ["get { type: string } | undefined"],
-  "apps/backend/src/modules/pages/pages.ts": [
-    "all Page[]",
-    "all { id: number; n: number }[]",
-    "get { n: number; }"
-  ],
-  "apps/backend/src/modules/pages/summary-layouts.ts": [
-    "all ItemRow[]",
-    "all { pageId: number; revision: number }[]",
-    "get { revision: number } | undefined"
-  ],
   "apps/backend/src/modules/services/host-suggestions.ts": [
     "all { service_id: number; connection_id: number; vmid: number; type: string }[]"
   ],
@@ -90,11 +47,6 @@
     "all { id: number; }[]"
   ],
   "apps/backend/src/modules/services/service-card-configuration.ts": ["all { id: number }[]"],
-  "apps/backend/src/modules/services/service-dependencies.ts": [
-    "all Dependency[]",
-    "all { id: number }[]",
-    "get { n: number }"
-  ],
   "apps/backend/src/modules/services/service-tags.ts": ["all { id: number; tag: string }[]"],
   "apps/backend/src/modules/weather/service.ts": ["get { secretRef: string } | undefined"],
   "apps/backend/src/test-support/test-auth.ts": [

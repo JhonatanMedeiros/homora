@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
+import { asc, count, eq } from 'drizzle-orm';
+import { agentMonitors, dockerPushSources, syncDatabase } from '@homora/db';
 
 const labels = z
   .object({
@@ -61,14 +63,18 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 
 /** Storage for machine identities, independent of MCP and web sessions. */
 export function createDockerPush(sqlite: DatabaseSync) {
+  const db = syncDatabase(sqlite);
+  const sourceCount = (onlyActive: boolean) =>
+    db
+      .select({ n: count() })
+      .from(dockerPushSources)
+      .where(onlyActive ? eq(dockerPushSources.revoked, false) : undefined)
+      .get()?.n ?? 0;
   return {
     create(name: string, actor?: Actor) {
       sqlite.exec('BEGIN IMMEDIATE');
       try {
-        const count = sqlite.prepare('SELECT count(*) AS n FROM docker_push_sources').get() as {
-          n: number;
-        };
-        if (count.n >= 10) {
+        if (sourceCount(false) >= 10) {
           sqlite.exec('COMMIT');
           return null;
         }
@@ -86,32 +92,33 @@ export function createDockerPush(sqlite: DatabaseSync) {
       }
     },
     countActive() {
-      return (
-        sqlite.prepare('SELECT count(*) AS n FROM docker_push_sources WHERE revoked=0').get() as {
-          n: number;
-        }
-      ).n;
+      return sourceCount(true);
     },
     list() {
-      const rows = sqlite
-        .prepare(
-          `SELECT id,name,revoked,created_at AS createdAt,received_at AS receivedAt,inventory_version AS inventoryVersion,
-             checks_received_at AS checksReceivedAt,
-             (SELECT count(*) FROM agent_monitors a WHERE a.source_id=docker_push_sources.id) AS agentMonitors
-           FROM docker_push_sources ORDER BY name`,
-        )
-        .all() as {
-        id: string;
-        name: string;
-        revoked: number;
-        createdAt: number;
-        receivedAt: number | null;
-        inventoryVersion: number;
-        checksReceivedAt: number | null;
-        agentMonitors: number;
-      }[];
+      const rows = db
+        .select({
+          id: dockerPushSources.id,
+          name: dockerPushSources.name,
+          revoked: dockerPushSources.revoked,
+          createdAt: dockerPushSources.createdAt,
+          receivedAt: dockerPushSources.receivedAt,
+          inventoryVersion: dockerPushSources.inventoryVersion,
+          checksReceivedAt: dockerPushSources.checksReceivedAt,
+          agentMonitors: db.$count(agentMonitors, eq(agentMonitors.sourceId, dockerPushSources.id)),
+        })
+        .from(dockerPushSources)
+        .orderBy(asc(dockerPushSources.name))
+        .all();
       return rows.map((row) => ({
-        ...row,
+        id: row.id,
+        name: row.name,
+        // The wire format keeps SQLite's 0/1.
+        revoked: row.revoked ? 1 : 0,
+        createdAt: row.createdAt,
+        receivedAt: row.receivedAt,
+        inventoryVersion: row.inventoryVersion,
+        checksReceivedAt: row.checksReceivedAt,
+        agentMonitors: row.agentMonitors,
         stale: row.receivedAt !== null && Date.now() - row.receivedAt > PUSH_FRESHNESS_MS,
       }));
     },
@@ -131,20 +138,18 @@ export function createDockerPush(sqlite: DatabaseSync) {
       });
     },
     snapshot(id: string) {
-      const row = sqlite
-        .prepare(
-          'SELECT id,name,revoked,received_at AS receivedAt,inventory_version AS version,inventory FROM docker_push_sources WHERE id=?',
-        )
-        .get(id) as
-        | {
-            id: string;
-            name: string;
-            revoked: number;
-            receivedAt: number | null;
-            version: number;
-            inventory: string | null;
-          }
-        | undefined;
+      const row = db
+        .select({
+          id: dockerPushSources.id,
+          name: dockerPushSources.name,
+          revoked: dockerPushSources.revoked,
+          receivedAt: dockerPushSources.receivedAt,
+          version: dockerPushSources.inventoryVersion,
+          inventory: dockerPushSources.inventory,
+        })
+        .from(dockerPushSources)
+        .where(eq(dockerPushSources.id, id))
+        .get();
       if (
         !row ||
         row.revoked ||
@@ -162,11 +167,15 @@ export function createDockerPush(sqlite: DatabaseSync) {
       }
     },
     isCurrent(id: string, version: number) {
-      const row = sqlite
-        .prepare(
-          'SELECT inventory_version AS version,received_at AS receivedAt,revoked FROM docker_push_sources WHERE id=?',
-        )
-        .get(id) as { version: number; receivedAt: number | null; revoked: number } | undefined;
+      const row = db
+        .select({
+          version: dockerPushSources.inventoryVersion,
+          receivedAt: dockerPushSources.receivedAt,
+          revoked: dockerPushSources.revoked,
+        })
+        .from(dockerPushSources)
+        .where(eq(dockerPushSources.id, id))
+        .get();
       return Boolean(
         row &&
         !row.revoked &&
