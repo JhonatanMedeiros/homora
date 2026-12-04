@@ -83,7 +83,9 @@ export function PageWidgetCard({
   const config = item.version === 1 ? ui?.parse(item.config) : null;
   const View = ui?.View;
   const monitoring = useWidgetMonitoring(
-    config != null && ui?.monitoringQuery ? ui.monitoringQuery(config) : null,
+    config !== null && config !== undefined && ui?.monitoringQuery
+      ? ui.monitoringQuery(config)
+      : null,
   );
   const displayName =
     item.name ||

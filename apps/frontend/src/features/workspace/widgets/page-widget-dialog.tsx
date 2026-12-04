@@ -84,13 +84,13 @@ function DialogContents({
   const parsedConfig = !gallery && draft && entry ? entry.parse(draft.config) : null;
   const canSubmitConfig = !draft || !entry?.canSubmit || entry.canSubmit(draft.config);
   const monitoring = useWidgetMonitoring(
-    !Preview && parsedConfig != null && entry?.monitoringQuery
+    !Preview && parsedConfig !== null && parsedConfig !== undefined && entry?.monitoringQuery
       ? entry.monitoringQuery(parsedConfig)
       : null,
   );
   const hasPreview = Boolean(Preview || entry?.View);
   const kindName =
-    draft?.connectionId == null
+    draft?.connectionId === null || draft?.connectionId === undefined
       ? entry
         ? tOr(entry.name, entry.name)
         : (draft?.type ?? '')

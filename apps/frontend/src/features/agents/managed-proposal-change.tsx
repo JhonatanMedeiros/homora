@@ -88,7 +88,7 @@ const operations: Record<string, MessageKey> = {
   update: 'managed.update',
 };
 function Value({ value, field }: { value: unknown; field?: string }) {
-  if (value == null) return <span>{t('proposal.empty')}</span>;
+  if (value === null || value === undefined) return <span>{t('proposal.empty')}</span>;
   if (Array.isArray(value))
     return value.length > 0 ? (
       <ol className="flex list-decimal flex-col gap-2 pl-6">
@@ -189,7 +189,7 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
       {widensReach && (
         <p className="rounded-md border p-3 font-semibold">{t('managed.privateDefaultNote')}</p>
       )}
-      {diff.before != null && (
+      {diff.before !== null && diff.before !== undefined && (
         <section className="flex flex-col gap-2">
           <p className="font-semibold">{t('proposal.before')}</p>
           <div className="rounded-md bg-muted p-3">

@@ -133,7 +133,8 @@ function createConnectionWidget(db: Db, change: Extract<WidgetChange, { op: 'cre
           .get();
   if (!connection) throw new Error('Connection not found');
   if (
-    change.serviceId != null &&
+    change.serviceId !== null &&
+    change.serviceId !== undefined &&
     !db.prepare('SELECT id FROM services WHERE id=?').get(change.serviceId)
   )
     throw new Error('Service not found');

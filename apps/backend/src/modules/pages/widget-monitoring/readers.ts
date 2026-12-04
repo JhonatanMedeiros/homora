@@ -88,7 +88,10 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       latencyMs: view.state.latencyMs,
       degradedLatencyMs,
       blocked:
-        view.check?.url != null && !view.check.allowPrivate && isHomePrivateHost(view.check.url),
+        view.check?.url !== null &&
+        view.check?.url !== undefined &&
+        !view.check.allowPrivate &&
+        isHomePrivateHost(view.check.url),
       measurementReason: measurement.current()?.reason,
     });
   const attemptOf = (value: string | null | undefined) => {

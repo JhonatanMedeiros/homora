@@ -1,19 +1,4 @@
 {
-  "eslint(eqeqeq)": {
-    "apps/backend/src/modules/integrations/integrations.proposals.ts": 1,
-    "apps/backend/src/modules/pages/widget-monitoring/readers.ts": 1,
-    "apps/backend/src/modules/services/services.proposals.ts": 1,
-    "apps/frontend/src/features/agents/managed-proposal-change.tsx": 2,
-    "apps/frontend/src/features/agents/proposal-diff.ts": 2,
-    "apps/frontend/src/features/integrations/connection-form.tsx": 2,
-    "apps/frontend/src/features/integrations/widget-dialog.tsx": 1,
-    "apps/frontend/src/features/monitoring/causes.ts": 2,
-    "apps/frontend/src/features/workspace/widgets/page-widget-card.tsx": 1,
-    "apps/frontend/src/features/workspace/widgets/page-widget-dialog.tsx": 2,
-    "packages/ui/src/components/field.tsx": 1,
-    "packages/widgets/src/monitoring-state.ts": 1,
-    "packages/widgets/src/widgets/healthchecks-jobs/ui/index.tsx": 2
-  },
   "eslint(max-depth)": {
     "apps/backend/src/modules/agents/proposals/proposal-review.ts": 1,
     "apps/backend/src/modules/auth/auth.routes.ts": 1,

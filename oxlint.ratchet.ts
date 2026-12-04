@@ -15,7 +15,6 @@ export const ratchet = {
   'eslint/no-inline-comments': 'warn',
   'vitest/no-conditional-expect': 'warn',
   'unicorn/prefer-event-target': 'warn',
-  'eslint/eqeqeq': 'warn',
   'react/no-array-index-key': 'warn',
   'react/no-object-type-as-default-prop': 'warn',
   'eslint/max-depth': 'warn',

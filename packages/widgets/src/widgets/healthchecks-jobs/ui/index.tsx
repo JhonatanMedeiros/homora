@@ -15,7 +15,7 @@ function View({ config }: { config: Config }) {
     error: boolean;
   } | null>(null);
   useEffect(() => {
-    if (connectionId == null || !readSource) return;
+    if (connectionId === null || connectionId === undefined || !readSource) return;
     let active = true;
     let controller: AbortController | undefined;
     const refresh = async () => {
@@ -44,7 +44,7 @@ function View({ config }: { config: Config }) {
       window.clearInterval(timer);
     };
   }, [connectionId, readSource]);
-  if (connectionId == null)
+  if (connectionId === null || connectionId === undefined)
     return <p className="text-sm text-muted-foreground">{t('healthchecksJobs.connection')}</p>;
   if (!readSource || (reading?.connectionId === connectionId && reading.error))
     return (
