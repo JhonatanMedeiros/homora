@@ -13,6 +13,8 @@ import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
 
+const noWidgets: NonNullable<ServiceCardLayoutProps['widgets']> = [];
+
 /**
  * The dense default tile: icon, name, host, the state in words, a quiet bar of the period and the
  * latency. Everything else (history, incidents, tags, integration readouts) lives in the card
@@ -20,7 +22,7 @@ import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.t
  */
 export function ServiceCardCompact({
   service,
-  widgets = [],
+  widgets = noWidgets,
   uptime,
   monitor,
   host = null,

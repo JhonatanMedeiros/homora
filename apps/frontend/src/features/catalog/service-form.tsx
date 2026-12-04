@@ -60,6 +60,8 @@ type Props = {
   onCancel: () => void;
 };
 
+const noOthers: NonNullable<Props['others']> = [];
+
 export function ServiceForm({
   hosts,
   monitoring,
@@ -69,7 +71,7 @@ export function ServiceForm({
   editing,
   value,
   categories,
-  others = [],
+  others = noOthers,
   initialSection = 'look',
   error,
   saving,

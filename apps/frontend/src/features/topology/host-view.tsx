@@ -37,6 +37,8 @@ type Props = {
   problemsFirst?: boolean;
 };
 
+const noNotes: NonNullable<Props['notes']> = {};
+
 const IMPACT_TEXT = {
   'host-offline': 'hosts.impact.hostOffline',
   'guest-stopped': 'hosts.impact.guestStopped',
@@ -126,7 +128,7 @@ export function HostView({
   statuses,
   blockedIds,
   onEdit,
-  notes = {},
+  notes = noNotes,
   nodeFilter = null,
   onClearFilter,
   pageName,

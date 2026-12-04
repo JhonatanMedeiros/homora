@@ -47,6 +47,8 @@ function detail(cause: Cause): string {
   }
 }
 
+const noQuiet: NonNullable<Props['quiet']> = [];
+
 /**
  * "Needs attention": the offline services grouped by what they probably share. Computed in the
  * browser from facts Homora already holds, so every line says "likely" and never names a fix.
@@ -56,7 +58,7 @@ export function ProbableCauses({
   incidents,
   impacts,
   onOpen,
-  quiet = [],
+  quiet = noQuiet,
   onAcknowledge,
   onShowAgain,
   alwaysOpen = false,

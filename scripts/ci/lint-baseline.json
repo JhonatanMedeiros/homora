@@ -282,15 +282,6 @@
     "packages/db/src/migration.test.ts": 1,
     "packages/integrations/src/backend-mcp.ts": 1
   },
-  "react(no-object-type-as-default-prop)": {
-    "apps/frontend/src/features/catalog/service-form.tsx": 1,
-    "apps/frontend/src/features/monitoring/probable-causes.tsx": 1,
-    "apps/frontend/src/features/topology/host-view.tsx": 1,
-    "apps/frontend/src/features/workspace/service-card-compact.tsx": 1,
-    "apps/frontend/src/features/workspace/service-card-list.tsx": 2,
-    "apps/frontend/src/features/workspace/service-card-tile.tsx": 4,
-    "apps/frontend/src/features/workspace/status-banner.tsx": 1
-  },
   "react(only-export-components)": {
     "apps/frontend/src/features/catalog/type-chip.tsx": 2,
     "apps/frontend/src/features/monitoring/health-figures.tsx": 2,
