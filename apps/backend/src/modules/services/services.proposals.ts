@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { hasInventoryDomain, isNodeName, isVmid, RESOURCE_ID_PATTERN } from '@homora/integrations';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { renumberGroups } from './group-order.js';
+import { asc, eq } from 'drizzle-orm';
+import { serviceGroups, services, syncDatabase } from '@homora/db';
+import { createServiceStore } from './service-store.js';
 import { createResourceLinks } from './resource-links.js';
 import { createServiceAttention } from './service-attention.js';
 import { normalizeTags } from './service-tags.js';
@@ -188,9 +191,11 @@ export const groupProposal = defineProposalHandler({
       return;
     }
     if (change.op === 'reorder') {
-      const rows = db.prepare('SELECT name FROM service_groups ORDER BY position,name').all() as {
-        name: string;
-      }[];
+      const rows = syncDatabase(db)
+        .select({ name: serviceGroups.name })
+        .from(serviceGroups)
+        .orderBy(asc(serviceGroups.position), asc(serviceGroups.name))
+        .all();
       if (
         !exactMembers(
           rows.map((row) => row.name),
@@ -202,9 +207,11 @@ export const groupProposal = defineProposalHandler({
       change.names.forEach((item, index) => update.run(index, item));
       return;
     }
-    const row = db.prepare('SELECT name FROM service_groups WHERE id=?').get(change.id) as
-      | { name: string }
-      | undefined;
+    const row = syncDatabase(db)
+      .select({ name: serviceGroups.name })
+      .from(serviceGroups)
+      .where(eq(serviceGroups.id, change.id))
+      .get();
     if (!row) throw new Error('Group not found');
     if (change.op === 'delete') {
       if (db.prepare('SELECT id FROM services WHERE category=? LIMIT 1').get(row.name))
@@ -224,9 +231,9 @@ export const cardOrderProposal = defineProposalHandler({
   apply(db, change) {
     const update = db.prepare('UPDATE services SET position=? WHERE id=?');
     if (change.op === 'reorder') {
-      const rows = db
-        .prepare('SELECT id FROM service_cards WHERE category=? ORDER BY position,name')
-        .all(change.category) as { id: number }[];
+      const rows = createServiceStore(db)
+        .list()
+        .filter((card) => card.category === change.category);
       if (
         !exactMembers(
           rows.map((row) => row.id),
@@ -237,21 +244,22 @@ export const cardOrderProposal = defineProposalHandler({
       change.ids.forEach((item, index) => update.run(index, item));
       return;
     }
-    const service = db.prepare('SELECT category FROM services WHERE id=?').get(change.id) as
-      | { category: string }
-      | undefined;
+    const orm = syncDatabase(db);
+    const service = orm
+      .select({ category: services.category })
+      .from(services)
+      .where(eq(services.id, change.id))
+      .get();
+    const idsIn = (category: string) =>
+      orm.select({ id: services.id }).from(services).where(eq(services.category, category)).all();
     if (
       !service ||
       service.category === change.targetCategory ||
       !db.prepare('SELECT id FROM service_groups WHERE name=?').get(change.targetCategory)
     )
       throw new Error('Invalid move');
-    const source = db.prepare('SELECT id FROM services WHERE category=?').all(service.category) as {
-      id: number;
-    }[];
-    const target = db
-      .prepare('SELECT id FROM services WHERE category=?')
-      .all(change.targetCategory) as { id: number }[];
+    const source = idsIn(service.category);
+    const target = idsIn(change.targetCategory);
     if (
       !exactMembers(
         source.map((row) => row.id).filter((item) => item !== change.id),
@@ -272,11 +280,8 @@ export const hostLinkProposal = defineProposalHandler({
   apply(db, change) {
     if (!db.prepare('SELECT id FROM services WHERE id=?').get(change.serviceId))
       throw new Error('Service not found');
-    const connection = db
-      .prepare('SELECT type FROM integration_instances WHERE id=?')
-      .get(change.host.connectionId) as { type: string } | undefined;
-    if (!connection || !hasInventoryDomain(connection.type, 'hosts'))
-      throw new Error('Connection not found');
+    const type = createServiceStore(db).connectionType(change.host.connectionId);
+    if (!type || !hasInventoryDomain(type, 'hosts')) throw new Error('Connection not found');
     db.prepare(
       'UPDATE services SET host_connection_id=?,host_node=?,host_vmid=?,host_type=? WHERE id=?',
     ).run(

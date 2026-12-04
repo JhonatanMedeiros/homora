@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { type UptimeRange, type UptimeSummary } from '@homora/shared';
-import type { MonitoringService } from './service-source.js';
+import { z } from 'zod';
+import { monitoringTargets, type MonitoringService } from './service-source.js';
 import { serviceSignature } from './signature.js';
 
 /** History is retained for 30 days, shared with observation publishing and history reads. */
@@ -29,15 +30,24 @@ type SignedService = Pick<
   | 'checkMatch'
 >;
 type UptimeService = SignedService & { id: number };
+// Rollups over the history stay SQL (ADR 0050); their rows are checked here.
+const groupRows = z.array(
+  z.object({
+    slot: z.number(),
+    status: z.string().nullable(),
+    n: z.number(),
+    latency: z.number().nullable(),
+    lastAt: z.number(),
+  }),
+);
+const failureRow = z.object({ reason: z.string().nullable(), httpStatus: z.number().nullable() });
+const countRow = z.object({ n: z.number() });
+const latencyRow = z.object({ latency: z.number().nullable() });
 export const signature = serviceSignature;
 
 /** Services whose uptime is reported: all of them, or just one. */
 export function uptimeServicesOf(db: DatabaseSync, serviceId?: number): UptimeService[] {
-  return db
-    .prepare(
-      `SELECT id,link_url AS url,allow_private AS allowPrivate,check_insecure AS checkInsecure,check_type AS checkType,check_interval AS checkInterval,expected_status AS expectedStatus,check_path AS checkPath,check_url AS checkUrl,check_match AS checkMatch FROM monitor_targets WHERE (? IS NULL OR id=?) ORDER BY id`,
-    )
-    .all(serviceId ?? null, serviceId ?? null) as unknown as UptimeService[];
+  return monitoringTargets(db, serviceId);
 }
 
 /** Prepares the statements once and returns the summary of one service in the given window. */
@@ -91,13 +101,7 @@ export function uptimeSummarizerOf(
     let up = 0;
     let down = 0;
     let unknown = 0;
-    for (const group of grouped.all(start, bucket, row.id, sig, since, now) as {
-      slot: number;
-      status: string;
-      n: number;
-      latency: number | null;
-      lastAt: number;
-    }[]) {
+    for (const group of groupRows.parse(grouped.all(start, bucket, row.id, sig, since, now))) {
       const slot = slots[Math.min(Math.max(group.slot, 0), count - 1)];
       if (!slot) continue;
       if (group.status === 'available') {
@@ -115,9 +119,7 @@ export function uptimeSummarizerOf(
     }
     for (const slot of slots) {
       if (!slot.lastFailureAt) continue;
-      const detail = failureAt.get(row.id, sig, slot.lastFailureAt) as
-        | { reason: string | null; httpStatus: number | null }
-        | undefined;
+      const detail = failureRow.optional().parse(failureAt.get(row.id, sig, slot.lastFailureAt));
       if (!detail) continue;
       slot.reason = detail.reason ?? undefined;
       slot.httpStatus = detail.httpStatus;
@@ -126,12 +128,12 @@ export function uptimeSummarizerOf(
     // The percentile needs a sort of every latency, so only the single-service call pays for it.
     let p95: number | null | undefined;
     if (single) {
-      const timedCount = (timed.get(...args) as { n: number }).n;
+      const timedCount = countRow.parse(timed.get(...args)).n;
       p95 = timedCount
-        ? (percentile.get(...args, Math.ceil(timedCount * 0.95) - 1) as { latency: number }).latency
+        ? latencyRow.parse(percentile.get(...args, Math.ceil(timedCount * 0.95) - 1)).latency
         : null;
     }
-    const latest = last.get(...args) as { latency: number | null } | undefined;
+    const latest = latencyRow.optional().parse(last.get(...args));
     return {
       range,
       uptimePct: counted >= UPTIME_MIN_CHECKS ? Math.round((up / counted) * 10_000) / 100 : null,

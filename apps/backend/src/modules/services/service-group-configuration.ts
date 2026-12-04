@@ -1,57 +1,78 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { asc, eq, max, sql } from 'drizzle-orm';
+import { pages, serviceGroups, services, syncDatabase } from '@homora/db';
 import { renumberGroups } from './group-order.js';
 import { MAX_GROUP_COLUMNS } from './group-limits.js';
 
-type Group = {
-  id: number;
-  name: string;
-  position: number;
-  columns: number | null;
-  pageId: number | null;
-};
 type Transaction = <T>(work: () => T) => T;
+
+const groupColumns = {
+  id: serviceGroups.id,
+  name: serviceGroups.name,
+  position: serviceGroups.position,
+  columns: serviceGroups.columns,
+  pageId: serviceGroups.pageId,
+};
 
 /** Owns group persistence, page assignment, ordering, and their configuration side effects. */
 export function createServiceGroupConfiguration(
   sqlite: DatabaseSync,
   { transaction, bumpVersion }: { transaction: Transaction; bumpVersion: () => unknown },
 ) {
+  const db = syncDatabase(sqlite);
+  const firstPage = db
+    .select({ id: pages.id })
+    .from(pages)
+    .orderBy(asc(pages.position), asc(pages.id))
+    .limit(1);
   // A group with no page (never expected after the migration) counts as being on the first page.
+  const pageOrFirst = sql<number | null>`COALESCE(${serviceGroups.pageId}, (${firstPage}))`;
   const selectGroups = () =>
-    sqlite
-      .prepare(
-        'SELECT id,name,position,columns,COALESCE(page_id,(SELECT id FROM pages ORDER BY position,id LIMIT 1)) as pageId FROM service_groups ORDER BY position,name',
-      )
-      .all() as Group[];
-  const firstPageId = () =>
-    (sqlite.prepare('SELECT id FROM pages ORDER BY position,id LIMIT 1').get() as { id: number })
-      .id;
+    db
+      .select({ ...groupColumns, pageId: pageOrFirst })
+      .from(serviceGroups)
+      .orderBy(asc(serviceGroups.position), asc(serviceGroups.name))
+      .all();
+  const firstPageId = () => {
+    const page = firstPage.get();
+    if (!page) throw new Error('There is no page.');
+    return page.id;
+  };
+  const findGroup = (id: number) =>
+    db.select(groupColumns).from(serviceGroups).where(eq(serviceGroups.id, id)).get();
+  /** A group this transaction just wrote. */
+  const savedGroup = (id: number) => {
+    const group = findGroup(id);
+    if (!group) throw new Error('A saved group could not be read back.');
+    return group;
+  };
+  const nextPosition = () =>
+    (db
+      .select({ position: max(serviceGroups.position) })
+      .from(serviceGroups)
+      .get()?.position ?? -1) + 1;
   /** Creates the group when it is new, on `pageId` (the first page by default). */
   const ensureGroup = (name: string, columns: number | null = null, pageId?: number) => {
-    const exists = sqlite.prepare('SELECT id FROM service_groups WHERE name=?').get(name);
+    const exists = db
+      .select({ id: serviceGroups.id })
+      .from(serviceGroups)
+      .where(eq(serviceGroups.name, name))
+      .get();
     if (exists) return;
-    const next = sqlite
-      .prepare('SELECT COALESCE(MAX(position), -1)+1 as position FROM service_groups')
-      .get() as { position: number };
-    sqlite
-      .prepare('INSERT INTO service_groups(name,position,columns,page_id) VALUES(?,?,?,?)')
-      .run(name, next.position, columns, pageId ?? firstPageId());
+    db.insert(serviceGroups)
+      .values({ name, position: nextPosition(), columns, pageId: pageId ?? firstPageId() })
+      .run();
   };
   const pageIdByName = (name: string) =>
-    (
-      sqlite.prepare('SELECT id FROM pages WHERE name=? COLLATE NOCASE').get(name) as
-        | { id: number }
-        | undefined
-    )?.id;
+    db
+      .select({ id: pages.id })
+      .from(pages)
+      .where(sql`${pages.name} = ${name} COLLATE NOCASE`)
+      .get()?.id;
   /** Page a group is on, by group name; `undefined` when there is no such group. */
   const pageOfGroup = (name: string) =>
-    (
-      sqlite
-        .prepare(
-          'SELECT COALESCE(page_id,(SELECT id FROM pages ORDER BY position,id LIMIT 1)) as id FROM service_groups WHERE name=?',
-        )
-        .get(name) as { id: number } | undefined
-    )?.id;
+    db.select({ id: pageOrFirst }).from(serviceGroups).where(eq(serviceGroups.name, name)).get()
+      ?.id ?? undefined;
   /** New groups can choose a page; existing groups remain on their current page. */
   function pageForNewService(category: string, page?: string): number | undefined {
     const wanted = page === undefined ? undefined : pageIdByName(page);
@@ -71,19 +92,13 @@ export function createServiceGroupConfiguration(
     pageForNewService,
     createGroup(name: string, pageId?: number) {
       return transaction(() => {
-        const position = (
-          sqlite
-            .prepare('SELECT COALESCE(MAX(position), -1)+1 as position FROM service_groups')
-            .get() as { position: number }
-        ).position;
-        const result = sqlite
-          .prepare('INSERT INTO service_groups(name,position,page_id) VALUES(?,?,?)')
-          .run(name, position, pageId ?? firstPageId());
-        return sqlite
-          .prepare(
-            'SELECT id,name,position,columns,page_id as pageId FROM service_groups WHERE id=?',
-          )
-          .get(Number(result.lastInsertRowid)) as Group;
+        const [created] = db
+          .insert(serviceGroups)
+          .values({ name, position: nextPosition(), pageId: pageId ?? firstPageId() })
+          .returning(groupColumns)
+          .all();
+        if (!created) throw new Error('A saved group could not be read back.');
+        return created;
       });
     },
     setGroupColumns(id: number, columns: number | null) {
@@ -93,46 +108,42 @@ export function createServiceGroupConfiguration(
       )
         throw new RangeError('columns');
       return transaction(() => {
-        const result = sqlite
-          .prepare('UPDATE service_groups SET columns=? WHERE id=?')
-          .run(columns, id);
+        const result = db
+          .update(serviceGroups)
+          .set({ columns })
+          .where(eq(serviceGroups.id, id))
+          .run();
         if (!result.changes) return null;
-        return sqlite
-          .prepare(
-            'SELECT id,name,position,columns,page_id as pageId FROM service_groups WHERE id=?',
-          )
-          .get(id) as Group;
+        return savedGroup(id);
       });
     },
     renameGroup(id: number, name: string) {
       return transaction(() => {
-        const current = sqlite
-          .prepare(
-            'SELECT id,name,position,columns,page_id as pageId FROM service_groups WHERE id=?',
-          )
-          .get(id) as Group | undefined;
+        const current = findGroup(id);
         if (!current) return null;
-        sqlite.prepare('UPDATE service_groups SET name=? WHERE id=?').run(name, id);
-        const changed = sqlite
-          .prepare('UPDATE services SET category=? WHERE category=?')
-          .run(name, current.name);
+        db.update(serviceGroups).set({ name }).where(eq(serviceGroups.id, id)).run();
+        const changed = db
+          .update(services)
+          .set({ category: name })
+          .where(eq(services.category, current.name))
+          .run();
         if (changed.changes) bumpVersion();
-        return sqlite
-          .prepare(
-            'SELECT id,name,position,columns,page_id as pageId FROM service_groups WHERE id=?',
-          )
-          .get(id) as Group;
+        return savedGroup(id);
       });
     },
     deleteGroup(id: number) {
       return transaction(() => {
-        const current = sqlite.prepare('SELECT id,name FROM service_groups WHERE id=?').get(id) as
-          | { id: number; name: string }
-          | undefined;
+        const current = findGroup(id);
         if (!current) return 'missing' as const;
-        if (sqlite.prepare('SELECT id FROM services WHERE category=? LIMIT 1').get(current.name))
+        if (
+          db
+            .select({ id: services.id })
+            .from(services)
+            .where(eq(services.category, current.name))
+            .get()
+        )
           return 'not-empty' as const;
-        sqlite.prepare('DELETE FROM service_groups WHERE id=?').run(id);
+        db.delete(serviceGroups).where(eq(serviceGroups.id, id)).run();
         renumberGroups(sqlite);
         return 'deleted' as const;
       });
@@ -146,8 +157,9 @@ export function createServiceGroupConfiguration(
           names.some((name) => !current.some((group) => group.name === name))
         )
           return false;
-        const update = sqlite.prepare('UPDATE service_groups SET position=? WHERE name=?');
-        names.forEach((name, position) => update.run(position, name));
+        names.forEach((name, position) =>
+          db.update(serviceGroups).set({ position }).where(eq(serviceGroups.name, name)).run(),
+        );
         return true;
       });
     },

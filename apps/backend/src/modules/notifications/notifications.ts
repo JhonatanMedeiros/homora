@@ -1,8 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import type { createVault } from '../../core/vault.js';
-import type { Service } from '@homora/shared';
-import type { ServiceStatus } from '../monitoring/index.js';
+import type { MonitoringService, ServiceStatus } from '../monitoring/index.js';
 import { noopLog, type Log } from '../../core/logger.js';
 import {
   createNotificationTransitions,
@@ -41,10 +40,7 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     save: channels.save,
     remove: channels.remove,
     test: delivery.test,
-    publish(
-      services: (Omit<Service, 'url'> & { url: string | null })[],
-      states: Record<number, ServiceStatus>,
-    ) {
+    publish(services: MonitoringService[], states: Record<number, ServiceStatus>) {
       if (services.length === 0) return;
       const saved = (
         db.prepare('SELECT service_id,state FROM notification_states').all() as {

@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
+import { linkTypes, serviceLinks, syncDatabase } from '@homora/db';
 import {
   isLinkColor,
   LINK_TYPES_MAX,
@@ -28,16 +30,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: LinkTypeFailure };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: LinkTypeFailure): Result<never> => ({ ok: false, code });
 
-type LinkRow = {
-  id: number;
-  serviceId: number;
-  name: string;
-  url: string;
-  openTarget: string | null;
-  typeId: number | null;
-  typeName: string | null;
-  typeColor: string | null;
-};
+const sameName = (name: string) => sql`${linkTypes.name} = ${name} COLLATE NOCASE`;
 
 /**
  * Owns the extra addresses of services and the link types they use. Writes happen inside the
@@ -48,6 +41,22 @@ export function createServiceLinkConfiguration(
   sqlite: DatabaseSync,
   { transaction }: { transaction: <T>(work: () => T) => T },
 ) {
+  const db = syncDatabase(sqlite);
+  const linkQuery = () =>
+    db
+      .select({
+        id: serviceLinks.id,
+        serviceId: serviceLinks.serviceId,
+        name: serviceLinks.name,
+        url: serviceLinks.url,
+        openTarget: serviceLinks.openTarget,
+        typeId: serviceLinks.typeId,
+        typeName: linkTypes.name,
+        typeColor: linkTypes.color,
+      })
+      .from(serviceLinks)
+      .leftJoin(linkTypes, eq(linkTypes.id, serviceLinks.typeId));
+  type LinkRow = ReturnType<ReturnType<typeof linkQuery>['all']>[number];
   const toLink = (row: LinkRow): ServiceLink => ({
     id: row.id,
     url: row.url,
@@ -59,21 +68,23 @@ export function createServiceLinkConfiguration(
         ? { id: row.typeId, name: row.typeName, color: row.typeColor }
         : null,
   });
-  const linkQuery = `SELECT l.id,l.service_id AS serviceId,l.name,l.url,l.open_target AS openTarget,
-      l.type_id AS typeId,t.name AS typeName,t.color AS typeColor
-    FROM service_links l LEFT JOIN link_types t ON t.id=l.type_id`;
 
-  const findType = (id: number) =>
-    sqlite.prepare('SELECT id,name,color FROM link_types WHERE id=?').get(id) as
-      | LinkType
-      | undefined;
-  const typeCount = () =>
-    (sqlite.prepare('SELECT COUNT(*) AS n FROM link_types').get() as { n: number }).n;
+  const findType = (id: number): LinkType | undefined => {
+    const row = db
+      .select({ id: linkTypes.id, name: linkTypes.name, color: linkTypes.color })
+      .from(linkTypes)
+      .where(eq(linkTypes.id, id))
+      .get();
+    return row && { ...row, color: isLinkColor(row.color) ? row.color : 'neutral' };
+  };
+  const typeCount = () => db.select({ n: count() }).from(linkTypes).get()?.n ?? 0;
   const nameTaken = (name: string, exceptId?: number) =>
     Boolean(
-      sqlite
-        .prepare('SELECT id FROM link_types WHERE name=? COLLATE NOCASE AND id IS NOT ?')
-        .get(name, exceptId ?? null),
+      db
+        .select({ id: linkTypes.id })
+        .from(linkTypes)
+        .where(and(sameName(name), exceptId === undefined ? undefined : ne(linkTypes.id, exceptId)))
+        .get(),
     );
   const insertType = (name: string, color: LinkColor): LinkType => {
     const created = sqlite
@@ -87,9 +98,9 @@ export function createServiceLinkConfiguration(
   return {
     /** Extra addresses of every service, in order. */
     selectLinks(): Map<number, ServiceLink[]> {
-      const rows = sqlite
-        .prepare(`${linkQuery} ORDER BY l.service_id,l.position,l.id`)
-        .all() as unknown as LinkRow[];
+      const rows = linkQuery()
+        .orderBy(asc(serviceLinks.serviceId), asc(serviceLinks.position), asc(serviceLinks.id))
+        .all();
       const byService = new Map<number, ServiceLink[]>();
       for (const row of rows) {
         const list = byService.get(row.serviceId) ?? [];
@@ -99,11 +110,11 @@ export function createServiceLinkConfiguration(
       return byService;
     },
     selectServiceLinks(serviceId: number): ServiceLink[] {
-      return (
-        sqlite
-          .prepare(`${linkQuery} WHERE l.service_id=? ORDER BY l.position,l.id`)
-          .all(serviceId) as unknown as LinkRow[]
-      ).map(toLink);
+      return linkQuery()
+        .where(eq(serviceLinks.serviceId, serviceId))
+        .orderBy(asc(serviceLinks.position), asc(serviceLinks.id))
+        .all()
+        .map((row) => toLink(row));
     },
     /**
      * Replaces the addresses of a card. Call inside a transaction. Throws `ServiceLinkError` when
@@ -123,12 +134,22 @@ export function createServiceLinkConfiguration(
       );
     },
     listTypes(): LinkTypeUsage[] {
-      return sqlite
-        .prepare(
-          `SELECT t.id,t.name,t.color,(SELECT COUNT(*) FROM service_links l WHERE l.type_id=t.id) AS uses
-           FROM link_types t ORDER BY t.position,t.id`,
-        )
-        .all() as unknown as LinkTypeUsage[];
+      return db
+        .select({
+          id: linkTypes.id,
+          name: linkTypes.name,
+          color: linkTypes.color,
+          uses: db.$count(serviceLinks, eq(serviceLinks.typeId, linkTypes.id)),
+        })
+        .from(linkTypes)
+        .orderBy(asc(linkTypes.position), asc(linkTypes.id))
+        .all()
+        .map(({ id, name, color, uses }) => ({
+          id,
+          name,
+          color: isLinkColor(color) ? color : 'neutral',
+          uses,
+        }));
     },
     /**
      * The id of the type called `rawName`, creating it with `color` when missing and there is room.
@@ -138,9 +159,7 @@ export function createServiceLinkConfiguration(
     ensureType(rawName: unknown, color: unknown): number | null {
       const name = normalizeLinkTypeName(rawName);
       if (!name) return null;
-      const existing = sqlite
-        .prepare('SELECT id FROM link_types WHERE name=? COLLATE NOCASE')
-        .get(name) as { id: number } | undefined;
+      const existing = db.select({ id: linkTypes.id }).from(linkTypes).where(sameName(name)).get();
       if (existing) return existing.id;
       if (typeCount() >= LINK_TYPES_MAX) return null;
       return insertType(name, isLinkColor(color) ? color : 'neutral').id;
@@ -163,7 +182,7 @@ export function createServiceLinkConfiguration(
         if (!current) return fail('link-type-not-found');
         const next = name ?? current.name;
         if (nameTaken(next, id)) return fail('link-type-exists');
-        const color = (patch.color as LinkColor | undefined) ?? current.color;
+        const color = isLinkColor(patch.color) ? patch.color : current.color;
         sqlite.prepare('UPDATE link_types SET name=?,color=? WHERE id=?').run(next, color, id);
         return ok({ id, name: next, color });
       });
@@ -172,11 +191,9 @@ export function createServiceLinkConfiguration(
     removeType(id: number): Result<{ uses: number }> {
       return transaction(() => {
         if (!findType(id)) return fail('link-type-not-found');
-        const uses = (
-          sqlite.prepare('SELECT COUNT(*) AS n FROM service_links WHERE type_id=?').get(id) as {
-            n: number;
-          }
-        ).n;
+        const uses =
+          db.select({ n: count() }).from(serviceLinks).where(eq(serviceLinks.typeId, id)).get()
+            ?.n ?? 0;
         sqlite.prepare('DELETE FROM link_types WHERE id=?').run(id);
         return ok({ uses });
       });

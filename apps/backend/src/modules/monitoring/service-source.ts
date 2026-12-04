@@ -1,11 +1,22 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Service } from '@homora/shared';
+import { asc, eq } from 'drizzle-orm';
+import { agentMonitors, monitors, services, syncDatabase } from '@homora/db';
+import { isCheckType, type Service } from '@homora/shared';
 
-/**
- * A row as SQLite hands it over: booleans arrive as 0/1 integers, so `allowPrivate` and
- * `checkInsecure` are not booleans yet, whatever the type system is told.
- */
-export type MonitoringService = Omit<Service, 'url'> & {
+/** What the engine checks: the monitor's settings, and the card's address when it has one. */
+export type MonitoringService = Pick<
+  Service,
+  | 'id'
+  | 'name'
+  | 'allowPrivate'
+  | 'checkInsecure'
+  | 'checkType'
+  | 'checkInterval'
+  | 'expectedStatus'
+  | 'checkPath'
+  | 'checkUrl'
+  | 'checkMatch'
+> & {
   url: string | null;
   /** The remote agent whose reports feed this monitor; Homora never probes it (ADR 0045). */
   agentSourceId?: string | null;
@@ -16,15 +27,9 @@ type MonitoringRow = Omit<MonitoringService, 'allowPrivate' | 'checkInsecure'> &
   checkInsecure: boolean | number | null;
 };
 
-const SELECT_TARGETS = `SELECT t.id,t.name,t.link_url AS url,t.allow_private AS allowPrivate,t.check_insecure AS checkInsecure,
-  t.check_type AS checkType,t.check_interval AS checkInterval,t.expected_status AS expectedStatus,
-  t.check_path AS checkPath,t.check_url AS checkUrl,t.check_match AS checkMatch,a.source_id AS agentSourceId
-  FROM monitor_targets t LEFT JOIN agent_monitors a ON a.monitor_id=t.id ORDER BY t.id`;
-
 /**
- * The engine compares `allowPrivate === true`. Casting the raw row to `Service` hides the 0/1
- * and makes every private destination fail as `destination-blocked`, so the conversion happens
- * here, at the boundary, and never by trusting the cast.
+ * The engine compares `allowPrivate === true`. A raw SQLite row holds 0/1, which would make every
+ * private destination fail as `destination-blocked`, so flags are coerced here, at the boundary.
  */
 export const toMonitoringService = (row: MonitoringRow): MonitoringService => ({
   ...row,
@@ -32,9 +37,37 @@ export const toMonitoringService = (row: MonitoringRow): MonitoringService => ({
   checkInsecure: Boolean(row.checkInsecure),
 });
 
+/** Every monitor (card or probe) with its card's address, as the `monitor_targets` view reads it. */
+export function monitoringTargets(sqlite: DatabaseSync, id?: number): MonitoringService[] {
+  return syncDatabase(sqlite)
+    .select({
+      id: monitors.id,
+      name: monitors.name,
+      url: services.url,
+      allowPrivate: monitors.allowPrivate,
+      checkInsecure: monitors.checkInsecure,
+      checkType: monitors.checkType,
+      checkInterval: monitors.checkInterval,
+      expectedStatus: monitors.expectedStatus,
+      checkPath: monitors.checkPath,
+      checkUrl: monitors.checkUrl,
+      checkMatch: monitors.checkMatch,
+      agentSourceId: agentMonitors.sourceId,
+    })
+    .from(monitors)
+    .leftJoin(services, eq(services.id, monitors.id))
+    .leftJoin(agentMonitors, eq(agentMonitors.monitorId, monitors.id))
+    .where(id === undefined ? undefined : eq(monitors.id, id))
+    .orderBy(asc(monitors.id))
+    .all()
+    .map((row) =>
+      Object.assign(row, {
+        checkType: isCheckType(row.checkType) ? row.checkType : ('http' as const),
+      }),
+    );
+}
+
 /** Every target the engine may check — card or probe — with the flags already coerced. */
 export function createMonitoringSource(sqlite: DatabaseSync) {
-  const list = (): MonitoringService[] =>
-    (sqlite.prepare(SELECT_TARGETS).all() as unknown as MonitoringRow[]).map(toMonitoringService);
-  return { list };
+  return { list: () => monitoringTargets(sqlite) };
 }

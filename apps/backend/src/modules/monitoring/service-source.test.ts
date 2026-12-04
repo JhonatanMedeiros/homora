@@ -80,8 +80,6 @@ describe('monitoring source', () => {
       id: 4,
       name: 'Raw',
       url: 'https://example.test/',
-      category: '',
-      description: '',
       allowPrivate: 1 as unknown as boolean,
       checkInsecure: 0 as unknown as boolean,
     });

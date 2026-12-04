@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createAgentIdentityService } from '../agent-identities.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
+import { agentIdentities, appSettings, serviceProposals, syncDatabase } from '@homora/db';
 import { isCheckTarget, validateService } from '@homora/shared';
 import {
   createServiceConfiguration,
@@ -27,13 +29,16 @@ export function createProposalService(
   onIncidentResolved: (serviceId: number, incidentId: number) => void = () => {},
 ) {
   const configHash = configuration.configHash;
+  const orm = syncDatabase(sqlite);
   const batchContext = { insideBatch: false, currentBatchId: null as string | null };
   const transaction = <T>(work: () => T): T =>
     batchContext.insideBatch ? work() : configuration.transaction(work);
   function proposalTtlMinutes() {
-    const row = sqlite
-      .prepare("SELECT value FROM app_settings WHERE key='proposal_ttl_minutes'")
-      .get() as { value: string } | undefined;
+    const row = orm
+      .select({ value: appSettings.value })
+      .from(appSettings)
+      .where(eq(appSettings.key, 'proposal_ttl_minutes'))
+      .get();
     const value = Number(row?.value ?? 15);
     if (!Number.isInteger(value) || value < 1 || value > 120)
       throw new Error('Invalid proposal TTL');
@@ -56,12 +61,19 @@ export function createProposalService(
     });
   }
   function checkPending(authorId: string) {
-    const count = sqlite
-      .prepare(
-        "SELECT COUNT(*) AS count FROM service_proposals WHERE author_id=? AND state='pending' AND expires_at>?",
-      )
-      .get(authorId, Date.now()) as { count: number };
-    if (count.count >= 100) throw new Error('Pending proposal limit reached');
+    const pending =
+      orm
+        .select({ n: count() })
+        .from(serviceProposals)
+        .where(
+          and(
+            eq(serviceProposals.authorId, authorId),
+            eq(serviceProposals.state, 'pending'),
+            gt(serviceProposals.expiresAt, Date.now()),
+          ),
+        )
+        .get()?.n ?? 0;
+    if (pending >= 100) throw new Error('Pending proposal limit reached');
   }
   // The trailing `null` keeps the hashes of pending proposals created before this change. An
   // incident note goes stale only if its incident goes away or changes state.
@@ -137,16 +149,24 @@ export function createProposalService(
       return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
     };
     const wanted = effect(diff);
-    const rows = sqlite
-      .prepare(
-        "SELECT id,diff,expires_at AS expiresAt,base_version AS baseVersion FROM service_proposals WHERE state='pending' AND batch_id IS NULL AND expires_at>? AND base_hash=? ORDER BY created_at DESC",
+    const rows = orm
+      .select({
+        id: serviceProposals.id,
+        diff: serviceProposals.diff,
+        expiresAt: serviceProposals.expiresAt,
+        baseVersion: serviceProposals.baseVersion,
+      })
+      .from(serviceProposals)
+      .where(
+        and(
+          eq(serviceProposals.state, 'pending'),
+          isNull(serviceProposals.batchId),
+          gt(serviceProposals.expiresAt, Date.now()),
+          eq(serviceProposals.baseHash, baseHash),
+        ),
       )
-      .all(Date.now(), baseHash) as {
-      id: string;
-      diff: string;
-      expiresAt: number;
-      baseVersion: number;
-    }[];
+      .orderBy(desc(serviceProposals.createdAt))
+      .all();
     const match = rows.find(
       (row) =>
         (baseVersion === undefined || row.baseVersion === baseVersion) &&
@@ -258,9 +278,11 @@ export function createProposalService(
     const change = agentChangeSchema.parse(input);
     return transaction(() => {
       checkPending(authorId);
-      const author = sqlite
-        .prepare('SELECT scopes FROM agent_identities WHERE id=? AND revoked_at IS NULL')
-        .get(authorId) as { scopes: string } | undefined;
+      const author = orm
+        .select({ scopes: agentIdentities.scopes })
+        .from(agentIdentities)
+        .where(and(eq(agentIdentities.id, authorId), isNull(agentIdentities.revokedAt)))
+        .get();
       const allowed = z
         .array(z.enum(AGENT_SCOPES))
         .parse(JSON.parse(author?.scopes ?? 'null') as unknown);
@@ -363,18 +385,22 @@ export function createProposalService(
         onIncidentResolved(serviceId, incidentId);
   }
   function decideBatchAndAnnounce(batchId: string, accept: boolean, human: string) {
-    const rows = sqlite
-      .prepare('SELECT diff FROM service_proposals WHERE batch_id=?')
-      .all(batchId) as { diff: string }[];
+    const rows = orm
+      .select({ diff: serviceProposals.diff })
+      .from(serviceProposals)
+      .where(eq(serviceProposals.batchId, batchId))
+      .all();
     const open = openManualIncidents(rows.map((row) => row.diff));
     const decision = decideBatch(batchId, accept, human);
     announceResolved(open);
     return decision;
   }
   function decide(id: string, accept: boolean, human: string) {
-    const row = sqlite.prepare('SELECT diff FROM service_proposals WHERE id=?').get(id) as
-      | { diff: string }
-      | undefined;
+    const row = orm
+      .select({ diff: serviceProposals.diff })
+      .from(serviceProposals)
+      .where(eq(serviceProposals.id, id))
+      .get();
     const open = openManualIncidents(row ? [row.diff] : []);
     const decision = review(id, accept, human);
     if (decision === 'approved') announceResolved(open);

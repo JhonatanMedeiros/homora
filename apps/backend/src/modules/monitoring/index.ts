@@ -39,7 +39,11 @@ export { createMaintenanceStore, MaintenanceError } from './maintenance.js';
 export { maintenanceSummary } from './maintenance-summary.js';
 export { serviceSignature } from './signature.js';
 export { createMonitoringTrustStore } from './trust.js';
-export { createMonitoringSource, toMonitoringService } from './service-source.js';
+export {
+  createMonitoringSource,
+  toMonitoringService,
+  type MonitoringService,
+} from './service-source.js';
 export {
   createMonitorView,
   MONITOR_UPTIME_DAYS,

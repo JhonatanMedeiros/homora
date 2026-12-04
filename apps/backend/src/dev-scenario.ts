@@ -7,6 +7,7 @@ import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { root } from './config.js';
 import type { DatabaseSync } from 'node:sqlite';
+import { developmentRows } from './dev-scenario-rows.js';
 /** Name of the demo Proxmox connection the development database ships with. */
 const DEMO_PROXMOX = 'Demo Proxmox (mock)';
 
@@ -72,24 +73,9 @@ const EXTRA: Card[] = [
 export function seedDevelopmentScenario(sqlite: DatabaseSync) {
   const host = developmentHost();
   // The address can change between runs (another network); keep everything pointing at this one.
-  const rewrite = (table: 'services' | 'monitors', column: 'url' | 'check_url') => {
-    const rows = sqlite
-      .prepare(
-        `SELECT id, ${column} AS value FROM ${table} WHERE ${column} GLOB '*://*:18[0-9][0-9][0-9]/'`,
-      )
-      .all() as { id: number; value: string }[];
-    const update = sqlite.prepare(`UPDATE ${table} SET ${column} = ? WHERE id = ?`);
-    for (const row of rows) {
-      const next = row.value.replace(/^(\w+:\/\/)[^:/]+(:\d+\/)$/, `$1${host}$2`);
-      if (next !== row.value) update.run(next, row.id);
-    }
-  };
-  rewrite('services', 'url');
-  rewrite('monitors', 'check_url');
+  developmentRows(sqlite).rewriteHost(host);
   if (sqlite.prepare("SELECT 1 FROM service_cards WHERE name = 'Radarr'").get()) return;
-  const connection = sqlite
-    .prepare("SELECT id FROM integration_instances WHERE type = 'proxmox' AND name = ?")
-    .get(DEMO_PROXMOX) as { id: number } | undefined;
+  const connection = developmentRows(sqlite).connection(DEMO_PROXMOX);
   sqlite.exec('BEGIN');
   try {
     // Loopback services only get measured when private destinations are allowed.
@@ -107,14 +93,7 @@ export function seedDevelopmentScenario(sqlite: DatabaseSync) {
       if (connection && sample.host) link.run(connection.id, ...sample.host, url);
       threshold.run(url);
     }
-    const groups = new Map(
-      (
-        sqlite.prepare('SELECT id, name, position FROM service_groups').all() as {
-          name: string;
-          position: number;
-        }[]
-      ).map((row) => [row.name, row.position]),
-    );
+    const groups = developmentRows(sqlite).groupPositions();
     const insertGroup = sqlite.prepare(
       'INSERT INTO service_groups(name, position, page_id) VALUES (?, ?, (SELECT id FROM pages ORDER BY position,id LIMIT 1))',
     );
@@ -176,10 +155,7 @@ const TLS_PORT = 18500;
 const PROBE_OK_PORT = 18600;
 const PROBE_UP_PORTS = [18600, 18601];
 
-/** Looks a card up by name, since the ids depend on the order the sample data was made in. */
-const idOf = (sqlite: DatabaseSync, name: string) =>
-  (sqlite.prepare('SELECT id FROM monitors WHERE name = ?').get(name) as { id: number } | undefined)
-    ?.id;
+const idOf = (sqlite: DatabaseSync, name: string) => developmentRows(sqlite).idOf(name);
 
 /**
  * Everything on the Home that is not a plain card: widgets, favorites, tags, dependencies,
@@ -193,12 +169,9 @@ export function seedDevelopmentFeatures(sqlite: DatabaseSync) {
   const now = Date.now();
   const minute = 60_000;
   const hour = 60 * minute;
-  const page = (
-    sqlite.prepare('SELECT id FROM pages ORDER BY position,id LIMIT 1').get() as { id: number }
-  ).id;
-  const connection = sqlite
-    .prepare("SELECT id FROM integration_instances WHERE type = 'proxmox' AND name = ?")
-    .get(DEMO_PROXMOX) as { id: number } | undefined;
+  const page = developmentRows(sqlite).firstPageId();
+  if (page === undefined) return;
+  const connection = developmentRows(sqlite).connection(DEMO_PROXMOX);
   // A database where one of the sample cards was deleted or renamed gets no extras, not a crash.
   const needed = [
     'Nextcloud',
@@ -225,11 +198,8 @@ export function seedDevelopmentFeatures(sqlite: DatabaseSync) {
         )
         .run().lastInsertRowid,
     );
-    const group = (
-      sqlite.prepare("SELECT category FROM services WHERE url LIKE '%:18400/'").get() as {
-        category: string;
-      }
-    ).category;
+    const group = developmentRows(sqlite).categoryOfPort(18400);
+    if (group === undefined) throw new Error('The sample cards are missing.');
     sqlite
       .prepare(
         "INSERT INTO services(id, url, category, description, icon, position) VALUES (?, ?, ?, 'Reverse proxy (certificate)', 'brand:caddy', 200)",

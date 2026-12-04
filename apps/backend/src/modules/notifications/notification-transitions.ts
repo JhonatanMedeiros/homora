@@ -1,10 +1,15 @@
-import type { IncidentPhase, Service } from '@homora/shared';
-import { type ServiceStatus, serviceSignature } from '../monitoring/index.js';
+import type { IncidentPhase } from '@homora/shared';
+import {
+  type MonitoringService,
+  type ServiceStatus,
+  serviceSignature,
+} from '../monitoring/index.js';
 
 /** A measured outage or recovery. */
 export type CheckNotificationEvent = {
   event: 'down' | 'up';
-  service: { id: number; name: string; category: string };
+  // Automatic check events never carried the group, so their webhook body has no `category`.
+  service: { id: number; name: string; category?: string };
   status: 'available' | 'unavailable';
   reason: ServiceStatus['reason'] | 'agent-silent' | 'agent-reporting';
   httpStatus: number | null;
@@ -17,7 +22,7 @@ export type CheckNotificationEvent = {
 /** A person opened or resolved a manual incident (ADR 0044); nothing was measured. */
 export type ReportNotificationEvent = {
   event: 'reported' | 'reported-resolved';
-  service: { id: number; name: string; category: string };
+  service: { id: number; name: string; category?: string };
   status: null;
   reason: 'manual';
   httpStatus: null;
@@ -61,7 +66,7 @@ export function createNotificationTransitions(
       return [...previous.entries()];
     },
     observe(
-      services: (Omit<Service, 'url'> & { url: string | null })[],
+      services: MonitoringService[],
       states: Record<number, ServiceStatus>,
     ): CheckNotificationEvent[] {
       // invalidate() publishes an empty snapshot before checking again; it is not a deletion.
@@ -124,7 +129,7 @@ export function createNotificationTransitions(
           if (event)
             events.push({
               event,
-              service: { id: service.id, name: service.name, category: service.category },
+              service: { id: service.id, name: service.name },
               status: current.status,
               reason: current.reason,
               httpStatus: current.httpStatus,

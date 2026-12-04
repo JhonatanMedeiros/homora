@@ -1,25 +1,9 @@
 {
   "apps/backend/src/core/audit.ts": ["all Row[]", "get { count: number }"],
-  "apps/backend/src/dev-scenario.ts": [
-    "all { id: number; value: string }[]",
-    "all { name: string; position: number; }[]",
-    "get { category: string; }",
-    "get { id: number }",
-    "get { id: number } | undefined",
-    "get { id: number } | undefined",
-    "get { id: number } | undefined"
-  ],
   "apps/backend/src/modules/agents/agent-identities.ts": [
     "get { id: string; scopes: string } | undefined"
   ],
   "apps/backend/src/modules/agents/mcp/index.ts": ["get { value: string } | undefined"],
-  "apps/backend/src/modules/agents/proposals/index.ts": [
-    "all { diff: string }[]",
-    "all { id: string; diff: string; expiresAt: number; baseVersion: number; }[]",
-    "get { count: number }",
-    "get { scopes: string } | undefined",
-    "get { value: string } | undefined"
-  ],
   "apps/backend/src/modules/agents/proposals/proposal-batches.ts": ["all (typeof original)[]"],
   "apps/backend/src/modules/agents/proposals/proposal-queries.ts": [
     "all { id: string; author_id: string }[]",
@@ -76,14 +60,6 @@
     "all HourlyRow[]",
     "all { id: number; up: number; down: number }[]"
   ],
-  "apps/backend/src/modules/monitoring/service-source.ts": ["all MonitoringRow[]"],
-  "apps/backend/src/modules/monitoring/uptime.ts": [
-    "all UptimeService[]",
-    "all { slot: number; status: string; n: number; latency: number | null; lastAt: number; }[]",
-    "get { latency: number | null } | undefined",
-    "get { latency: number }",
-    "get { n: number }"
-  ],
   "apps/backend/src/modules/notifications/notification-channels.ts": ["all NotificationChannel[]"],
   "apps/backend/src/modules/notifications/notification-delivery.ts": ["all { id: number }[]"],
   "apps/backend/src/modules/notifications/notifications.ts": [
@@ -102,7 +78,6 @@
     "all { pageId: number; revision: number }[]",
     "get { revision: number } | undefined"
   ],
-  "apps/backend/src/modules/services/group-order.ts": ["all { id: number; }[]"],
   "apps/backend/src/modules/services/host-suggestions.ts": [
     "all { service_id: number; connection_id: number; vmid: number; type: string }[]"
   ],
@@ -120,29 +95,7 @@
     "all { id: number }[]",
     "get { n: number }"
   ],
-  "apps/backend/src/modules/services/service-group-configuration.ts": [
-    "all Group[]",
-    "get { id: number }",
-    "get { id: number } | undefined",
-    "get { position: number }",
-    "get { position: number }"
-  ],
-  "apps/backend/src/modules/services/service-link-configuration.ts": [
-    "all LinkRow[]",
-    "all LinkRow[]",
-    "all LinkTypeUsage[]",
-    "get { id: number } | undefined",
-    "get { n: number }",
-    "get { n: number; }"
-  ],
   "apps/backend/src/modules/services/service-tags.ts": ["all { id: number; tag: string }[]"],
-  "apps/backend/src/modules/services/services.proposals.ts": [
-    "all { id: number }[]",
-    "all { id: number }[]",
-    "all { id: number; }[]",
-    "all { name: string; }[]",
-    "get { type: string } | undefined"
-  ],
   "apps/backend/src/modules/weather/service.ts": ["get { secretRef: string } | undefined"],
   "apps/backend/src/test-support/test-auth.ts": [
     "all SqliteRow[]",
