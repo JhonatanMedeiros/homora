@@ -5,8 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../App';
 import { apiError, formatNumber, getLocale, setLocale, t, tOr } from './index';
-import { en } from './en';
-import { ptBR } from './pt-br';
+import { en as shared } from '@homora/i18n/frontend';
+import { domainCatalogs as englishDomains, en } from './en';
+import { domainCatalogs as portugueseDomains, ptBR } from './pt-br';
 
 beforeEach(() => setLocale('en'));
 afterEach(() => {
@@ -20,6 +21,18 @@ it('maintains the same keys in English and Portuguese, without empty text', () =
   expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
   for (const dictionary of [en, ptBR])
     for (const [key, value] of Object.entries(dictionary)) expect(value, key).not.toBe('');
+});
+
+it('keeps each domain catalog complete in both languages, with no key owned twice', () => {
+  const owner = new Map<string, string>(Object.keys(shared).map((key) => [key, 'shared']));
+  for (const [domain, english] of Object.entries(englishDomains)) {
+    const portuguese = portugueseDomains[domain as keyof typeof portugueseDomains];
+    expect(Object.keys(portuguese).sort(), domain).toEqual(Object.keys(english).sort());
+    for (const key of Object.keys(english)) {
+      expect(owner.get(key), `${key} in ${domain}`).toBeUndefined();
+      owner.set(key, domain);
+    }
+  }
 });
 
 it('maintains the same {name} placeholders in both languages', () => {

@@ -27,9 +27,11 @@ catalogs far from the components that show it.
   the lowest: `topology`, `monitoring`, `catalog`, `integrations`, `agents`, `workspace`,
   `settings` and `shell`; each imports only the domains before it, so the Home composes everything
   and the card model knows nothing of the Home.
-- **Feature text lives with its domain** in `messages/en.ts` and `messages/pt-BR.ts`, merged into
-  i18next at startup; a test requires the same keys in both languages. Shared and backend catalogs
-  stay in `@homora/i18n`.
+- **Feature text lives with its domain** in `features/<domain>/messages/`: one file per capability
+  with both languages, gathered by `messages/en.ts` and `messages/pt-BR.ts` and merged into
+  i18next at startup. The Portuguese catalog is typed by the English keys, and a test requires the
+  same keys in both languages and no key owned by two catalogs. Shared text, API errors and backend
+  notifications stay in `@homora/i18n`.
 
 ## Alternatives
 

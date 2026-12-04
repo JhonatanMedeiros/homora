@@ -402,8 +402,8 @@ it('names the Home page in the URL, so a link and Back reopen it', async () => {
   ];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string, init?: RequestInit) =>
-      url === '/api/pages' ? { ok: true, json: async () => pages } : signedIn(url, init),
+    vi.fn(async (url: string) =>
+      url === '/api/pages' ? { ok: true, json: async () => pages } : signedIn(url),
     ),
   );
   const activePage = () =>

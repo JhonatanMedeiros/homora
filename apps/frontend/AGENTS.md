@@ -20,3 +20,5 @@ infrastructure APIs directly.
   goes through `useApiQuery` and `invalidate` in `src/lib/server-state.ts`
   ([ADR 0051](../../docs/decisions/0051-frontend-server-state-and-routing.md)). Never call `fetch`
   directly or write `response.json() as Type`. Test doubles answer what the contract declares.
+- A screen's text goes in its domain's `messages/` file, in English and Brazilian Portuguese in the
+  same file; shared words and API errors stay in `@homora/i18n`.
