@@ -46,6 +46,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  // A test that sets the screen width spies on matchMedia; the next one starts at the default.
+  vi.restoreAllMocks();
+  // The arrangement and widget column are remembered in the browser; each test starts fresh.
+  localStorage.clear();
 });
 
 const open = (formRoute: 'new' | number) =>

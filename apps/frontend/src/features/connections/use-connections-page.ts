@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   emptyForm,
   extraFields,
@@ -12,6 +12,7 @@ import {
 import { integrations, services } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api } from '@/lib/api-client';
+import { useApiQuery } from '@/lib/server-state';
 import { readConnection } from '@/features/connections/connection-reading';
 
 export type WidgetFormState = { id: number | null; name: string; connection: string; card: string };
@@ -23,7 +24,12 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [widgets, setWidgets] = useState<IntegrationWidget[]>([]);
   const [widgetForm, setWidgetForm] = useState<WidgetFormState | null>(null);
-  const [cards, setCards] = useState<{ id: number; name: string }[]>([]);
+  // Without the card list, a widget simply cannot be linked to a card from here.
+  const cardQuery = useApiQuery(services.list);
+  const cards = useMemo(
+    () => (cardQuery.data ?? []).map(({ id, name }) => ({ id, name })),
+    [cardQuery.data],
+  );
   const [widgetResult, setWidgetResult] = useState<{ id: number; data: unknown } | null>(null);
   const [form, setForm] = useState<ConnectionFormState | null>(initialDraft ?? null);
   const [formBase, setFormBase] = useState(snapshot(initialDraft ?? null));
@@ -70,18 +76,6 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
           setLoadFailed(true);
           setMessage(t('connections.loadFailed'));
         }
-      });
-    return () => controller.abort();
-  }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    api
-      .request(services.list, { signal: controller.signal })
-      .then((list) => {
-        if (!controller.signal.aborted) setCards(list.map(({ id, name }) => ({ id, name })));
-      })
-      .catch(() => {
-        // Without the card list, the widget simply cannot be linked to a card from here.
       });
     return () => controller.abort();
   }, []);

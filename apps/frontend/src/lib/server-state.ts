@@ -16,7 +16,9 @@ import { api } from '@/lib/api-client';
 export const queryClient = new QueryClient({
   defaultOptions: {
     // A failed read shows its error and the next poll or action tries again, as before the cache.
-    queries: { retry: false, refetchOnWindowFocus: false },
+    // Moving between screens reuses what was read in the last half minute; writes invalidate what
+    // they change and polled queries keep their own interval.
+    queries: { retry: false, refetchOnWindowFocus: false, staleTime: 30_000 },
     mutations: { retry: false },
   },
 });
@@ -59,13 +61,20 @@ export function useApiQuery<C extends Read>(
   );
 }
 
-/** Reads a GET route once through the cache, outside a component (an event handler). */
-export const fetchApi = <C extends Read>(contract: C, where?: Where<C>) =>
-  queryClient.fetchQuery<ResponseOf<C>>({
-    queryKey: queryKeyOf(contract, where),
+/**
+ * Reads a GET route now, outside a component (an event handler), and caches the answer. A read
+ * already under way started before the change that asked for this one, so it is cancelled rather
+ * than joined: joining it could answer with the state from before a write.
+ */
+export async function fetchApi<C extends Read>(contract: C, where?: Where<C>) {
+  const queryKey = queryKeyOf(contract, where);
+  await queryClient.cancelQueries({ queryKey, exact: true });
+  return queryClient.fetchQuery<ResponseOf<C>>({
+    queryKey,
     queryFn: ({ signal }) => api.request(contract, { ...where, signal } as RequestArgs<C>),
     staleTime: 0,
   });
+}
 
 /** Marks every cached answer of these routes as stale and reads again the ones on screen. */
 export const invalidate = (...contracts: RouteContract[]) =>

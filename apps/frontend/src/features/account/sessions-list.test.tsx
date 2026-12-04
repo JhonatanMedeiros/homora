@@ -51,6 +51,7 @@ it('ends another session only after a second click and never offers to end this 
 });
 
 it('shows when a session started and ends as relative times, with the exact dates on hover', async () => {
+  setLocale('en');
   const now = Date.now();
   const recent = [
     {
