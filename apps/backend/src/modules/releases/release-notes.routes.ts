@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
+import { releaseNotes as routes } from '@homora/contracts';
+import { errorBody, registerRoute } from '../../core/http/index.js';
 import { createReleaseNotes } from './release-notes.js';
 import { DEMO_RELEASE_FEED } from './release-notes-demo.js';
 
@@ -9,7 +10,7 @@ export function registerReleaseNoteRoutes(
   { developmentMocks }: { developmentMocks: boolean },
 ) {
   const releaseNotes = createReleaseNotes();
-  app.get('/api/release-notes', SESSION_ROUTE, async (_request, reply) => {
+  registerRoute(app, routes.read, async ({ reply }) => {
     if (developmentMocks) return { feed: DEMO_RELEASE_FEED, demo: true };
     const feed = await releaseNotes();
     return feed === null

@@ -1,17 +1,12 @@
-import { SESSION_ROUTE, ERROR_MESSAGES, errorBody } from '../../core/http/index.js';
+import { appearance as routes } from '@homora/contracts';
+import { ERROR_MESSAGES, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
 import { customCssProblem } from '@homora/shared';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import type { CustomCssStore } from './custom-css.js';
 
 type Auth = ReturnType<typeof createAuth>;
-
-const bodySchema = z
-  .object({ css: z.string().max(200_000).optional(), enabled: z.boolean().optional() })
-  .strict()
-  .refine((value) => value.css !== undefined || value.enabled !== undefined);
 
 /** Custom CSS administration and the stylesheet itself (same origin, behind the session). */
 export function registerCustomCssRoutes(
@@ -25,13 +20,11 @@ export function registerCustomCssRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  app.get('/api/appearance/custom-css', SESSION_ROUTE, async () => customCss.get());
+  registerRoute(app, routes.customCss, () => customCss.get());
 
-  app.put('/api/appearance/custom-css', SESSION_ROUTE, async (request, reply) => {
-    const body = bodySchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
-    if (body.data.css !== undefined) {
-      const problem = customCssProblem(body.data.css);
+  registerRoute(app, routes.setCustomCss, async ({ body, request, reply }) => {
+    if (body.css !== undefined) {
+      const problem = customCssProblem(body.css);
       if (problem)
         return reply.code(422).send({
           code: 'custom-css-invalid',
@@ -40,12 +33,12 @@ export function registerCustomCssRoutes(
         });
     }
     const before = customCss.get();
-    if (body.data.css !== undefined) customCss.setCss(body.data.css);
-    if (body.data.enabled !== undefined) customCss.setEnabled(body.data.enabled);
+    if (body.css !== undefined) customCss.setCss(body.css);
+    if (body.enabled !== undefined) customCss.setEnabled(body.enabled);
     const after = customCss.get();
     const who = await actor(request.headers);
     // Events carry sizes and states, never the stylesheet itself.
-    if (body.data.css !== undefined && before.version !== after.version)
+    if (body.css !== undefined && before.version !== after.version)
       audit.record({
         actor: who,
         action: 'custom-css-update',
@@ -53,7 +46,7 @@ export function registerCustomCssRoutes(
         detail: `saved ${after.bytes} bytes`,
         ipAddress: request.ip,
       });
-    if (body.data.enabled !== undefined && before.enabled !== after.enabled)
+    if (body.enabled !== undefined && before.enabled !== after.enabled)
       audit.record({
         actor: who,
         action: 'custom-css-update',
@@ -64,7 +57,7 @@ export function registerCustomCssRoutes(
     return after;
   });
 
-  app.get('/api/appearance/custom.css', SESSION_ROUTE, async (_request, reply) => {
+  registerRoute(app, routes.customStylesheet, ({ reply }) => {
     const { css, enabled } = customCss.get();
     return reply
       .header('Content-Type', 'text/css; charset=utf-8')

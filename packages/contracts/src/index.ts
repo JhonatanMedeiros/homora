@@ -29,3 +29,5 @@ export * from './notifications.js';
 export * from './account-schemas.js';
 export * from './account.js';
 export * from './oidc.js';
+export * from './settings.js';
+export * from './discovery.js';

@@ -1,4 +1,5 @@
-import { SESSION_ROUTE, ERROR_MESSAGES, errorBody } from '../../core/http/index.js';
+import { appearance as routes } from '@homora/contracts';
+import { ERROR_MESSAGES, errorBody, registerRoute } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import {
   IMAGE_MAX_BYTES,
@@ -41,10 +42,10 @@ export function registerAppearanceRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  app.get('/api/appearance', SESSION_ROUTE, async () => ({ appearance: appearance.get() }));
+  registerRoute(app, routes.read, () => ({ appearance: appearance.get() }));
 
-  app.put('/api/appearance', SESSION_ROUTE, async (request, reply) => {
-    const parsed = parseAppearance(request.body);
+  registerRoute(app, routes.save, async ({ body, request, reply }) => {
+    const parsed = parseAppearance(body);
     if (!parsed) return reply.code(400).send(errorBody('invalid-data'));
     const stored = appearance.get();
     let next = parsed;
@@ -71,7 +72,7 @@ export function registerAppearanceRoutes(
     return { appearance: appearance.get() };
   });
 
-  app.delete('/api/appearance', SESSION_ROUTE, async (request) => {
+  registerRoute(app, routes.reset, async ({ request }) => {
     appearance.reset();
     await background?.remove();
     audit.record({
@@ -97,10 +98,10 @@ export function registerAppearanceRoutes(
       return reply.send(error);
     });
 
-    scope.put(
-      '/api/appearance/background',
-      { ...SESSION_ROUTE, bodyLimit: IMAGE_MAX_BYTES },
-      async (request, reply) => {
+    registerRoute(
+      scope,
+      routes.setBackground,
+      async ({ request, reply }) => {
         if (!background) return reply.code(503).send(errorBody('image-storage-unavailable'));
         if (!Buffer.isBuffer(request.body))
           return reply.code(415).send(errorBody('image-unsupported'));
@@ -141,9 +142,10 @@ export function registerAppearanceRoutes(
         });
         return { appearance: appearance.get() };
       },
+      { bodyLimit: IMAGE_MAX_BYTES },
     );
 
-    scope.delete('/api/appearance/background', SESSION_ROUTE, async (request) => {
+    registerRoute(scope, routes.removeBackground, async ({ request }) => {
       const current = appearance.get();
       if (current.image) {
         appearance.set({ ...current, image: null });
@@ -159,24 +161,20 @@ export function registerAppearanceRoutes(
       return { appearance: appearance.get() };
     });
 
-    scope.get<{ Params: { name: string } }>(
-      '/api/appearance/background/:name',
-      SESSION_ROUTE,
-      async (request, reply) => {
-        const { name } = request.params;
-        const current = appearance.get();
-        if (!IMAGE_NAME.test(name) || current.image?.name !== name || !background)
-          return reply.code(404).send(errorBody('not-found'));
-        const data = await background.read();
-        if (!data) return reply.code(404).send(errorBody('not-found'));
-        // The name changes with every upload, so the browser may keep this one for good.
-        return reply
-          .header('Content-Type', 'image/webp')
-          .header('Cache-Control', 'private, max-age=31536000, immutable')
-          .header('X-Content-Type-Options', 'nosniff')
-          .header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
-          .send(data);
-      },
-    );
+    registerRoute(scope, routes.background, async ({ params, reply }) => {
+      const { name } = params;
+      const current = appearance.get();
+      if (!IMAGE_NAME.test(name) || current.image?.name !== name || !background)
+        return reply.code(404).send(errorBody('not-found'));
+      const data = await background.read();
+      if (!data) return reply.code(404).send(errorBody('not-found'));
+      // The name changes with every upload, so the browser may keep this one for good.
+      return reply
+        .header('Content-Type', 'image/webp')
+        .header('Cache-Control', 'private, max-age=31536000, immutable')
+        .header('X-Content-Type-Options', 'nosniff')
+        .header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+        .send(data);
+    });
   });
 }

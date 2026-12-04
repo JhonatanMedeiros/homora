@@ -1,5 +1,6 @@
-import { SESSION_ROUTE, InputError, errorBody } from '../../core/http/index.js';
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { weather as routes } from '@homora/contracts';
+import { InputError, errorBody, registerRoute } from '../../core/http/index.js';
 import { z } from 'zod';
 import { WEATHER_PROVIDER_IDS, WEATHER_UNITS } from '@homora/widgets';
 import type { AuditLog } from '../../core/audit.js';
@@ -8,7 +9,6 @@ import { createWeatherService } from './service.js';
 import { WeatherProviderError } from './types.js';
 
 const providerParamSchema = z.object({ provider: z.enum(WEATHER_PROVIDER_IDS) }).strict();
-const apiKeyBodySchema = z.object({ apiKey: z.string().trim().min(1).max(256) }).strict();
 
 const weatherQuerySchema = z
   .object({
@@ -52,89 +52,89 @@ export function registerWeatherRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
-  app.get('/api/weather/providers', SESSION_ROUTE, async () => weather.listProviders());
+  /** The session, then the provider: both are checked before the body. */
+  const provider = {
+    guard: async ({
+      params,
+      request,
+      reply,
+    }: {
+      params: unknown;
+      request: FastifyRequest;
+      reply: FastifyReply;
+    }) => {
+      if (!(await auth.session(request.headers)))
+        return reply.code(401).send(errorBody('auth-required'));
+      if (!providerParamSchema.safeParse(params).success)
+        return reply.code(400).send(errorBody('invalid-weather-provider'));
+      return;
+    },
+  };
+  const record = async (request: FastifyRequest, action: string, detail: string) => {
+    const session = await auth.session(request.headers);
+    audit.record({
+      actor: `user:${session?.userId ?? 'unknown'}`,
+      action,
+      result: 'ok',
+      detail,
+      ipAddress: request.ip,
+    });
+  };
 
-  app.put<{ Params: { provider: string } }>(
-    '/api/weather/providers/:provider',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const session = await auth.session(request.headers);
-      if (!session) return reply.code(401).send(errorBody('auth-required'));
-      const params = providerParamSchema.safeParse(request.params);
-      if (!params.success) return reply.code(400).send(errorBody('invalid-weather-provider'));
-      const body = apiKeyBodySchema.safeParse(request.body);
-      if (!body.success) return reply.code(400).send(errorBody('invalid-weather-api-key'));
+  registerRoute(app, routes.providers, () => weather.listProviders());
+  registerRoute(
+    app,
+    routes.setKey,
+    async ({ params, body, request, reply }) => {
+      const { provider: id } = providerParamSchema.parse(params);
       try {
-        const updated = weather.setProviderApiKey(params.data.provider, body.data.apiKey);
-        audit.record({
-          actor: `user:${session.userId}`,
-          action: 'weather-provider-configure',
-          result: 'ok',
-          detail: params.data.provider,
-          ipAddress: request.ip,
-        });
+        const updated = weather.setProviderApiKey(id, body.apiKey);
+        await record(request, 'weather-provider-configure', id);
         return updated;
       } catch (error) {
         return sendWeatherError(reply, error);
       }
     },
+    provider,
   );
-
-  app.delete<{ Params: { provider: string } }>(
-    '/api/weather/providers/:provider',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const session = await auth.session(request.headers);
-      if (!session) return reply.code(401).send(errorBody('auth-required'));
-      const params = providerParamSchema.safeParse(request.params);
-      if (!params.success) return reply.code(400).send(errorBody('invalid-weather-provider'));
+  registerRoute(
+    app,
+    routes.clearKey,
+    async ({ params, request, reply }) => {
+      const { provider: id } = providerParamSchema.parse(params);
       try {
-        weather.clearProviderApiKey(params.data.provider);
-        audit.record({
-          actor: `user:${session.userId}`,
-          action: 'weather-provider-clear',
-          result: 'ok',
-          detail: params.data.provider,
-          ipAddress: request.ip,
-        });
-        return { ok: true };
+        weather.clearProviderApiKey(id);
+        await record(request, 'weather-provider-clear', id);
+        return { ok: true as const };
       } catch (error) {
         return sendWeatherError(reply, error);
       }
     },
+    provider,
   );
-
-  app.get<{ Querystring: Record<string, string> }>(
-    '/api/weather/geocode',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const query = geocodeQuerySchema.safeParse(request.query);
-      if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
-      try {
-        return await weather.searchLocations({
-          provider: query.data.provider,
-          query: query.data.q,
-          limit: query.data.limit,
-        });
-      } catch (error) {
-        return sendWeatherError(reply, error);
-      }
-    },
-  );
-
-  app.get<{ Querystring: Record<string, string> }>(
-    '/api/weather',
-    SESSION_ROUTE,
-    async (request, reply) => {
-      const query = weatherQuerySchema.safeParse(request.query);
-      if (!query.success) return reply.code(400).send(errorBody('invalid-query'));
+  // The providers and units are the weather widget's; the contract names the fields.
+  registerRoute(app, { ...routes.geocode, query: geocodeQuerySchema }, async ({ query, reply }) => {
+    try {
+      return await weather.searchLocations({
+        provider: query.provider,
+        query: query.q,
+        limit: query.limit,
+      });
+    } catch (error) {
+      return sendWeatherError(reply, error);
+    }
+  });
+  registerRoute(
+    app,
+    { ...routes.forecast, query: weatherQuerySchema },
+    async ({ query, reply }) => {
       try {
         return await weather.getWeather({
-          provider: query.data.provider,
-          latitude: query.data.lat,
-          longitude: query.data.lon,
-          unit: query.data.unit,
-          name: query.data.name,
+          provider: query.provider,
+          latitude: query.lat,
+          longitude: query.lon,
+          unit: query.unit,
+          name: query.name,
         });
       } catch (error) {
         return sendWeatherError(reply, error);

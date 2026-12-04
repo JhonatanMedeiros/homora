@@ -1,27 +1,15 @@
-import { SESSION_ROUTE, errorBody } from '../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
+import { onboarding as routes } from '@homora/contracts';
 import { SKIPPABLE_STEPS, type OnboardingStepId } from '@homora/shared';
+import { registerRoute } from '../../core/http/index.js';
 import type { OnboardingStore } from './onboarding.js';
 
-const bodySchema = z
-  .object({
-    dismissed: z.boolean().optional(),
-    skipped: z
-      .array(z.string().refine((id) => SKIPPABLE_STEPS.includes(id as OnboardingStepId)))
-      .max(SKIPPABLE_STEPS.length)
-      .optional(),
-  })
-  .strict();
+const isSkippable = (id: string): id is OnboardingStepId =>
+  (SKIPPABLE_STEPS as readonly string[]).includes(id);
 
 export function registerOnboardingRoutes(app: FastifyInstance, onboarding: OnboardingStore) {
-  app.get('/api/onboarding', SESSION_ROUTE, () => onboarding.get());
-  app.put('/api/onboarding', SESSION_ROUTE, (request, reply) => {
-    const body = bodySchema.safeParse(request.body);
-    if (!body.success) return reply.code(400).send(errorBody('invalid-data'));
-    return onboarding.update({
-      dismissed: body.data.dismissed,
-      skipped: body.data.skipped as OnboardingStepId[] | undefined,
-    });
-  });
+  registerRoute(app, routes.read, () => onboarding.get());
+  registerRoute(app, routes.save, ({ body }) =>
+    onboarding.update({ dismissed: body.dismissed, skipped: body.skipped?.filter(isSkippable) }),
+  );
 }
