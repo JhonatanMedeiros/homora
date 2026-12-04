@@ -8,6 +8,7 @@ import { settingsPath, type SettingsSection } from './sections';
 /** Settings worth finding by name: each points at the tab that holds it. */
 const entries: { section: SettingsSection; label: MessageKey }[] = [
   { section: 'appearance', label: 'settings.ui.theme' },
+  { section: 'appearance', label: 'settings.ui.style' },
   { section: 'appearance', label: 'settings.ui.language' },
   { section: 'appearance', label: 'appearance.accent' },
   { section: 'appearance', label: 'appearance.background' },

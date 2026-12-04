@@ -4,11 +4,10 @@ import { useLocation } from 'react-router';
 import { Button } from '@homora/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { useTheme } from '@/hooks/use-theme';
 import { locales, t, useI18n } from '@/i18n';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomCssSettings } from './custom-css-settings';
-import { Segmented } from './segmented';
+import { InterfaceStyleSettings } from './interface-style-settings';
 import { SettingRow, SettingsGroup } from './setting-row';
 
 /** Rarely changed settings, folded away. Opens by itself when sent here to fix broken custom CSS. */
@@ -48,7 +47,6 @@ function AdvancedSettings() {
 
 /** Theme, language, accent, background and custom CSS. */
 export function InterfaceSettings() {
-  const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useI18n();
   return (
     <div className="flex flex-col gap-8">
@@ -57,17 +55,7 @@ export function InterfaceSettings() {
         title={t('settings.ui.appearance')}
         hint={t('settings.ui.browserShort')}
       >
-        <SettingRow label={t('settings.ui.theme')} description={t('settings.ui.themeHint')}>
-          <Segmented
-            label={t('settings.ui.theme')}
-            value={theme}
-            onChange={setTheme}
-            options={[
-              { value: 'light', label: t('settings.ui.light') },
-              { value: 'dark', label: t('settings.ui.dark') },
-            ]}
-          />
-        </SettingRow>
+        <InterfaceStyleSettings />
         <SettingRow
           htmlFor="ui-language"
           label={t('settings.ui.language')}

@@ -104,6 +104,27 @@
   color-scheme: dark;
 }
 
+/* The optional linear style changes web geometry without changing shared color roles. */
+:root[data-interface-style='linear'] {
+  --radius: 5px;
+  --radius-card: 0px;
+  --interface-radius: 0px;
+}
+
+[data-interface-style='linear'] [data-slot='card'],
+[data-interface-style='linear'] .service-surface,
+[data-interface-style='linear'] nav.rounded-full,
+[data-interface-style='linear'] nav.rounded-full > button,
+[data-interface-style='linear'] :is(a, button, span, small).rounded-full.border,
+[data-interface-style='linear'] [data-slot='toggle-group-item'].rounded-full:not(.size-9) {
+  border-radius: 0;
+}
+
+[data-interface-style='linear'] [data-slot='card'],
+[data-interface-style='linear'] .service-surface {
+  box-shadow: none;
+}
+
 @theme inline {
   --spacing: var(--homora-spacing-xs);
   --text-xs: var(--homora-type-caption);
@@ -112,10 +133,14 @@
   --font-label: var(--homora-font-web-sans);
   --font-mono: var(--homora-font-web-mono);
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-xs: var(--interface-radius, 0.125rem);
+  --radius-sm: var(--interface-radius, calc(var(--radius) - 2px));
+  --radius-md: var(--interface-radius, var(--radius));
+  --radius-lg: var(--interface-radius, calc(var(--radius) + 2px));
+  --radius-xl: var(--interface-radius, calc(var(--radius) + 6px));
+  --radius-2xl: var(--interface-radius, 1rem);
+  --radius-3xl: var(--interface-radius, 1.5rem);
+  --radius-4xl: var(--interface-radius, 2rem);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
