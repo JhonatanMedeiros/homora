@@ -30,14 +30,14 @@ export function useHostSuggestions() {
     }
   }, []);
 
-  const link = useCallback(async (serviceId: number, host: HostLink | null) => {
+  const link = useCallback((serviceId: number, host: HostLink | null) => {
     return api.request(services.setHost, { params: { id: serviceId }, body: { host } }).then(
       () => true,
       () => false,
     );
   }, []);
 
-  const dismiss = useCallback(async (serviceId: number, host: HostLink, dismissed: boolean) => {
+  const dismiss = useCallback((serviceId: number, host: HostLink, dismissed: boolean) => {
     return api
       .request(hostSuggestions.dismiss, { params: { id: serviceId }, body: { host, dismissed } })
       .then(

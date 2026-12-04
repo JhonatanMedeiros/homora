@@ -1,14 +1,12 @@
 import { toast } from 'sonner';
 import { useState, type ReactNode } from 'react';
-import type { Maintenance } from '@homora/shared';
 import { CalendarClock } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
 import { cn } from '@homora/ui/lib/utils';
-import { maintenance } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n';
-import { api, explained } from '@/lib/api-client';
+import { cancelMaintenance, type Maintenance } from './use-maintenance';
 import { MaintenanceSummary } from './maintenance-summary';
 
 /**
@@ -32,10 +30,7 @@ export function MaintenanceList({
     setError('');
     setBusy(item.id);
     try {
-      await explained(
-        api.request(maintenance.remove, { params: { id: item.id } }),
-        t('maint.cancelError'),
-      );
+      await cancelMaintenance(item.id);
       toast.success(t('maint.cancelled'));
       onChanged();
     } catch (failure) {

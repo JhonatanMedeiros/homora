@@ -1,6 +1,5 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
-import { z } from 'zod';
 import { account } from '@homora/contracts';
 import { apiError, t } from '@/i18n';
 import { failed, signInWithPasskey } from '@/features/account/use-passkeys';
@@ -39,8 +38,12 @@ export type AuthStatus = {
 /** `name` is only needed to create the first account. */
 export type Credentials = { email: string; password: string; name?: string; rememberMe?: boolean };
 
-// A sign-in that needs a second step says so; any other success is a session.
-const signedIn = z.looseObject({ twoFactorRedirect: z.boolean().optional() }).nullish().catch(null);
+/** A sign-in that needs a second step says so; any other success is a session. */
+const needsSecondStep = (answer: unknown) =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'twoFactorRedirect' in answer &&
+  answer.twoFactorRedirect === true;
 
 /** Remembers in this browser that the person signed out, until they sign in again. */
 const SIGNED_OUT_KEY = 'homora.signed-out';
@@ -197,10 +200,10 @@ export function useAuth() {
           });
         setStatus({ configured: true, authenticated: false });
       }
-      const login = await authRequest('sign-in/email', signedIn, { email, password, rememberMe });
+      const login = await authRequest('sign-in/email', anyAnswer, { email, password, rememberMe });
       if (!login.ok) throw new Error(throttleMessage(login) ?? t('auth.loginFailed'));
       // A successful response is not a session yet when the account asks for a second step.
-      if (login.data?.twoFactorRedirect === true) {
+      if (needsSecondStep(login.data)) {
         setChallenge(true);
         return true;
       }

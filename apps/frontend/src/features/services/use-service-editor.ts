@@ -65,6 +65,17 @@ type Options = {
   initialSection?: Section;
 };
 
+/** A form a private-address default arrives for, while it is still untouched. */
+const seed = (current: ServiceInput) =>
+  current.name || current.url || current.allowPrivate
+    ? current
+    : { ...current, allowPrivate: true };
+
+/** A follow-up write that failed is reported with its own message. */
+const orFail = (message: string) => () => {
+  throw new Error(message);
+};
+
 export function useServiceEditor({
   formRoute,
   hostView,
@@ -119,10 +130,6 @@ export function useServiceEditor({
     privateDefaultRef.current = privateDefault;
     // It can arrive after a "new service" form opened: seed it while the form is untouched.
     if (privateDefault && initializedRoute.current === 'new') {
-      const seed = (current: ServiceInput) =>
-        current.name || current.url || current.allowPrivate
-          ? current
-          : { ...current, allowPrivate: true };
       setForm(seed);
       setOpened(seed);
     }
@@ -221,10 +228,6 @@ export function useServiceEditor({
           ? await api.request(serviceRoutes.create, { body })
           : await api.request(serviceRoutes.update, { params: { id: editing }, body });
       const savedId = saved.id;
-      /** A follow-up write that failed is reported with its own message. */
-      const orFail = (message: string) => () => {
-        throw new Error(message);
-      };
       const wasShared =
         editing !== null && services.find((service) => service.id === editing)?.isPublic === true;
       if (shared !== wasShared) {

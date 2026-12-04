@@ -9,7 +9,7 @@ export type UpdateDraft = { phase: IncidentPhase; message: string; isPublic: boo
 
 export const REPORT_PHASES = INCIDENT_PHASES.filter((phase) => phase !== 'resolved');
 
-export async function reportIncident(serviceId: number, draft: UpdateDraft) {
+export function reportIncident(serviceId: number, draft: UpdateDraft) {
   const { phase } = draft;
   // The form offers only REPORT_PHASES: an incident cannot be opened already resolved.
   if (phase === 'resolved') throw new Error(t('incident.report.error'));
@@ -18,13 +18,13 @@ export async function reportIncident(serviceId: number, draft: UpdateDraft) {
     t('incident.report.error'),
   );
 }
-export async function addUpdate(serviceId: number, incidentId: number, draft: UpdateDraft) {
+export function addUpdate(serviceId: number, incidentId: number, draft: UpdateDraft) {
   return explained(
     api.request(incidents.addUpdate, { params: { id: serviceId, incidentId }, body: draft }),
     t('incident.updates.addError'),
   );
 }
-export async function editUpdate(
+export function editUpdate(
   serviceId: number,
   incidentId: number,
   updateId: number,

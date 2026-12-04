@@ -25,7 +25,8 @@ export function useAgentWorkspace(
   /** The proposal being decided: one decision at a time, so a re-render never moves a click. */
   const [reviewing, setReviewing] = useState<string | null>(null);
   const reviewLock = useRef(false);
-  const [ttl, setTtl] = useState('15');
+  /** What the user typed; until then the saved setting. */
+  const [ttlDraft, setTtl] = useState<string | null>(null);
   const [recreating, setRecreating] = useState(false);
   // Opening the page renews the stale proposals that destroy nothing, then lists them again.
   useEffect(() => {
@@ -42,12 +43,7 @@ export function useAgentWorkspace(
   const loadFailed = agentQuery.isError;
 
   const settings = useApiQuery(proposalRoutes.settings);
-  useEffect(() => {
-    if (settings.data) setTtl(String(settings.data.ttlMinutes));
-  }, [settings.data]);
-  useEffect(() => {
-    if (settings.isError) setMessage(t('agents.ttlFailed'));
-  }, [settings.isError]);
+  const ttl = ttlDraft ?? String(settings.data?.ttlMinutes ?? 15);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -276,7 +272,7 @@ export function useAgentWorkspace(
   return {
     agents,
     proposals,
-    message,
+    message: message || (settings.isError ? t('agents.ttlFailed') : ''),
     setMessage,
     loadFailed,
     now,

@@ -10,7 +10,7 @@ export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | Act
   const [loadingMore, setLoadingMore] = useState(false);
 
   const fetchPage = useCallback(
-    async (before?: number): Promise<ActivityPage | null> => {
+    (before?: number): Promise<ActivityPage | null> => {
       const query = {
         ...(kind === 'all' ? {} : { kind }),
         ...(outcome === 'all' ? {} : { outcome }),

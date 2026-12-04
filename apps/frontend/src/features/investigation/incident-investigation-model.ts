@@ -1,4 +1,6 @@
 import type { EvidenceBundle } from '@homora/shared';
+import { incidents } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export type Investigation = {
   incidentId: number;
@@ -103,4 +105,15 @@ export function parseInvestigation(value: unknown, expectedId: number): Investig
   }
   if (!references.every((refs) => refs.every((id) => facts.has(id)))) return null;
   return value as Investigation;
+}
+
+/** Reads one incident's investigation; an answer about another incident is a failure. */
+export async function readInvestigation(incidentId: number, signal: AbortSignal) {
+  const body = await api.request(incidents.investigation, {
+    params: { id: String(incidentId) },
+    signal,
+  });
+  const result = parseInvestigation(body, incidentId);
+  if (!result) throw new Error('invalid investigation');
+  return result;
 }

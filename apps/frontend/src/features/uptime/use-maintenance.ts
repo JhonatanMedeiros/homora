@@ -1,7 +1,10 @@
 import { useCallback, useState } from 'react';
 import type { Maintenance } from '@homora/shared';
+
+export type { Maintenance };
 import { maintenance } from '@homora/contracts';
-import { api } from '@/lib/api-client';
+import { t } from '@/i18n';
+import { api, explained } from '@/lib/api-client';
 import { usePolling } from '@/hooks/use-polling';
 
 /**
@@ -40,3 +43,7 @@ export function activeWindows(windows: Maintenance[], now: number): Record<numbe
     if (item.startsAt <= now && item.endsAt > now) result[item.serviceId] = item;
   return result;
 }
+
+/** Cancels a window; a failure rejects with the message to show. */
+export const cancelMaintenance = (id: number) =>
+  explained(api.request(maintenance.remove, { params: { id } }), t('maint.cancelError'));

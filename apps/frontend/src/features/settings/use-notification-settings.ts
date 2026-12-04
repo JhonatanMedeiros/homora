@@ -37,6 +37,8 @@ export function notificationErrorMessage(error: string): string {
   return t('apiError.notification-delivery-failed');
 }
 
+const refresh = () => invalidate(notifications.channels);
+
 export function useNotificationSettings() {
   const channelQuery = useApiQuery(notifications.channels);
   const channels = channelQuery.data ?? null;
@@ -45,7 +47,6 @@ export function useNotificationSettings() {
   const [openType, setOpenType] = useState<Channel['type'] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
-  const refresh = () => invalidate(notifications.channels);
   useEffect(() => {
     if (channelQuery.isError) setMessage({ error: true, text: t('notifications.error') });
   }, [channelQuery.isError]);

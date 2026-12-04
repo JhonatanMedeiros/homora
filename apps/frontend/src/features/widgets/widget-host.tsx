@@ -51,7 +51,7 @@ const monitoringSource = async <T,>(kind: string, query: URLSearchParams, signal
       }),
   );
 
-async function readSummary(groups: number[], pages: number[], signal: AbortSignal) {
+function readSummary(groups: number[], pages: number[], signal: AbortSignal) {
   const query = new URLSearchParams();
   if (groups.length > 0) query.set('groups', groups.join(','));
   if (pages.length > 0) query.set('pages', pages.join(','));
@@ -65,11 +65,11 @@ async function readScopes(signal: AbortSignal) {
   return { groups, pages };
 }
 
-async function readProbes(signal: AbortSignal) {
+function readProbes(signal: AbortSignal) {
   return api.request(probeRoutes.list, { signal });
 }
 
-export async function readIncidents(
+export function readIncidents(
   options: MonitoringQuery,
   signal: AbortSignal,
 ): Promise<MonitoringIncidents> {
@@ -83,7 +83,7 @@ export async function readIncidents(
   return monitoringSource('incidents', query, signal);
 }
 
-export async function readMaintenance(
+export function readMaintenance(
   query: MonitoringMaintenanceQuery,
   signal: AbortSignal,
 ): Promise<MonitoringMaintenance> {
@@ -111,7 +111,7 @@ export async function readProblems(query: MonitoringProblemsQuery, signal: Abort
   return parseWidgetMonitoringSource(await monitoringSource<unknown>('problems', params, signal));
 }
 
-export async function readAvailability(
+export function readAvailability(
   query: MonitoringAvailabilityQuery,
   signal: AbortSignal,
 ): Promise<MonitoringAvailability> {
@@ -122,7 +122,7 @@ export async function readAvailability(
   return monitoringSource('availability', params, signal);
 }
 
-async function readCertificates(
+function readCertificates(
   query: { pages: string[]; groups: string[] },
   signal: AbortSignal,
 ): Promise<MonitoringCertificates> {
@@ -156,10 +156,10 @@ async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[
   return items.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function readLatency(query: { target: string; range: string }, signal: AbortSignal) {
+function readLatency(query: { target: string; range: string }, signal: AbortSignal) {
   return monitoringSource<never>('latency', new URLSearchParams(query), signal);
 }
-async function readServiceTargets(signal: AbortSignal) {
+function readServiceTargets(signal: AbortSignal) {
   return monitoringSource<never>('serviceTargets', new URLSearchParams(), signal);
 }
 

@@ -12,31 +12,32 @@ const saved = (profile: Profile): Saved => {
   return { profile };
 };
 
-export function useAccountMutations() {
-  async function saveProfile(name: string): Promise<Saved> {
-    return api.request(account.setProfile, { body: { name } }).then(saved, (error: unknown) => ({
+function saveProfile(name: string): Promise<Saved> {
+  return api.request(account.setProfile, { body: { name } }).then(saved, (error: unknown) => ({
+    error: apiErrorText(error, t('account.profileFailed')),
+  }));
+}
+
+function changeEmail(email: string, currentPassword: string): Promise<Saved> {
+  return api
+    .request(account.setEmail, { body: { email, currentPassword } })
+    .then(saved, (error: unknown) => ({
       error: apiErrorText(error, t('account.profileFailed')),
     }));
-  }
+}
 
-  async function changeEmail(email: string, currentPassword: string): Promise<Saved> {
-    return api
-      .request(account.setEmail, { body: { email, currentPassword } })
-      .then(saved, (error: unknown) => ({
-        error: apiErrorText(error, t('account.profileFailed')),
-      }));
-  }
+function changePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+  revokeOthers: boolean;
+}): Promise<string | null> {
+  return api.request(account.setPassword, { body: input }).then(
+    () => null,
+    (error: unknown) => apiErrorText(error, t('account.passwordFailed')),
+  );
+}
 
-  async function changePassword(input: {
-    currentPassword: string;
-    newPassword: string;
-    revokeOthers: boolean;
-  }): Promise<string | null> {
-    return api.request(account.setPassword, { body: input }).then(
-      () => null,
-      (error: unknown) => apiErrorText(error, t('account.passwordFailed')),
-    );
-  }
-
+/** Account changes; each answers what the screen shows next. */
+export function useAccountMutations() {
   return { saveProfile, changeEmail, changePassword };
 }

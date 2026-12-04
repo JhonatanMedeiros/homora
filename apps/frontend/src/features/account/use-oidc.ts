@@ -91,7 +91,7 @@ async function start(request: Promise<{ url: string }>, fallback: MessageKey) {
  * Sends the browser to the provider to sign in. `auto` is the redirect nobody asked for: the
  * server then checks that the provider answers and applies its own session length.
  */
-export async function signInWithOidc(options: { rememberMe?: boolean; auto?: boolean } = {}) {
+export function signInWithOidc(options: { rememberMe?: boolean; auto?: boolean } = {}) {
   return start(api.request(oidc.login, { body: options }), 'auth.oidcFailed');
 }
 
@@ -122,7 +122,7 @@ export function useOidcAccount() {
     loadFailed: query.isError,
     reload: load,
     /** Asks the provider to confirm the identity; the page leaves on success. */
-    link: async (password: string) =>
+    link: (password: string) =>
       start(api.request(oidc.link, { body: { password } }), 'account.oidcLinkFailed'),
     async unlink(password: string): Promise<true | Failure> {
       try {

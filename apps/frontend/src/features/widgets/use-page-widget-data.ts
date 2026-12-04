@@ -1,11 +1,8 @@
-import { getWidget } from '@homora/widgets/registry';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { integrations, pageWidgets, type PageWidget } from '@homora/contracts';
-import { widgetStats } from '@/features/connections/connection-model';
-import { readConnection } from '@/features/connections/connection-reading';
 import type { CardWidgetState } from './use-card-widgets';
+import { readPageWidgets } from './page-widget-readings';
 import { t } from '@/i18n';
-import { getWidgetUI } from './widget-ui-registry';
 import { usePolling } from '@/hooks/use-polling';
 import { api } from '@/lib/api-client';
 import { fetchApi, setApiData, useApiQuery } from '@/lib/server-state';
@@ -15,6 +12,9 @@ const none: never[] = [];
 
 /** Widgets to add and remove that an editor has not saved yet. */
 export type PendingWidgets = { add: PageWidget[]; remove: number[] };
+
+const setWidgets = (update: (rows: PageWidget[]) => PageWidget[]) =>
+  setApiData(pageWidgets.list, undefined, (rows) => update(rows ?? []));
 
 export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
   const widgetQuery = useApiQuery(pageWidgets.list);
@@ -44,8 +44,6 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
   const reload = useCallback(async () => {
     await fetchApi(pageWidgets.list);
   }, []);
-  const setWidgets = (update: (rows: PageWidget[]) => PageWidget[]) =>
-    setApiData(pageWidgets.list, undefined, (rows) => update(rows ?? []));
   // A write reads the connections again even when the widget list it returns is unchanged.
   const [written, setWritten] = useState(0);
   const connectedPollKey = useMemo(
@@ -54,73 +52,8 @@ export function usePageWidgetData(pageId: number, pending?: PendingWidgets) {
   );
   usePolling(
     async (signal) => {
-      const connected = widgets.filter(
-        (widget) => widget.connectionId !== null && widget.version === 1,
-      );
-      const results = new Map<string, unknown>();
-      await Promise.all(
-        [
-          ...new Set(
-            connected.map(
-              (widget) =>
-                `${widget.connectionId}:${getWidget(widget.type)?.connectionData ?? 'data'}`,
-            ),
-          ),
-        ].map(async (key) => {
-          const [id, endpoint] = key.split(':');
-          try {
-            const reading = await readConnection(
-              Number(id),
-              signal,
-              endpoint === 'resources' ? 'resources' : 'data',
-            );
-            results.set(key, reading.data);
-          } catch {
-            results.set(key, null);
-          }
-        }),
-      );
-      if (signal.aborted) return;
-      const next: Record<number, CardWidgetState> = {};
-      for (const item of connected) {
-        const widget = {
-          id: item.id,
-          integrationId: item.connectionId!,
-          type: item.type,
-          name:
-            item.name ||
-            connections.find((connection) => connection.id === item.connectionId)?.name ||
-            item.type,
-          serviceId: null,
-        };
-        const data = results.get(
-          `${item.connectionId}:${getWidget(item.type)?.connectionData ?? 'data'}`,
-        );
-        let stats: ReturnType<typeof widgetStats> = null;
-        try {
-          if (data) stats = widgetStats(item.type, data);
-        } catch {
-          /* Isolate a broken presentation. */
-        }
-        const cached = lastGood.current[item.id];
-        const good = cached?.widget.integrationId === item.connectionId ? cached : undefined;
-        if (data && (stats || getWidgetUI(item.type))) {
-          const fresh = {
-            widget,
-            status: 'ready' as const,
-            stats: stats ?? [],
-            data,
-            checkedAt: new Date().toISOString(),
-          };
-          lastGood.current[item.id] = fresh;
-          next[item.id] = fresh;
-        } else if (!data && good && !getWidget(item.type)?.connectionData) {
-          next[item.id] = { ...good, widget, stale: true };
-        } else {
-          next[item.id] = data ? { widget, status: 'invalid' } : { widget, status: 'error' };
-        }
-      }
-      setReadings(next);
+      const next = await readPageWidgets(widgets, connections, lastGood.current, signal);
+      if (next) setReadings(next);
     },
     60_000,
     { resetKey: connectedPollKey },
