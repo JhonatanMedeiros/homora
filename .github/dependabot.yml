@@ -19,7 +19,10 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
-    directory: /
+    # The root entry covers .github/workflows only; composite actions need their own directories.
+    directories:
+      - /
+      - /.github/actions/*
     commit-message:
       prefix: deps
     schedule:
