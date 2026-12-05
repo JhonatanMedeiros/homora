@@ -1,4 +1,5 @@
 import { Spinner } from '@homora/ui/spinner';
+import { useState } from 'react';
 import { Bell, Mail, MessageSquare, Plus, Send, Webhook } from 'lucide-react';
 import { SectionTitle } from '@/components/section-title';
 import { Alert, AlertDescription } from '@homora/ui/alert';
@@ -13,6 +14,7 @@ import { SmtpSettings } from './smtp-settings';
 import { notificationErrorMessage, useNotificationSettings } from './use-notification-settings';
 
 export function NotificationSettings() {
+  const [search, setSearch] = useState('');
   const {
     channels,
     form,
@@ -85,7 +87,6 @@ export function NotificationSettings() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('notifications.hint')}</p>
       </div>
-      <SmtpSettings />
       {message && (
         <div role="status">
           <Alert variant={message.error ? 'destructive' : 'default'}>
@@ -94,10 +95,41 @@ export function NotificationSettings() {
         </div>
       )}
       {!channels && !message?.error && <SectionSkeleton label={t('notifications.loading')} />}
+      {channels && channels.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor="notification-search" className="text-sm font-medium">
+            {t('notifications.search')}
+          </label>
+          <Input
+            id="notification-search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('notifications.searchHint')}
+            disabled={openType !== null}
+          />
+        </div>
+      )}
+      {channels &&
+        search.trim() &&
+        !channels.some((channel) => {
+          const group = groups.find((item) => item.type === channel.type);
+          return `${channel.name} ${group ? t(group.title) : channel.type}`
+            .toLocaleLowerCase()
+            .includes(search.trim().toLocaleLowerCase());
+        }) && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('notifications.noSearchResults')}
+          </p>
+        )}
       {channels &&
         groups.map((group) => {
-          const items = channels.filter((channel) => channel.type === group.type);
+          const allItems = channels.filter((channel) => channel.type === group.type);
+          const query = search.trim().toLocaleLowerCase();
+          const items = allItems.filter((channel) =>
+            `${channel.name} ${t(group.title)}`.toLocaleLowerCase().includes(query),
+          );
           const active = openType === group.type;
+          if (query && items.length === 0 && !active) return null;
           return (
             <section
               key={group.type}
@@ -107,7 +139,7 @@ export function NotificationSettings() {
               <div className="flex flex-col gap-1">
                 <SectionTitle
                   id={`notifications-${group.type}-title`}
-                  count={items.length}
+                  count={allItems.length}
                   actions={
                     <Button
                       type="button"
@@ -129,34 +161,39 @@ export function NotificationSettings() {
                 <p className="text-sm text-muted-foreground">{t(group.empty)}</p>
               )}
               {items.map((channel) => (
-                <div key={channel.id} className="flex flex-col gap-3 rounded-lg border p-4">
-                  <div className="flex items-start gap-3">
-                    <group.icon
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                    />
-                    <div>
-                      <h3 className="font-medium">{channel.name}</h3>
-                      {!channel.enabled && (
-                        <p className="text-sm text-muted-foreground">
-                          {t('notifications.disabled')}
-                        </p>
-                      )}
+                <div
+                  key={channel.id}
+                  className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1 flex flex-col gap-1">
+                    <div className="flex items-start gap-3">
+                      <group.icon
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      />
+                      <div>
+                        <h3 className="font-medium">{channel.name}</h3>
+                        {!channel.enabled && (
+                          <p className="text-sm text-muted-foreground">
+                            {t('notifications.disabled')}
+                          </p>
+                        )}
+                      </div>
                     </div>
+                    {channel.lastSentAt && (
+                      <p className="text-sm">
+                        {t('notifications.lastSent', { date: formatDateTime(channel.lastSentAt) })}
+                      </p>
+                    )}
+                    {channel.lastError && (
+                      <p className="text-sm">
+                        {t('notifications.failed', {
+                          error: notificationErrorMessage(channel.lastError),
+                        })}{' '}
+                        · {t('notifications.failures', { count: channel.failures })}
+                      </p>
+                    )}
                   </div>
-                  {channel.lastSentAt && (
-                    <p className="text-sm">
-                      {t('notifications.lastSent', { date: formatDateTime(channel.lastSentAt) })}
-                    </p>
-                  )}
-                  {channel.lastError && (
-                    <p className="text-sm">
-                      {t('notifications.failed', {
-                        error: notificationErrorMessage(channel.lastError),
-                      })}{' '}
-                      · {t('notifications.failures', { count: channel.failures })}
-                    </p>
-                  )}
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
@@ -449,6 +486,7 @@ export function NotificationSettings() {
             </section>
           );
         })}
+      <SmtpSettings />
     </section>
   );
 }
