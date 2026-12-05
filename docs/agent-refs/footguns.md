@@ -49,6 +49,13 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
   `z.object()` build a new schema on every call; a row check that runs per bucket or per service
   defines its schema once at module level. The uptime budget test caught it.
 
+## End-to-end tests
+
+- **Two end-to-end runs on one machine break each other.** They share the `homora-e2e:local` image
+  and the container label, and each run's global setup removes every labeled container, so a run
+  from another worktree kills your containers mid-test (`ERR_CONNECTION_REFUSED`, then "No such
+  container") and can replace your image. Run one at a time, and rebuild the image before running.
+
 ## Generated files
 
 - Integration catalogs come from `pnpm integration:catalog`; never edit them by hand.
