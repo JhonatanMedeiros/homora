@@ -113,12 +113,14 @@ describe('device tokens', () => {
 
   it('reads the detail of a card, and no web route about it', async () => {
     const headers = { origin, cookie: context.cookie };
+    // A private address without consent is refused before any lookup: a public one would be
+    // checked at once and could open an incident before the detail is read.
     const { id } = (
       await context.app.inject({
         method: 'POST',
         url: '/api/services',
         headers,
-        payload: { name: 'Photos', url: 'https://photos.example.com', category: 'Home' },
+        payload: { name: 'Photos', url: 'http://10.0.0.21', category: 'Home' },
       })
     ).json<{ id: number }>();
     const device = (await create('Detail')).json<{ id: string; token: string }>();
@@ -134,7 +136,7 @@ describe('device tokens', () => {
     expect(detail.json().slots.every((slot: { status: string }) => slot.status === 'unknown')).toBe(
       true,
     );
-    expect(detail.body).not.toContain('photos.example.com');
+    expect(detail.body).not.toContain('10.0.0.21');
     expect((await read(`/api/device/services/${id}`, authorization)).json().range).toBe('24h');
     expect((await read('/api/device/services/999999', authorization)).statusCode).toBe(404);
     for (const url of [`/api/device/services/x`, `/api/device/services/${id}?range=1y`])
