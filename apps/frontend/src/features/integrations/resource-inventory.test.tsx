@@ -56,6 +56,7 @@ const resources: IntegrationResource[] = [
 ];
 
 type Calls = { method: string; url: string; body?: unknown }[];
+const ok = (data: unknown) => ({ ok: true, json: async () => data });
 function stubApi(options: {
   inventory?: 'error' | 'invalid' | IntegrationResource[];
   links?: ResourceLink[];
@@ -69,7 +70,6 @@ function stubApi(options: {
     const method = init?.method ?? 'GET';
     const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : undefined;
     calls.push({ method, url, body });
-    const ok = (data: unknown) => ({ ok: true, json: async () => data });
     if (url.startsWith('/api/connections/2/resources')) {
       if (options.inventory === 'error')
         return { ok: false, json: async () => ({ code: 'unmapped' }) };

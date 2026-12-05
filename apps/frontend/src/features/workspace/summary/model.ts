@@ -120,6 +120,9 @@ export function step<T extends SummaryPhoneItem>(
   return at >= 0 && target ? moveTo(items, id, target.widgetId) : items;
 }
 
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.round(value)));
+
 export function resize(
   items: SummaryDesktopItem[],
   id: number,
@@ -129,8 +132,6 @@ export function resize(
   const widget = widgets.find((item) => item.id === id);
   if (!widget) return items;
   const limits = limitsOf(widget);
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, Math.round(value)));
   return items.map((item) => {
     if (item.widgetId !== id) return item;
     const width = clamp(size.width, limits.minWidth, SUMMARY_COLUMNS);

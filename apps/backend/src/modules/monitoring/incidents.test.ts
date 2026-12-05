@@ -191,18 +191,16 @@ describe('incidents', () => {
   });
 });
 
-describe('overview', () => {
-  const insert = (db: DatabaseSync, startedAgo: number, durationMs: number | null) =>
-    db
-      .prepare(
-        'INSERT INTO service_incidents(service_id,started_at,ended_at,reason) VALUES(1,?,?,?)',
-      )
-      .run(
-        t0 - startedAgo,
-        durationMs === null ? null : t0 - startedAgo + durationMs,
-        'error-status',
-      );
+const insert = (db: DatabaseSync, startedAgo: number, durationMs: number | null) =>
+  db
+    .prepare('INSERT INTO service_incidents(service_id,started_at,ended_at,reason) VALUES(1,?,?,?)')
+    .run(
+      t0 - startedAgo,
+      durationMs === null ? null : t0 - startedAgo + durationMs,
+      'error-status',
+    );
 
+describe('overview', () => {
   it('counts incidents per week, averages recovery time and finds the longest clean stretch', () => {
     const { db, store } = setup();
     db.prepare(

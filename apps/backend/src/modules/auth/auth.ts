@@ -86,6 +86,8 @@ type Options = {
   providerReadyMs?: number;
 };
 
+const toIso = (value: Date | string) => new Date(value).toISOString();
+
 /**
  * Web authentication for the single administrator account, backed by Better Auth. Accounts
  * and sessions live in the application database (see the `user`, `session` and `account` tables).
@@ -343,7 +345,6 @@ export function createAuth({
 
   // Guesses of the current password by someone holding a session are throttled per account.
   const passwordLimiter = createRateLimitStorage();
-  const toIso = (value: Date | string) => new Date(value).toISOString();
 
   const consumePasswordAttempt = async (userId: string) => {
     const limit = await passwordLimiter.consume(`change-password:${userId}`, {

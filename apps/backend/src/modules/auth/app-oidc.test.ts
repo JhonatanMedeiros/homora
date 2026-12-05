@@ -13,6 +13,18 @@ import { createMockIdp, IDP_CLIENT_SECRET } from '../../test-support/test-oidc.j
 
 afterEach(closeAll);
 
+async function linked() {
+  const t = await fresh();
+  const session = await t.signIn();
+  await t.link(session);
+  return { t, session };
+}
+const failedLogin = (response: { headers: Record<string, unknown> }) =>
+  expect(String(response.headers.location)).toMatch(/error=/);
+const signingWarnings = (lines: string[]) => lines.filter((line) => line.includes('signing key'));
+const health = async (t: Awaited<ReturnType<typeof fresh>>) =>
+  (await t.call('POST', '/api/account/oidc/test', {}, await t.signIn())).json().health;
+
 describe('OIDC sign-in', () => {
   it('stays off without configuration and keeps the local sign-in working', async () => {
     const t = await fresh({ config: null });
@@ -115,13 +127,6 @@ describe('OIDC sign-in', () => {
   });
 
   describe('signing in', () => {
-    async function linked() {
-      const t = await fresh();
-      const session = await t.signIn();
-      await t.link(session);
-      return { t, session };
-    }
-
     it('asks the provider with PKCE, state and nonce, and keeps only the state cookie cross-site', async () => {
       const { t } = await linked();
       const { url, response } = await t.beginLogin();
@@ -236,13 +241,11 @@ describe('OIDC sign-in', () => {
 
     it('refuses callbacks that were forged, repeated, or lost their state cookie', async () => {
       const { t } = await linked();
-      const failed = (response: { headers: Record<string, unknown> }) =>
-        expect(String(response.headers.location)).toMatch(/error=/);
 
       const start = await t.beginLogin();
       const path = t.idp.approve(start.url, claimsOf('subject-1'));
       // Another browser: no cookie.
-      failed(await t.call('GET', path));
+      failedLogin(await t.call('GET', path));
       const ok = await t.call('GET', path, undefined, start.cookie);
       expect(ok.headers.location).toBe('/');
       const replay = await t.call('GET', path, undefined, start.cookie);
@@ -250,13 +253,13 @@ describe('OIDC sign-in', () => {
       expect(replay.headers.location).toBe('/login?error=failed');
 
       const second = await t.beginLogin();
-      failed(
+      failedLogin(
         await t.callback(second, claimsOf('subject-1'), (p) =>
           p.replace(/state=([^&]+)/, 'state=forged'),
         ),
       );
       const third = await t.beginLogin();
-      failed(
+      failedLogin(
         await t.callback(third, claimsOf('subject-1'), (p) =>
           p.replace(/code=([^&]+)/, 'code=forged'),
         ),
@@ -264,8 +267,8 @@ describe('OIDC sign-in', () => {
       const fourth = await t.beginLogin();
       const stolen = t.idp.approve(fourth.url, claimsOf('subject-1'));
       // Someone else's cookie.
-      failed(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie));
-      failed(await t.call('GET', `/api/auth/callback/${t.auth.oidc!.providerId}`));
+      failedLogin(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie));
+      failedLogin(await t.call('GET', `/api/auth/callback/${t.auth.oidc!.providerId}`));
     });
 
     it('reports a refusal at the provider without echoing its text', async () => {
@@ -332,11 +335,6 @@ describe('OIDC sign-in', () => {
 
   describe('diagnosing the provider', () => {
     const hmacOnly = { id_token_signing_alg_values_supported: ['HS256'] };
-    const signingWarnings = (lines: string[]) =>
-      lines.filter((line) => line.includes('signing key'));
-
-    const health = async (t: Awaited<ReturnType<typeof fresh>>) =>
-      (await t.call('POST', '/api/account/oidc/test', {}, await t.signIn())).json().health;
 
     it('says in the log that an HMAC-only provider cannot work, once', async () => {
       const idp = await createMockIdp();

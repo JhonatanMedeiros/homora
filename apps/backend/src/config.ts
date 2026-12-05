@@ -37,14 +37,14 @@ export function parseAllowedOrigins(value?: string): string[] {
     ),
   ];
 }
+const port = (value: string | undefined, fallback: number) => {
+  const result = value === undefined ? fallback : Number(value);
+  if (!Number.isInteger(result) || result < 1 || result > 65535)
+    throw new Error('Invalid port in configuration.');
+  return result;
+};
 export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   if (env === process.env && existsSync(resolve(root, '.env'))) loadEnvFile(resolve(root, '.env'));
-  const port = (value: string | undefined, fallback: number) => {
-    const result = value === undefined ? fallback : Number(value);
-    if (!Number.isInteger(result) || result < 1 || result > 65535)
-      throw new Error('Invalid port in configuration.');
-    return result;
-  };
   const apiPort = port(env.HOMORA_API_PORT, 3000);
   const webPort = port(env.HOMORA_WEB_PORT, 5173);
   if (apiPort === webPort) throw new Error('API and web interface ports must be different.');

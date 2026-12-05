@@ -8,6 +8,10 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+const openMenu = (row: HTMLElement) =>
+  fireEvent.keyDown(within(row).getByRole('button', { name: /^Ações de/ }), { key: 'Enter' });
+
 it('creates a source, shows its token once and imports only reviewed suggestions', async () => {
   setLocale('pt-BR');
   const calls: { url: string; body?: string }[] = [];
@@ -100,8 +104,6 @@ it('requires an explicit dialog before rotating and cannot rotate a revoked sour
   const active = screen.getByText('Ativa').closest('li');
   const revoked = screen.getByText('Fonte antiga').closest('li');
   if (!active || !revoked) throw new Error('missing source');
-  const openMenu = (row: HTMLElement) =>
-    fireEvent.keyDown(within(row).getByRole('button', { name: /^Ações de/ }), { key: 'Enter' });
 
   openMenu(revoked);
   expect(

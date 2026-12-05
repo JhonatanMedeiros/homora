@@ -49,6 +49,9 @@ function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+const safeError = (error: unknown) =>
+  error instanceof Error && /^HTTP \d{3}$/.test(error.message) ? error.message : 'Delivery failed';
+
 /** Keeps outbound notification requests, retries, and queue lifecycle away from channel CRUD. */
 export function createNotificationDelivery(
   db: DatabaseSync,
@@ -160,11 +163,6 @@ export function createNotificationDelivery(
       if (!parsed.success) throw new Error('Telegram response invalid');
     }
   }
-
-  const safeError = (error: unknown) =>
-    error instanceof Error && /^HTTP \d{3}$/.test(error.message)
-      ? error.message
-      : 'Delivery failed';
 
   async function attempt(channel: NotificationChannel, event: NotificationEvent, url: string) {
     try {

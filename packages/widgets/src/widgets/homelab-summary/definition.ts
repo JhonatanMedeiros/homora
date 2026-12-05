@@ -11,6 +11,10 @@ export const defaultHomelabSummaryConfig: HomelabSummaryConfig = {
   groups: [],
   pages: [],
 };
+const nameList = (input: unknown): input is string[] =>
+  Array.isArray(input) &&
+  input.length <= 100 &&
+  input.every((name) => typeof name === 'string' && name.length > 0 && name.length <= 200);
 export const widgetHomelabSummaryWidget = defineWidget<HomelabSummaryConfig>({
   type: 'homelab-summary',
   version: 1,
@@ -21,15 +25,11 @@ export const widgetHomelabSummaryWidget = defineWidget<HomelabSummaryConfig>({
   parseConfig(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const config = value as Record<string, unknown>;
-    const names = (input: unknown): input is string[] =>
-      Array.isArray(input) &&
-      input.length <= 100 &&
-      input.every((name) => typeof name === 'string' && name.length > 0 && name.length <= 200);
     if (
       Object.keys(config).some((key) => !['showUnmeasured', 'groups', 'pages'].includes(key)) ||
       typeof config.showUnmeasured !== 'boolean' ||
-      !names(config.groups) ||
-      !names(config.pages)
+      !nameList(config.groups) ||
+      !nameList(config.pages)
     )
       return null;
     return {

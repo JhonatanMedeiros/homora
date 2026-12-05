@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { homeAssistantEntitiesSource } from './source.js';
 
+const parse = (query: Record<string, string>) => homeAssistantEntitiesSource.parseQuery(query);
+
 describe('Home Assistant entities source', () => {
   it('validates connection-scoped queries and bounds the entity list', () => {
-    const parse = (query: Record<string, string>) => homeAssistantEntitiesSource.parseQuery(query);
     expect(parse({ connectionId: '4', entities: 'sensor.temperature,light.living_room' })).toEqual({
       cacheKey: '4\0sensor.temperature\0light.living_room',
       cacheTags: ['integration:4'],

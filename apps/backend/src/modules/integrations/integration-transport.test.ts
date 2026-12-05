@@ -20,6 +20,20 @@ const login = (sid = 'session123', validity = 300) => ({
   body: JSON.stringify({ session: { valid: true, sid, validity } }),
 });
 const summary = { status: 200, body: '{"ok":true}' };
+const codeLogin = (over: Record<string, unknown> = {}, token = 'tok-1', expiresIn = 7200) => ({
+  status: 200,
+  body: JSON.stringify({
+    errorCode: 0,
+    msg: 'Success.',
+    result: {
+      accessToken: token,
+      tokenType: 'bearer',
+      expiresIn,
+      refreshToken: 'refresh-secret',
+    },
+    ...over,
+  }),
+});
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -233,20 +247,6 @@ describe('integration session transport with a fixed query and a response code',
     sendAs: { type: 'authorization', scheme: 'access-token' },
     refreshOnSuccess: false,
   } as const;
-  const codeLogin = (over: Record<string, unknown> = {}, token = 'tok-1', expiresIn = 7200) => ({
-    status: 200,
-    body: JSON.stringify({
-      errorCode: 0,
-      msg: 'Success.',
-      result: {
-        accessToken: token,
-        tokenType: 'bearer',
-        expiresIn,
-        refreshToken: 'refresh-secret',
-      },
-      ...over,
-    }),
-  });
   const make = (candidate: unknown = codeProfile, creds = codeCredentials) =>
     createIntegrationTransport(
       codeData,

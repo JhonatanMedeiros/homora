@@ -19,6 +19,16 @@ export const defaultProblemsConfig: ProblemsConfig = {
   includeDegraded: true,
 };
 
+const names = (input: unknown): input is string[] =>
+  Array.isArray(input) &&
+  input.length <= 100 &&
+  input.every(
+    (name) =>
+      typeof name === 'string' && name.trim() === name && name.length > 0 && name.length <= 200,
+  ) &&
+  new Set(input).size === input.length &&
+  JSON.stringify(input).length <= 4000;
+
 export const widgetProblemsWidget = defineWidget<ProblemsConfig>({
   type: 'current-problems',
   version: 1,
@@ -35,15 +45,6 @@ export const widgetProblemsWidget = defineWidget<ProblemsConfig>({
       )
     )
       return null;
-    const names = (input: unknown): input is string[] =>
-      Array.isArray(input) &&
-      input.length <= 100 &&
-      input.every(
-        (name) =>
-          typeof name === 'string' && name.trim() === name && name.length > 0 && name.length <= 200,
-      ) &&
-      new Set(input).size === input.length &&
-      JSON.stringify(input).length <= 4000;
     if (
       !Number.isInteger(config.limit) ||
       (config.limit as number) < 1 ||

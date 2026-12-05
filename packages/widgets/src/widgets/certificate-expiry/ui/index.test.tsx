@@ -6,6 +6,10 @@ import { defaultCertificateConfig } from '../definition.js';
 import { en, ptBR } from '../messages.js';
 import { CertificateView } from './index.js';
 
+const tStale = (key: string) => en[key as keyof typeof en] ?? key;
+const tEmpty = (key: string) => en[key as keyof typeof en] ?? key;
+const tError = (key: string) => en[key as keyof typeof en] ?? key;
+
 afterEach(cleanup);
 it.each([
   ['en', en],
@@ -77,14 +81,13 @@ it('keeps failed refreshes marked stale and updates after renewal', async () => 
     .mockResolvedValueOnce(data(item.expiresAt))
     .mockRejectedValueOnce(new Error('unavailable'))
     .mockImplementation(async () => data(Date.now() + 90 * 86_400_000));
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
   try {
     await act(async () => {
       render(
         <WidgetHostProvider
           value={{
             locale: 'en',
-            t,
+            t: tStale,
             openMonitor: vi.fn(),
             monitoring: { readCertificates, readSummary: vi.fn(), readScopes: vi.fn() },
           }}
@@ -122,12 +125,11 @@ it.each([
     en['certificate.missing'],
   ],
 ] as const)('distinguishes %s from failure', async (_name, data, expected) => {
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
   render(
     <WidgetHostProvider
       value={{
         locale: 'en',
-        t,
+        t: tEmpty,
         monitoring: {
           readCertificates: vi.fn().mockResolvedValue(data),
           readSummary: vi.fn(),
@@ -142,12 +144,11 @@ it.each([
 });
 
 it('shows an error when the initial source request fails', async () => {
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
   render(
     <WidgetHostProvider
       value={{
         locale: 'en',
-        t,
+        t: tError,
         monitoring: {
           readCertificates: vi.fn().mockRejectedValue(new Error('unavailable')),
           readSummary: vi.fn(),

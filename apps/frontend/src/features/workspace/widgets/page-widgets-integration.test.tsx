@@ -11,6 +11,33 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const clock = (id: number, name: string) => ({
+  id,
+  pageId: 1,
+  type: 'clock',
+  name,
+  config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
+  connectionId: null,
+  position: id,
+  version: 1,
+});
+
+const item = (id: number, pastBehavior: string) => ({
+  id,
+  pageId: 1,
+  type: 'countdown',
+  name: '',
+  config: {
+    eventName: `Event ${id}`,
+    localDateTime: '2000-01-01T12:00',
+    timeZone: 'UTC',
+    pastBehavior,
+  },
+  connectionId: null,
+  position: id,
+  version: 1,
+});
+
 it('shows a clock without querying a connection and opens a prefilled creation form', async () => {
   const fetcher = vi.fn(
     async (url: string) =>
@@ -67,16 +94,6 @@ it('adds a widget from the gallery, with a prefilled form', async () => {
 });
 
 it('reorders a widget from its card menu', async () => {
-  const clock = (id: number, name: string) => ({
-    id,
-    pageId: 1,
-    type: 'clock',
-    name,
-    config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
   const fetcher = vi.fn(
     async (url: string) =>
       new Response(
@@ -220,16 +237,6 @@ it('adds another widget from the tile after the cards', async () => {
 });
 
 it('reorders by dragging a card past another one', async () => {
-  const clock = (id: number, name: string) => ({
-    id,
-    pageId: 1,
-    type: 'clock',
-    name,
-    config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
   const fetcher = vi.fn(
     async (url: string) =>
       new Response(
@@ -313,21 +320,6 @@ it('creates and edits a countdown with localized fields', async () => {
 
 it('shows or hides past countdowns in English', async () => {
   setLocale('en');
-  const item = (id: number, pastBehavior: string) => ({
-    id,
-    pageId: 1,
-    type: 'countdown',
-    name: '',
-    config: {
-      eventName: `Event ${id}`,
-      localDateTime: '2000-01-01T12:00',
-      timeZone: 'UTC',
-      pastBehavior,
-    },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
   vi.stubGlobal(
     'fetch',
     vi.fn(

@@ -84,9 +84,9 @@ describe('device status contract', () => {
   });
 });
 
-describe('service detail contract', () => {
-  const serviceDetail = () => fixture('service-detail') as DeviceServiceDetail;
+const serviceDetail = () => fixture('service-detail') as DeviceServiceDetail;
 
+describe('service detail contract', () => {
   it('reads the answer of the current server unchanged', () => {
     expect(parseDeviceServiceDetail(serviceDetail())).toEqual(serviceDetail());
     expect(deviceServicePath(7, '30d')).toBe('/api/device/services/7?range=30d');
@@ -121,9 +121,9 @@ describe('service detail contract', () => {
   });
 });
 
-describe('incidents contract', () => {
-  const incidents = () => fixture('incidents') as DeviceIncidents;
+const incidents = () => fixture('incidents') as DeviceIncidents;
 
+describe('incidents contract', () => {
   it('reads the answer of the current server unchanged', () => {
     expect(parseDeviceIncidents(incidents())).toEqual(incidents());
   });
@@ -163,9 +163,9 @@ describe('pairing code', () => {
   });
 });
 
-describe('device hosts contract', () => {
-  const hosts = () => fixture('hosts') as DeviceHosts;
+const hosts = () => fixture('hosts') as DeviceHosts;
 
+describe('device hosts contract', () => {
   it('reads the answer of the current server unchanged', () => {
     expect(parseDeviceHosts(hosts())).toEqual(hosts());
   });

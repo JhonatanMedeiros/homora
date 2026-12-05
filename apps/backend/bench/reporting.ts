@@ -4,15 +4,16 @@ import { round } from './common.js';
 
 export type SuiteResult = { suite: string; title: string; data: unknown; notes: string[] };
 
+const cell = (value: unknown) =>
+  value === undefined
+    ? '-'
+    : typeof value === 'object' && value !== null
+      ? JSON.stringify(value)
+      : String(value);
+
 export function table(rows: Record<string, unknown>[]): string {
   if (rows.length === 0) return '(sem dados)';
   const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-  const cell = (value: unknown) =>
-    value === undefined
-      ? '-'
-      : typeof value === 'object' && value !== null
-        ? JSON.stringify(value)
-        : String(value);
   const widths = keys.map((k) => Math.max(k.length, ...rows.map((r) => cell(r[k]).length)));
   const line = (values: string[]) =>
     '| ' + values.map((v, i) => v.padEnd(widths[i] ?? 0)).join(' | ') + ' |';

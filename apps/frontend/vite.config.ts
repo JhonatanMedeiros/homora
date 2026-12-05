@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { BRAND_ICON_NAMES } from '@homora/icons';
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const parsePort = (value: string | undefined, fallback: number) => {
+  const port = value === undefined ? fallback : Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    throw new Error('Invalid port in configuration.');
+  return port;
+};
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, root, 'HOMORA_'), ...process.env };
-  const parsePort = (value: string | undefined, fallback: number) => {
-    const port = value === undefined ? fallback : Number(value);
-    if (!Number.isInteger(port) || port < 1 || port > 65535)
-      throw new Error('Invalid port in configuration.');
-    return port;
-  };
   const apiPort = parsePort(env.HOMORA_API_PORT, 3000),
     port = parsePort(env.HOMORA_WEB_PORT, 5173);
   if (port === apiPort) throw new Error('API and web interface ports must be different.');

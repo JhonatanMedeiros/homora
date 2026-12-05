@@ -48,6 +48,7 @@ function show(value: DockerReading, messages: Record<string, string> = en) {
 }
 const ready = (data: DockerStateReading, outdated = false) =>
   ({ status: 'ready', data, outdated }) as const;
+const next = () => act(() => vi.advanceTimersByTimeAsync(DOCKER_REFRESH_MS));
 
 it('never calls a running container without a healthcheck healthy', () => {
   show(ready(reading([{ Id: id(1), Names: ['/a'], State: 'running', Status: 'Up 1 day' }])));
@@ -119,7 +120,6 @@ it('keeps the last current reading on failure and drops it when the source is tu
   const { result } = renderHook(() =>
     useDockerReading(config, read as unknown as WidgetHost['readSource']),
   );
-  const next = () => act(() => vi.advanceTimersByTimeAsync(DOCKER_REFRESH_MS));
   await act(() => vi.advanceTimersByTimeAsync(0));
   expect(result.current).toEqual(ready(good));
   await next();

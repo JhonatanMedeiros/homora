@@ -13,6 +13,18 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+const service = (id: number) => ({
+  id,
+  name: 's',
+  url: `https://${id === 1 ? 'one' : 'two'}.test`,
+  category: 'c',
+  description: '',
+  icon: '',
+  position: 0,
+  allowPrivate: false,
+  checkType: 'http' as const,
+  checkInterval: 30,
+});
 function setup() {
   const db = new DatabaseSync(':memory:');
   db.exec(`${CARD_SCHEMA}
@@ -25,18 +37,6 @@ function setup() {
     INSERT INTO service_cards(id,url,allow_private,check_type,check_interval) VALUES(1,'https://one.test',0,'http',30),(2,'https://two.test',0,'http',30);`);
   const store = createObservationStore(db);
   // Publishing once records the configuration signature the service has right now.
-  const service = (id: number) => ({
-    id,
-    name: 's',
-    url: `https://${id === 1 ? 'one' : 'two'}.test`,
-    category: 'c',
-    description: '',
-    icon: '',
-    position: 0,
-    allowPrivate: false,
-    checkType: 'http' as const,
-    checkInterval: 30,
-  });
   store.publish([service(1), service(2)], {
     1: {
       status: 'unknown',

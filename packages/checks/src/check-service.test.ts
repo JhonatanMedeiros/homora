@@ -26,6 +26,8 @@ const authorize = (address = '10.0.0.5') =>
 afterEach(() => vi.clearAllMocks());
 const respond = (body: string, status = 200) =>
   vi.mocked(getAuthorizedResponse).mockResolvedValue({ status, body });
+const read = (validTo: number, authorized = true, error: string | null = null) =>
+  vi.mocked(readCertificate).mockResolvedValue({ validTo, authorized, error, latencyMs: 30 });
 
 it('keyword: passes when the text is there and fails with content-mismatch when it is not', async () => {
   respond('<p>Status: ALL GOOD</p>');
@@ -150,8 +152,6 @@ it('dns: succeeds when the name resolves and fails when the policy lookup does',
 it('tls: separates valid, expiring, expired and untrusted certificates', async () => {
   authorize();
   const now = 1_800_000_000_000;
-  const read = (validTo: number, authorized = true, error: string | null = null) =>
-    vi.mocked(readCertificate).mockResolvedValue({ validTo, authorized, error, latencyMs: 30 });
   read(now + 60 * DAY);
   expect(await checkService('https://nas.lan/', false, 'tls', null, () => now)).toMatchObject({
     outcome: { status: 'available', reason: 'reachable' },

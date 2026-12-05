@@ -64,6 +64,17 @@ const lifetime = (sqlite: Awaited<ReturnType<typeof blank>>['sqlite']) => {
 };
 const sessionCookie = (response: { headers: Record<string, unknown> }) =>
   cookiesOf(response).find((cookie) => cookie.startsWith('homora.session_token='))!;
+const holdTokenGate = () => {};
+const holdReplacementGate = () => {};
+const auto = (t: Awaited<ReturnType<typeof blank>>) =>
+  t.call('POST', '/api/auth/oidc/login', { auto: true });
+const signInWith = async (t: Awaited<ReturnType<typeof blank>>, body: object) => {
+  const started = await t.call('POST', '/api/auth/oidc/login', body);
+  return t.callback({
+    url: started.json().url as string,
+    cookie: pairsOf(started).join('; '),
+  });
+};
 
 describe('configuring the provider in the interface', () => {
   it('saves, tests and uses a provider without restarting, and keeps the secret unreadable', async () => {
@@ -258,7 +269,7 @@ describe('configuring the provider in the interface', () => {
         const t = mode === 'login' ? await configured() : await blank();
         if (mode === 'link') await t.post('config', providerOf(t.idp));
         const pending = mode === 'login' ? await t.beginLogin() : await t.beginLink(t.session);
-        let release = () => {};
+        let release = holdTokenGate;
         t.idp.state.tokenGate = new Promise<void>((resolve) => {
           release = resolve;
         });
@@ -385,9 +396,6 @@ describe('configuring the provider in the interface', () => {
   });
 
   describe('automatic redirect', () => {
-    const auto = (t: Awaited<ReturnType<typeof blank>>) =>
-      t.call('POST', '/api/auth/oidc/login', { auto: true });
-
     it('can only be turned on once a working provider is linked', async () => {
       const t = await blank();
       await t.post('config', providerOf(t.idp));
@@ -411,14 +419,6 @@ describe('configuring the provider in the interface', () => {
   });
 
   describe('session length', () => {
-    const signInWith = async (t: Awaited<ReturnType<typeof blank>>, body: object) => {
-      const started = await t.call('POST', '/api/auth/oidc/login', body);
-      return t.callback({
-        url: started.json().url as string,
-        cookie: pairsOf(started).join('; '),
-      });
-    };
-
     it('keeps eight hours unless "keep me signed in" was chosen', async () => {
       const t = await configured();
       const short = await signInWith(t, {});
@@ -467,7 +467,7 @@ describe('configuring the provider in the interface', () => {
     it('does not delay the callbacks of the provider that replaces it', async () => {
       const t = await configured();
       const pending = await t.beginLogin();
-      let release = () => {};
+      let release = holdReplacementGate;
       t.idp.state.tokenGate = new Promise<void>((resolve) => {
         release = resolve;
       });

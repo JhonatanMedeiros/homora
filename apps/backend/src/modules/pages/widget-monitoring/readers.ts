@@ -73,6 +73,14 @@ export type WidgetMonitoringDependencies = {
   observations?: Pick<ReturnType<typeof createObservationStore>, 'latency' | 'lastValidLatency'>;
 };
 
+const attemptOf = (value: string | null | undefined) => {
+  const parsed = value ? Date.parse(value) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+};
+const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
+  lastAttempt !== null &&
+  now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
+
 /** Each reader owns its cache and validates its complete response before returning it. */
 export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencies) {
   const { db, source, monitor, incidents, measurement, degradedSince, caHash, observations } =
@@ -94,13 +102,6 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
         isHomePrivateHost(view.check.url),
       measurementReason: measurement.current()?.reason,
     });
-  const attemptOf = (value: string | null | undefined) => {
-    const parsed = value ? Date.parse(value) : NaN;
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-  };
-  const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
-    lastAttempt !== null &&
-    now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
   const pictured = (now: number) =>
     monitorView.list({
       audience: 'widget',

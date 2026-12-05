@@ -13,6 +13,10 @@ afterEach(async () => {
 
 const create = (payload: Record<string, unknown>) =>
   app.inject({ method: 'POST', url: '/api/probes', headers, payload });
+const body = async (payload: Record<string, unknown>) => {
+  const response = await create(payload);
+  return [response.statusCode, response.json().code];
+};
 
 describe('Probes API', () => {
   it('creates, lists, edits and deletes a monitor that has no card', async () => {
@@ -54,10 +58,6 @@ describe('Probes API', () => {
   });
 
   it('refuses invalid forms with a code for each field', async () => {
-    const body = async (payload: Record<string, unknown>) => {
-      const response = await create(payload);
-      return [response.statusCode, response.json().code];
-    };
     expect(await body({ name: ' ', address: 'http://1.1.1.1' })).toEqual([
       400,
       'invalid-probe-name',

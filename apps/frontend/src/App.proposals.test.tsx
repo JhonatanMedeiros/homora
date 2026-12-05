@@ -98,6 +98,9 @@ it('does not treat unauthorized private network as service down', async () => {
   expect(screen.getByText(/1 serviço sem monitoramento/)).toBeTruthy();
 });
 
+const line = (text: string) =>
+  screen.getByText((_, node) => node?.tagName === 'SPAN' && node.textContent === text);
+
 it('shows before and after of an update proposal', async () => {
   window.history.replaceState(null, '', '/services');
   vi.stubGlobal(
@@ -154,8 +157,6 @@ it('shows before and after of an update proposal', async () => {
   );
   expect(await screen.findByRole('heading', { name: 'Alterar “Jellyfin”' })).toBeTruthy();
   // The part that changed is emphasized, so a line is matched by its whole text.
-  const line = (text: string) =>
-    screen.getByText((_, node) => node?.tagName === 'SPAN' && node.textContent === text);
   expect(line('−Antes:http://antigo.local:8096/')).toBeTruthy();
   expect(line('+Depois:http://novo.local:8096/')).toBeTruthy();
   expect(screen.getByText('2 campos continuam iguais.')).toBeTruthy();

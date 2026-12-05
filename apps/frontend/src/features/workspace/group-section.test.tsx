@@ -5,6 +5,9 @@ import { GroupSection } from './group-section';
 
 afterEach(cleanup);
 
+const open = () =>
+  fireEvent.keyDown(screen.getByLabelText('Opções do grupo Infra'), { key: 'Enter' });
+
 const base = {
   category: 'Infra',
   count: 2,
@@ -76,8 +79,6 @@ it('puts columns, rename, and remove in the group menu in organize mode only', a
       <li>a</li>
     </GroupSection>,
   );
-  const open = () =>
-    fireEvent.keyDown(screen.getByLabelText('Opções do grupo Infra'), { key: 'Enter' });
   open();
   // A saved value of 5 is shown as 3, the largest option.
   const three = await screen.findByRole('menuitemradio', { name: '3 colunas' });

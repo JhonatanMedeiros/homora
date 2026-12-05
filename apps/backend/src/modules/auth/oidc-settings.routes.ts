@@ -26,6 +26,11 @@ type Auth = ReturnType<typeof createAuth>;
 /** "Test again" reads the provider; a few a minute are plenty. */
 const TESTS_PER_WINDOW = 30;
 
+const unreadableReply = (reply: FastifyReply, error: unknown) => {
+  if (!(error instanceof OidcUnreadableError)) throw error;
+  return reply.code(409).send(errorBody('oidc-unreadable'));
+};
+
 /**
  * The sign-in provider in Account (ADR 0032): what is configured, the identity linked to it and
  * the changes to both. Every change asks for the current password; the client secret is written
@@ -140,10 +145,6 @@ export function registerOidcSettingsRoutes(
   // Sessions do not record how they were opened, so every other one ends.
   const endOtherSessions = (request: FastifyRequest) =>
     auth.revokeOtherSessions(request.headers).catch(() => {});
-  const unreadableReply = (reply: FastifyReply, error: unknown) => {
-    if (!(error instanceof OidcUnreadableError)) throw error;
-    return reply.code(409).send(errorBody('oidc-unreadable'));
-  };
   const linkedToCurrent = () =>
     auth.oidcLinks.list().some((link) => link.providerId === manager.providerId());
 

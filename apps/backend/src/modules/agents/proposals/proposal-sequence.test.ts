@@ -109,16 +109,16 @@ describe('undoing a rejection', () => {
   });
 });
 
-describe('refreshing a stale proposal', () => {
-  const svc = (db: DatabaseSync, name: string) =>
-    Number(
-      db
-        .prepare(
-          "INSERT INTO service_cards(name,url,category,position) VALUES(?,'https://x.example','Apps',0)",
-        )
-        .run(name).lastInsertRowid,
-    );
+const svc = (db: DatabaseSync, name: string) =>
+  Number(
+    db
+      .prepare(
+        "INSERT INTO service_cards(name,url,category,position) VALUES(?,'https://x.example','Apps',0)",
+      )
+      .run(name).lastInsertRowid,
+  );
 
+describe('refreshing a stale proposal', () => {
   it('re-bases it on the current state, keeps the request and audits it', () => {
     const { db, api, agent } = fixture();
     const a = api.proposeManaged(agent.id, probe('A', 'https://a.example/'));

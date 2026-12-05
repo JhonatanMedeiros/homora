@@ -4,6 +4,13 @@ import { createApp } from '../../app.js';
 import { createAuth } from './auth.js';
 import { totpCode as totp } from '../../test-support/test-totp.js';
 
+const cookiesOf = (response: { headers: Record<string, unknown> }) =>
+  ([] as string[])
+    .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
+    .map((cookie) => cookie.split(';')[0])
+    .filter((pair) => !pair.endsWith('='));
+const days = (ms: number) => Math.round(ms / 3_600_000);
+
 describe('two-factor authentication API', () => {
   const origin = 'http://localhost:5173';
   const account = {
@@ -25,11 +32,6 @@ describe('two-factor authentication API', () => {
         payload,
       });
     await call('POST', '/api/auth/setup', account);
-    const cookiesOf = (response: { headers: Record<string, unknown> }) =>
-      ([] as string[])
-        .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
-        .map((cookie) => cookie.split(';')[0])
-        .filter((pair) => !pair.endsWith('='));
     const signIn = async (rememberMe = false) => {
       const response = await call('POST', '/api/auth/sign-in/email', {
         email: account.email,
@@ -387,7 +389,6 @@ describe('two-factor authentication API', () => {
           current: row.current,
           ms: Date.parse(row.expiresAt) - Date.parse(row.createdAt),
         }));
-      const days = (ms: number) => Math.round(ms / 3_600_000);
       expect(lifetimes.find((row: { current: boolean }) => row.current).ms).toBeLessThan(
         8 * 3_600_000 + 5_000,
       );

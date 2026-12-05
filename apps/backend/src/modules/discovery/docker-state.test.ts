@@ -21,6 +21,7 @@ const source = (listAll: () => Promise<unknown[]>): DockerSource => ({
   list: async () => [],
   listAll,
 });
+const pendingContainers = () => {};
 const payload = (name = 'app') => ({
   version: 1,
   truncated: false,
@@ -64,7 +65,7 @@ describe('local container state', () => {
 
   it('serves nothing read before the source was turned off', async () => {
     const { sqlite } = database();
-    let answer: (value: unknown[]) => void = () => {};
+    let answer: (value: unknown[]) => void = pendingContainers;
     const listAll = vi
       .fn<() => Promise<unknown[]>>()
       .mockImplementationOnce(

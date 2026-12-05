@@ -3,17 +3,18 @@ import { ENDPOINTS, add, loadRow, profile, results, type Fixture } from './runti
 
 /* ---------------------------------------------------------------- suite: write */
 
+const serviceBody = (n: number) =>
+  JSON.stringify({
+    name: `W${n}`,
+    url: `http://127.0.0.1:18000/w/${n}`,
+    category: 'Group 0',
+    description: 'bench',
+  });
+
 export async function suiteWrite(fixture: Fixture) {
   const { server, session } = fixture;
   const rows: Record<string, unknown>[] = [];
   const notes: string[] = [];
-  const serviceBody = (n: number) =>
-    JSON.stringify({
-      name: `W${n}`,
-      url: `http://127.0.0.1:18000/w/${n}`,
-      category: 'Group 0',
-      description: 'bench',
-    });
   const created: number[] = [];
   // Sequential create to harvest IDs, measuring single-writer latency.
   const sequentialStart = Date.now();

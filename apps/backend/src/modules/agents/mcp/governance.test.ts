@@ -23,6 +23,10 @@ async function connect(db: ReturnType<typeof getSqliteHandle>, token: string) {
   await Promise.all([server.connect(s), client.connect(c)]);
   return client;
 }
+const cardOf = (n: number) => ({
+  op: 'create',
+  service: { name: `C${n}`, url: `https://c${n}.example`, category: 'X' },
+});
 
 it('exposes only trusted CA metadata to an authorized agent', async () => {
   const storage = createDatabase(':memory:');
@@ -312,15 +316,11 @@ it('tells an agent that it reached the pending proposal limit instead of a gener
     const service = createProposalService(db);
     const agent = service.issue('busy', ['proposals:create', 'groups:propose']);
     const client = await connect(db, agent.token);
-    const card = (n: number) => ({
-      op: 'create',
-      service: { name: `C${n}`, url: `https://c${n}.example`, category: 'X' },
-    });
     for (let n = 0; n < 100; n += 1)
-      await client.callTool({ name: 'propose_service_card', arguments: card(n) });
+      await client.callTool({ name: 'propose_service_card', arguments: cardOf(n) });
     const cardResult = await client.callTool({
       name: 'propose_service_card',
-      arguments: card(100),
+      arguments: cardOf(100),
     });
     const groupResult = await client.callTool({
       name: 'propose_group_change',

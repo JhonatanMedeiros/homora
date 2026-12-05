@@ -256,8 +256,10 @@ it('warns when Caps Lock is on while typing the password', async () => {
   capsLock.mockRestore();
 });
 
+const emptyAnswer = () => {};
+
 it('does not flash the sign-in page while an existing session is being checked', async () => {
-  let answer: (value: unknown) => void = () => {};
+  let answer: (value: unknown) => void = emptyAnswer;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {

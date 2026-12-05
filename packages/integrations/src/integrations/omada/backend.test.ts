@@ -81,6 +81,50 @@ const devicePages =
     return { status: 200, body: page(rows, total, current) };
   };
 const unavailableDash = '—';
+const id = (n: number) => `s${String(n).padStart(23, '0')}`;
+const listing =
+  (total: number) =>
+  (path: string): Response | undefined => {
+    if (kind(path) !== 'sites') return undefined;
+    const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
+    const rows = Array.from({ length: total }, (_, i) => ({ siteId: id(i) })).slice(
+      (current - 1) * 50,
+      current * 50,
+    );
+    return { status: 200, body: page(rows, total, current) };
+  };
+const collection = (clientStatEnable: unknown, clientsDataEnable: unknown): Response => ({
+  status: 200,
+  body: envelope({ clientStatEnable, clientsDataEnable }),
+});
+const clients = (total: number, wired: number, wireless: number): Response => ({
+  status: 200,
+  body: envelope({
+    totalRows: total,
+    currentPage: 1,
+    currentSize: 1,
+    data: total ? [{}] : [],
+    clientStat: { total, wired, wireless },
+  }),
+});
+const moving = (path: string): Response | undefined => {
+  if (kind(path) !== 'devices') return undefined;
+  const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
+  const rows = Array.from({ length: 50 }, (_, i) => device(i + (current - 1) * 50));
+  return { status: 200, body: page(rows, current === 1 ? 100 : 101, current) };
+};
+const t = (key: string) => key;
+const deviceGroup = (connected: number, total: number, unknown = 0) => ({
+  total,
+  connected,
+  disconnected: total - connected - unknown,
+  pending: 0,
+  heartbeatMissed: 0,
+  isolated: 0,
+  unknown,
+});
+const find = (stats: { label: string; value: string }[] | null, label: string) =>
+  stats?.find((stat) => stat.label === label)?.value;
 
 describe('requests', () => {
   it('uses only GET paths built from validated IDs, with required paging and a bounded window', async () => {
@@ -125,18 +169,6 @@ describe('site selection', () => {
     expect(calls).toHaveLength(1);
   });
   it('finds the site on a later page and refuses to guess when the list exceeds the ceiling', async () => {
-    const id = (n: number) => `s${String(n).padStart(23, '0')}`;
-    const listing =
-      (total: number) =>
-      (path: string): Response | undefined => {
-        if (kind(path) !== 'sites') return undefined;
-        const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
-        const rows = Array.from({ length: total }, (_, i) => ({ siteId: id(i) })).slice(
-          (current - 1) * 50,
-          current * 50,
-        );
-        return { status: 200, body: page(rows, total, current) };
-      };
     const found = setup(listing(120));
     await expect(found.adapter.collect({ ...config, siteId: id(110) })).resolves.toBeTruthy();
     const capped = setup(listing(1500));
@@ -154,20 +186,6 @@ describe('site selection', () => {
 });
 
 describe('clients and collection state', () => {
-  const collection = (clientStatEnable: unknown, clientsDataEnable: unknown): Response => ({
-    status: 200,
-    body: envelope({ clientStatEnable, clientsDataEnable }),
-  });
-  const clients = (total: number, wired: number, wireless: number): Response => ({
-    status: 200,
-    body: envelope({
-      totalRows: total,
-      currentPage: 1,
-      currentSize: 1,
-      data: total ? [{}] : [],
-      clientStat: { total, wired, wireless },
-    }),
-  });
   it('shows a legitimate zero only when collection is verified enabled', async () => {
     const data = await setup({ clients: clients(0, 0, 0) }).adapter.collect(config);
     expect(data.clients).toEqual({ total: 0, wired: 0, wireless: 0 });
@@ -281,12 +299,6 @@ describe('devices', () => {
     expect(exact.devices!.ap.total).toBe(1000);
   });
   it('rejects duplicates, a moving total, short pages and malformed records', async () => {
-    const moving = (path: string): Response | undefined => {
-      if (kind(path) !== 'devices') return undefined;
-      const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
-      const rows = Array.from({ length: 50 }, (_, i) => device(i + (current - 1) * 50));
-      return { status: 200, body: page(rows, current === 1 ? 100 : 101, current) };
-    };
     const cases: ((path: string) => Response | undefined)[] = [
       devicePages(60, (i) => device(i % 55)),
       moving,
@@ -511,26 +523,19 @@ describe('registration', () => {
 });
 
 describe('presentation', () => {
-  const t = (key: string) => key;
   const present = createOmadaPresentation(t);
-  const group = (connected: number, total: number, unknown = 0) => ({
-    total,
-    connected,
-    disconnected: total - connected - unknown,
-    pending: 0,
-    heartbeatMissed: 0,
-    isolated: 0,
-    unknown,
-  });
   const full = {
     clients: { total: 12, wired: 3, wireless: 9 },
     clientCollection: 'enabled',
-    devices: { ap: group(3, 4), switch: group(1, 1), gateway: group(1, 1), other: 0 },
+    devices: {
+      ap: deviceGroup(3, 4),
+      switch: deviceGroup(1, 1),
+      gateway: deviceGroup(1, 1),
+      other: 0,
+    },
     alerts: { unresolved: 0, windowHours: 24 },
     unavailable: {},
   };
-  const find = (stats: { label: string; value: string }[] | null, label: string) =>
-    stats?.find((stat) => stat.label === label)?.value;
   it('shows values, a verified zero and the 24 hour window in the label', () => {
     const stats = present.stats(full);
     expect(find(stats, 'omada.clients')).toBe('12');
@@ -566,7 +571,12 @@ describe('presentation', () => {
     expect(find(failed, 'omada.clientHistory')).toBeUndefined();
     const extra = present.stats({
       ...full,
-      devices: { ap: group(3, 4, 1), switch: group(1, 1), gateway: group(1, 1), other: 2 },
+      devices: {
+        ap: deviceGroup(3, 4, 1),
+        switch: deviceGroup(1, 1),
+        gateway: deviceGroup(1, 1),
+        other: 2,
+      },
     });
     expect(find(extra, 'omada.unknownState')).toBe('1');
     expect(find(extra, 'omada.otherDevices')).toBe('2');
@@ -593,7 +603,12 @@ describe('presentation', () => {
       clients: null,
       clientCollection: 'disabled',
       unavailable: { clients: 'collection-disabled' },
-      devices: { ap: group(1, 2, 1), switch: group(1, 1), gateway: group(1, 1), other: 1 },
+      devices: {
+        ap: deviceGroup(1, 2, 1),
+        switch: deviceGroup(1, 1),
+        gateway: deviceGroup(1, 1),
+        other: 1,
+      },
     });
     createOmadaPresentation((key) => (used.add(key), key)).stats({
       ...full,

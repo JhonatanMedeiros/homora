@@ -41,17 +41,18 @@ export function hostOf(url: string): string {
   }
 }
 
+const key = (value: string) => {
+  try {
+    const url = new URL(value);
+    return `${url.protocol}//${url.host.toLowerCase()}${url.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    return value.trim().toLowerCase();
+  }
+};
+
 /** Addresses compare by protocol, host and path, ignoring case, trailing slash and default port. */
 export function sameUrl(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
-  const key = (value: string) => {
-    try {
-      const url = new URL(value);
-      return `${url.protocol}//${url.host.toLowerCase()}${url.pathname.replace(/\/+$/, '')}`;
-    } catch {
-      return value.trim().toLowerCase();
-    }
-  };
   return key(a) === key(b);
 }
 

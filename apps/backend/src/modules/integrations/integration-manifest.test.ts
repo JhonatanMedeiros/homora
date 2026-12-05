@@ -131,17 +131,18 @@ describe('template injection', () => {
   });
 });
 
-describe('interpreter bounds', () => {
-  const run = (manifest: IntegrationManifest, config: Record<string, string>, body: unknown) =>
-    createManifestAdapter(manifest, async () => ({ status: 200, body })).collect(config);
-  const extract = (step: IntegrationManifest['extract'][number], body: unknown) => {
-    const manifest = {
-      ...clone(jellyfinManifest),
-      extract: [step],
-      display: { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] },
-    };
-    return run(manifest, { url: 'https://j.test' }, body);
+const run = (manifest: IntegrationManifest, config: Record<string, string>, body: unknown) =>
+  createManifestAdapter(manifest, async () => ({ status: 200, body })).collect(config);
+const extract = (step: IntegrationManifest['extract'][number], body: unknown) => {
+  const manifest = {
+    ...clone(jellyfinManifest),
+    extract: [step],
+    display: { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] },
   };
+  return run(manifest, { url: 'https://j.test' }, body);
+};
+
+describe('interpreter bounds', () => {
   it('rejects numbers outside their bounds and non-finite numbers', async () => {
     const step = { op: 'pick', out: 'n', path: ['n'], type: 'integer', min: 0, max: 10 } as const;
     await expect(extract(step, { n: 5 })).resolves.toEqual({ n: 5 });

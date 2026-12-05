@@ -12,6 +12,10 @@ import type { Service } from '@homora/shared';
 /** Request to scroll to a card; nonce makes repeated requests for the same card distinct. */
 export type FocusRequest = { id: number; nonce: number };
 
+function announce(text: string) {
+  toast.success(text);
+}
+
 /** Focus restoration, card navigation, and live feedback for the services page. */
 export function useServicePageFocus({
   services,
@@ -102,10 +106,6 @@ export function useServicePageFocus({
       /* storage unavailable */
     }
   }, [organizing, formRoute, loaded, services]);
-
-  function announce(text: string) {
-    toast.success(text);
-  }
 
   function focusEditTrigger(id: number | null) {
     if (id === null) {

@@ -18,6 +18,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const menu = () =>
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Opções do grupo Infra' }), {
+    key: 'Enter',
+  });
+
 it('creates, displays, and removes an empty group via UI', async () => {
   let groups: { id: number; name: string; position: number }[] = [];
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
@@ -66,10 +71,6 @@ it('creates, displays, and removes an empty group via UI', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Criar grupo' }));
   expect(await screen.findByRole('heading', { name: /Infra/ })).toBeTruthy();
   expect(screen.getByText('Este grupo ainda não tem cards.')).toBeTruthy();
-  const menu = () =>
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Opções do grupo Infra' }), {
-      key: 'Enter',
-    });
   menu();
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Renomear' }));
   expect(screen.queryByLabelText('Novo grupo')).toBeNull();
@@ -251,6 +252,8 @@ it('moves a service to another group from the organize menu', async () => {
   window.history.replaceState(null, '', '/');
 });
 
+const rowOf = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
+
 it('moves a service by dragging it onto another group row or an empty group', async () => {
   localStorage.clear();
   window.history.replaceState(null, '', '/manage/services');
@@ -284,7 +287,6 @@ it('moves a service by dragging it onto another group row or an empty group', as
   render(<App />);
   await screen.findByText('Wiki');
   fireEvent.click(screen.getByRole('button', { name: 'Organizar' }));
-  const rowOf = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
   const dataTransfer = { effectAllowed: '', dropEffect: '', setData: vi.fn() };
   // Onto a row of another group.
   fireEvent.dragStart(rowOf('Wiki'), { dataTransfer });

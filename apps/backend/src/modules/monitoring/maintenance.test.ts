@@ -16,6 +16,8 @@ function setup() {
     CREATE TABLE service_maintenance(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER NOT NULL,starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,note TEXT NOT NULL DEFAULT '');`);
   return createMaintenanceStore(db);
 }
+const fails = (code: string, run: () => unknown) =>
+  expect(run).toThrowError(expect.objectContaining({ code }) as MaintenanceError);
 const window = (from: number, to: number, note = '') => ({
   startsAt: now + from,
   endsAt: now + to,
@@ -37,8 +39,6 @@ describe('maintenance windows', () => {
 
   it('rejects short, long, past and overlapping windows and unknown services', () => {
     const store = setup();
-    const fails = (code: string, run: () => unknown) =>
-      expect(run).toThrowError(expect.objectContaining({ code }) as MaintenanceError);
     fails('invalid-window', () => store.create(1, window(0, 30_000), now));
     fails('invalid-window', () => store.create(1, window(0, 31 * 24 * HOUR), now));
     fails('invalid-window', () => store.create(1, window(-2 * HOUR, -HOUR), now));

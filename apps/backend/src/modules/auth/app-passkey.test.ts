@@ -5,6 +5,12 @@ import { createAuth } from './auth.js';
 import { createVirtualAuthenticator } from '../../test-support/test-passkey.js';
 import { totpCode } from '../../test-support/test-totp.js';
 
+const cookiesOf = (response: { headers: Record<string, unknown> }) =>
+  ([] as string[])
+    .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
+    .map((cookie) => cookie.split(';')[0]!)
+    .filter((pair) => !pair.endsWith('='));
+
 describe('passkey API', () => {
   const origin = 'http://localhost:5173';
   const account = {
@@ -33,11 +39,6 @@ describe('passkey API', () => {
         payload,
       });
     await call('POST', '/api/auth/setup', account);
-    const cookiesOf = (response: { headers: Record<string, unknown> }) =>
-      ([] as string[])
-        .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
-        .map((cookie) => cookie.split(';')[0]!)
-        .filter((pair) => !pair.endsWith('='));
     const session = async () => {
       const response = await call('POST', '/api/auth/sign-in/email', {
         email: account.email,

@@ -32,6 +32,9 @@ type Options = {
   measurementReason?: string | null;
 };
 
+const problemRank = (bucket: ReturnType<typeof statusBucket>) =>
+  bucket === 'down' ? 2 : bucket === 'degraded' ? 1 : 0;
+
 /** Derived service-screen data: page/filter membership, grouped cards, host impact, and summary. */
 export function useServicePageModel({
   data,
@@ -128,8 +131,6 @@ export function useServicePageModel({
     ]),
   ) as Record<StatusFilter, number>;
   const allTags = [...new Set(Object.values(tags).flat())].sort();
-  const problemRank = (bucket: ReturnType<typeof statusBucket>) =>
-    bucket === 'down' ? 2 : bucket === 'degraded' ? 1 : 0;
   const isDown = (service: Service) =>
     statuses[service.id]?.status === 'unavailable' && !blockedIds.has(service.id);
   const groups = categories

@@ -42,6 +42,9 @@ export type StatusSummary = {
   stale: boolean;
 };
 
+const counted = (key: 'services' | 'probes' | 'slow', count: number) =>
+  count === 0 ? [] : [t(`banner.breakdown.${key}.${count === 1 ? 'one' : 'other'}`, { count })];
+
 /**
  * What the Home says about health, from facts Homora already holds. One source for the banner
  * body and for the status pill in the header, so the two can never disagree.
@@ -152,8 +155,6 @@ export function summarizeStatus({
           ? 'warn'
           : 'ok';
 
-  const counted = (key: 'services' | 'probes' | 'slow', count: number) =>
-    count === 0 ? [] : [t(`banner.breakdown.${key}.${count === 1 ? 'one' : 'other'}`, { count })];
   const breakdown =
     !measurement && (probesDown > 0 || (down.length > 0 && slow.length > 0))
       ? [

@@ -74,6 +74,7 @@ function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
 }
 const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, `) });
 const node = () => screen.getByRole('region', { name: 'pve1' });
+const edge = () => document.querySelector('svg path[marker-end]')!;
 const grip = () => screen.getByRole('button', { name: 'Move pve1' });
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const saved = () => JSON.parse(localStorage.getItem('homora-map-positions-host') ?? 'null');
@@ -167,7 +168,6 @@ it('records nothing when the line is dropped away from a service, and a click st
 
 it('highlights the connections of the service being pointed at', () => {
   setup({ dependencies: [{ serviceId: 2, dependsOnId: 1 }] });
-  const edge = () => document.querySelector('svg path[marker-end]')!;
   expect(edge().getAttribute('stroke-width')).toBe('1.5');
   fireEvent.pointerEnter(tile('pihole'));
   expect(edge().getAttribute('stroke-width')).toBe('2.5');

@@ -9,6 +9,7 @@ afterEach(cleanup);
 
 const openSection = (name: string) =>
   fireEvent.mouseDown(screen.getByRole('tab', { name: new RegExp(name) }), { button: 0 });
+const tab = (name: RegExp) => screen.getByRole('tab', { name }).textContent;
 
 function setup(value: ServiceInput = emptyService) {
   const onChange = vi.fn();
@@ -96,7 +97,6 @@ it('summarises each section in one line, even while it is closed', () => {
     checkInterval: 45,
     allowPrivate: true,
   });
-  const tab = (name: RegExp) => screen.getByRole('tab', { name }).textContent;
   expect(tab(/Aparência/)).toContain('descrição · ícone');
   expect(tab(/Monitoramento/)).toContain('TCP · a cada 45 s');
   expect(tab(/Acesso/)).toContain('rede privada');

@@ -27,6 +27,8 @@ function Stat({
   );
 }
 
+const count = (value: number | null) => (value === null ? '–' : value);
+
 /** What needs attention at a glance, in one line: waiting proposals, active agents, approvals and the review period. */
 export function AgentsSummary({
   pending,
@@ -41,7 +43,6 @@ export function AgentsSummary({
   ttl: string;
   onChangeTtl: () => void;
 }) {
-  const count = (value: number | null) => (value === null ? '–' : value);
   return (
     <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border bg-card px-4 py-2.5">
       <Stat

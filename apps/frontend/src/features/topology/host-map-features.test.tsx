@@ -112,6 +112,7 @@ function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
 }
 const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, `) });
 const canvas = () => screen.getByRole('region', { name: 'Map of services by host' });
+const groupCanvas = () => screen.getByRole('region', { name: 'Map of services by group' });
 const guestToggle = (name: string) =>
   screen.getByRole('button', { name: new RegExp(`services of ${name}$`) });
 
@@ -209,7 +210,6 @@ it('collapses healthy guests with the saved preference and lets a hand choice wi
 it('groups by dashboard group with the same tiles', () => {
   setup();
   fireEvent.click(screen.getByRole('radio', { name: 'Group' }));
-  const groupCanvas = () => screen.getByRole('region', { name: 'Map of services by group' });
   expect(within(groupCanvas()).getByRole('region', { name: 'Home' })).toBeTruthy();
   const media = within(groupCanvas()).getByRole('region', { name: 'Media' });
   expect(within(media).getByRole('button', { name: /^jellyfin, / })).toBeTruthy();

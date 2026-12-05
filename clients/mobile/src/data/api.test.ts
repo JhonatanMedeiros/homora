@@ -20,6 +20,10 @@ const status = example('status');
 const connection = { url: 'https://homora.example.com', token: 'hmd_example' };
 const answer = (code: number, body: unknown = null) =>
   (async () => new Response(JSON.stringify(body), { status: code })) as typeof fetch;
+const failure = async (request: typeof fetch) => {
+  const result = await fetchStatus(connection, request);
+  return result.ok ? 'ok' : result.failure;
+};
 
 test('accepts HTTPS addresses and completes a bare host', () => {
   assert.equal(normalizeServerUrl(' homora.example.com/ ', false), connection.url);
@@ -72,10 +76,6 @@ test('reads the answer of a current and of an older server', async () => {
 });
 
 test('names each failure', async () => {
-  const failure = async (request: typeof fetch) => {
-    const result = await fetchStatus(connection, request);
-    return result.ok ? 'ok' : result.failure;
-  };
   assert.equal(await failure(answer(401)), 'unauthorized');
   assert.equal(await failure(answer(429)), 'rate-limited');
   assert.equal(await failure(answer(502)), 'unreachable');

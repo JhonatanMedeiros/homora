@@ -320,6 +320,15 @@ it('upgrades the Docker push schema to notifications without changing existing d
   }
 });
 
+const state = (signature: string) =>
+  JSON.stringify({
+    signature,
+    attempt: 'a',
+    status: 'unknown',
+    lastDown: null,
+    notifiedDown: false,
+  });
+
 it('shortens stored signatures to 16 characters and keeps rows matching', () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-signature-migration-'));
   const path = join(dir, 'data.sqlite');
@@ -340,14 +349,6 @@ it('shortens stored signatures to 16 characters and keeps rows matching', () => 
     old.exec(
       "INSERT INTO services(id,name,url,category,description) VALUES(1,'S','http://x/','C','');",
     );
-    const state = (signature: string) =>
-      JSON.stringify({
-        signature,
-        attempt: 'a',
-        status: 'unknown',
-        lastDown: null,
-        notifiedDown: false,
-      });
     const history = old.prepare(
       'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
     );

@@ -74,6 +74,11 @@ const active = {
 const openAgents = async () =>
   fireEvent.mouseDown(await screen.findByRole('tab', { name: /^Agentes/ }));
 
+const open = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir Assistente' }));
+  return screen.findByRole('dialog', { name: 'Assistente' });
+};
+
 it('loads agents and proposals on the initial render', async () => {
   const calls = mockApi([]);
   render(<Harness />);
@@ -159,10 +164,6 @@ it('shows each agent as a card and confirms inside its dialog before rotating or
   expect(await screen.findByText('1 pendentes')).toBeTruthy();
   expect(screen.getByText('Lê e sugere mudanças')).toBeTruthy();
   expect(screen.getByText('Lê: 1 · Sugere: 1')).toBeTruthy();
-  const open = async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir Assistente' }));
-    return screen.findByRole('dialog', { name: 'Assistente' });
-  };
   const dialog = await open();
   expect(within(dialog).getByText('Pode ler')).toBeTruthy();
   expect(

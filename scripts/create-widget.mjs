@@ -2,6 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
+function replaceOnce(text, pattern, replacement) {
+  const matches = [...text.matchAll(pattern)];
+  if (matches.length !== 1)
+    throw new Error('Widget registration structure changed; no files written.');
+  return text.replace(pattern, replacement);
+}
+
 /** Create a registered internal widget without overwriting an existing module. */
 export async function createWidget(root, id) {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 40)
@@ -19,12 +26,6 @@ export async function createWidget(root, id) {
   );
   if (new RegExp(`\\b${symbol}Widget\\b`).test(registry) || new RegExp(`\\b${symbol}\\b`).test(ui))
     throw new Error('Widget or registration already exists.');
-  function replaceOnce(text, pattern, replacement) {
-    const matches = [...text.matchAll(pattern)];
-    if (matches.length !== 1)
-      throw new Error('Widget registration structure changed; no files written.');
-    return text.replace(pattern, replacement);
-  }
   const nextRegistry = replaceOnce(
     registry,
     /const widgets = \{([\s\S]*?)\} as const;/g,

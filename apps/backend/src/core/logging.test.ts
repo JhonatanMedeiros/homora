@@ -29,6 +29,16 @@ function capture(level: LogLevel = 'debug') {
   };
 }
 
+async function setup(level: LogLevel = 'debug') {
+  const log = capture(level);
+  const database = createDatabase(':memory:');
+  const { auth, cookie } = await createTestSession();
+  const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
+    logger: log.logger,
+  });
+  return { log, app, cookie, close: async () => (await app.close(), database.close()) };
+}
+
 afterEach(() => vi.restoreAllMocks());
 
 describe('logger configuration', () => {
@@ -55,16 +65,6 @@ describe('logger configuration', () => {
 });
 
 describe('request logging and the error handler', () => {
-  async function setup(level: LogLevel = 'debug') {
-    const log = capture(level);
-    const database = createDatabase(':memory:');
-    const { auth, cookie } = await createTestSession();
-    const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
-      logger: log.logger,
-    });
-    return { log, app, cookie, close: async () => (await app.close(), database.close()) };
-  }
-
   it('logs the original error, route and method of a 5xx, and keeps the response body', async () => {
     const { log, app, cookie, close } = await setup();
     app.get('/api/boom/:id', { config: { access: 'session' } }, async () => {
