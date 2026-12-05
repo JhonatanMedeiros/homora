@@ -129,6 +129,11 @@ it('refuses a resolved report and a public one without public-status:propose', a
 
 it('publishes an approved public note when the agent may propose public status', async () => {
   const f = await setup(['incidents:report', 'incidents:propose', 'public-status:propose']);
+  f.sqlite
+    .prepare(
+      "INSERT INTO service_incidents(service_id,started_at,ended_at,reason,failed_checks,origin) VALUES(?,1,2,'check-failed',1,'automatic')",
+    )
+    .run(f.serviceId);
   const report = await f.call('propose_incident_report', {
     serviceId: f.serviceId,
     phase: 'investigating',
@@ -141,7 +146,7 @@ it('publishes an approved public note when the agent may propose public status',
   });
   await f.approve(report.text);
   const { id: incidentId } = f.sqlite
-    .prepare('SELECT id FROM service_incidents WHERE service_id=?')
+    .prepare("SELECT id FROM service_incidents WHERE service_id=? AND origin='manual'")
     .get(f.serviceId) as { id: number };
   const note = await f.call('propose_incident_update', {
     serviceId: f.serviceId,
