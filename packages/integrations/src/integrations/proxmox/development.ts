@@ -199,7 +199,7 @@ export function developmentHostSuggestions(
             },
             name: guest.name,
             status: guest.status,
-            strength: match.evidence.length >= 2 ? 'strong' : 'medium',
+            strength: match.evidence.length >= 2 ? ('strong' as const) : ('medium' as const),
             evidence: match.evidence,
             ambiguous: false,
           },

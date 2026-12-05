@@ -4,7 +4,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { performance } from 'node:perf_hooks';
 import Fastify from 'fastify';
-import { registerOperationalSummaryRoutes } from '../src/routes/operational-summary.js';
+import { registerOperationalSummaryRoutes } from '../src/modules/monitoring/index.js';
 
 const db = new DatabaseSync(':memory:');
 const app = Fastify();

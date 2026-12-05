@@ -12,8 +12,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stubSignedIn() {
+/** Signed in, with `extra` answering the paths a test needs. */
+function stubSignedIn(extra: Record<string, unknown> = {}) {
   const fetchMock = vi.fn(async (url: string) => {
+    if (url in extra) return { ok: true, json: () => Promise.resolve(extra[url]) };
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
     if (url === '/api/account')
@@ -378,4 +380,53 @@ it('keeps the shortcuts inert on the login screen and the public status page', a
   fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByPlaceholderText(SEARCH_BOX)).toBeNull();
+});
+
+it.each([
+  ['/manage', '/manage/integrations'],
+  ['/manage/services', '/services'],
+  ['/manage/settings/monitoring', '/manage/settings/alerts'],
+])('keeps the old management link %s working', async (old, now) => {
+  stubSignedIn();
+  window.history.replaceState(null, '', old);
+  render(<App />);
+  await waitFor(() => expect(window.location.pathname).toBe(now));
+});
+
+it('names the Home page in the URL, so a link and Back reopen it', async () => {
+  stubSignedIn({
+    '/api/pages': [
+      { id: 1, name: 'Casa', position: 0, groups: 0, widgets: 0 },
+      { id: 2, name: 'Laboratório', position: 1, groups: 0, widgets: 0 },
+    ],
+  });
+  const activePage = () =>
+    document.querySelector('[data-homora="page-tabs"] [data-page-tab][aria-current="page"]')
+      ?.textContent;
+  window.history.replaceState(null, '', '/services?page=2');
+  render(<App />);
+  await waitFor(() => expect(activePage()).toContain('Laboratório'));
+
+  fireEvent.click(screen.getByRole('button', { name: /^Casa/ }));
+  await waitFor(() => expect(activePage()).toContain('Casa'));
+  expect(window.location.pathname).toBe('/services');
+  expect(new URLSearchParams(window.location.search).get('page')).toBe('1');
+
+  window.history.back();
+  await waitFor(() => expect(activePage()).toContain('Laboratório'));
+});
+
+it('keeps the browse filters in the URL, across the views and back from another section', async () => {
+  stubSignedIn();
+  window.history.replaceState(null, '', '/services?status=down&tag=media');
+  render(<App />);
+  await screen.findByRole('navigation', { name: 'Navegação principal' });
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Início' }));
+  expect(window.location.pathname).toBe('/');
+  expect(window.location.search).toBe('?status=down&tag=media');
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Integrações' }));
+  expect(window.location.search).toBe('');
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
+  expect(window.location.pathname).toBe('/services');
+  expect(window.location.search).toBe('?status=down&tag=media');
 });

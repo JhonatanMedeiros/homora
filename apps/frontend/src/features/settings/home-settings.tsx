@@ -2,10 +2,10 @@ import { UPTIME_RANGES } from '@homora/shared';
 import { Switch } from '@homora/ui/switch';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n';
-import { OnboardingSettings } from '@/features/onboarding/onboarding-settings';
+import { OnboardingSettings } from '@/features/settings/onboarding/onboarding-settings';
 import { PagesSettings } from './pages-settings';
 import { Segmented } from './segmented';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 /** How the dashboard lists services, and its pages. */
 export function HomeSettings({ onChanged }: { onChanged?: () => void | Promise<void> }) {

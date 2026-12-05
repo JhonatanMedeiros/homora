@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { ActivityEvent } from '@/features/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
 import { agentEvents } from './agent-activity';
 import { changedFieldLabels } from './proposal-diff';
 import { permissionCounts, type Agent, type Proposal } from './agent-model';

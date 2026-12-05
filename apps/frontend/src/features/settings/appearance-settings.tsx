@@ -14,7 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { t, type MessageKey } from '@/i18n';
 import { previewStyle, sameAppearance } from './appearance';
 import { apiError } from '@/i18n/api-errors';
-import { SettingsGroup } from './setting-row';
+import { SettingsGroup } from '@/components/setting-row';
 import { AppearanceAdvancedSettings } from './appearance-advanced-settings';
 import { AppearanceColors } from './appearance-colors';
 

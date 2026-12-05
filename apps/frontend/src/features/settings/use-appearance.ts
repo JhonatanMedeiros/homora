@@ -6,8 +6,9 @@ import {
   type ContrastProblem,
 } from '@homora/shared';
 import { applyAppearance } from './appearance';
-import { apiError } from '@/i18n/api-errors';
-import { objectOf, readJson } from '@/lib/response';
+import { appearance as appearanceRoutes, type AppearanceView } from '@homora/contracts';
+import { isRecord } from '@homora/utils';
+import { api, ApiError, apiErrorText } from '@/lib/api-client';
 
 type State = { appearance: Appearance; loaded: boolean; failed: boolean };
 let state: State = { appearance: DEFAULT_APPEARANCE, loaded: false, failed: false };
@@ -29,9 +30,7 @@ async function load() {
   if (loading || state.loaded) return;
   loading = true;
   try {
-    const response = await fetch('/api/appearance');
-    if (!response.ok) throw new Error();
-    const body = await readJson(response, objectOf<{ appearance?: unknown }>());
+    const body = await api.request(appearanceRoutes.read);
     const parsed = parseAppearance(body.appearance);
     if (!parsed) throw new Error();
     publish({ appearance: parsed, loaded: true, failed: false });
@@ -47,29 +46,23 @@ export type SaveResult =
   | { ok: true }
   | { ok: false; message: string; problems?: ContrastProblem[] };
 
-async function send(init: RequestInit, url = '/api/appearance'): Promise<SaveResult> {
+async function send(write: Promise<AppearanceView>): Promise<SaveResult> {
   try {
-    const response = await fetch(url, {
-      ...init,
-      // A JSON content type with no body is rejected by the server.
-      headers: init.headers ?? (init.body ? { 'Content-Type': 'application/json' } : undefined),
-    });
-    const body = await readJson(
-      response,
-      objectOf<{ appearance?: unknown; problems?: ContrastProblem[] }>(),
-    ).catch(() => null);
-    if (!response.ok)
-      return {
-        ok: false,
-        message: apiError(body, ''),
-        problems: Array.isArray(body?.problems) ? body.problems : undefined,
-      };
-    const parsed = parseAppearance(body?.appearance);
+    const parsed = parseAppearance((await write).appearance);
     if (!parsed) return { ok: false, message: '' };
     publish({ appearance: parsed, failed: false });
     return { ok: true };
-  } catch {
-    return { ok: false, message: '' };
+  } catch (error) {
+    // A contrast refusal lists what would be unreadable next to its code.
+    const body = error instanceof ApiError ? error.body : undefined;
+    return {
+      ok: false,
+      message: apiErrorText(error, ''),
+      problems:
+        isRecord(body) && Array.isArray(body.problems)
+          ? (body.problems as ContrastProblem[])
+          : undefined,
+    };
   }
 }
 
@@ -90,21 +83,14 @@ export function useAppearance() {
     void load();
   }, []);
   const save = useCallback(
-    (appearance: Appearance) => send({ method: 'PUT', body: JSON.stringify(appearance) }),
+    (appearance: Appearance) => send(api.request(appearanceRoutes.save, { body: appearance })),
     [],
   );
-  const reset = useCallback(() => send({ method: 'DELETE' }), []);
+  const reset = useCallback(() => send(api.request(appearanceRoutes.reset)), []);
   const uploadImage = useCallback(
-    (file: Blob) =>
-      send(
-        { method: 'PUT', body: file, headers: { 'Content-Type': 'application/octet-stream' } },
-        '/api/appearance/background',
-      ),
+    (file: Blob) => send(api.request(appearanceRoutes.setBackground, { file })),
     [],
   );
-  const removeImage = useCallback(
-    () => send({ method: 'DELETE' }, '/api/appearance/background'),
-    [],
-  );
+  const removeImage = useCallback(() => send(api.request(appearanceRoutes.removeBackground)), []);
   return { ...current, save, reset, uploadImage, removeImage };
 }

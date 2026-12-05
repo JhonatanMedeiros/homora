@@ -145,7 +145,9 @@ On wide screens, the left column of Services and Maintenance has **Views** (**Al
 when a connected Proxmox runs some of your cards, **Hosts** with each node's state and card count. Choosing a view or a
 group opens Services with that filter. The view counts also include probes, and the column says how many. On smaller
 screens Services shows the views as chips (or inside **Options** on a phone). Counts are live. **Degraded** means online
-but slower than the limit you set (see [Services and monitoring](services-and-monitoring.md#alerts-and-states)).
+but slower than the limit you set (see [Services and monitoring](services-and-monitoring.md#alerts-and-states)). The
+page and the filters (view, favorites, host and tag) are part of the address, so a bookmark or a shared link opens
+the same cards, and they stay chosen while you move between the Summary, Services and Maintenance.
 
 ## Alerts bell
 

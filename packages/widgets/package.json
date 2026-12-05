@@ -5,69 +5,58 @@
   "type": "module",
   "exports": {
     ".": {
+      "@homora/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./summary": {
+      "@homora/source": "./src/summary.ts",
       "types": "./dist/summary.d.ts",
       "default": "./dist/summary.js"
     },
     "./summary/ui": "./src/ui/summary.tsx",
     "./clock": {
+      "@homora/source": "./src/clock.ts",
       "types": "./dist/clock.d.ts",
       "default": "./dist/clock.js"
     },
     "./note": {
+      "@homora/source": "./src/note.ts",
       "types": "./dist/note.d.ts",
       "default": "./dist/note.js"
     },
     "./system-telemetry": {
+      "@homora/source": "./src/system-telemetry.ts",
       "types": "./dist/system-telemetry.d.ts",
       "default": "./dist/system-telemetry.js"
     },
     "./countdown": {
+      "@homora/source": "./src/countdown.ts",
       "types": "./dist/countdown.d.ts",
       "default": "./dist/countdown.js"
     },
     "./registry": {
+      "@homora/source": "./src/registry.ts",
       "types": "./dist/registry.d.ts",
       "default": "./dist/registry.js"
     },
     "./source-registry": {
+      "@homora/source": "./src/source-registry.ts",
       "types": "./dist/source-registry.d.ts",
       "default": "./dist/source-registry.js"
     },
-    "./clock/ui": "./src/widgets/clock/ui/index.tsx",
-    "./countdown/ui": "./src/widgets/countdown/ui/index.tsx",
-    "./note/ui": "./src/widgets/note/ui/index.tsx",
     "./ui": "./src/ui/host.tsx",
     "./ui-registry": "./src/ui/registry.tsx",
     "./translations": {
+      "@homora/source": "./src/translations.ts",
       "types": "./dist/translations.d.ts",
       "default": "./dist/translations.js"
     },
     "./note/ui/view": "./src/widgets/note/ui/view.tsx",
-    "./calendar/ui": "./src/widgets/calendar/ui/index.tsx",
-    "./homelab-summary/ui": "./src/widgets/homelab-summary/ui/index.tsx",
-    "./recent-incidents/ui": "./src/widgets/recent-incidents/ui/index.tsx",
-    "./current-problems/ui": "./src/widgets/current-problems/ui/index.tsx",
-    "./rss-feed/ui": "./src/widgets/rss-feed/ui/index.tsx",
-    "./weather/ui": "./src/widgets/weather/ui/index.tsx",
-    "./public-ip/ui": "./src/widgets/public-ip/ui/index.tsx",
-    "./domain-expiry/ui": "./src/widgets/domain-expiry/ui/index.tsx",
-    "./quick-links/ui": "./src/widgets/quick-links/ui/index.tsx",
-    "./availability/ui": "./src/widgets/availability/ui/index.tsx",
-    "./latency-history/ui": "./src/widgets/latency-history/ui/index.tsx",
-    "./certificate-expiry/ui": "./src/widgets/certificate-expiry/ui/index.tsx",
-    "./maintenance-schedule/ui": "./src/widgets/maintenance-schedule/ui/index.tsx",
-    "./uptime-kuma-monitors/ui": "./src/widgets/uptime-kuma-monitors/ui/index.tsx",
-    "./coolify-resources/ui": "./src/widgets/coolify-resources/ui/index.tsx",
-    "./home-assistant-entities/ui": "./src/widgets/home-assistant-entities/ui/index.tsx",
-    "./healthchecks-jobs/ui": "./src/widgets/healthchecks-jobs/ui/index.tsx",
-    "./docker-containers/ui": "./src/widgets/docker-containers/ui/index.tsx"
+    "./*/ui": "./src/widgets/*/ui/index.tsx"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@homora/utils": "workspace:*"
@@ -84,7 +73,31 @@
     "react-markdown": "^10.1.0"
   },
   "peerDependencies": {
+    "@homora/ui": "workspace:*",
+    "date-fns": "^4.4.0",
+    "lucide-react": "1.84.0",
+    "react-markdown": "^10.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@homora/ui": {
+      "optional": true
+    },
+    "date-fns": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

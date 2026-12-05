@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { PublicStatus } from '@/features/public-status/public-status-model';
-import { PublicStatusView } from '@/features/public-status/public-status-view';
+import type { PublicStatus } from '@/features/monitoring/public-status/public-status-model';
+import { PublicStatusView } from '@/features/monitoring/public-status/public-status-view';
 import { formatDateTime, t, useI18n } from '@/i18n';
 import { PublicStatusSkeleton } from '@/components/skeletons';
-import { objectOf, readJson } from '@/lib/response';
+import { publicStatus } from '@homora/contracts';
+import { api, ApiError } from '@/lib/api-client';
 
 const REFRESH_MS = 45_000;
 
@@ -25,23 +26,18 @@ export function StatusPage() {
         // Same-origin cookies are sent on purpose: behind an access gateway such as Cloudflare
         // Access, omitting them would break the page even for visitors who already signed in.
         // `manual` lets a gateway redirect be told apart from a plain network failure.
-        const response = await fetch('/api/public/status', { redirect: 'manual' });
+        const body = await api.request(publicStatus.read, { redirect: 'manual' });
         if (!active) return;
-        if (response.type === 'opaqueredirect') {
-          setData(null);
-          setState('gateway');
-          return;
-        }
-        if (response.status === 404) {
-          setData(null);
-          setState('closed');
-          return;
-        }
-        if (!response.ok) throw new Error();
-        setData(await readJson(response, objectOf<PublicStatus>({ services: 'array' })));
+        setData(body);
         setState('ready');
-      } catch {
-        if (active) setState((current) => (current === 'ready' ? 'ready' : 'error'));
+      } catch (error) {
+        if (!active) return;
+        // A manual redirect answers with status 0: a gateway asks the visitor to sign in.
+        const closed = error instanceof ApiError && (error.status === 0 || error.status === 404);
+        if (closed) {
+          setData(null);
+          setState(error.status === 0 ? 'gateway' : 'closed');
+        } else setState((current) => (current === 'ready' ? 'ready' : 'error'));
       } finally {
         if (active) timer = setTimeout(() => void load(), REFRESH_MS);
       }

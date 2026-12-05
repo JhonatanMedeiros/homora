@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
-import type { OidcConfig } from '../auth/index.js';
+import type { OidcConfig } from '../modules/auth/index.js';
 
 export const IDP_CLIENT_ID = 'homora-client';
 export const IDP_CLIENT_SECRET = 'client-secret-for-tests-only';

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock } from '@homora/widgets/clock/ui';
-import { WidgetHost } from '@/features/widgets/widget-host';
+import { WidgetHost } from '@/features/workspace/widgets/widget-host';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { Input } from '@homora/ui/input';
 import { Switch } from '@homora/ui/switch';
@@ -23,7 +23,7 @@ import {
   type TemplateProblem,
 } from '@/lib/web-search';
 import { Segmented } from './segmented';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 const PROBLEM_MESSAGE: Record<TemplateProblem, MessageKey> = {
   placeholder: 'settings.ui.webSearchErrorPlaceholder',

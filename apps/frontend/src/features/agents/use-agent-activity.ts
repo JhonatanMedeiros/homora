@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { ActivityEvent, ActivityPage } from '@/features/activity/activity-model';
-import { objectOf, readJson } from '@/lib/response';
+import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
+import { account } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 /** The latest audited proposal events, to show each agent's recent activity. `null` while loading. */
 export function useAgentActivity(refreshKey: unknown) {
   const [events, setEvents] = useState<ActivityEvent[] | null>(null);
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/activity?kind=proposal&limit=100')
-      .then((response) =>
-        response.ok ? readJson(response, objectOf<ActivityPage>({ events: 'array' })) : null,
-      )
+    api
+      .request(account.activity, { query: { kind: 'proposal', limit: 100 } })
       .catch(() => null)
       .then((page) => !cancelled && setEvents(page?.events ?? []));
     return () => {

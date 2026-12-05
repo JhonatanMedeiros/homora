@@ -232,7 +232,7 @@ it('moves a service to another group from the organize menu', async () => {
             { id: 2, name: 'Proxmox', url: 'http://pve.test/', category: 'Infra', description: '' },
           ],
         };
-      return { ok: true, json: async () => (init?.method ? {} : []) };
+      return { ok: true, json: async () => (init?.method ? { ok: true } : []) };
     }),
   );
   render(<App />);
@@ -278,7 +278,7 @@ it('moves a service by dragging it onto another group row or an empty group', as
             { id: 3, name: 'Vazio', position: 2, columns: null },
           ],
         };
-      return { ok: true, json: async () => (init?.method ? {} : []) };
+      return { ok: true, json: async () => (init?.method ? { ok: true } : []) };
     }),
   );
   render(<App />);
@@ -328,7 +328,7 @@ it('keeps focus on an arrow when its row reaches the end and announces the posit
             { id: 2, name: 'Beta', url: 'http://notes.test/', category: 'Casa', description: '' },
           ],
         };
-      return { ok: true, json: async () => (init?.method ? {} : []) };
+      return { ok: true, json: async () => (init?.method ? { ok: true } : []) };
     }),
   );
   render(<App />);
@@ -381,7 +381,7 @@ it('undoes a move to another group, restoring group and order', async () => {
             { id: 2, name: 'Proxmox', url: 'http://pve.test/', category: 'Infra', description: '' },
           ],
         };
-      return { ok: true, json: async () => (init?.method ? {} : []) };
+      return { ok: true, json: async () => (init?.method ? { ok: true } : []) };
     }),
   );
   render(<App />);

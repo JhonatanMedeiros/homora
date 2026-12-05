@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger } from 'fastify';
-import { AGENT_SILENT, type MeasurementTransition } from './monitoring/index.js';
-import { SYSTEM_ACTOR, type createAuditLog } from './audit.js';
-import type { createInbox, createNotifications } from './notifications/index.js';
+import { AGENT_SILENT, type MeasurementTransition } from './modules/monitoring/index.js';
+import { SYSTEM_ACTOR, type createAuditLog } from './core/audit.js';
+import type { createInbox, createNotifications } from './modules/notifications/index.js';
 
 /** Records a measurer failure, and notifies channels once when a remote agent goes silent. */
 export function recordMeasurement(

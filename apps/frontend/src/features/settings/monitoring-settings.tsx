@@ -3,7 +3,7 @@ import { Switch } from '@homora/ui/switch';
 import { useMonitoringDefaults } from './use-monitoring-defaults';
 import { MonitoringTrustSettings } from './monitoring-trust-settings';
 import { t } from '@/i18n';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 /** Instance-wide monitoring defaults, kept on the server. */
 export function MonitoringSettings() {

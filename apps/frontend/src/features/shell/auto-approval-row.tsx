@@ -4,7 +4,8 @@ import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
-import { apiError } from '@/i18n/api-errors';
+import { inbox, proposals } from '@homora/contracts';
+import { api, apiErrorText } from '@/lib/api-client';
 import { managedTitle } from '@/features/agents/agent-model';
 
 type AutoApprovedItem = {
@@ -24,17 +25,16 @@ function useUndo(item: { id: number; proposalId: string | null }, onDone: () => 
     if (!item.proposalId) return;
     setState('undoing');
     setError(null);
-    const response = await fetch(`/api/proposals/${item.proposalId}/revert`, {
-      method: 'POST',
-    }).catch(() => null);
-    if (response?.ok) {
-      setState('undone');
-      await fetch(`/api/inbox/${item.id}/read`, { method: 'POST' }).catch(() => null);
-      onDone();
+    try {
+      await api.request(proposals.revert, { params: { id: item.proposalId } });
+    } catch (failure) {
+      setState('idle');
+      setError(apiErrorText(failure, t('bell.actionError')));
       return;
     }
-    setState('idle');
-    setError(apiError(await response?.json().catch(() => null), t('bell.actionError')));
+    setState('undone');
+    await api.request(inbox.read, { params: { id: item.id } }).catch(() => null);
+    onDone();
   }
   return { state, error, undo };
 }

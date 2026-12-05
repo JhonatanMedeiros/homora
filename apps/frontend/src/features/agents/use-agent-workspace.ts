@@ -1,46 +1,49 @@
 import { toast } from 'sonner';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { agents as agentRoutes, proposals as proposalRoutes } from '@homora/contracts';
 import { byNewest, parseDiff, type Agent } from './agent-model';
-import { apiError, t } from '@/i18n';
+import { t } from '@/i18n';
 import {
   pauseProposalPolling,
   PROPOSALS_POLL_MS,
   refreshProposals,
   useProposals,
 } from './use-pending-proposals';
-import { listOf, objectOf, readJson } from '@/lib/response';
+import { ApiError, api, apiErrorText } from '@/lib/api-client';
+import { invalidate, useApiQuery } from '@/lib/server-state';
 
-async function fetchAgentData(): Promise<Agent[]> {
-  const [agentResponse] = await Promise.all([fetch('/api/agents'), refreshProposals(true)]);
-  if (!agentResponse.ok) throw new Error();
-  return readJson(agentResponse, listOf(objectOf<Agent>({ id: 'string' })));
-}
+const codeOf = (error: unknown) => (error instanceof ApiError ? error.code : undefined);
 
 /** Agent identity, proposal lifecycle, and API state for the agents management page. */
 export function useAgentWorkspace(
   onApplied: () => void | Promise<void>,
   onToken: (name: string, value: string) => void,
 ) {
-  const [agents, setAgents] = useState<Agent[] | null>(null);
   const proposals = useProposals();
   const [message, setMessage] = useState('');
-  const [loadFailed, setLoadFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   /** The proposal being decided: one decision at a time, so a re-render never moves a click. */
   const [reviewing, setReviewing] = useState<string | null>(null);
   const reviewLock = useRef(false);
-  const loadVersion = useRef(0);
-  const [ttl, setTtl] = useState('15');
+  /** What the user typed; until then the saved setting. */
+  const [ttlDraft, setTtl] = useState<string | null>(null);
   const [recreating, setRecreating] = useState(false);
-
+  // Opening the page renews the stale proposals that destroy nothing, then lists them again.
   useEffect(() => {
-    fetch('/api/proposal-settings')
-      .then((response) =>
-        response.ok ? response.json() : Promise.reject(new Error('unavailable')),
-      )
-      .then((data: { ttlMinutes: number }) => setTtl(String(data.ttlMinutes)))
-      .catch(() => setMessage(t('agents.ttlFailed')));
+    void api
+      .request(proposalRoutes.refreshStale)
+      .catch(() => null)
+      .then(() => refreshProposals(true))
+      .catch(() => null);
   }, []);
+  const agentQuery = useApiQuery(agentRoutes.list, undefined, {
+    refetchInterval: reviewing === null ? PROPOSALS_POLL_MS : false,
+  });
+  const agents: Agent[] | null = agentQuery.data ?? null;
+  const loadFailed = agentQuery.isError;
+
+  const settings = useApiQuery(proposalRoutes.settings);
+  const ttl = ttlDraft ?? String(settings.data?.ttlMinutes ?? 15);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -61,44 +64,16 @@ export function useAgentWorkspace(
   }, [proposals, now]);
 
   const load = useCallback(async () => {
-    const version = ++loadVersion.current;
-    try {
-      const agentData = await fetchAgentData();
-      if (version !== loadVersion.current) return;
-      setAgents(agentData);
-      setLoadFailed(false);
-    } catch {
-      if (version === loadVersion.current) setLoadFailed(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    const version = ++loadVersion.current;
-    // Opening the page renews the stale proposals that destroy nothing before they are listed.
-    fetch('/api/proposals/refresh-stale', { method: 'POST' })
-      .catch(() => null)
-      .then(() => fetchAgentData())
-      .then((agentData) => {
-        if (active && version === loadVersion.current) {
-          setAgents(agentData);
-          setLoadFailed(false);
-        }
-      })
-      .catch(() => {
-        if (active && version === loadVersion.current) setLoadFailed(true);
-      });
-    return () => {
-      active = false;
-    };
+    await Promise.all([invalidate(agentRoutes.list), refreshProposals(true).catch(() => {})]);
   }, []);
 
   /** Renews the stale proposals that destroy nothing: on demand only, never from the poll. */
   const refreshStale = useCallback(async () => {
-    const response = await fetch('/api/proposals/refresh-stale', { method: 'POST' }).catch(
-      () => null,
+    const renewedNow = await api.request(proposalRoutes.refreshStale).then(
+      () => true,
+      () => false,
     );
-    if (response?.ok) await load();
+    if (renewedNow) await load();
   }, [load]);
 
   useEffect(() => {
@@ -109,65 +84,36 @@ export function useAgentWorkspace(
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refreshStale]);
 
-  useEffect(() => {
-    let active = true;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'visible' || reviewLock.current) return;
-      const version = ++loadVersion.current;
-      fetch('/api/agents')
-        .then((response) =>
-          response.ok
-            ? readJson(response, listOf(objectOf<Agent>({ id: 'string' })))
-            : Promise.reject(new Error('unavailable')),
-        )
-        .then((agentData) => {
-          if (!active || reviewLock.current || version !== loadVersion.current) return;
-          setAgents(agentData);
-          setLoadFailed(false);
-        })
-        .catch(() => {
-          if (active && !reviewLock.current && version === loadVersion.current) setLoadFailed(true);
-        });
-    }, PROPOSALS_POLL_MS);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
-
   async function create(name: string, scopes: string[]): Promise<boolean> {
     setMessage('');
-    const response = await fetch('/api/agents', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, scopes }),
-    }).catch(() => null);
-    if (!response?.ok) return false;
-    const result = await readJson(response, objectOf<{ token: string }>({ token: 'string' }));
+    const result = await api
+      .request(agentRoutes.issue, { body: { name, scopes } })
+      .catch(() => null);
+    if (!result) return false;
     onToken(name, result.token);
     await load();
     return true;
   }
 
   async function rotate(agent: Agent) {
-    const response = await fetch(`/api/agents/${agent.id}/rotate`, { method: 'POST' }).catch(
-      () => null,
-    );
-    if (!response?.ok) {
+    const result = await api
+      .request(agentRoutes.rotate, { params: { id: agent.id } })
+      .catch(() => null);
+    if (!result) {
       setMessage(t('agents.rotateFailed'));
       toast.error(t('agents.rotateFailed'));
       return;
     }
-    const result = await readJson(response, objectOf<{ token: string }>({ token: 'string' }));
     onToken(agent.name, result.token);
     await load();
   }
 
   async function revoke(agent: Agent) {
-    const response = await fetch(`/api/agents/${agent.id}/revoke`, { method: 'POST' }).catch(
-      () => null,
+    const revoked = await api.request(agentRoutes.revoke, { params: { id: agent.id } }).then(
+      () => true,
+      () => false,
     );
-    if (response?.ok) {
+    if (revoked) {
       await load();
       toast.success(t('agents.revokeDone'));
     } else {
@@ -177,11 +123,13 @@ export function useAgentWorkspace(
   }
 
   async function undo(id: string, batch: boolean) {
-    const response = await fetch(
-      batch ? `/api/proposal-batches/${id}/undo` : `/api/proposals/${id}/undo`,
-      { method: 'POST' },
-    ).catch(() => null);
-    if (response?.ok) toast.success(t('agents.undone'));
+    const undone = await api
+      .request(batch ? proposalRoutes.undoBatch : proposalRoutes.undo, { params: { id } })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (undone) toast.success(t('agents.undone'));
     else toast.error(t('agents.undoFailed'));
     await load();
   }
@@ -191,7 +139,6 @@ export function useAgentWorkspace(
     if (reviewLock.current) return false;
     reviewLock.current = true;
     pauseProposalPolling(true);
-    loadVersion.current += 1;
     setReviewing(id);
     try {
       return await decide(id, approve, batch, quiet);
@@ -203,79 +150,71 @@ export function useAgentWorkspace(
   }
 
   async function decide(id: string, approve: boolean, batch: boolean, quiet: boolean) {
-    const response = await fetch(
-      batch ? `/api/proposal-batches/${id}/review` : `/api/proposals/${id}/review`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ approve }),
-      },
-    ).catch(() => null);
-    if (response?.ok) {
-      const result = await readJson(response, objectOf<{ token?: string; agentId?: string }>());
-      const approved = proposals?.find((proposal) => proposal.id === id);
-      const diff = approved ? parseDiff(approved.diff) : null;
-      if (result.token) {
-        // A newly created identity is not in the loaded list yet: name it from the proposal.
-        const proposedName = (diff?.change as { name?: unknown } | undefined)?.name;
-        onToken(
-          agents?.find((agent) => agent.id === result.agentId)?.name ??
-            (typeof proposedName === 'string' ? proposedName : t('agents.fallbackName')),
-          result.token,
-        );
-      }
-      const feedback = approve
-        ? t(diff?.change?.kind === 'connection-setup' ? 'agents.approvedSetup' : 'agents.approved')
-        : t('agents.rejected');
-      // An approval already changed the configuration; a rejection can be taken back for a moment.
-      if (approve) {
-        if (!quiet) toast.success(feedback);
-      } else
-        toast.success(feedback, {
-          duration: 8000,
-          action: { label: t('proposal.undo'), onClick: () => void undo(id, batch) },
-        });
+    let result: { state: string; token?: string; agentId?: string };
+    try {
+      result = batch
+        ? await api.request(proposalRoutes.reviewBatch, { params: { id }, body: { approve } })
+        : await api.request(proposalRoutes.review, { params: { id }, body: { approve } });
+    } catch (error) {
+      const unexpected = !(error instanceof ApiError) || error.status >= 500;
+      const code = codeOf(error);
+      const feedback = t(
+        unexpected
+          ? 'agents.reviewError'
+          : code === 'batch-conflict'
+            ? 'agents.batchConflict'
+            : code === 'config-changed'
+              ? 'agents.configChanged'
+              : code === 'proposal-unavailable'
+                ? 'agents.proposalUnavailable'
+                : 'agents.reviewFailed',
+      );
+      setMessage(feedback);
+      toast.error(feedback);
       await load();
-      await onApplied();
-      return true;
+      return false;
     }
-    const body = response
-      ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
-      : null;
-    const unexpected = !response || response.status >= 500;
-    const feedback = t(
-      unexpected
-        ? 'agents.reviewError'
-        : body?.code === 'batch-conflict'
-          ? 'agents.batchConflict'
-          : body?.code === 'config-changed'
-            ? 'agents.configChanged'
-            : body?.code === 'proposal-unavailable'
-              ? 'agents.proposalUnavailable'
-              : 'agents.reviewFailed',
-    );
-    setMessage(feedback);
-    toast.error(feedback);
+    const approved = proposals?.find((proposal) => proposal.id === id);
+    const diff = approved ? parseDiff(approved.diff) : null;
+    if (result.token) {
+      // A newly created identity is not in the loaded list yet: name it from the proposal.
+      const proposedName = (diff?.change as { name?: unknown } | undefined)?.name;
+      onToken(
+        agents?.find((agent) => agent.id === result.agentId)?.name ??
+          (typeof proposedName === 'string' ? proposedName : t('agents.fallbackName')),
+        result.token,
+      );
+    }
+    const feedback = approve
+      ? t(diff?.change?.kind === 'connection-setup' ? 'agents.approvedSetup' : 'agents.approved')
+      : t('agents.rejected');
+    // An approval already changed the configuration; a rejection can be taken back for a moment.
+    if (approve) {
+      if (!quiet) toast.success(feedback);
+    } else
+      toast.success(feedback, {
+        duration: 8000,
+        action: { label: t('proposal.undo'), onClick: () => void undo(id, batch) },
+      });
     await load();
-    return false;
+    await onApplied();
+    return true;
   }
 
   async function recreate(id: string) {
     setRecreating(true);
-    const response = await fetch(`/api/proposals/${id}/recreate`, { method: 'POST' }).catch(
-      () => null,
+    let feedback = t('agents.recreated');
+    const recreated = await api.request(proposalRoutes.recreate, { params: { id } }).then(
+      () => true,
+      (error: unknown) => {
+        feedback =
+          codeOf(error) === 'config-changed'
+            ? t('agents.recreateChanged')
+            : apiErrorText(error, t('agents.recreateFailed'));
+        return false;
+      },
     );
-    const body = response?.ok
-      ? null
-      : response
-        ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
-        : null;
-    const feedback = response?.ok
-      ? t('agents.recreated')
-      : body?.code === 'config-changed'
-        ? t('agents.recreateChanged')
-        : apiError(body, t('agents.recreateFailed'));
-    if (response?.ok) toast.success(feedback);
+    if (recreated) toast.success(feedback);
     else {
       setMessage(feedback);
       toast.error(feedback);
@@ -285,15 +224,11 @@ export function useAgentWorkspace(
   }
 
   async function refresh(id: string) {
-    const response = await fetch(`/api/proposals/${id}/refresh`, { method: 'POST' }).catch(
-      () => null,
-    );
-    if (response?.ok) toast.success(t('agents.refreshed'));
-    else {
-      const body = response
-        ? await readJson(response, objectOf<{ code?: string }>()).catch(() => null)
-        : null;
-      const feedback = apiError(body, t('agents.refreshFailed'));
+    try {
+      await api.request(proposalRoutes.refresh, { params: { id } });
+      toast.success(t('agents.refreshed'));
+    } catch (error) {
+      const feedback = apiErrorText(error, t('agents.refreshFailed'));
       setMessage(feedback);
       toast.error(feedback);
     }
@@ -302,12 +237,13 @@ export function useAgentWorkspace(
 
   async function saveTtl(event: FormEvent): Promise<boolean> {
     event.preventDefault();
-    const response = await fetch('/api/proposal-settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ttlMinutes: Number(ttl) }),
-    }).catch(() => null);
-    if (!response?.ok) {
+    const saved = await api
+      .request(proposalRoutes.setSettings, { body: { ttlMinutes: Number(ttl) } })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!saved) {
       setMessage(t('agents.ttlFailed'));
       toast.error(t('agents.ttlFailed'));
       return false;
@@ -336,7 +272,7 @@ export function useAgentWorkspace(
   return {
     agents,
     proposals,
-    message,
+    message: message || (settings.isError ? t('agents.ttlFailed') : ''),
     setMessage,
     loadFailed,
     now,

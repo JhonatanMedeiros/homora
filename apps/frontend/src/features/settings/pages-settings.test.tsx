@@ -5,15 +5,15 @@ import { PagesSettings } from './pages-settings';
 import { setLocale } from '@/i18n';
 
 let rows = [
-  { id: 1, name: 'Home', position: 0, groups: 2 },
-  { id: 2, name: 'Lab', position: 1, groups: 0 },
+  { id: 1, name: 'Home', position: 0, groups: 2, widgets: 0 },
+  { id: 2, name: 'Lab', position: 1, groups: 0, widgets: 0 },
 ];
 const calls: { url: string; method: string; body?: string }[] = [];
 beforeEach(() => {
   setLocale('en');
   rows = [
-    { id: 1, name: 'Home', position: 0, groups: 2 },
-    { id: 2, name: 'Lab', position: 1, groups: 0 },
+    { id: 1, name: 'Home', position: 0, groups: 2, widgets: 0 },
+    { id: 2, name: 'Lab', position: 1, groups: 0, widgets: 0 },
   ];
   calls.length = 0;
   vi.stubGlobal(
@@ -24,7 +24,13 @@ beforeEach(() => {
       if (method === 'POST') {
         rows = [
           ...rows,
-          { id: 3, name: JSON.parse(init?.body as string).name, position: 2, groups: 0 },
+          {
+            id: 3,
+            name: JSON.parse(init?.body as string).name,
+            position: 2,
+            groups: 0,
+            widgets: 0,
+          },
         ];
       }
       if (method === 'DELETE') rows = rows.filter((row) => row.id !== 2);

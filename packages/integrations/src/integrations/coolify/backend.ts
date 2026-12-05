@@ -26,22 +26,23 @@ const MAX_STATUS = 64;
  * `retryAfterSeconds` to back off without touching the network.
  */
 export class CoolifyBackoffError extends Error {
-  constructor(
-    readonly kind: 'auth' | 'rate-limited',
-    readonly retryAfterSeconds?: number,
-  ) {
+  readonly kind: 'auth' | 'rate-limited';
+  readonly retryAfterSeconds?: number;
+  constructor(kind: 'auth' | 'rate-limited', retryAfterSeconds?: number) {
     super(
       kind === 'auth'
         ? 'Coolify refused the token or its permissions.'
         : 'Coolify is limiting requests; try again later.',
     );
+    this.kind = kind;
+    this.retryAfterSeconds = retryAfterSeconds;
     this.name = 'CoolifyBackoffError';
   }
 }
 const invalidResponse = () => new Error('Invalid response from Coolify.');
 const unavailable = () => new Error('Could not query Coolify.');
 
-const printable = /^[\x21-\x7E]+$/;
+const printable = /^[\u0021-\u007E]+$/;
 const safePath = /^(?:\/[A-Za-z0-9._~-]+)*\/?$/;
 
 export type CoolifyInputError = (

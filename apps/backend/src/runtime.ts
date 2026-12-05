@@ -1,12 +1,13 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createVault } from './vault.js';
-import { createMonitoringTrustStore } from './monitoring/index.js';
-import { createProposalService, type IncidentProposalWrite } from './proposals/index.js';
-import { createServiceConfiguration } from './services/index.js';
-import { createAuditLog } from './audit.js';
-import { createAppearance, createCustomCss } from './appearance/index.js';
+import { createVault } from './core/vault.js';
+import { createMonitoringTrustStore } from './modules/monitoring/index.js';
+import { createProposalService } from './modules/agents/index.js';
+import { createServiceConfiguration } from './modules/services/index.js';
+import { createAuditLog } from './core/audit.js';
+import { createAppearance, createCustomCss } from './modules/appearance/index.js';
 import { openMonitoring, startRuntime } from './runtime-monitoring.js';
+import { createEventBus } from './core/events.js';
 
 type Database = ReturnType<typeof createDatabase>['db'];
 
@@ -42,14 +43,13 @@ export function createRuntime(
   const audit = createAuditLog(sqlite, Date.now, log);
   const appearance = createAppearance(sqlite);
   const customCss = createCustomCss(sqlite);
-  const deletedConnection: { current: (id: number) => void } = { current: () => {} };
-  // Bound once the incident update routes exist. Proposals can resolve a report before that.
-  const late: { announceIncidentProposal?: (write: IncidentProposalWrite) => void } = {};
+  // Modules created later subscribe to what proposals change, without mutable references.
+  const events = createEventBus();
   const proposals = createProposalService(
     sqlite,
     configuration,
-    (id) => deletedConnection.current(id),
-    (write) => late.announceIncidentProposal?.(write),
+    (connectionId) => events.publish('connection.deleted', { connectionId }),
+    (write) => events.publish('incident.proposed', write),
   );
   const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust);
   return {
@@ -73,8 +73,7 @@ export function createRuntime(
     serviceMonitor: opened.serviceMonitor,
     publicStatus: opened.publicStatus,
     agentChecks: opened.agentChecks,
-    deletedConnection,
-    late,
+    events,
     start: startRuntime(opened, log),
   };
 }

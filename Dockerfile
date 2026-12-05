@@ -17,6 +17,7 @@ COPY apps/agent/package.json ./apps/agent/package.json
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
 COPY packages/checks/package.json ./packages/checks/package.json
+COPY packages/contracts/package.json ./packages/contracts/package.json
 COPY packages/db/package.json ./packages/db/package.json
 COPY packages/design-tokens/package.json ./packages/design-tokens/package.json
 COPY packages/device-contract/package.json ./packages/device-contract/package.json

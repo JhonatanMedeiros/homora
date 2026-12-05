@@ -5,9 +5,9 @@
 //  1. Full-run triggers: files that are not imported by tests but can change any result
 //     (lockfile, package manifests, configs, test setup, CI scripts, migrations, generated data).
 //  2. Vitest's own import graph (`vitest list --changed`), which covers direct imports.
-//  3. Workspace dependents: tests may import compiled `dist` of sibling packages, so the import graph
-//     stops at the package boundary. A change in packages/<x> also selects every test of the
-//     workspaces that depend on <x>, transitively.
+//  3. Workspace dependents: tests read sibling packages from source (`@homora/source`), so the
+//     import graph usually crosses package boundaries; as a safety net a change in packages/<x> also
+//     selects every test of the workspaces that depend on <x>, transitively.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

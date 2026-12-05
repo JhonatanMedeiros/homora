@@ -20,13 +20,12 @@ import { QrCode } from '@/components/qr-code';
 import { SectionTitle } from '@/components/section-title';
 import { SectionSkeleton } from '@/components/skeletons';
 import { formatDateTime, t } from '@/i18n';
-import { requestJson } from '@/lib/api';
+import { devices as deviceRoutes } from '@homora/contracts';
+import { api, apiErrorText } from '@/lib/api-client';
 
-const list = async () =>
-  ((await requestJson('/api/devices', t('devices.loadError'))) as { devices: Device[] }).devices;
+const list = async () => (await api.request(deviceRoutes.list)).devices;
 
-const message = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback;
+const message = (error: unknown, fallback: string) => apiErrorText(error, fallback);
 
 /** Tokens that let the phone and watch apps read the status of the services. */
 export function DeviceSettings() {
@@ -51,11 +50,7 @@ export function DeviceSettings() {
     setBusy(true);
     setError('');
     try {
-      const created = (await requestJson('/api/devices', t('devices.createError'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
-      })) as IssuedDevice;
+      const created = await api.request(deviceRoutes.issue, { body: { name } });
       setIssued(created);
       setName('');
       setDevices(await list());
@@ -70,8 +65,7 @@ export function DeviceSettings() {
     setBusy(true);
     setError('');
     try {
-      const response = await fetch(`/api/devices/${device.id}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error(t('devices.revokeError'));
+      await api.request(deviceRoutes.revoke, { params: { id: device.id } });
       if (issued?.id === device.id) setIssued(null);
       setDevices(await list());
     } catch (cause) {

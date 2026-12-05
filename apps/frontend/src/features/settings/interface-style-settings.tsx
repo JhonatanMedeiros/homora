@@ -2,7 +2,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useInterfaceStyle } from '@/hooks/use-interface-style';
 import { t } from '@/i18n';
 import { Segmented } from './segmented';
-import { SettingRow } from './setting-row';
+import { SettingRow } from '@/components/setting-row';
 
 export function InterfaceStyleSettings() {
   const { theme, setTheme } = useTheme();

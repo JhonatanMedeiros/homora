@@ -6,24 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { rootCertificates } from 'node:tls';
-import { register } from 'node:module';
 
-// Backend code imports './x.js' (resolved to .ts by TypeScript); Node requires the same mapping.
-register(
-  'data:text/javascript,' +
-    encodeURIComponent(`export async function resolve(specifier, context, next) {
-      try { return await next(specifier, context); }
-      catch (error) {
-        if (specifier.startsWith('.') && specifier.endsWith('.js')) {
-          return next(specifier.slice(0, -3) + '.ts', context);
-        }
-        throw error;
-      }
-    }`),
-);
-const { createAuth } = await import('../../apps/backend/src/auth/auth.ts');
+import { registerSourceLoader } from './support/source-loader.mjs';
+
+registerSourceLoader();
+const { createAuth } = await import('../../apps/backend/src/modules/auth/auth.ts');
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
-const { createVault } = await import('../../apps/backend/src/vault.ts');
+const { createVault } = await import('../../apps/backend/src/core/vault.ts');
 
 test('restores database (with its administrator account), key and integration to a different path', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-restore-full-'));

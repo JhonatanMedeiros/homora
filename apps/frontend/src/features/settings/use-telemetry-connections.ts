@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { integrations } from '@homora/contracts';
 import { hasSystemTelemetry } from '@homora/integrations';
+import { api } from '@/lib/api-client';
 
 export type TelemetryConnectionOption = { id: number; name: string; type: string };
 
@@ -8,20 +10,15 @@ export function useTelemetryConnections() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/connections', { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data: unknown) => {
-        if (Array.isArray(data))
-          setConnections(
-            data.filter(
-              (item) =>
-                typeof item?.type === 'string' &&
-                hasSystemTelemetry(item.type) &&
-                Number.isSafeInteger(item.id) &&
-                typeof item.name === 'string',
-            ),
-          );
-      })
+    api
+      .request(integrations.connections, { signal: controller.signal })
+      .then((data) =>
+        setConnections(
+          data
+            .filter((item) => hasSystemTelemetry(item.type))
+            .map(({ id, name, type }) => ({ id, name, type })),
+        ),
+      )
       .catch(() => {});
     return () => controller.abort();
   }, []);

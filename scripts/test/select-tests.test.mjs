@@ -54,7 +54,9 @@ test('a change in a workspace package selects the tests of every package and app
 });
 
 test('a changed test file always runs', () => {
-  assert.ok(select('apps/backend/src/vault.test.ts').includes('apps/backend/src/vault.test.ts'));
+  assert.ok(
+    select('apps/backend/src/core/vault.test.ts').includes('apps/backend/src/core/vault.test.ts'),
+  );
 });
 
 test('source-only UI changes select frontend tests', () => {

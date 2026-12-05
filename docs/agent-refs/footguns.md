@@ -4,9 +4,13 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## Build and types
 
-- **Types missing after adding a message key or package export.** Apps resolve sibling packages
-  from `dist`. Rebuild the package (`pnpm --filter @homora/i18n build`) or run `pnpm type-check`.
-- **Tests fail to resolve `@homora/*` in a fresh checkout.** Compile first with `pnpm type-check`.
+- **Sources in development, `dist` in production.** Type checks, Vitest, `pnpm dev` and script
+  tests read workspace packages from `src` through the `@homora/source` export condition, so no
+  pre-build is needed. `pnpm build` and the Docker images use `tsconfig.build.json`, which drops
+  that condition and compiles `dist`. A new package export needs both a `@homora/source` entry and
+  its `dist` entries.
+- **Node refuses TypeScript syntax in a package.** Script tests run sources with Node's type
+  stripping, so `erasableSyntaxOnly` is on: no parameter properties, enums or namespaces.
 
 ## Formatting and lint
 
@@ -18,9 +22,39 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 - **A commit that moves files can change their code.** The pre-commit hook runs `oxlint --fix` on
   every staged file, so old code that only moved is rewritten too, and has broken types and
   weakened assertions. After such a commit, review the non-import changes and run `pnpm type-check`.
+- **The pre-commit `oxlint --fix` turns `return undefined` into `return;`,** and a bare return at
+  the end of a function then counts against `no-useless-return`. A test double that answers
+  nothing returns `null`.
 - **`pnpm lint` reports a rule over its allowed count.** Warnings are counted per rule in
   `scripts/ci/lint-baseline.json`. `pnpm exec oxlint <files>` shows yours; fix them instead of
   raising the number.
+- **Splitting a component can add warnings.** Each new piece over 50 lines counts against
+  `max-lines-per-function`, constants exported from a `.tsx` file count against
+  `only-export-components`, and an inline render prop that returns JSX is an error
+  (`no-unstable-nested-components`). Move the constants to a `.ts` module, build the element
+  before the prop, and give the pieces their own names.
+
+## Frontend
+
+- **Several URL parameters changed in one click overwrite each other** when each starts from the
+  router's location, which only catches up on the next render. Change them through
+  `useSearchParam` (`src/hooks/use-search-param.ts`), which starts from the last address asked for.
+- **The test worker is shared** (`isolate: false`): module state and the React Query cache outlive
+  a test file. Reset caches in `vitest.setup.ts` and run a shuffled order
+  (`pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<n>`) after touching shared state.
+
+## Backend
+
+- **A Zod schema built inside a loop costs more than the parse.** `.optional()`, `.array()` and
+  `z.object()` build a new schema on every call; a row check that runs per bucket or per service
+  defines its schema once at module level. The uptime budget test caught it.
+
+## End-to-end tests
+
+- **Two end-to-end runs on one machine break each other.** They share the `homora-e2e:local` image
+  and the container label, and each run's global setup removes every labeled container, so a run
+  from another worktree kills your containers mid-test (`ERR_CONNECTION_REFUSED`, then "No such
+  container") and can replace your image. Run one at a time, and rebuild the image before running.
 
 ## Generated files
 

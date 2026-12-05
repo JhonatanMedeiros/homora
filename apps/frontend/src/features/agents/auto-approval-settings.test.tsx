@@ -13,11 +13,13 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** Reads an empty policy and echoes what is saved, like the server. */
-const policyServer = async (_url: string, init?: RequestInit) =>
-  init?.method === 'PUT' ? json(JSON.parse(String(init.body))) : json({ categories: [] });
+const policyServer = (_input: RequestInfo | URL, init?: RequestInit) =>
+  Promise.resolve(
+    init?.method === 'PUT' ? json(JSON.parse(String(init.body))) : json({ categories: [] }),
+  );
 
 it('starts off and saves a category a person turns on', async () => {
-  const fetchMock = vi.fn(policyServer);
+  const fetchMock = vi.fn<typeof fetch>(policyServer);
   vi.stubGlobal('fetch', fetchMock);
   render(<AutoApprovalSettings agentId="a1" />);
   const layout = await screen.findByRole('switch', { name: /^layout$/iu });
@@ -27,18 +29,18 @@ it('starts off and saves a category a person turns on', async () => {
   await waitFor(() => expect(layout.getAttribute('aria-checked')).toBe('true'));
   expect(fetchMock).toHaveBeenLastCalledWith('/api/agents/a1/auto-approval', {
     method: 'PUT',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ categories: ['layout'] }),
   });
 });
 
 it('undoes an auto-approved change, or says why it cannot', async () => {
   const fetchMock = vi
-    .fn()
+    .fn<typeof fetch>()
     .mockResolvedValueOnce(json({ code: 'revert-superseded' }, 409))
-    .mockResolvedValue(json({ state: 'reverted' }));
+    .mockResolvedValue(json({ state: 'reverted', proposalId: 'p1' }));
   vi.stubGlobal('fetch', fetchMock);
-  const onDone = vi.fn();
+  const onDone = vi.fn<() => void>();
   render(
     <ul>
       <AutoApprovalRow

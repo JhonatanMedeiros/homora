@@ -1,0 +1,168 @@
+import { createElement } from 'react';
+import { Clock, Search, X } from 'lucide-react';
+import { Button } from '@homora/ui/button';
+import { Input } from '@homora/ui/input';
+import { cn } from '@homora/ui/lib/utils';
+import { t } from '@/i18n';
+
+import { useWidgetGallery, CATEGORY_ICONS, Props } from './use-widget-gallery';
+
+export function WidgetGallery(props: Props) {
+  const {
+    query,
+    setQuery,
+    activeTab,
+    setActiveTab,
+    isSearching,
+    recentItems,
+    categories,
+    visibleLocal,
+    visibleConnections,
+    showRecentOnly,
+    handleSearchKeyDown,
+    renderLocalOption,
+    renderConnectionOption,
+    hasResults,
+  } = useWidgetGallery(props);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="relative shrink-0">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          aria-label={t('pageWidgets.search')}
+          placeholder={t('pageWidgets.search')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={handleSearchKeyDown}
+          className={cn('pl-9', query && 'pr-9')}
+        />
+        {query && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t('pageWidgets.clearSearch')}
+            onClick={() => setQuery('')}
+            className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-muted-foreground"
+          >
+            <X className="size-3.5" />
+          </Button>
+        )}
+      </div>
+
+      {/* Responsive category navigation (horizontal chips on mobile, sidebar on desktop) + scrollable grid */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row sm:gap-4">
+        <nav
+          aria-label={t('pageWidgets.categories')}
+          className="flex shrink-0 gap-1.5 overflow-x-auto pb-1 sm:w-48 sm:flex-col sm:gap-1 sm:overflow-visible sm:border-r sm:pr-3 sm:pb-0"
+        >
+          {categories.map((category) => {
+            const active = !isSearching && activeTab === category.key;
+            return (
+              <Button
+                key={category.key}
+                type="button"
+                size="sm"
+                variant={active ? 'secondary' : 'ghost'}
+                aria-pressed={active}
+                onClick={() => {
+                  if (isSearching) setQuery('');
+                  setActiveTab(category.key);
+                }}
+                className="h-7 shrink-0 gap-1.5 rounded-full border px-3 text-xs font-normal sm:h-8 sm:w-full sm:justify-between sm:rounded-md sm:border-transparent sm:px-2.5 sm:text-sm"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {createElement(CATEGORY_ICONS[category.key], {
+                    'aria-hidden': true,
+                    className: 'size-3.5 shrink-0 text-muted-foreground max-sm:hidden',
+                  })}
+                  <span className={cn('truncate', active && 'font-medium')}>{category.label}</span>
+                </span>
+                <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
+              </Button>
+            );
+          })}
+        </nav>
+
+        <div className="flex min-h-0 max-h-[55svh] flex-1 flex-col gap-5 overflow-y-auto pr-1 sm:h-[26rem] sm:max-h-none">
+          {showRecentOnly && (
+            <section aria-labelledby="pw-group-recent" className="flex flex-col gap-2">
+              <h3
+                id="pw-group-recent"
+                className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+              >
+                <Clock className="size-3.5" aria-hidden="true" />
+                {t('pageWidgets.categoryRecent')}
+              </h3>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {recentItems.map((item) =>
+                  item.kind === 'local'
+                    ? renderLocalOption(item.type, item.entry)
+                    : renderConnectionOption(item.connection),
+                )}
+              </div>
+            </section>
+          )}
+
+          {!showRecentOnly &&
+            (
+              [
+                ['overview', 'pageWidgets.categoryOverview', true],
+                ['homora', 'pageWidgets.groupHomora', false],
+              ] as const
+            ).map(([id, heading, overview]) => {
+              const group = visibleLocal.filter(
+                ([, entry]) => (entry.category === 'overview') === overview,
+              );
+              return group.length === 0 ? null : (
+                <section
+                  key={id}
+                  aria-labelledby={`pw-group-${id}`}
+                  className="flex flex-col gap-2"
+                >
+                  <h3
+                    id={`pw-group-${id}`}
+                    className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                  >
+                    {t(heading)}
+                  </h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.map(([type, option]) => renderLocalOption(type, option))}
+                  </div>
+                </section>
+              );
+            })}
+
+          {!showRecentOnly && visibleConnections.length > 0 && (
+            <section aria-labelledby="pw-group-connections" className="flex flex-col gap-2">
+              <h3
+                id="pw-group-connections"
+                className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+              >
+                {t('pageWidgets.groupConnections')}
+              </h3>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleConnections.map((connection) => renderConnectionOption(connection))}
+              </div>
+            </section>
+          )}
+
+          {!hasResults && (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
+              <p className="text-sm text-muted-foreground">{t('pageWidgets.noMatch')}</p>
+              {isSearching && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setQuery('')}>
+                  {t('pageWidgets.clearSearch')}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

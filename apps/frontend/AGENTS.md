@@ -12,7 +12,13 @@ infrastructure APIs directly.
   (`scripts/test/design-tokens.test.mjs` fails on them).
 - First load uses a skeleton from `src/components/skeletons.tsx`; actions use a disabled button
   with a spinner; polling keeps the content on screen.
-- `pages/` compose routes, `features/<name>/` own one capability, `components/`, `hooks/` and
-  `lib/` hold only what several capabilities share. Shared folders never import features or pages,
-  and features never import pages.
-- Read JSON answers with `readJson` from `src/lib/response.ts`, never `response.json() as Type`.
+- Routes live in `src/app-routes.tsx`; old URLs keep redirecting. `pages/` compose routes,
+  `features/<domain>/` own one of eight domains that import only the lower ones (`webDomains` in
+  `oxlint.config.ts`), and `components/`, `hooks/`, `lib/` hold what several domains share. Shared
+  folders never import features or pages, and features never import pages.
+- Call the API with `api.request(contract, …)` from `src/lib/api-client.ts`; shared server state
+  goes through `useApiQuery` and `invalidate` in `src/lib/server-state.ts`
+  ([ADR 0051](../../docs/decisions/0051-frontend-server-state-and-routing.md)). Never call `fetch`
+  directly or write `response.json() as Type`. Test doubles answer what the contract declares.
+- A screen's text goes in its domain's `messages/` file, in English and Brazilian Portuguese in the
+  same file; shared words and API errors stay in `@homora/i18n`.

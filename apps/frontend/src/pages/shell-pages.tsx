@@ -1,0 +1,154 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
+import { t } from '@/i18n';
+import { SectionSkeleton } from '@/components/skeletons';
+import { HomePage } from '@/pages/home-page';
+import { MaintenancePage } from '@/pages/maintenance-page';
+import { ServiceDetailPage } from '@/pages/service-detail-page';
+import { ServicesPage } from '@/pages/services-page';
+import { useShell } from '@/pages/shell-context';
+import { routeId } from '@/pages/route-id';
+
+/** What each shell route shows; the rarely used pages load when first opened. */
+const SettingsPage = lazy(() =>
+  import('@/pages/settings-page').then((module) => ({ default: module.SettingsPage })),
+);
+const Agents = lazy(() =>
+  import('@/features/agents/agents').then((module) => ({ default: module.Agents })),
+);
+const AccountPage = lazy(() =>
+  import('@/pages/account-page').then((module) => ({ default: module.AccountPage })),
+);
+const ProbesPage = lazy(() =>
+  import('@/pages/probes-page').then((module) => ({ default: module.ProbesPage })),
+);
+const ActivityPage = lazy(() =>
+  import('@/pages/activity-page').then((module) => ({ default: module.ActivityPage })),
+);
+const IntegrationsPage = lazy(() =>
+  import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
+);
+
+function Section({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<SectionSkeleton label={t('common.loading')} />}>{children}</Suspense>;
+}
+
+export function HomeRoute() {
+  const { data, browse, navigate } = useShell();
+  return (
+    <HomePage
+      data={data}
+      browse={browse}
+      navigate={navigate}
+      onEditService={(id, formSection) =>
+        navigate(`/manage/services/${id}/edit`, false, { section: formSection })
+      }
+    />
+  );
+}
+
+export function MaintenanceRoute() {
+  const { data, browse, navigate } = useShell();
+  return <MaintenancePage data={data} browse={browse} navigate={navigate} />;
+}
+
+/** The Services view; the new and edit routes open the card form over it. */
+export function ServicesRoute() {
+  const shell = useShell();
+  const location = useLocation();
+  const creating = Boolean(useMatch('/manage/services/new'));
+  const editing = routeId(useParams().id);
+  return (
+    <ServicesPage
+      data={shell.data}
+      browse={shell.browse}
+      focusRequest={shell.focusRequest}
+      onFocusHandled={shell.clearFocusRequest}
+      formRoute={creating ? 'new' : editing}
+      formSection={location.state?.section === 'access' ? 'access' : undefined}
+      navigate={shell.navigate}
+      onAddService={shell.addService}
+    />
+  );
+}
+
+export function ServiceDetailRoute() {
+  const { data, navigate } = useShell();
+  const id = routeId(useParams().id) ?? 0;
+  return (
+    <ServiceDetailPage
+      key={id}
+      id={id}
+      services={data.services}
+      loaded={data.loaded}
+      statuses={data.statuses}
+      blockedIds={data.blockedIds}
+      navigate={navigate}
+    />
+  );
+}
+
+export function IntegrationsRoute() {
+  const { data } = useShell();
+  return (
+    <Section>
+      <IntegrationsPage onImported={data.refresh} />
+    </Section>
+  );
+}
+
+export function SettingsRoute() {
+  const { data } = useShell();
+  return (
+    <Section>
+      <SettingsPage onImported={data.refresh} />
+    </Section>
+  );
+}
+
+export function AccountRoute() {
+  const { profile } = useShell();
+  return (
+    <Section>
+      <AccountPage
+        profile={profile.profile}
+        failed={profile.failed}
+        onProfileChange={profile.setProfile}
+      />
+    </Section>
+  );
+}
+
+export function AgentsRoute() {
+  const { data, token, setToken } = useShell();
+  const routerNavigate = useNavigate();
+  return (
+    <Section>
+      <Agents
+        services={data.services}
+        onApplied={data.refresh}
+        token={token}
+        setToken={setToken}
+        onSetupConnection={(draft) =>
+          routerNavigate('/manage/integrations', { state: { connectionDraft: draft } })
+        }
+      />
+    </Section>
+  );
+}
+
+export function ProbesRoute() {
+  return (
+    <Section>
+      <ProbesPage />
+    </Section>
+  );
+}
+
+export function ActivityRoute() {
+  return (
+    <Section>
+      <ActivityPage />
+    </Section>
+  );
+}

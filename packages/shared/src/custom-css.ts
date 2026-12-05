@@ -8,14 +8,16 @@ export const CUSTOM_CSS_KEY = 'custom_css';
 export const CUSTOM_CSS_ENABLED_KEY = 'custom_css_enabled';
 export const CUSTOM_CSS_PATH = '/api/appearance/custom.css';
 
-export type CustomCssProblem =
-  | 'too-large'
-  | 'control-characters'
-  | 'markup'
-  | 'import'
-  | 'external-url'
-  | 'script'
-  | 'unbalanced';
+export const CUSTOM_CSS_PROBLEMS = [
+  'too-large',
+  'control-characters',
+  'markup',
+  'import',
+  'external-url',
+  'script',
+  'unbalanced',
+] as const;
+export type CustomCssProblem = (typeof CUSTOM_CSS_PROBLEMS)[number];
 
 /** Comments dropped and escapes decoded, so `@\69mport` or `u\72l(` cannot slip past the checks. */
 function normalise(css: string): string {

@@ -13,7 +13,10 @@ it('shows unread events and marks one read without opening the service', async (
   setLocale('en');
   let unread = 1;
   const fetcher = vi.fn(async (_url: string, options?: RequestInit) => {
-    if (options?.method === 'POST') unread = 0;
+    if (options?.method === 'POST') {
+      unread = 0;
+      return new Response(JSON.stringify({ ok: true }));
+    }
     return new Response(
       JSON.stringify({
         unread,
@@ -73,7 +76,10 @@ it('shows deleted services without a link and marks all notifications as read', 
   vi.stubGlobal(
     'fetch',
     vi.fn(async (_url: string, options?: RequestInit) => {
-      if (options?.method === 'POST') unread = 0;
+      if (options?.method === 'POST') {
+        unread = 0;
+        return new Response(JSON.stringify({ ok: true }));
+      }
       return new Response(
         JSON.stringify({
           unread,

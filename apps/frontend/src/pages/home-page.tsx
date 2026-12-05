@@ -1,23 +1,23 @@
 import type { Service } from '@homora/shared';
-import { WidgetStatusFilterContext } from '@/features/widgets/widget-host';
+import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-host';
 import { LoadErrorAlert } from '@/components/load-error-alert';
-import { ServiceDrawer } from '@/features/services/service-drawer';
-import { ServicesEmpty } from '@/features/services/services-empty';
+import { ServiceDrawer } from '@/features/catalog/service-drawer';
+import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { SectionSkeleton } from '@/components/skeletons';
-import { StaleStatusAlert } from '@/features/services/stale-status-alert';
-import type { StatusFilter } from '@/features/dashboard/status-filter-model';
-import type { BrowseState } from '@/features/dashboard/use-browse-state';
+import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
+import type { StatusFilter } from '@/features/workspace/status-filter-model';
+import type { BrowseState } from '@/features/workspace/use-browse-state';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
-import { detailsFor } from '@/features/home/details-props';
-import { HealthPill } from '@/features/dashboard/health-pill';
-import { OnboardingCard } from '@/features/onboarding/onboarding-card';
-import { useDetailsSelection } from '@/features/home/use-details-selection';
-import { useHomeArea } from '@/features/dashboard/use-home-area';
-import { summaryContent } from '@/features/summary/summary-content';
-import { SummaryBoard } from '@/features/summary/summary-board';
+import { detailsFor } from '@/features/workspace/home/details-props';
+import { HealthPill } from '@/features/workspace/health-pill';
+import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
+import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
+import { useHomeArea } from '@/features/workspace/use-home-area';
+import { summaryContent } from '@/features/workspace/summary/summary-content';
+import { SummaryBoard } from '@/features/workspace/summary/summary-board';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
-import type { useServices } from '@/features/services/use-services';
+import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
 
 type Props = {

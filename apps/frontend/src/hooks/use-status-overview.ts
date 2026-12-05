@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { StatusOverview } from '@homora/shared';
-import { objectOf, readJson } from '@/lib/response';
+import { monitoring } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 import { usePolling } from './use-polling';
 
 /**
@@ -13,10 +14,8 @@ export function useStatusOverview(version = 0) {
   usePolling(
     async (signal) => {
       try {
-        const response = await fetch('/api/status-overview', { signal });
-        if (!response.ok) throw new Error();
-        const data = await readJson(response, objectOf<StatusOverview>({ incidents7d: 'number' }));
-        if (!signal.aborted && data && typeof data.incidents7d === 'number') setOverview(data);
+        const data = await api.request(monitoring.statusOverview, { signal });
+        if (!signal.aborted && typeof data.incidents7d === 'number') setOverview(data);
       } catch {
         /* Auxiliary: when it cannot be loaded the dashboard simply shows less. */
       }

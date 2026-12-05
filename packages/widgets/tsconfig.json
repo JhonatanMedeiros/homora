@@ -1,9 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist",
-    "declaration": true
+    "noEmit": true
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/ui/**", "src/**/*.tsx"]

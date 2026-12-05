@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ServiceStatus } from './monitoring/index.js';
+import type { ServiceStatus } from './modules/monitoring/index.js';
 import { MONITOR_STALE_MS, monitorHealthStatus, publishMonitorCycle } from './runtime.js';
 
 const rows = [] as Parameters<typeof publishMonitorCycle>[1];

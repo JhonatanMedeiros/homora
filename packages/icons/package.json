@@ -5,17 +5,19 @@
   "type": "module",
   "exports": {
     ".": {
+      "@homora/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./lucide": {
+      "@homora/source": "./src/lucide.ts",
       "types": "./dist/lucide.d.ts",
       "default": "./dist/lucide.js"
     },
     "./assets/*": "./assets/*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "typescript": "7.0.2"

@@ -12,7 +12,7 @@ import { FormError } from '@/components/form-error';
 import { Input } from '@homora/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { t, type MessageKey } from '@/i18n';
-import { SettingRow } from './setting-row';
+import { SettingRow } from '@/components/setting-row';
 
 type Props = {
   draft: Appearance;

@@ -9,22 +9,22 @@ import {
   ProtectionSummary,
   SecurityCard,
   type Protection,
-} from '@/features/account/account-overview';
-import { PasswordForm } from '@/features/account/password-form';
-import { ProfileForm } from '@/features/account/profile-form';
-import { PasskeysForm } from '@/features/account/passkeys-form';
-import { OidcPanel } from '@/features/account/oidc-panel';
-import { TwoFactorForm } from '@/features/account/two-factor-form';
-import { SignInActivity } from '@/features/account/sign-in-activity';
-import { SessionsList } from '@/features/account/sessions-list';
-import type { Profile } from '@/features/account/account-model';
-import { useOidcAccount } from '@/features/account/use-oidc';
+} from '@/features/settings/account/account-overview';
+import { PasswordForm } from '@/features/settings/account/password-form';
+import { ProfileForm } from '@/features/settings/account/profile-form';
+import { PasskeysForm } from '@/features/settings/account/passkeys-form';
+import { OidcPanel } from '@/features/settings/account/oidc-panel';
+import { TwoFactorForm } from '@/features/settings/account/two-factor-form';
+import { SignInActivity } from '@/features/settings/account/sign-in-activity';
+import { SessionsList } from '@/features/settings/account/sessions-list';
+import type { Profile } from '@/features/settings/account/account-model';
+import { useOidcAccount } from '@/features/settings/account/use-oidc';
 import {
   failed,
   passkeyAvailability,
   usePasskeyOrigins,
   usePasskeys,
-} from '@/features/account/use-passkeys';
+} from '@/features/settings/account/use-passkeys';
 import { t } from '@/i18n';
 
 type Panel = 'profile' | 'password' | 'twoFactor' | 'passkeys' | 'oidc';

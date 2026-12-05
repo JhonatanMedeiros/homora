@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link, matchPath, useLocation } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/page-header';
 import {
   Item,
@@ -9,7 +9,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@homora/ui/item';
-import { PublicStatusSettings } from '@/features/public-status/public-status-settings';
+import { PublicStatusSettings } from '@/features/monitoring/public-status/public-status-settings';
 import { SettingsSearch } from '@/features/settings/settings-search';
 import { AlertsSettings } from '@/features/settings/alerts-settings';
 import { HomeSettings } from '@/features/settings/home-settings';
@@ -22,7 +22,7 @@ import {
   settingsSections,
   type SettingsSection,
 } from '@/features/settings/sections';
-import { ConfigTransfer } from '@/features/transfer/config-transfer';
+import { ConfigTransfer } from '@/features/catalog/transfer/config-transfer';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 
@@ -32,8 +32,7 @@ import { t } from '@/i18n';
  * from the palette.
  */
 export function SettingsPage({ onImported }: { onImported: () => void | Promise<void> }) {
-  const { pathname } = useLocation();
-  const param = matchPath('/manage/settings/:section', pathname)?.params.section;
+  const param = useParams().section;
   const open: SettingsSection | null = isSettingsSection(param) ? param : null;
   // Wide screens always show a subpage; phones show the list until one is chosen.
   const current = open ?? 'appearance';

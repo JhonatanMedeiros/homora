@@ -1,7 +1,8 @@
 import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
-import { objectOf, readJson } from '@/lib/response';
+import { services } from '@homora/contracts';
+import { api } from '@/lib/api-client';
 
 export function useMonitoringDefaults() {
   const [allowPrivate, setAllowPrivate] = useState<boolean | null>(null);
@@ -9,12 +10,9 @@ export function useMonitoringDefaults() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/service-defaults', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error();
-        return readJson(response, objectOf<{ allowPrivate: boolean }>());
-      })
-      .then((data) => setAllowPrivate(data.allowPrivate === true))
+    api
+      .request(services.defaults, { signal: controller.signal })
+      .then((data) => setAllowPrivate(data.allowPrivate))
       .catch(() => {
         if (!controller.signal.aborted) setError(t('settings.monitoring.loadError'));
       });
@@ -24,12 +22,7 @@ export function useMonitoringDefaults() {
   async function change(next: boolean) {
     setError('');
     try {
-      const response = await fetch('/api/service-defaults', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ allowPrivate: next }),
-      });
-      if (!response.ok) throw new Error();
+      await api.request(services.setDefaults, { body: { allowPrivate: next } });
       setAllowPrivate(next);
       toast.success(t('settings.monitoring.saved'));
     } catch {

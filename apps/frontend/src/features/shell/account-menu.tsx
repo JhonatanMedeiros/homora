@@ -11,13 +11,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@homora/ui/dropdown-menu';
-import { initials, type Profile } from '@/features/account/account-model';
+import { initials, type Profile } from '@/features/settings/account/account-model';
 import { VersionMenuItem } from './version-menu-item';
 import { useBuildVersion } from '@/hooks/use-build-version';
 import { useTheme } from '@/hooks/use-theme';
-import { hasUpdate } from '@/features/releases/release-feed';
-import { useReleaseFeed } from '@/features/releases/use-release-feed';
-import { ReleasesDialog } from '@/features/releases/releases-dialog';
+import { hasUpdate } from '@/features/shell/releases/release-feed';
+import { useReleaseFeed } from '@/features/shell/releases/use-release-feed';
+import { ReleasesDialog } from '@/features/shell/releases/releases-dialog';
 import { t } from '@/i18n';
 
 type Props = {

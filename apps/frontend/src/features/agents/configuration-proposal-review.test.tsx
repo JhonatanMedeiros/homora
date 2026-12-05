@@ -15,8 +15,8 @@ it('warns that allowing private addresses for new cards widens what Homora reach
       }}
     />,
   );
-  expect(screen.getByText(/padrões de novos serviços|new service defaults/i)).toBeTruthy();
-  expect(screen.getByText(/rede privada\. isso amplia|widens what homora reaches/i)).toBeTruthy();
+  expect(screen.getByText(/padrões de novos serviços|new service defaults/iu)).toBeTruthy();
+  expect(screen.getByText(/rede privada\. isso amplia|widens what homora reaches/iu)).toBeTruthy();
 });
 
 it('does not warn when the proposal turns private addresses off', () => {
@@ -29,7 +29,7 @@ it('does not warn when the proposal turns private addresses off', () => {
       }}
     />,
   );
-  expect(screen.queryByText(/isso amplia|widens what homora reaches/i)).toBeNull();
+  expect(screen.queryByText(/isso amplia|widens what homora reaches/iu)).toBeNull();
 });
 
 it('labels alert thresholds and explains that only the listed widget fields change', () => {
@@ -49,9 +49,9 @@ it('labels alert thresholds and explains that only the listed widget fields chan
       }}
     />,
   );
-  expect(screen.getByText(/limites de alerta|alert thresholds/i)).toBeTruthy();
+  expect(screen.getByText(/limites de alerta|alert thresholds/iu)).toBeTruthy();
   expect(
-    screen.getByText(/falhas antes de um incidente|failed checks before an incident/i),
+    screen.getByText(/falhas antes de um incidente|failed checks before an incident/iu),
   ).toBeTruthy();
   rerender(
     <ManagedProposalChange
@@ -61,7 +61,7 @@ it('labels alert thresholds and explains that only the listed widget fields chan
       }}
     />,
   );
-  expect(screen.getByText(/só os campos abaixo mudam|only the fields below change/i)).toBeTruthy();
+  expect(screen.getByText(/só os campos abaixo mudam|only the fields below change/iu)).toBeTruthy();
 });
 
 it('marks an agent report as notifying and a public note as making it public', () => {
@@ -76,8 +76,8 @@ it('marks an agent report as notifying and a public note as making it public', (
       }}
     />,
   );
-  expect(screen.getByText(/notifica seus canais|notifies your channels/i)).toBeTruthy();
-  expect(screen.queryByText(/torna isto público|makes this public/i)).toBeNull();
+  expect(screen.getByText(/notifica seus canais|notifies your channels/iu)).toBeTruthy();
+  expect(screen.queryByText(/torna isto público|makes this public/iu)).toBeNull();
   rerender(
     <ManagedProposalChange
       diff={{
@@ -96,7 +96,7 @@ it('marks an agent report as notifying and a public note as making it public', (
       }}
     />,
   );
-  expect(screen.getByText(/torna isto público|makes this public/i)).toBeTruthy();
-  expect(screen.queryByText(/adicionada de forma privada|added privately/i)).toBeNull();
-  expect(screen.getByText(/abc123/)).toBeTruthy();
+  expect(screen.getByText(/torna isto público|makes this public/iu)).toBeTruthy();
+  expect(screen.queryByText(/adicionada de forma privada|added privately/iu)).toBeNull();
+  expect(screen.getByText(/abc123/u)).toBeTruthy();
 });

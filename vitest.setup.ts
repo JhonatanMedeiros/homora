@@ -53,6 +53,7 @@ function restore(snapshots: Snapshot[]) {
 }
 
 const hasDom = typeof document !== 'undefined';
+if (hasDom) (await import('@/test-server-state')).notifyInMicrotasks();
 let unexpectedFetches: string[] = [];
 beforeEach(() => {
   if (!hasDom) return;
@@ -62,7 +63,13 @@ beforeEach(() => {
     return Promise.reject(new Error(`Unexpected fetch: ${String(input)}`));
   });
 });
-afterEach(() => {
+afterEach(async () => {
+  // The web's server-state cache is a module singleton: a test must not see what the last one read.
+  if (hasDom) {
+    const { queryClient } = await import('@/lib/server-state');
+    await queryClient.cancelQueries();
+    queryClient.clear();
+  }
   if (unexpectedFetches.length > 0)
     throw new Error(`Unexpected fetches: ${unexpectedFetches.join(', ')}`);
 });

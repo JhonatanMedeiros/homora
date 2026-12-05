@@ -1,1 +1,1 @@
-export { ServiceDetailPage } from '@/features/uptime/service-detail-screen';
+export { ServiceDetailPage } from '@/features/monitoring/service-detail-screen';

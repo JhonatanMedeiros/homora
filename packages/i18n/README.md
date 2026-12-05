@@ -2,8 +2,9 @@
 
 This package contains Homora's application messages and server notification text. It has no runtime dependency on React, i18next or the integration SDK.
 
-- `src/messages/` groups frontend and API error messages by feature. Add each key and its interpolation placeholders to every language in the same file.
+- `src/messages/` holds the text every web screen shares (`core.ts`) and the API error messages (`api-errors.ts`). Add each key and its interpolation placeholders to every language in the same file.
 - `src/frontend-en.ts` and `src/frontend-pt-br.ts` assemble those catalogs. English defines the key type; Portuguese must provide the same keys.
+- The text of one web screen lives with its domain, in `apps/frontend/src/features/<domain>/messages/`: one file per capability with both languages, gathered by `en.ts` and `pt-BR.ts`. `apps/frontend/src/i18n/` joins them with this package.
 - `src/notifications.ts` contains the text sent to human-facing notification channels. The English reason codes intentionally remain stable.
 - `src/index.ts` defines supported language identifiers and labels.
 

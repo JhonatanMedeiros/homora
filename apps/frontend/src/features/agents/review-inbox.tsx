@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronLeft, ChevronRight, ListChecks, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,18 +18,11 @@ import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 import { parseDiff, proposalSummary, type Proposal, type Service } from './agent-model';
-import { ApproveButton } from './approve-button';
-import {
-  confirmCopy,
-  DETAIL_FOOTER_CLASS,
-  reviewEntries,
-  validity,
-  type ReviewEntry,
-} from './review-model';
-import { needsHold } from './proposal-risk';
+import { reviewEntries, validity, type ReviewEntry } from './review-model';
 import { RiskLabel } from './risk-label';
 import { shortcutAllowed } from './review-shortcuts';
 
+import { BatchDetail } from './batch-detail';
 type Filter = 'all' | 'low' | 'attention';
 const matches = (entry: ReviewEntry, filter: Filter) =>
   filter === 'all' || (filter === 'low' ? entry.risk === 'low' : entry.risk !== 'low');
@@ -196,19 +189,21 @@ export function ReviewInbox({
     </div>
   );
 
-  const detail = !selected ? null : selected.batchId ? (
-    <BatchDetail
-      key={selected.key}
-      entry={selected}
-      busy={busy}
-      now={now}
-      agentName={agentName}
-      onReview={(approve) => onReview(selected.batchId!, approve, true)}
-      renderBatchItem={renderBatchItem}
-    />
-  ) : (
-    renderProposal(selected.proposals[0])
-  );
+  const detail = selected ? (
+    selected.batchId ? (
+      <BatchDetail
+        key={selected.key}
+        entry={selected}
+        busy={busy}
+        now={now}
+        agentName={agentName}
+        onReview={(approve) => onReview(selected.batchId!, approve, true)}
+        renderBatchItem={renderBatchItem}
+      />
+    ) : (
+      renderProposal(selected.proposals[0])
+    )
+  ) : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -271,80 +266,5 @@ export function ReviewInbox({
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-/** A batch in full: every change it holds, decided together. */
-function BatchDetail({
-  entry,
-  busy,
-  now,
-  agentName,
-  onReview,
-  renderBatchItem,
-}: {
-  entry: ReviewEntry;
-  busy: boolean;
-  now?: number;
-  agentName: (id: string) => string;
-  onReview: (approve: boolean) => void;
-  renderBatchItem: (proposal: Proposal, open: boolean) => ReactNode;
-}) {
-  const first = entry.proposals[0];
-  const hold = needsHold(entry.risk);
-  const title = t('proposal.batchTitle', { count: entry.proposals.length });
-  // With a short batch every change is on screen, so nothing is approved without being seen.
-  const open = entry.proposals.length <= 3;
-  const copy =
-    entry.risk === 'destructive'
-      ? { title: t('proposal.confirmTitle'), description: t('proposal.confirmBatchBody') }
-      : confirmCopy(entry.risk, title);
-  return (
-    <article aria-label={title} className="flex min-w-0 flex-col">
-      <header className="flex flex-col gap-1.5 border-b px-4 py-4 lg:px-6">
-        <RiskLabel risk={entry.risk} />
-        <h3 className="font-label text-xl font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground">
-          {agentName(first.author)} · {validity(first, now, true)}
-        </p>
-        <p className="text-sm text-muted-foreground">{t('proposal.batchHint')}</p>
-      </header>
-      <ul className="flex flex-col divide-y px-4 py-4 lg:px-6">
-        {entry.proposals.map((item) => renderBatchItem(item, open))}
-      </ul>
-      <footer className={DETAIL_FOOTER_CLASS}>
-        {hold && (
-          <p className="mr-auto text-xs text-muted-foreground max-sm:basis-full">
-            {t('proposal.holdHint')}
-          </p>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          className="max-sm:flex-1"
-          disabled={busy}
-          onClick={() => onReview(false)}
-        >
-          <X data-icon="inline-start" />
-          {t('proposal.batchReject')}
-          <Kbd aria-hidden="true" className="max-lg:hidden">
-            R
-          </Kbd>
-        </Button>
-        <ApproveButton
-          confirm={hold}
-          {...copy}
-          variant={entry.risk === 'destructive' ? 'destructive' : 'default'}
-          disabled={busy || !entry.proposals.every((item) => item.state === 'pending')}
-          shortcut="a"
-          onApprove={() => onReview(true)}
-        >
-          <Check data-icon="inline-start" />
-          {hold
-            ? t('proposal.holdApprove')
-            : `${t('proposal.batchApprove')} (${entry.proposals.length})`}
-        </ApproveButton>
-      </footer>
-    </article>
   );
 }

@@ -5,12 +5,13 @@
   "type": "module",
   "exports": {
     ".": {
+      "@homora/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

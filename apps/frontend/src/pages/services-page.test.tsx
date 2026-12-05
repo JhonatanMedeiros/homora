@@ -5,7 +5,7 @@ import { HeaderStatusSlot } from '@/components/header-status-slot';
 import { MemoryRouter } from 'react-router';
 import { ServicesPage } from './services-page';
 import { setLocale } from '@/i18n';
-import type { useServices } from '@/features/services/use-services';
+import type { useServices } from '@/features/catalog/use-services';
 
 type Data = ReturnType<typeof useServices>;
 const service = {
@@ -46,6 +46,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  // A test that sets the screen width spies on matchMedia; the next one starts at the default.
+  vi.restoreAllMocks();
+  // The arrangement and widget column are remembered in the browser; each test starts fresh.
+  localStorage.clear();
 });
 
 const open = (formRoute: 'new' | number) =>

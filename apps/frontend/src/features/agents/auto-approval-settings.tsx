@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Switch } from '@homora/ui/switch';
 import {
@@ -6,53 +6,37 @@ import {
   AUTO_APPROVAL_HOURLY_LIMIT,
   type AutoApprovalCategory,
 } from '@homora/shared';
+import { agents } from '@homora/contracts';
 import { t } from '@/i18n';
-import { apiError } from '@/i18n/api-errors';
-import { objectOf, readJson } from '@/lib/response';
-
-const policyOf = objectOf<{ categories: AutoApprovalCategory[] }>({ categories: 'array' });
+import { api, apiErrorText } from '@/lib/api-client';
+import { setApiData, useApiQuery } from '@/lib/server-state';
 
 /** The agent's policy, loaded and saved through the server, which is the only source of truth. */
 function useAutoApprovalPolicy(agentId: string) {
-  const [categories, setCategories] = useState<AutoApprovalCategory[] | null>(null);
+  const where = { params: { id: agentId } };
+  const policy = useApiQuery(agents.autoApproval, where);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let current = true;
-    fetch(`/api/agents/${agentId}/auto-approval`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error();
-        const body = await readJson(response, policyOf);
-        if (current) setCategories(body.categories);
-        return null;
-      })
-      .catch(() => current && setError(t('agents.autoApprovalLoadError')));
-    return () => {
-      current = false;
-    };
-  }, [agentId]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const categories: AutoApprovalCategory[] | null = policy.data?.categories ?? null;
   async function toggle(category: AutoApprovalCategory, enabled: boolean) {
     if (!categories) return;
     const next = enabled
       ? [...categories, category]
       : categories.filter((value) => value !== category);
     setSaving(true);
-    setError(null);
-    const response = await fetch(`/api/agents/${agentId}/auto-approval`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ categories: next }),
-    }).catch(() => null);
-    const body: unknown = await response?.json().catch(() => null);
-    if (response?.ok) {
-      const saved = await readJson({ json: () => Promise.resolve(body) }, policyOf).catch(
-        () => null,
-      );
-      if (saved) setCategories(saved.categories);
-      else setError(t('agents.autoApprovalSaveError'));
-    } else setError(apiError(body, t('agents.autoApprovalSaveError')));
+    setSaveError(null);
+    try {
+      const saved = await api.request(agents.setAutoApproval, {
+        ...where,
+        body: { categories: next },
+      });
+      setApiData(agents.autoApproval, where, () => saved);
+    } catch (error) {
+      setSaveError(apiErrorText(error, t('agents.autoApprovalSaveError')));
+    }
     setSaving(false);
   }
+  const error = policy.isError ? t('agents.autoApprovalLoadError') : saveError;
   return { categories, saving, error, toggle };
 }
 

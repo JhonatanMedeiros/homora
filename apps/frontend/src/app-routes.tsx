@@ -1,0 +1,115 @@
+import {
+  matchRoutes,
+  Navigate,
+  useLocation,
+  useRoutes,
+  type Params,
+  type RouteObject,
+} from 'react-router';
+import type { Tab } from '@/features/shell/app-nav';
+import { isSettingsSection, settingsPath } from '@/features/settings/sections';
+import { GoAlias } from '@/pages/go-alias';
+import {
+  AccountRoute,
+  ActivityRoute,
+  AgentsRoute,
+  HomeRoute,
+  IntegrationsRoute,
+  MaintenanceRoute,
+  ProbesRoute,
+  ServiceDetailRoute,
+  ServicesRoute,
+  SettingsRoute,
+} from '@/pages/shell-pages';
+import { routeId } from '@/pages/route-id';
+import { ShellLayout } from '@/pages/shell-layout';
+import { type ShellPlace } from '@/pages/shell-context';
+
+/** What the shell shows for a route; `valid` rejects parameters that name nothing. */
+type Place = { tab: Tab; detail?: boolean; valid?: (params: Params) => boolean };
+const place = (tab: Tab, more: Omit<Place, 'tab'> = {}): Place => ({ tab, ...more });
+const hasId = (params: Params) => routeId(params.id) !== null;
+
+/**
+ * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
+ * between them (Services and its card form, or two settings sections) keeps the page mounted.
+ */
+const shellRoutes: (RouteObject & { handle: Place })[] = [
+  { index: true, element: <HomeRoute />, handle: place('home') },
+  { path: 'services', element: <ServicesRoute />, handle: place('services') },
+  { path: 'manage/services/new', element: <ServicesRoute />, handle: place('services') },
+  {
+    path: 'manage/services/:id/edit',
+    element: <ServicesRoute />,
+    handle: place('services', { valid: hasId }),
+  },
+  {
+    path: 'services/:id',
+    element: <ServiceDetailRoute />,
+    handle: place('services', { detail: true, valid: hasId }),
+  },
+  { path: 'maintenance', element: <MaintenanceRoute />, handle: place('maintenance') },
+  {
+    path: 'manage/probes',
+    element: <ProbesRoute />,
+    handle: place('probes'),
+  },
+  { path: 'manage/integrations', element: <IntegrationsRoute />, handle: place('integrations') },
+  { path: 'manage/agents', element: <AgentsRoute />, handle: place('agents') },
+  {
+    path: 'manage/activity',
+    element: <ActivityRoute />,
+    handle: place('activity'),
+  },
+  { path: 'account', element: <AccountRoute />, handle: place('account') },
+  { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
+  {
+    path: 'manage/settings/:section',
+    element: <SettingsRoute />,
+    handle: place('settings', { valid: (params) => isSettingsSection(params.section) }),
+  },
+  { path: 'manage/settings/*', handle: place('settings', { valid: () => false }) },
+  { path: '*', handle: place('services', { valid: () => false }) },
+];
+
+/** Old links keep working: each moved place redirects to where it lives now. */
+const legacyRedirects: RouteObject[] = [
+  // Services and groups are managed on the Services view (Organize); the old list is gone.
+  { path: '/manage', element: <Navigate replace to="/manage/integrations" /> },
+  { path: '/manage/services', element: <Navigate replace to="/services" /> },
+  // The account used to be a management tab.
+  { path: '/manage/account', element: <Navigate replace to="/account" /> },
+  // Docker discovery now lives under Integrations; alerts are one page.
+  { path: '/manage/settings/discovery', element: <Navigate replace to="/manage/integrations" /> },
+  ...['notifications', 'monitoring'].map((old) => ({
+    path: `/manage/settings/${old}`,
+    element: <Navigate replace to={settingsPath('alerts')} />,
+  })),
+];
+
+/** Where a path sits in the shell. */
+function shellPlace(pathname: string): ShellPlace {
+  const match = matchRoutes(shellRoutes, pathname)?.at(-1);
+  const found = (match?.route.handle as Place | undefined) ?? place('services');
+  return {
+    tab: found.tab,
+    detail: found.detail ?? false,
+    valid: Boolean(match) && (found.valid?.(match?.params ?? {}) ?? true),
+  };
+}
+
+type Session = { onLogout: () => void; token: string; setToken: (token: string) => void };
+
+function Shell(session: Session) {
+  const { pathname } = useLocation();
+  return <ShellLayout {...session} place={shellPlace(pathname)} />;
+}
+
+/** The signed-in application: aliases, the legacy redirects and the shell with its pages. */
+export function AppRoutes(session: Session) {
+  return useRoutes([
+    { path: '/go/*', element: <GoAlias /> },
+    ...legacyRedirects,
+    { path: '/', element: <Shell {...session} />, children: shellRoutes },
+  ]);
+}

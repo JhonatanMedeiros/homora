@@ -14,8 +14,15 @@ const mocksModules = globSync(include, {
   .filter((file) => /\bvi\.(mock|doMock)\(/.test(readFileSync(file, 'utf8')))
   .map((file) => file.split('\\').join('/'));
 
+// Workspace packages are read from source (`@homora/source` in their exports), so tests never
+// depend on a stale or missing `dist`. The other conditions are Vite's defaults.
+const sourceCondition = '@homora/source';
 const shared = {
-  resolve: { alias: { '@': fileURLToPath(new URL('./apps/frontend/src', import.meta.url)) } },
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./apps/frontend/src', import.meta.url)) },
+    conditions: [sourceCondition, 'module', 'browser', 'development|production'],
+  },
+  ssr: { resolve: { conditions: [sourceCondition, 'module', 'node', 'development|production'] } },
   test: { setupFiles: ['./vitest.setup.ts'], testTimeout: 15_000 },
 };
 

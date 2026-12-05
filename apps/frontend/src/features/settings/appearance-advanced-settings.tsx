@@ -4,7 +4,7 @@ import type { Appearance, BackgroundImage, ImagePosition } from '@homora/shared'
 import { Button } from '@homora/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { SettingRow } from './setting-row';
+import { SettingRow } from '@/components/setting-row';
 import { Slider } from '@homora/ui/slider';
 import { Switch } from '@homora/ui/switch';
 import { Spinner } from '@homora/ui/spinner';

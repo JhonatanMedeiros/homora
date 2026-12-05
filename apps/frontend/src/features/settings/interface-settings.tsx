@@ -8,7 +8,7 @@ import { locales, t, useI18n } from '@/i18n';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomCssSettings } from './custom-css-settings';
 import { InterfaceStyleSettings } from './interface-style-settings';
-import { SettingRow, SettingsGroup } from './setting-row';
+import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
 /** Rarely changed settings, folded away. Opens by itself when sent here to fix broken custom CSS. */
 function AdvancedSettings() {

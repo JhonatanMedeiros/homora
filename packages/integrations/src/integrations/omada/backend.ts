@@ -55,11 +55,12 @@ const MESSAGES: Record<OmadaErrorKind, string> = {
   unavailable: 'Could not query Omada.',
 };
 export class OmadaError extends Error {
-  constructor(
-    readonly kind: OmadaErrorKind,
-    readonly retryAfterSeconds?: number,
-  ) {
+  readonly kind: OmadaErrorKind;
+  readonly retryAfterSeconds?: number;
+  constructor(kind: OmadaErrorKind, retryAfterSeconds?: number) {
     super(MESSAGES[kind]);
+    this.kind = kind;
+    this.retryAfterSeconds = retryAfterSeconds;
     this.name = 'OmadaError';
   }
 }

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../App';
 import { apiError, formatNumber, getLocale, setLocale, t, tOr } from './index';
+import { en as shared } from '@homora/i18n/frontend';
+import { englishDomains, portugueseDomains } from './domain-catalogs';
 import { en } from './en';
 import { ptBR } from './pt-br';
 
@@ -20,6 +22,20 @@ it('maintains the same keys in English and Portuguese, without empty text', () =
   expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
   for (const dictionary of [en, ptBR])
     for (const [key, value] of Object.entries(dictionary)) expect(value, key).not.toBe('');
+});
+
+it('keeps each domain catalog complete in both languages, with no key owned twice', () => {
+  for (const [domain, english] of Object.entries(englishDomains)) {
+    const portuguese = portugueseDomains[domain as keyof typeof portugueseDomains];
+    expect({ domain, keys: new Set(Object.keys(portuguese)) }).toEqual({
+      domain,
+      keys: new Set(Object.keys(english)),
+    });
+  }
+  const owned = [shared, ...Object.values(englishDomains)].flatMap((catalog) =>
+    Object.keys(catalog),
+  );
+  expect(owned.filter((key, index) => owned.indexOf(key) !== index)).toEqual([]);
 });
 
 it('maintains the same {name} placeholders in both languages', () => {
@@ -66,7 +82,10 @@ it('translates known API messages when in English or Portuguese', () => {
 });
 
 it('has translations for all backend error codes', () => {
-  const source = readFileSync(resolve(__dirname, '../../../backend/src/api-error.ts'), 'utf8');
+  const source = readFileSync(
+    resolve(__dirname, '../../../backend/src/core/http/errors.ts'),
+    'utf8',
+  );
   const codes = [...source.matchAll(/^ {2}'([a-z-]+)':/gm)].map((match) => match[1]);
   expect(codes.length).toBeGreaterThan(40);
   for (const code of codes) {

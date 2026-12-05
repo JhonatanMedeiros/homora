@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ProposalCard } from './proposal-card';
-import { connectionDraft } from '@/features/connections/connection-model';
+import { connectionDraft } from '@/features/integrations/connection-model';
 
 afterEach(cleanup);
 it('shows security-relevant card settings for review', () => {

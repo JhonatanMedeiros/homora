@@ -3,11 +3,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router';
-import { useBrowseState, type BrowseState } from '@/features/dashboard/use-browse-state';
+import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
 import { HomePage } from './home-page';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import { setLocale } from '@/i18n';
-import type { useServices } from '@/features/services/use-services';
+import type { useServices } from '@/features/catalog/use-services';
 
 type Data = ReturnType<typeof useServices>;
 const service = (id: number, name: string, pinned = false) => ({

@@ -75,10 +75,14 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 
 ## Structure
 
-- `apps/frontend` (React, Vite, Tailwind v4, shadcn/ui) and `apps/backend` (Fastify API, Proxmox,
-  MCP).
-- `packages/`: `ui` (shadcn primitives), `db` (SQLite schema and migrations), `shared` (contracts
-  and validation), `device-contract` (what the device apps read), `utils`, `integrations` (SDK), `widgets` (local widgets), `i18n`, `icons`.
+- `apps/frontend` (React, Vite, Tailwind v4, shadcn/ui; eight feature domains under
+  `src/features/`) and `apps/backend` (Fastify API and MCP: `src/core/` and one vertical slice per
+  capability under `src/modules/`); `apps/agent` is the discovery agent that pushes Docker state
+  and remote checks.
+- `packages/`: `contracts` (typed HTTP routes shared by both apps), `ui` (shadcn primitives), `db`
+  (SQLite schema and migrations), `shared` (domain types and validation), `checks` (monitoring
+  probes), `device-contract` (what the device apps read), `utils`, `integrations` (SDK), `widgets`
+  (local widgets), `i18n`, `icons`, `design-tokens`.
 - `scripts/`: backup, scaffolding, CI and their tests.
 - `clients/`: Android phone app (pnpm workspace) and Wear OS app (Gradle); root commands do not build APKs
   (see [clients/README.md](clients/README.md)).

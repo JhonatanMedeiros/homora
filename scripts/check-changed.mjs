@@ -27,10 +27,9 @@ if (changed.length === 0) {
   process.exit(0);
 }
 
-const { checks, typed } = staticChecks(changed);
+const { checks } = staticChecks(changed);
 finish(await Promise.all(checks));
-// The tests import the compiled workspace packages; the type check has already built them.
-if (!typed) finish([await run('build packages', 'node', ['scripts/ci/build-packages.mjs'])]);
+// Tests read workspace packages from source (`@homora/source`), so nothing needs building first.
 
 const scriptTests = readdirSync('scripts/test')
   .filter((file) => file.endsWith('.test.mjs'))

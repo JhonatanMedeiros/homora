@@ -7,10 +7,13 @@ persistence. Module map: [architecture](../../docs/architecture.md#module-map).
   payloads and external responses. Use strict schemas at HTTP boundaries, never `as`.
 - HTTP routes and MCP tools return explicit DTOs, never database rows. Errors carry safe messages
   without credentials, headers or payloads.
-- `routes/` parses, authorizes and translates; business rules live in the capability folder.
-  Import capability folders that have an `index.ts` through it; oxlint enforces this.
-- SQL stays in capability modules, not in routes, and new or moved queries validate their rows
-  ([ADR 0041](../../docs/decisions/0041-data-access-and-capability-folders.md)).
+- `src/core/` holds what every module shares (HTTP plumbing, access guard, events, registries,
+  vault, audit, network policy); it never imports `src/modules/`.
+- Each domain lives in `src/modules/<domain>/` with its routes (`*.routes.ts`), MCP tools
+  (`*.mcp.ts`) and proposal handlers (`*.proposals.ts`). Other code imports a module only through
+  its `index.ts`; oxlint enforces this ([ADR 0049](../../docs/decisions/0049-backend-vertical-modules-and-registries.md)).
+- Every route declares `config.access`; a route without it stops the application.
+- Routes parse, authorize and translate; SQL and business rules stay in the module's other files.
 - External calls use the shared destination and transport policy: validated and pinned DNS, no
   redirects, TLS validation, timeouts and size limits. Private networks need explicit opt-in.
 - MCP runs over local stdio (which opens the database and vault directly) and stateless HTTP. Both

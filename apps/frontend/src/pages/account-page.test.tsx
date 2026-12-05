@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { setLocale } from '@/i18n';
-import type { Profile } from '@/features/account/account-model';
+import type { Profile } from '@/features/settings/account/account-model';
 import { AccountPage } from './account-page';
 
 beforeEach(() => setLocale('en'));
