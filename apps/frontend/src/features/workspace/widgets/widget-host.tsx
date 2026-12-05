@@ -34,7 +34,7 @@ import { ApiError, api } from '@/lib/api-client';
 
 /**
  * A widget source answer. Each widget owns the shape of its sources and the source contract passes
- * them through (ADR 0048), so the host hands the answer over as the widget declares it.
+ * them through (ADR 0052), so the host hands the answer over as the widget declares it.
  */
 const widgetData = <T,>(value: unknown) => value as T;
 

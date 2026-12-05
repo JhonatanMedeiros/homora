@@ -120,6 +120,9 @@ export const en = {
   'apiError.proposal-limit': 'The agent has reached its pending proposal limit.',
   'apiError.batch-conflict': 'The batch changes conflict. Nothing was applied.',
   'apiError.config-changed': 'The configuration changed. Review it again.',
+  'apiError.revert-superseded':
+    'This was changed again since it was approved, so it cannot be undone automatically.',
+  'apiError.revert-unsupported': 'This change cannot be undone automatically.',
   'apiError.invalid-weather-provider': 'Unsupported weather provider.',
   'apiError.weather-provider-keyless': 'This weather provider does not use an API key.',
   'apiError.invalid-weather-api-key': 'Provide a valid weather API key.',
@@ -251,6 +254,9 @@ export const ptBR = {
   'apiError.proposal-limit': 'O agente atingiu o limite de propostas pendentes.',
   'apiError.batch-conflict': 'As alterações do lote entram em conflito. Nada foi aplicado.',
   'apiError.config-changed': 'A configuração mudou. Revise novamente.',
+  'apiError.revert-superseded':
+    'Isso foi alterado de novo depois da aprovação, então não pode ser desfeito automaticamente.',
+  'apiError.revert-unsupported': 'Esta mudança não pode ser desfeita automaticamente.',
   'apiError.invalid-weather-provider': 'Provedor de clima não suportado.',
   'apiError.weather-provider-keyless': 'Este provedor de clima não usa chave de API.',
   'apiError.invalid-weather-api-key': 'Informe uma chave de API de clima válida.',

@@ -30,7 +30,7 @@ export type InboxItem = {
   id: number;
   serviceId: number | null;
   incidentId: number | null;
-  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up';
+  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up' | 'auto-approved';
   serviceName: string;
   confirmedAt: number;
   startedAt: number;
@@ -38,6 +38,8 @@ export type InboxItem = {
   reason: string | null;
   httpStatus: number | null;
   readAt: number | null;
+  /** The agent proposal an `auto-approved` entry applied, for its Undo (ADR 0048). */
+  proposalId?: string | null;
   /** Monitored without a dashboard card. */
   probe?: boolean;
 };

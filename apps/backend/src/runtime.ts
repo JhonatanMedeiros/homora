@@ -49,7 +49,7 @@ export function createRuntime(
     sqlite,
     configuration,
     (connectionId) => events.publish('connection.deleted', { connectionId }),
-    (serviceId, incidentId) => events.publish('incident.resolved', { serviceId, incidentId }),
+    (write) => events.publish('incident.proposed', write),
   );
   const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust);
   return {

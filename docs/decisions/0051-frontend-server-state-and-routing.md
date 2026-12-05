@@ -13,7 +13,7 @@ catalogs far from the components that show it.
 ## Decision
 
 - **Server state lives in `@tanstack/react-query`**, over the typed client of
-  [ADR 0048](0048-typed-http-contracts-and-route-access.md). A query key is derived from the
+  [ADR 0052](0052-typed-http-contracts-and-route-access.md). A query key is derived from the
   contract: `[path, params, query]`, so invalidating a contract refreshes every reading of it.
   Mutations invalidate what they change, and polling uses `refetchInterval`. Every other API call
   goes through the same client; only Better Auth endpoints, which are not Homora contracts, and the

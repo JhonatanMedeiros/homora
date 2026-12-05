@@ -34,16 +34,24 @@ export const publicVisibilityChangeSchema = z
   .object({ serviceId: id, isPublic: z.boolean() })
   .strict();
 
-/**
- * An agent proposes a note on an existing incident. It is always private: publishing is a person's
- * decision (ADR 0044), so `isPublic` is not part of the change.
- */
+/** An agent proposes a note on an existing incident. */
 export const incidentUpdateChangeSchema = z
   .object({
     serviceId: id,
     incidentId: id,
     phase: z.enum(INCIDENT_PHASES),
     message: incidentMessageSchema,
+    // Publishing needs public-status:propose (ADR 0048).
+    isPublic: z.boolean().optional(),
+  })
+  .strict();
+/** Opens a manual incident with its first update, as "Report incident" does (ADR 0048). */
+export const incidentReportChangeSchema = z
+  .object({
+    serviceId: id,
+    phase: z.enum(INCIDENT_PHASES).exclude(['resolved']),
+    message: incidentMessageSchema,
+    isPublic: z.boolean().optional(),
   })
   .strict();
 
@@ -92,11 +100,26 @@ export const incidentUpdateProposal = defineProposalHandler({
     createIncidentUpdateStore(db).add(
       change.serviceId,
       change.incidentId,
-      { phase: change.phase, message: change.message, isPublic: false },
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
       `agent:${authorId}`,
       () => {},
     );
     return change.incidentId;
+  },
+});
+
+export const incidentReportProposal = defineProposalHandler({
+  kind: 'incident-report',
+  change: incidentReportChangeSchema,
+  independent: () => true,
+  apply(db, change, authorId) {
+    // The review records its own audit entry (auditManagedChange), with the person who approved.
+    return createIncidentUpdateStore(db).report(
+      change.serviceId,
+      { phase: change.phase, message: change.message, isPublic: change.isPublic ?? false },
+      `agent:${authorId}`,
+      () => {},
+    ).incident.id;
   },
 });
 

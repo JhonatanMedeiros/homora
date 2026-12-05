@@ -32,6 +32,8 @@ export type SummaryEdit = {
 };
 
 /** Reads the Summary of each page and saves one edit of it at a time. */
+const fail = (code: Failure) => ({ ok: false as const, code });
+
 export function createSummaryLayouts(sqlite: DatabaseSync) {
   const db = syncDatabase(sqlite);
   const items = () =>
@@ -98,10 +100,11 @@ export function createSummaryLayouts(sqlite: DatabaseSync) {
   const widgets = createPageWidgetStore(sqlite);
 
   /**
-   * Saves one edit made from `revision` (0 for a page never customized): removes widgets, creates
-   * the new ones and stores the arrangement, all or nothing.
+   * Applies one edit made from `revision` (0 for a page never customized) inside the caller's
+   * transaction: removes widgets, creates the new ones and stores the arrangement. On failure the
+   * caller rolls back, so nothing partial survives.
    */
-  function save(pageId: number, edit: SummaryEdit): SummarySaveResult {
+  function apply(pageId: number, edit: SummaryEdit): SummarySaveResult {
     const layout = parseSummaryLayout({ desktop: edit.desktop, phone: edit.phone });
     const add = edit.add ?? [];
     const remove = edit.remove ?? [];
@@ -113,12 +116,7 @@ export function createSummaryLayouts(sqlite: DatabaseSync) {
       add.some((widget) => !Number.isInteger(widget.id) || widget.id >= 0)
     )
       return { ok: false, code: 'invalid-summary-layout' };
-    sqlite.exec('BEGIN IMMEDIATE');
-    try {
-      const fail = (code: Failure) => {
-        sqlite.exec('ROLLBACK');
-        return { ok: false as const, code };
-      };
+    {
       if (!sqlite.prepare('SELECT id FROM pages WHERE id=?').get(pageId))
         return fail('page-not-found');
       const current = db
@@ -168,13 +166,22 @@ export function createSummaryLayouts(sqlite: DatabaseSync) {
       if (invalid || tooSmall) return fail('invalid-summary-layout');
       write(pageId, settled);
       sqlite.prepare('UPDATE config_version SET version=version+1 WHERE id=1').run();
-      sqlite.exec('COMMIT');
-    } catch (error) {
-      sqlite.exec('ROLLBACK');
-      throw error;
     }
     return { ok: true, layout: list().find((entry) => entry.pageId === pageId)! };
   }
 
-  return { list, save, write };
+  /** Saves one edit in its own transaction, all or nothing. */
+  function save(pageId: number, edit: SummaryEdit): SummarySaveResult {
+    sqlite.exec('BEGIN IMMEDIATE');
+    try {
+      const result = apply(pageId, edit);
+      sqlite.exec(result.ok ? 'COMMIT' : 'ROLLBACK');
+      return result;
+    } catch (error) {
+      sqlite.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  return { list, save, apply, write };
 }

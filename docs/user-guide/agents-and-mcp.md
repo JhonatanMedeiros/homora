@@ -51,6 +51,21 @@ The Agents page shows the time each proposal has left. The review period default
 minutes for new proposals. Expired proposals stay visible and an administrator can recreate them (batches together);
 recreating checks the original diff against the current configuration, may fail, and never applies a change.
 
+### Apply without review
+
+Off by default. In an agent's details, **Apply without review** lets its proposals in chosen categories apply as soon as
+they are made:
+
+- **Organization:** renaming pages and groups, ordering cards, adding tags and favorites.
+- **Acknowledgements:** acknowledging an incident nobody acknowledged yet.
+- **Layout:** arranging the Summary and setting group columns.
+
+Only changes Homora can undo exactly qualify. Deletions (including removing a tag or a favorite), credentials,
+connections, agents, publishing, incidents, widget settings and maintenance always wait for you, and so do reverts.
+Each agent gets at most 20 an hour; after that, proposals wait as usual. Every change applied this way appears in your
+notifications with **Undo**, which reverses it at once unless someone changed the same thing since. Changing the setting
+is recorded in Activity. See [ADR 0048](../decisions/0048-agent-reverts-auto-approval-and-incidents.md).
+
 ## Connect a client
 
 Homora supports local stdio and stateless Streamable HTTP, with the same tokens, scopes and approval rules. After creating
@@ -86,6 +101,8 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `services:read`                            | Services, pages, groups, favorites, status overview, trust metadata, tags, link types, public status, history and dependencies         |
 | `probes:read`, `probes:propose`            | Read standalone probes; propose probe changes for review                                                                               |
 | `incidents:read`, `incidents:propose`      | Read incidents and their updates; propose acknowledgements, mutes or private incident notes for review                                 |
+| `incidents:report`                         | `propose_incident_report`: open an incident by hand, which notifies your channels once you approve it                                  |
+| `public-status:propose`                    | Also needed for `isPublic: true` on incident notes and reports; the review says **Makes this public**                                  |
 | `organization:propose`                     | Propose pages, card tags, favorites and resource links                                                                                 |
 | `notifications:read`                       | Read notification channel metadata without credentials                                                                                 |
 | `agents:read`, `audit:read`                | Agent identities and paginated audit events, respectively                                                                              |
@@ -100,6 +117,9 @@ client and system user and grant minimum scopes. There are no infrastructure act
 
 | `discovery:read` | `list_discovery_suggestions`, `list_docker_push_sources`, `list_docker_push_suggestions`; `propose_discovered_card` and `propose_docker_push_card` also require `proposals:create` |
 | `hosts:read`, `hosts:propose` | `list_host_suggestions`, `propose_host_link` respectively (guest names are sensitive) |
+| `monitoring:propose` | `propose_monitor_settings` (alert thresholds), `propose_service_dependency` |
+| `layout:propose` | `propose_widget_config` (only the fields given change), `propose_summary_layout`, and `propose_group_change` with `op: "set-columns"` |
+| `settings:propose` | `propose_link_type`, `propose_service_defaults` (whether new cards may monitor private addresses; the review warns that this widens what Homora reaches) |
 
 Connection deletion proposals require human approval and remove the stored credentials. Remove
 card or page widgets and service host or resource links first. The review shows the name, type and
@@ -111,12 +131,39 @@ Existing tokens do not gain new scopes automatically.
 - Any proposal scope permits `list_proposals` and `get_proposal` for the identity's own proposals, and `withdraw_proposal`
   for its own unexpired pending ones (audited).
 - `get_group`, `list_group_services` and `get_service_status` require `services:read`.
+- With `services:read`, `list_services` accepts filters (`query`, `group`, `page`, `tag`, `status`) and `search` finds
+  services, groups, pages and tags by text (probes too with `probes:read`). `get_service_insights` returns uptime,
+  latency percentiles, failure reasons, the current failing streak and alert thresholds for 24h, 7d or 30d;
+  `get_monitoring_coverage` lists monitors whose state cannot be trusted (no target, stale, unknown, blocked or in
+  maintenance). `get_onboarding_status` and `get_homora_version` return the Getting started checklist and the running
+  version; release notes are not fetched for agents.
+- With `incidents:read`, `get_operational_summary` counts incidents opened and recovered over 24 hours or 7 days, and
+  `list_acknowledgements` shows which alerts a person acknowledged or muted. `list_maintenance` lists every monitor's
+  windows when `serviceId` is omitted.
+- With `widgets:read`, `get_widget_data` tells what a page widget shows: integration widgets return their connection
+  data (also needs `integrations:read`), monitoring widgets name the tools with the same data, and widgets that read
+  external sources (weather, feeds, public IP) are not fetched for agents. `list_integration_catalog`
+  (`integrations:read`) lists the integration types and their setup fields.
 - `agents:read` lists identities without tokens or hashes. `audit:read` gives paginated history without IP addresses or
   event details.
 - `list_proxmox_resources` returns aggregate data when exactly one Proxmox connection exists; with several, pick one via
   `list_integrations` and `get_integration_status` (`integrations:read`), which make read-only requests under the
   destination policy.
-- Docker discovery is off by default; see [Docker discovery](docker-discovery.md).
+- Docker discovery is off by default; see [Docker discovery](docker-discovery.md). With `discovery:read` and
+  `proposals:create`, `propose_discovered_cards` proposes up to 20 suggested cards in one review.
+
+## Trying a change first, prompts and resources
+
+- Most `propose_*` tools accept `dryRun: true`: Homora checks the change and returns what you would
+  review, and saves nothing. Proposals that read Docker or Proxmox first do not offer it.
+- Each saved proposal includes `reviewUrl`, the screen where you approve or reject it.
+- `propose_revert` asks you to undo a proposal you approved. Homora works out the exact reverse; if someone
+  changed the same thing since, or the change cannot be reversed exactly (deleting, creating, connections,
+  incidents), it says so and proposes nothing.
+- Clients that support MCP prompts offer ready-made workflows: `triage_incident`, `organize_home`,
+  `onboard_homelab` and `weekly_report`. They only guide the agent; every tool still checks scopes.
+- With `services:read`, clients can attach `homora://status/overview` and `homora://services/{id}`
+  as context.
 
 ## Proposals in detail
 

@@ -17,6 +17,7 @@ export {
 export { definitionOf, integrationTypeSchema, publicFieldShape } from './integration-fields.js';
 export { deleteConnectionRow } from './delete-connection.js';
 export { registerMcpIntegrationTools } from './integrations.mcp.js';
+export { registerMcpIntegrationReadTools } from './integration-read.mcp.js';
 export { registerMcpHostTools } from './hosts.mcp.js';
 export { registerIntegrationTools } from './integration-extensions.mcp.js';
 export {

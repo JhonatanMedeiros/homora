@@ -1,5 +1,5 @@
 import { formatDateTime, t, type MessageKey } from '@/i18n';
-import type { Diff } from './agent-model';
+import { managedTitle, type Diff } from './agent-model';
 import { MaintenanceReview } from '@/features/monitoring/maintenance-review';
 
 const labels: Record<string, MessageKey> = {
@@ -51,6 +51,22 @@ const labels: Record<string, MessageKey> = {
   host_node: 'hosts.node',
   host_vmid: 'managed.vmid',
   host_type: 'managed.type',
+  failureThreshold: 'managed.failureThreshold',
+  recoveryThreshold: 'managed.recoveryThreshold',
+  degradedLatencyMs: 'managed.degradedLatencyMs',
+  dependsOnId: 'managed.dependsOnId',
+  config: 'managed.config',
+  settings: 'managed.settings',
+  layout: 'managed.layout',
+  revision: 'managed.revision',
+  desktop: 'managed.desktop',
+  phone: 'managed.phone',
+  widgetId: 'managed.widgetId',
+  width: 'managed.width',
+  height: 'managed.height',
+  color: 'managed.color',
+  linkTypes: 'managed.linkTypes',
+  allowPrivate: 'field.allowPrivate',
 };
 const operations: Record<string, MessageKey> = {
   create: 'managed.create',
@@ -68,6 +84,8 @@ const operations: Record<string, MessageKey> = {
   ack: 'managed.ack',
   clear: 'managed.clear',
   'assign-group': 'managed.assignGroup',
+  'set-columns': 'managed.setColumns',
+  update: 'managed.update',
 };
 function Value({ value, field }: { value: unknown; field?: string }) {
   if (value == null) return <span>{t('proposal.empty')}</span>;
@@ -133,36 +151,13 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
           id?: unknown;
         })
       : null;
-  const title =
-    kind === 'pin'
-      ? 'proposal.managed.pin'
-      : kind === 'link'
-        ? 'proposal.managed.link'
-        : kind === 'acknowledgement'
-          ? 'proposal.managed.acknowledgement'
-          : kind === 'tag'
-            ? 'proposal.managed.tag'
-            : kind === 'probe'
-              ? 'proposal.managed.probe'
-              : kind === 'page'
-                ? 'proposal.managed.page'
-                : kind === 'group'
-                  ? 'proposal.managed.group'
-                  : kind === 'card-order'
-                    ? 'proposal.managed.card-order'
-                    : kind === 'widget'
-                      ? 'proposal.managed.widget'
-                      : kind === 'maintenance'
-                        ? 'proposal.managed.maintenance'
-                        : kind === 'host-link'
-                          ? 'proposal.managed.host-link'
-                          : kind === 'public-visibility'
-                            ? 'proposal.managed.public-visibility'
-                            : kind === 'incident-update'
-                              ? 'proposal.managed.incident-update'
-                              : kind === 'connection-delete'
-                                ? 'proposal.managed.connection-delete'
-                                : 'proposal.managed.connection-setup';
+  const title = managedTitle(kind);
+  const publishes =
+    (kind === 'incident-update' || kind === 'incident-report') &&
+    (diff.change?.change as { isPublic?: unknown } | undefined)?.isPublic === true;
+  const widensReach =
+    kind === 'service-defaults' &&
+    (diff.change?.change as { allowPrivate?: unknown } | undefined)?.allowPrivate === true;
   return (
     <div className="flex flex-col gap-3">
       <p className="font-label text-lg font-semibold">{t(title)}</p>
@@ -184,7 +179,16 @@ export function ManagedProposalChange({ diff }: { diff: Diff }) {
           />
         )}
       {kind === 'public-visibility' && <PublicVisibilityNote diff={diff} />}
-      {kind === 'incident-update' && <p>{t('proposal.managed.incidentNote')}</p>}
+      {diff.revertOf && <p>{t('managed.revertNote', { id: diff.revertOf })}</p>}
+      {kind === 'incident-update' && !publishes && <p>{t('proposal.managed.incidentNote')}</p>}
+      {kind === 'incident-report' && <p>{t('managed.incidentReportNote')}</p>}
+      {publishes && (
+        <p className="rounded-md border p-3 font-semibold">{t('managed.publishNote')}</p>
+      )}
+      {kind === 'widget-config' && <p>{t('managed.widgetConfigNote')}</p>}
+      {widensReach && (
+        <p className="rounded-md border p-3 font-semibold">{t('managed.privateDefaultNote')}</p>
+      )}
       {diff.before != null && (
         <section className="flex flex-col gap-2">
           <p className="font-semibold">{t('proposal.before')}</p>

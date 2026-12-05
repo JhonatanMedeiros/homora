@@ -1,6 +1,8 @@
 import { addService, createAccount, expectStatusCount } from '../support/actions.js';
 import { test } from '../support/fixtures.js';
 
+test.use({ monitoringTarget: true });
+
 test('shows a service online, then offline when its target stops', async ({ page, homora }) => {
   // The shortest check interval is 30 s and the monitor looks for due checks every 10 s, so going
   // offline takes about 35 s by design.

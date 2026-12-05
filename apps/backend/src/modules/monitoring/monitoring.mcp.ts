@@ -1,12 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { createIncidentStore } from './incidents.js';
-import { createMaintenanceStore } from './maintenance.js';
-import { createMonitorView } from './monitor-view.js';
-import { createObservationStore } from './observations.js';
 import { createProbeStore } from './probes.js';
 import { createTagStore, createServiceAttention } from '../services/index.js';
-import { countRow, pinRow, settingRow } from './operational-rows.js';
+import { pinRow, settingRow } from './operational-rows.js';
 import { registerMcpIncidentTools } from './incidents.mcp.js';
+import { statusOverview } from './status-overview.js';
 import type { McpToolContext } from '../agents/index.js';
 
 /** Explicit projections keep secrets, connection addresses and maintenance notes out of responses. */
@@ -79,40 +76,7 @@ export function registerMcpOperationalTools(
     async () => {
       if (!authorize('services:read')) return unauthorized();
       try {
-        const now = Date.now();
-        // Built on use. Registration must not require the incident tables: some callers
-        // construct the server against a partial database and never ask for this overview.
-        const monitorView = createMonitorView(db, {
-          observations: createObservationStore(db),
-          incidents: createIncidentStore(db),
-          maintenance: createMaintenanceStore(db),
-        });
-        const states = { available: 0, unavailable: 0, unknown: 0, degraded: 0, maintenance: 0 };
-        for (const row of monitorView.list({ audience: 'rest', now }).monitors) {
-          const state =
-            row.maintenanceWindow || row.state.reason === 'maintenance'
-              ? 'maintenance'
-              : row.degraded
-                ? 'degraded'
-                : row.state.status;
-          states[state] += 1;
-        }
-        // Window rows, not monitors: two overlapping windows on one monitor count as two.
-        const open = countRow.parse(
-          db
-            .prepare(
-              "SELECT COUNT(*) AS n FROM service_incidents WHERE ended_at IS NULL AND origin='automatic'",
-            )
-            .get(),
-        );
-        const maintenance = countRow.parse(
-          db
-            .prepare(
-              'SELECT COUNT(*) AS n FROM service_maintenance WHERE starts_at<=? AND ends_at>?',
-            )
-            .get(now, now),
-        );
-        return result({ states, openIncidents: open.n, activeMaintenance: maintenance.n });
+        return result(statusOverview(db));
       } catch (error) {
         return failed(error);
       }

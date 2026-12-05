@@ -77,6 +77,23 @@ it('queries only authorized non-Proxmox integrations through the controlled tran
         .prepare('SELECT last_test_at,last_test_result FROM integration_instances WHERE id=1')
         .get(),
     ).toEqual(beforeTest);
+    vi.mocked(getAuthorizedResponse).mockRejectedValueOnce(new Error('Timeout synthetic-canary'));
+    const timeout = await client.callTool({ name: 'test_connection', arguments: { id: 1 } });
+    vi.mocked(getAuthorizedResponse).mockResolvedValueOnce({
+      status: 200,
+      body: '{"synthetic-canary":',
+    });
+    const malformed = await client.callTool({ name: 'test_connection', arguments: { id: 1 } });
+    expect([timeout, malformed]).toEqual([
+      { isError: true, content: [{ type: 'text', text: 'The request could not be completed.' }] },
+      { isError: true, content: [{ type: 'text', text: 'The request could not be completed.' }] },
+    ]);
+    expect(JSON.stringify([timeout, malformed])).not.toContain('synthetic-canary');
+    expect(
+      db
+        .prepare('SELECT last_test_at,last_test_result FROM integration_instances WHERE id=1')
+        .get(),
+    ).toEqual(beforeTest);
     vi.mocked(getAuthorizedResponse).mockClear();
     const proxmox = await client.callTool({ name: 'get_integration_status', arguments: { id: 2 } });
     expect(proxmox.isError).toBe(true);

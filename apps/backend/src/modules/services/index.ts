@@ -10,7 +10,10 @@ export {
   createServiceConfiguration,
 } from './service-configuration.js';
 export { DependencyError, createServiceDependencies } from './service-dependencies.js';
-export type { LinkTypeFailure } from './service-link-configuration.js';
+export {
+  createServiceLinkConfiguration,
+  type LinkTypeFailure,
+} from './service-link-configuration.js';
 export { type TagStore, createTagStore, normalizeTags } from './service-tags.js';
 export {
   acknowledgeBodySchema,
@@ -48,13 +51,13 @@ export { registerHostSuggestionRoutes } from './host-suggestions.routes.js';
 export { registerResourceLinkRoutes } from './resource-links.routes.js';
 export { registerServiceDependencyRoutes } from './service-dependencies.routes.js';
 export { registerMcpServiceTools } from './services.mcp.js';
+export { registerMcpServiceSearchTools } from './service-search.mcp.js';
+export { groupChangeSchema, groupProposal } from './group.proposals.js';
 export {
   acknowledgementChangeSchema,
   acknowledgementProposal,
   cardOrderProposal,
   cardOrderSchema,
-  groupChangeSchema,
-  groupProposal,
   hostLinkProposal,
   linkProposal,
   pinChangeSchema,

@@ -87,7 +87,13 @@ export { registerMonitoringCoverageRoutes } from './coverage.routes.js';
 export { registerProbeRoutes } from './probes.routes.js';
 export { registerMonitoringTrustRoutes } from './trust.routes.js';
 export { registerMcpOperationalTools } from './monitoring.mcp.js';
+export { registerMcpMonitoringReadTools } from './monitoring-read.mcp.js';
+export { statusOverview } from './status-overview.js';
+export { pageWidgetRow } from './operational-rows.js';
 export {
+  incidentReportChangeSchema,
+  incidentReportProposal,
+  incidentUpdateChangeSchema,
   incidentUpdateProposal,
   maintenanceChangeSchema,
   maintenanceProposal,

@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { agents, opaqueIdSchema, proposals as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
-import type { createProposalService } from './proposals/index.js';
+import { RevertError, type createProposalService } from './proposals/index.js';
 import { createAgentSchema } from './http-schemas.js';
 import { type createServiceMonitor, MaintenanceError } from '../monitoring/index.js';
 import type { createAuth } from '../auth/index.js';
@@ -31,6 +31,12 @@ const RECREATE_ERRORS = {
   'Invalid move': 'batch-conflict',
 } as const;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : '');
+const revertError = (error: unknown) =>
+  error instanceof RevertError && error.code !== 'proposal-not-approved'
+    ? error.code
+    : messageOf(error) === 'Configuration has changed'
+      ? 'config-changed'
+      : 'proposal-unavailable';
 const refreshError = (error: unknown) => {
   const message = messageOf(error);
   return message === 'Target is gone'
@@ -141,6 +147,19 @@ export function registerAgentProposalRoutes(
         return reply.code(409).send(errorBody('proposal-unavailable'));
       }
     });
+  // Undo of an approved agent change (the inbox action after an auto-approval, ADR 0048).
+  registerRoute(app, routes.revert, async ({ params, request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    try {
+      const proposalId = proposals.revertNow(params.id, who);
+      void monitor.invalidate();
+      noStore(reply);
+      return { state: 'reverted' as const, proposalId };
+    } catch (error) {
+      return reply.code(409).send(errorBody(revertError(error)));
+    }
+  });
   registerRoute(app, routes.review, async ({ params, body, request, reply }) => {
     try {
       const who = await reviewer(request, reply);

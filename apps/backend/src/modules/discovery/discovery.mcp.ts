@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { parseDocker } from './labels.js';
 import type { McpRuntimeContext } from '../agents/index.js';
+import { discoveredCard, registerMcpDiscoveredCardsTool } from './discovered-cards.js';
 
 export function registerMcpDiscoveryTools(
   server: McpServer,
@@ -65,21 +66,9 @@ export function registerMcpDiscoveryTools(
       if (!author) return unauthorized();
       try {
         if (!options.docker) return failed();
-        const { parsed } = parseDocker(await options.docker.list(), new Set([id]));
-        const cards = parsed.document.groups.flatMap((group) =>
-          group.services.map((service) => ({
-            ...service,
-            url: publicUrl(service.url),
-            icon:
-              service.icon && /^https?:\/\//i.test(service.icon)
-                ? publicUrl(service.icon)
-                : service.icon,
-            category: group.name,
-            allowPrivate: false,
-          })),
-        );
-        if (cards.length !== 1) return failed();
-        return result(proposalService.propose(author, { op: 'create', service: cards[0] }));
+        const card = discoveredCard(await options.docker.list(), id, publicUrl);
+        if (!card) return failed();
+        return result(proposalService.propose(author, { op: 'create', service: card }));
       } catch (error) {
         return failed(error);
       }
@@ -139,22 +128,10 @@ export function registerMcpDiscoveryTools(
       try {
         const source = dockerPush.snapshot(sourceId);
         if (!source || source.version !== inventoryVersion) return failed();
-        const { parsed } = parseDocker(source.containers, new Set([id]));
-        const cards = parsed.document.groups.flatMap((group) =>
-          group.services.map((service) => ({
-            ...service,
-            url: publicUrl(service.url),
-            icon:
-              service.icon && /^https?:\/\//i.test(service.icon)
-                ? publicUrl(service.icon)
-                : service.icon,
-            category: group.name,
-            allowPrivate: false,
-          })),
-        );
-        if (cards.length !== 1) return failed();
+        const card = discoveredCard(source.containers, id, publicUrl);
+        if (!card) return failed();
         return result(
-          proposalService.propose(author, { op: 'create', service: cards[0] }, () =>
+          proposalService.propose(author, { op: 'create', service: card }, () =>
             dockerPush.isCurrent(sourceId, inventoryVersion),
           ),
         );
@@ -163,4 +140,5 @@ export function registerMcpDiscoveryTools(
       }
     },
   );
+  registerMcpDiscoveredCardsTool(server, context);
 }

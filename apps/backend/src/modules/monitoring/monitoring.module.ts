@@ -23,7 +23,7 @@ export function registerMonitoringModule(app: FastifyInstance, deps: MonitoringM
     deps.incidents.invalidateOverview();
     deps.publicStatus.invalidate();
   });
-  events.subscribe('incident.resolved', ({ serviceId }) =>
+  events.subscribe('incident.proposed', ({ serviceId }) =>
     events.publish('monitor.changed', { serviceId }),
   );
   registerMonitoringTrustRoutes(app, deps.monitoringTrust, serviceMonitor, auth, audit);

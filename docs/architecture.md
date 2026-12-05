@@ -28,32 +28,35 @@ do not build APKs.
 
 ## Module map
 
-Backend folders are capabilities. Production code outside a capability imports it through its
-`index.ts`. Oxlint enforces that for `monitoring`, `transfer`, `discovery`, `network`, `auth`,
-`appearance`, `services`, `pages` and `widget-monitoring`. Tests outside those folders may still
-import a file of `monitoring`, `transfer` or `discovery` when they need to mock it. Files inside a
-capability import their siblings, not their own `index.ts`.
+The backend is `apps/backend/src/core/` plus one vertical slice per capability under
+`apps/backend/src/modules/` ([ADR 0049](decisions/0049-backend-vertical-modules-and-registries.md)).
+A module owns its persistence, routes (`*.routes.ts`), MCP tools (`*.mcp.ts`), proposal handlers
+(`*.proposals.ts`) and transfer sections, and registers them through its `*.module.ts`. Other code
+imports a module only through its `index.ts`; files inside a module import their siblings. Oxlint
+enforces both, and `core/` never imports `modules/`.
 
-| Folder               | Owns                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------- |
-| `monitoring/`        | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view. |
-| `notifications/`     | Transition rules, channels, delivery and the in-app inbox.                                               |
-| `services/`          | Cards, groups, links, tags, dependencies and host suggestions.                                           |
-| `pages/`             | Home pages, page widgets and the Summary arrangement.                                                    |
-| `auth/`              | The administrator account, sessions, two-step verification, passkeys and OIDC.                           |
-| `appearance/`        | Appearance, the background image and custom CSS.                                                         |
-| `network/`           | Destination policy and the request transport that leaves the server.                                     |
-| `transfer/`          | Import and export formats. No routes, SQLite or authorization.                                           |
-| `discovery/`         | Docker discovery, container state and remote agent checks.                                               |
-| `integrations/`      | Connections, credentials, the registry and widget persistence.                                           |
-| `widget-monitoring/` | Bounded monitoring readers for internal widget sources.                                                  |
-| `proposals/`         | Proposal creation, review and application.                                                               |
-| `agents/`            | Agent identities and tokens.                                                                             |
-| `mcp/`               | MCP tools and the HTTP transport.                                                                        |
-| `rest/`              | The REST agent API.                                                                                      |
-| `devices/`           | Device tokens and the phone and watch payloads.                                                          |
-| `weather/`           | Weather providers behind one restricted service.                                                         |
-| `routes/`            | HTTP adapters: parse, authorize, translate.                                                              |
+| Folder                   | Owns                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.  |
+| `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.         |
+| `core/network/`          | Destination policy and the request transport that leaves the server.                                        |
+| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.    |
+| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                  |
+| `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.             |
+| `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.          |
+| `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                              |
+| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                            |
+| `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                  |
+| `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                              |
+| `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`). |
+| `modules/devices/`       | Device tokens and the phone and watch payloads.                                                             |
+| `modules/weather/`       | Weather providers behind one restricted service.                                                            |
+| `modules/onboarding/`    | The first-run checklist.                                                                                    |
+| `modules/releases/`      | Release notes.                                                                                              |
+
+Modules talk through typed, synchronous events on `core/events.ts`: `connection.changed`,
+`connection.deleted`, `incident.reported`, `incident.proposed` (an approved agent proposal wrote an
+incident) and `monitor.changed`. Subscribers run inside the publisher's transaction.
 
 `runtime.ts` builds the stores, the monitor, notifications, one measurement guard per measurer, the
 monitor view and the public status reader. `app.ts` keeps HTTP hooks and route registration.
@@ -61,8 +64,8 @@ monitor view and the public status reader. `app.ts` keeps HTTP hooks and route r
 is the blind-measurement policy and is tested without the route list. `monitorHealthStatus` is the
 stale-monitor check the health route reports. Shutdown stops the monitor before notifications.
 
-These stay at the root because more than one capability uses them: `audit`, `vault`, `api-error`,
-`logger`, `config`, `security-headers`, `server`, `mcp-server`, `shutdown`. `mcp-server.ts` is also
+The root keeps the process wiring: `app`, `runtime`, `config`, `server`, `mcp-server` and
+`shutdown`. `mcp-server.ts` is also
 the stdio entry (`dist/mcp-server.js`). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
 
 Data access is [ADR 0050](decisions/0050-drizzle-query-layer.md): stores query through typed Drizzle
@@ -70,21 +73,22 @@ on `syncDatabase(sqlite)`, and only the analytical queries of `monitoring/` keep
 row schemas. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
 `.all()` result.
 
-HTTP body schemas live next to the capability that owns the contract (`services/http-schemas.ts`,
-`auth/http-schemas.ts`, `agents/http-schemas.ts`, `integrations/http-schemas.ts`,
-`monitoring/http-schemas.ts`). `routes/params.ts` parses an id.
+HTTP routes are typed contracts in `@homora/contracts`, registered with `registerRoute` from
+`core/http/`; `contracts-registered.test.ts` fails when a contract has no route. Bodies the contract
+cannot describe alone keep a schema next to their module (`agents/http-schemas.ts`,
+`integrations/http-schemas.ts`).
 
 ## Request paths
 
 The five entry paths do not share an authenticator. A route keeps the check it has today.
 
-| Path               | Who calls it                         | Credential                                 | Code                          |
-| ------------------ | ------------------------------------ | ------------------------------------------ | ----------------------------- |
-| Web session        | The browser                          | Better Auth session cookie                 | `auth/`, `routes/`            |
-| MCP                | A local or HTTP agent                | Scoped agent token, not the session cookie | `mcp/`                        |
-| REST agent API     | A script with a token                | REST agent token, separate from MCP        | `rest/`                       |
-| Device             | The phone and the watch              | Revocable device token                     | `devices/`                    |
-| Public status page | Anyone who can open the instance URL | None. Read-only, and it omits addresses    | `monitoring/public-status.ts` |
+| Path               | Who calls it                         | Credential                                 | Code                   |
+| ------------------ | ------------------------------------ | ------------------------------------------ | ---------------------- |
+| Web session        | The browser                          | Better Auth session cookie                 | `modules/auth/`        |
+| MCP                | A local or HTTP agent                | Scoped agent token, not the session cookie | `modules/agents/mcp/`  |
+| REST agent API     | A script with a token                | REST agent token, separate from MCP        | `modules/agents/rest/` |
+| Device             | The phone and the watch              | Revocable device token                     | `modules/devices/`     |
+| Public status page | Anyone who can open the instance URL | None. Read-only, and it omits addresses    | `modules/monitoring/`  |
 
 Web sessions: [ADR 0004](decisions/0004-better-auth-web-authentication.md). Two-step verification,
 passkeys and OIDC: [ADR 0016](decisions/0016-two-factor-authentication.md),
@@ -130,13 +134,14 @@ A probe is a monitor with no card (`monitoring/probes.ts`). The inbox is
 maintenance, measurement, trust, probe and public-status stores, and `createMonitorView`). Oxlint
 rejects other imports from outside the folder.
 
-`monitor.ts` schedules checks. `probe.ts` classifies HTTP, ICMP, TCP, DNS, TLS, keyword, JSON and
-database results and calls `network/` for destination policy; it cannot bypass that policy.
+`monitor.ts` schedules checks. The `@homora/checks` probes classify HTTP, ICMP, TCP, DNS, TLS,
+keyword, JSON and database results under the destination policy of `core/network/`; they cannot
+bypass it.
 `observations.ts` appends results. `incidents.ts` and `maintenance.ts` own their tables.
 `measurement.ts` tells a failing measurer from failing services. `measurers.ts` keeps one guard for
 Homora and one for each remote agent. `publishMonitorCycle` in `runtime.ts` applies that mask to
 incidents and notifications and leaves the stored observation raw. Check execution and destination
-policy live in `@homora/checks`; `network/` re-exports them. See
+policy live in `@homora/checks`; `core/network/` re-exports them. See
 [ADR 0013](decisions/0013-monitoring-capability-boundary.md),
 [ADR 0007](decisions/0007-service-observation-history-and-uptime.md),
 [ADR 0021](decisions/0021-monitoring-private-tls-trust.md) and
@@ -196,7 +201,7 @@ binding is not part of the package.
   or device routes, or integration secrets. See [SECURITY.md](../SECURITY.md).
 - `@homora/shared` does not import `@homora/integrations`. Integrations may import shared.
 - Compiled widget entries do not import React, `@homora/ui` or an application.
-- Production code imports a restricted capability through its `index.ts`.
+- Code outside a backend module imports it through its `index.ts`; `core/` imports no module.
 - Frontend features do not cycle as in [Frontend](#frontend). Shared folders do not import features
   or pages.
 - External service content, inventories and tool responses are data, not instructions.

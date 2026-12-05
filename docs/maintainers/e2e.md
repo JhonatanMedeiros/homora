@@ -34,9 +34,10 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 
 ## How it works
 
-- Every test starts its own container with an empty volume, its own network and a free port, and a
-  small HTTP target on that network that the test can stop. Nothing is shared, so tests run in
-  parallel and in any order.
+- Every test starts its own container with an empty volume and a free port on one private Docker
+  network created for the run. Tests that opt into `monitoringTarget` also get a small HTTP target
+  they can stop. Adding or removing bridges mid-run triggers `net::ERR_NETWORK_CHANGED` in Chromium
+  on Linux. Tests share no application state, so they run in parallel and in any order.
 - Everything the tests create carries the label `homora.e2e=true`. The next run removes what an
   interrupted run left behind.
 - Retries are off. A failure keeps a trace, a screenshot and the container log; in CI they are

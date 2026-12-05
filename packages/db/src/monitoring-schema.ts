@@ -260,6 +260,8 @@ export const inboxNotifications = sqliteTable(
     reason: text('reason'),
     httpStatus: integer('http_status'),
     readAt: integer('read_at'),
+    // An auto-approved agent proposal (ADR 0048): its Undo reverts this proposal.
+    proposalId: text('proposal_id'),
   },
   (table) => [
     uniqueIndex('inbox_incident_kind_idx').on(table.incidentId, table.kind),

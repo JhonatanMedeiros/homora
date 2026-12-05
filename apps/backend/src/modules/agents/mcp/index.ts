@@ -1,14 +1,22 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { createProposalService } from '../proposals/index.js';
-import { createServiceConfiguration, registerMcpServiceTools } from '../../services/index.js';
-import { registerMcpOperationalTools } from '../../monitoring/index.js';
+import {
+  createServiceConfiguration,
+  registerMcpServiceSearchTools,
+  registerMcpServiceTools,
+} from '../../services/index.js';
+import {
+  registerMcpMonitoringReadTools,
+  registerMcpOperationalTools,
+} from '../../monitoring/index.js';
 import { registerMcpProposalTools } from './proposals.mcp.js';
 import { registerMcpCapabilitiesTool } from './capabilities.mcp.js';
 import {
   registerMcpIntegrationTools,
   registerMcpHostTools,
   registerIntegrationTools,
+  registerMcpIntegrationReadTools,
 } from '../../integrations/index.js';
 import { registerMcpDiscoveryTools, createDockerPush } from '../../discovery/index.js';
 import type { McpOptions, McpRuntimeContext } from './tool-context.js';
@@ -16,6 +24,12 @@ import { defineMcpTools, registerMcpModules } from '../../../core/mcp-registry.j
 import { createMcpIdentity } from './identity.js';
 import { readSetting } from '../../../core/app-settings.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
+import { registerMcpConfigurationProposalTools } from './configuration-proposals.mcp.js';
+import { registerMcpIncidentReportTool } from './incident-report.mcp.js';
+import { registerMcpRevertTool } from './revert.mcp.js';
+import { reviewUrlOf, withProposalOptions } from './proposal-tool-options.js';
+import { registerMcpResources } from './resources.js';
+import { registerMcpPrompts } from './prompts.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -30,6 +44,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const dockerPush = createDockerPush(database);
   const proposalService = createProposalService(database, configuration);
   const server = new McpServer({ name: 'homora', version: '0.1.0' });
+  withProposalOptions(server, { dryRun: proposalService.dryRun, reviewUrl: reviewUrlOf() });
   const publicStatusEnabled = () => {
     try {
       return readSetting(database, 'public_status_enabled') === 'true';
@@ -62,12 +77,20 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   registerMcpModules(server, context, [
     defineMcpTools('capabilities', registerMcpCapabilitiesTool),
     defineMcpTools('services', registerMcpServiceTools),
+    defineMcpTools('service-search', registerMcpServiceSearchTools),
     defineMcpTools('monitoring', registerMcpOperationalTools),
     defineMcpTools('proposals', registerMcpProposalTools),
     defineMcpTools('integrations', registerMcpIntegrationTools),
     defineMcpTools('hosts', registerMcpHostTools),
     defineMcpTools('discovery', registerMcpDiscoveryTools),
+    defineMcpTools('monitoring-read', registerMcpMonitoringReadTools),
+    defineMcpTools('integration-read', registerMcpIntegrationReadTools),
+    defineMcpTools('configuration-proposals', registerMcpConfigurationProposalTools),
     defineMcpTools('integration-extensions', registerIntegrationTools),
+    defineMcpTools('incident-report', registerMcpIncidentReportTool),
+    defineMcpTools('revert', registerMcpRevertTool),
   ]);
+  registerMcpResources(server, context);
+  registerMcpPrompts(server);
   return server;
 }

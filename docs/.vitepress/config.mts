@@ -168,7 +168,7 @@ export default defineConfig({
   },
   themeConfig: {
     i18nRouting: false,
-    logo: '/logo.svg',
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
     siteTitle: 'Homora',
     nav: [
       { text: 'Guide', link: '/user-guide/getting-started' },

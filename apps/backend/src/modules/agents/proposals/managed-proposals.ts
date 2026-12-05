@@ -7,12 +7,14 @@ import {
   widgetProposal,
 } from '../../integrations/index.js';
 import {
+  incidentReportProposal,
   incidentUpdateProposal,
   maintenanceProposal,
   probeProposal,
   publicVisibilityProposal,
 } from '../../monitoring/index.js';
 import { pageProposal } from '../../pages/index.js';
+import { configurationProposals } from './configuration-proposals.js';
 import {
   acknowledgementProposal,
   cardOrderProposal,
@@ -32,6 +34,8 @@ export {
   serviceTagsChangeSchema,
 } from '../../services/index.js';
 export {
+  incidentReportChangeSchema,
+  incidentUpdateChangeSchema,
   maintenanceChangeSchema,
   probeChangeSchema,
   publicVisibilityChangeSchema,
@@ -56,6 +60,8 @@ const handlers = [
   maintenanceProposal,
   publicVisibilityProposal,
   incidentUpdateProposal,
+  incidentReportProposal,
+  ...configurationProposals,
 ] as const;
 const registry = createProposalRegistry(handlers);
 

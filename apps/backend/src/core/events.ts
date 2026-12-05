@@ -15,8 +15,15 @@ export type DomainEvents = {
     incident: Incident;
     update: IncidentUpdate;
   };
-  /** A reported incident was resolved outside the update routes, such as by an approved proposal. */
-  'incident.resolved': { serviceId: number; incidentId: number };
+  /**
+   * An approved agent proposal wrote an incident: it opened a report, resolved one, or added a note
+   * that changed neither.
+   */
+  'incident.proposed': {
+    kind: 'reported' | 'resolved' | 'changed';
+    serviceId: number;
+    incidentId: number;
+  };
   /** Incidents or monitors changed: overviews and the public page must be recomputed. */
   'monitor.changed': { serviceId?: number };
 };

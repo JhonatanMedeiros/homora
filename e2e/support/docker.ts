@@ -9,6 +9,12 @@ const run = promisify(execFile);
 export const IMAGE = process.env.HOMORA_E2E_IMAGE ?? 'homora-e2e:local';
 /** Marks everything the tests create, so an interrupted run can be cleaned up. */
 export const LABEL = 'homora.e2e=true';
+/**
+ * One bridge for the whole run: creating or removing a Docker network while another worker's
+ * browser is open changes host IPv4 addresses on Linux, making Chromium abort in-flight requests
+ * with net::ERR_NETWORK_CHANGED.
+ */
+export const NETWORK = 'homora-e2e';
 
 export async function docker(...args: string[]) {
   return (await run('docker', args)).stdout.trim();
@@ -51,31 +57,31 @@ async function waitUntilReady(url: string, deadline = Date.now() + 30_000): Prom
 type Names = { name: string; targetHost: string; port: number; url: string };
 
 /** The target answers HTTP on port 8000; Homora reaches it by container name on the network. */
-async function startContainers({ name, targetHost, port, url }: Names) {
+async function startContainers({ name, targetHost, port, url }: Names, monitoringTarget: boolean) {
   const label = ['--label', LABEL];
-  await docker('network', 'create', ...label, name);
   await docker('volume', 'create', ...label, name);
+  if (monitoringTarget)
+    await docker(
+      'run',
+      '-d',
+      ...label,
+      '--name',
+      targetHost,
+      '--network',
+      NETWORK,
+      IMAGE,
+      'node',
+      '-e',
+      "require('node:http').createServer((_, response) => response.end('ok')).listen(8000)",
+    );
   await docker(
     'run',
     '-d',
     ...label,
     '--name',
-    targetHost,
-    '--network',
-    name,
-    IMAGE,
-    'node',
-    '-e',
-    "require('node:http').createServer((_, response) => response.end('ok')).listen(8000)",
-  );
-  await docker(
-    'run',
-    '-d',
-    ...label,
-    '--name',
     name,
     '--network',
-    name,
+    NETWORK,
     '-p',
     `127.0.0.1:${port}:8080`,
     '-e',
@@ -87,23 +93,24 @@ async function startContainers({ name, targetHost, port, url }: Names) {
 }
 
 /**
- * A Homora container with an empty volume and a private network, plus a small HTTP target that
+ * A Homora container with an empty volume on the shared network, optionally with an HTTP target
  * the monitoring tests can stop. Docker's address range is private, which is why a service must
  * allow private networks to monitor the target.
  */
-export async function startInstance(): Promise<Instance> {
+export async function startInstance(monitoringTarget = false): Promise<Instance> {
   const name = `homora-e2e-${randomUUID().slice(0, 8)}`;
   const targetHost = `${name}-target`;
   const port = await freePort();
   // The API accepts requests only from its own origin, which includes the published port.
   const url = `http://localhost:${port}`;
   const stop = async () => {
-    await docker('rm', '-f', '-v', name, targetHost).catch(() => null);
+    await docker('rm', '-f', '-v', name, ...(monitoringTarget ? [targetHost] : [])).catch(
+      () => null,
+    );
     await docker('volume', 'rm', name).catch(() => null);
-    await docker('network', 'rm', name).catch(() => null);
   };
   try {
-    await startContainers({ name, targetHost, port, url });
+    await startContainers({ name, targetHost, port, url }, monitoringTarget);
     await waitUntilReady(url);
   } catch (error) {
     await stop();

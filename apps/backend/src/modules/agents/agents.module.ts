@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { AuditLog } from '../../core/audit.js';
+import { registerAgentAutoApprovalRoutes } from './agent-auto-approval.routes.js';
 import { registerAgentProposalRoutes } from './agent-proposals.routes.js';
 import { registerMcpHttp } from './mcp/http.js';
 import { registerRestRoutes } from './rest/routes.js';
@@ -35,4 +36,5 @@ export function registerAgentsModule(app: FastifyInstance, deps: AgentsModuleDep
     deps.apiPort,
   );
   registerAgentProposalRoutes(app, proposals, deps.serviceMonitor, deps.auth, audit);
+  registerAgentAutoApprovalRoutes(app, proposals, deps.auth);
 }

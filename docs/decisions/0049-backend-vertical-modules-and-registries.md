@@ -24,7 +24,7 @@ edited every central hub. `app.ts` and `runtime.ts` held business glue and mutab
   storage, stale checks, batches and audit; each module registers the proposal kinds it applies.
   MCP tools and configuration transfer sections are registered the same way.
 - **Modules talk through typed, synchronous domain events** (`connection.changed`,
-  `connection.deleted`, `incident.reported`, `incident.resolved`, `monitor.changed`) published on
+  `connection.deleted`, `incident.reported`, `incident.proposed`, `monitor.changed`) published on
   `core/events.ts`. Subscribers run in the publisher's call, inside its transaction when it has one,
   so ordering and atomicity stay as they were.
 

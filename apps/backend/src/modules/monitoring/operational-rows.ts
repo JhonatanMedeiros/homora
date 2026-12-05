@@ -18,3 +18,13 @@ export const incidentAgentRow = z
     origin: z.string(),
   })
   .strict();
+export const pageWidgetRow = z
+  .object({
+    id: z.number(),
+    pageId: z.number(),
+    type: z.string(),
+    name: z.string(),
+    connectionId: z.number().nullable(),
+    config: z.string(),
+  })
+  .strict();

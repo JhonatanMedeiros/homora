@@ -1,4 +1,4 @@
-# ADR 0048: Typed HTTP contracts and declared route access
+# ADR 0052: Typed HTTP contracts and declared route access
 
 **Status:** Accepted
 

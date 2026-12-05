@@ -16,14 +16,16 @@ const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(valu
 
 /** Owns service-card and group invariants, ordering, and configuration versioning. */
 export function createServiceConfiguration(sqlite: DatabaseSync) {
+  // Inside an open transaction (a proposal dry run) the work uses a savepoint instead.
   const transaction = <T>(work: () => T): T => {
-    sqlite.exec('BEGIN IMMEDIATE');
+    const nested = sqlite.isTransaction;
+    sqlite.exec(nested ? 'SAVEPOINT configuration' : 'BEGIN IMMEDIATE');
     try {
       const result = work();
-      sqlite.exec('COMMIT');
+      sqlite.exec(nested ? 'RELEASE configuration' : 'COMMIT');
       return result;
     } catch (error) {
-      sqlite.exec('ROLLBACK');
+      sqlite.exec(nested ? 'ROLLBACK TO configuration; RELEASE configuration' : 'ROLLBACK');
       throw error;
     }
   };

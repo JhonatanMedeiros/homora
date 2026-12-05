@@ -56,11 +56,20 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'page-widget-delete',
     'device-create',
     'device-revoke',
+    'service-monitoring-update',
+    'summary-layout-update',
+    'page-widget-update',
+    'link-type-create',
+    'link-type-update',
+    'link-type-delete',
+    'incident-report',
+    'incident-update',
   ],
   proposal: [
     'proposal',
     'review',
     'review-undo',
+    'review-revert',
     'expiry',
     'withdraw',
     'proposal-recreate',
@@ -81,6 +90,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'docker-state-enable',
     'docker-state-disable',
     'agent-check-accept',
+    'agent-auto-approval-update',
   ],
 };
 const RESULTS_BY_OUTCOME: Record<AuditOutcome, readonly string[]> = {

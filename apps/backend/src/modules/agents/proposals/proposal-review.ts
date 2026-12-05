@@ -13,6 +13,7 @@ import {
   managedChangeSchema,
   type ManagedChange,
 } from './managed-proposals.js';
+import { configurationAudit, isConfigurationChange } from './configuration-proposals.js';
 import { MaintenanceError } from '../../monitoring/index.js';
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -74,6 +75,15 @@ export function createProposalReviewService({
     now: number,
     affectedId?: number,
   ) {
+    if (isConfigurationChange(change)) {
+      const { action, detail } = configurationAudit(change, affectedId);
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(human, action, proposalId, 'ok', now, detail);
+      return;
+    }
     if (change.kind === 'connection-delete') {
       sqlite
         .prepare(
@@ -179,6 +189,22 @@ export function createProposalReviewService({
           'ok',
           now,
           `service:${affectedId}`,
+        );
+      return;
+    }
+    if (change.kind === 'incident-report') {
+      // Same event the "Report incident" route records, with the person who approved as the actor.
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(
+          human,
+          'incident-report',
+          proposalId,
+          'ok',
+          now,
+          `${change.change.serviceId}:${affectedId}:${change.change.phase}`,
         );
       return;
     }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CoreAgentScope } from '@homora/shared';
+import { AUTO_APPROVAL_CATEGORIES, type CoreAgentScope } from '@homora/shared';
 import { anyOf, dto, listOf, okResponse } from './common.js';
 import { defineRoute } from './route.js';
 
@@ -18,6 +18,10 @@ const proposalParams = z.strictObject({ id: opaqueIdSchema });
 /** Path parameters that a route checks after the session, to keep the order of its answers. */
 const rawId = z.strictObject({ id: z.string() });
 const stateResponse = z.looseObject({ state: z.string() });
+/** The categories of an agent's proposals that apply without review (ADR 0048). */
+const autoApprovalPolicy = z.looseObject({
+  categories: z.array(z.enum(AUTO_APPROVAL_CATEGORIES)),
+});
 
 /** An agent identity as the web lists it; the token is never listed. */
 export type AgentIdentity = {
@@ -78,6 +82,28 @@ export const agents = {
     params: proposalParams,
     ...agent,
     response: z.looseObject({ token: z.string() }),
+  }),
+  /** Only a person reads or changes it; agents have no route or tool for it. */
+  autoApproval: defineRoute({
+    method: 'GET',
+    path: '/api/agents/:id/auto-approval',
+    access: 'session',
+    params: proposalParams,
+    ...agent,
+    response: autoApprovalPolicy,
+  }),
+  setAutoApproval: defineRoute({
+    method: 'PUT',
+    path: '/api/agents/:id/auto-approval',
+    access: 'session',
+    params: proposalParams,
+    ...agent,
+    body: z
+      .object({
+        categories: z.array(z.enum(AUTO_APPROVAL_CATEGORIES)).max(AUTO_APPROVAL_CATEGORIES.length),
+      })
+      .strict(),
+    response: autoApprovalPolicy,
   }),
 };
 
@@ -154,6 +180,15 @@ export const proposals = {
     params: proposalParams,
     ...proposal,
     response: stateResponse,
+  }),
+  /** Undoes an approved agent change: the inbox action after an auto-approval (ADR 0048). */
+  revert: defineRoute({
+    method: 'POST',
+    path: '/api/proposals/:id/revert',
+    access: 'session',
+    params: proposalParams,
+    ...proposal,
+    response: z.looseObject({ state: z.literal('reverted'), proposalId: z.string() }),
   }),
   undoBatch: defineRoute({
     method: 'POST',

@@ -20,7 +20,7 @@ it('validates proposal inputs and lists services without secrets', async () => {
   const db = new DatabaseSync(':memory:');
   db.exec(
     CARD_SCHEMA +
-      "INSERT INTO service_cards(id,name,url,category,description) VALUES (1,'Jellyfin','http://localhost/','Media',''); CREATE TABLE config_version(id INTEGER PRIMARY KEY,version INTEGER); CREATE TABLE agent_identities(id TEXT PRIMARY KEY,name TEXT,token_hash TEXT UNIQUE,scopes TEXT,revoked_at INTEGER,created_at INTEGER); CREATE TABLE app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE service_proposals(id TEXT PRIMARY KEY,author_id TEXT,diff TEXT,base_hash TEXT,base_version INTEGER,expires_at INTEGER,state TEXT,created_at INTEGER,reviewed_at INTEGER,reviewer TEXT,batch_id TEXT); CREATE TABLE audit_events(id INTEGER PRIMARY KEY,actor TEXT,action TEXT,proposal_id TEXT,result TEXT,created_at INTEGER,detail TEXT);",
+      "INSERT INTO service_cards(id,name,url,category,description) VALUES (1,'Jellyfin','http://localhost/','Media',''); CREATE TABLE config_version(id INTEGER PRIMARY KEY,version INTEGER); CREATE TABLE agent_identities(id TEXT PRIMARY KEY,name TEXT,token_hash TEXT UNIQUE,scopes TEXT,revoked_at INTEGER,created_at INTEGER); CREATE TABLE agent_auto_approvals(agent_id TEXT,category TEXT,enabled_by TEXT,created_at INTEGER); CREATE TABLE app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE service_proposals(id TEXT PRIMARY KEY,author_id TEXT,diff TEXT,base_hash TEXT,base_version INTEGER,expires_at INTEGER,state TEXT,created_at INTEGER,reviewed_at INTEGER,reviewer TEXT,batch_id TEXT); CREATE TABLE audit_events(id INTEGER PRIMARY KEY,actor TEXT,action TEXT,proposal_id TEXT,result TEXT,created_at INTEGER,detail TEXT);",
   );
   db.prepare(
     "UPDATE services SET url='http://localhost/?api_key=synthetic-secret' WHERE id=1",
@@ -53,7 +53,6 @@ it('validates proposal inputs and lists services without secrets', async () => {
     expect(tools.tools.map((t) => t.name)).toEqual([
       'get_homora_capabilities',
       'list_trusted_ca',
-      'list_services',
       'list_service_status',
       'get_service',
       'list_pages',
@@ -65,6 +64,8 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_agents',
       'get_agent',
       'list_audit_history',
+      'list_services',
+      'search',
       'list_pins',
       'list_probes',
       'get_status_overview',
@@ -112,7 +113,24 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_docker_push_sources',
       'list_docker_push_suggestions',
       'propose_docker_push_card',
+      'propose_discovered_cards',
+      'get_operational_summary',
+      'get_monitoring_coverage',
+      'get_service_insights',
+      'list_acknowledgements',
+      'get_widget_data',
+      'list_integration_catalog',
+      'get_onboarding_status',
+      'get_homora_version',
+      'propose_monitor_settings',
+      'propose_service_dependency',
+      'propose_widget_config',
+      'propose_summary_layout',
+      'propose_link_type',
+      'propose_service_defaults',
       'list_proxmox_resources',
+      'propose_incident_report',
+      'propose_revert',
     ]);
     for (const name of [
       'propose_service_card',
@@ -132,9 +150,13 @@ it('validates proposal inputs and lists services without secrets', async () => {
       propose_widget_change: widgetChangeSchema,
     };
     for (const [name, schema] of Object.entries(strict)) {
-      const expected = new Set(
-        schema.options.flatMap((option: z.ZodType) => Object.keys((option as z.ZodObject).shape)),
-      );
+      // Every synchronous proposal tool also accepts dryRun.
+      const expected = new Set([
+        ...schema.options.flatMap((option: z.ZodType) =>
+          Object.keys((option as z.ZodObject).shape),
+        ),
+        'dryRun',
+      ]);
       const published = tools.tools.find((t) => t.name === name)?.inputSchema.properties ?? {};
       expect(new Set(Object.keys(published)), name).toEqual(expected);
       const ops = schema.options.map((option: z.ZodType) => (option as z.ZodObject).shape.op.value);
