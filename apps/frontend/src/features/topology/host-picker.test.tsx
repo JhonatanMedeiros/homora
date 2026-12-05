@@ -46,7 +46,7 @@ const card = (id: number, name: string, host: HostLink | null) => ({
 });
 
 function setup(value: HostLink | null = null, data = inventories) {
-  const onChange = vi.fn();
+  const onChange = vi.fn<(value: HostLink | null) => void>();
   render(
     <HostPicker
       value={value}

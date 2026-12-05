@@ -54,28 +54,30 @@ const activity = {
 };
 
 function mockApi(passkeys: unknown[] = [passkey]) {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/account/sessions') return new Response('[]');
-    if (url === '/api/auth/status')
-      return new Response(JSON.stringify({ passkey: { origins: [] } }));
-    if (url === '/api/auth/passkey/list-user-passkeys')
-      return new Response(JSON.stringify(passkeys));
-    if (url.startsWith('/api/activity')) return new Response(JSON.stringify(activity));
-    if (url === '/api/account' && init?.method === 'PATCH')
-      return new Response(
-        JSON.stringify({ ...profile, name: JSON.parse(String(init.body)).name as string }),
-      );
-    if (url === '/api/account/email' && init?.method === 'PATCH')
-      return new Response(
-        JSON.stringify({ ...profile, email: JSON.parse(String(init.body)).email as string }),
-      );
-    return new Response('{}');
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/account/sessions') return new Response('[]');
+      if (url === '/api/auth/status')
+        return new Response(JSON.stringify({ passkey: { origins: [] } }));
+      if (url === '/api/auth/passkey/list-user-passkeys')
+        return new Response(JSON.stringify(passkeys));
+      if (url.startsWith('/api/activity')) return new Response(JSON.stringify(activity));
+      if (url === '/api/account' && init?.method === 'PATCH')
+        return new Response(
+          JSON.stringify({ ...profile, name: JSON.parse(String(init.body)).name as string }),
+        );
+      if (url === '/api/account/email' && init?.method === 'PATCH')
+        return new Response(
+          JSON.stringify({ ...profile, email: JSON.parse(String(init.body)).email as string }),
+        );
+      return new Response('{}');
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
 
-function renderPage(onProfileChange = vi.fn()) {
+function renderPage(onProfileChange = vi.fn<() => void>()) {
   render(
     <MemoryRouter>
       <AccountPage profile={profile} failed={false} onProfileChange={onProfileChange} />

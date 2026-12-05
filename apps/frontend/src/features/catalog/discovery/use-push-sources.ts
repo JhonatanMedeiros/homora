@@ -28,6 +28,8 @@ async function fetchSources(signal?: AbortSignal): Promise<PushSource[]> {
   return data.sources.map((source) => Object.assign({}, source, { state: shared.get(source.id) }));
 }
 
+const call = <T>(request: Promise<T>) => explained(request, t('push.failed'));
+
 /** Loads remote discovery state and coordinates reviewable source/inventory actions. */
 export function usePushSources(onImported: () => void | Promise<void>) {
   const [sources, setSources] = useState<PushSource[]>([]);
@@ -55,8 +57,6 @@ export function usePushSources(onImported: () => void | Promise<void>) {
       });
     return () => controller.abort();
   }, []);
-
-  const call = <T>(request: Promise<T>) => explained(request, t('push.failed'));
 
   async function run(work: () => Promise<void>) {
     setBusy(true);

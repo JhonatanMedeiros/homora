@@ -109,7 +109,10 @@ describe('template injection', () => {
   ];
   for (const slug of hostile)
     it(`never lets ${JSON.stringify(slug)} reach a request path`, async () => {
-      const transport = vi.fn(async () => ({ status: 200, body: { heartbeatList: {} } }));
+      const transport = vi.fn<IntegrationTransport>(async () => ({
+        status: 200,
+        body: { heartbeatList: {} },
+      }));
       const adapter = createManifestAdapter(uptimeKumaManifest, transport);
       await expect(adapter.collect({ url: 'https://k.test', slug })).rejects.toThrow(
         'Provide a valid status page identifier.',

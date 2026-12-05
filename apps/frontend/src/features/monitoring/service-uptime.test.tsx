@@ -61,13 +61,13 @@ it('renders nothing while there is no summary and a compact percentage for the l
 });
 
 it('opens latency, p95 and the period selector, and reports the chosen period', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     ok: true,
     json: async () =>
       url.includes('/incidents') ? { incidents: [] } : summary({ p95LatencyMs: 210 }),
   }));
   vi.stubGlobal('fetch', fetchMock);
-  const onRangeChange = vi.fn();
+  const onRangeChange = vi.fn<() => void>();
   render(
     <ServiceUptime
       service={service}
@@ -232,7 +232,7 @@ it('survives a failing or malformed incident response', async () => {
 });
 
 it('keeps the card slim when the drawer exists: no History toggle, no axis labels, one way to the details', () => {
-  const onDetails = vi.fn();
+  const onDetails = vi.fn<() => void>();
   render(
     <ServiceUptime
       service={service}

@@ -7,6 +7,11 @@ import { createSessionAuditor, type createAuth } from '../auth/index.js';
 import type { createServiceMonitor } from './monitor.js';
 import type { ProbeStore } from './probes.js';
 
+const invalid = (error: unknown) =>
+  error instanceof ProbeValidationError
+    ? errorBody(`invalid-probe-${error.code.slice('invalid-'.length)}` as 'invalid-probe-name')
+    : errorBody('invalid-data');
+
 export function registerProbeRoutes(
   app: FastifyInstance,
   probes: ProbeStore,
@@ -15,10 +20,6 @@ export function registerProbeRoutes(
   audit: AuditLog,
 ) {
   const record = createSessionAuditor(auth, audit);
-  const invalid = (error: unknown) =>
-    error instanceof ProbeValidationError
-      ? errorBody(`invalid-probe-${error.code.slice('invalid-'.length)}` as 'invalid-probe-name')
-      : errorBody('invalid-data');
 
   registerRoute(app, routes.list, () => probes.list());
   registerRoute(app, routes.create, async ({ body, request, reply }) => {

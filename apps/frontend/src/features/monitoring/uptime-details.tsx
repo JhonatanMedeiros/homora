@@ -99,11 +99,12 @@ type UptimeDetailsProps = {
   onRangeChange: (range: UptimeRange) => void;
 };
 
+const ms = (value: number | null) =>
+  value === null ? t('uptime.none') : `${Math.round(value)} ms`;
+
 export function UptimeDetails({ id, service, summary, range, onRangeChange }: UptimeDetailsProps) {
   // The batch omits percentiles; this hook loads p95 for the expanded single-service detail.
   const p95 = useUptimeDetails(service.id, range, summary.checks);
-  const ms = (value: number | null) =>
-    value === null ? t('uptime.none') : `${Math.round(value)} ms`;
   const facts: [string, string][] = [
     [t('uptime.latency'), ms(summary.lastLatencyMs)],
     [t('uptime.p95'), p95 === 'loading' ? '…' : p95 === 'error' ? t('uptime.error') : ms(p95)],

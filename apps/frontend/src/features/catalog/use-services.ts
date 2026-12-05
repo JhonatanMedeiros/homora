@@ -31,6 +31,28 @@ const listedEvery = (
   current: unknown[],
 ) => (typeof next === 'function' ? next(current as never) : next);
 
+async function deleteService(id: number): Promise<boolean> {
+  try {
+    await api.request(serviceRoutes.remove, { params: { id: String(id) } });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Links a card to a guest, unlinks it, or (with `external`) marks it as not running on a guest. */
+async function linkHost(id: number, host: HostLink | null, external?: boolean): Promise<boolean> {
+  try {
+    await api.request(serviceRoutes.setHost, {
+      params: { id },
+      body: external === undefined ? { host } : { host, external },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Services screen data: list, groups, availability, and the ordering of both. */
 export function useServices() {
   const serviceQuery = useApiQuery(serviceRoutes.list);
@@ -80,28 +102,6 @@ export function useServices() {
   const refresh = useCallback(async () => {
     await invalidate(serviceRoutes.list, groups.list, pageRoutes.list);
   }, []);
-
-  async function deleteService(id: number): Promise<boolean> {
-    try {
-      await api.request(serviceRoutes.remove, { params: { id: String(id) } });
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /** Links a card to a guest, unlinks it, or (with `external`) marks it as not running on a guest. */
-  async function linkHost(id: number, host: HostLink | null, external?: boolean): Promise<boolean> {
-    try {
-      await api.request(serviceRoutes.setHost, {
-        params: { id },
-        body: external === undefined ? { host } : { host, external },
-      });
-      return true;
-    } catch {
-      return false;
-    }
-  }
 
   /** Marks or unmarks a favorite; the list reloads so every view agrees. */
   async function pin(id: number, pinned: boolean): Promise<boolean> {

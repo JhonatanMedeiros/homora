@@ -6,16 +6,18 @@ import { defaultPublicIpConfig, type PublicIpConfig } from '../definition.js';
 import type { PublicIpSourceResult } from '../source.js';
 import { Editor, PublicIpContent, PublicIpView, widgetUI } from './index.js';
 
+type ReadIp = (
+  contract: string,
+  params: unknown,
+  signal: AbortSignal,
+) => Promise<PublicIpSourceResult>;
+
 afterEach(cleanup);
 
 function renderWithHost(
   ui: React.ReactNode,
   options: {
-    readSource?: (
-      contract: string,
-      params: unknown,
-      signal: AbortSignal,
-    ) => Promise<PublicIpSourceResult>;
+    readSource?: ReadIp;
   } = {},
 ) {
   return render(
@@ -33,7 +35,7 @@ function renderWithHost(
 
 describe('public-ip UI', () => {
   it('does not call readSource when opt-in is pending and renders pending, loading, policy-blocked, and error states', () => {
-    const readSource = vi.fn();
+    const readSource = vi.fn<ReadIp>();
     renderWithHost(<PublicIpView config={defaultPublicIpConfig} />, { readSource });
     expect(screen.getByText('publicIpWidget.optInPending')).toBeTruthy();
     expect(readSource).not.toHaveBeenCalled();
@@ -45,7 +47,7 @@ describe('public-ip UI', () => {
     expect(screen.getByRole('status')).toBeTruthy();
 
     cleanup();
-    const refresh = vi.fn();
+    const refresh = vi.fn<() => void>();
     renderWithHost(
       <PublicIpContent
         config={defaultPublicIpConfig}
@@ -64,7 +66,7 @@ describe('public-ip UI', () => {
   });
 
   it('masks by default, supports reveal/copy, stale indicator, IPv6 unavailable, and manual refresh', async () => {
-    const writeText = vi.fn().mockResolvedValue();
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
     vi.stubGlobal('navigator', { clipboard: { writeText } });
 
     const config: PublicIpConfig = {
@@ -74,7 +76,7 @@ describe('public-ip UI', () => {
       maskByDefault: true,
     };
     const readSource = vi
-      .fn()
+      .fn<ReadIp>()
       .mockResolvedValueOnce({
         provider: 'ipify',
         addressFamily: 'both',
@@ -125,7 +127,7 @@ describe('public-ip UI', () => {
 
   it('shows policy-blocked when readSource rejects with WidgetSourceError(policy-blocked)', async () => {
     const readSource = vi
-      .fn()
+      .fn<ReadIp>()
       .mockRejectedValue(new WidgetSourceError('policy-blocked', 'Blocked'));
     renderWithHost(<PublicIpView config={{ ...defaultPublicIpConfig, optIn: true }} />, {
       readSource,
@@ -136,7 +138,7 @@ describe('public-ip UI', () => {
   });
 
   it('edits configuration and validates canSubmit', () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(config: PublicIpConfig) => void>();
     renderWithHost(<Editor config={defaultPublicIpConfig} onChange={onChange} />);
 
     fireEvent.click(screen.getByRole('checkbox', { name: /publicIpWidget\.optIn/ }));

@@ -12,7 +12,7 @@ const openSection = (name: string) =>
 const tab = (name: RegExp) => screen.getByRole('tab', { name }).textContent;
 
 function setup(value: ServiceInput = emptyService) {
-  const onChange = vi.fn();
+  const onChange = vi.fn<() => void>();
   render(
     <ServiceForm
       editing={false}
@@ -225,7 +225,7 @@ it('completes an address typed without a scheme before saving', () => {
 });
 
 it('explains an unusable address on the field and does not submit', () => {
-  const onSubmit = vi.fn();
+  const onSubmit = vi.fn<() => void>();
   const { container } = render(
     <ServiceForm
       editing={false}

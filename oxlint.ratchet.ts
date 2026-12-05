@@ -3,7 +3,5 @@
 // once the code is clean.
 export const ratchet = {
   'eslint/no-await-in-loop': 'warn',
-  'unicorn/consistent-function-scoping': 'warn',
   'import/max-dependencies': 'warn',
-  'vitest/require-mock-type-parameters': 'warn',
 };

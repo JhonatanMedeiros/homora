@@ -33,8 +33,11 @@ const sessions = [
 
 it('ends another session only after a second click and never offers to end this one', async () => {
   setLocale('pt-BR');
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
-    init?.method === 'POST' ? new Response('{"ok":true}') : new Response(JSON.stringify(sessions)),
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? new Response('{"ok":true}')
+        : new Response(JSON.stringify(sessions)),
   );
   vi.stubGlobal('fetch', fetchMock);
   render(<SessionsList refreshKey={0} />);

@@ -8,7 +8,7 @@ import { buildHostView, type HostInventories } from '@/features/topology/hosts';
 import { MAP } from '@/features/topology/map-layout';
 
 let reduce = false;
-const scrollTo = vi.fn();
+const scrollTo = vi.fn<(options?: ScrollToOptions) => void>();
 function setWidth(width: number) {
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
 }
@@ -63,10 +63,10 @@ const inventories: HostInventories = {
 
 function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
   const handlers = {
-    onRefresh: vi.fn(),
-    onListView: vi.fn(),
-    onOpenCard: vi.fn(),
-    onChangeHost: vi.fn(),
+    onRefresh: vi.fn<() => void>(),
+    onListView: vi.fn<() => void>(),
+    onOpenCard: vi.fn<(service: Service) => void>(),
+    onChangeHost: vi.fn<(service: Service) => void>(),
   };
   render(
     <HostMap

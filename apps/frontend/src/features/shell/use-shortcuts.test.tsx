@@ -1,17 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import type { Tab } from './app-nav';
 import { useShortcuts } from './use-shortcuts';
 
 const handlers = () => ({
   enabled: true,
   canCreateService: true,
-  onTogglePalette: vi.fn(),
-  onOpenPalette: vi.fn(),
-  onOpenHelp: vi.fn(),
-  onGo: vi.fn(),
-  onNewService: vi.fn(),
-  onShowProblems: vi.fn(),
+  onTogglePalette: vi.fn<() => void>(),
+  onOpenPalette: vi.fn<() => void>(),
+  onOpenHelp: vi.fn<() => void>(),
+  onGo: vi.fn<(tab: Exclude<Tab, 'account'>) => void>(),
+  onNewService: vi.fn<() => void>(),
+  onShowProblems: vi.fn<() => void>(),
 });
 function Host(props: ReturnType<typeof handlers>) {
   useShortcuts(props);
@@ -155,7 +156,7 @@ it('removes its listener on unmount', () => {
 });
 
 it('switches pages with the digit keys and only claims the key when a page took it', () => {
-  const onGoPage = vi.fn((index: number) => index === 1);
+  const onGoPage = vi.fn<(index: number) => boolean>((index: number) => index === 1);
   setup({ onGoPage } as never);
   expect(press('2')).toBe(false);
   expect(onGoPage).toHaveBeenCalledWith(1);
@@ -164,7 +165,7 @@ it('switches pages with the digit keys and only claims the key when a page took 
 });
 
 it('ignores the digit keys while typing in a field', () => {
-  const onGoPage = vi.fn(() => true);
+  const onGoPage = vi.fn<() => boolean>(() => true);
   setup({ onGoPage } as never);
   press('1', {}, document.querySelector('input') as Element);
   expect(onGoPage).not.toHaveBeenCalled();

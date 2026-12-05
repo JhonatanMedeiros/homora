@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 it('lists the pages and adds one', async () => {
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   render(<PagesSettings onChanged={onChanged} />);
   await screen.findByText('Lab');
   fireEvent.change(screen.getByPlaceholderText('Page name'), { target: { value: 'Media' } });

@@ -30,22 +30,22 @@ const services = [svc(1, 'Wiki', 'Casa'), svc(2, 'Proxmox', 'Infra'), svc(3, 'Gr
 function setup(extra: Partial<React.ComponentProps<typeof CommandPalette>> = {}) {
   const props = {
     open: true,
-    onOpenChange: vi.fn(),
+    onOpenChange: vi.fn<(open: boolean) => void>(),
     services,
     statuses: {
       1: { status: 'available' as const, lastAttempt: null },
       2: { status: 'unavailable' as const, lastAttempt: null },
     },
     blockedIds: new Set<number>(),
-    onShowMap: vi.fn(),
-    onAddService: vi.fn(),
-    onToggleTheme: vi.fn(),
-    onNavigate: vi.fn(),
-    onGoToCard: vi.fn(),
+    onShowMap: vi.fn<() => void>(),
+    onAddService: vi.fn<() => void>(),
+    onToggleTheme: vi.fn<() => void>(),
+    onNavigate: vi.fn<(path: string) => void>(),
+    onGoToCard: vi.fn<(service: Service) => void>(),
     view: 'list' as const,
-    onViewChange: vi.fn(),
+    onViewChange: vi.fn<(view: 'tiles' | 'list' | 'cards') => void>(),
     showDescriptions: true,
-    onShowDescriptionsChange: vi.fn(),
+    onShowDescriptionsChange: vi.fn<(show: boolean) => void>(),
     ...extra,
   };
   render(<CommandPalette {...props} />);
@@ -176,7 +176,7 @@ it('opens the engine in a new tab with noopener,noreferrer and sends only the ty
 it('never searches while typing', () => {
   webSearchOn();
   const open = vi.spyOn(window, 'open').mockReturnValue(null);
-  const fetchSpy = vi.fn();
+  const fetchSpy = vi.fn<typeof fetch>();
   vi.stubGlobal('fetch', fetchSpy);
   setup();
   type('typing');
@@ -260,7 +260,7 @@ it('opens an extra address the way it is set to open and remembers the service',
 });
 
 it('navigates the same tab for an extra address that asks for it', () => {
-  const assign = vi.fn();
+  const assign = vi.fn<(url: string | URL) => void>();
   vi.stubGlobal('location', { ...window.location, assign });
   setup({ services: withLinks });
   type('wiki');

@@ -93,7 +93,7 @@ it('still fails on permission errors and invalid responses instead of reporting 
 });
 
 it('rejects a malformed node name before any request', () => {
-  const transport = vi.fn();
+  const transport = vi.fn<Parameters<typeof createProxmoxConnectionAdapter>[0]>();
   for (const node of ['../x', 'a b', 'a/b', 'a'.repeat(64), '-x'])
     expect(() =>
       integrationRegistry.prepare('proxmox', {

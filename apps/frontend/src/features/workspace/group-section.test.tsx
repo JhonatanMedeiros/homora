@@ -57,9 +57,9 @@ it('uses card grid without a selected count and respects saved counts', () => {
 });
 
 it('puts columns, rename, and remove in the group menu in organize mode only', async () => {
-  const onColumns = vi.fn();
-  const onRename = vi.fn();
-  const onRemove = vi.fn();
+  const onColumns = vi.fn<(columns: number | null) => void>();
+  const onRename = vi.fn<() => void>();
+  const onRemove = vi.fn<() => void>();
   const { rerender } = render(
     <GroupSection {...base} columns={3} onColumns={onColumns}>
       <li>a</li>
@@ -89,8 +89,8 @@ it('puts columns, rename, and remove in the group menu in organize mode only', a
 });
 
 it('renames and removes from the group menu', async () => {
-  const onRename = vi.fn();
-  const onRemove = vi.fn();
+  const onRename = vi.fn<() => void>();
+  const onRemove = vi.fn<() => void>();
   render(
     <GroupSection {...base} organizing canRemove onRename={onRename} onRemove={onRemove}>
       <li>a</li>

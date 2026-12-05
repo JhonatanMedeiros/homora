@@ -25,22 +25,24 @@ it('shows pending proposals in clear language and approves with a single click',
       }),
     },
   ];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-    if (url === '/api/agents')
-      return {
-        ok: true,
-        json: async () => [
-          { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
-        ],
-      };
-    if (url === '/api/proposals') return { ok: true, json: async () => proposals };
-    if (url === '/api/proposals/p1/review' && init?.method === 'POST')
-      return { ok: true, json: async () => ({}) };
-    if (url === '/api/connections') return { ok: true, json: async () => [] };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/agents')
+        return {
+          ok: true,
+          json: async () => [
+            { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
+          ],
+        };
+      if (url === '/api/proposals') return { ok: true, json: async () => proposals };
+      if (url === '/api/proposals/p1/review' && init?.method === 'POST')
+        return { ok: true, json: async () => ({}) };
+      if (url === '/api/connections') return { ok: true, json: async () => [] };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   await screen.findByRole('heading', { name: 'Tudo em seu lugar.' });

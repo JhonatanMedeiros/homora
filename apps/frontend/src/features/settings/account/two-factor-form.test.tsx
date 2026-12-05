@@ -19,15 +19,15 @@ const CODES = ['aaaaa-11111', 'bbbbb-22222'];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 function stub(handler: (path: string, body: Record<string, string>) => Response) {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
-    handler(url, JSON.parse(String(init?.body ?? '{}'))),
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => handler(url, JSON.parse(String(init?.body ?? '{}'))),
   );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
 
 it('is off by default, asks for the password, then a valid code before it turns on', async () => {
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   const fetchMock = stub((path, body) => {
     if (path.endsWith('/enable'))
       return body.password === 'right-password'
@@ -76,7 +76,7 @@ it('is off by default, asks for the password, then a valid code before it turns 
 });
 
 it('turns off and regenerates the recovery codes only with the password', async () => {
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   const fetchMock = stub((path, body) => {
     if (body.password !== 'right-password') return json({ code: 'invalid-current-password' }, 400);
     return path.endsWith('/generate-backup-codes') ? json({ backupCodes: CODES }) : json({});
@@ -112,6 +112,6 @@ it('turns off and regenerates the recovery codes only with the password', async 
 });
 
 it('explains how to recover when the app and the codes are lost', () => {
-  render(<TwoFactorForm enabled onChanged={vi.fn()} />);
+  render(<TwoFactorForm enabled onChanged={vi.fn<() => void>()} />);
   expect(screen.getByText(/auth:reset --two-factor-only/)).toBeTruthy();
 });

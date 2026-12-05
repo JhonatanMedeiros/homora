@@ -11,7 +11,10 @@ const translate = (key: string, params?: Record<string, string | number>) =>
     (text, [name, value]) => text.replace(`{${name}}`, String(value)),
     (en as Record<string, string>)[key] ?? key,
   );
-const renderView = (reading: MonitoringProblemsReading, openMonitor = vi.fn()) =>
+const renderView = (
+  reading: MonitoringProblemsReading,
+  openMonitor = vi.fn<(id: number, hasService: boolean) => void>(),
+) =>
   render(
     <WidgetHostProvider
       value={{
@@ -56,7 +59,7 @@ const ready = (): MonitoringProblemsReading => ({
 });
 afterEach(cleanup);
 it('renders a semantic list, count, unmeasured line and accessible button opening the service', () => {
-  const open = vi.fn();
+  const open = vi.fn<(id: number, hasService: boolean) => void>();
   renderView(ready(), open);
   expect(screen.getByRole('list')).toBeTruthy();
   expect(screen.getByText('Showing 1 of 3')).toBeTruthy();

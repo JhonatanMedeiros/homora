@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 it('shows the public address with copy and open actions', async () => {
-  const writeText = vi.fn(async () => {});
+  const writeText = vi.fn<() => Promise<unknown>>(async () => {});
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   vi.stubGlobal(
     'fetch',

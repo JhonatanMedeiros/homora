@@ -24,7 +24,10 @@ it('refreshes at transitions, retains data on failure, and isolates changes of s
       },
     ],
   };
-  const read = vi.fn().mockResolvedValueOnce(data).mockRejectedValue(new Error('offline'));
+  const read = vi
+    .fn<() => Promise<typeof data>>()
+    .mockResolvedValueOnce(data)
+    .mockRejectedValue(new Error('offline'));
   const result = renderHook(({ value }) => useMaintenanceReading(value, read), {
     initialProps: { value: query },
   });
@@ -50,7 +53,13 @@ it('refreshes through scheduled, active, and ended boundaries', async () => {
   const start = Date.now() + 1000;
   const end = start + 2000;
   const item = { id: 1, monitorId: 1, name: 'A', startsAt: start, endsAt: end, hasService: true };
-  const read = vi.fn(async () => ({
+  const read = vi.fn<
+    () => Promise<{
+      generatedAt: number;
+      total: number;
+      items: (typeof item)[];
+    }>
+  >(async () => ({
     generatedAt: Date.now(),
     total: Date.now() < end ? 1 : 0,
     items: Date.now() < end ? [item] : [],

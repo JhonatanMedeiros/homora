@@ -332,8 +332,8 @@ describe('notification delivery failures', () => {
 describe('fatal error handlers', () => {
   it('logs the error and shuts down with a failure code', () => {
     const listeners = new Map<string, (error: unknown) => void>();
-    const logFatal = vi.fn();
-    const shutdown = vi.fn(async () => {});
+    const logFatal = vi.fn<(error: unknown, event: string) => void>();
+    const shutdown = vi.fn<(signal: string, exitCode: number) => Promise<void>>(async () => {});
     installFatalErrorHandlers({
       on: (event, listener) => void listeners.set(event, listener),
       logFatal,

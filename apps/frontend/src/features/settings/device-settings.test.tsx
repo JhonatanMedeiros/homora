@@ -31,7 +31,12 @@ const create = async () => {
 it('shows a new token once and hides it when done', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce(ok({ devices: [] }))
     .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
     .mockResolvedValueOnce(ok({ devices: [device] }));
@@ -68,7 +73,12 @@ it('offers a QR code for a new token only over HTTPS', async () => {
 it('revokes a device only after confirmation', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce(ok({ devices: [device] }))
     .mockResolvedValueOnce(ok(null))
     .mockResolvedValueOnce(ok({ devices: [] }));

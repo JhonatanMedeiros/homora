@@ -110,7 +110,7 @@ it('keeps the last current reading on failure and drops it when the source is tu
   vi.useFakeTimers();
   const good = reading([{ Id: id(1), Names: ['/a'], State: 'dead' }]);
   const read = vi
-    .fn()
+    .fn<() => Promise<DockerStateReading>>()
     .mockResolvedValueOnce(good)
     .mockResolvedValueOnce(reading([], 'unavailable'))
     .mockRejectedValueOnce(new Error('offline'))
@@ -133,8 +133,8 @@ it('keeps the last current reading on failure and drops it when the source is tu
 });
 
 it('offers the enabled sources and keeps a removed selection visible', async () => {
-  const onChange = vi.fn();
-  const readSource = vi.fn(async () => reading([]));
+  const onChange = vi.fn<(config: unknown) => void>();
+  const readSource = vi.fn<() => Promise<DockerStateReading>>(async () => reading([]));
   render(
     <WidgetHostProvider
       value={{

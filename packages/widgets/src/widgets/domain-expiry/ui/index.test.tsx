@@ -6,17 +6,19 @@ import { defaultDomainExpiryConfig, type DomainExpiryConfig } from '../definitio
 import type { DomainExpirySourceResult } from '../source.js';
 import { DomainExpiryContent, DomainExpiryView, Editor, widgetUI } from './index.js';
 
+type ReadDomains = (
+  contract: string,
+  params: unknown,
+  signal: AbortSignal,
+) => Promise<DomainExpirySourceResult>;
+
 afterEach(cleanup);
 
 function renderWithHost(
   ui: React.ReactNode,
   options: {
     wide?: boolean;
-    readSource?: (
-      contract: string,
-      params: unknown,
-      signal: AbortSignal,
-    ) => Promise<DomainExpirySourceResult>;
+    readSource?: ReadDomains;
   } = {},
 ) {
   return render(
@@ -108,7 +110,9 @@ describe('domain-expiry UI', () => {
   });
 
   it('fetches via readSource in DomainExpiryView and handles policy-blocked errors', async () => {
-    const readSource = vi.fn().mockRejectedValueOnce(new WidgetSourceError('policy-blocked', 'No'));
+    const readSource = vi
+      .fn<ReadDomains>()
+      .mockRejectedValueOnce(new WidgetSourceError('policy-blocked', 'No'));
     renderWithHost(
       <DomainExpiryView config={{ title: '', domains: ['example.com'], warnDays: 30 }} />,
       { wide: true, readSource },
@@ -134,7 +138,7 @@ describe('domain-expiry UI', () => {
       }),
     ).toBe(true);
 
-    const onChange = vi.fn();
+    const onChange = vi.fn<(config: DomainExpiryConfig) => void>();
     renderWithHost(<Editor config={defaultDomainExpiryConfig} onChange={onChange} />);
 
     fireEvent.change(screen.getByLabelText('domainExpiryWidget.domains:5'), {

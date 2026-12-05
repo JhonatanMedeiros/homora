@@ -3,7 +3,7 @@ import { createHealthchecksRegistration } from './registration.js';
 import type { IntegrationTransport } from '../../backend.js';
 
 it('reads and projects bounded checks without leaking API fields', async () => {
-  const transport: IntegrationTransport = vi.fn(async () => ({
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(async () => ({
     status: 200,
     body: {
       checks: [
@@ -55,7 +55,10 @@ it('rejects unavailable and malformed results and bounds returned rows', async (
       last_ping: null,
     })),
   };
-  const transport: IntegrationTransport = vi.fn(async () => ({ status: 200, body }));
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(async () => ({
+    status: 200,
+    body,
+  }));
   const query = createHealthchecksRegistration((code) => new Error(code)).prepareWidgetQuery({
     publicConfig: { url: 'https://hc.example.test' },
     credentials: { secret: 'synthetic-secret' },
@@ -74,7 +77,7 @@ it('rejects unavailable and malformed results and bounds returned rows', async (
 
 it('rejects invalid credentials and preserves all documented statuses', async () => {
   let status = 401;
-  const transport: IntegrationTransport = vi.fn(async () => ({
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(async () => ({
     status,
     body: {
       checks: ['up', 'grace', 'down', 'paused', 'new'].map((state) => ({
@@ -99,7 +102,7 @@ it('rejects invalid credentials and preserves all documented statuses', async ()
 });
 
 it('preserves a configured base path', async () => {
-  const transport: IntegrationTransport = vi.fn(async () => ({
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(async () => ({
     status: 200,
     body: { checks: [] },
   }));

@@ -11,7 +11,9 @@ import { createProposalService } from '../proposals/index.js';
 import { createVault } from '../../../core/vault.js';
 import { createMcp } from './index.js';
 
-vi.mock('../../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 it('queries only authorized non-Proxmox integrations through the controlled transport', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-integration-'));
   const database = createDatabase(join(dir, 'db.sqlite'));

@@ -31,8 +31,10 @@ it('rejects incomplete or inconsistent inventory capability registrations', () =
 });
 
 it('derives metadata from the definition and delegates reads to the supplied hooks', async () => {
-  const collect = vi.fn(async () => ({ name: 'example' }));
-  const prepare = vi.fn(() => collect);
+  const collect = vi.fn<() => Promise<{ name: string }>>(async () => ({ name: 'example' }));
+  const prepare = vi.fn<NonNullable<Parameters<typeof defineBackendIntegration>[1]['prepare']>>(
+    () => collect,
+  );
   const entry = defineBackendIntegration(jellyfinManifest, { prepare });
   const registry = createIntegrationRegistry([entry]);
   const context = { publicConfig: { url: 'https://example.test' }, credentials: {} };
@@ -60,7 +62,7 @@ it('exposes metadata without disclosing implementation or configs and rejects du
 it('shares collection, respects TTL and allows forced refresh', async () => {
   let time = 0;
   const cache = createObservationCache<number>(1000, () => time);
-  const fetch = vi.fn(async () => 42);
+  const fetch = vi.fn<() => Promise<number>>(async () => 42);
   expect(await Promise.all([cache.collect(fetch), cache.collect(fetch)])).toEqual([
     { data: 42, checkedAt: new Date(0).toISOString() },
     { data: 42, checkedAt: new Date(0).toISOString() },
@@ -76,7 +78,7 @@ it('shares collection, respects TTL and allows forced refresh', async () => {
 
 it('does not store failures nor return stale response after concurrent invalidation', async () => {
   const cache = createObservationCache<number>(1000);
-  const fail = vi.fn(async () => {
+  const fail = vi.fn<() => Promise<number>>(async () => {
     throw new Error('failure');
   });
   await expect(cache.collect(fail)).rejects.toThrow('failure');

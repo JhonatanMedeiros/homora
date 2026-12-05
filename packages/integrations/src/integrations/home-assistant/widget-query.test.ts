@@ -5,27 +5,29 @@ import type { IntegrationTransport } from '../../backend.js';
 it('queries only the requested entity states with bounded concurrency and safe projection', async () => {
   let active = 0;
   let maximumActive = 0;
-  const transport: IntegrationTransport = vi.fn(async ({ path, authorization, maxBodyBytes }) => {
-    expect(authorization).toBe('Bearer synthetic-token');
-    expect(maxBodyBytes).toBe(32 * 1024);
-    active++;
-    maximumActive = Math.max(maximumActive, active);
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    active--;
-    if (path.endsWith('/light.room')) return { status: 404, body: null };
-    if (path.endsWith('/switch.broken')) return { status: 503, body: null };
-    return {
-      status: 200,
-      body: {
-        entity_id: path.endsWith('/sensor.temperature') ? 'sensor.temperature' : 'sensor.other',
-        state: '21.5',
-        last_updated: '2026-01-01T10:00:00+00:00',
-        attributes: { latitude: 0 },
-      },
-    };
-  });
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(
+    async ({ path, authorization, maxBodyBytes }) => {
+      expect(authorization).toBe('Bearer synthetic-token');
+      expect(maxBodyBytes).toBe(32 * 1024);
+      active++;
+      maximumActive = Math.max(maximumActive, active);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+      active--;
+      if (path.endsWith('/light.room')) return { status: 404, body: null };
+      if (path.endsWith('/switch.broken')) return { status: 503, body: null };
+      return {
+        status: 200,
+        body: {
+          entity_id: path.endsWith('/sensor.temperature') ? 'sensor.temperature' : 'sensor.other',
+          state: '21.5',
+          last_updated: '2026-01-01T10:00:00+00:00',
+          attributes: { latitude: 0 },
+        },
+      };
+    },
+  );
   const registration = createHomeAssistantRegistration((code) => new Error(code));
   const query = registration.prepareWidgetQuery!({
     publicConfig: { url: 'https://ha.example.test', entityId: 'sensor.temperature' },
@@ -59,7 +61,10 @@ it('queries only the requested entity states with bounded concurrency and safe p
 });
 
 it('rejects unknown operations and invalid or oversized entity lists before transport', async () => {
-  const transport: IntegrationTransport = vi.fn(async () => ({ status: 200, body: {} }));
+  const transport: IntegrationTransport = vi.fn<IntegrationTransport>(async () => ({
+    status: 200,
+    body: {},
+  }));
   const registration = createHomeAssistantRegistration((code) => new Error(code));
   const query = registration.prepareWidgetQuery!({
     publicConfig: { url: 'https://ha.example.test', entityId: 'sensor.temperature' },

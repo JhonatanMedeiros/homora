@@ -63,7 +63,7 @@ it('lists suggestions, reviews and edits before confirming, then reports each re
         : ok({ created: 1, plan: found.plan, results: [created] });
     }),
   );
-  const onImported = vi.fn();
+  const onImported = vi.fn<() => void>();
   render(<Discovery onImported={onImported} />);
   const boxes = await screen.findAllByRole('checkbox');
   expect(screen.getByText('Contêiner: jellyfin')).toBeTruthy();
@@ -137,7 +137,7 @@ it('asks for a new review when the data changed before confirmation', async () =
       return ok({ code: 'discovery-stale', error: 'x' }, 409);
     }),
   );
-  const onImported = vi.fn();
+  const onImported = vi.fn<() => void>();
   render(<Discovery onImported={onImported} />);
   fireEvent.click(await screen.findByRole('checkbox', { name: /jellyfin/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Revisar e adicionar (1)' }));

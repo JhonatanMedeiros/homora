@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 it('offers review of a proposed window without applying or approving it', async () => {
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<unknown>>(
     async (url: string) =>
       new Response(
         JSON.stringify(url === '/api/services' ? [{ id: 1, name: 'DNS' }] : { windows: [] }),

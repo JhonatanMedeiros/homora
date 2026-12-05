@@ -117,6 +117,8 @@ function ServiceRow({
   );
 }
 
+const count = (n: number) => t('hosts.view.services', { count: n });
+
 /**
  * Services by infrastructure host. It is the complete, accessible equivalent of the future Map:
  * everything is reachable by keyboard, and state is always written out, never only colored.
@@ -178,7 +180,6 @@ export function HostView({
       ))}
     </ul>
   );
-  const count = (n: number) => t('hosts.view.services', { count: n });
   const sections = [
     {
       key: 'notFound',

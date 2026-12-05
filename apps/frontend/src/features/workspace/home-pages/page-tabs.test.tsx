@@ -33,7 +33,7 @@ it('shows the pages as tabs with counters and the number that are down', () => {
 });
 
 it('selects a page when its tab is activated', () => {
-  const onSelect = vi.fn();
+  const onSelect = vi.fn<() => void>();
   render(
     <PageTabs
       pages={pages}
@@ -61,8 +61,8 @@ it('shows the active page menu and add button even with a single page, and creat
       return new Response(JSON.stringify([pages[0]]));
     }),
   );
-  const onSelect = vi.fn();
-  const onChanged = vi.fn(async () => [pages[0]!, created]);
+  const onSelect = vi.fn<() => void>();
+  const onChanged = vi.fn<() => Promise<unknown>>(async () => [pages[0]!, created]);
 
   render(
     <PageTabs

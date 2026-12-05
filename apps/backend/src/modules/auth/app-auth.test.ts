@@ -3,6 +3,9 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../../app.js';
 import { createAuth } from './auth.js';
 import { parseAllowedOrigins } from '../../config.js';
+const cookieOf = (response: { headers: Record<string, unknown> }) =>
+  String(response.headers['set-cookie']).split(';')[0];
+
 describe('API authentication', () => {
   const origin = 'http://localhost:5173';
   const account = {
@@ -42,8 +45,6 @@ describe('API authentication', () => {
       },
     };
   }
-  const cookieOf = (response: { headers: Record<string, unknown> }) =>
-    String(response.headers['set-cookie']).split(';')[0];
 
   it('rate limits sign-in attempts and keeps limiting a blocked client', async () => {
     const { signIn, setup, done } = fresh();

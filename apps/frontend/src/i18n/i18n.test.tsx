@@ -38,8 +38,9 @@ it('keeps each domain catalog complete in both languages, with no key owned twic
   expect(owned.filter((key, index) => owned.indexOf(key) !== index)).toEqual([]);
 });
 
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
 it('maintains the same {name} placeholders in both languages', () => {
-  const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
   for (const key of Object.keys(en) as (keyof typeof en)[])
     expect(placeholders(ptBR[key]), key).toEqual(placeholders(en[key]));
 });

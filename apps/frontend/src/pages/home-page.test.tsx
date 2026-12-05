@@ -42,9 +42,9 @@ function dataWith(extra: Partial<Record<keyof Data, unknown>> = {}) {
     selectPage: () => {},
     sortedIn: () => services,
     blockedIds: new Set<number>(),
-    refresh: vi.fn(async () => {}),
-    retryStatuses: vi.fn(),
-    pin: vi.fn(async () => true),
+    refresh: vi.fn<() => Promise<unknown>>(async () => {}),
+    retryStatuses: vi.fn<() => void>(),
+    pin: vi.fn<() => Promise<unknown>>(async () => true),
     ...extra,
   } as unknown as Data;
 }
@@ -96,7 +96,7 @@ function Harness({
   return <HomePage data={data} browse={browse} navigate={navigate} onEditService={() => {}} />;
 }
 function show(data: Data = dataWith()) {
-  const navigate = vi.fn();
+  const navigate = vi.fn<(path: string) => void>();
   const onBrowse = vi.fn<(browse: BrowseState) => void>();
   render(
     <MemoryRouter>

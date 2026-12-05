@@ -19,7 +19,7 @@ it('renders nothing when no service is down', () => {
 });
 
 it('says "likely" and opens the chosen service', () => {
-  const onOpen = vi.fn();
+  const onOpen = vi.fn<() => void>();
   const down = [service(1, 'Plex'), service(2, 'Jellyfin')];
   render(
     <ProbableCauses
@@ -42,8 +42,8 @@ it('says "likely" and opens the chosen service', () => {
 });
 
 it('offers to acknowledge or mute a cause, and to bring acknowledged services back', () => {
-  const onAcknowledge = vi.fn();
-  const onShowAgain = vi.fn();
+  const onAcknowledge = vi.fn<() => void>();
+  const onShowAgain = vi.fn<() => void>();
   const down = [service(1, 'Plex'), service(2, 'Jellyfin')];
   const quiet = [service(3, 'Grafana')];
   render(

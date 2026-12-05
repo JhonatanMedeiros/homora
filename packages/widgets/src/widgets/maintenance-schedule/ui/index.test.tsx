@@ -8,7 +8,7 @@ import type { MaintenanceReading } from './use-reading.js';
 
 afterEach(cleanup);
 function show(reading: MaintenanceReading, locale = 'en', messages: Record<string, string> = en) {
-  const openMonitor = vi.fn();
+  const openMonitor = vi.fn<(id: number, hasService: boolean) => void>();
   const t = (key: string, params?: Record<string, string | number>) =>
     Object.entries(params ?? {}).reduce(
       (text, [name, value]) => text.replace(`{${name}}`, String(value)),

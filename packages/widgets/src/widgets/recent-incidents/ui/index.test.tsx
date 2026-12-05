@@ -15,7 +15,11 @@ const t = (key: string, params?: Record<string, string | number>) =>
     (s, [k, v]) => s.replace(`{${k}}`, String(v)),
     en[key as keyof typeof en] ?? key,
   );
-function show(monitoring: MonitoringReading, wide = true, openMonitor = vi.fn()) {
+function show(
+  monitoring: MonitoringReading,
+  wide = true,
+  openMonitor = vi.fn<(id: number, hasService: boolean) => void>(),
+) {
   render(
     <WidgetHostProvider value={{ locale: 'en', t, incidentReading: monitoring, wide, openMonitor }}>
       <RecentIncidentsView config={defaultRecentIncidentsConfig} />

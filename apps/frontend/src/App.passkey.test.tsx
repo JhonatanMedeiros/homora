@@ -5,11 +5,14 @@ import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
 import { App } from './App';
 
-const browser = vi.hoisted(() => ({ supported: true, startAuthentication: vi.fn() }));
+const browser = vi.hoisted(() => ({
+  supported: true,
+  startAuthentication: vi.fn<() => Promise<{ id: string }>>(),
+}));
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: () => browser.supported,
   startAuthentication: browser.startAuthentication,
-  startRegistration: vi.fn(),
+  startRegistration: vi.fn<() => Promise<{ id: string }>>(),
 }));
 
 beforeEach(() => {
@@ -31,7 +34,7 @@ function stub(
   verify: () => Response = () => new Response('{"user":{"id":"u"}}'),
 ) {
   let authenticated = false;
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return new Response(
         JSON.stringify({ configured: true, authenticated, passkey: { origins } }),

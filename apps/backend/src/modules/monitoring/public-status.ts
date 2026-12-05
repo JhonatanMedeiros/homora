@@ -59,6 +59,12 @@ export function setMonitorPublic(sqlite: DatabaseSync, id: number, isPublic: boo
   );
 }
 
+const stateOf = (status: string, stale: boolean): PublicState =>
+  stale ? 'unknown' : status === 'available' ? 'up' : status === 'unavailable' ? 'down' : 'unknown';
+
+const time = (value: number) => new Date(value).toISOString();
+const iso = (value: number | null) => (value === null ? null : time(value));
+
 /**
  * Opt-in public status page. The payload is deliberately minimal: name, category, a coarse
  * state, a last-checked time, hourly bars, 90 daily bars, and when incidents and maintenance
@@ -99,22 +105,12 @@ export function createPublicStatus(
     title: getSetting(TITLE_KEY) ?? '',
     description: getSetting(DESCRIPTION_KEY) ?? '',
   });
-  const stateOf = (status: string, stale: boolean): PublicState =>
-    stale
-      ? 'unknown'
-      : status === 'available'
-        ? 'up'
-        : status === 'unavailable'
-          ? 'down'
-          : 'unknown';
 
   function build(now: number) {
     // While the measurer is the one failing, nothing it reported since then says anything about
     // the services: they are never shown as down, and never as up either.
     const blind = measurement?.current()?.startedAt ?? null;
     const board = monitors.list({ audience: 'public', now });
-    const time = (value: number) => new Date(value).toISOString();
-    const iso = (value: number | null) => (value === null ? null : time(value));
     const publicUpdates = sqlite.prepare(
       `SELECT phase,message,created_at AS at,edited_at AS editedAt FROM incident_updates
        WHERE incident_id=? AND is_public=1 ORDER BY created_at DESC,id DESC LIMIT ?`,

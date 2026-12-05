@@ -10,13 +10,13 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import type { Service } from '@homora/shared';
+import type { HostLink, Service } from '@homora/shared';
 import { HostMap } from './host-map';
 import { setLocale } from '@/i18n';
 import type { HostInventories } from '@/features/topology/hosts';
 import type { ServiceStatus } from '@/lib/services';
 
-const scrollTo = vi.fn();
+const scrollTo = vi.fn<(options?: ScrollToOptions) => void>();
 beforeEach(() => {
   setLocale('en');
   localStorage.clear();
@@ -83,18 +83,26 @@ const inventories: HostInventories = {
 
 function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
   const edit = {
-    onLinkHost: vi.fn(async () => true),
-    onMarkExternal: vi.fn(async () => true),
-    onAddDependency: vi.fn(async () => null),
-    onRemoveDependency: vi.fn(async () => null),
+    onLinkHost: vi.fn<(service: Service, host: HostLink | null) => Promise<boolean>>(
+      async () => true,
+    ),
+    onMarkExternal: vi.fn<(service: Service, external: boolean) => Promise<boolean>>(
+      async () => true,
+    ),
+    onAddDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => null,
+    ),
+    onRemoveDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => null,
+    ),
     connectionsLoaded: true,
-    onReload: vi.fn(),
+    onReload: vi.fn<(connectionId: number, refresh?: boolean) => void>(),
   };
   const handlers = {
-    onRefresh: vi.fn(),
-    onListView: vi.fn(),
-    onOpenCard: vi.fn(),
-    onChangeHost: vi.fn(),
+    onRefresh: vi.fn<() => void>(),
+    onListView: vi.fn<() => void>(),
+    onOpenCard: vi.fn<(service: Service) => void>(),
+    onChangeHost: vi.fn<(service: Service) => void>(),
   };
   render(
     <HostMap
@@ -239,7 +247,7 @@ it('turns the arrow red when what a service depends on is down', () => {
 
 function mockSuggestions(body: object, ok = true) {
   // Writes answer what the server answers: the saved link or dismissal.
-  const fetchMock = vi.fn(
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
     async (_url: string, init?: RequestInit) =>
       ({
         ok,
@@ -352,7 +360,10 @@ it('keeps external services in their own container and moves them with buttons o
   );
   expect(await screen.findByText('notes marked as external.')).toBeTruthy();
   // The drag equivalent drops the tile on the External container.
-  const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
+  const dataTransfer = {
+    setData: vi.fn<(format: string, data: string) => void>(),
+    effectAllowed: '',
+  };
   fireEvent(tile('notes'), createEvent.dragStart(tile('notes'), { dataTransfer }));
   fireEvent.dragOver(external);
   fireEvent.drop(external);

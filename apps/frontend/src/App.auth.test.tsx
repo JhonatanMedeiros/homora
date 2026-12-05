@@ -14,7 +14,7 @@ afterEach(() => {
 
 it('allows sign-in after account creation even if first login fails', async () => {
   let attempts = 0;
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: false, authenticated: false }) };
     if (url === '/api/auth/setup') return { ok: true, json: async () => ({ ok: true }) };
@@ -54,7 +54,7 @@ it('allows sign-in after account creation even if first login fails', async () =
 });
 
 it('does not create the account when the password confirmation differs', async () => {
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: false, authenticated: false }) };
     return { ok: true, json: async () => [] };
@@ -108,24 +108,26 @@ it('rejects external redirect after login', async () => {
 });
 
 it('does not open the app after the password alone when a second step is required', async () => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
-    if (url === '/api/auth/sign-in/email')
-      return {
-        ok: true,
-        json: async () => ({ twoFactorRedirect: true, twoFactorMethods: ['totp'] }),
-      };
-    if (url === '/api/auth/two-factor/verify-totp') {
-      const { code } = JSON.parse(String(init?.body));
-      return code === '123456'
-        ? { ok: true, json: async () => ({}) }
-        : { ok: false, json: async () => ({ code: 'two-factor-invalid-code' }) };
-    }
-    if (url === '/api/auth/two-factor/verify-backup-code')
-      return { ok: true, json: async () => ({}) };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+      if (url === '/api/auth/sign-in/email')
+        return {
+          ok: true,
+          json: async () => ({ twoFactorRedirect: true, twoFactorMethods: ['totp'] }),
+        };
+      if (url === '/api/auth/two-factor/verify-totp') {
+        const { code } = JSON.parse(String(init?.body));
+        return code === '123456'
+          ? { ok: true, json: async () => ({}) }
+          : { ok: false, json: async () => ({ code: 'two-factor-invalid-code' }) };
+      }
+      if (url === '/api/auth/two-factor/verify-backup-code')
+        return { ok: true, json: async () => ({}) };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   fireEvent.change(await screen.findByLabelText('E-mail'), {
@@ -159,7 +161,7 @@ it('does not open the app after the password alone when a second step is require
 
 it('returns to the password step when the sign-in challenge expired', async () => {
   window.history.replaceState(null, '', '/go/plex');
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
@@ -185,7 +187,7 @@ it('returns to the password step when the sign-in challenge expired', async () =
 });
 
 it('shows how long to wait when sign-in is rate limited', async () => {
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
@@ -331,7 +333,7 @@ it('offers the theme toggle next to the language switcher on the sign-in page', 
 
 it('resolves a short address only after completing the recovery-code challenge', async () => {
   window.history.replaceState(null, '', '/go/plex?ignored=1');
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
@@ -373,7 +375,7 @@ it.each([
   '/go/UPPER',
 ])('rejects unsafe return destination %s', async (destination) => {
   window.history.replaceState(null, '', `/login?returnTo=${encodeURIComponent(destination)}`);
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
     return { ok: true, json: async () => [] };

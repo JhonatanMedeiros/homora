@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { authorizeDestination, isPrivateDestination } from './network-policy.js';
 
+type Lookup = (hostname: string) => Promise<{ address: string; family: number }[]>;
+
 it.each([
   ['10.0.0.1', true],
   ['172.31.0.1', true],
@@ -17,7 +19,7 @@ it.each([
 
 const policy = { origins: ['https://service.example:443'], allowPrivate: true };
 it('requires exact origin, without credentials or unsafe schemes', async () => {
-  const dns = vi.fn(async () => [{ address: '10.0.0.2', family: 4 as const }]);
+  const dns = vi.fn<Lookup>(async () => [{ address: '10.0.0.2', family: 4 as const }]);
   await Promise.all(
     (
       [
@@ -97,7 +99,7 @@ it('allows public IPv4-mapped address after classification as IPv4', async () =>
 
 it('returns already authorized IP for connection without second DNS resolution', async () => {
   const dns = vi
-    .fn()
+    .fn<Lookup>()
     .mockResolvedValueOnce([{ address: '10.0.0.1', family: 4 }])
     .mockResolvedValueOnce([{ address: '127.0.0.1', family: 4 }]);
   const target = await authorizeDestination('https://service.example/api', policy, dns);

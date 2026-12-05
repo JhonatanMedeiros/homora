@@ -21,7 +21,7 @@ describe('public-ip source reader', () => {
   });
 
   it('fetches ipify JSON endpoints with allowPrivate: false and normalizes IPv4/IPv6', async () => {
-    const fetch = vi.fn(async (url: string) => {
+    const fetch = vi.fn<WidgetSourceContext['fetch']>(async (url: string) => {
       if (url.includes('api6.ipify.org')) {
         return {
           status: 200,
@@ -60,7 +60,7 @@ describe('public-ip source reader', () => {
   });
 
   it('fetches icanhazip text endpoints and handles IPv6 unavailability when both is selected', async () => {
-    const fetch = vi.fn(async (url: string) => {
+    const fetch = vi.fn<WidgetSourceContext['fetch']>(async (url: string) => {
       if (url === 'https://ipv6.icanhazip.com') {
         throw new Error('ENETUNREACH');
       }

@@ -30,7 +30,7 @@ type Options = {
 };
 function stub({ oidc, login, signedIn = false }: Options = {}) {
   let authenticated = signedIn;
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return new Response(
         JSON.stringify({

@@ -13,13 +13,14 @@ import { describeUserAgent } from './client-info.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
+const signedOut = (reply: FastifyReply) => reply.code(401).send(errorBody('auth-required'));
+
 /** Signed-in administrator's own account: profile, password, sessions, and the activity feed. */
 export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: AuditLog) {
   const actor = async (request: FastifyRequest) => {
     const session = await auth.session(request.headers);
     return session ? `user:${session.userId}` : null;
   };
-  const signedOut = (reply: FastifyReply) => reply.code(401).send(errorBody('auth-required'));
   const currentProfile = async (request: FastifyRequest, reply: FastifyReply) =>
     (await auth.profile(request.headers)) ?? signedOut(reply);
 

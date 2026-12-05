@@ -45,34 +45,38 @@ function stubApi({ layouts = [], saves = [], failLayouts, failWidgets }: Options
   let rows = layouts;
   let widgets = everything;
   const sent: SummaryChange[] = [];
-  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/summary-layouts')
-      return failLayouts ? new Response('{}', { status: 500 }) : new Response(JSON.stringify(rows));
-    if (url === '/api/pages/1/summary-layout') {
-      const body = JSON.parse(String(init?.body)) as SummaryChange;
-      sent.push(body);
-      const status = saves.shift() ?? 200;
-      if (status !== 200) {
-        // Someone else saved in the meantime.
-        rows = [{ pageId: 1, revision: 9, desktop: null, phone: null }];
-        return new Response(JSON.stringify({ code: 'summary-layout-conflict' }), { status });
+  const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/summary-layouts')
+        return failLayouts
+          ? new Response('{}', { status: 500 })
+          : new Response(JSON.stringify(rows));
+      if (url === '/api/pages/1/summary-layout') {
+        const body = JSON.parse(String(init?.body)) as SummaryChange;
+        sent.push(body);
+        const status = saves.shift() ?? 200;
+        if (status !== 200) {
+          // Someone else saved in the meantime.
+          rows = [{ pageId: 1, revision: 9, desktop: null, phone: null }];
+          return new Response(JSON.stringify({ code: 'summary-layout-conflict' }), { status });
+        }
+        widgets = widgets.filter((widget) => !body.remove?.includes(widget.id));
+        const saved = {
+          pageId: 1,
+          desktop: body.desktop,
+          phone: body.phone,
+          revision: body.revision + 1,
+        };
+        rows = [saved];
+        return new Response(JSON.stringify(saved));
       }
-      widgets = widgets.filter((widget) => !body.remove?.includes(widget.id));
-      const saved = {
-        pageId: 1,
-        desktop: body.desktop,
-        phone: body.phone,
-        revision: body.revision + 1,
-      };
-      rows = [saved];
-      return new Response(JSON.stringify(saved));
-    }
-    if (url === '/api/page-widgets')
-      return failWidgets
-        ? new Response('{}', { status: 500 })
-        : new Response(JSON.stringify(widgets));
-    return new Response('[]');
-  });
+      if (url === '/api/page-widgets')
+        return failWidgets
+          ? new Response('{}', { status: 500 })
+          : new Response(JSON.stringify(widgets));
+      return new Response('[]');
+    },
+  );
   vi.stubGlobal('fetch', fetcher);
   return sent;
 }

@@ -10,7 +10,9 @@ import { inventoryProxmox } from '@homora/integrations/proxmox/inventory';
 import { serviceProposalSchema } from '../services/index.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 afterEach(() => vi.restoreAllMocks());
 
 const resources = (guestName = 'pihole') => [

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Service } from '@homora/shared';
 import { createMaintenanceStore, MaintenanceError } from './maintenance.js';
 import { createServiceMonitor } from './monitor.js';
+
+type Probe = NonNullable<Parameters<typeof createServiceMonitor>[1]>;
 import { CARD_SCHEMA } from '../../test-support/test-card-schema.js';
 
 const MIN = 60_000;
@@ -77,7 +79,7 @@ describe('monitor and maintenance', () => {
   it('records "maintenance" instead of probing, and probes again as soon as it ends', async () => {
     let clock = now;
     let paused = new Set([1]);
-    const check = vi.fn(async () => ({ httpStatus: 200, latencyMs: 4 }));
+    const check = vi.fn<Probe>(async () => ({ httpStatus: 200, latencyMs: 4 }));
     const monitor = createServiceMonitor(
       async () => services,
       check,

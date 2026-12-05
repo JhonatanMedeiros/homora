@@ -257,7 +257,7 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
   const blockingReader: WidgetSourceReader<unknown, unknown> = {
     contract: 'policy-test',
     parseQuery: () => ({ cacheKey: 'k', params: {} }),
-    read: vi.fn(async () => {
+    read: vi.fn<WidgetSourceReader['read']>(async () => {
       throw new SourcePolicyBlockedError('https-required');
     }),
   };

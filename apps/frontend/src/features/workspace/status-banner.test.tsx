@@ -121,7 +121,7 @@ it('renders nothing without services', () => {
 });
 
 it('shows one window per service, with the state in words, and opens the chosen one', () => {
-  const onOpen = vi.fn();
+  const onOpen = vi.fn<(id: number) => void>();
   show({
     statuses: { 1: ok, 2: down, 3: ok },
     onOpenService: onOpen,
@@ -138,7 +138,7 @@ it('hides the windows when nothing can open them', () => {
 });
 
 it('says the monitor cannot measure, instead of listing services as down', () => {
-  const onConnections = vi.fn();
+  const onConnections = vi.fn<() => void>();
   render(
     <StatusBanner
       services={services}

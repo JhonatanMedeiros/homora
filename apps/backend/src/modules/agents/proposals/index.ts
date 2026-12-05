@@ -28,6 +28,11 @@ import { z } from 'zod';
 export { agentChangeSchema, AGENT_SCOPES };
 import { incidentAnnouncements, type IncidentProposalWrite } from './incident-announcements.js';
 export type { IncidentProposalWrite };
+const effect = (value: unknown) => {
+  const d = value as { kind?: unknown; change?: unknown } | null;
+  return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
+};
+
 export function createProposalService(
   sqlite: DatabaseSync,
   configuration = createServiceConfiguration(sqlite),
@@ -172,10 +177,6 @@ export function createProposalService(
    */
   function findDuplicate(diff: unknown, baseHash: string, baseVersion?: number) {
     if (batchContext.currentBatchId) return null;
-    const effect = (value: unknown) => {
-      const d = value as { kind?: unknown; change?: unknown } | null;
-      return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
-    };
     const wanted = effect(diff);
     const rows = orm
       .select({

@@ -90,7 +90,7 @@ function review(resourceLink: CardResource) {
       return { ok: true, json: async () => ({ ok: true }) };
     }),
   );
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   render(
     <ResourceReviewDialog
       service={service}

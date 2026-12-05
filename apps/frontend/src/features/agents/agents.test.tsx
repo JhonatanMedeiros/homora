@@ -272,7 +272,7 @@ it('reviews a batch together and explains conflicting changes', async () => {
     expiresAt: Date.now() + 600_000,
     diff: JSON.stringify({ op: 'create', service: { name: `Card ${n}`, url: 'http://x/' } }),
   }));
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/agents') return { ok: true, json: async () => [active] };
     if (url === '/api/proposals') return { ok: true, json: async () => proposals };
     return { ok: false, json: async () => ({ code: 'batch-conflict' }) };

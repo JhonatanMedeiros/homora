@@ -10,7 +10,7 @@ const example: unknown = JSON.parse(
   ),
 );
 const GIB = 1024 ** 3;
-const log = { warn: vi.fn() };
+const log = { warn: vi.fn<(bindings?: unknown, message?: string) => void>() };
 
 const reading = (
   name: string,
@@ -104,7 +104,7 @@ describe('device hosts', () => {
   });
 
   it('offers the section only with a source, and reads no container state while all are off', async () => {
-    const readDocker = vi.fn(sources.readDocker);
+    const readDocker = vi.fn<DeviceHostSources['readDocker']>(sources.readDocker);
     const none = createDeviceHosts(
       {
         ...sources,

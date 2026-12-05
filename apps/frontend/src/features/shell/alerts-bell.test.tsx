@@ -12,34 +12,36 @@ afterEach(() => {
 it('shows unread events and marks one read without opening the service', async () => {
   setLocale('en');
   let unread = 1;
-  const fetcher = vi.fn(async (_url: string, options?: RequestInit) => {
-    if (options?.method === 'POST') {
-      unread = 0;
-      return new Response(JSON.stringify({ ok: true }));
-    }
-    return new Response(
-      JSON.stringify({
-        unread,
-        nextBefore: null,
-        items: [
-          {
-            id: 1,
-            serviceId: 5,
-            serviceName: 'Example',
-            kind: 'down',
-            confirmedAt: 1700000000000,
-            startedAt: 1700000000000,
-            endedAt: null,
-            reason: 'no-response',
-            httpStatus: null,
-            readAt: unread ? null : 1700000000000,
-          },
-        ],
-      }),
-    );
-  });
+  const fetcher = vi.fn<(url: string, options?: RequestInit) => Promise<Response>>(
+    async (_url: string, options?: RequestInit) => {
+      if (options?.method === 'POST') {
+        unread = 0;
+        return new Response(JSON.stringify({ ok: true }));
+      }
+      return new Response(
+        JSON.stringify({
+          unread,
+          nextBefore: null,
+          items: [
+            {
+              id: 1,
+              serviceId: 5,
+              serviceName: 'Example',
+              kind: 'down',
+              confirmedAt: 1700000000000,
+              startedAt: 1700000000000,
+              endedAt: null,
+              reason: 'no-response',
+              httpStatus: null,
+              readAt: unread ? null : 1700000000000,
+            },
+          ],
+        }),
+      );
+    },
+  );
   vi.stubGlobal('fetch', fetcher);
-  const onService = vi.fn();
+  const onService = vi.fn<(id: number, probe: boolean) => void>();
   render(<AlertsBell onService={onService} />);
   const bell = await screen.findByRole('button', { name: /1 unread/ });
   fireEvent.click(bell);
@@ -102,7 +104,7 @@ it('shows deleted services without a link and marks all notifications as read', 
       );
     }),
   );
-  const navigate = vi.fn();
+  const navigate = vi.fn<(id: number, probe: boolean) => void>();
   render(<AlertsBell onService={navigate} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   expect(await screen.findByText('Removed')).toBeTruthy();
@@ -126,7 +128,7 @@ it('counts pending agent proposals in the bell and links to them', async () => {
         : new Response(JSON.stringify({ items: [], unread: 0, nextBefore: null })),
     ),
   );
-  const onProposals = vi.fn();
+  const onProposals = vi.fn<() => void>();
   render(<AlertsBell onService={() => {}} onProposals={onProposals} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   fireEvent.click(await screen.findByRole('button', { name: /1 agent proposals/ }));
@@ -162,7 +164,7 @@ it('tells the opener when an event comes from a probe', async () => {
         ),
     ),
   );
-  const onService = vi.fn();
+  const onService = vi.fn<(id: number, probe: boolean) => void>();
   render(<AlertsBell onService={onService} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Unread: Internet/ }));
@@ -171,7 +173,7 @@ it('tells the opener when an event comes from a probe', async () => {
 
 it('opens the service and marks the notification as read from the row', async () => {
   setLocale('en');
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<() => Promise<Response>>(
     async () =>
       new Response(
         JSON.stringify({
@@ -195,7 +197,7 @@ it('opens the service and marks the notification as read from the row', async ()
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  const onService = vi.fn();
+  const onService = vi.fn<(id: number, probe: boolean) => void>();
   render(<AlertsBell onService={onService} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Unread: Tetto/ }));

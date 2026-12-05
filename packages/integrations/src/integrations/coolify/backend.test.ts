@@ -6,6 +6,7 @@ import {
   normalizeCoolifyState,
   parseCoolifyUrls,
 } from './testing.js';
+import type { IntegrationTransport } from '../../backend.js';
 import type { FakeRequest, FakeResponse } from '../../../test-support/adapter-contract.js';
 
 const read = (name: string) =>
@@ -21,7 +22,7 @@ function routed(
   routes: Record<string, (FakeResponse & { retryAfterSeconds?: number }) | (() => never)>,
 ) {
   const requests: FakeRequest[] = [];
-  const transport = vi.fn(async (request: FakeRequest) => {
+  const transport = vi.fn<IntegrationTransport>(async (request: FakeRequest) => {
     requests.push(request);
     const route = routes[request.path];
     if (!route) return { status: 404, body: null };
@@ -197,7 +198,7 @@ describe('Coolify adapter', () => {
   });
 
   it('never calls the network for an invalid config', async () => {
-    const transport = vi.fn();
+    const transport = vi.fn<IntegrationTransport>();
     const adapter = createCoolifyAdapter(transport);
     await expect(adapter.inventory({ url: 'http://x.test', secret: token })).rejects.toThrow(
       'https-url-required',

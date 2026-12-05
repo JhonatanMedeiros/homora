@@ -22,7 +22,11 @@ const waiting = [
   proposal('p3', add('Tres')),
 ];
 
-function inbox(pending: Proposal[], onReview = vi.fn(), onApproveMany = vi.fn()) {
+function inbox(
+  pending: Proposal[],
+  onReview = vi.fn<() => void>(),
+  onApproveMany = vi.fn<() => void>(),
+) {
   return (
     <ReviewInbox
       pending={pending}
@@ -36,8 +40,8 @@ function inbox(pending: Proposal[], onReview = vi.fn(), onApproveMany = vi.fn())
   );
 }
 function setup(pending: Proposal[] = waiting) {
-  const onReview = vi.fn();
-  const onApproveMany = vi.fn();
+  const onReview = vi.fn<() => void>();
+  const onApproveMany = vi.fn<() => void>();
   const view = render(inbox(pending, onReview, onApproveMany));
   return { onReview, onApproveMany, view };
 }

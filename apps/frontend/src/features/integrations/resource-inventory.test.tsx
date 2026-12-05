@@ -66,34 +66,36 @@ function stubApi(options: {
 }) {
   const calls: Calls = [];
   let nextId = 100;
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const method = init?.method ?? 'GET';
-    const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : undefined;
-    calls.push({ method, url, body });
-    if (url.startsWith('/api/connections/2/resources')) {
-      if (options.inventory === 'error')
-        return { ok: false, json: async () => ({ code: 'unmapped' }) };
-      if (options.inventory === 'invalid') return ok({ nope: true });
-      return ok({
-        data: { resources: options.inventory ?? resources },
-        checkedAt: '2026-01-01T10:00:00Z',
-      });
-    }
-    if (url === '/api/resource-links' && method === 'GET') return ok(options.links ?? []);
-    if (url === '/api/services' && method === 'GET') return ok(options.cards ?? []);
-    if (url === '/api/groups') return ok([{ id: 1, name: 'Apps' }]);
-    if (url === '/api/services' && method === 'POST') {
-      if (options.failCreate?.includes((body as { name: string }).name))
-        return { ok: false, json: async () => ({ error: 'Falhou ao criar' }) };
-      return ok({ id: nextId++ });
-    }
-    if (url.endsWith('/resource-link') && method === 'PUT') {
-      if (options.failLink) return { ok: false, json: async () => ({ error: 'Vínculo falhou' }) };
-      return ok({ id: 1 });
-    }
-    if (url.endsWith('/resource-link') && method === 'DELETE') return ok({ ok: true });
-    return ok([]);
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : undefined;
+      calls.push({ method, url, body });
+      if (url.startsWith('/api/connections/2/resources')) {
+        if (options.inventory === 'error')
+          return { ok: false, json: async () => ({ code: 'unmapped' }) };
+        if (options.inventory === 'invalid') return ok({ nope: true });
+        return ok({
+          data: { resources: options.inventory ?? resources },
+          checkedAt: '2026-01-01T10:00:00Z',
+        });
+      }
+      if (url === '/api/resource-links' && method === 'GET') return ok(options.links ?? []);
+      if (url === '/api/services' && method === 'GET') return ok(options.cards ?? []);
+      if (url === '/api/groups') return ok([{ id: 1, name: 'Apps' }]);
+      if (url === '/api/services' && method === 'POST') {
+        if (options.failCreate?.includes((body as { name: string }).name))
+          return { ok: false, json: async () => ({ error: 'Falhou ao criar' }) };
+        return ok({ id: nextId++ });
+      }
+      if (url.endsWith('/resource-link') && method === 'PUT') {
+        if (options.failLink) return { ok: false, json: async () => ({ error: 'Vínculo falhou' }) };
+        return ok({ id: 1 });
+      }
+      if (url.endsWith('/resource-link') && method === 'DELETE') return ok({ ok: true });
+      return ok([]);
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return calls;
 }

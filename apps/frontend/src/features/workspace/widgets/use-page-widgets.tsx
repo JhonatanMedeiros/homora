@@ -40,6 +40,11 @@ export type Options = {
   };
 };
 
+const nameOf = (item: PageWidget) => {
+  const ui = getWidgetUI(item.type);
+  return item.name || (ui ? tOr(ui.name, ui.name) : item.type);
+};
+
 /**
  * Everything the widgets of a page need wherever they are drawn: their data, one card each, and
  * the add, edit and remove dialogs.
@@ -132,10 +137,6 @@ export function usePageWidgets({
   };
   const isExpired = (item: PageWidget) =>
     item.version === 1 && (getWidgetUI(item.type)?.isHidden?.(item.config, visibilityNow) ?? false);
-  const nameOf = (item: PageWidget) => {
-    const ui = getWidgetUI(item.type);
-    return item.name || (ui ? tOr(ui.name, ui.name) : item.type);
-  };
   const edit = (item: PageWidget) => {
     const ui = getWidgetUI(item.type);
     setChosen(true);

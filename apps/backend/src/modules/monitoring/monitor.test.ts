@@ -9,6 +9,9 @@ import {
 import type { Service } from '@homora/shared';
 import { serviceSignature } from './signature.js';
 
+type Probe = NonNullable<Parameters<typeof createServiceMonitor>[1]>;
+type Publish = NonNullable<Parameters<typeof createServiceMonitor>[3]>;
+
 const service = (id: number, url: string): Service => ({
   id,
   name: `Service ${id}`,
@@ -46,7 +49,7 @@ describe('service monitoring', () => {
   });
 
   it('passes individual opt-in to checker and keeps false for legacy services', async () => {
-    const check = vi.fn(async () => ok);
+    const check = vi.fn<Probe>(async () => ok);
     const monitor = createServiceMonitor(
       async () => [
         service(1, 'http://192.168.1.2'),
@@ -61,7 +64,7 @@ describe('service monitoring', () => {
 
   it('returns unknown status before execution and caches attempts', async () => {
     let time = 1_800_000_000_000;
-    const check = vi.fn(async (url: string) => {
+    const check = vi.fn<Probe>(async (url: string) => {
       if (url.includes('fail')) throw new Error('connection refused');
       return ok;
     });
@@ -102,7 +105,7 @@ describe('service monitoring', () => {
   it('on invalidation probes only new or edited services and publishes only on change', async () => {
     let list = [service(1, 'https://a.example'), service(2, 'https://b.example')];
     const check = vi.fn<(url: string) => Promise<typeof ok>>(async () => ok);
-    const publish = vi.fn();
+    const publish = vi.fn<Publish>();
     const monitor = createServiceMonitor(async () => list, check, Date.now, publish);
     await monitor.run();
     expect(check).toHaveBeenCalledTimes(2);
@@ -148,7 +151,7 @@ describe('service monitoring', () => {
     const services = Array.from({ length: 60 }, (_, index) =>
       service(index + 1, `https://service-${index + 1}.example`),
     );
-    const check = vi.fn(async () => ok);
+    const check = vi.fn<Probe>(async () => ok);
     const monitor = createServiceMonitor(async () => services, check);
     await monitor.run(true);
     expect(check).toHaveBeenCalledTimes(60);
@@ -163,7 +166,7 @@ describe('service monitoring', () => {
     // Each check "consumes" 10s of clock, so cycle budget is exhausted
     // after the first batch of five in parallel.
     const checked: string[] = [];
-    const check = vi.fn(async (url: string) => {
+    const check = vi.fn<Probe>(async (url: string) => {
       checked.push(url);
       time += 10_000;
       return ok;
@@ -210,7 +213,7 @@ describe('service monitoring', () => {
 
   it('respects per-service check interval and uses 60s when none is defined', async () => {
     let time = 1_800_000_000_000;
-    const check = vi.fn(async (url: string) => (url ? ok : ok));
+    const check = vi.fn<Probe>(async (url: string) => (url ? ok : ok));
     const monitor = createServiceMonitor(
       async () => [
         { ...service(1, 'https://fast.example'), checkInterval: 30 },
@@ -240,7 +243,7 @@ describe('service monitoring', () => {
   });
 
   it('passes check type and treats successful ping as available', async () => {
-    const check = vi.fn(async (_url: string, _private?: boolean, type?: string) =>
+    const check = vi.fn<Probe>(async (_url: string, _private?: boolean, type?: string) =>
       type === 'ping' ? { httpStatus: null, latencyMs: 4 } : ok,
     );
     const monitor = createServiceMonitor(
@@ -287,7 +290,7 @@ it('applies an explicit expected status while preserving the default classifier'
 });
 
 it('checks the configured path on the same origin and applies the expectation', async () => {
-  const check = vi.fn(async () => ({ httpStatus: 302, latencyMs: 10 }));
+  const check = vi.fn<Probe>(async () => ({ httpStatus: 302, latencyMs: 10 }));
   const monitor = createServiceMonitor(
     async () => [
       {
@@ -309,7 +312,7 @@ it('checks the configured path on the same origin and applies the expectation', 
 });
 
 it('checks the separate target in preference to the link and check path', async () => {
-  const check = vi.fn(async () => ({ httpStatus: 200, latencyMs: 10 }));
+  const check = vi.fn<Probe>(async () => ({ httpStatus: 200, latencyMs: 10 }));
   const monitor = createServiceMonitor(
     async () => [
       {
@@ -339,7 +342,7 @@ it('preserves old signatures without a target and distinguishes target changes',
 
 it('rechecks when the TLS exception changes and passes the exception to the probe', async () => {
   let current = { ...service(1, 'https://nas.test'), allowPrivate: true, checkInsecure: false };
-  const check = vi.fn(async () => ok);
+  const check = vi.fn<Probe>(async () => ok);
   const monitor = createServiceMonitor(async () => [current], check);
   await monitor.run();
   current = { ...current, checkInsecure: true };
@@ -352,7 +355,7 @@ it('rechecks when the TLS exception changes and passes the exception to the prob
 
 it('rechecks eligible services when private trust changes', async () => {
   let ca: { bundle: string; hash: string } | null = null;
-  const check = vi.fn(async () => ok);
+  const check = vi.fn<Probe>(async () => ok);
   const monitor = createServiceMonitor(
     async () => [{ ...service(1, 'https://nas.test'), allowPrivate: true }],
     check,
@@ -423,25 +426,26 @@ it('keeps counting a public name that resolves to a forbidden address as a failu
   expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
 });
 
-describe('monitor logging', () => {
-  const capture = () => {
-    const lines: {
-      level: 'debug' | 'info' | 'warn' | 'error';
-      fields: Record<string, unknown>;
-      msg: string;
-    }[] = [];
-    const log = Object.fromEntries(
-      (['debug', 'info', 'warn', 'error'] as const).map((level) => [
-        level,
-        (fields: Record<string, unknown>, msg: string) => lines.push({ level, fields, msg }),
-      ]),
-    ) as unknown as import('../../core/logger.js').Log;
-    return { lines, log };
-  };
-  const failing = (code: string) => async () => {
-    throw Object.assign(new Error('Connection failed.'), { code });
-  };
+const capture = () => {
+  const lines: {
+    level: 'debug' | 'info' | 'warn' | 'error';
+    fields: Record<string, unknown>;
+    msg: string;
+  }[] = [];
+  const log = Object.fromEntries(
+    (['debug', 'info', 'warn', 'error'] as const).map((level) => [
+      level,
+      (fields: Record<string, unknown>, msg: string) => lines.push({ level, fields, msg }),
+    ]),
+  ) as unknown as import('../../core/logger.js').Log;
+  return { lines, log };
+};
 
+const failing = (code: string) => async () => {
+  throw Object.assign(new Error('Connection failed.'), { code });
+};
+
+describe('monitor logging', () => {
   it('logs the raw failure once per state change, not once per check', async () => {
     const { lines, log } = capture();
     let clock = 1_000_000;
@@ -558,7 +562,7 @@ describe('monitor logging', () => {
 
 it('preserves a measurement when only an unused card link changes', async () => {
   let current = { ...service(1, 'https://one.example'), checkUrl: 'http://192.168.1.10/health' };
-  const check = vi.fn(async () => ok);
+  const check = vi.fn<Probe>(async () => ok);
   const monitor = createServiceMonitor(async () => [current], check);
   await monitor.run();
   const previous = monitor.snapshot()[1];
@@ -569,7 +573,7 @@ it('preserves a measurement when only an unused card link changes', async () => 
 });
 
 it('isolates a target missing both a link and check URL', async () => {
-  const check = vi.fn(async () => ok);
+  const check = vi.fn<Probe>(async () => ok);
   const monitor = createServiceMonitor(
     async () => [
       { ...service(1, 'https://one.example'), url: null },

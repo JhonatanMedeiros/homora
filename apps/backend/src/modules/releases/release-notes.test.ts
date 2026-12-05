@@ -9,7 +9,9 @@ import { createTestSession } from '../../test-support/test-auth.js';
 describe('release notes retrieval', () => {
   it('only requests the fixed public origin with restricted transport and caches the result', async () => {
     let time = 1;
-    const request = vi.fn().mockResolvedValue({ status: 200, body: '<feed />' });
+    const request = vi
+      .fn<typeof network.getAuthorizedResponse>()
+      .mockResolvedValue({ status: 200, body: '<feed />' });
     const read = createReleaseNotes(request, () => time);
     expect(await Promise.all([read(), read()])).toEqual(['<feed />', '<feed />']);
     expect(request).toHaveBeenCalledTimes(1);
@@ -26,7 +28,7 @@ describe('release notes retrieval', () => {
   it('returns no upstream details on failure and retries after a short backoff', async () => {
     let time = 0;
     const request = vi
-      .fn()
+      .fn<typeof network.getAuthorizedResponse>()
       .mockRejectedValueOnce(new Error('private detail'))
       .mockResolvedValue({ status: 200, body: '<feed />' });
     const read = createReleaseNotes(request, () => time);

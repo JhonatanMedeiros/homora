@@ -6,16 +6,18 @@ import { readCertificate, tcpConnect } from './network-checks.js';
 import { authorizeDestination } from './network-policy.js';
 import { getAuthorizedResponse } from './network-request.js';
 
-vi.mock('./network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('./network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 vi.mock('./network-policy.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-policy.js')>()),
-  authorizeDestination: vi.fn(),
+  authorizeDestination: vi.fn<typeof authorizeDestination>(),
 }));
 vi.mock('./network-checks.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-checks.js')>()),
-  readCertificate: vi.fn(),
+  readCertificate: vi.fn<typeof readCertificate>(),
 }));
-vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
+vi.mock('node:child_process', () => ({ execFile: vi.fn<typeof execFile>() }));
 
 const DAY = 86_400_000;
 const authorize = (address = '10.0.0.5') =>

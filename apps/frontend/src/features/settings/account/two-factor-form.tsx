@@ -20,6 +20,13 @@ type Stage =
 
 const secretOf = (uri: string) => new URL(uri).searchParams.get('secret') ?? '';
 
+const submitLabel = (action: 'enable' | 'disable' | 'regenerate') =>
+  action === 'enable'
+    ? t('account.twoFactorContinue')
+    : action === 'disable'
+      ? t('account.twoFactorDisable')
+      : t('account.recoveryRegenerate');
+
 /**
  * Optional two-step verification with an authenticator app. Turning it on, off or regenerating
  * the recovery codes asks for the password again; the QR code and the codes appear only here.
@@ -107,13 +114,6 @@ export function TwoFactorForm({
       toast.success(t('account.twoFactorEnabled'));
     });
   };
-
-  const submitLabel = (action: 'enable' | 'disable' | 'regenerate') =>
-    action === 'enable'
-      ? t('account.twoFactorContinue')
-      : action === 'disable'
-        ? t('account.twoFactorDisable')
-        : t('account.recoveryRegenerate');
 
   return (
     <section
