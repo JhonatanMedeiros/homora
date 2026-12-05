@@ -59,29 +59,34 @@ function ChannelActions({
 /** The saved channels of one kind, each with its state and actions. */
 export function ChannelRows({ settings, group, items }: ChannelRowsProps) {
   return items.map((channel) => (
-    <div key={channel.id} className="flex flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-start gap-3">
-        <group.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-        <div>
-          <h3 className="font-medium">{channel.name}</h3>
-          {!channel.enabled && (
-            <p className="text-sm text-muted-foreground">{t('notifications.disabled')}</p>
-          )}
+    <div
+      key={channel.id}
+      className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start gap-3">
+          <group.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <div>
+            <h3 className="font-medium">{channel.name}</h3>
+            {!channel.enabled && (
+              <p className="text-sm text-muted-foreground">{t('notifications.disabled')}</p>
+            )}
+          </div>
         </div>
+        {channel.lastSentAt && (
+          <p className="text-sm">
+            {t('notifications.lastSent', { date: formatDateTime(channel.lastSentAt) })}
+          </p>
+        )}
+        {channel.lastError && (
+          <p className="text-sm">
+            {t('notifications.failed', {
+              error: notificationErrorMessage(channel.lastError),
+            })}{' '}
+            · {t('notifications.failures', { count: channel.failures })}
+          </p>
+        )}
       </div>
-      {channel.lastSentAt && (
-        <p className="text-sm">
-          {t('notifications.lastSent', { date: formatDateTime(channel.lastSentAt) })}
-        </p>
-      )}
-      {channel.lastError && (
-        <p className="text-sm">
-          {t('notifications.failed', {
-            error: notificationErrorMessage(channel.lastError),
-          })}{' '}
-          · {t('notifications.failures', { count: channel.failures })}
-        </p>
-      )}
       <ChannelActions settings={settings} channel={channel} />
     </div>
   ));

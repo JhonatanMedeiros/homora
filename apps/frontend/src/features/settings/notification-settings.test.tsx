@@ -154,6 +154,34 @@ it('groups existing channels and edits one without revealing its secret', async 
   );
 });
 
+it('filters channels by name or type and restores the list when cleared', async () => {
+  setLocale('en');
+  stubNotificationFetch(() =>
+    Promise.resolve({
+      ok: true,
+      json: () =>
+        Promise.resolve([
+          { id: 1, name: 'Homelab', type: 'webhook', enabled: true },
+          { id: 2, name: 'Phone', type: 'telegram', enabled: true },
+        ]),
+    }),
+  );
+  render(<NotificationSettings />);
+  await screen.findByText('Homelab');
+  const search = screen.getByLabelText('Search channels');
+  fireEvent.change(search, { target: { value: 'phone' } });
+  expect(screen.getByText('Phone')).toBeTruthy();
+  expect(screen.queryByText('Homelab')).toBeNull();
+  fireEvent.change(search, { target: { value: 'webhooks' } });
+  expect(screen.getByText('Homelab')).toBeTruthy();
+  expect(screen.queryByText('Phone')).toBeNull();
+  fireEvent.change(search, { target: { value: 'missing' } });
+  expect(screen.getByText('No channels match your search.')).toBeTruthy();
+  fireEvent.change(search, { target: { value: '' } });
+  expect(screen.getByText('Phone')).toBeTruthy();
+  expect(screen.getByText('Homelab')).toBeTruthy();
+});
+
 it('localizes saved notification errors without exposing unknown messages', () => {
   setLocale('pt-BR');
   expect(notificationErrorMessage('Delivery failed')).toBe('Falha ao enviar a notificação.');
