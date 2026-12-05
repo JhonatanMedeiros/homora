@@ -464,12 +464,14 @@ describe('two-factor authentication API', () => {
         JSON.stringify((await t.call('GET', '/api/activity', undefined, cookie)).json());
       for (const sensitive of [secret, totpURI, account.password, ...backupCodes])
         expect(audit).not.toContain(sensitive);
-      for (const url of ['/api/account', '/api/account/sessions', '/api/auth/get-session']) {
-        const body = (await t.call('GET', url, undefined, cookie)).body;
-        for (const sensitive of [secret, totpURI, ...backupCodes])
-          expect(body, url).not.toContain(sensitive);
-        expect(body, url).not.toContain('backupCodes');
-      }
+      await Promise.all(
+        ['/api/account', '/api/account/sessions', '/api/auth/get-session'].map(async (url) => {
+          const body = (await t.call('GET', url, undefined, cookie)).body;
+          for (const sensitive of [secret, totpURI, ...backupCodes])
+            expect(body, url).not.toContain(sensitive);
+          expect(body, url).not.toContain('backupCodes');
+        }),
+      );
     } finally {
       await t.done();
     }
@@ -479,21 +481,25 @@ describe('two-factor authentication API', () => {
     const t = await fresh();
     try {
       const { secret, cookie } = await t.enable(await t.session());
-      for (const [method, url] of [
-        ['POST', '/api/auth/two-factor/get-totp-uri'],
-        ['POST', '/api/auth/two-factor/send-otp'],
-        ['POST', '/api/auth/two-factor/verify-otp'],
-        ['POST', '/api/auth/two-factor/view-backup-codes'],
-        ['POST', '/api/auth/two-factor/generate-totp'],
-      ] as const) {
-        const response = await t.call(
-          method,
-          url,
-          { password: account.password, userId: 'x' },
-          cookie,
-        );
-        expect(response.statusCode, url).toBe(404);
-      }
+      await Promise.all(
+        (
+          [
+            ['POST', '/api/auth/two-factor/get-totp-uri'],
+            ['POST', '/api/auth/two-factor/send-otp'],
+            ['POST', '/api/auth/two-factor/verify-otp'],
+            ['POST', '/api/auth/two-factor/view-backup-codes'],
+            ['POST', '/api/auth/two-factor/generate-totp'],
+          ] as const
+        ).map(async ([method, url]) => {
+          const response = await t.call(
+            method,
+            url,
+            { password: account.password, userId: 'x' },
+            cookie,
+          );
+          expect(response.statusCode, url).toBe(404);
+        }),
+      );
       const { challengeCookies } = await t.challenge();
       const verified = await t.call(
         'POST',

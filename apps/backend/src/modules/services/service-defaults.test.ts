@@ -8,7 +8,11 @@ import type { DockerSource } from '../discovery/index.js';
 
 const closers: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
-  while (closers.length > 0) await closers.pop()?.();
+  await Promise.all(
+    closers.splice(0).map(async (close) => {
+      await close();
+    }),
+  );
 });
 
 const containers = [

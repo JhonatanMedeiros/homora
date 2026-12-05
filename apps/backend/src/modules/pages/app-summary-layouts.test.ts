@@ -44,8 +44,11 @@ it('saves a Summary per page, rejects stale and foreign edits and forgets delete
         }[]
       ).filter((row) => row.pageId === pageId);
     // A new installation and a new page both start with the whole Summary.
-    for (const page of [home, lab])
-      expect((await seeded(page)).map((row) => row.type)).toEqual([...summaryWidgetTypes]);
+    await Promise.all(
+      [home, lab].map(async (page) => {
+        expect((await seeded(page)).map((row) => row.type)).toEqual([...summaryWidgetTypes]);
+      }),
+    );
     const mine = await widget(home);
     const other = await widget(lab);
     const attention = (await seeded(home)).find((row) => row.type === 'summary-attention')!.id;
@@ -74,14 +77,17 @@ it('saves a Summary per page, rejects stale and foreign edits and forgets delete
     expect(stale.statusCode).toBe(409);
     expect(stale.json().code).toBe('summary-layout-conflict');
 
-    for (const bad of [
-      { desktop: [{ widgetId: other, width: 4, height: 2 }], phone: null },
-      { desktop: [{ widgetId: attention, width: 4, height: 2 }], phone: null },
-      { desktop: [{ widgetId: -1, width: 4, height: 2 }], phone: null },
-      { desktop: 'all', phone: null },
-      { desktop: null, phone: null, add: [{ id: -1, type: 'nope' }] },
-    ])
-      expect((await req('PUT', url, { revision: 1, ...bad })).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { desktop: [{ widgetId: other, width: 4, height: 2 }], phone: null },
+        { desktop: [{ widgetId: attention, width: 4, height: 2 }], phone: null },
+        { desktop: [{ widgetId: -1, width: 4, height: 2 }], phone: null },
+        { desktop: 'all', phone: null },
+        { desktop: null, phone: null, add: [{ id: -1, type: 'nope' }] },
+      ].map(async (bad) => {
+        expect((await req('PUT', url, { revision: 1, ...bad })).statusCode).toBe(400);
+      }),
+    );
     expect(
       (
         await req('PUT', '/api/pages/999/summary-layout', {

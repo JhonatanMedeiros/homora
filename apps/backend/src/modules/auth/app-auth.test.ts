@@ -62,17 +62,19 @@ describe('API authentication', () => {
     const { localApp, setup, done } = fresh();
     try {
       await setup();
-      for (const prefix of ['/%61pi', '/a%70i', '/%61%70%69']) {
-        const read = await localApp.inject({ method: 'GET', url: `${prefix}/services` });
-        expect(read.statusCode, prefix).toBe(401);
-        const write = await localApp.inject({
-          method: 'POST',
-          url: `${prefix}/groups`,
-          headers: { origin },
-          payload: { name: 'Intruder' },
-        });
-        expect(write.statusCode, prefix).toBe(401);
-      }
+      await Promise.all(
+        ['/%61pi', '/a%70i', '/%61%70%69'].map(async (prefix) => {
+          const read = await localApp.inject({ method: 'GET', url: `${prefix}/services` });
+          expect(read.statusCode, prefix).toBe(401);
+          const write = await localApp.inject({
+            method: 'POST',
+            url: `${prefix}/groups`,
+            headers: { origin },
+            payload: { name: 'Intruder' },
+          });
+          expect(write.statusCode, prefix).toBe(401);
+        }),
+      );
       // The anonymous routes stay anonymous in either spelling.
       expect((await localApp.inject({ method: 'GET', url: '/%61pi/health' })).statusCode).not.toBe(
         401,
@@ -315,20 +317,24 @@ describe('API authentication', () => {
     try {
       await setup();
       const cookie = cookieOf(await signIn(account.password));
-      for (const [method, url] of [
-        ['POST', '/api/auth/sign-up/email'],
-        ['POST', '/api/auth/change-password'],
-        ['GET', '/api/auth/list-sessions'],
-        ['POST', '/api/auth/request-password-reset'],
-      ] as const) {
-        const response = await localApp.inject({
-          method,
-          url,
-          headers: { origin, cookie },
-          payload: method === 'POST' ? {} : undefined,
-        });
-        expect(response.statusCode, url).toBe(404);
-      }
+      await Promise.all(
+        (
+          [
+            ['POST', '/api/auth/sign-up/email'],
+            ['POST', '/api/auth/change-password'],
+            ['GET', '/api/auth/list-sessions'],
+            ['POST', '/api/auth/request-password-reset'],
+          ] as const
+        ).map(async ([method, url]) => {
+          const response = await localApp.inject({
+            method,
+            url,
+            headers: { origin, cookie },
+            payload: method === 'POST' ? {} : undefined,
+          });
+          expect(response.statusCode, url).toBe(404);
+        }),
+      );
     } finally {
       await done();
     }

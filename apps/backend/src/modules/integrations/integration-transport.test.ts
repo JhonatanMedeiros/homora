@@ -370,10 +370,13 @@ describe('integration session transport with a fixed query and a response code',
       'grant_type=x',
       null,
     ];
-    for (const loginQuery of bad)
-      await expect(make({ ...codeProfile, loginQuery })(request)).rejects.toThrow(
-        'authentication unavailable',
-      );
+    await Promise.all(
+      bad.map(async (loginQuery) => {
+        await expect(make({ ...codeProfile, loginQuery })(request)).rejects.toThrow(
+          'authentication unavailable',
+        );
+      }),
+    );
     expect(send).not.toHaveBeenCalled();
   });
   it('rejects unknown authorization schemes and unsafe success codes', async () => {
@@ -389,8 +392,11 @@ describe('integration session transport with a fixed query and a response code',
       { ...codeProfile, successCode: { path: [], value: 0 } },
       { ...codeProfile, successCode: [] },
     ];
-    for (const candidate of bad)
-      await expect(make(candidate)(request)).rejects.toThrow('authentication unavailable');
+    await Promise.all(
+      bad.map(async (candidate) => {
+        await expect(make(candidate)(request)).rejects.toThrow('authentication unavailable');
+      }),
+    );
     expect(send).not.toHaveBeenCalled();
   });
   it('does not widen the Pi-hole profile: no query, no code, same wire format', async () => {

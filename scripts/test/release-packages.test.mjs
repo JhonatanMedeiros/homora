@@ -37,12 +37,14 @@ async function createFixture({
       },
     }),
   );
-  for (const pkg of extraPackages) {
-    await mkdir(join(dir, pkg.dir), { recursive: true });
-    const content = { name: pkg.name };
-    if (pkg.version !== undefined) content.version = pkg.version;
-    await writeFile(join(dir, pkg.dir, 'package.json'), JSON.stringify(content));
-  }
+  await Promise.all(
+    extraPackages.map(async (pkg) => {
+      await mkdir(join(dir, pkg.dir), { recursive: true });
+      const content = { name: pkg.name };
+      if (pkg.version !== undefined) content.version = pkg.version;
+      await writeFile(join(dir, pkg.dir, 'package.json'), JSON.stringify(content));
+    }),
+  );
   return dir;
 }
 

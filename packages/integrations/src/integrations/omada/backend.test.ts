@@ -178,9 +178,17 @@ describe('site selection', () => {
     expect(capped.calls.filter((path) => kind(path) === 'sites')).toHaveLength(20);
   });
   it('rejects malformed site lists', async () => {
-    for (const body of [page([{ siteId: 'bad id' }]), page([{}]), page([], 3), envelope({}, 5)]) {
-      const { adapter } = setup({ sites: { status: 200, body } });
-      await expect(adapter.collect(config)).rejects.toThrow('Could not query Omada.');
+    const bodies = [page([{ siteId: 'bad id' }]), page([{}]), page([], 3), envelope({}, 5)];
+    const errors = await Promise.all(
+      bodies.map((body) =>
+        setup({ sites: { status: 200, body } })
+          .adapter.collect(config)
+          .catch((error: unknown) => error),
+      ),
+    );
+    for (const error of errors) {
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toBe('Could not query Omada.');
     }
   });
 });
@@ -192,11 +200,16 @@ describe('clients and collection state', () => {
     expect(data.clientCollection).toBe('enabled');
   });
   it('reports disabled collection as unavailable, even with a zero or nonzero count', async () => {
-    for (const stat of [clients(0, 0, 0), clients(4, 1, 3)]) {
-      const data = await setup({
-        clients: stat,
-        collection: collection(false, false),
-      }).adapter.collect(config);
+    const stats = [clients(0, 0, 0), clients(4, 1, 3)];
+    const observed = await Promise.all(
+      stats.map((stat) =>
+        setup({
+          clients: stat,
+          collection: collection(false, false),
+        }).adapter.collect(config),
+      ),
+    );
+    for (const data of observed) {
       expect(data.clients).toBeNull();
       expect(data.clientCollection).toBe('disabled');
       expect(data.unavailable.clients).toBe('collection-disabled');
@@ -212,29 +225,39 @@ describe('clients and collection state', () => {
       { status: 200, body: { errorCode: -1 } },
       collection(true, false),
     ];
-    for (const response of unreadable) {
-      const zero = await setup({ clients: clients(0, 0, 0), collection: response }).adapter.collect(
-        config,
-      );
+    const outcomes = await Promise.all(
+      unreadable.map(async (response) => {
+        const zero = await setup({
+          clients: clients(0, 0, 0),
+          collection: response,
+        }).adapter.collect(config);
+        const some = await setup({
+          clients: clients(2, 1, 1),
+          collection: response,
+        }).adapter.collect(config);
+        return { zero, some };
+      }),
+    );
+    for (const { zero, some } of outcomes) {
       expect(zero.clientCollection).toBe('unknown');
       expect(zero.clients).toBeNull();
       expect(zero.unavailable.clients).toBe('collection-unknown');
-      const some = await setup({ clients: clients(2, 1, 1), collection: response }).adapter.collect(
-        config,
-      );
       expect(some.clientCollection).toBe('unknown');
       expect(some.clients).toEqual({ total: 2, wired: 1, wireless: 1 });
     }
   });
   it('marks clients unavailable for an inconsistent aggregate without touching other sections', async () => {
-    for (const body of [
+    const bodies = [
       envelope({ data: [], clientStat: { total: 1, wired: 1, wireless: 1 } }),
       envelope({ data: [], clientStat: { total: 'x', wired: 0, wireless: 0 } }),
       envelope({ data: [], clientStat: { total: 5, wired: -1, wireless: 0 } }),
       envelope({ data: [{}, {}], clientStat: { total: 2, wired: 1, wireless: 1 } }),
       envelope({ data: [] }),
-    ]) {
-      const data = await setup({ clients: { status: 200, body } }).adapter.collect(config);
+    ];
+    const observed = await Promise.all(
+      bodies.map((body) => setup({ clients: { status: 200, body } }).adapter.collect(config)),
+    );
+    for (const data of observed) {
       expect(data.clients).toBeNull();
       expect(data.unavailable.clients).toBe('failed');
       expect(data.devices).not.toBeNull();
@@ -310,8 +333,8 @@ describe('devices', () => {
       (path) =>
         kind(path) === 'devices' ? { status: 200, body: page([device(1)], 1, 2) } : undefined,
     ];
-    for (const over of cases) {
-      const data = await setup(over).adapter.collect(config);
+    const observed = await Promise.all(cases.map((over) => setup(over).adapter.collect(config)));
+    for (const data of observed) {
       expect(data.devices).toBeNull();
       expect(data.unavailable.devices).toBe('failed');
       expect(data.clients).not.toBeNull();
@@ -343,10 +366,12 @@ describe('alerts', () => {
     const resolved = [{ time: NOW - 1, resolved: true }];
     const old = [{ time: NOW - 30 * 3_600_000, resolved: false }];
     const future = [{ time: NOW + 3_600_000, resolved: false }];
-    for (const rows of [resolved, old, future]) {
-      const data = await setup({ alerts: { status: 200, body: page(rows) } }).adapter.collect(
-        config,
-      );
+    const observed = await Promise.all(
+      [resolved, old, future].map((rows) =>
+        setup({ alerts: { status: 200, body: page(rows) } }).adapter.collect(config),
+      ),
+    );
+    for (const data of observed) {
       expect(data.alerts).toBeNull();
       expect(data.unavailable.alerts).toBe('failed');
     }
@@ -357,15 +382,16 @@ describe('alerts', () => {
     expect(seconds.alerts?.unresolved).toBe(1);
   });
   it('rejects a malformed alert page', async () => {
-    for (const body of [
+    const bodies = [
       page([{}, {}], 1),
       page([], 2),
       envelope({ data: [] }),
       envelope({ totalRows: 1.5, data: [] }),
-    ]) {
-      const data = await setup({ alerts: { status: 200, body } }).adapter.collect(config);
-      expect(data.alerts).toBeNull();
-    }
+    ];
+    const observed = await Promise.all(
+      bodies.map((body) => setup({ alerts: { status: 200, body } }).adapter.collect(config)),
+    );
+    for (const data of observed) expect(data.alerts).toBeNull();
   });
 });
 
@@ -381,14 +407,17 @@ describe('failures', () => {
     expect(data.unavailable).toEqual({ devices: 'failed', alerts: 'failed' });
   });
   it('treats HTTP 400 HTML, non-JSON and 403 on a section as unavailable', async () => {
-    for (const devices of [
+    const responses = [
       { status: 400, body: '<html>bad</html>' },
       new Error('Resposta JSON inválida.'),
       { status: 403 },
       { status: 404 },
       { status: 500 },
-    ] as Response[]) {
-      const data = await setup({ devices }).adapter.collect(config);
+    ] as Response[];
+    const observed = await Promise.all(
+      responses.map((devices) => setup({ devices }).adapter.collect(config)),
+    );
+    for (const data of observed) {
       expect(data.devices).toBeNull();
       expect(data.clients).not.toBeNull();
     }
@@ -415,10 +444,14 @@ describe('failures', () => {
       { sites: new Error('Integration authentication failed.') },
       { clients: new Error('Integration authentication unavailable.') },
     ];
-    for (const routes of cases) {
-      const error = await setup(routes)
-        .adapter.collect(config)
-        .catch((e: unknown) => e);
+    const errors = await Promise.all(
+      cases.map((routes) =>
+        setup(routes)
+          .adapter.collect(config)
+          .catch((e: unknown) => e),
+      ),
+    );
+    for (const error of errors) {
       expect(error).toBeInstanceOf(OmadaError);
       expect((error as OmadaError).kind).toBe('auth');
       expect((error as Error).message).toBe('Omada rejected the credentials or permissions.');
@@ -433,19 +466,24 @@ describe('failures', () => {
     expect((error as OmadaError).retryAfterSeconds).toBe(90);
   });
   it('maps certificate verification errors by code and never forwards transport text', async () => {
-    for (const code of [
+    const codes = [
       'ERR_TLS_CERT_ALTNAME_INVALID',
       'DEPTH_ZERO_SELF_SIGNED_CERT',
       'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
       'CERT_HAS_EXPIRED',
-    ]) {
-      const failure = Object.assign(
-        new Error(`Hostname/IP does not match certificate's altnames: ${config.url}`),
-        { code },
-      );
-      const error = await setup({ sites: failure })
-        .adapter.collect(config)
-        .catch((e: unknown) => e);
+    ];
+    const errors = await Promise.all(
+      codes.map((code) => {
+        const failure = Object.assign(
+          new Error(`Hostname/IP does not match certificate's altnames: ${config.url}`),
+          { code },
+        );
+        return setup({ sites: failure })
+          .adapter.collect(config)
+          .catch((e: unknown) => e);
+      }),
+    );
+    for (const error of errors) {
       expect((error as OmadaError).kind).toBe('certificate');
       expect((error as Error).message).toBe(
         'The Omada certificate could not be verified. Add the CA that signed it to the connection and use a name listed in the certificate.',

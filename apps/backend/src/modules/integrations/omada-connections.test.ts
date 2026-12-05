@@ -199,15 +199,20 @@ it('rejects invalid configuration without any network access', async () => {
   const { connections, close } = open();
   const send = vi.spyOn(network, 'getAuthorizedResponse');
   try {
-    for (const [bad, message] of [
-      [{ url: 'http://omada.example.test' }, 'Provide a valid HTTPS URL.'],
-      [{ omadacId: '../etc' }, 'Provide valid values for this integration.'],
-      [{ siteId: 'a/b' }, 'Provide valid values for this integration.'],
-      [{ siteId: 'a?b=1' }, 'Provide valid values for this integration.'],
-      [{ tokenId: '' }, 'Provide a valid token.'],
-      [{ secret: '' }, 'Provide a valid token.'],
-    ] as const)
-      await expect(connections.createConnection({ ...input, ...bad })).rejects.toThrow(message);
+    await Promise.all(
+      (
+        [
+          [{ url: 'http://omada.example.test' }, 'Provide a valid HTTPS URL.'],
+          [{ omadacId: '../etc' }, 'Provide valid values for this integration.'],
+          [{ siteId: 'a/b' }, 'Provide valid values for this integration.'],
+          [{ siteId: 'a?b=1' }, 'Provide valid values for this integration.'],
+          [{ tokenId: '' }, 'Provide a valid token.'],
+          [{ secret: '' }, 'Provide a valid token.'],
+        ] as const
+      ).map(async ([bad, message]) => {
+        await expect(connections.createConnection({ ...input, ...bad })).rejects.toThrow(message);
+      }),
+    );
     expect(send).not.toHaveBeenCalled();
   } finally {
     close();

@@ -201,29 +201,37 @@ it('protects settings and the source route, ingests from agents only and audits 
     app.inject({ method, url, headers, payload: body });
   const url = '/api/widget-sources/homora%3Adocker-containers';
   try {
-    for (const [method, path] of [
-      ['GET', url],
-      ['GET', '/api/discovery/state'],
-      ['PUT', '/api/discovery/state'],
-    ] as const)
-      expect(
-        (
-          await app.inject({
-            method,
-            url: path,
-            headers: { origin: headers.origin },
-            payload: method === 'PUT' ? { enabled: true } : undefined,
-          })
-        ).statusCode,
-      ).toBe(401);
+    await Promise.all(
+      (
+        [
+          ['GET', url],
+          ['GET', '/api/discovery/state'],
+          ['PUT', '/api/discovery/state'],
+        ] as const
+      ).map(async ([method, path]) => {
+        expect(
+          (
+            await app.inject({
+              method,
+              url: path,
+              headers: { origin: headers.origin },
+              payload: method === 'PUT' ? { enabled: true } : undefined,
+            })
+          ).statusCode,
+        ).toBe(401);
+      }),
+    );
     expect((await send('GET', url)).json().source.status).toBe('disabled');
     expect((await send('PUT', '/api/discovery/state', { enabled: 'yes' })).statusCode).toBe(400);
     expect((await send('PUT', '/api/discovery/state', { enabled: true })).statusCode).toBe(204);
     expect((await send('GET', `${url}?limit=1`)).json().attention.items[0].name).toBe(
       'private-name',
     );
-    for (const query of ['?limit=0', '?limit=51', '?other=1'])
-      expect((await send('GET', url + query)).statusCode).toBe(400);
+    await Promise.all(
+      ['?limit=0', '?limit=51', '?other=1'].map(async (query) => {
+        expect((await send('GET', url + query)).statusCode).toBe(400);
+      }),
+    );
 
     const remote = (await send('POST', '/api/discovery/sources', { name: 'NAS' })).json();
     const post = (extra: Record<string, string> = {}, body: object = payload()) =>
@@ -254,8 +262,11 @@ it('protects settings and the source route, ingests from agents only and audits 
       { action: 'docker-state-enable', detail: remote.id },
     ]);
     // Existing discovery answers and card exports carry none of it.
-    for (const path of ['/api/discovery/sources', '/api/config/export'])
-      expect((await send('GET', path)).body).not.toContain('private-name');
+    await Promise.all(
+      ['/api/discovery/sources', '/api/config/export'].map(async (path) => {
+        expect((await send('GET', path)).body).not.toContain('private-name');
+      }),
+    );
   } finally {
     await app.close();
   }

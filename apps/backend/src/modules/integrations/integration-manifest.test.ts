@@ -146,8 +146,11 @@ describe('interpreter bounds', () => {
   it('rejects numbers outside their bounds and non-finite numbers', async () => {
     const step = { op: 'pick', out: 'n', path: ['n'], type: 'integer', min: 0, max: 10 } as const;
     await expect(extract(step, { n: 5 })).resolves.toEqual({ n: 5 });
-    for (const n of [-1, 11, 1.5, Infinity, '5', null])
-      await expect(extract(step, { n })).rejects.toThrow('Invalid response from Jellyfin.');
+    await Promise.all(
+      [-1, 11, 1.5, Infinity, '5', null].map(async (n) => {
+        await expect(extract(step, { n })).rejects.toThrow('Invalid response from Jellyfin.');
+      }),
+    );
   });
   it('counts, sums and takes the last element within limits', async () => {
     await expect(

@@ -189,24 +189,26 @@ describe('weather providers and condition mapping', () => {
       [{ status: 200, body: JSON.stringify({ unexpected: true }) }, 'invalid-response'],
     ];
 
-    for (const [response, expectedCode] of cases) {
-      const owm = createOpenWeatherMapProvider(makeTransport(response));
-      let caught: unknown;
-      try {
-        await owm.fetchWeather({
-          latitude: 52.52,
-          longitude: 13.41,
-          unit: 'metric',
-          apiKey: secretKey,
-        });
-      } catch (error) {
-        caught = error;
-      }
-      expect(caught).toBeInstanceOf(WeatherProviderError);
-      expect((caught as WeatherProviderError).code).toBe(expectedCode);
-      expect((caught as Error).message).not.toContain(secretKey);
-      expect((caught as Error).message).not.toContain('Upstream down');
-    }
+    await Promise.all(
+      cases.map(async ([response, expectedCode]) => {
+        const owm = createOpenWeatherMapProvider(makeTransport(response));
+        let caught: unknown;
+        try {
+          await owm.fetchWeather({
+            latitude: 52.52,
+            longitude: 13.41,
+            unit: 'metric',
+            apiKey: secretKey,
+          });
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBeInstanceOf(WeatherProviderError);
+        expect((caught as WeatherProviderError).code).toBe(expectedCode);
+        expect((caught as Error).message).not.toContain(secretKey);
+        expect((caught as Error).message).not.toContain('Upstream down');
+      }),
+    );
   });
 
   it('blocks private and forbidden IPs under public-only weather destination policy', async () => {

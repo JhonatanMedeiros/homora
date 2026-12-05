@@ -29,7 +29,7 @@ it('restricts and tags connection queries and projects the returned fields', asy
 
 it('rejects malformed data rather than showing it as a successful reading', async () => {
   const query = healthchecksJobsSource.parseQuery({ connectionId: '4' })!;
-  for (const data of [
+  const samples = [
     null,
     { checks: [], total: 1, fetchedAt: NaN, stale: false },
     {
@@ -38,13 +38,16 @@ it('rejects malformed data rather than showing it as a successful reading', asyn
       fetchedAt: 10,
       stale: false,
     },
-  ]) {
-    await expect(
-      healthchecksJobsSource.read(query.params, {
-        fetch: vi.fn(),
-        now: () => 123,
-        readIntegration: vi.fn(async () => data),
-      }),
-    ).rejects.toThrow('Could not parse source response.');
-  }
+  ];
+  await Promise.all(
+    samples.map(async (data) => {
+      await expect(
+        healthchecksJobsSource.read(query.params, {
+          fetch: vi.fn(),
+          now: () => 123,
+          readIntegration: vi.fn(async () => data),
+        }),
+      ).rejects.toThrow('Could not parse source response.');
+    }),
+  );
 });

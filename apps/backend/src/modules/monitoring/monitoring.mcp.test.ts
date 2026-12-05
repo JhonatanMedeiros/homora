@@ -55,14 +55,16 @@ it('restricts operational reads and returns only approved fields', async () => {
     const caps = JSON.parse(
       responseText(await reader.callTool({ name: 'get_homora_capabilities' })),
     );
-    for (const name of names) {
-      const args = name === 'get_incident' || name === 'investigate_incident' ? { id: 1 } : {};
-      const value = await reader.callTool({ name, arguments: args });
-      expect(value.isError, name).not.toBe(true);
-      expect(JSON.stringify(value), name).not.toContain('hidden');
-      expect(caps.tools).toContainEqual(expect.objectContaining({ name, available: true }));
-      expect((await denied.callTool({ name, arguments: args })).isError, name).toBe(true);
-    }
+    await Promise.all(
+      names.map(async (name) => {
+        const args = name === 'get_incident' || name === 'investigate_incident' ? { id: 1 } : {};
+        const value = await reader.callTool({ name, arguments: args });
+        expect(value.isError, name).not.toBe(true);
+        expect(JSON.stringify(value), name).not.toContain('hidden');
+        expect(caps.tools).toContainEqual(expect.objectContaining({ name, available: true }));
+        expect((await denied.callTool({ name, arguments: args })).isError, name).toBe(true);
+      }),
+    );
     expect(
       (
         await denied.callTool({
@@ -71,18 +73,22 @@ it('restricts operational reads and returns only approved fields', async () => {
         })
       ).isError,
     ).toBe(true);
-    for (const [name, args] of [
-      ['list_trusted_ca', {}],
-      ['list_page_widgets', {}],
-      ['test_connection', { id: 1 }],
-      ['propose_probe', { op: 'delete', id: 1 }],
-      ['propose_acknowledgement', { op: 'clear', serviceId: 1 }],
-      ['propose_service_tags', { serviceId: 1, tags: [] }],
-      ['propose_resource_link', { op: 'unlink', serviceId: 1 }],
-      ['propose_pin', { op: 'pin', serviceId: 1 }],
-    ] as const) {
-      expect((await denied.callTool({ name, arguments: args })).isError, name).toBe(true);
-    }
+    await Promise.all(
+      (
+        [
+          ['list_trusted_ca', {}],
+          ['list_page_widgets', {}],
+          ['test_connection', { id: 1 }],
+          ['propose_probe', { op: 'delete', id: 1 }],
+          ['propose_acknowledgement', { op: 'clear', serviceId: 1 }],
+          ['propose_service_tags', { serviceId: 1, tags: [] }],
+          ['propose_resource_link', { op: 'unlink', serviceId: 1 }],
+          ['propose_pin', { op: 'pin', serviceId: 1 }],
+        ] as const
+      ).map(async ([name, args]) => {
+        expect((await denied.callTool({ name, arguments: args })).isError, name).toBe(true);
+      }),
+    );
     const incidents = JSON.parse(responseText(await reader.callTool({ name: 'list_incidents' })));
     expect(incidents.incidents).toMatchObject([
       { id: 1, serviceId: 1, startedAt: 100, endedAt: 200, durationMs: 100 },
@@ -771,21 +777,28 @@ it('requires both read scopes for an investigation and excludes raw check fields
   const identities = createProposalService(db);
   const clients: Client[] = [];
   try {
-    for (const scopes of [
-      ['incidents:read'],
-      ['services:read'],
-      ['incidents:read', 'services:read'],
-    ]) {
-      const server = createMcp(db, { token: identities.issue(scopes.join(','), scopes).token });
-      const client = new Client({ name: 'test', version: '1' });
-      const [a, b] = InMemoryTransport.createLinkedPair();
-      await Promise.all([client.connect(a), server.connect(b)]);
-      clients.push(client);
-    }
-    for (const client of clients.slice(0, 2))
-      expect(
-        (await client.callTool({ name: 'investigate_incident', arguments: { id: 1 } })).isError,
-      ).toBe(true);
+    clients.push(
+      ...(await Promise.all(
+        [['incidents:read'], ['services:read'], ['incidents:read', 'services:read']].map(
+          async (scopes) => {
+            const server = createMcp(db, {
+              token: identities.issue(scopes.join(','), scopes).token,
+            });
+            const client = new Client({ name: 'test', version: '1' });
+            const [a, b] = InMemoryTransport.createLinkedPair();
+            await Promise.all([client.connect(a), server.connect(b)]);
+            return client;
+          },
+        ),
+      )),
+    );
+    await Promise.all(
+      clients.slice(0, 2).map(async (client) => {
+        expect(
+          (await client.callTool({ name: 'investigate_incident', arguments: { id: 1 } })).isError,
+        ).toBe(true);
+      }),
+    );
     const response = await clients[2]!.callTool({
       name: 'investigate_incident',
       arguments: { id: 1 },

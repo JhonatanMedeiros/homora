@@ -107,13 +107,15 @@ it('refuses every write for a read-only agent and persists nothing', async () =>
       ['list_audit_history', {}],
       ['list_agents', {}],
     ];
-    for (const [name, args] of attempts) {
-      const result = await client.callTool({ name, arguments: args }).catch(() => ({
-        isError: true,
-        content: [{ text: 'rejected' }],
-      }));
-      expect(failed(result), name).toBe(true);
-    }
+    await Promise.all(
+      attempts.map(async ([name, args]) => {
+        const result = await client.callTool({ name, arguments: args }).catch(() => ({
+          isError: true,
+          content: [{ text: 'rejected' }],
+        }));
+        expect(failed(result), name).toBe(true);
+      }),
+    );
     expect(db.prepare('SELECT count(*) AS n FROM service_proposals').get()).toEqual({ n: 0 });
     // The capability report never offers a tool the token cannot use.
     const caps = JSON.parse(text(await client.callTool({ name: 'get_homora_capabilities' }))) as {

@@ -226,10 +226,13 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           expectGeneric(await rejection(adapter));
         });
       it('rejects a 200 whose body is missing or not an object', async () => {
-        for (const body of [null, undefined, '<html>not json</html>', 42, true]) {
-          const { adapter } = respond({ status: 200, body });
-          expectGeneric(await rejection(adapter));
-        }
+        const messages = await Promise.all(
+          [null, undefined, '<html>not json</html>', 42, true].map(async (body) => {
+            const { adapter } = respond({ status: 200, body });
+            return rejection(adapter);
+          }),
+        );
+        for (const message of messages) expectGeneric(message);
       });
       for (const secret of secrets)
         it.skipIf(!fixtures.echoSecret)(
@@ -260,13 +263,18 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           expectGeneric(await rejection(adapter));
         });
       it('rejects a network error or timeout', async () => {
-        for (const message of ['Timeout exceeded.', 'Connection failed.', 'ECONNRESET']) {
-          const adapter = options.create(async () => {
-            throw new Error(message);
-          });
-          const text = await rejection(adapter);
+        const messages = ['Timeout exceeded.', 'Connection failed.', 'ECONNRESET'];
+        const texts = await Promise.all(
+          messages.map(async (message) => {
+            const adapter = options.create(async () => {
+              throw new Error(message);
+            });
+            return rejection(adapter);
+          }),
+        );
+        for (const [index, text] of texts.entries()) {
           expectGeneric(text);
-          expect(!sanitizes || text !== message).toBe(true);
+          expect(!sanitizes || text !== messages[index]).toBe(true);
         }
       });
       it.skipIf(!sanitizes)('does not forward text thrown by the transport', async () => {

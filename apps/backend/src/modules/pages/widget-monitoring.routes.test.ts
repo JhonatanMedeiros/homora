@@ -209,16 +209,19 @@ it('filters before limiting, keeps long open incidents, and exposes only safe re
     hasService: true,
   });
   expect(filtered.truncated).toBe(false);
-  for (const query of [
-    'days=31',
-    'limit=51',
-    'minimumMinutes=43201',
-    'groups=garbage',
-    'pages=%5B%221%22%2C%221%22%5D',
-  ])
-    expect((await app.inject(`/api/widget-sources/monitoring/incidents?${query}`)).statusCode).toBe(
-      400,
-    );
+  await Promise.all(
+    [
+      'days=31',
+      'limit=51',
+      'minimumMinutes=43201',
+      'groups=garbage',
+      'pages=%5B%221%22%2C%221%22%5D',
+    ].map(async (query) => {
+      expect(
+        (await app.inject(`/api/widget-sources/monitoring/incidents?${query}`)).statusCode,
+      ).toBe(400);
+    }),
+  );
   await app.close();
   db.close();
 });

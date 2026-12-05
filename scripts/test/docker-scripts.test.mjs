@@ -23,11 +23,10 @@ async function documentedScripts() {
   const files = (await readdir('docs', { recursive: true }))
     .filter((file) => file.endsWith('.md') && !file.includes('.vitepress'))
     .map((file) => join('docs', file));
+  const texts = await Promise.all(['README.md', ...files].map((file) => readFile(file, 'utf8')));
   const found = new Set();
-  for (const file of ['README.md', ...files])
-    for (const [, script] of (await readFile(file, 'utf8')).matchAll(
-      /exec backend\s+node\s+(scripts\/[\w-]+\.mjs)/g,
-    ))
+  for (const text of texts)
+    for (const [, script] of text.matchAll(/exec backend\s+node\s+(scripts\/[\w-]+\.mjs)/g))
       found.add(script);
   return [...found].sort();
 }
@@ -38,21 +37,25 @@ test('the images carry every script the guides run inside the container', async 
   for (const expected of ['scripts/auth-reset.mjs', 'scripts/css-reset.mjs'])
     assert.ok(scripts.includes(expected), expected);
   // `compose.yml` and the release image are built from `homora`.
-  for (const target of ['backend', 'homora']) {
-    const copies = (await stageWithParents(target))
-      .split('\n')
-      .filter((line) => line.startsWith('COPY ') && line.includes(' /app/scripts/'))
-      .join('\n');
-    for (const script of scripts) assert.ok(copies.includes(script), `${target}: ${script}`);
-  }
+  const targets = ['backend', 'homora'];
+  const copies = await Promise.all(
+    targets.map(async (target) =>
+      (await stageWithParents(target))
+        .split('\n')
+        .filter((line) => line.startsWith('COPY ') && line.includes(' /app/scripts/'))
+        .join('\n'),
+    ),
+  );
+  for (const [index, target] of targets.entries())
+    for (const script of scripts) assert.ok(copies[index].includes(script), `${target}: ${script}`);
 });
 
 // The image has no workspace around the scripts, so they can only rely on Node itself.
 test('the scripts run in the container import nothing but Node', async () => {
-  for (const script of await documentedScripts())
-    for (const [, from] of (await readFile(script, 'utf8')).matchAll(
-      /(?:\bfrom\s+|\bimport\(\s*)['"]([^'"]+)['"]/g,
-    ))
+  const scripts = await documentedScripts();
+  const sources = await Promise.all(scripts.map((script) => readFile(script, 'utf8')));
+  for (const [index, script] of scripts.entries())
+    for (const [, from] of sources[index].matchAll(/(?:\bfrom\s+|\bimport\(\s*)['"]([^'"]+)['"]/g))
       assert.ok(from.startsWith('node:'), `${script}: ${from}`);
 });
 

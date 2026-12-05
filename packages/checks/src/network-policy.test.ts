@@ -18,13 +18,18 @@ it.each([
 const policy = { origins: ['https://service.example:443'], allowPrivate: true };
 it('requires exact origin, without credentials or unsafe schemes', async () => {
   const dns = vi.fn(async () => [{ address: '10.0.0.2', family: 4 as const }]);
-  for (const [url, message] of [
-    ['https://evil.example', 'Unauthorized destination.'],
-    ['http://service.example', 'Unauthorized destination.'],
-    ['https://x@service.example', 'Invalid destination.'],
-    ['file:///etc/passwd', 'Invalid destination.'],
-  ] as const)
-    await expect(authorizeDestination(url, policy, dns)).rejects.toThrow(message);
+  await Promise.all(
+    (
+      [
+        ['https://evil.example', 'Unauthorized destination.'],
+        ['http://service.example', 'Unauthorized destination.'],
+        ['https://x@service.example', 'Invalid destination.'],
+        ['file:///etc/passwd', 'Invalid destination.'],
+      ] as const
+    ).map(async ([url, message]) => {
+      await expect(authorizeDestination(url, policy, dns)).rejects.toThrow(message);
+    }),
+  );
   expect(dns).not.toHaveBeenCalled();
   await expect(
     authorizeDestination('https://service.example/api', policy, dns),

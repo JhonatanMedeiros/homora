@@ -34,8 +34,11 @@ const settings = { failureThreshold: 3, recoveryThreshold: 2, degradedLatencyMs:
 describe('incident routes', () => {
   it('requires a session', async () => {
     const { app, id } = await setup();
-    for (const url of ['/api/status-overview', `/api/services/${id}/incidents`])
-      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    await Promise.all(
+      ['/api/status-overview', `/api/services/${id}/incidents`].map(async (url) => {
+        expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+      }),
+    );
     expect(
       (
         await app.inject({
@@ -88,15 +91,18 @@ describe('incident routes', () => {
     const put = (url: string, payload: unknown) =>
       app.inject({ method: 'PUT', url, headers, payload: payload as object });
     const url = `/api/services/${id}/monitoring`;
-    for (const bad of [
-      { ...settings, failureThreshold: 0 },
-      { ...settings, recoveryThreshold: 11 },
-      { ...settings, degradedLatencyMs: 10 },
-      { ...settings, degradedLatencyMs: 1.5 },
-      { ...settings, extra: true },
-      { failureThreshold: 3 },
-    ])
-      expect((await put(url, bad)).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { ...settings, failureThreshold: 0 },
+        { ...settings, recoveryThreshold: 11 },
+        { ...settings, degradedLatencyMs: 10 },
+        { ...settings, degradedLatencyMs: 1.5 },
+        { ...settings, extra: true },
+        { failureThreshold: 3 },
+      ].map(async (bad) => {
+        expect((await put(url, bad)).statusCode).toBe(400);
+      }),
+    );
     expect((await put('/api/services/9999/monitoring', settings)).statusCode).toBe(404);
     expect((await put('/api/services/abc/monitoring', settings)).statusCode).toBe(404);
     await app.close();
@@ -158,8 +164,11 @@ describe('incident routes', () => {
 
   it('serves the latency series and the detail insights, and rejects bad input', async () => {
     const { app, headers, id } = await setup();
-    for (const url of [`/api/services/${id}/latency`, `/api/services/${id}/insights`])
-      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    await Promise.all(
+      [`/api/services/${id}/latency`, `/api/services/${id}/insights`].map(async (url) => {
+        expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+      }),
+    );
     const latency = await app.inject({
       method: 'GET',
       url: `/api/services/${id}/latency?range=7d`,
@@ -168,19 +177,27 @@ describe('incident routes', () => {
     expect(latency.statusCode).toBe(200);
     expect(latency.json()).toMatchObject({ range: '7d', p50: null, points: expect.any(Array) });
     expect(latency.json<{ points: unknown[] }>().points).toHaveLength(84);
-    for (const url of [`/api/services/${id}/latency?range=1y`, `/api/services/${id}/latency?x=1`])
-      expect((await app.inject({ method: 'GET', url, headers })).statusCode).toBe(400);
+    await Promise.all(
+      [`/api/services/${id}/latency?range=1y`, `/api/services/${id}/latency?x=1`].map(
+        async (url) => {
+          expect((await app.inject({ method: 'GET', url, headers })).statusCode).toBe(400);
+        },
+      ),
+    );
     const insights = await app.inject({
       method: 'GET',
       url: `/api/services/${id}/insights`,
       headers,
     });
     expect(insights.json()).toMatchObject({ heat: [], reasons: [], recent: [] });
-    for (const path of ['latency', 'insights'])
-      expect(
-        (await app.inject({ method: 'GET', url: `/api/services/9999/${path}`, headers }))
-          .statusCode,
-      ).toBe(404);
+    await Promise.all(
+      ['latency', 'insights'].map(async (path) => {
+        expect(
+          (await app.inject({ method: 'GET', url: `/api/services/9999/${path}`, headers }))
+            .statusCode,
+        ).toBe(404);
+      }),
+    );
     await app.close();
   });
 
@@ -196,8 +213,11 @@ describe('incident routes', () => {
     expect(
       (await app.inject({ method: 'POST', url, headers, payload: body })).json(),
     ).toMatchObject({ code: 'maintenance-overlap' });
-    for (const payload of [{ ...body, endsAt: startsAt }, { ...body, extra: 1 }, {}])
-      expect((await app.inject({ method: 'POST', url, headers, payload })).statusCode).toBe(400);
+    await Promise.all(
+      [{ ...body, endsAt: startsAt }, { ...body, extra: 1 }, {}].map(async (payload) => {
+        expect((await app.inject({ method: 'POST', url, headers, payload })).statusCode).toBe(400);
+      }),
+    );
     expect(
       (await app.inject({ method: 'GET', url: '/api/maintenance', headers })).json(),
     ).toMatchObject({ windows: [{ id: window.id, serviceId: id, note: 'Disk swap' }] });

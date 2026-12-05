@@ -60,8 +60,11 @@ export async function createWidget(root, id) {
   // Fail rather than overwrite.
   await mkdir(target);
   await mkdir(join(target, 'ui'));
-  for (const [path, content] of Object.entries(files))
-    await writeFile(join(target, path), content, { flag: 'wx' });
+  await writeFile(join(target, 'definition.ts'), files['definition.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'messages.ts'), files['messages.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'definition.test.ts'), files['definition.test.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'ui/index.tsx'), files['ui/index.tsx'], { flag: 'wx' });
+  await writeFile(join(target, 'README.md'), files['README.md'], { flag: 'wx' });
   await writeFile(
     join(root, paths[0]),
     `import { ${symbol}Widget } from './widgets/${id}/definition.js';\n${nextRegistry}`,

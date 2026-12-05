@@ -90,9 +90,13 @@ test('restores database (with its administrator account), key and integration to
       .run(JSON.stringify(maintenance));
     sourceDb.close();
     runBackup(source, backup);
-    for (const suffix of ['.key', '.proxmox']) await copyFile(source + suffix, backup + suffix);
+    await Promise.all(
+      ['.key', '.proxmox'].map((suffix) => copyFile(source + suffix, backup + suffix)),
+    );
     runBackup(backup, restored);
-    for (const suffix of ['.key', '.proxmox']) await copyFile(backup + suffix, restored + suffix);
+    await Promise.all(
+      ['.key', '.proxmox'].map((suffix) => copyFile(backup + suffix, restored + suffix)),
+    );
     const restoredDb = new DatabaseSync(restored, { readOnly: true });
     try {
       assert.equal(restoredDb.prepare('SELECT name FROM service_cards').get().name, 'test');

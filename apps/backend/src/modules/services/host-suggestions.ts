@@ -170,43 +170,51 @@ export function createHostSuggestions(options: {
       const hostConnections = (await connections.listConnections()).filter((item) =>
         hasInventoryDomain(item.type, 'hosts'),
       );
+      const collected = await Promise.all(
+        hostConnections.map(async (connection) => {
+          try {
+            const inventory = (await connections.inventoryData(connection.id)) as {
+              data: HostInventoryData;
+            } | null;
+            if (!inventory || typeof inventory !== 'object') throw new Error();
+            const addresses = (await connections.addressData(
+              connection.id,
+              inventory.data.guests,
+            )) as {
+              data: HostGuestAddresses[];
+            } | null;
+            const byGuest = new Map(
+              (addresses?.data ?? []).map((item) => [`${item.type}:${item.vmid}`, item]),
+            );
+            const facts: GuestFacts[] = [];
+            for (const guest of inventory.data.guests) {
+              const known = byGuest.get(`${guest.type}:${guest.vmid}`);
+              facts.push({
+                connectionId: connection.id,
+                node: guest.node,
+                vmid: guest.vmid,
+                type: guest.type,
+                name: guest.name,
+                status: guest.status,
+                config: known?.config ?? [],
+                agent: known?.agent ?? [],
+              });
+            }
+            return { facts, unavailableId: null };
+          } catch (error) {
+            log.warn(
+              { err: error, connection: connection.id, integration: connection.type },
+              'host suggestions: integration inventory unavailable',
+            );
+            return { facts: [], unavailableId: connection.id };
+          }
+        }),
+      );
       const guests: GuestFacts[] = [];
       const unavailable: number[] = [];
-      for (const connection of hostConnections) {
-        try {
-          const inventory = (await connections.inventoryData(connection.id)) as {
-            data: HostInventoryData;
-          } | null;
-          if (!inventory || typeof inventory !== 'object') throw new Error();
-          const addresses = (await connections.addressData(
-            connection.id,
-            inventory.data.guests,
-          )) as {
-            data: HostGuestAddresses[];
-          } | null;
-          const byGuest = new Map(
-            (addresses?.data ?? []).map((item) => [`${item.type}:${item.vmid}`, item]),
-          );
-          for (const guest of inventory.data.guests) {
-            const known = byGuest.get(`${guest.type}:${guest.vmid}`);
-            guests.push({
-              connectionId: connection.id,
-              node: guest.node,
-              vmid: guest.vmid,
-              type: guest.type,
-              name: guest.name,
-              status: guest.status,
-              config: known?.config ?? [],
-              agent: known?.agent ?? [],
-            });
-          }
-        } catch (error) {
-          log.warn(
-            { err: error, connection: connection.id, integration: connection.type },
-            'host suggestions: integration inventory unavailable',
-          );
-          unavailable.push(connection.id);
-        }
+      for (const item of collected) {
+        guests.push(...item.facts);
+        if (item.unavailableId !== null) unavailable.push(item.unavailableId);
       }
       const cards = await Promise.all(
         unlinked.map(async (service) => ({

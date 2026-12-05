@@ -508,24 +508,26 @@ describe('OIDC sign-in', () => {
     it('keeps every other Better Auth route closed', async () => {
       const t = await fresh();
       const session = await t.signIn();
-      for (const path of [
-        '/api/auth/sign-in/social',
-        '/api/auth/sign-in/oauth2',
-        '/api/auth/link-social',
-        '/api/auth/oauth2/link',
-        '/api/auth/oauth2/callback/x',
-        '/api/auth/list-accounts',
-        '/api/auth/unlink-account',
-        '/api/auth/account-info',
-        '/api/auth/get-access-token',
-        '/api/auth/refresh-token',
-        '/api/auth/callback/some-other-provider',
-      ]) {
-        expect((await t.call('GET', path, undefined, session)).statusCode).toBe(404);
-        expect(
-          (await t.call('POST', path, { provider: t.auth.oidc!.providerId }, session)).statusCode,
-        ).toBe(404);
-      }
+      await Promise.all(
+        [
+          '/api/auth/sign-in/social',
+          '/api/auth/sign-in/oauth2',
+          '/api/auth/link-social',
+          '/api/auth/oauth2/link',
+          '/api/auth/oauth2/callback/x',
+          '/api/auth/list-accounts',
+          '/api/auth/unlink-account',
+          '/api/auth/account-info',
+          '/api/auth/get-access-token',
+          '/api/auth/refresh-token',
+          '/api/auth/callback/some-other-provider',
+        ].map(async (path) => {
+          expect((await t.call('GET', path, undefined, session)).statusCode).toBe(404);
+          expect(
+            (await t.call('POST', path, { provider: t.auth.oidc!.providerId }, session)).statusCode,
+          ).toBe(404);
+        }),
+      );
     });
 
     it('does not trust forwarded headers for the redirect URI', async () => {
@@ -542,15 +544,16 @@ describe('OIDC sign-in', () => {
 
     it('requires an allowed origin for every state-changing request', async () => {
       const t = await fresh();
-      for (const path of [
-        '/api/auth/oidc/login',
-        '/api/auth/oidc/link',
-        '/api/account/oidc/unlink',
-      ])
-        expect(
-          (await t.call('POST', path, {}, undefined, { origin: 'https://evil.example.test' }))
-            .statusCode,
-        ).toBe(403);
+      await Promise.all(
+        ['/api/auth/oidc/login', '/api/auth/oidc/link', '/api/account/oidc/unlink'].map(
+          async (path) => {
+            expect(
+              (await t.call('POST', path, {}, undefined, { origin: 'https://evil.example.test' }))
+                .statusCode,
+            ).toBe(403);
+          },
+        ),
+      );
     });
 
     it('limits how often attempts can start', async () => {

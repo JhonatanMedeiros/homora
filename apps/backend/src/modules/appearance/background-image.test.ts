@@ -86,8 +86,11 @@ describe('processBackgroundImage', () => {
 
   it('rejects SVG, GIF, text and an empty body by content', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>');
-    for (const bad of [svg, Buffer.from('GIF89a......'), Buffer.from('hello'), Buffer.alloc(0)])
-      await expect(processBackgroundImage(bad)).rejects.toBeInstanceOf(ImageRejected);
+    await Promise.all(
+      [svg, Buffer.from('GIF89a......'), Buffer.from('hello'), Buffer.alloc(0)].map(async (bad) => {
+        await expect(processBackgroundImage(bad)).rejects.toBeInstanceOf(ImageRejected);
+      }),
+    );
     await expect(processBackgroundImage(svg)).rejects.toMatchObject({ code: 'image-unsupported' });
   });
 
@@ -140,19 +143,23 @@ describe('processBackgroundImage', () => {
 describe('background API', () => {
   it('requires a session for upload, read and removal', async () => {
     const { app } = await setup();
-    for (const [method, url] of [
-      ['PUT', '/api/appearance/background'],
-      ['DELETE', '/api/appearance/background'],
-      ['GET', `/api/appearance/background/${'a'.repeat(32)}.webp`],
-    ] as const) {
-      const response = await app.inject({
-        method,
-        url,
-        headers: { origin: 'http://localhost:5173' },
-        payload: method === 'PUT' ? Buffer.from('x') : undefined,
-      });
-      expect(response.statusCode).toBe(401);
-    }
+    await Promise.all(
+      (
+        [
+          ['PUT', '/api/appearance/background'],
+          ['DELETE', '/api/appearance/background'],
+          ['GET', `/api/appearance/background/${'a'.repeat(32)}.webp`],
+        ] as const
+      ).map(async ([method, url]) => {
+        const response = await app.inject({
+          method,
+          url,
+          headers: { origin: 'http://localhost:5173' },
+          payload: method === 'PUT' ? Buffer.from('x') : undefined,
+        });
+        expect(response.statusCode).toBe(401);
+      }),
+    );
   });
 
   it('stores the picture next to the database, serves it with safe headers and removes it', async () => {
@@ -176,11 +183,14 @@ describe('background API', () => {
     );
     expect(Buffer.compare(served.rawPayload, await readFile(path))).toBe(0);
 
-    for (const name of ['../homora.sqlite', `${'b'.repeat(32)}.webp`, 'x'])
-      expect(
-        (await app.inject({ method: 'GET', url: `/api/appearance/background/${name}`, headers }))
-          .statusCode,
-      ).toBe(404);
+    await Promise.all(
+      ['../homora.sqlite', `${'b'.repeat(32)}.webp`, 'x'].map(async (name) => {
+        expect(
+          (await app.inject({ method: 'GET', url: `/api/appearance/background/${name}`, headers }))
+            .statusCode,
+        ).toBe(404);
+      }),
+    );
 
     const removed = await app.inject({
       method: 'DELETE',

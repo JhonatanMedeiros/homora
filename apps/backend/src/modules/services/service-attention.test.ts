@@ -6,7 +6,11 @@ import { createTestSession } from '../../test-support/test-auth.js';
 
 const closers: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
-  while (closers.length > 0) await closers.pop()?.();
+  await Promise.all(
+    closers.splice(0).map(async (close) => {
+      await close();
+    }),
+  );
 });
 
 async function setup() {
@@ -131,10 +135,13 @@ describe('acknowledge and mute', () => {
       await send('PUT', `/api/services/${id}/acknowledgement`, { muteMinutes: 60 })
     ).json<{ mutedUntil: number; acknowledgedAt: number }>();
     expect(muted.mutedUntil - muted.acknowledgedAt).toBe(60 * 60_000);
-    for (const muteMinutes of [0, -5, 10_081, 1.5])
-      expect(
-        (await send('PUT', `/api/services/${id}/acknowledgement`, { muteMinutes })).statusCode,
-      ).toBe(400);
+    await Promise.all(
+      [0, -5, 10_081, 1.5].map(async (muteMinutes) => {
+        expect(
+          (await send('PUT', `/api/services/${id}/acknowledgement`, { muteMinutes })).statusCode,
+        ).toBe(400);
+      }),
+    );
   });
 
   it('refuses an unknown service', async () => {

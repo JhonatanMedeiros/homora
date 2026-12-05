@@ -68,11 +68,13 @@ test('sends the token only in the Authorization header', async () => {
 });
 
 test('reads the answer of a current and of an older server', async () => {
-  for (const name of ['status', 'status-v0.8']) {
-    const result = await fetchStatus(connection, answer(200, example(name)));
-    assert.ok(result.ok, name);
-    assert.equal(result.status.services.length, 4);
-  }
+  await Promise.all(
+    ['status', 'status-v0.8'].map(async (name) => {
+      const result = await fetchStatus(connection, answer(200, example(name)));
+      assert.ok(result.ok, name);
+      assert.equal(result.status.services.length, 4);
+    }),
+  );
 });
 
 test('names each failure', async () => {

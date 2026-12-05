@@ -274,22 +274,21 @@ function respondWith(statusCode: number, headers: Record<string, string>) {
 const policy = { origins: ['http://service.test'], allowPrivate: true };
 
 it('exposes Retry-After seconds of a 429, clamped, and ignores invalid values', async () => {
-  for (const [header, expected] of [
-    ['30', 30],
-    ['0', 1],
-    ['99999', 3600],
-    [' 5 ', 5],
-    ['Wed, 21 Oct 2026 07:28:00 GMT', undefined],
-    ['1.5', undefined],
-    ['-3', undefined],
-    ['', undefined],
-  ] as const) {
+  const readRetry = async (header: string) => {
     vi.restoreAllMocks();
     respondWith(429, { 'retry-after': header });
     const response = await getAuthorizedResponse('http://service.test/data', policy);
     expect(response.status).toBe(429);
-    expect(response.retryAfterSeconds).toBe(expected);
-  }
+    return response.retryAfterSeconds;
+  };
+  expect(await readRetry('30')).toBe(30);
+  expect(await readRetry('0')).toBe(1);
+  expect(await readRetry('99999')).toBe(3600);
+  expect(await readRetry(' 5 ')).toBe(5);
+  expect(await readRetry('Wed, 21 Oct 2026 07:28:00 GMT')).toBeUndefined();
+  expect(await readRetry('1.5')).toBeUndefined();
+  expect(await readRetry('-3')).toBeUndefined();
+  expect(await readRetry('')).toBeUndefined();
 });
 
 it('does not expose Retry-After for other statuses and still rejects extra request headers', async () => {

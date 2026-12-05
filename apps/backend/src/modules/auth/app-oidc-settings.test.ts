@@ -119,12 +119,19 @@ describe('configuring the provider in the interface', () => {
 
   it('refuses an issuer that is not HTTPS and fields that are not plain text', async () => {
     const t = await blank();
-    for (const issuer of ['http://auth.example.test/', 'https://a:b@auth.example.test/', 'nope']) {
-      const response = await t.post('config', { password, issuer });
-      expect(response.json().code).toBe('oidc-invalid-issuer');
-    }
-    for (const extra of [{ name: '<b>' }, { clientSecret: 'a\nb' }, { surprise: true }])
-      expect((await t.post('config', providerOf(t.idp, extra))).statusCode).toBe(400);
+    await Promise.all(
+      ['http://auth.example.test/', 'https://a:b@auth.example.test/', 'nope'].map(
+        async (issuer) => {
+          const response = await t.post('config', { password, issuer });
+          expect(response.json().code).toBe('oidc-invalid-issuer');
+        },
+      ),
+    );
+    await Promise.all(
+      [{ name: '<b>' }, { clientSecret: 'a\nb' }, { surprise: true }].map(async (extra) => {
+        expect((await t.post('config', providerOf(t.idp, extra))).statusCode).toBe(400);
+      }),
+    );
     expect(t.count('SELECT COUNT(*) AS n FROM oidc_settings')).toBe(0);
   });
 

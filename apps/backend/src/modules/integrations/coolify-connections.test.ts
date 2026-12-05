@@ -218,18 +218,21 @@ it('serves resources, links cards to them and cascades on card and connection de
     expect(all.json()).toHaveLength(2);
 
     // Validation.
-    for (const bad of [
-      { ...link, resourceUuid: 'a b' },
-      { ...link, resourceUuid: '../x' },
-      { ...link, resourceType: 'database' },
-      { ...link, name: '' },
-      { ...link, name: 'x'.repeat(201) },
-      { ...link, url: 'javascript:alert(1)' },
-      { ...link, url: 'https://u:p@x.test' },
-      { ...link, extra: true },
-      { ...link, integrationId: 0 },
-    ])
-      expect((await put(one, bad)).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { ...link, resourceUuid: 'a b' },
+        { ...link, resourceUuid: '../x' },
+        { ...link, resourceType: 'database' },
+        { ...link, name: '' },
+        { ...link, name: 'x'.repeat(201) },
+        { ...link, url: 'javascript:alert(1)' },
+        { ...link, url: 'https://u:p@x.test' },
+        { ...link, extra: true },
+        { ...link, integrationId: 0 },
+      ].map(async (bad) => {
+        expect((await put(one, bad)).statusCode).toBe(400);
+      }),
+    );
     expect((await put(999, link)).json().code).toBe('service-not-found');
     expect((await put(one, { ...link, integrationId: 999 })).json().code).toBe(
       'integration-not-found',

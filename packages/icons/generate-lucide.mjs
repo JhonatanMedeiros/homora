@@ -27,9 +27,19 @@ async function drawing(name) {
   return drawing(next);
 }
 
-for (const name of names) {
-  const node = await drawing(name);
-  icons[name] = node.map(([tag, { key: _key, ...attributes }]) => [tag, attributes]);
+const drawings = await Promise.all(
+  names.map(async (name) => {
+    try {
+      return { node: await drawing(name) };
+    } catch (error) {
+      return { error };
+    }
+  }),
+);
+for (const [index, name] of names.entries()) {
+  const result = drawings[index];
+  if (result.error) throw result.error;
+  icons[name] = result.node.map(([tag, { key: _key, ...attributes }]) => [tag, attributes]);
 }
 
 const target = join(root, 'packages/icons/src/lucide.ts');

@@ -134,23 +134,28 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
     expect((await send('GET', '/api/services')).json()[0].host).toBeNull();
 
     // Validation: unknown connection, non-Proxmox connection, bad ids and extra fields.
-    for (const bad of [
-      { ...host, connectionId: 999 },
-      { ...host, connectionId: other.id },
-    ]) {
-      const response = await send('PUT', `/api/services/${id}/host`, { host: bad });
-      expect(response.statusCode).toBe(400);
-      expect(response.json().code).toBe('invalid-host');
-    }
-    for (const bad of [
-      { ...host, vmid: 1.5 },
-      { ...host, vmid: '101' },
-      { ...host, vmid: 5 },
-      { ...host, node: '../x' },
-      { ...host, type: 'vm' },
-      { ...host, name: 'pihole' },
-    ])
-      expect((await send('PUT', `/api/services/${id}/host`, { host: bad })).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { ...host, connectionId: 999 },
+        { ...host, connectionId: other.id },
+      ].map(async (bad) => {
+        const response = await send('PUT', `/api/services/${id}/host`, { host: bad });
+        expect(response.statusCode).toBe(400);
+        expect(response.json().code).toBe('invalid-host');
+      }),
+    );
+    await Promise.all(
+      [
+        { ...host, vmid: 1.5 },
+        { ...host, vmid: '101' },
+        { ...host, vmid: 5 },
+        { ...host, node: '../x' },
+        { ...host, type: 'vm' },
+        { ...host, name: 'pihole' },
+      ].map(async (bad) => {
+        expect((await send('PUT', `/api/services/${id}/host`, { host: bad })).statusCode).toBe(400);
+      }),
+    );
     expect(
       (await send('POST', '/api/services', { ...base, host: { ...host, connectionId: 999 } }))
         .statusCode,

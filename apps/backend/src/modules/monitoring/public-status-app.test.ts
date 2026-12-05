@@ -256,13 +256,13 @@ describe('public status', () => {
 
   it('does not open anything else under /api/public or other methods', async () => {
     const { app } = await setup();
-    for (const url of [
-      '/api/public/status/',
-      '/api/public/other',
-      '/api/public',
-      '/api/public-status/admin',
-    ])
-      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    await Promise.all(
+      ['/api/public/status/', '/api/public/other', '/api/public', '/api/public-status/admin'].map(
+        async (url) => {
+          expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+        },
+      ),
+    );
     expect((await app.inject({ method: 'POST', url: '/api/public/status' })).statusCode).toBe(403);
     await app.close();
   });

@@ -89,13 +89,23 @@ test('widget modules and host respect boundaries', async () => {
   const types = (await readdir(dir, { withFileTypes: true }))
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
-  for (const file of await files(dir))
-    assert.deepEqual(violations(await readFile(file, 'utf8'), file, types), [], file);
-  for (const folder of ['apps/frontend/src', 'apps/backend/src'])
-    for (const file of await files(join(root, folder))) {
-      if (/\.(test|spec)\./.test(file)) continue;
-      assert.deepEqual(violations(await readFile(file, 'utf8'), file, types, true), [], file);
-    }
+  const widgetFiles = await files(dir);
+  const widgetSources = await Promise.all(widgetFiles.map((file) => readFile(file, 'utf8')));
+  for (const [index, file] of widgetFiles.entries())
+    assert.deepEqual(violations(widgetSources[index], file, types), [], file);
+  const folders = ['apps/frontend/src', 'apps/backend/src'];
+  const groups = await Promise.all(
+    folders.map(async (folder) => {
+      const paths = (await files(join(root, folder))).filter(
+        (file) => !/\.(test|spec)\./.test(file),
+      );
+      const sources = await Promise.all(paths.map((file) => readFile(file, 'utf8')));
+      return paths.map((file, index) => [file, sources[index]]);
+    }),
+  );
+  for (const group of groups)
+    for (const [file, source] of group)
+      assert.deepEqual(violations(source, file, types, true), [], file);
   const file = join(dir, 'clock/definition.ts');
   assert.ok(violations("import React from 'react';", file, types).length);
   assert.ok(

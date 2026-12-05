@@ -41,12 +41,18 @@ afterEach(async () => {
 describe('account and activity API', () => {
   it('requires a session', async () => {
     open = await setup(true);
-    for (const [method, url] of [
-      ['GET', '/api/account'],
-      ['GET', '/api/account/sessions'],
-      ['GET', '/api/activity'],
-    ] as const)
-      expect((await open.call(method, url, undefined, {})).statusCode).toBe(401);
+    const app = open;
+    await Promise.all(
+      (
+        [
+          ['GET', '/api/account'],
+          ['GET', '/api/account/sessions'],
+          ['GET', '/api/activity'],
+        ] as const
+      ).map(async ([method, url]) => {
+        expect((await app.call(method, url, undefined, {})).statusCode).toBe(401);
+      }),
+    );
   });
 
   it('shows and renames the profile', async () => {
@@ -152,10 +158,13 @@ describe('account and activity API', () => {
     const wrong = await change({ email: 'ana@homora.test', currentPassword: 'not-the-password' });
     expect(wrong.statusCode).toBe(400);
     expect(wrong.json().code).toBe('invalid-current-password');
-    for (const email of ['not-an-email', '', 'a'.repeat(250) + '@x.test'])
-      expect((await change({ email, currentPassword: TEST_PASSWORD })).json().code).toBe(
-        'invalid-email',
-      );
+    await Promise.all(
+      ['not-an-email', '', 'a'.repeat(250) + '@x.test'].map(async (email) => {
+        expect((await change({ email, currentPassword: TEST_PASSWORD })).json().code).toBe(
+          'invalid-email',
+        );
+      }),
+    );
     expect((await change({ email: TEST_EMAIL, currentPassword: TEST_PASSWORD })).json().code).toBe(
       'email-unchanged',
     );
@@ -306,7 +315,11 @@ describe('account and activity API', () => {
     expect(combined.events).toHaveLength(1);
     const none = (await open.call('GET', '/api/activity?kind=agent&outcome=failure')).json();
     expect(none.events).toEqual([]);
-    for (const query of ['limit=0', 'limit=101', 'before=-1', 'before=abc', 'outcome=ok'])
-      expect((await open.call('GET', `/api/activity?${query}`)).statusCode).toBe(400);
+    const app = open;
+    await Promise.all(
+      ['limit=0', 'limit=101', 'before=-1', 'before=abc', 'outcome=ok'].map(async (query) => {
+        expect((await app.call('GET', `/api/activity?${query}`)).statusCode).toBe(400);
+      }),
+    );
   });
 });

@@ -49,9 +49,11 @@ export function useHostMapEditing({ edit, services, model }: Options) {
   /** Links several services; the toast offers one Undo that unlinks only the ones that worked. */
   async function linkMany(items: { service: Service; host: HostLink }[]) {
     if (!edit) return;
-    const done: Service[] = [];
-    for (const item of items)
-      if (await edit.onLinkHost(item.service, item.host)) done.push(item.service);
+    const linkHost = edit.onLinkHost;
+    const linked = await Promise.all(
+      items.map(async (item) => ((await linkHost(item.service, item.host)) ? item.service : null)),
+    );
+    const done = linked.flatMap((service) => (service ? [service] : []));
     if (done.length < items.length) {
       setMessage(t('map.linkFailed'));
       toast.error(t('map.linkFailed'));

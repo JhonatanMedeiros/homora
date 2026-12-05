@@ -38,7 +38,7 @@ test('UI has no dependency on applications or domain packages', async () => {
 test('detects indirect workspace dependencies and source imports, and handles cycles', async () => {
   const root = await mkdtemp(join(tmpdir(), 'homora-graph-'));
   try {
-    for (const parent of ['apps', 'packages']) await mkdir(join(root, parent));
+    await Promise.all(['apps', 'packages'].map((parent) => mkdir(join(root, parent))));
     const workspace = async (parent, dir, name, dependencies = {}) => {
       const folder = join(root, parent, dir);
       await mkdir(join(folder, 'src'), { recursive: true });
@@ -129,18 +129,25 @@ test('backend and compiled widget sources do not import React or widget UI', asy
   async function scan(folder, skipUi) {
     const { readdir, readFile } = await import('node:fs/promises');
     const entries = await readdir(folder, { withFileTypes: true });
+    const files = [];
+    const nested = [];
     for (const entry of entries) {
       if (skipUi && entry.isDirectory() && entry.name === 'ui') continue;
       const path = join(folder, entry.name);
-      if (entry.isDirectory()) await scan(path, skipUi);
-      else if (/\.[cm]?[jt]sx?$/.test(entry.name) && !/\.(test|spec)\.[jt]sx?$/.test(entry.name)) {
-        const text = await readFile(path, 'utf8');
-        assert.doesNotMatch(text, forbiddenImport, path);
-      }
+      if (entry.isDirectory()) nested.push(path);
+      else if (/\.[cm]?[jt]sx?$/.test(entry.name) && !/\.(test|spec)\.[jt]sx?$/.test(entry.name))
+        files.push(path);
     }
+    const texts = await Promise.all(files.map((path) => readFile(path, 'utf8')));
+    for (const [index, path] of files.entries())
+      assert.doesNotMatch(texts[index], forbiddenImport, path);
+    await Promise.all(nested.map((path) => scan(path, skipUi)));
   }
-  await scan(join(root, 'apps/backend/src'), false);
-  await scan(join(root, 'packages/widgets/src'), true);
-  for (const name of ['integrations', 'shared', 'i18n', 'db', 'icons'])
-    await scan(join(root, 'packages', name, 'src'), false);
+  await Promise.all([
+    scan(join(root, 'apps/backend/src'), false),
+    scan(join(root, 'packages/widgets/src'), true),
+    ...['integrations', 'shared', 'i18n', 'db', 'icons'].map((name) =>
+      scan(join(root, 'packages', name, 'src'), false),
+    ),
+  ]);
 });

@@ -9,16 +9,32 @@ afterEach(context.clean);
 describe('Services API', () => {
   it.each([0, 1, 2])('renumbers groups after deleting index %i', async (deletedIndex) => {
     const headers = { origin: 'http://localhost:5173', cookie };
-    const groups: { id: number; name: string }[] = [];
-    for (const name of ['First', 'Middle', 'Last']) {
-      const response = await app.inject({
-        method: 'POST',
-        url: '/api/groups',
-        headers,
-        payload: { name },
-      });
-      groups.push(response.json());
-    }
+    const groups: { id: number; name: string }[] = [
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/groups',
+          headers,
+          payload: { name: 'First' },
+        })
+      ).json(),
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/groups',
+          headers,
+          payload: { name: 'Middle' },
+        })
+      ).json(),
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/groups',
+          headers,
+          payload: { name: 'Last' },
+        })
+      ).json(),
+    ];
     expect(
       (
         await app.inject({
@@ -111,8 +127,11 @@ describe('Services API', () => {
     expect(
       (await app.inject({ method: 'GET', url: '/api/services/1/status-detail' })).statusCode,
     ).toBe(401);
-    for (const url of ['/api/services/uptime', '/api/services/1/uptime'])
-      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    await Promise.all(
+      ['/api/services/uptime', '/api/services/1/uptime'].map(async (url) => {
+        expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+      }),
+    );
   });
   it('serves uptime in batch and per service, and rejects unknown ranges and services', async () => {
     const headers = { origin: 'http://localhost:5173', cookie };
@@ -139,10 +158,20 @@ describe('Services API', () => {
       headers: { cookie },
     });
     expect(single.json()).toMatchObject({ range: '7d', p95LatencyMs: null });
-    for (const url of ['/api/services/uptime?range=1y', `/api/services/${id}/uptime?range=x`])
-      expect((await app.inject({ method: 'GET', url, headers: { cookie } })).statusCode).toBe(400);
-    for (const url of ['/api/services/999999/uptime', '/api/services/abc/uptime'])
-      expect((await app.inject({ method: 'GET', url, headers: { cookie } })).statusCode).toBe(404);
+    await Promise.all(
+      ['/api/services/uptime?range=1y', `/api/services/${id}/uptime?range=x`].map(async (url) => {
+        expect((await app.inject({ method: 'GET', url, headers: { cookie } })).statusCode).toBe(
+          400,
+        );
+      }),
+    );
+    await Promise.all(
+      ['/api/services/999999/uptime', '/api/services/abc/uptime'].map(async (url) => {
+        expect((await app.inject({ method: 'GET', url, headers: { cookie } })).statusCode).toBe(
+          404,
+        );
+      }),
+    );
     await app.inject({ method: 'DELETE', url: `/api/services/${id}`, headers });
   });
   it('serves failure details only for existing services', async () => {
@@ -161,11 +190,13 @@ describe('Services API', () => {
     });
     expect(found.statusCode).toBe(200);
     expect(found.json()).toMatchObject({ recent: expect.any(Array), lastSuccess: null });
-    for (const url of ['/api/services/999999/status-detail', '/api/services/abc/status-detail']) {
-      const missing = await app.inject({ method: 'GET', url, headers: { cookie } });
-      expect(missing.statusCode).toBe(404);
-      expect(missing.json().code).toBe('service-not-found');
-    }
+    await Promise.all(
+      ['/api/services/999999/status-detail', '/api/services/abc/status-detail'].map(async (url) => {
+        const missing = await app.inject({ method: 'GET', url, headers: { cookie } });
+        expect(missing.statusCode).toBe(404);
+        expect(missing.json().code).toBe('service-not-found');
+      }),
+    );
     await app.inject({ method: 'DELETE', url: `/api/services/${id}`, headers });
   });
   it('creates, lists, updates, and deletes services', async () => {
@@ -298,16 +329,32 @@ describe('Services API', () => {
   });
   it('validates and persists individual card ordering', async () => {
     const headers = { origin: 'http://localhost:5173', cookie };
-    const ids: number[] = [];
-    for (const name of ['First', 'Second', 'Third']) {
-      const response = await app.inject({
-        method: 'POST',
-        url: '/api/services',
-        headers,
-        payload: { name, url: `http://localhost:${8100 + ids.length}`, category: 'Order' },
-      });
-      ids.push(response.json().id);
-    }
+    const ids = [
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'First', url: 'http://localhost:8100', category: 'Order' },
+        })
+      ).json().id,
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'Second', url: 'http://localhost:8101', category: 'Order' },
+        })
+      ).json().id,
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'Third', url: 'http://localhost:8102', category: 'Order' },
+        })
+      ).json().id,
+    ];
     expect(
       (
         await app.inject({
@@ -362,12 +409,14 @@ describe('Services API', () => {
         payload: { type: 'jellyfin', name: 'Media', url: 'https://media.example', admin: true },
       },
     ] as const;
-    for (const { method, url, payload } of invalidRequests) {
-      expect(
-        (await app.inject({ method, url, headers, payload })).statusCode,
-        `${method} ${url}`,
-      ).toBe(400);
-    }
+    await Promise.all(
+      invalidRequests.map(async ({ method, url, payload }) => {
+        expect(
+          (await app.inject({ method, url, headers, payload })).statusCode,
+          `${method} ${url}`,
+        ).toBe(400);
+      }),
+    );
     expect(
       (
         await app.inject({
@@ -380,16 +429,32 @@ describe('Services API', () => {
   });
   it('appends cards after the highest position even when gaps exist', async () => {
     const headers = { origin: 'http://localhost:5173', cookie };
-    const ids: number[] = [];
-    for (const name of ['A', 'B', 'C']) {
-      const response = await app.inject({
-        method: 'POST',
-        url: '/api/services',
-        headers,
-        payload: { name, url: `http://localhost:${8200 + ids.length}`, category: 'Gaps' },
-      });
-      ids.push(response.json().id);
-    }
+    const ids = [
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'A', url: 'http://localhost:8200', category: 'Gaps' },
+        })
+      ).json().id,
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'B', url: 'http://localhost:8201', category: 'Gaps' },
+        })
+      ).json().id,
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/services',
+          headers,
+          payload: { name: 'C', url: 'http://localhost:8202', category: 'Gaps' },
+        })
+      ).json().id,
+    ];
     await app.inject({ method: 'DELETE', url: `/api/services/${ids[1]}`, headers });
     const added = await app.inject({
       method: 'POST',
@@ -429,14 +494,18 @@ describe('Services API', () => {
   });
   it('requires exact origin match on every mutation', async () => {
     const headers = { cookie, origin: 'http://localhost:51730' };
-    for (const [method, url] of [
-      ['POST', '/api/services'],
-      ['POST', '/api/auth/sign-out'],
-      ['POST', '/api/connections'],
-      ['POST', '/api/widgets'],
-    ] as const) {
-      expect((await app.inject({ method, url, headers, payload: {} })).statusCode).toBe(403);
-    }
+    await Promise.all(
+      (
+        [
+          ['POST', '/api/services'],
+          ['POST', '/api/auth/sign-out'],
+          ['POST', '/api/connections'],
+          ['POST', '/api/widgets'],
+        ] as const
+      ).map(async ([method, url]) => {
+        expect((await app.inject({ method, url, headers, payload: {} })).statusCode).toBe(403);
+      }),
+    );
     expect(
       (await app.inject({ method: 'POST', url: '/api/services', headers: { cookie }, payload: {} }))
         .statusCode,

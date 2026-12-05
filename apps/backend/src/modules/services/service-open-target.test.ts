@@ -39,12 +39,14 @@ it('preserves the opening preference across edits and exports and imports', asyn
         })
       ).json().openTarget,
     ).toBe('same-tab');
-    for (const format of ['yaml', 'json']) {
-      const content = (await send('GET', `/api/config/export?format=${format}`)).body;
-      expect(content).toContain('same-tab');
-      const preview = (await send('POST', '/api/config/import/preview', { content })).json();
-      expect(preview.plan.issues).toEqual([]);
-    }
+    await Promise.all(
+      ['yaml', 'json'].map(async (format) => {
+        const content = (await send('GET', `/api/config/export?format=${format}`)).body;
+        expect(content).toContain('same-tab');
+        const preview = (await send('POST', '/api/config/import/preview', { content })).json();
+        expect(preview.plan.issues).toEqual([]);
+      }),
+    );
     const content =
       'version: 1\ngroups:\n  - name: Other\n    services:\n      - name: App\n        url: https://app.example.com\n        openTarget: same-tab\n      - name: Old\n        url: https://old.example.com\n      - name: Invalid\n        url: https://invalid.example.com\n        openTarget: invalid\n';
     const preview = (await send('POST', '/api/config/import/preview', { content })).json();
