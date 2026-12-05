@@ -43,6 +43,12 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
   a test file. Reset caches in `vitest.setup.ts` and run a shuffled order
   (`pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<n>`) after touching shared state.
 
+## Backend
+
+- **A Zod schema built inside a loop costs more than the parse.** `.optional()`, `.array()` and
+  `z.object()` build a new schema on every call; a row check that runs per bucket or per service
+  defines its schema once at module level. The uptime budget test caught it.
+
 ## Generated files
 
 - Integration catalogs come from `pnpm integration:catalog`; never edit them by hand.

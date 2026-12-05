@@ -5,6 +5,7 @@ const id = z.number().int();
 const name = z.string();
 const count = z.object({ n: id });
 const threshold = z.object({ id, threshold: z.number().nullable() });
+const savedSignature = z.object({ signature: z.string() }).optional();
 const placement = z.object({ id, groupId: id.nullable(), pageId: id.nullable() });
 const namedPlacement = z.object({ id, groupName: name.nullable(), pageName: name.nullable() });
 const maintenanceRow = z.object({
@@ -109,8 +110,7 @@ export function createWidgetMonitoringStore(db: DatabaseSync) {
       ),
     observationSignatures: () => {
       const saved = db.prepare('SELECT signature FROM service_observations WHERE service_id=?');
-      return (serviceId: number) =>
-        z.object({ signature: z.string() }).optional().parse(saved.get(serviceId))?.signature;
+      return (serviceId: number) => savedSignature.parse(saved.get(serviceId))?.signature;
     },
     isService: (monitorId: number) =>
       db.prepare('SELECT 1 FROM services WHERE id=?').get(monitorId) !== undefined,

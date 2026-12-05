@@ -38,6 +38,7 @@ const smtpRow = z.object({
   password: z.string().nullable(),
   from_address: z.string(),
 });
+const savedSmtp = smtpRow.optional();
 type Row = z.infer<typeof smtpRow>;
 function readCredentials(r: Row | undefined, vault?: Vault) {
   if (!r) throw new Error('SMTP not configured');
@@ -56,8 +57,7 @@ function readCredentials(r: Row | undefined, vault?: Vault) {
 }
 
 export function createSmtpSettings(db: DatabaseSync, vault?: Vault) {
-  const row = () =>
-    smtpRow.optional().parse(db.prepare('SELECT * FROM smtp_settings WHERE id=1').get());
+  const row = () => savedSmtp.parse(db.prepare('SELECT * FROM smtp_settings WHERE id=1').get());
   function get() {
     const r = row();
     return r

@@ -22,7 +22,7 @@ const historyRows = z.array(
   z.object({ id: z.number(), observedAt: z.number(), observation: z.string() }),
 );
 const latencyRows = z.array(z.object({ at: z.number(), latency: z.number() }));
-const lastLatencyRow = z.object({ observedAt: z.number(), latencyMs: z.number() });
+const lastLatencyRow = z.object({ observedAt: z.number(), latencyMs: z.number() }).optional();
 const reasonRows = z.array(
   z.object({ reason: z.string(), httpStatus: z.number().nullable(), n: z.number() }),
 );
@@ -325,7 +325,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const row = uptimeServicesOf(db, id)[0];
       if (!row) throw new Error('Service not found');
       return (
-        lastLatencyRow.optional().parse(
+        lastLatencyRow.parse(
           db
             .prepare(
               `SELECT observed_at AS observedAt,${LATENCY_SQL} AS latencyMs FROM service_observation_history

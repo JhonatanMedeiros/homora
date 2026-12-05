@@ -40,9 +40,13 @@ const groupRows = z.array(
     lastAt: z.number(),
   }),
 );
-const failureRow = z.object({ reason: z.string().nullable(), httpStatus: z.number().nullable() });
+// Built once: `.optional()` builds a new schema, and these run per bucket and per service.
+const failureRow = z
+  .object({ reason: z.string().nullable(), httpStatus: z.number().nullable() })
+  .optional();
 const countRow = z.object({ n: z.number() });
 const latencyRow = z.object({ latency: z.number().nullable() });
+const latestRow = latencyRow.optional();
 export const signature = serviceSignature;
 
 /** Services whose uptime is reported: all of them, or just one. */
@@ -119,7 +123,7 @@ export function uptimeSummarizerOf(
     }
     for (const slot of slots) {
       if (!slot.lastFailureAt) continue;
-      const detail = failureRow.optional().parse(failureAt.get(row.id, sig, slot.lastFailureAt));
+      const detail = failureRow.parse(failureAt.get(row.id, sig, slot.lastFailureAt));
       if (!detail) continue;
       slot.reason = detail.reason ?? undefined;
       slot.httpStatus = detail.httpStatus;
@@ -133,7 +137,7 @@ export function uptimeSummarizerOf(
         ? latencyRow.parse(percentile.get(...args, Math.ceil(timedCount * 0.95) - 1)).latency
         : null;
     }
-    const latest = latencyRow.optional().parse(last.get(...args));
+    const latest = latestRow.parse(last.get(...args));
     return {
       range,
       uptimePct: counted >= UPTIME_MIN_CHECKS ? Math.round((up / counted) * 10_000) / 100 : null,
