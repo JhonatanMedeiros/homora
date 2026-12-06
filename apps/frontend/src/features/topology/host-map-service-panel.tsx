@@ -2,12 +2,10 @@ import { TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@homora/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
-import { ServiceIcon } from '@/components/service-icon';
 import { StatusMeta } from '@/components/status-meta';
-import { StatusLight } from '@/components/status-light';
-import { hostOf } from '@/lib/services';
-import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { t } from '@/i18n';
+import { HostMapServiceHeading } from './host-map-service-heading';
+import { HostMapSuggestionCard } from './host-map-suggestion-card';
 
 import { useHostMapServicePanel, HostMapServicePanelProps } from './use-host-map-service-panel';
 
@@ -42,34 +40,7 @@ export function HostMapServicePanel(props: HostMapServicePanelProps) {
   } = panel;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-lg font-semibold"
-            >
-              <ServiceIcon icon={service.icon} name={service.name} />
-            </span>
-            <h4 className="text-base font-semibold break-words">{service.name}</h4>
-          </div>
-          <StatusLight state={view.state} blocked={view.blocked} label={view.label} />
-        </div>
-        <a
-          href={service.url}
-          target={service.openTarget === 'same-tab' ? undefined : '_blank'}
-          rel="noopener noreferrer"
-          className="w-fit rounded-sm font-mono text-xs break-all text-muted-foreground underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {hostOf(service.url)}
-          {service.openTarget !== 'same-tab' && (
-            <span className="sr-only top-0 left-0">{t('card.opensNewTab')}</span>
-          )}
-        </a>
-        <div className="-ml-2">
-          <ServiceLinksMenu service={service} align="start" />
-        </div>
-      </div>
+      <HostMapServiceHeading service={panel.service} view={view} />
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList aria-label={t('map.panel.tabs')} className="w-full pointer-coarse:h-12!">
           <TabsTrigger value="overview">{t('map.panel.overview')}</TabsTrigger>
@@ -111,46 +82,12 @@ export function HostMapServicePanel(props: HostMapServicePanelProps) {
             </div>
           )}
           {suggestion && (
-            <div className="flex flex-col gap-2 rounded-lg border border-primary/50 bg-accent/40 p-3 text-sm">
-              <span className="font-semibold">
-                {t(suggestion.strong ? 'map.suggest.strong' : 'map.suggest.medium')}:{' '}
-                {suggestion.guest}
-              </span>
-              {suggestion.ambiguous && (
-                <p className="text-muted-foreground">{t('hosts.suggest.ambiguous')}</p>
-              )}
-              {suggestion.evidence.length > 0 && (
-                <ul
-                  aria-label={t('map.suggest.evidence')}
-                  className="text-xs text-muted-foreground"
-                >
-                  {suggestion.evidence.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              )}
-              {canEdit && (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="pointer-coarse:h-11"
-                    onClick={onLinkSuggestion}
-                  >
-                    {t('map.suggest.link', { guest: suggestion.guest })}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="pointer-coarse:h-11"
-                    onClick={onDismissSuggestion}
-                  >
-                    {t('map.suggest.dismiss')}
-                  </Button>
-                </div>
-              )}
-            </div>
+            <HostMapSuggestionCard
+              suggestion={suggestion}
+              canEdit={canEdit}
+              onLink={onLinkSuggestion}
+              onDismiss={onDismissSuggestion}
+            />
           )}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
