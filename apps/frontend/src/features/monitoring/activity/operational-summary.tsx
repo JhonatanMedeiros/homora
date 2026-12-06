@@ -1,69 +1,29 @@
-import { useEffect, useState, useRef } from 'react';
-import type { EvidenceBundle } from '@homora/shared';
+import { useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
-import { LoadingRegion } from '@/components/skeletons';
-import { useNow } from '@/hooks/use-now';
-import { IncidentEvidenceDialog } from './incident-evidence-dialog';
-import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/incident-investigation-dialog';
-import { useMonitorNames } from '@/features/monitoring/investigation/use-monitor-names';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
+import { LoadingRegion } from '@/components/skeletons';
+import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/incident-investigation-dialog';
 import { formatDateTime, t } from '@/i18n';
-import { monitoring } from '@homora/contracts';
-import { api } from '@/lib/api-client';
-
-type Summary = {
-  from: string;
-  to: string;
-  truncated: boolean;
-  evidence: EvidenceBundle;
-  monitors: { monitorId: number; opened: number; recovered: number; total: number }[];
-  monitorsTruncated: boolean;
-};
+import { IncidentEvidenceDialog } from './incident-evidence-dialog';
+import { useOperationalSummary } from './use-operational-summary';
 
 export function OperationalSummary() {
-  const [enabled, setEnabled] = useState(false);
-  const now = useNow();
-  const [range, setRange] = useState<'24h' | '7d'>('24h');
-  const [data, setData] = useState<Summary | null>(null);
-  const monitorName = useMonitorNames(data !== null);
-  const [failed, setFailed] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const {
+    enabled,
+    setEnabled,
+    now,
+    range,
+    setRange,
+    data,
+    monitorName,
+    failed,
+    loading,
+    reload,
+    events,
+  } = useOperationalSummary();
   const [investigationId, setInvestigationId] = useState<number | null>(null);
   const [target, setTarget] = useState<{ monitorId: string; incidentId: string } | null>(null);
-  const [seenQuery, setSeenQuery] = useState({ enabled, range, attempt });
-  if (seenQuery.enabled !== enabled || seenQuery.range !== range || seenQuery.attempt !== attempt) {
-    setSeenQuery({ enabled, range, attempt });
-    if (enabled) {
-      setLoading(true);
-      setData(null);
-      setFailed(false);
-    }
-  }
-  const requestedAttempt = useRef(attempt);
-  useEffect(() => {
-    const generation = attempt;
-    requestedAttempt.current = generation;
-    if (!enabled) return;
-    const controller = new AbortController();
-    const isCurrent = () =>
-      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
-    void api
-      .request(monitoring.operationalSummary, { query: { range }, signal: controller.signal })
-      .then((result) => {
-        if (isCurrent()) setData(result);
-        return null;
-      })
-      .catch(() => {
-        if (isCurrent()) setFailed(true);
-      })
-      .finally(() => {
-        if (isCurrent()) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [enabled, range, attempt]);
-  const events = data?.evidence.items.filter((item) => item.kind === 'fact') ?? [];
   return (
     <section aria-labelledby="operational-summary-title" className="flex flex-col gap-3">
       <h2 id="operational-summary-title" className="text-lg font-semibold">
@@ -91,7 +51,7 @@ export function OperationalSummary() {
           {failed && (
             <div role="alert">
               <p>{t('operationalSummary.error')}</p>
-              <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+              <Button variant="outline" onClick={() => reload()}>
                 {t('operationalSummary.show')}
               </Button>
             </div>
@@ -102,7 +62,7 @@ export function OperationalSummary() {
                 <p className="text-sm text-muted-foreground">
                   {t('operationalSummary.updated', { time: formatDateTime(data.to) })}
                 </p>
-                <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+                <Button variant="outline" onClick={() => reload()}>
                   {t('operationalSummary.refresh')}
                 </Button>
               </div>
