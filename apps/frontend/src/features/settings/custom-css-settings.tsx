@@ -1,57 +1,34 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
-import { CUSTOM_CSS_MAX_BYTES, customCssProblem } from '@homora/shared';
+import { CUSTOM_CSS_MAX_BYTES } from '@homora/shared';
 import { Alert, AlertDescription } from '@homora/ui/alert';
-import { Button } from '@homora/ui/button';
-import { FormError } from '@/components/form-error';
-import { Spinner } from '@homora/ui/spinner';
 import { Switch } from '@homora/ui/switch';
 import { Textarea } from '@homora/ui/textarea';
-import { useCustomCss } from './use-custom-css';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { t, type MessageKey } from '@/i18n';
+import { FormError } from '@/components/form-error';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';
+import { t, type MessageKey } from '@/i18n';
+import { CustomCssActions } from './custom-css-actions';
+import { useCustomCssEditor } from './use-custom-css-editor';
 
 /** The instance stylesheet: on/off, the text, and the rules it has to follow. */
 export function CustomCssSettings() {
-  const { css: saved, enabled, failed, safe, saveCss, setEnabled } = useCustomCss();
-  const phone = useIsMobile();
-  const [lastSaved, setLastSaved] = useState(saved);
-  const [draft, setDraft] = useState(saved);
-  const [busy, setBusy] = useState<'save' | 'switch' | 'reset' | null>(null);
-  const [error, setError] = useState('');
-  // The stored text arrived or changed: start the draft from it.
-  if (saved !== lastSaved) {
-    setLastSaved(saved);
-    setDraft(saved);
-  }
-  const problem = customCssProblem(draft);
-  const dirty = draft !== saved;
-  const size = new TextEncoder().encode(draft).length;
-  const status = problem
-    ? t('css.status.invalid')
-    : dirty
-      ? t('css.status.unsaved')
-      : t('css.status.saved');
-
-  const run = async (
-    kind: 'save' | 'switch' | 'reset',
-    action: () => Promise<{ ok: boolean; message?: string }>,
-    done?: string,
-  ) => {
-    setBusy(kind);
-    setError('');
-    const result = await action();
-    setBusy(null);
-    if (result.ok) {
-      if (done) toast.success(done);
-    } else {
-      const message = result.message || t('css.error');
-      setError(message);
-      toast.error(message);
-    }
-  };
-
+  const {
+    saved,
+    enabled,
+    failed,
+    safe,
+    saveCss,
+    setEnabled,
+    phone,
+    draft,
+    setDraft,
+    busy,
+    error,
+    setError,
+    problem,
+    dirty,
+    size,
+    status,
+    run,
+  } = useCustomCssEditor();
   return (
     <SettingsGroup id="ui-css" title={t('css.title')}>
       <div className="flex flex-col gap-2 p-4 text-sm text-muted-foreground">
@@ -109,32 +86,14 @@ export function CustomCssSettings() {
         <FormError>{error}</FormError>
       </div>
       {!phone && (
-        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p role="status" className="text-sm">
-            {status}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="pointer-coarse:h-11"
-              disabled={busy !== null || !enabled}
-              onClick={() => void run('reset', () => setEnabled(false), t('css.turnedOff'))}
-            >
-              {busy === 'reset' && <Spinner data-icon="inline-start" />}
-              {t('css.reset')}
-            </Button>
-            <Button
-              type="button"
-              className="pointer-coarse:h-11"
-              disabled={busy !== null || !dirty || problem !== null}
-              onClick={() => void run('save', () => saveCss(draft), t('css.saved'))}
-            >
-              {busy === 'save' && <Spinner data-icon="inline-start" />}
-              {t('css.save')}
-            </Button>
-          </div>
-        </div>
+        <CustomCssActions
+          status={status}
+          busy={busy}
+          enabled={enabled}
+          canSave={dirty && problem === null}
+          onReset={() => void run('reset', () => setEnabled(false), t('css.turnedOff'))}
+          onSave={() => void run('save', () => saveCss(draft), t('css.saved'))}
+        />
       )}
     </SettingsGroup>
   );
