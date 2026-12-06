@@ -8,7 +8,7 @@ const OPEN_TYPES = new Set(['unknown', 'any', 'custom']);
 const isOpen = (schema: z.ZodType | null | undefined) =>
   schema instanceof z.ZodType &&
   (OPEN_TYPES.has(schema.def.type) ||
-    (schema instanceof z.ZodObject && schema.def.catchall?.def.type === 'unknown'));
+    (schema instanceof z.ZodObject && schema.def.catchall instanceof z.ZodUnknown));
 const name = (route: RouteContract) => `${route.method} ${route.path}`;
 const routes = routesIn(contracts);
 const names = routes.map((route) => name(route));
