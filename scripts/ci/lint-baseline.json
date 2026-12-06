@@ -64,7 +64,6 @@
     "apps/frontend/src/features/monitoring/service-detail-screen.tsx": 1,
     "apps/frontend/src/features/monitoring/service-uptime.tsx": 1,
     "apps/frontend/src/features/topology/host-map-service-panel.tsx": 1,
-    "apps/frontend/src/features/topology/host-map.tsx": 1,
     "apps/frontend/src/features/topology/host-picker.tsx": 1,
     "apps/frontend/src/features/topology/host-suggestions-panel.tsx": 1,
     "apps/frontend/src/features/topology/host-view.tsx": 1,
