@@ -1,6 +1,4 @@
 import { Spinner } from '@homora/ui/spinner';
-import { useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
@@ -8,7 +6,7 @@ import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
-import { useAccountMutations } from './use-account-mutations';
+import { usePasswordForm } from './use-password-form';
 
 export function PasswordForm({
   onChanged,
@@ -18,39 +16,19 @@ export function PasswordForm({
   /** Inside a dialog that already shows the title. */
   embedded?: boolean;
 }) {
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [revokeOthers, setRevokeOthers] = useState(true);
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const { changePassword } = useAccountMutations();
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError('');
-    if (next !== confirm) {
-      setError(t('account.mismatch'));
-      return;
-    }
-    setSaving(true);
-    const errorMessage = await changePassword({
-      currentPassword: current,
-      newPassword: next,
-      revokeOthers,
-    });
-    setSaving(false);
-    if (errorMessage) {
-      setError(errorMessage);
-      toast.error(errorMessage);
-      return;
-    }
-    setCurrent('');
-    setNext('');
-    setConfirm('');
-    toast.success(t('account.passwordChanged'));
-    onChanged();
-  }
+  const {
+    current,
+    setCurrent,
+    next,
+    setNext,
+    confirm,
+    setConfirm,
+    revokeOthers,
+    setRevokeOthers,
+    error,
+    saving,
+    submit,
+  } = usePasswordForm(onChanged);
 
   return (
     <section

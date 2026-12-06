@@ -1,6 +1,4 @@
 import { Spinner } from '@homora/ui/spinner';
-import { useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
@@ -8,7 +6,7 @@ import { PasswordInput } from '@/components/password-input';
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
-import { useAccountMutations } from './use-account-mutations';
+import { useProfileForm } from './use-profile-form';
 import type { Profile } from './account-model';
 
 export function ProfileForm({
@@ -24,54 +22,19 @@ export function ProfileForm({
   /** Inside a dialog that already shows the title. */
   embedded?: boolean;
 }) {
-  const [current, setCurrent] = useState(profile);
-  const [name, setName] = useState(profile.name);
-  const [email, setEmail] = useState(profile.email);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const { saveProfile, changeEmail } = useAccountMutations();
-  const nameChanged = name.trim() !== current.name;
-  const emailChanged = email.trim().toLowerCase() !== current.email;
-  const ready =
-    !saving &&
-    !!name.trim() &&
-    !!email.trim() &&
-    (nameChanged || emailChanged) &&
-    (!emailChanged || password.length > 0);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError('');
-    setSaving(true);
-    let latest = current;
-    let failure: string | undefined;
-    if (nameChanged) {
-      const result = await saveProfile(name);
-      if (result.profile) latest = result.profile;
-      else failure = result.error ?? t('account.profileFailed');
-    }
-    if (!failure && emailChanged) {
-      const result = await changeEmail(email, password);
-      if (result.profile) latest = result.profile;
-      else failure = result.error ?? t('account.profileFailed');
-    }
-    setSaving(false);
-    if (latest !== current) {
-      setCurrent(latest);
-      setName(latest.name);
-      setEmail(latest.email);
-      onChange(latest);
-    }
-    if (failure) {
-      setError(failure);
-      toast.error(failure);
-      return;
-    }
-    setPassword('');
-    toast.success(emailChanged ? t('account.emailChanged') : t('account.profileSaved'));
-    onDone?.();
-  }
+  const {
+    name,
+    setName,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    error,
+    saving,
+    ready,
+    emailChanged,
+    submit,
+  } = useProfileForm(profile, onChange, onDone);
 
   return (
     <section
