@@ -3,5 +3,6 @@
 // once the code is clean.
 export const ratchet = {
   'eslint/no-await-in-loop': 'warn',
-  'import/max-dependencies': 'warn',
+  // Counts runtime dependencies only: a type import adds no coupling at run time.
+  'import/max-dependencies': ['warn', { max: 10, ignoreTypeImports: true }],
 };

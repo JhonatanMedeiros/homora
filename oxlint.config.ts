@@ -179,6 +179,27 @@ export default defineConfig({
   },
   overrides: [
     {
+      // These files exist to wire many modules together: tests drive several layers at once,
+      // and the roots and registries list every piece they compose. Splitting them only moves
+      // the imports to a file that does the same job.
+      files: [
+        '**/*.test.{ts,tsx}',
+        '**/test-support/**',
+        'apps/backend/bench/**',
+        'apps/backend/src/app.ts',
+        'apps/backend/src/server.ts',
+        'apps/backend/src/modules/agents/mcp/index.ts',
+        'apps/backend/src/modules/agents/proposals/index.ts',
+        'apps/frontend/src/App.tsx',
+        'packages/widgets/src/registry.ts',
+        'packages/widgets/src/translations.ts',
+        'packages/widgets/src/ui/registry.tsx',
+        'apps/frontend/src/i18n/domain-catalogs.ts',
+        'packages/integrations/src/generated/**',
+      ],
+      rules: { 'import/max-dependencies': 'off' },
+    },
+    {
       // Playwright fixtures are functions that take a `use` callback and an object pattern, which
       // these rules read as a React hook and an empty destructuring.
       files: ['e2e/**/*.ts'],

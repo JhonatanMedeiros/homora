@@ -4,19 +4,14 @@ import { authRows } from './auth-rows.js';
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
-import { twoFactor } from 'better-auth/plugins/two-factor';
-import { genericOAuth } from 'better-auth/plugins/generic-oauth';
-import { passkey } from '@better-auth/passkey';
+import { oidcPlugin, passkeyPlugin, twoFactorPlugin } from './auth-plugins.js';
 import { resolvePasskeyConfig } from './passkey-config.js';
 import { oidcProviderId, type OidcConfig } from './oidc-config.js';
-import { oidcDiscoveryUrl } from './oidc-probe.js';
 import {
   createRateLimitStorage,
   SIGN_IN_MAX_ATTEMPTS,
   SIGN_IN_WINDOW_SECONDS,
 } from './auth-rate-limit.js';
-export { createRateLimitStorage } from './auth-rate-limit.js';
-export { loadSessionSecret } from './auth-session-secret.js';
 
 /** Path under which the Better Auth handler is mounted. */
 export const AUTH_BASE_PATH = '/api/auth';
@@ -39,8 +34,6 @@ const withoutProviderTokens = <T extends { providerId?: unknown }>(account: T): 
 const PASSKEY_PATH_PREFIX = '/passkey/';
 /** How long a sign-in waits for the provider's discovery document. */
 const PROVIDER_READY_MS = 10_000;
-/** Seconds the password step stays valid while the authenticator code is typed. */
-const TWO_FACTOR_CHALLENGE_SECONDS = 5 * 60;
 export class AccountExistsError extends Error {
   constructor() {
     super('An administrator account already exists.');
@@ -120,51 +113,7 @@ export function createAuth({
         ...allowedOrigins,
       ],
       telemetry: { enabled: false },
-      plugins: [
-        passkey({
-          rpID: passkeyConfig.rpId,
-          rpName: 'Homora',
-          // Explicit server-side origins: the request (Host, Origin, X-Forwarded-*) never picks them.
-          origin: passkeyConfig.origins,
-          // Discoverable credentials with biometrics or PIN: the passkey alone is possession plus
-          // user verification, so the sign-in is complete without a password.
-          authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-        }),
-        // Without a configured provider the plugin has nothing to register and adds no route use.
-        genericOAuth({
-          config: oidcConfig
-            ? [
-                {
-                  providerId: oidcProviderId(oidcConfig.issuer),
-                  discoveryUrl: oidcDiscoveryUrl(oidcConfig.issuer),
-                  clientId: oidcConfig.clientId,
-                  clientSecret: oidcConfig.clientSecret,
-                  // The e-mail claim is only asked for because the library requires one; it never
-                  // decides who may sign in (implicit linking is off, below).
-                  scopes: ['openid', 'email', 'profile'],
-                  pkce: true,
-                  requireIdTokenVerification: true,
-                  // No userinfo requests: without them a token response lacking an ID token cannot
-                  // sign in on unverified userinfo claims. The ID token must carry `sub` and `email`.
-                  userInfoUrl: '',
-                  // Only a linked identity opens the account; the provider can never create one.
-                  disableSignUp: true,
-                  disableImplicitSignUp: true,
-                  overrideUserInfo: false,
-                },
-              ]
-            : [],
-        }),
-        twoFactor({
-          issuer: 'Homora',
-          twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE_SECONDS,
-          // Authenticator app only: no e-mail/SMS codes (`otpOptions` is left unset) and no
-          // trusted-device cookie (the routes drop `trustDevice`).
-          backupCodeOptions: { storeBackupCodes: 'encrypted', amount: 10, length: 10 },
-          // Ten wrong codes in a row lock the second step for 15 minutes.
-          accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
-        }),
-      ],
+      plugins: [passkeyPlugin(passkeyConfig), oidcPlugin(oidcConfig), twoFactorPlugin()],
       emailAndPassword: {
         enabled: true,
         minPasswordLength: 8,

@@ -15,8 +15,8 @@ export {
   RateLimitedError,
   SessionNotFoundError,
   createAuth,
-  loadSessionSecret,
 } from './auth.js';
+export { loadSessionSecret } from './auth-session-secret.js';
 export { describeUserAgent } from './client-info.js';
 export {
   type OidcConfig,
