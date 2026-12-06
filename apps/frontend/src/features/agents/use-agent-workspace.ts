@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { agents as agentRoutes, proposals as proposalRoutes } from '@homora/contracts';
-import { byNewest, parseDiff, type Agent } from './agent-model';
+import { byNewest, parseDiff, type Agent, type AgentScope } from './agent-model';
 import { t } from '@/i18n';
 import {
   pauseProposalPolling,
@@ -84,7 +84,7 @@ export function useAgentWorkspace(
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refreshStale]);
 
-  async function create(name: string, scopes: string[]): Promise<boolean> {
+  async function create(name: string, scopes: AgentScope[]): Promise<boolean> {
     setMessage('');
     const result = await api
       .request(agentRoutes.issue, { body: { name, scopes } })

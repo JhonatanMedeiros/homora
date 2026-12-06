@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OperationalSummary } from './operational-summary';
 import { setLocale } from '@/i18n';
+import { service } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -21,7 +22,7 @@ it.each(['en', 'pt-BR'] as const)(
           new Response(
             JSON.stringify(
               url === '/api/services'
-                ? [{ id: 1, name: 'Synthetic service' }]
+                ? [service({ id: 1, name: 'Synthetic service' })]
                 : {
                     from: '2026-01-01T00:00:00Z',
                     to: '2026-01-02T00:00:00Z',

@@ -7,6 +7,8 @@ import { ResourceInventoryPanel } from './resource-inventory';
 import { filterResources } from '@homora/integrations/resources/client';
 import type { Connection } from './connection-model';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
+import type { Service } from '@homora/shared';
+import { resourceLink, service, serviceGroup } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -59,7 +61,7 @@ type Calls = { method: string; url: string; body?: unknown }[];
 function stubApi(options: {
   inventory?: 'error' | 'invalid' | IntegrationResource[];
   links?: ResourceLink[];
-  cards?: { id: number; name: string; url: string }[];
+  cards?: Service[];
   failCreate?: string[];
   failLink?: boolean;
 }) {
@@ -81,15 +83,23 @@ function stubApi(options: {
     }
     if (url === '/api/resource-links' && method === 'GET') return ok(options.links ?? []);
     if (url === '/api/services' && method === 'GET') return ok(options.cards ?? []);
-    if (url === '/api/groups') return ok([{ id: 1, name: 'Apps' }]);
+    if (url === '/api/groups') return ok([serviceGroup({ id: 1, name: 'Apps' })]);
     if (url === '/api/services' && method === 'POST') {
       if (options.failCreate?.includes((body as { name: string }).name))
         return { ok: false, json: async () => ({ error: 'Falhou ao criar' }) };
-      return ok({ id: nextId++ });
+      return ok(
+        service({ id: nextId++, ...(body as Partial<Service>), name: (body as Service).name }),
+      );
     }
     if (url.endsWith('/resource-link') && method === 'PUT') {
       if (options.failLink) return { ok: false, json: async () => ({ error: 'Vínculo falhou' }) };
-      return ok({ id: 1 });
+      return ok(
+        resourceLink({
+          serviceId: Number(url.split('/')[3]),
+          integrationId: 2,
+          resourceUuid: 'r1',
+        }),
+      );
     }
     if (url.endsWith('/resource-link') && method === 'DELETE') return ok({ ok: true });
     return ok([]);
@@ -123,7 +133,7 @@ it('lists resources with the Coolify status, separate from the HTTP monitor, and
         seenUrl: null,
       },
     ],
-    cards: [{ id: 5, name: 'Meu card', url: 'https://x' }],
+    cards: [service({ id: 5, name: 'Meu card', url: 'https://x' })],
   });
   open();
   expect(screen.getByText('Carregando recursos...')).toBeTruthy();
@@ -221,7 +231,7 @@ it('requires an address for a resource without one and lets the user skip it', a
 
 it('flags a duplicate address and links the existing card instead of creating one', async () => {
   const calls = stubApi({
-    cards: [{ id: 9, name: 'Meu blog antigo', url: 'https://Blog.example.com/' }],
+    cards: [service({ id: 9, name: 'Meu blog antigo', url: 'https://Blog.example.com/' })],
   });
   open();
   await screen.findByText('Blog');

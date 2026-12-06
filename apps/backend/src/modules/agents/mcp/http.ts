@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type { DatabaseSync } from 'node:sqlite';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { AGENT_SCOPES } from '../agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 import { copyHeadersToRaw } from '../../../core/http/security-headers.js';
 import { createMcp } from './index.js';
 import type { createIntegrationConnections } from '../../integrations/index.js';

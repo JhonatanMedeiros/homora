@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import { z } from 'zod';
-import { AGENT_SCOPES } from '../agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 import {
   cardOrderDiscoverySchema,
   groupChangeDiscoverySchema,

@@ -1,17 +1,20 @@
 import { z } from 'zod';
+import { UPTIME_RANGES, type HostLink, type ServiceStatus } from '@homora/shared';
+import { idParams, okResponse } from './common.js';
 import {
-  UPTIME_RANGES,
-  type Dependency,
-  type HostLink,
-  type LinkType,
-  type LinkTypeUsage,
-  type ResourceLink,
-  type Service,
-  type ServiceStatus,
-  type TagsOverview,
-  type UptimeSummary,
-} from '@homora/shared';
-import { dto, idParams, listOf, okResponse } from './common.js';
+  acknowledgementSchema,
+  dependencySchema,
+  failureDetailsSchema,
+  hostSuggestionsSchema,
+  linkTypeSchema,
+  linkTypeUsageSchema,
+  resourceLinkSchema,
+  serviceGroupSchema,
+  serviceSchema,
+  serviceStatusSchema,
+  tagsOverviewSchema,
+  uptimeSummarySchema,
+} from './service-responses.js';
 import { defineRoute } from './route.js';
 import {
   acknowledgeBodySchema,
@@ -22,6 +25,7 @@ import {
   groupNameSchema,
   groupOrderSchema,
   hostBodySchema,
+  hostLinkSchema,
   linkTypeCreateSchema,
   linkTypeUpdateSchema,
   pinBodySchema,
@@ -93,20 +97,20 @@ export const services = {
     path: '/api/go/:alias',
     access: 'session',
     params: z.strictObject({ alias: z.string() }),
-    response: z.looseObject({ url: z.string() }),
+    response: z.object({ url: z.string() }),
   }),
   list: defineRoute({
     method: 'GET',
     path: '/api/services',
     access: 'session',
-    response: listOf<Service>(),
+    response: z.array(serviceSchema),
   }),
   create: defineRoute({
     method: 'POST',
     path: '/api/services',
     access: 'session',
     body: serviceFormSchema,
-    response: dto<Service>(),
+    response: serviceSchema,
     status: 201,
   }),
   update: defineRoute({
@@ -116,7 +120,7 @@ export const services = {
     params: idParams,
     ...service,
     body: serviceFormSchema,
-    response: dto<Service>(),
+    response: serviceSchema,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -124,7 +128,7 @@ export const services = {
     access: 'session',
     // An unknown id answers 404 `{ deleted: false }`, so the route reads the id itself.
     params: rawId,
-    response: z.looseObject({ deleted: z.boolean() }),
+    response: z.object({ deleted: z.boolean() }),
   }),
   order: defineRoute({
     method: 'PUT',
@@ -141,7 +145,7 @@ export const services = {
     params: idParams,
     ...service,
     body: hostBodySchema,
-    response: z.looseObject({ host: dto<HostLink>().nullable(), hostExternal: z.boolean() }),
+    response: z.object({ host: hostLinkSchema.nullable(), hostExternal: z.boolean() }),
   }),
   pin: defineRoute({
     method: 'PUT',
@@ -150,13 +154,13 @@ export const services = {
     params: idParams,
     ...service,
     body: pinBodySchema,
-    response: z.looseObject({ pinned: z.boolean() }),
+    response: z.object({ pinned: z.boolean() }),
   }),
   acknowledgements: defineRoute({
     method: 'GET',
     path: '/api/acknowledgements',
     access: 'session',
-    response: dto<Record<number, Acknowledgement>>(),
+    response: z.record(z.number(), acknowledgementSchema),
   }),
   acknowledge: defineRoute({
     method: 'PUT',
@@ -165,7 +169,7 @@ export const services = {
     params: idParams,
     ...service,
     body: acknowledgeBodySchema,
-    response: dto<Acknowledgement>(),
+    response: acknowledgementSchema,
   }),
   clearAcknowledgement: defineRoute({
     method: 'DELETE',
@@ -179,20 +183,20 @@ export const services = {
     method: 'GET',
     path: '/api/service-defaults',
     access: 'session',
-    response: z.looseObject({ allowPrivate: z.boolean() }),
+    response: z.object({ allowPrivate: z.boolean() }),
   }),
   setDefaults: defineRoute({
     method: 'PUT',
     path: '/api/service-defaults',
     access: 'session',
     body: serviceDefaultsSchema,
-    response: z.looseObject({ allowPrivate: z.boolean() }),
+    response: z.object({ allowPrivate: z.boolean() }),
   }),
   status: defineRoute({
     method: 'GET',
     path: '/api/service-status',
     access: 'session',
-    response: dto<Record<number, ServiceStatus>>(),
+    response: z.record(z.number(), serviceStatusSchema),
   }),
   failureDetails: defineRoute({
     method: 'GET',
@@ -200,7 +204,7 @@ export const services = {
     access: 'session',
     params: idParams,
     ...service,
-    response: dto<FailureDetails>(),
+    response: failureDetailsSchema,
   }),
   uptime: defineRoute({
     method: 'GET',
@@ -208,7 +212,7 @@ export const services = {
     access: 'session',
     query: uptimeQuery,
     invalid: 'invalid-query',
-    response: dto<Record<number, UptimeSummary>>(),
+    response: z.record(z.number(), uptimeSummarySchema),
   }),
   serviceUptime: defineRoute({
     method: 'GET',
@@ -218,7 +222,7 @@ export const services = {
     params: rawId,
     query: uptimeQuery,
     invalid: 'invalid-query',
-    response: dto<UptimeSummary>(),
+    response: uptimeSummarySchema,
   }),
   setTags: defineRoute({
     method: 'PUT',
@@ -227,13 +231,13 @@ export const services = {
     params: idParams,
     ...service,
     body: tagsBodySchema,
-    response: z.looseObject({ tags: z.array(z.string()) }),
+    response: z.object({ tags: z.array(z.string()) }),
   }),
   tags: defineRoute({
     method: 'GET',
     path: '/api/tags',
     access: 'session',
-    response: dto<TagsOverview>(),
+    response: tagsOverviewSchema,
   }),
 };
 
@@ -242,7 +246,7 @@ export const groups = {
     method: 'GET',
     path: '/api/groups',
     access: 'session',
-    response: listOf<ServiceGroup>(),
+    response: z.array(serviceGroupSchema),
   }),
   create: defineRoute({
     method: 'POST',
@@ -250,7 +254,7 @@ export const groups = {
     access: 'session',
     body: groupCreateSchema,
     invalid: 'invalid-group-name',
-    response: dto<ServiceGroup>(),
+    response: serviceGroupSchema,
     status: 201,
   }),
   rename: defineRoute({
@@ -261,7 +265,7 @@ export const groups = {
     ...group,
     body: groupNameSchema,
     invalid: 'invalid-group-name',
-    response: dto<ServiceGroup>(),
+    response: serviceGroupSchema,
   }),
   setColumns: defineRoute({
     method: 'PUT',
@@ -271,7 +275,7 @@ export const groups = {
     ...group,
     body: groupColumnsSchema,
     invalid: 'invalid-columns',
-    response: dto<ServiceGroup>(),
+    response: serviceGroupSchema,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -279,7 +283,7 @@ export const groups = {
     access: 'session',
     params: idParams,
     ...group,
-    response: z.looseObject({ deleted: z.literal(true) }),
+    response: z.object({ deleted: z.literal(true) }),
   }),
   order: defineRoute({
     method: 'PUT',
@@ -297,7 +301,7 @@ export const linkTypes = {
     method: 'GET',
     path: '/api/link-types',
     access: 'session',
-    response: listOf<LinkTypeUsage>(),
+    response: z.array(linkTypeUsageSchema),
   }),
   create: defineRoute({
     method: 'POST',
@@ -305,7 +309,7 @@ export const linkTypes = {
     access: 'session',
     body: linkTypeCreateSchema,
     invalid: 'invalid-link-type',
-    response: dto<LinkTypeUsage>(),
+    response: linkTypeUsageSchema,
     status: 201,
   }),
   update: defineRoute({
@@ -316,7 +320,7 @@ export const linkTypes = {
     ...linkType,
     body: linkTypeUpdateSchema,
     invalid: 'invalid-link-type',
-    response: dto<LinkType>(),
+    response: linkTypeSchema,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -324,7 +328,7 @@ export const linkTypes = {
     access: 'session',
     params: idParams,
     ...linkType,
-    response: z.looseObject({ deleted: z.literal(true), uses: z.number() }),
+    response: z.object({ deleted: z.literal(true), uses: z.number() }),
   }),
 };
 
@@ -333,7 +337,7 @@ export const hostSuggestions = {
     method: 'GET',
     path: '/api/host-suggestions',
     access: 'session',
-    response: dto<HostSuggestions>(),
+    response: hostSuggestionsSchema,
   }),
   dismiss: defineRoute({
     method: 'PUT',
@@ -342,7 +346,7 @@ export const hostSuggestions = {
     params: idParams,
     ...service,
     body: dismissalBodySchema,
-    response: z.looseObject({ dismissed: z.boolean() }),
+    response: z.object({ dismissed: z.boolean() }),
   }),
 };
 
@@ -351,7 +355,7 @@ export const dependencies = {
     method: 'GET',
     path: '/api/service-dependencies',
     access: 'session',
-    response: listOf<Dependency>(),
+    response: z.array(dependencySchema),
   }),
   add: defineRoute({
     method: 'POST',
@@ -361,7 +365,7 @@ export const dependencies = {
     ...service,
     body: dependencyBodySchema,
     // 201 when created, 200 when it already existed.
-    response: dto<Dependency>(),
+    response: dependencySchema,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -369,7 +373,7 @@ export const dependencies = {
     access: 'session',
     // Unknown ids answer 404 `{ deleted: false }`, so the route reads them itself.
     params: z.strictObject({ id: z.string(), other: z.string() }),
-    response: z.looseObject({ deleted: z.boolean() }),
+    response: z.object({ deleted: z.boolean() }),
   }),
 };
 
@@ -378,7 +382,7 @@ export const resourceLinks = {
     method: 'GET',
     path: '/api/resource-links',
     access: 'session',
-    response: listOf<ResourceLink>(),
+    response: z.array(resourceLinkSchema),
   }),
   set: defineRoute({
     method: 'PUT',
@@ -387,7 +391,7 @@ export const resourceLinks = {
     params: idParams,
     ...service,
     body: resourceLinkBodySchema,
-    response: dto<ResourceLink>(),
+    response: resourceLinkSchema,
   }),
   remove: defineRoute({
     method: 'DELETE',

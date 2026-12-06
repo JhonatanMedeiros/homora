@@ -23,7 +23,7 @@ import { createProposalBatches } from './proposal-batches.js';
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 type Diff = ServiceChange;
 import { agentChangeSchema } from '../agent-changes.js';
-import { AGENT_SCOPES } from '../agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 import { z } from 'zod';
 export { agentChangeSchema, AGENT_SCOPES };
 import { incidentAnnouncements, type IncidentProposalWrite } from './incident-announcements.js';

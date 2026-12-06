@@ -1,5 +1,8 @@
 import { CORE_AGENT_SCOPES, type CheckType, type Service } from '@homora/shared';
 import { integrationScopeOptions } from '@homora/integrations';
+import type { AgentScope } from '@homora/contracts';
+
+export type { AgentScope };
 import { formatDateTime, t, tOr, type MessageKey } from '@/i18n';
 
 import type { AgentIdentity, ProposalSummary } from '@homora/contracts';
@@ -55,9 +58,9 @@ export const isWriteScope = (id: string) => id === 'proposals:create' || id.ends
 export const PROFILES = {
   read: SCOPES.filter(
     (scope) => !isWriteScope(scope.id) && scope.id !== 'agents:read' && scope.id !== 'audit:read',
-  ).map((scope) => scope.id),
+  ).map((scope): AgentScope => scope.id),
   suggest: ['services:read', 'proposals:create', 'groups:propose'],
-} as const;
+} as const satisfies Record<string, readonly AgentScope[]>;
 export type Profile = keyof typeof PROFILES | 'custom';
 
 export const scopeLabel = (id: string) => {

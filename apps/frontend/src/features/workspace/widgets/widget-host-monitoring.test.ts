@@ -9,7 +9,7 @@ it('resolves portable scope names through the shared host reader before requesti
       urls.push(input);
       const body =
         input === '/api/groups'
-          ? [{ id: 7, name: 'Media' }]
+          ? [{ id: 7, name: 'Media', position: 0 }]
           : input === '/api/pages'
             ? [{ id: 4, name: 'Home', position: 0, groups: 0, widgets: 0 }]
             : { generatedAt: 1, items: [], total: 0, unmeasured: 0, truncated: false };

@@ -39,3 +39,4 @@ export * from './integration-responses.js';
 export * from './device-responses.js';
 export * from './settings-responses.js';
 export * from './discovery-responses.js';
+export * from './service-responses.js';

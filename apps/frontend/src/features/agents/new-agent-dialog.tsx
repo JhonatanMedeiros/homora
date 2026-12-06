@@ -22,7 +22,15 @@ import {
 } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
-import { isWriteScope, PROFILES, scopeHint, scopeLabel, SCOPES, type Profile } from './agent-model';
+import {
+  isWriteScope,
+  PROFILES,
+  scopeHint,
+  scopeLabel,
+  SCOPES,
+  type AgentScope,
+  type Profile,
+} from './agent-model';
 import { SHEET_CLASS } from './sheet-class';
 import { t, type MessageKey } from '@/i18n';
 
@@ -30,7 +38,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Resolves true when the agent was created (the token dialog takes over). */
-  onCreate: (name: string, scopes: string[]) => Promise<boolean>;
+  onCreate: (name: string, scopes: AgentScope[]) => Promise<boolean>;
 };
 
 const PROFILE_OPTIONS: { id: Profile; label: MessageKey; hint: MessageKey }[] = [
@@ -43,7 +51,7 @@ const PROFILE_OPTIONS: { id: Profile; label: MessageKey; hint: MessageKey }[] = 
 export function NewAgentDialog({ open, onOpenChange, onCreate }: Props) {
   const [name, setName] = useState('');
   const [profile, setProfile] = useState<Profile>('suggest');
-  const [custom, setCustom] = useState<string[]>([...PROFILES.suggest]);
+  const [custom, setCustom] = useState<AgentScope[]>([...PROFILES.suggest]);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const scopes = profile === 'custom' ? custom : [...PROFILES[profile]];

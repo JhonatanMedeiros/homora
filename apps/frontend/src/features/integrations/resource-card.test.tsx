@@ -7,6 +7,7 @@ import { ResourceReviewDialog } from './resource-review-dialog';
 import { useResourceLinks, type CardResource } from './use-resource-links';
 import { viewLink } from '@homora/integrations/resources/client';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
+import { resourceLink } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -44,11 +45,11 @@ const info = (inventory: IntegrationResource[] | null): CardResource => ({
   link,
   view: viewLink(link, inventory),
 });
-const card = (resourceLink: CardResource) =>
+const card = (linked: CardResource) =>
   render(
     <ServiceCard
       service={service}
-      resourceLink={resourceLink}
+      resourceLink={linked}
       blocked={false}
       showDescription={false}
       onEdit={() => {}}
@@ -77,7 +78,13 @@ it('flags a missing resource and a changed name or address for review', () => {
   expect(screen.getByText('Precisa de revisão')).toBeTruthy();
 });
 
-function review(resourceLink: CardResource) {
+/** The updated card, or the link the review recorded. */
+const reviewAnswer = (url: string) =>
+  url.endsWith('/resource-link')
+    ? resourceLink({ serviceId: service.id, integrationId: 2, resourceUuid: 'r1' })
+    : service;
+
+function review(reviewed: CardResource) {
   const calls: { method: string; url: string; body?: unknown }[] = [];
   vi.stubGlobal(
     'fetch',
@@ -87,14 +94,14 @@ function review(resourceLink: CardResource) {
         url,
         body: init?.body ? JSON.parse(String(init.body)) : undefined,
       });
-      return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: true, json: async () => reviewAnswer(url) };
     }),
   );
   const onChanged = vi.fn();
   render(
     <ResourceReviewDialog
       service={service}
-      info={resourceLink}
+      info={reviewed}
       onClose={() => {}}
       onChanged={onChanged}
     />,

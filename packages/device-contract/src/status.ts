@@ -20,7 +20,8 @@ export const DEVICE_READ_PATHS: readonly string[] = [
 /** The watch app reads at most 1 MB; the server leaves out optional data to stay below this. */
 export const DEVICE_STATUS_MAX_BYTES = 900_000;
 
-export type Availability = 'available' | 'unavailable' | 'unknown';
+export const AVAILABILITIES = ['available', 'unavailable', 'unknown'] as const;
+export type Availability = (typeof AVAILABILITIES)[number];
 
 /**
  * What the server can answer beyond the first version of the contract; an app ignores the names it

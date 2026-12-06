@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
-import { authStatus } from '@/test-api-responses';
+import { authStatus, serviceGroup } from '@/test-api-responses';
 
 // The cards live in the Services view.
 beforeEach(() => {
@@ -133,20 +133,28 @@ it('shows unknown status and timestamp of last attempt without depending on stat
   expect(screen.getByText(/última tentativa/)).toBeTruthy();
 });
 
+/** Three groups, the first named like the chip that shows every group. */
+const allNamedGroups = [
+  serviceGroup({ id: 1, name: 'Todos' }),
+  serviceGroup({ id: 2, name: 'Outro', position: 1 }),
+  // The filter appears from three groups on.
+  serviceGroup({ id: 3, name: 'Mais um', position: 2 }),
+];
+const allNamedCards = [
+  { id: 1, name: 'Um', url: 'http://localhost:1/', category: 'Todos', description: '' },
+  { id: 2, name: 'Dois', url: 'http://localhost:2/', category: 'Outro', description: '' },
+  { id: 3, name: 'Três', url: 'http://localhost:3/', category: 'Mais um', description: '' },
+];
+const allNamedAnswer = (url: string) => {
+  if (url === '/api/auth/status') return authStatus();
+  if (url === '/api/connections') return [];
+  return url === '/api/groups' ? allNamedGroups : allNamedCards;
+};
+
 it('keeps global filter separate from a category named All', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => {
-      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
-      if (url === '/api/connections') return { ok: true, json: async () => [] };
-      return {
-        ok: true,
-        json: async () => [
-          { id: 1, name: 'Um', url: 'http://localhost:1/', category: 'Todos', description: '' },
-          { id: 2, name: 'Dois', url: 'http://localhost:2/', category: 'Outro', description: '' },
-        ],
-      };
-    }),
+    vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(allNamedAnswer(url)) })),
   );
   render(<App />);
   await screen.findByRole('link', { name: /Dois/ });

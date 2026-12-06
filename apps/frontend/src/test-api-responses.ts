@@ -4,8 +4,10 @@ import type {
   Health,
   IntegrationWidget,
   NotificationChannel,
+  ProposalSummary,
+  ServiceGroup,
 } from '@homora/contracts';
-import type { ImportPlan } from '@homora/shared';
+import type { ImportPlan, ResourceLink, Service } from '@homora/shared';
 
 /**
  * Complete API answers for tests. The client parses every answer by its contract, so a test double
@@ -78,4 +80,32 @@ export const importPlan = (
     warnings: 0,
     ...fields.summary,
   },
+});
+
+/** A pending proposal; `diff` is the change of its kind, as stored. */
+export const proposalSummary = (
+  fields: Pick<ProposalSummary, 'id' | 'expiresAt'> & Partial<ProposalSummary>,
+): ProposalSummary => ({ diff: '{}', state: 'pending', author: 'agent-1', ...fields });
+
+/** A card; the fields a test does not name are those of a plain new card. */
+export const service = (fields: Pick<Service, 'id' | 'name'> & Partial<Service>): Service => ({
+  url: 'https://service.example',
+  category: 'Apps',
+  description: '',
+  ...fields,
+});
+
+export const serviceGroup = (
+  fields: Pick<ServiceGroup, 'id' | 'name'> & Partial<ServiceGroup>,
+): ServiceGroup => ({ position: 0, ...fields });
+
+export const resourceLink = (
+  fields: Pick<ResourceLink, 'serviceId' | 'integrationId' | 'resourceUuid'> &
+    Partial<ResourceLink>,
+): ResourceLink => ({
+  id: 1,
+  resourceType: 'application',
+  seenName: 'Resource',
+  seenUrl: null,
+  ...fields,
 });

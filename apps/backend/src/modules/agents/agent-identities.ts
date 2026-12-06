@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { agentIdentities, syncDatabase } from '@homora/db';
-import { AGENT_SCOPES } from './agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 

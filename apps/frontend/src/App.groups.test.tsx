@@ -342,6 +342,12 @@ it('keeps focus on an arrow when its row reaches the end and announces the posit
   window.history.replaceState(null, '', '/');
 });
 
+/** What a save answers: the card as saved, or a plain confirmation for anything else. */
+const savedAnswer = (url: string, body?: string) =>
+  /^\/api\/services\/\d+$/u.test(url)
+    ? { id: Number(url.split('/').pop()), ...JSON.parse(body ?? '{}') }
+    : { ok: true };
+
 it('undoes a move to another group, restoring group and order', async () => {
   localStorage.clear();
   window.history.replaceState(null, '', '/manage/services');
@@ -374,7 +380,7 @@ it('undoes a move to another group, restoring group and order', async () => {
             { id: 2, name: 'Proxmox', url: 'http://pve.test/', category: 'Infra', description: '' },
           ],
         };
-      return { ok: true, json: async () => (init?.method ? { ok: true } : []) };
+      return { ok: true, json: async () => (init?.method ? savedAnswer(url, init.body) : []) };
     }),
   );
   render(<App />);

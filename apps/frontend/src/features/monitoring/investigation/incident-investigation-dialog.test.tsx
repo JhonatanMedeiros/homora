@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { IncidentInvestigationDialog } from './incident-investigation-dialog';
+import { service } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -22,7 +23,7 @@ it('shows cited facts, a qualified hypothesis, missing data and proposed next st
     vi.fn((url: string) =>
       Promise.resolve(
         url === '/api/services'
-          ? new Response(JSON.stringify([{ id: 1, name: 'Synthetic service' }]))
+          ? new Response(JSON.stringify([service({ id: 1, name: 'Synthetic service' })]))
           : new Response(
               JSON.stringify({
                 incidentId: 1,

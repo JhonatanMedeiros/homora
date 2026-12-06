@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AlertsBell } from './alerts-bell';
 import { setLocale } from '@/i18n';
+import { proposalSummary } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -123,7 +124,7 @@ it('counts pending agent proposals in the bell and links to them', async () => {
     vi.fn(async (url: string) =>
       url.startsWith('/api/proposals')
         ? new Response(
-            JSON.stringify([{ id: 'p1', state: 'pending', expiresAt: Date.now() + 60_000 }]),
+            JSON.stringify([proposalSummary({ id: 'p1', expiresAt: Date.now() + 60_000 })]),
           )
         : new Response(JSON.stringify({ items: [], unread: 0, nextBefore: null })),
     ),
