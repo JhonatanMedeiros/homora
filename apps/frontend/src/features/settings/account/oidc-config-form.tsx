@@ -1,41 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
 import { TriangleAlert } from 'lucide-react';
-import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@homora/ui/alert';
-import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
-import { Spinner } from '@homora/ui/spinner';
 import { FormError } from '@/components/form-error';
 import { PasswordInput } from '@/components/password-input';
 import { OidcAddress } from '@/features/settings/account/oidc-uri';
-import { oidcFailed, type OidcAccount, type OidcActions } from './use-oidc';
 import { t } from '@/i18n';
-
-/**
- * The redirect URL of an issuer before it is saved: the same hash the server derives the provider
- * id from. Null while the issuer is not an HTTPS URL, or where the browser cannot hash.
- */
-function useRedirectUri(issuer: string, origin: string) {
-  const [result, setResult] = useState<{ issuer: string; uri: string } | null>(null);
-  useEffect(() => {
-    if (!/^https:\/\/[^/\s?#]+[^\s?#]*$/i.test(issuer) || !globalThis.crypto?.subtle) return;
-    let active = true;
-    void crypto.subtle.digest('SHA-256', new TextEncoder().encode(issuer)).then((digest) => {
-      const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0'));
-      if (active)
-        setResult({
-          issuer,
-          uri: `${origin}/api/auth/callback/oidc-${hex.join('').slice(0, 16)}`,
-        });
-      return null;
-    });
-    return () => {
-      active = false;
-    };
-  }, [issuer, origin]);
-  return result?.issuer === issuer ? result.uri : null;
-}
+import { OidcConfigActions } from './oidc-config-actions';
+import type { OidcAccount, OidcActions } from './use-oidc';
+import { useOidcConfigForm } from './use-oidc-config-form';
 
 /**
  * Creates or changes the provider. It saves a draft while the client ID or secret is missing,
@@ -55,56 +28,25 @@ export function OidcConfigForm({
   onSaved: () => void;
   onCancel?: () => void;
 }) {
-  const draft = fromDraft ? account.draft : null;
-  const initial = draft ?? account.provider;
-  const [issuer, setIssuer] = useState(initial?.issuer ?? '');
-  const [clientId, setClientId] = useState(initial?.clientId ?? '');
-  const [clientSecret, setClientSecret] = useState('');
-  const [name, setName] = useState(initial?.name ?? '');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  /** The issuer the person must confirm, because the linked identity would be removed. */
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const trimmed = issuer.trim();
-  // The server only reuses a secret saved here, and only for the same issuer.
-  const secretKept =
-    (draft?.hasSecret === true && draft.issuer === trimmed) ||
-    (account.source === 'saved' && account.provider?.issuer === trimmed);
-  const complete = clientId.trim() !== '' && (clientSecret !== '' || secretKept);
-  const typedUri = useRedirectUri(trimmed, account.redirectOrigin);
-  const redirectUri =
-    typedUri ??
-    (account.provider?.issuer === trimmed ? account.redirectUri : null) ??
-    (account.draft?.issuer === trimmed ? account.draft.redirectUri : null);
-  const mustConfirm = confirming === trimmed;
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    setError('');
-    setBusy(true);
-    try {
-      const result = await onSave({
-        password,
-        issuer: trimmed,
-        clientId: clientId.trim(),
-        ...(clientSecret ? { clientSecret } : {}),
-        ...(name.trim() ? { name: name.trim() } : {}),
-        ...(mustConfirm ? { confirmIssuerChange: true } : {}),
-        ...(draft ? { fromDraft: true } : {}),
-      });
-      if (oidcFailed(result)) {
-        if (result.code === 'oidc-confirm-issuer') return setConfirming(trimmed);
-        return setError(result.error);
-      }
-      setPassword('');
-      toast.success(t(complete ? 'account.oidcSaved' : 'account.oidcDraftSaved'));
-      onSaved();
-    } finally {
-      setBusy(false);
-    }
-  }
+  const {
+    issuer,
+    setIssuer,
+    clientId,
+    setClientId,
+    clientSecret,
+    setClientSecret,
+    name,
+    setName,
+    password,
+    setPassword,
+    error,
+    busy,
+    secretKept,
+    complete,
+    redirectUri,
+    mustConfirm,
+    submit,
+  } = useOidcConfigForm({ account, fromDraft, onSave, onSaved });
 
   return (
     <form onSubmit={(event) => void submit(event)} aria-label={t('account.oidcConfiguration')}>
@@ -189,23 +131,12 @@ export function OidcConfigForm({
           </Alert>
         )}
         <FormError>{error}</FormError>
-        <div className="flex flex-wrap justify-end gap-2">
-          {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel}>
-              {t('account.oidcCancel')}
-            </Button>
-          )}
-          <Button type="submit" variant={mustConfirm ? 'destructive' : 'default'} disabled={busy}>
-            {busy && <Spinner data-icon="inline-start" />}
-            {t(
-              mustConfirm
-                ? 'account.oidcIssuerChangeConfirm'
-                : complete
-                  ? 'account.oidcSaveAndTest'
-                  : 'account.oidcSaveDraft',
-            )}
-          </Button>
-        </div>
+        <OidcConfigActions
+          busy={busy}
+          mustConfirm={mustConfirm}
+          complete={complete}
+          onCancel={onCancel}
+        />
       </FieldGroup>
     </form>
   );
