@@ -2,17 +2,16 @@ import { toast } from 'sonner';
 import { useEffect, useState } from 'react';
 import { account } from '@homora/contracts';
 import { apiError, t } from '@/i18n';
-import { failed, signInWithPasskey } from '@/features/settings/account/use-passkeys';
 import {
   oidcFailed,
   oidcReturnMessage,
   signInWithOidc,
   takeOidcReturn,
 } from '@/features/settings/account/use-oidc';
-import { watchSession } from '@/lib/session-guard';
-import { clearDraft } from '@/features/catalog/service-draft';
 import { api } from '@/lib/api-client';
 import { anyAnswer, authRequest } from '@/lib/auth-request';
+import { endSession, passkeySignIn } from './auth-actions';
+import { useSessionExpiry } from './use-session-expiry';
 
 import {
   throttleMessage,
@@ -77,34 +76,10 @@ export function useAuth() {
     toast.error(oidcReturnMessage(returned), { id: 'oidc-return' });
   }, [returned]);
 
-  useEffect(() => {
-    if (!authenticated) return;
-    let active = true;
-    const expire = () => {
-      if (!active) return;
-      active = false;
-      setExpired(true);
-      setStatus((value) => (value ? { ...value, authenticated: false } : value));
-    };
-    const stop = watchSession(expire);
-    // A tab left in the background may have outlived its session: check when it comes back.
-    const recheck = () => {
-      if (document.visibilityState !== 'visible') return;
-      api
-        .request(account.status)
-        .then((value) => {
-          if (!value.authenticated) expire();
-          return null;
-        })
-        .catch(() => {});
-    };
-    document.addEventListener('visibilitychange', recheck);
-    return () => {
-      active = false;
-      stop();
-      document.removeEventListener('visibilitychange', recheck);
-    };
-  }, [authenticated]);
+  useSessionExpiry(authenticated, () => {
+    setExpired(true);
+    setStatus((value) => (value ? { ...value, authenticated: false } : value));
+  });
 
   useEffect(() => {
     let active = true;
@@ -201,9 +176,9 @@ export function useAuth() {
   /** Signs in with a passkey. A verified passkey is a complete sign-in: no second step follows. */
   async function submitPasskey(rememberMe: boolean) {
     setError('');
-    const result = await signInWithPasskey(rememberMe);
-    if (failed(result)) {
-      setError(result.error);
+    const failure = await passkeySignIn(rememberMe);
+    if (failure) {
+      setError(failure);
       return false;
     }
     setExpired(false);
@@ -232,17 +207,12 @@ export function useAuth() {
   }
 
   async function logout() {
-    // A deliberate sign-out leaves nothing typed behind; an expired session keeps it.
-    clearDraft();
-    try {
-      const signedOut = await authRequest('sign-out', anyAnswer, {});
-      if (!signedOut.ok) throw new Error();
-      stored(() => localStorage.setItem(SIGNED_OUT_KEY, '1'));
+    if (await endSession()) {
       // Keep what the sign-in page offers (passkeys, provider), then refresh it: the link may
       // have changed while signed in.
       setStatus((value) => ({ ...value, configured: true, authenticated: false }));
       setAttempt((value) => value + 1);
-    } catch {
+    } else {
       toast.error(t('auth.logoutFailed'));
     }
   }
