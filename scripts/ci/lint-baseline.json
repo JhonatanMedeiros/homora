@@ -108,7 +108,6 @@
     "apps/frontend/src/features/workspace/widgets/page-widget-card.tsx": 1,
     "apps/frontend/src/features/workspace/widgets/page-widget-dialog.tsx": 1,
     "apps/frontend/src/features/workspace/widgets/use-page-widgets.tsx": 1,
-    "apps/frontend/src/pages/account-page.tsx": 1,
     "apps/frontend/src/pages/activity-page.tsx": 1,
     "apps/frontend/src/pages/settings-page.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
