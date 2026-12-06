@@ -11,7 +11,7 @@ const previewBody = z
   .strict();
 
 const existing = z.enum(['new', 'existing']);
-const importPlan = shaped<ImportPlan>()(
+export const importPlanSchema = shaped<ImportPlan>()(
   z.object({
     groups: z.array(z.object({ name: z.string(), status: existing, page: z.string().optional() })),
     pages: z.array(z.object({ name: z.string(), status: existing })),
@@ -52,12 +52,12 @@ const importPlan = shaped<ImportPlan>()(
 );
 
 /** What an import would do, and the configuration version it was planned against. */
-const importPreview = z.object({ version: z.number(), plan: importPlan });
+const importPreview = z.object({ version: z.number(), plan: importPlanSchema });
 export type ImportPreview = z.output<typeof importPreview>;
 const importResult = z.object({
   created: z.number(),
   widgetsCreated: z.number(),
-  plan: importPlan,
+  plan: importPlanSchema,
 });
 export type ImportResult = z.output<typeof importResult>;
 

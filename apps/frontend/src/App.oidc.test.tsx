@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
 import { navigation, resetOidcReturn } from '@/features/settings/account/use-oidc';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
+import type { AuthStatus } from '@homora/contracts';
 
 const assign = vi.spyOn(navigation, 'go').mockImplementation(() => {});
 
@@ -24,7 +26,7 @@ afterEach(() => {
 });
 
 type Options = {
-  oidc?: object;
+  oidc?: AuthStatus['oidc'];
   login?: () => Response;
   signedIn?: boolean;
 };
@@ -33,12 +35,9 @@ function stub({ oidc, login, signedIn = false }: Options = {}) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
       return new Response(
-        JSON.stringify({
-          configured: true,
-          authenticated,
-          passkey: { origins: [] },
-          ...(oidc ? { oidc } : {}),
-        }),
+        JSON.stringify(
+          authStatus({ authenticated, passkey: { origins: [] }, ...(oidc ? { oidc } : {}) }),
+        ),
       );
     if (url === '/api/auth/oidc/login')
       return (
@@ -53,7 +52,7 @@ function stub({ oidc, login, signedIn = false }: Options = {}) {
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
-const linked = { enabled: true, name: 'Authentik', linked: true };
+const linked = { enabled: true, name: 'Authentik', linked: true, autoRedirect: false } as const;
 
 it('offers the provider only when it is configured and an identity is linked', async () => {
   stub();
@@ -61,7 +60,7 @@ it('offers the provider only when it is configured and an identity is linked', a
   await screen.findByLabelText('Email');
   expect(screen.queryByRole('button', { name: /Sign in with/ })).toBeNull();
   cleanup();
-  stub({ oidc: { enabled: true, name: 'Authentik', linked: false } });
+  stub({ oidc: { ...linked, linked: false } });
   render(<App />);
   await screen.findByLabelText('Email');
   expect(screen.queryByRole('button', { name: /Sign in with Authentik/ })).toBeNull();

@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -16,7 +17,10 @@ it('allows sign-in after account creation even if first login fails', async () =
   let attempts = 0;
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: false, authenticated: false }) };
+      return {
+        ok: true,
+        json: async () => authStatus({ configured: false, authenticated: false }),
+      };
     if (url === '/api/auth/setup') return { ok: true, json: async () => ({ ok: true }) };
     if (url === '/api/auth/sign-in/email') return { ok: ++attempts > 1 };
     if (url === '/api/connections') return { ok: true, json: async () => [] };
@@ -56,7 +60,10 @@ it('allows sign-in after account creation even if first login fails', async () =
 it('does not create the account when the password confirmation differs', async () => {
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: false, authenticated: false }) };
+      return {
+        ok: true,
+        json: async () => authStatus({ configured: false, authenticated: false }),
+      };
     return { ok: true, json: async () => [] };
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -78,7 +85,7 @@ it('redirects to login and returns to protected route after authenticating', asy
     'fetch',
     vi.fn(async (url: string) => {
       if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+        return { ok: true, json: async () => authStatus({ authenticated: false }) };
       return { ok: true, json: async () => [] };
     }),
   );
@@ -97,8 +104,7 @@ it('rejects external redirect after login', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       return { ok: true, json: async () => [] };
     }),
   );
@@ -110,7 +116,7 @@ it('rejects external redirect after login', async () => {
 it('does not open the app after the password alone when a second step is required', async () => {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+      return { ok: true, json: async () => authStatus({ authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
       return {
         ok: true,
@@ -161,7 +167,7 @@ it('returns to the password step when the sign-in challenge expired', async () =
   window.history.replaceState(null, '', '/go/plex');
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+      return { ok: true, json: async () => authStatus({ authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
       return { ok: true, json: async () => ({ twoFactorRedirect: true }) };
     if (url === '/api/auth/two-factor/verify-totp')
@@ -187,7 +193,7 @@ it('returns to the password step when the sign-in challenge expired', async () =
 it('shows how long to wait when sign-in is rate limited', async () => {
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+      return { ok: true, json: async () => authStatus({ authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
       return { ok: false, status: 429, headers: new Headers({ 'x-retry-after': '95' }) };
     return { ok: true, json: async () => [] };
@@ -209,7 +215,7 @@ it('explains the local password recovery with copyable commands', async () => {
     'fetch',
     vi.fn(async (url: string) =>
       url === '/api/auth/status'
-        ? { ok: true, json: async () => ({ configured: true, authenticated: false }) }
+        ? { ok: true, json: async () => authStatus({ authenticated: false }) }
         : { ok: true, json: async () => [] },
     ),
   );
@@ -225,7 +231,7 @@ it('does not offer password recovery before the first account exists', async () 
     'fetch',
     vi.fn(async (url: string) =>
       url === '/api/auth/status'
-        ? { ok: true, json: async () => ({ configured: false, authenticated: false }) }
+        ? { ok: true, json: async () => authStatus({ configured: false, authenticated: false }) }
         : { ok: true, json: async () => [] },
     ),
   );
@@ -239,7 +245,7 @@ it('warns when Caps Lock is on while typing the password', async () => {
     'fetch',
     vi.fn(async (url: string) =>
       url === '/api/auth/status'
-        ? { ok: true, json: async () => ({ configured: true, authenticated: false }) }
+        ? { ok: true, json: async () => authStatus({ authenticated: false }) }
         : { ok: true, json: async () => [] },
     ),
   );
@@ -273,7 +279,7 @@ it('does not flash the sign-in page while an existing session is being checked',
   expect(screen.getByRole('status').textContent).toBe('Conectando...');
   expect(screen.queryByLabelText('E-mail')).toBeNull();
   expect(document.querySelector('[data-slot="auth-showcase"]')).toBeNull();
-  answer({ ok: true, json: async () => ({ configured: true, authenticated: false }) });
+  answer({ ok: true, json: async () => authStatus({ authenticated: false }) });
   expect(await screen.findByLabelText('E-mail')).toBeTruthy();
 });
 
@@ -294,7 +300,7 @@ it('checks the password confirmation while creating the first account', async ()
     'fetch',
     vi.fn(async (url: string) =>
       url === '/api/auth/status'
-        ? { ok: true, json: async () => ({ configured: false, authenticated: false }) }
+        ? { ok: true, json: async () => authStatus({ configured: false, authenticated: false }) }
         : { ok: true, json: async () => [] },
     ),
   );
@@ -318,7 +324,7 @@ it('offers the theme toggle next to the language switcher on the sign-in page', 
     'fetch',
     vi.fn(async (url: string) =>
       url === '/api/auth/status'
-        ? { ok: true, json: async () => ({ configured: true, authenticated: false }) }
+        ? { ok: true, json: async () => authStatus({ authenticated: false }) }
         : { ok: true, json: async () => [] },
     ),
   );
@@ -331,7 +337,7 @@ it('resolves a short address only after completing the recovery-code challenge',
   window.history.replaceState(null, '', '/go/plex?ignored=1');
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
+      return { ok: true, json: async () => authStatus({ authenticated: false }) };
     if (url === '/api/auth/sign-in/email')
       return {
         ok: true,
@@ -372,8 +378,7 @@ it.each([
 ])('rejects unsafe return destination %s', async (destination) => {
   window.history.replaceState(null, '', `/login?returnTo=${encodeURIComponent(destination)}`);
   const fetchMock = vi.fn(async (url: string) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     return { ok: true, json: async () => [] };
   });
   vi.stubGlobal('fetch', fetchMock);

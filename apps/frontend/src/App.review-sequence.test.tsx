@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -38,8 +39,7 @@ function setup(items: Item[]) {
   const gate: { release?: () => void; hold: boolean } = { hold: false };
   const calls: string[] = [];
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     if (url === '/api/agents')
       return {
         ok: true,

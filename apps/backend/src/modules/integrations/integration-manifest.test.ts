@@ -9,7 +9,7 @@ import { createIntegrationRegistry } from './index.js';
 import { type IntegrationTransport } from '@homora/integrations/backend';
 import { integrationTypes, publicFieldKeys } from './integration-fields.js';
 import { connectionSetupSchema } from './integrations.proposals.js';
-import { createConnectionSchema } from './http-schemas.js';
+import { createConnectionSchema } from '@homora/contracts';
 import {
   integrationDefinitions,
   jellyfinManifest,

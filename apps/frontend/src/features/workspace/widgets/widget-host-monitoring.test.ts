@@ -11,7 +11,7 @@ it('resolves portable scope names through the shared host reader before requesti
         input === '/api/groups'
           ? [{ id: 7, name: 'Media' }]
           : input === '/api/pages'
-            ? [{ id: 4, name: 'Home' }]
+            ? [{ id: 4, name: 'Home', position: 0, groups: 0, widgets: 0 }]
             : { generatedAt: 1, items: [], total: 0, unmeasured: 0, truncated: false };
       return { ok: true, json: async () => body };
     }),

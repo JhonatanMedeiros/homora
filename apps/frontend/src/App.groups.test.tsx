@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
 
 // The cards live in the Services view.
 beforeEach(() => {
@@ -21,8 +22,7 @@ afterEach(() => {
 it('creates, displays, and removes an empty group via UI', async () => {
   let groups: { id: number; name: string; position: number }[] = [];
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     if (url === '/api/connections') return { ok: true, json: async () => [] };
     if (url === '/api/services')
       return {
@@ -130,8 +130,7 @@ it('reorders cards and closes form with Escape restoring focus', async () => {
     },
   ];
   const fetchMock = vi.fn(async (url: string) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     if (url === '/api/connections') return { ok: true, json: async () => [] };
     if (url === '/api/groups')
       return { ok: true, json: async () => [{ id: 1, name: 'Casa', position: 0 }] };
@@ -167,8 +166,7 @@ it('provides quick search, cards view, and collapsible groups', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services')
         return {
           ok: true,
@@ -203,8 +201,7 @@ it('opens the new service form straight from the empty dashboard', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       return { ok: true, json: async () => [] };
     }),
   );
@@ -222,8 +219,7 @@ it('moves a service to another group from the organize menu', async () => {
     'fetch',
     vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       calls.push({ url, method: init?.method, body: init?.body });
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services' && !init?.method)
         return {
           ok: true,
@@ -259,8 +255,7 @@ it('moves a service by dragging it onto another group row or an empty group', as
     'fetch',
     vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       calls.push({ url, method: init?.method, body: init?.body });
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services' && !init?.method)
         return {
           ok: true,
@@ -318,8 +313,7 @@ it('keeps focus on an arrow when its row reaches the end and announces the posit
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services' && !init?.method)
         return {
           ok: true,
@@ -356,8 +350,7 @@ it('undoes a move to another group, restoring group and order', async () => {
     'fetch',
     vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
       calls.push({ url, method: init?.method, body: init?.body });
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services' && !init?.method)
         return {
           ok: true,
@@ -414,8 +407,7 @@ it('offers Organize on an empty Services view, to add the first service or group
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       return { ok: true, json: async () => [] };
     }),
   );

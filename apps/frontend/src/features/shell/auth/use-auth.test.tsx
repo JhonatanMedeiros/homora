@@ -2,6 +2,7 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useAuth } from './use-auth';
+import { authStatus } from '@/test-api-responses';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -9,10 +10,7 @@ it('allows retrying the initial connection after a failure', async () => {
   const fetchMock = vi
     .fn()
     .mockRejectedValueOnce(new Error('offline'))
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ configured: true, authenticated: false }),
-    });
+    .mockResolvedValueOnce({ ok: true, json: async () => authStatus({ authenticated: false }) });
   vi.stubGlobal('fetch', fetchMock);
   const { result } = renderHook(() => useAuth());
   await waitFor(() => expect(result.current.error).not.toBe(''));
@@ -25,7 +23,7 @@ it('returns to sign in with an expired flag when an API call answers 401', async
   const original = globalThis.fetch;
   const stub = vi.fn(async (url: string) =>
     url === '/api/auth/status'
-      ? new Response(JSON.stringify({ configured: true, authenticated: true }))
+      ? new Response(JSON.stringify(authStatus()))
       : new Response('{}', { status: 401 }),
   );
   globalThis.fetch = stub as unknown as typeof fetch;
@@ -46,7 +44,7 @@ it('returns to sign in with an expired flag when an API call answers 401', async
 it('checks the session again when the tab becomes visible', async () => {
   const original = globalThis.fetch;
   let authenticated = true;
-  const stub = vi.fn(async () => new Response(JSON.stringify({ configured: true, authenticated })));
+  const stub = vi.fn(async () => new Response(JSON.stringify(authStatus({ authenticated }))));
   globalThis.fetch = stub as unknown as typeof fetch;
   try {
     const { result } = renderHook(() => useAuth());

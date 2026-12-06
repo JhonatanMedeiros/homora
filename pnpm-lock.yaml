@@ -558,6 +558,9 @@ importers:
       '@homora/device-contract':
         specifier: workspace:*
         version: link:../device-contract
+      '@homora/integrations':
+        specifier: workspace:*
+        version: link:../integrations
       '@homora/shared':
         specifier: workspace:*
         version: link:../shared

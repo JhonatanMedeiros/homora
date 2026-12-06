@@ -3,6 +3,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PushSources } from './push-sources';
 import { setLocale } from '@/i18n';
+import { importPlan } from '@/test-api-responses';
+
+/** Container state is off on this host and for every source. */
+const noContainerState = { local: { configured: false, enabled: false }, sources: [] };
 
 afterEach(() => {
   cleanup();
@@ -20,21 +24,20 @@ it('creates a source, shows its token once and imports only reviewed suggestions
     stale: false,
   };
   const preview = {
-    source: { id: source.id, version: 2 },
+    source: { id: source.id, name: source.name, receivedAt: source.receivedAt, version: 2 },
+    scanned: 1,
     version: 7,
-    entries: [{ id: 'a'.repeat(12), container: 'app' }],
-    plan: {
+    entries: [{ id: 'a'.repeat(12), container: 'app', group: 'Home', url: 'https://app.example' }],
+    plan: importPlan({
       services: [{ name: 'App', group: 'Home', url: 'https://app.example', status: 'new' }],
-      groups: [],
-      issues: [],
-      summary: { newGroups: 0, newServices: 1, duplicates: 0, errors: 0, warnings: 0 },
-    },
+      summary: { newServices: 1 },
+    }),
   };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body as string | undefined });
-      let body: unknown = {};
+      let body: unknown = noContainerState;
       if (url === '/api/discovery/sources' && init?.method === 'POST') {
         created = true;
         body = { id: source.id, token: 'synthetic-token' };
@@ -48,7 +51,11 @@ it('creates a source, shows its token once and imports only reviewed suggestions
               plan: preview.plan,
               results: [{ id: 'a'.repeat(12), container: 'app', status: 'created' }],
             }
-          : { created: 1, results: [{ id: 'a'.repeat(12), container: 'app', status: 'created' }] };
+          : {
+              created: 1,
+              plan: preview.plan,
+              results: [{ id: 'a'.repeat(12), container: 'app', status: 'created' }],
+            };
       return { ok: true, status: 200, json: async () => body };
     }),
   );
@@ -67,10 +74,18 @@ it('creates a source, shows its token once and imports only reviewed suggestions
   await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false));
   fireEvent.click(confirm);
   await waitFor(() => expect(onImported).toHaveBeenCalled());
-  const request = calls
+  const imports = calls
     .filter((call) => call.url.endsWith('/import'))
-    .map((call) => JSON.parse(call.body ?? '{}'))
-    .find((body) => !body.preview);
+    .map((call) => JSON.parse(call.body ?? '{}'));
+  // The server requires the configuration version even to evaluate a selection.
+  expect(imports.find((body) => body.preview)).toEqual({
+    ids: ['a'.repeat(12)],
+    overrides: {},
+    preview: true,
+    inventoryVersion: 2,
+    expectedVersion: 7,
+  });
+  const request = imports.find((body) => !body.preview);
   expect(request).toEqual({
     ids: ['a'.repeat(12)],
     overrides: {},
@@ -79,6 +94,12 @@ it('creates a source, shows its token once and imports only reviewed suggestions
     fingerprint: 'e'.repeat(64),
   });
 });
+
+/** The source list, the container state, or a rotated token. */
+function sourcesAnswer(sources: unknown[], url: string, init?: RequestInit) {
+  if (url.endsWith('/rotate') && init?.method === 'POST') return { token: 'new-synthetic-token' };
+  return url === '/api/discovery/state' ? noContainerState : { sources };
+}
 
 it('requires an explicit dialog before rotating and cannot rotate a revoked source', async () => {
   setLocale('pt-BR');
@@ -89,10 +110,7 @@ it('requires an explicit dialog before rotating and cannot rotate a revoked sour
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => ({
     ok: true,
     status: 200,
-    json: async () =>
-      url.endsWith('/rotate') && init?.method === 'POST'
-        ? { token: 'new-synthetic-token' }
-        : { sources },
+    json: async () => sourcesAnswer(sources, url, init),
   }));
   vi.stubGlobal('fetch', fetchMock);
   render(<PushSources onImported={() => {}} />);
@@ -137,7 +155,7 @@ it('turns container state on for one remote source and shows that nothing arrive
     if (init?.method === 'PUT') shared = true;
     const body =
       url === '/api/discovery/state'
-        ? { sources: shared ? [{ id, receivedAt: null }] : [] }
+        ? { ...noContainerState, sources: shared ? [{ id, receivedAt: null }] : [] }
         : { sources: [{ id, name: 'NAS', revoked: 0, receivedAt: null, stale: false }] };
     return { ok: true, status: init?.method === 'PUT' ? 204 : 200, json: async () => body };
   });
@@ -199,6 +217,7 @@ function stubAgentChecks() {
   let accepted = false;
   const answer = (url: string, method: string): { status: number; body: unknown } => {
     if (url === '/api/discovery/sources') return { status: 200, body: { sources: [branch] } };
+    if (url === '/api/discovery/state') return { status: 200, body: noContainerState };
     if (method === 'GET') return { status: 200, body: checksBody(accepted) };
     accepted = true;
     return { status: 201, body: { monitorId: 5 } };

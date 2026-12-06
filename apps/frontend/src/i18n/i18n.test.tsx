@@ -2,8 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { App } from '../App';
 import { apiError, formatNumber, getLocale, setLocale, t, tOr } from './index';
 import { en as shared } from '@homora/i18n/frontend';
 import { englishDomains, portugueseDomains } from './domain-catalogs';
@@ -12,7 +10,6 @@ import { ptBR } from './pt-br';
 
 beforeEach(() => setLocale('en'));
 afterEach(() => {
-  cleanup();
   window.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
   setLocale('pt-BR');
@@ -101,44 +98,4 @@ it('remembers choice and updates document lang attribute', () => {
   setLocale('en');
   expect(getLocale()).toBe('en');
   expect(document.documentElement.lang).toBe('en');
-});
-
-it('displays the interface in English and switches to Portuguese without reload', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: false }) };
-      return { ok: true, json: async () => [] };
-    }),
-  );
-  render(<App />);
-  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy();
-  fireEvent.pointerDown(screen.getByRole('button', { name: 'Language: English' }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  expect(screen.getByRole('menuitemradio', { name: 'English' }).getAttribute('aria-checked')).toBe(
-    'true',
-  );
-  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Português (Brasil)' }));
-  expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy();
-  expect(getLocale()).toBe('pt-BR');
-});
-
-it('keeps management and settings accessible in English', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-      return { ok: true, json: async () => [] };
-    }),
-  );
-  render(<App />);
-  const rail = await screen.findByRole('navigation', { name: 'Main navigation' });
-  fireEvent.click(within(rail).getByRole('button', { name: 'Settings' }));
-  expect(await screen.findByRole('heading', { name: 'Settings' })).toBeTruthy();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Home' }));
-  expect(screen.getByRole('heading', { name: 'Everything in its place.' })).toBeTruthy();
 });

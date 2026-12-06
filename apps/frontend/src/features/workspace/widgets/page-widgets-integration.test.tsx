@@ -27,6 +27,7 @@ it('shows a clock without querying a connection and opens a prefilled creation f
                   connectionId: null,
                   position: 0,
                   version: 1,
+                  size: 'normal',
                 },
               ]
             : [],
@@ -76,6 +77,7 @@ it('reorders a widget from its card menu', async () => {
     connectionId: null,
     position: id,
     version: 1,
+    size: 'normal',
   });
   const fetcher = vi.fn(
     async (url: string) =>
@@ -119,6 +121,7 @@ it('isolates a failed connection from a clock on the same page', async () => {
               connectionId: null,
               position: 0,
               version: 1,
+              size: 'normal',
             },
             {
               id: 2,
@@ -129,6 +132,7 @@ it('isolates a failed connection from a clock on the same page', async () => {
               connectionId: 2,
               position: 1,
               version: 1,
+              size: 'normal',
             },
           ]),
         );
@@ -158,6 +162,7 @@ it('removes a widget after confirmation without sending an empty JSON body', asy
     connectionId: null,
     position: 0,
     version: 1,
+    size: 'normal',
   };
   let removed = false;
   const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
@@ -202,6 +207,7 @@ it('adds another widget from the tile after the cards', async () => {
                     connectionId: null,
                     position: 0,
                     version: 1,
+                    size: 'normal',
                   },
                 ]
               : [],
@@ -229,6 +235,7 @@ it('reorders by dragging a card past another one', async () => {
     connectionId: null,
     position: id,
     version: 1,
+    size: 'normal',
   });
   const fetcher = vi.fn(
     async (url: string) =>
@@ -272,6 +279,7 @@ it('creates and edits a countdown with localized fields', async () => {
     connectionId: null,
     position: 0,
     version: 1,
+    size: 'normal',
   };
   const fetcher = vi.fn(
     async (url: string) =>
@@ -327,6 +335,7 @@ it('shows or hides past countdowns in English', async () => {
     connectionId: null,
     position: id,
     version: 1,
+    size: 'normal',
   });
   vi.stubGlobal(
     'fetch',
@@ -379,6 +388,7 @@ it('edits an existing note and preserves its text in the request', async () => {
     connectionId: null,
     position: 0,
     version: 1,
+    size: 'normal',
   };
   const fetcher = vi.fn(
     async (url: string) => new Response(JSON.stringify(url === '/api/page-widgets' ? [note] : [])),
@@ -410,6 +420,7 @@ it('edits an existing note and preserves its text in the request', async () => {
           name: 'Lab',
           connectionId: null,
           config: { text: 'Atualizada' },
+          size: 'normal',
         }),
       }),
     ),
@@ -434,6 +445,7 @@ it('isolates invalid note configuration', async () => {
                     connectionId: null,
                     position: 0,
                     version: 1,
+                    size: 'normal',
                   },
                 ]
               : [],

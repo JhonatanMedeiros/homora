@@ -73,7 +73,7 @@ function stubApi(options: {
     if (url.startsWith('/api/connections/2/resources')) {
       if (options.inventory === 'error')
         return { ok: false, json: async () => ({ code: 'unmapped' }) };
-      if (options.inventory === 'invalid') return ok({ nope: true });
+      if (options.inventory === 'invalid') return ok({ data: { nope: true } });
       return ok({
         data: { resources: options.inventory ?? resources },
         checkedAt: '2026-01-01T10:00:00Z',

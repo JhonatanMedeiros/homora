@@ -25,7 +25,7 @@ export function ImportPreview({ plan }: { plan: Plan }) {
       </Alert>
     );
   // A Summary widget the page already has is nothing to review.
-  const widgets = (plan.widgets ?? []).filter(
+  const widgets = plan.widgets.filter(
     (widget) => widget.status === 'new' || !isSummaryWidgetType(widget.type),
   );
   return (

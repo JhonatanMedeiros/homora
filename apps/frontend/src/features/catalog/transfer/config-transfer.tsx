@@ -125,7 +125,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
   const hasChanges = preview
     ? preview.plan.summary.newServices +
         preview.plan.summary.newGroups +
-        (preview.plan.summary.newWidgets ?? 0) >
+        preview.plan.summary.newWidgets >
       0
     : false;
   return (
@@ -241,7 +241,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
               </Button>
               <Button type="button" disabled={busy || !hasChanges} onClick={() => void apply()}>
                 {hasChanges
-                  ? `${t('transfer.apply')} (${preview.plan.summary.newServices + (preview.plan.summary.newWidgets ?? 0)})`
+                  ? `${t('transfer.apply')} (${preview.plan.summary.newServices + preview.plan.summary.newWidgets})`
                   : t('transfer.nothingToImport')}
               </Button>
             </CardFooter>

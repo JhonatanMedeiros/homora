@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
 
 const browser = vi.hoisted(() => ({ supported: true, startAuthentication: vi.fn() }));
 vi.mock('@simplewebauthn/browser', () => ({
@@ -33,9 +34,7 @@ function stub(
   let authenticated = false;
   const fetchMock = vi.fn(async (url: string) => {
     if (url === '/api/auth/status')
-      return new Response(
-        JSON.stringify({ configured: true, authenticated, passkey: { origins } }),
-      );
+      return new Response(JSON.stringify(authStatus({ authenticated, passkey: { origins } })));
     if (url === '/api/go/plex') return new Response('', { status: 404 });
     if (url === '/api/auth/passkey/generate-authenticate-options')
       return new Response(JSON.stringify({ challenge: 'abc' }));

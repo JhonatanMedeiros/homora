@@ -3,6 +3,7 @@ import { Toaster, toast } from 'sonner';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Discovery } from './discovery';
+import { importPlan } from '@/test-api-responses';
 
 beforeEach(() => {
   render(<Toaster />);
@@ -22,15 +23,15 @@ const found = {
     { id: 'aaaaaaaaaaa1', container: 'jellyfin', group: 'Media', url: 'http://192.168.1.10:8096/' },
     { id: 'aaaaaaaaaaa2', container: 'sonarr', group: 'Media', url: 'http://192.168.1.10:8989/' },
   ],
-  plan: {
+  plan: importPlan({
     groups: [{ name: 'Media', status: 'new' }],
     services: [
       { group: 'Media', name: 'jellyfin', url: 'http://192.168.1.10:8096/', status: 'new' },
       { group: 'Media', name: 'Sonarr', url: 'http://192.168.1.10:8989/', status: 'duplicate' },
     ],
     issues: [{ path: 'containers[3]', code: 'invalid-url', severity: 'error' }],
-    summary: { newGroups: 1, newServices: 1, duplicates: 1, errors: 1, warnings: 0 },
-  },
+    summary: { newGroups: 1, newServices: 1, duplicates: 1, errors: 1 },
+  }),
 };
 const ok = (body: unknown, status = 200) => ({
   ok: status < 400,

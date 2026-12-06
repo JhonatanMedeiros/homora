@@ -1,34 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import { discovery } from '@homora/contracts';
 import { InputError, errorBody, registerRoute } from '../../core/http/index.js';
-import { z } from 'zod';
 import type { createServiceConfiguration } from '../services/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
-import { fingerprintReview, importResults, overridesSchema, toOverrides } from './review.js';
+import { fingerprintReview, importResults, toOverrides } from './review.js';
 import { parseDocker } from './labels.js';
 import { type DockerSource } from './local.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
-
-const importSchema = z
-  .object({
-    ids: z
-      .array(z.string().regex(/^[0-9a-f]{12}$/))
-      .min(1)
-      .max(200),
-    keepPrivate: z.boolean().optional(),
-    expectedVersion: z.number().int().safe().nonnegative().optional(),
-    overrides: overridesSchema,
-    /** Evaluates the selection and edits without creating anything. */
-    preview: z.boolean().optional(),
-    /** From a previous preview; a different current evaluation rejects the confirmation. */
-    fingerprint: z
-      .string()
-      .regex(/^[0-9a-f]{64}$/)
-      .optional(),
-  })
-  .strict();
 
 /**
  * Docker discovery: `GET` lists suggestions from container labels (without persisting anything)
@@ -68,7 +48,7 @@ export function registerDiscoveryRoutes(
   // The overrides follow the label rules, so the server's schema checks the body.
   registerRoute(
     app,
-    { ...discovery.importLocal, body: importSchema },
+    discovery.importLocal,
     async ({ body, request, reply }) => {
       if (!docker) return reply.code(404).send(errorBody('discovery-disabled'));
 

@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@homora/device-contract": "workspace:*",
+    "@homora/integrations": "workspace:*",
     "@homora/shared": "workspace:*",
     "@homora/utils": "workspace:*",
     "@homora/widgets": "workspace:*",

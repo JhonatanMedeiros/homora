@@ -20,12 +20,22 @@ const preview: Preview = {
   version: 7,
   plan: {
     groups: [{ name: 'Casa', status: 'new' }],
+    pages: [],
+    widgets: [],
     services: [
       { group: 'Casa', name: 'Pi-hole', url: 'http://192.168.1.2/', status: 'new' },
       { group: 'Casa', name: 'Plex', url: 'http://localhost:32400/', status: 'duplicate' },
     ],
     issues: [{ path: 'groups[0].services[2]', code: 'invalid-url', severity: 'error' }],
-    summary: { newGroups: 1, newServices: 1, duplicates: 1, errors: 1, warnings: 0 },
+    summary: {
+      newGroups: 1,
+      newPages: 0,
+      newServices: 1,
+      newWidgets: 0,
+      duplicates: 1,
+      errors: 1,
+      warnings: 0,
+    },
   },
 };
 /** Calls other than the page list that the import dialog loads on its own. */
@@ -52,7 +62,8 @@ it('shows preview, reports skipped items, and only saves on confirmation', async
   const fetchMock = vi.fn(async (url: string) => ({
     ok: true,
     status: 200,
-    json: async () => (url.endsWith('preview') ? preview : { created: 1, plan: preview.plan }),
+    json: async () =>
+      url.endsWith('preview') ? preview : { created: 1, widgetsCreated: 0, plan: preview.plan },
   }));
   vi.stubGlobal('fetch', fetchMock);
   const onImported = vi.fn();
@@ -80,7 +91,8 @@ it('sends keepPrivate only when user checks the option', async () => {
   const fetchMock = vi.fn(async (url: string) => ({
     ok: true,
     status: 200,
-    json: async () => (url.endsWith('preview') ? preview : { created: 1, plan: preview.plan }),
+    json: async () =>
+      url.endsWith('preview') ? preview : { created: 1, widgetsCreated: 0, plan: preview.plan },
   }));
   vi.stubGlobal('fetch', fetchMock);
   render(<ConfigTransfer onImported={() => {}} />);
@@ -122,9 +134,19 @@ it('does not offer import when there is nothing new', async () => {
     version: 1,
     plan: {
       groups: [],
+      pages: [],
+      widgets: [],
       services: [],
       issues: [],
-      summary: { newGroups: 0, newServices: 0, duplicates: 0, errors: 0, warnings: 0 },
+      summary: {
+        newGroups: 0,
+        newPages: 0,
+        newServices: 0,
+        newWidgets: 0,
+        duplicates: 0,
+        errors: 0,
+        warnings: 0,
+      },
     },
   };
   vi.stubGlobal(
@@ -141,7 +163,8 @@ it('sends selected source, regenerates preview on format switch, and hides priva
   const fetchMock = vi.fn(async (url: string) => ({
     ok: true,
     status: 200,
-    json: async () => (url.endsWith('preview') ? preview : { created: 1, plan: preview.plan }),
+    json: async () =>
+      url.endsWith('preview') ? preview : { created: 1, widgetsCreated: 0, plan: preview.plan },
   }));
   vi.stubGlobal('fetch', fetchMock);
   render(<ConfigTransfer onImported={() => {}} />);
@@ -164,9 +187,19 @@ it('says a broken file cannot be imported instead of previewing zero cards', asy
     version: 1,
     plan: {
       groups: [],
+      pages: [],
+      widgets: [],
       services: [],
       issues: [{ code: 'invalid-syntax', severity: 'error', path: '' }],
-      summary: { newGroups: 0, newServices: 0, duplicates: 0, errors: 1, warnings: 0 },
+      summary: {
+        newGroups: 0,
+        newPages: 0,
+        newServices: 0,
+        newWidgets: 0,
+        duplicates: 0,
+        errors: 1,
+        warnings: 0,
+      },
     },
   };
   vi.stubGlobal(

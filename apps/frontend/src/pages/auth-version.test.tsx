@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { AuthPage } from './auth-page';
+import { healthStatus } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -16,7 +17,7 @@ it.each([false, true])(
       vi
         .fn()
         .mockResolvedValue(
-          new Response(JSON.stringify({ version: '0.1.0', releaseTag: 'v0.1.0' })),
+          new Response(JSON.stringify(healthStatus({ version: '0.1.0', releaseTag: 'v0.1.0' }))),
         ),
     );
     render(
@@ -40,7 +41,9 @@ it('shows an unlinked version for builds without a release tag', async () => {
       .fn()
       .mockResolvedValue(
         new Response(
-          JSON.stringify({ version: '0.1.0', releaseTag: null, commit: 'a1b2c3d4e5f6' }),
+          JSON.stringify(
+            healthStatus({ version: '0.1.0', releaseTag: null, commit: 'a1b2c3d4e5f6' }),
+          ),
         ),
       ),
   );

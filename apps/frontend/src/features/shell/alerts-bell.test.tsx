@@ -25,6 +25,7 @@ it('shows unread events and marks one read without opening the service', async (
           {
             id: 1,
             serviceId: 5,
+            incidentId: null,
             serviceName: 'Example',
             kind: 'down',
             confirmedAt: 1700000000000,
@@ -88,6 +89,7 @@ it('shows deleted services without a link and marks all notifications as read', 
             {
               id: 1,
               serviceId: null,
+              incidentId: null,
               serviceName: 'Removed',
               kind: 'up',
               confirmedAt: 1700000000000,
@@ -147,6 +149,7 @@ it('tells the opener when an event comes from a probe', async () => {
               {
                 id: 1,
                 serviceId: 9,
+                incidentId: null,
                 serviceName: 'Internet',
                 kind: 'down',
                 confirmedAt: 1700000000000,
@@ -181,6 +184,7 @@ it('opens the service and marks the notification as read from the row', async ()
             {
               id: 7,
               serviceId: 3,
+              incidentId: null,
               serviceName: 'Tetto',
               kind: 'up',
               confirmedAt: 1700000000000,
@@ -219,6 +223,7 @@ it('names a probe event as a probe', async () => {
               {
                 id: 1,
                 serviceId: 9,
+                incidentId: null,
                 serviceName: 'Internet',
                 kind: 'up',
                 confirmedAt: 1700000000000,
@@ -245,6 +250,7 @@ function stubMeasurement(serviceName: string, reason: string) {
   const item = {
     id: 1,
     serviceId: null,
+    incidentId: null,
     serviceName,
     kind: 'measurement-down',
     confirmedAt: 1700000000000,
