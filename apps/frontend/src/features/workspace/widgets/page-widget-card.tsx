@@ -1,19 +1,7 @@
-import { pageWidgets } from '@homora/contracts';
-import { api } from '@/lib/api-client';
-import { MoreHorizontal } from 'lucide-react';
-import { Button } from '@homora/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from '@homora/ui/dropdown-menu';
 import { cn } from '@homora/ui/lib/utils';
 import { CardWidgets } from './card-widgets';
+import { PageWidgetMenu } from './page-widget-menu';
+import { savePageWidget } from './page-widget-requests';
 import { WidgetErrorBoundary } from './widget-error-boundary';
 import { WidgetHost } from './widget-host';
 import { useWidgetMonitoring } from './use-widget-monitoring';
@@ -127,16 +115,13 @@ export function PageWidgetCard({
   };
   const movePage = (target: number) =>
     void change(() =>
-      api.request(pageWidgets.update, {
-        params: { id: String(item.id) },
-        body: {
-          pageId: target,
-          type: item.type,
-          name: item.name,
-          connectionId: item.connectionId,
-          config: ui ? item.config : {},
-          size: item.size,
-        },
+      savePageWidget(item.id, {
+        pageId: target,
+        type: item.type,
+        name: item.name,
+        connectionId: item.connectionId,
+        config: ui ? item.config : {},
+        size: item.size,
       }),
     );
   if (!showHidden && item.version === 1 && ui?.isHidden?.(item.config, visibilityNow)) return null;
@@ -203,59 +188,18 @@ export function PageWidgetCard({
           <CardWidgets widgets={[state]} />
         )}
       </WidgetErrorBoundary>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
-            aria-label={t('pageWidgets.options', { name: displayName })}
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuItem disabled={item.version !== 1} onSelect={edit}>
-            {t('common.edit')}
-          </DropdownMenuItem>
-          {pages.length > 1 && (
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>{t('pageWidgets.movePage')}</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                {pages
-                  .filter((page) => page.id !== item.pageId)
-                  .map((page) => (
-                    <DropdownMenuItem
-                      key={page.id}
-                      disabled={item.version !== 1 || fullPages.has(page.id)}
-                      onSelect={() => movePage(page.id)}
-                    >
-                      {page.name}
-                    </DropdownMenuItem>
-                  ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          )}
-          {current.length > 1 && (
-            <>
-              <DropdownMenuItem disabled={index === 0} onSelect={() => reorder(item.id, index - 1)}>
-                {t('pageWidgets.moveBefore')}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={index === current.length - 1}
-                onSelect={() => reorder(item.id, index + 1)}
-              >
-                {t('pageWidgets.moveAfter')}
-              </DropdownMenuItem>
-            </>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(item)}>
-            {t('common.remove')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <PageWidgetMenu
+        item={item}
+        displayName={displayName}
+        pages={pages}
+        fullPages={fullPages}
+        index={index}
+        count={current.length}
+        onEdit={edit}
+        onMovePage={movePage}
+        onReorder={(to) => reorder(item.id, to)}
+        onRemove={() => setRemoving(item)}
+      />
     </div>
   );
 }

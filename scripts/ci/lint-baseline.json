@@ -81,9 +81,6 @@
     "apps/frontend/src/features/topology/host-suggestions-panel.tsx": 1,
     "apps/frontend/src/features/topology/host-view.tsx": 1,
     "apps/frontend/src/features/topology/use-host-map-state.tsx": 1,
-    "apps/frontend/src/features/workspace/health.ts": 1,
-    "apps/frontend/src/features/workspace/summary/summary-renderers.tsx": 1,
-    "apps/frontend/src/features/workspace/widgets/page-widget-card.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,
     "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
@@ -102,7 +99,6 @@
   "react(only-export-components)": {
     "apps/frontend/src/features/catalog/type-chip.tsx": 2,
     "apps/frontend/src/features/monitoring/health-figures.tsx": 2,
-    "apps/frontend/src/features/workspace/summary/summary-renderers.tsx": 1,
     "apps/frontend/src/features/workspace/widgets/widget-host.tsx": 6,
     "clients/mobile/src/app/_layout.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,

@@ -1,0 +1,67 @@
+import { ProbableCauses } from '@/features/monitoring/probable-causes';
+import { NothingToDo, SlowList, SummaryCard } from '@/features/workspace/summary-cards';
+import { t } from '@/i18n';
+import type { SummaryView } from './summary-content';
+import type { Drawing } from './summary-drawing';
+import { Empty } from './summary-empty';
+
+/** What needs a look now: what is down, what is slow, or that there is nothing to do. */
+export const renderAttention: (drawing: Drawing) => SummaryView = ({
+  data,
+  sources,
+  health,
+  area,
+  openEntry,
+  navigate,
+}) => {
+  const { downNow, summary, quietNow } = health;
+  const calm = !summary.measurement && downNow.length === 0 && summary.slow.length === 0;
+  const title = t('homeview.attention');
+  return {
+    fit: true,
+    title,
+    // About a row per thing to say; the widget grows if that is not enough.
+    rows: calm ? 2 : downNow.length + (summary.slow.length > 0 ? 2 : 0) + 2,
+    node: summary.measurement ? (
+      <Empty
+        title={title}
+        text={`${summary.title}. ${summary.subtitle}`}
+        action={{
+          label: t('banner.measurement.action'),
+          onClick: () => navigate('/manage/integrations'),
+        }}
+      />
+    ) : downNow.length > 0 ? (
+      <>
+        <ProbableCauses
+          alwaysOpen
+          down={downNow.filter((service) => !quietNow(service.id))}
+          quiet={downNow.filter((service) => quietNow(service.id))}
+          incidents={sources.overview?.open}
+          impacts={area.model.impacts}
+          onOpen={(service) => openEntry(service.id)}
+          onAcknowledge={(members, minutes) => void area.actions.acknowledge(members, minutes)}
+          onShowAgain={(members) => void sources.attention.clear(members.map((item) => item.id))}
+        />
+        {summary.slow.length > 0 && (
+          <SummaryCard title={t('homeview.attention.slow')}>
+            <SlowList lines={summary.slow} />
+          </SummaryCard>
+        )}
+      </>
+    ) : (
+      <SummaryCard title={title}>
+        {summary.slow.length === 0 ? (
+          <NothingToDo certain={!data.statusError && summary.unknown === 0} />
+        ) : (
+          <>
+            <h3 className="text-xs font-medium text-muted-foreground">
+              {t('homeview.attention.slow')}
+            </h3>
+            <SlowList lines={summary.slow} />
+          </>
+        )}
+      </SummaryCard>
+    ),
+  };
+};

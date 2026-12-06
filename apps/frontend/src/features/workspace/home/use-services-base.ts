@@ -1,7 +1,7 @@
 import { useServicePageActions } from '@/features/workspace/use-service-page-actions';
 import { useState } from 'react';
 import { useDependencies } from '@/features/topology/use-dependencies';
-import { useHealthSources } from '@/features/workspace/health';
+import { useHealthSources } from '@/features/workspace/use-health-sources';
 import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
 import { useServiceEditor } from '@/features/catalog/use-service-editor';
 import { useServiceGroups } from '@/features/workspace/use-service-groups';
