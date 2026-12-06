@@ -3,7 +3,8 @@ import { toast } from 'sonner';
 import type { Service } from '@homora/shared';
 import { t } from '@/i18n';
 import { parseDiff, type Proposal } from './agent-model';
-import { BatchItem, ProposalCard } from './proposal-card';
+import { BatchItem } from './batch-item';
+import { ProposalCard } from './proposal-card';
 import { ProposalRow } from './proposal-row';
 import type { useAgentWorkspace } from './use-agent-workspace';
 
