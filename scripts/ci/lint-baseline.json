@@ -71,8 +71,6 @@
     "apps/frontend/src/features/monitoring/service-uptime.tsx": 1,
     "apps/frontend/src/features/settings/account/oidc-config-form.tsx": 1,
     "apps/frontend/src/features/settings/account/oidc-panel-sections.tsx": 1,
-    "apps/frontend/src/features/settings/account/passkeys-form.tsx": 1,
-    "apps/frontend/src/features/settings/account/two-factor-form.tsx": 1,
     "apps/frontend/src/features/settings/appearance-advanced-settings.tsx": 1,
     "apps/frontend/src/features/settings/pages-settings.tsx": 1,
     "apps/frontend/src/features/shell/account-menu.tsx": 1,
