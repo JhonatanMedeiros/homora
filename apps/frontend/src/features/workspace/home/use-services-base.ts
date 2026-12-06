@@ -1,16 +1,8 @@
 import { useServicePageActions } from '@/features/workspace/use-service-page-actions';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState } from 'react';
 import { useDependencies } from '@/features/topology/use-dependencies';
-import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { useHealthSources } from '@/features/workspace/health';
 import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
-import { useSearchParam } from '@/hooks/use-search-param';
-import { useMinWidth } from '@/hooks/use-min-width';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { useTags } from '@/features/catalog/use-tags';
-import { useTopBar } from '@/hooks/use-top-bar';
-import { useCardWidgets } from '@/features/workspace/widgets/use-card-widgets';
-import { useResourceLinks } from '@/features/integrations/use-resource-links';
 import { useServiceEditor } from '@/features/catalog/use-service-editor';
 import { useServiceGroups } from '@/features/workspace/use-service-groups';
 import { useServicePageModel } from '@/features/workspace/use-service-page-model';
@@ -19,6 +11,7 @@ import {
   type FocusRequest,
 } from '@/features/workspace/use-service-page-focus';
 import type { useServices } from '@/features/catalog/use-services';
+import { useServicesPreferences } from './use-services-preferences';
 
 /** What the Services view is given by its route. */
 export type ServicesScreenProps = {
@@ -54,22 +47,24 @@ export function useServicesBase({
   const { activePageId } = data;
   // Group view shows one page at a time; Host and Map views show every page.
   const paged = pages.length > 1;
-  const cardWidgets = useCardWidgets();
-  const resourceLinks = useResourceLinks();
-  const [resourceReview, setResourceReview] = useState<number | null>(null);
-  const [topBar] = useTopBar();
-  const mobile = useIsMobile();
-  const viewPrefs = useViewPreferences();
+  const {
+    cardWidgets,
+    resourceLinks,
+    resourceReview,
+    setResourceReview,
+    topBar,
+    mobile,
+    viewPrefs,
+    wide,
+    tagMap,
+    reloadTags,
+    tagFilter,
+    setTagFilter,
+  } = useServicesPreferences();
   const { view, setView, arrange, setArrange, showDescriptions, setShowDescriptions } = viewPrefs;
   const { uptimeRange, setUptimeRange, problemsFirst, widgetRail } = viewPrefs;
-  const wide = useMinWidth(1280);
   const sources = useHealthSources(uptimeRange);
   const { overview } = sources;
-  const { tags: tagMap, reload: reloadTags } = useTags();
-  // The tag lives in the URL with the other filters, so a link opens the same cards.
-  const [tagFilter, setTagParam] = useSearchParam('tag');
-  const setTagFilter: Dispatch<SetStateAction<string | null>> = (next) =>
-    setTagParam(typeof next === 'function' ? next(tagFilter) : next);
   const ownBrowse = useBrowseState(activePageId);
   const browse = sharedBrowse ?? ownBrowse;
   const { statusFilter, selected, setSelected, favoritesOnly } = browse;
