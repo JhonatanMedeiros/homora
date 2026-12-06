@@ -1,0 +1,58 @@
+import { LoadErrorAlert } from '@/components/load-error-alert';
+import { SectionSkeleton } from '@/components/skeletons';
+import { ServicesEmpty } from '@/features/catalog/services-empty';
+import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
+import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
+import { t } from '@/i18n';
+import { HealthPill } from '@/features/workspace/health-pill';
+import type { useHomeArea } from '@/features/workspace/use-home-area';
+import type { useServices } from '@/features/catalog/use-services';
+
+type Area = ReturnType<typeof useHomeArea>;
+
+/** The health pill and what stands between the person and the widgets: alerts, setup, loading. */
+export function HomeHeader({
+  data,
+  area,
+  range,
+  ready,
+  empty,
+  navigate,
+  onService,
+  onProbes,
+}: {
+  data: ReturnType<typeof useServices>;
+  area: Area;
+  range: Parameters<typeof HealthPill>[0]['range'];
+  ready: boolean;
+  empty: boolean;
+  navigate: (path: string, replace?: boolean) => void;
+  onService: (id: number) => void;
+  onProbes: () => void;
+}) {
+  const { sources, model, health, actions } = area;
+  return (
+    <>
+      <HealthPill
+        data={data}
+        sources={sources}
+        health={health}
+        impacts={model.impacts}
+        range={range}
+        onService={onService}
+        onProbes={onProbes}
+        onConnections={() => navigate('/manage/integrations')}
+        onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
+      />
+      <StaleStatusAlert data={data} />
+      {ready && <OnboardingCard navigate={navigate} />}
+      {data.loadError && (
+        <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
+      )}
+      {!data.loaded && !data.loadError && <SectionSkeleton label={t('common.loading')} />}
+      {empty && (
+        <ServicesEmpty hasServices={false} onAdd={() => navigate('/manage/services/new')} />
+      )}
+    </>
+  );
+}
