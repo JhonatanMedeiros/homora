@@ -67,7 +67,6 @@
     "apps/frontend/src/features/topology/host-picker.tsx": 1,
     "apps/frontend/src/features/topology/host-suggestions-panel.tsx": 1,
     "apps/frontend/src/features/topology/host-view.tsx": 1,
-    "apps/frontend/src/features/topology/use-host-map-state.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,
     "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
