@@ -1,5 +1,3 @@
-import { toast } from 'sonner';
-import { useState, type FormEvent } from 'react';
 import { MAINTENANCE_NOTE_MAX, type Service } from '@homora/shared';
 import { FormError } from '@/components/form-error';
 import { Button } from '@homora/ui/button';
@@ -14,11 +12,9 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Spinner } from '@homora/ui/spinner';
-import { maintenance } from '@homora/contracts';
 import { t } from '@/i18n';
-import { api, explained } from '@/lib/api-client';
-import { fromLocalInput, toLocalInput, validWindow } from '@/features/monitoring/maintenance-view';
 import { MaintenanceReview } from './maintenance-review';
+import { useMaintenanceForm } from './use-maintenance-form';
 
 export function MaintenanceDialog({
   open,
@@ -35,43 +31,8 @@ export function MaintenanceDialog({
   onOpenChange: (open: boolean) => void;
   onScheduled: () => void;
 }) {
-  // Starts at the next quarter hour and lasts an hour: the common case needs no typing.
-  const [initial] = useState(() => Math.ceil(Date.now() / 900_000) * 900_000);
-  const [start, setStart] = useState(() => toLocalInput(initial));
-  const [end, setEnd] = useState(() => toLocalInput(initial + 3_600_000));
-  const [note, setNote] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const startsAt = fromLocalInput(start);
-    const endsAt = fromLocalInput(end);
-    if (!validWindow(startsAt, endsAt)) {
-      setError(t('maint.invalid'));
-      return;
-    }
-    setSaving(true);
-    setError('');
-    try {
-      await explained(
-        api.request(maintenance.create, {
-          params: { id: serviceId },
-          body: { startsAt, endsAt, note: note.trim() },
-        }),
-        t('maint.error'),
-      );
-      toast.success(t('maint.scheduled'));
-      onScheduled();
-      onOpenChange(false);
-    } catch (failure) {
-      const message = failure instanceof Error ? failure.message : t('maint.error');
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
-  }
+  const { start, setStart, end, setEnd, note, setNote, error, saving, submit, startsAt, endsAt } =
+    useMaintenanceForm({ serviceId, onScheduled, onOpenChange });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -119,8 +80,8 @@ export function MaintenanceDialog({
           <MaintenanceReview
             serviceId={serviceId}
             services={services}
-            startsAt={fromLocalInput(start)}
-            endsAt={fromLocalInput(end)}
+            startsAt={startsAt}
+            endsAt={endsAt}
           />
           <FormError>{error}</FormError>
           <DialogFooter>

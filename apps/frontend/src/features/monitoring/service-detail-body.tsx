@@ -1,0 +1,27 @@
+import { MaintenancePanel } from './maintenance-panel';
+import { DetailChecks } from './service-detail-checks';
+import { DetailFigures } from './service-detail-figures';
+import { DetailIncidents } from './service-detail-incidents';
+import { DetailLatency } from './service-detail-latency';
+import { DetailPatterns } from './service-detail-patterns';
+import type { serviceDetailModel } from './service-detail-model';
+
+/** What a service's page shows under its heading: numbers, latency, patterns, incidents, checks. */
+export function DetailBody({ screen }: { screen: ReturnType<typeof serviceDetailModel> }) {
+  const { detail, setMaintenanceVersion, now } = screen;
+  return (
+    <>
+      <DetailFigures screen={screen} />
+      <DetailLatency screen={screen} />
+      <DetailPatterns screen={screen} />
+      <DetailIncidents screen={screen} />
+      <MaintenancePanel
+        windows={detail.maintenance}
+        failed={detail.maintenanceFailed}
+        now={now}
+        onChanged={() => setMaintenanceVersion((value) => value + 1)}
+      />
+      <DetailChecks screen={screen} />
+    </>
+  );
+}
