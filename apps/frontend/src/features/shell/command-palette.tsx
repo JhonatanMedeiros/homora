@@ -148,7 +148,11 @@ export function CommandPalette(props: Props) {
                     .sort(
                       (a, b) => Number(b.id === ai.destination) - Number(a.id === ai.destination),
                     )
-                    .map((item) => ({ ...item, url: buildSearchUrl(item.template, parsed.text) }))
+                    .map((item) =>
+                      Object.assign({}, item, {
+                        url: buildSearchUrl(item.template, parsed.text),
+                      }),
+                    )
                 : [],
             aiText: parsed.text,
           }}

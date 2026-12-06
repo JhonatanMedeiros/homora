@@ -101,7 +101,9 @@ it('creates a page and pins the selected service only after one human review', a
     expect(
       f.db.prepare("SELECT action FROM audit_events WHERE action='page-update'").get(),
     ).toBeTruthy();
-    expect(() => f.proposals.decideBatch(batch.batchId, true, 'synthetic-reviewer')).toThrow();
+    expect(() => f.proposals.decideBatch(batch.batchId, true, 'synthetic-reviewer')).toThrow(
+      'Proposal is unavailable',
+    );
   } finally {
     await f.close();
   }

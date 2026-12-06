@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { MapPositions } from '@/features/topology/map-arrange';
 import type { MapGroupBy } from '@/features/topology/host-map-toolbar';
+import { findLast } from '@homora/utils';
 
 const HISTORY = 30;
 const key = (groupBy: MapGroupBy) => `homora-map-positions-${groupBy}`;
@@ -51,7 +52,7 @@ export function useHostMapArrangement(groupBy: MapGroupBy) {
     setHistory((steps) => [...steps, { groupBy, positions: saved[groupBy] }].slice(-HISTORY));
     apply(groupBy, positions);
   };
-  const last = history.filter((step) => step.groupBy === groupBy).at(-1);
+  const last = findLast(history, (step) => step.groupBy === groupBy);
   const undo = () => {
     if (!last) return;
     setDraft(null);

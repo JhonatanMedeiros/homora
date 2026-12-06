@@ -81,6 +81,13 @@ function transportError(error: unknown): OmadaError {
 /** These failures affect every section, so they fail the whole observation. */
 const isFatal = (error: OmadaError) =>
   error.kind === 'auth' || error.kind === 'rate-limited' || error.kind === 'certificate';
+const settle = async <T>(task: () => Promise<T>): Promise<T | OmadaError> => {
+  try {
+    return await task();
+  } catch (error) {
+    return transportError(error);
+  }
+};
 
 const verified = new WeakMap<IntegrationTransport, Set<string>>();
 
@@ -219,13 +226,6 @@ export function createOmadaAdapter(
       const alertPath =
         `${site}/logs/alerts?page=1&pageSize=${ALERT_PAGE_SIZE}` +
         `&filters.timeStart=${window.start}&filters.timeEnd=${window.end}&filters.resolved=false`;
-      const settle = async <T>(task: () => Promise<T>): Promise<T | OmadaError> => {
-        try {
-          return await task();
-        } catch (error) {
-          return transportError(error);
-        }
-      };
       const [clients, collection, deviceResult, alerts] = await Promise.all([
         settle(() =>
           read(config, `${site}/clients?page=1&pageSize=1`, SMALL_BODY, (body) =>
@@ -244,7 +244,7 @@ export function createOmadaAdapter(
         (value): value is OmadaError => value instanceof OmadaError,
       );
       // Credentials, TLS and rate limits are fatal for every section: never a partial success.
-      const fatal = failures.find(isFatal);
+      const fatal = failures.find((error) => isFatal(error));
       if (fatal) throw fatal;
 
       const unavailable: OmadaUnavailable = {};

@@ -24,7 +24,7 @@ const routes = {
   alerts: fixture('omada/alerts.json'),
   collection: fixture('omada/history-enable.json'),
 };
-const routed = { __routes: routes };
+const routed = { routeTable: routes };
 export function routeOf(path: string) {
   if (path.includes('/logs/alerts')) return 'alerts';
   if (path.includes('/devices')) return 'devices';
@@ -36,9 +36,9 @@ const create = (transport: FakeTransport) =>
   createOmadaAdapter(
     async (request) => {
       const response = await transport(request);
-      const body = response.body as { __routes?: Record<string, unknown> } | null;
-      return response.status === 200 && body?.__routes
-        ? { status: 200, body: body.__routes[routeOf(request.path)] }
+      const body = response.body as { routeTable?: Record<string, unknown> } | null;
+      return response.status === 200 && body?.routeTable
+        ? { status: 200, body: body.routeTable[routeOf(request.path)] }
         : response;
     },
     (code) => new Error(code),

@@ -9,7 +9,9 @@ import { createApp } from '../../app.js';
 import { summarizeProxmox } from '@homora/integrations/proxmox/summary';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 
 afterEach(() => vi.restoreAllMocks());
 

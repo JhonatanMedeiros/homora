@@ -104,14 +104,15 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
       const hosts = selectHosts();
       const external = selectExternal();
       const links = selectLinks();
-      return selectServices().map((row) => ({
-        ...row,
-        allowPrivate: Boolean(row.allowPrivate),
-        checkInsecure: Boolean(row.checkInsecure),
-        host: hosts.get(row.id) ?? null,
-        hostExternal: external.has(row.id) && !hosts.has(row.id),
-        links: links.get(row.id) ?? [],
-      }));
+      return selectServices().map((row) =>
+        Object.assign({}, row, {
+          allowPrivate: Boolean(row.allowPrivate),
+          checkInsecure: Boolean(row.checkInsecure),
+          host: hosts.get(row.id) ?? null,
+          hostExternal: external.has(row.id) && !hosts.has(row.id),
+          links: links.get(row.id) ?? [],
+        }),
+      );
     },
     listLinkTypes: linkConfiguration.listTypes,
     createLinkType: linkConfiguration.createType,
@@ -141,11 +142,14 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
     version: store.version,
     configHash() {
       return hash(
-        selectServices('id').map(({ checkUrl, checkInsecure, ...service }) => ({
-          ...service,
-          ...(checkUrl ? { checkUrl } : {}),
-          ...(checkInsecure ? { checkInsecure: true } : {}),
-        })),
+        selectServices('id').map(({ checkUrl, checkInsecure, ...service }) =>
+          Object.assign(
+            {},
+            service,
+            checkUrl ? { checkUrl } : {},
+            checkInsecure ? { checkInsecure: true } : {},
+          ),
+        ),
       );
     },
     transaction,

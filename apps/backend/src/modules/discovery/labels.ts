@@ -135,10 +135,10 @@ export function parseDocker(
   const reported = new Set<string>();
   for (const issue of parsed.issues) {
     const index = /^containers\[(\d+)\]/.exec(issue.path)?.[1];
-    const owner = index === undefined ? undefined : seen.get(Number(index));
-    if (issue.severity !== 'error' || !owner || reported.has(owner.id)) continue;
-    reported.add(owner.id);
-    rejected.push({ ...owner, code: issue.code });
+    const source = index === undefined ? undefined : seen.get(Number(index));
+    if (issue.severity !== 'error' || !source || reported.has(source.id)) continue;
+    reported.add(source.id);
+    rejected.push({ ...source, code: issue.code });
   }
   return { parsed, entries, scanned: containers.length, skipped, skippedTotal, rejected };
 }

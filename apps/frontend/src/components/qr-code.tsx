@@ -1,3 +1,5 @@
+// The published types are `export =`, so the callable value is the default import.
+// oxlint-disable-next-line import/no-named-as-default
 import qrcode from 'qrcode-generator';
 
 /** QR code drawn as SVG. Always dark on white: scanners need the contrast in any theme. */

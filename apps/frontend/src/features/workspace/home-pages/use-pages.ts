@@ -58,9 +58,10 @@ export function usePages(enabled = true) {
 
   useEffect(() => {
     if (!enabled) return;
-    // Initial load of server data.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void reload();
+    // State is set only after the response. Awaiting the reload keeps that update out of this effect.
+    void (async () => {
+      await reload();
+    })();
   }, [enabled, reload]);
 
   const add = (name: string, onCreated?: (id: number) => void) => {

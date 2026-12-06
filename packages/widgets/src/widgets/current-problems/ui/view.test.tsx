@@ -11,7 +11,10 @@ const translate = (key: string, params?: Record<string, string | number>) =>
     (text, [name, value]) => text.replace(`{${name}}`, String(value)),
     (en as Record<string, string>)[key] ?? key,
   );
-const renderView = (reading: MonitoringProblemsReading, openMonitor = vi.fn()) =>
+const renderView = (
+  reading: MonitoringProblemsReading,
+  openMonitor = vi.fn<(id: number, hasService: boolean) => void>(),
+) =>
   render(
     <WidgetHostProvider
       value={{
@@ -20,7 +23,7 @@ const renderView = (reading: MonitoringProblemsReading, openMonitor = vi.fn()) =
         openMonitor,
         monitoring: {
           readSummary: async () => {
-            throw Error();
+            throw new Error();
           },
           readScopes: async () => ({ pages: [], groups: [] }),
         },
@@ -56,7 +59,7 @@ const ready = (): MonitoringProblemsReading => ({
 });
 afterEach(cleanup);
 it('renders a semantic list, count, unmeasured line and accessible button opening the service', () => {
-  const open = vi.fn();
+  const open = vi.fn<(id: number, hasService: boolean) => void>();
   renderView(ready(), open);
   expect(screen.getByRole('list')).toBeTruthy();
   expect(screen.getByText('Showing 1 of 3')).toBeTruthy();
@@ -74,7 +77,7 @@ it('shows loading, empty, stale and error independently', () => {
   expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
   view.unmount();
   const reading = ready();
-  if (reading.status !== 'ready') throw Error();
+  if (reading.status !== 'ready') throw new Error();
   reading.data.items = [];
   reading.data.total = 0;
   reading.stale = true;
@@ -90,7 +93,7 @@ it('shows loading, empty, stale and error independently', () => {
 
 it('identifies the time for a degraded monitor as an observed age', () => {
   const reading = ready();
-  if (reading.status !== 'ready') throw Error();
+  if (reading.status !== 'ready') throw new Error();
   reading.data.items[0] = { ...reading.data.items[0]!, state: 'degraded', latencyMs: 1800 };
   renderView(reading);
   expect(screen.getByText(/Latency 1,800 ms above limit/)).toBeTruthy();

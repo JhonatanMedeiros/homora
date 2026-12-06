@@ -5,13 +5,15 @@ import { FeedSourceError, WidgetHostProvider, type FeedData } from '../../../ui/
 import { defaultRssFeedConfig, type RssFeedConfig } from '../definition.js';
 import { Editor, RssFeedContent, RssFeedView, widgetUI } from './index.js';
 
+type ReadFeed = (contract: string, params: unknown, signal: AbortSignal) => Promise<FeedData>;
+
 afterEach(cleanup);
 
 function renderWithHost(
   ui: React.ReactNode,
   options: {
     wide?: boolean;
-    readSource?: (contract: string, params: unknown, signal: AbortSignal) => Promise<FeedData>;
+    readSource?: ReadFeed;
   } = {},
 ) {
   return render(
@@ -72,7 +74,7 @@ describe('rss-feed UI', () => {
       limit: 5,
       allowPrivateNetwork: false,
     };
-    const readSource = vi.fn().mockResolvedValueOnce({
+    const readSource = vi.fn<ReadFeed>().mockResolvedValueOnce({
       feedTitle: 'Homelab Blog',
       fetchedAt: Date.UTC(2026, 10, 17, 12, 0),
       stale: true,
@@ -108,7 +110,9 @@ describe('rss-feed UI', () => {
   });
 
   it('shows policy-blocked state when readSource throws FeedSourceError(policy-blocked)', async () => {
-    const readSource = vi.fn().mockRejectedValue(new FeedSourceError('policy-blocked', 'Blocked'));
+    const readSource = vi
+      .fn<ReadFeed>()
+      .mockRejectedValue(new FeedSourceError('policy-blocked', 'Blocked'));
     renderWithHost(
       <RssFeedView
         config={{
@@ -127,7 +131,7 @@ describe('rss-feed UI', () => {
   });
 
   it('edits configuration and gates submit on valid config', () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(config: RssFeedConfig) => void>();
     renderWithHost(<Editor config={defaultRssFeedConfig} onChange={onChange} />);
 
     fireEvent.change(screen.getByLabelText('rssWidget.feedUrl'), {

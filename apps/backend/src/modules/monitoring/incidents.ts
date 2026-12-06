@@ -333,7 +333,7 @@ export function createIncidentStore(
         .orderBy(desc(serviceIncidents.id))
         .limit(limit + 1)
         .all();
-      const incidents = rows.slice(0, limit).map(toIncident);
+      const incidents = rows.slice(0, limit).map((row) => toIncident(row));
       return { incidents, nextBefore: rows.length > limit ? (incidents.at(-1)?.id ?? null) : null };
     },
 
@@ -362,10 +362,10 @@ export function createIncidentStore(
         )
         .limit(limit)
         .all()
-        .map(toIncident);
+        .map((row) => toIncident(row));
     },
 
-    find(serviceId: number, incidentId: number): Incident | null {
+    get(serviceId: number, incidentId: number): Incident | null {
       const row = orm
         .select()
         .from(serviceIncidents)

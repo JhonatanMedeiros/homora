@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@homora/ui/badge';
 import { StatusLight } from '@/components/status-light';
@@ -8,6 +7,13 @@ import { eventTitleKey, groupByDay, type ActivityEvent } from './activity-model'
 
 const time = (value: number) =>
   new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(value));
+
+const dayLabel = (label: 'today' | 'yesterday' | Date) =>
+  label === 'today'
+    ? t('activity.today')
+    : label === 'yesterday'
+      ? t('activity.yesterday')
+      : new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' }).format(label);
 
 function actorName(event: ActivityEvent) {
   if (event.actor.type === 'anonymous') return t('activity.actorAnonymous');
@@ -33,12 +39,6 @@ function detailLine(event: ActivityEvent) {
 }
 
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
-  const dayLabel = (label: 'today' | 'yesterday' | Date) =>
-    label === 'today'
-      ? t('activity.today')
-      : label === 'yesterday'
-        ? t('activity.yesterday')
-        : new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' }).format(label);
   return (
     <>
       {groupByDay(events).map((group) => (
@@ -72,13 +72,8 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
                   <p className="text-base font-medium">{t(eventTitleKey(event))}</p>
                   <p className="font-mono text-xs break-words text-muted-foreground">
                     {detailLine(event)
-                      .filter(Boolean)
-                      .map((part, index) => (
-                        <Fragment key={index}>
-                          {index > 0 && ' · '}
-                          {part}
-                        </Fragment>
-                      ))}
+                      .filter((part): part is string => typeof part === 'string' && part !== '')
+                      .join(' · ')}
                   </p>
                   {event.proposalId && (
                     <Link

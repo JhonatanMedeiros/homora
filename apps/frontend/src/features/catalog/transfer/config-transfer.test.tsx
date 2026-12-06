@@ -59,14 +59,14 @@ it('offers export downloads in YAML and JSON', () => {
 });
 
 it('shows preview, reports skipped items, and only saves on confirmation', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     ok: true,
     status: 200,
     json: async () =>
       url.endsWith('preview') ? preview : { created: 1, widgetsCreated: 0, plan: preview.plan },
   }));
   vi.stubGlobal('fetch', fetchMock);
-  const onImported = vi.fn();
+  const onImported = vi.fn<() => void>();
   render(<ConfigTransfer onImported={onImported} />);
   choose(screen.getByLabelText('Arquivo de configuração'), file('version: 1'));
   expect(await screen.findByText(/1 grupo novo e 1 card novo/)).toBeTruthy();
@@ -88,7 +88,7 @@ it('shows preview, reports skipped items, and only saves on confirmation', async
 });
 
 it('sends keepPrivate only when user checks the option', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     ok: true,
     status: 200,
     json: async () =>
@@ -105,7 +105,7 @@ it('sends keepPrivate only when user checks the option', async () => {
 });
 
 it('prompts for new review when configuration has changed', async () => {
-  const fetchMock = vi.fn(async (url: string) =>
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) =>
     url.endsWith('preview')
       ? { ok: true, status: 200, json: async () => preview }
       : { ok: false, status: 409, json: async () => ({ error: 'x' }) },
@@ -119,7 +119,7 @@ it('prompts for new review when configuration has changed', async () => {
 });
 
 it('rejects large files without calling server and discards preview', async () => {
-  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => [] }));
+  const fetchMock = vi.fn<() => Promise<unknown>>(async () => ({ ok: true, json: async () => [] }));
   vi.stubGlobal('fetch', fetchMock);
   render(<ConfigTransfer onImported={() => {}} />);
   const big = file('x');
@@ -160,7 +160,7 @@ it('does not offer import when there is nothing new', async () => {
 });
 
 it('sends selected source, regenerates preview on format switch, and hides private network option', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     ok: true,
     status: 200,
     json: async () =>

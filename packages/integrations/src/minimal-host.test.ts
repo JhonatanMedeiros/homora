@@ -20,7 +20,7 @@ it('registers a synthetic integration and presents its widget in a minimal host'
       stats: [{ label: 'Sensors', value: '{count}' }],
     },
   };
-  const collect = vi.fn(async () => ({ count: 3 }));
+  const collect = vi.fn<() => Promise<{ count: number }>>(async () => ({ count: 3 }));
   const integration = defineBackendIntegration(definition, { prepare: () => collect });
   const registry = new Map([[integration.type, integration]]);
   const widget = defineWidget({

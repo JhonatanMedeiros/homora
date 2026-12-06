@@ -131,7 +131,8 @@ export const acknowledgementProposal = defineProposalHandler({
     const attention = createServiceAttention(db);
     if (change.op === 'ack') {
       if (
-        change.incidentId != null &&
+        change.incidentId !== null &&
+        change.incidentId !== undefined &&
         !db
           .prepare('SELECT id FROM service_incidents WHERE id=? AND service_id=?')
           .get(change.incidentId, change.serviceId)

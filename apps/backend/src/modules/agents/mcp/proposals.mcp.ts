@@ -86,7 +86,12 @@ export function registerMcpProposalTools(
       return result(
         createMaintenanceStore(database)
           .upcoming(Date.now(), serviceId)
-          .map(({ id, serviceId, startsAt, endsAt }) => ({ id, serviceId, startsAt, endsAt })),
+          .map((window) => ({
+            id: window.id,
+            serviceId: window.serviceId,
+            startsAt: window.startsAt,
+            endsAt: window.endsAt,
+          })),
       );
     },
   );

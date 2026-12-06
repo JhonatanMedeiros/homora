@@ -10,7 +10,9 @@ import { inventoryProxmox } from '@homora/integrations/proxmox/inventory';
 import { serviceProposalSchema } from '../services/index.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 afterEach(() => vi.restoreAllMocks());
 
 const resources = (guestName = 'pihole') => [
@@ -102,7 +104,8 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
     expect(created.json().host).toEqual(host);
     const listed = (await send('GET', '/api/services')).json();
     expect(listed[0].host).toEqual(host);
-    expect(JSON.stringify(listed)).not.toContain('pihole"'); // no guest name is stored
+    // No guest name is stored.
+    expect(JSON.stringify(listed)).not.toContain('pihole"');
 
     // A renamed guest shows the new name on the next read; the link is unchanged.
     reply('dns-primary');
@@ -133,23 +136,28 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
     expect((await send('GET', '/api/services')).json()[0].host).toBeNull();
 
     // Validation: unknown connection, non-Proxmox connection, bad ids and extra fields.
-    for (const bad of [
-      { ...host, connectionId: 999 },
-      { ...host, connectionId: other.id },
-    ]) {
-      const response = await send('PUT', `/api/services/${id}/host`, { host: bad });
-      expect(response.statusCode).toBe(400);
-      expect(response.json().code).toBe('invalid-host');
-    }
-    for (const bad of [
-      { ...host, vmid: 1.5 },
-      { ...host, vmid: '101' },
-      { ...host, vmid: 5 },
-      { ...host, node: '../x' },
-      { ...host, type: 'vm' },
-      { ...host, name: 'pihole' },
-    ])
-      expect((await send('PUT', `/api/services/${id}/host`, { host: bad })).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { ...host, connectionId: 999 },
+        { ...host, connectionId: other.id },
+      ].map(async (bad) => {
+        const response = await send('PUT', `/api/services/${id}/host`, { host: bad });
+        expect(response.statusCode).toBe(400);
+        expect(response.json().code).toBe('invalid-host');
+      }),
+    );
+    await Promise.all(
+      [
+        { ...host, vmid: 1.5 },
+        { ...host, vmid: '101' },
+        { ...host, vmid: 5 },
+        { ...host, node: '../x' },
+        { ...host, type: 'vm' },
+        { ...host, name: 'pihole' },
+      ].map(async (bad) => {
+        expect((await send('PUT', `/api/services/${id}/host`, { host: bad })).statusCode).toBe(400);
+      }),
+    );
     expect(
       (await send('POST', '/api/services', { ...base, host: { ...host, connectionId: 999 } }))
         .statusCode,
@@ -164,7 +172,8 @@ it('links, resolves, unlinks and validates the card-to-guest link', async () => 
 
     // Link and unlink are audited without guest details.
     const audit = await send('GET', '/api/activity');
-    if (audit.statusCode === 200) expect(audit.body).not.toContain('dns-primary');
+    expect(audit.statusCode).toBe(200);
+    expect(audit.body).not.toContain('dns-primary');
   } finally {
     await app.close();
     db.close();
@@ -269,7 +278,8 @@ it('marks a card as not running on a guest, and a link or a bad body never leave
     // The change is audited as its own event.
     await send('PUT', `/api/services/${id}/host`, externalBody);
     const audit = await send('GET', '/api/activity');
-    if (audit.statusCode === 200) expect(audit.body).toContain('service-host-external');
+    expect(audit.statusCode).toBe(200);
+    expect(audit.body).toContain('service-host-external');
   } finally {
     await app.close();
     db.close();

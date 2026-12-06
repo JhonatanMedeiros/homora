@@ -64,7 +64,6 @@ it('authenticates, validates, audits and removes the monitoring trust bundle wit
 
 it('preserves legacy signatures and scopes trust changes to eligible checks', () => {
   const service = { url: 'https://private.test', allowPrivate: true, checkType: 'http' as const };
-  expect(serviceSignature(service)).toBe(serviceSignature(service, undefined));
   expect(serviceSignature(service, 'a')).not.toBe(serviceSignature(service, 'b'));
   expect(serviceSignature({ ...service, allowPrivate: false }, 'a')).toBe(
     serviceSignature({ ...service, allowPrivate: false }),

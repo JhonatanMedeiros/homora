@@ -69,7 +69,7 @@ const isOwn = (widget: PageWidget) => resolveWidget(widget.type)?.summaryOnly ==
  * widgets of the page as the server has them.
  */
 export function restoreDefault(draft: Draft, stored: PageWidget[]): Draft {
-  const own = new Set(stored.filter(isOwn).map((widget) => widget.id));
+  const own = new Set(stored.filter((widget) => isOwn(widget)).map((widget) => widget.id));
   let next: Draft = { ...draft, items: null, remove: draft.remove.filter((id) => !own.has(id)) };
   const present = new Set(
     [...stored.filter((widget) => !next.remove.includes(widget.id)), ...next.add].map(

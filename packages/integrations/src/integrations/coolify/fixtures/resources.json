@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample following the documented response schema of GET /api/v1/resources (an array of resources)",
     "docs": "https://coolify.io/docs/api/endpoints/resources/list-resources",
     "note": "Read on 2026-11-12: fields uuid, name, description, type (application, service or standalone-<engine>), status (for example running:healthy) and environment_id. Not recorded from a live instance; the unhealthy and exited status strings follow Coolify's composite status format and are unverified."

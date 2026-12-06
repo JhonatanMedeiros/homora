@@ -2,6 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
+function replaceOnce(text, pattern, replacement) {
+  const matches = [...text.matchAll(pattern)];
+  if (matches.length !== 1)
+    throw new Error('Widget registration structure changed; no files written.');
+  return text.replace(pattern, replacement);
+}
+
 /** Create a registered internal widget without overwriting an existing module. */
 export async function createWidget(root, id) {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) || id.length < 2 || id.length > 40)
@@ -19,12 +26,6 @@ export async function createWidget(root, id) {
   );
   if (new RegExp(`\\b${symbol}Widget\\b`).test(registry) || new RegExp(`\\b${symbol}\\b`).test(ui))
     throw new Error('Widget or registration already exists.');
-  function replaceOnce(text, pattern, replacement) {
-    const matches = [...text.matchAll(pattern)];
-    if (matches.length !== 1)
-      throw new Error('Widget registration structure changed; no files written.');
-    return text.replace(pattern, replacement);
-  }
   const nextRegistry = replaceOnce(
     registry,
     /const widgets = \{([\s\S]*?)\} as const;/g,
@@ -56,10 +57,14 @@ export async function createWidget(root, id) {
     'README.md': `# ${id}\n\nReplace the example definition, UI and messages with the widget's behavior. Add tests for configuration, presentation and accessibility. Keep new sources, permissions and sizes in separate approved scope. Run pnpm check and pnpm build. See docs/create-widget.md.\n`,
   };
   const target = join(root, modulePath);
-  await mkdir(target); // fail rather than overwrite
+  // Fail rather than overwrite.
+  await mkdir(target);
   await mkdir(join(target, 'ui'));
-  for (const [path, content] of Object.entries(files))
-    await writeFile(join(target, path), content, { flag: 'wx' });
+  await writeFile(join(target, 'definition.ts'), files['definition.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'messages.ts'), files['messages.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'definition.test.ts'), files['definition.test.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'ui/index.tsx'), files['ui/index.tsx'], { flag: 'wx' });
+  await writeFile(join(target, 'README.md'), files['README.md'], { flag: 'wx' });
   await writeFile(
     join(root, paths[0]),
     `import { ${symbol}Widget } from './widgets/${id}/definition.js';\n${nextRegistry}`,

@@ -26,6 +26,7 @@ export function SafeModeBanner({ onEdit }: { onEdit: () => void }) {
             onClick={() =>
               void setEnabled(false).then((result) => {
                 if (result.ok) toast.success(t('css.turnedOff'));
+                return null;
               })
             }
           >

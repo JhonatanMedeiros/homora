@@ -21,13 +21,15 @@ it('authenticates each HTTP request, enforces scopes and revocation, and rejects
   const db = createDatabase(path);
   const { auth, cookie } = await createTestSession();
   const probe = createServer();
-  await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    probe.listen(0, '127.0.0.1', resolve);
+  });
   const bound = probe.address();
   if (!bound || typeof bound === 'string') throw new Error('missing port');
   const port = bound.port;
-  await new Promise<void>((resolve, reject) =>
-    probe.close((error) => (error ? reject(error) : resolve())),
-  );
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => (error ? reject(error) : resolve()));
+  });
   const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
   const headers = { cookie, origin: 'http://localhost:5173' };
   const agent = await app.inject({
@@ -103,13 +105,15 @@ it('exposes remote push discovery over HTTP only to authorized MCP scopes', asyn
   const db = createDatabase(path);
   const { auth, cookie } = await createTestSession();
   const probe = createServer();
-  await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    probe.listen(0, '127.0.0.1', resolve);
+  });
   const address = probe.address();
   if (!address || typeof address === 'string') throw new Error('missing port');
   const port = address.port;
-  await new Promise<void>((resolve, reject) =>
-    probe.close((error) => (error ? reject(error) : resolve())),
-  );
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => (error ? reject(error) : resolve()));
+  });
   const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
   const headers = { cookie, origin: 'http://localhost:5173' };
   const source = (

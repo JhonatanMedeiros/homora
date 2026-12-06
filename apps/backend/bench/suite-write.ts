@@ -3,17 +3,35 @@ import { ENDPOINTS, add, loadRow, profile, results, type Fixture } from './runti
 
 /* ---------------------------------------------------------------- suite: write */
 
+async function measureWriteLoad(
+  fixture: Fixture,
+  name: string,
+  pick: (n: number) => ReqSpec,
+  concurrency: number,
+) {
+  const { server, session } = fixture;
+  log(`write: ${name} @ ${concurrency}`);
+  const result = await runLoad({
+    session,
+    pid: server.pid,
+    concurrency,
+    durationMs: profile!.matrixSeconds * 1000,
+    pick,
+  });
+  return loadRow(`${name}`, result);
+}
+
+const serviceBody = (n: number) =>
+  JSON.stringify({
+    name: `W${n}`,
+    url: `http://127.0.0.1:18000/w/${n}`,
+    category: 'Group 0',
+    description: 'bench',
+  });
+
 export async function suiteWrite(fixture: Fixture) {
   const { server, session } = fixture;
-  const rows: Record<string, unknown>[] = [];
   const notes: string[] = [];
-  const serviceBody = (n: number) =>
-    JSON.stringify({
-      name: `W${n}`,
-      url: `http://127.0.0.1:18000/w/${n}`,
-      category: 'Group 0',
-      description: 'bench',
-    });
   const created: number[] = [];
   // Sequential create to harvest IDs, measuring single-writer latency.
   const sequentialStart = Date.now();
@@ -65,18 +83,18 @@ export async function suiteWrite(fixture: Fixture) {
           : { method: 'DELETE', path: `/api/services/${900_000_000 + n}` },
     },
   ];
-  for (const c of cases)
-    for (const concurrency of [1, 16, 64]) {
-      log(`write: ${c.name} @ ${concurrency}`);
-      const result = await runLoad({
-        session,
-        pid: server.pid,
-        concurrency,
-        durationMs: profile!.matrixSeconds * 1000,
-        pick: c.pick,
-      });
-      rows.push(loadRow(`${c.name}`, result));
-    }
+  const [updateService, mixedReadWrite, createAndDelete] = cases;
+  const rows = [
+    await measureWriteLoad(fixture, updateService.name, updateService.pick, 1),
+    await measureWriteLoad(fixture, updateService.name, updateService.pick, 16),
+    await measureWriteLoad(fixture, updateService.name, updateService.pick, 64),
+    await measureWriteLoad(fixture, mixedReadWrite.name, mixedReadWrite.pick, 1),
+    await measureWriteLoad(fixture, mixedReadWrite.name, mixedReadWrite.pick, 16),
+    await measureWriteLoad(fixture, mixedReadWrite.name, mixedReadWrite.pick, 64),
+    await measureWriteLoad(fixture, createAndDelete.name, createAndDelete.pick, 1),
+    await measureWriteLoad(fixture, createAndDelete.name, createAndDelete.pick, 16),
+    await measureWriteLoad(fixture, createAndDelete.name, createAndDelete.pick, 64),
+  ];
   notes.push(
     'cada escrita em serviço chama monitor.invalidate(), que limpa o estado e força a reverificação de TODOS os serviços; o custo cresce com o total de serviços (veja srvCPU nas linhas de escrita vs. leitura).',
   );

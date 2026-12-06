@@ -112,7 +112,12 @@ export async function startServer(options: {
     async stop() {
       if (exited) return;
       child.kill('SIGTERM');
-      await Promise.race([new Promise((resolve) => child.once('exit', resolve)), sleep(10_000)]);
+      await Promise.race([
+        new Promise((resolve) => {
+          child.once('exit', resolve);
+        }),
+        sleep(10_000),
+      ]);
       if (!exited) child.kill('SIGKILL');
     },
   };

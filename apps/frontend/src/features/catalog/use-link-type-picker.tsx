@@ -93,10 +93,9 @@ export function useLinkTypePicker({ index, value, api, onChange }: Props) {
   };
 
   const text = query.trim();
-  const suggestions = SUGGESTED_LINK_TYPES.map((item) => ({
-    ...item,
-    name: t(SUGGESTION_KEY[item.key]),
-  })).filter((item) => !api.types.some((type) => sameLinkTypeName(type.name, item.name)));
+  const suggestions = SUGGESTED_LINK_TYPES.map((item) =>
+    Object.assign({}, item, { name: t(SUGGESTION_KEY[item.key]) }),
+  ).filter((item) => !api.types.some((type) => sameLinkTypeName(type.name, item.name)));
   const exists =
     api.types.some((type) => sameLinkTypeName(type.name, text)) ||
     suggestions.some((item) => sameLinkTypeName(item.name, text));

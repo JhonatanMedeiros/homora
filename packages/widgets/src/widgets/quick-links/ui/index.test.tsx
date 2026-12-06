@@ -35,17 +35,17 @@ it('renders the empty state and safe external links', () => {
   expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   expect(screen.queryByRole('link', { name: 'Unsafe' })).toBeNull();
 });
+function Fixture() {
+  const [config, setConfig] = useState<QuickLinksConfig>({
+    title: '',
+    links: [
+      { label: 'First', url: 'https://first.test' },
+      { label: 'Second', url: 'https://second.test' },
+    ],
+  });
+  return <Editor config={config} onChange={setConfig} />;
+}
 it('adds, edits, reorders and removes links', () => {
-  function Fixture() {
-    const [config, setConfig] = useState<QuickLinksConfig>({
-      title: '',
-      links: [
-        { label: 'First', url: 'https://first.test' },
-        { label: 'Second', url: 'https://second.test' },
-      ],
-    });
-    return <Editor config={config} onChange={setConfig} />;
-  }
   render(host(<Fixture />));
   fireEvent.click(screen.getByRole('button', { name: 'pageWidgets.quickLinksUp2' }));
   expect((screen.getByLabelText('pageWidgets.quickLinksLabel 1') as HTMLInputElement).value).toBe(

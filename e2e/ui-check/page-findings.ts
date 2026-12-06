@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, unicorn/consistent-function-scoping -- collectFindings is
+/* oxlint-disable unicorn/consistent-function-scoping -- collectFindings is
    serialized into the page, so its helpers must live inside it. */
 /** What the UI check reports about one rendered page. Runs inside the browser. */
 export type Finding = {

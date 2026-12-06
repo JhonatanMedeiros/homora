@@ -116,7 +116,7 @@ export function SummaryBoard({ pageId, pages, groups, phone, content, openMonito
     if (!draft) return;
     if (isUnchanged(draft, stored)) return leave();
     // A widget someone set up cannot be added back as it was: ask before it is deleted.
-    const lost = lostSettings(draft, onPage).map(widgets.nameOf);
+    const lost = lostSettings(draft, onPage).map((widget) => widgets.nameOf(widget));
     if (lost.length > 0 && !confirmed) return editor.setConfirming(lost.join(', '));
     editor.setSaving(true);
     const result = await store.save(pageId, toChange(draft, stored, new Set(byId.keys())));

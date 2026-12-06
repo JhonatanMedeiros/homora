@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { Service } from '@homora/shared';
+import type { HostLink, Service } from '@homora/shared';
 import { HostMap } from './host-map';
 import { setLocale } from '@/i18n';
 import type { HostInventories } from '@/features/topology/hosts';
@@ -17,7 +17,7 @@ beforeEach(() => {
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),
   );
-  HTMLElement.prototype.scrollTo = vi.fn() as never;
+  HTMLElement.prototype.scrollTo = vi.fn<(options?: ScrollToOptions) => void>() as never;
 });
 afterEach(() => {
   cleanup();
@@ -44,19 +44,27 @@ const inventories: HostInventories = {
 
 function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
   const edit = {
-    onLinkHost: vi.fn(async () => true),
-    onMarkExternal: vi.fn(async () => true),
-    onAddDependency: vi.fn(async () => null),
-    onRemoveDependency: vi.fn(async () => null),
+    onLinkHost: vi.fn<(service: Service, host: HostLink | null) => Promise<boolean>>(
+      async () => true,
+    ),
+    onMarkExternal: vi.fn<(service: Service, external: boolean) => Promise<boolean>>(
+      async () => true,
+    ),
+    onAddDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => null,
+    ),
+    onRemoveDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => null,
+    ),
     connectionsLoaded: true,
-    onReload: vi.fn(),
+    onReload: vi.fn<(connectionId: number, refresh?: boolean) => void>(),
   };
   const handlers = {
-    onRefresh: vi.fn(),
-    onListView: vi.fn(),
-    onOpenCard: vi.fn(),
-    onChangeHost: vi.fn(),
-    onAddService: vi.fn(),
+    onRefresh: vi.fn<() => void>(),
+    onListView: vi.fn<() => void>(),
+    onOpenCard: vi.fn<(service: Service) => void>(),
+    onChangeHost: vi.fn<(service: Service) => void>(),
+    onAddService: vi.fn<() => void>(),
   };
   render(
     <HostMap
@@ -74,6 +82,7 @@ function setup(patch: Partial<React.ComponentProps<typeof HostMap>> = {}) {
 }
 const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, `) });
 const node = () => screen.getByRole('region', { name: 'pve1' });
+const edge = () => document.querySelector('svg path[marker-end]')!;
 const grip = () => screen.getByRole('button', { name: 'Move pve1' });
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const saved = () => JSON.parse(localStorage.getItem('homora-map-positions-host') ?? 'null');
@@ -143,7 +152,7 @@ const handle = () =>
 
 it('records a dependency by dragging from one service to another', async () => {
   const { edit } = setup();
-  document.elementFromPoint = vi.fn(() => tile('pihole'));
+  document.elementFromPoint = vi.fn<(x: number, y: number) => Element | null>(() => tile('pihole'));
   fireEvent.pointerDown(handle(), { clientX: 0, clientY: 0, pointerId: 1 });
   fireEvent.pointerMove(handle(), { clientX: 80, clientY: 40, pointerId: 1 });
   fireEvent.pointerUp(handle(), { clientX: 80, clientY: 40, pointerId: 1 });
@@ -154,7 +163,7 @@ it('records a dependency by dragging from one service to another', async () => {
 
 it('records nothing when the line is dropped away from a service, and a click starts picking', () => {
   const { edit } = setup();
-  document.elementFromPoint = vi.fn(() => document.body);
+  document.elementFromPoint = vi.fn<(x: number, y: number) => Element | null>(() => document.body);
   fireEvent.pointerDown(handle(), { clientX: 0, clientY: 0, pointerId: 1 });
   fireEvent.pointerMove(handle(), { clientX: 80, clientY: 40, pointerId: 1 });
   fireEvent.pointerUp(handle(), { clientX: 80, clientY: 40, pointerId: 1 });
@@ -167,7 +176,6 @@ it('records nothing when the line is dropped away from a service, and a click st
 
 it('highlights the connections of the service being pointed at', () => {
   setup({ dependencies: [{ serviceId: 2, dependsOnId: 1 }] });
-  const edge = () => document.querySelector('svg path[marker-end]')!;
   expect(edge().getAttribute('stroke-width')).toBe('1.5');
   fireEvent.pointerEnter(tile('pihole'));
   expect(edge().getAttribute('stroke-width')).toBe('2.5');

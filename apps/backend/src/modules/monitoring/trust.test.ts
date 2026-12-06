@@ -26,7 +26,7 @@ describe('monitoring trust bundle', () => {
       '-----BEGIN CERTIFICATE-----\ninvalid\n-----END CERTIFICATE-----',
       `${certificate}\n-----BEGIN PRIVATE KEY-----\nsecret\n-----END PRIVATE KEY-----`,
       'x'.repeat(65_537),
-      Array(11).fill(certificate).join('\n'),
+      Array.from({ length: 11 }, () => certificate).join('\n'),
     ])
       expect(() => parseMonitoringTrust(invalid)).toThrow('Invalid certificate bundle.');
     expect(() => parseMonitoringTrust(certificate, expiry)).toThrow('Invalid certificate bundle.');
@@ -40,7 +40,7 @@ describe('monitoring trust bundle', () => {
       expect(store.read()).toEqual({ trust: null, invalid: false });
       const saved = store.set(certificate);
       expect(store.read()).toEqual({ trust: saved, invalid: false });
-      expect(() => store.set('invalid')).toThrow();
+      expect(() => store.set('invalid')).toThrow('Invalid certificate bundle.');
       expect(store.read().trust?.hash).toBe(saved.hash);
       db.prepare("UPDATE app_settings SET value='invalid' WHERE key='monitoring_ca'").run();
       expect(store.read()).toEqual({ trust: null, invalid: true });

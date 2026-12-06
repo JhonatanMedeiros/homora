@@ -97,7 +97,7 @@ function review(reviewed: CardResource) {
       return { ok: true, json: async () => reviewAnswer(url) };
     }),
   );
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   render(
     <ResourceReviewDialog
       service={service}

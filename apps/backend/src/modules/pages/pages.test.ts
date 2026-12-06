@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDatabase } from '@homora/db';
+import { reversed } from '@homora/utils';
 import { expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { createTestSession } from '../../test-support/test-auth.js';
@@ -70,15 +71,19 @@ it('reorders pages and rejects partial orders', async () => {
   const pages = (await req('POST', '/api/pages', { name: 'B' })).json();
   const ids = pages.map((p: { id: number }) => p.id);
   expect((await req('PUT', '/api/pages/order', { ids: [ids[0]] })).statusCode).toBe(400);
-  const order = await req('PUT', '/api/pages/order', { ids: [...ids].reverse() });
+  const order = await req('PUT', '/api/pages/order', { ids: reversed(ids) });
   expect(order.json().map((p: { name: string }) => p.name)).toEqual(['B', 'Home']);
 });
 
 it('records page changes in the audit log', async () => {
   const { req } = await setup();
   await req('POST', '/api/pages', { name: 'Audit' });
-  const events = await req('GET', '/api/audit');
-  if (events.statusCode === 200) {
-    expect(JSON.stringify(events.json())).toContain('page-update');
-  }
+  const events = await req('GET', '/api/activity');
+  expect(events.statusCode).toBe(200);
+  const body = events.json() as { events: { action: string; detail: string | null }[] };
+  expect(body.events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ action: 'page-update', detail: 'created:Audit' }),
+    ]),
+  );
 });

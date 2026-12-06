@@ -1,5 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { type UptimeRange, type UptimeSummary } from '@homora/shared';
+import {
+  type UptimeBucket,
+  type UptimeBucketStatus,
+  type UptimeRange,
+  type UptimeSummary,
+} from '@homora/shared';
 import { z } from 'zod';
 import { monitoringTargets, type MonitoringService } from './service-source.js';
 import { serviceSignature } from './signature.js';
@@ -148,13 +153,19 @@ export function uptimeSummarizerOf(
       previousUptimePct: previous[row.id] ?? null,
       ...(p95 === undefined ? {} : { p95LatencyMs: p95 }),
       reconfigured: other.get(row.id, sig, since, now) !== undefined,
-      buckets: slots.map((slot, index) => ({
-        start: new Date(start + index * bucket).toISOString(),
-        status: slot.up && slot.down ? 'partial' : slot.down ? 'down' : slot.up ? 'up' : 'unknown',
-        checks: slot.up + slot.down + slot.unknown,
-        avgLatencyMs: slot.up ? Math.round(slot.latencySum / slot.up) : null,
-        ...(slot.down && slot.reason ? { reason: slot.reason, httpStatus: slot.httpStatus } : {}),
-      })),
+      buckets: slots.map((slot, index): UptimeBucket => {
+        const status: UptimeBucketStatus =
+          slot.up && slot.down ? 'partial' : slot.down ? 'down' : slot.up ? 'up' : 'unknown';
+        return Object.assign(
+          {
+            start: new Date(start + index * bucket).toISOString(),
+            status,
+            checks: slot.up + slot.down + slot.unknown,
+            avgLatencyMs: slot.up ? Math.round(slot.latencySum / slot.up) : null,
+          },
+          slot.down && slot.reason ? { reason: slot.reason, httpStatus: slot.httpStatus } : {},
+        );
+      }),
     };
   };
 }

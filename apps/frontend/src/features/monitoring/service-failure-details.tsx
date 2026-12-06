@@ -4,10 +4,7 @@ import { DetailsSkeleton } from '@/components/skeletons';
 import { formatAgo, formatTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 import type { ServiceStatus } from '@/lib/services';
-import {
-  useServiceFailureDetails,
-  type FailureCheck,
-} from '@/features/monitoring/use-service-failure-details';
+import { useServiceFailureDetails } from '@/features/monitoring/use-service-failure-details';
 
 const BARS = 24;
 
@@ -72,10 +69,15 @@ export function ServiceFailureDetails({
 
   const seconds = service.checkInterval ?? CHECK_INTERVAL_DEFAULT;
   const since = detail.failingSince ?? (status.lastAttempt ? Date.parse(status.lastAttempt) : null);
-  const bars: (FailureCheck | null)[] = [
-    ...Array.from<null>({ length: Math.max(0, BARS - detail.recent.length) }).fill(null),
-    ...detail.recent.slice(-BARS),
-  ];
+  const recent = detail.recent.slice(-BARS);
+  const seenChecks = new Map<string, number>();
+  const gaps = Array.from({ length: Math.max(0, BARS - recent.length) }, () => null);
+  const bars = [...gaps, ...recent].map((check) => {
+    const base = check === null ? 'gap' : String(check.observedAt);
+    const count = (seenChecks.get(base) ?? 0) + 1;
+    seenChecks.set(base, count);
+    return { check, key: count === 1 ? base : `${base}#${count}` };
+  });
   const failed = detail.recent.filter((check) => check.status === 'unavailable').length;
   const facts: [string, string][] = [
     [t('details.reason'), reasonText(status)],
@@ -132,9 +134,9 @@ export function ServiceFailureDetails({
             aria-label={t('details.historyLabel', { failed, total: detail.recent.length })}
             className="grid h-5 grid-cols-[repeat(24,minmax(0,1fr))] items-end gap-0.5"
           >
-            {bars.map((check, index) => (
+            {bars.map(({ check, key }) => (
               <span
-                key={index}
+                key={key}
                 title={check ? formatTime(check.observedAt) : undefined}
                 className={cn(
                   'h-full rounded-[2px]',

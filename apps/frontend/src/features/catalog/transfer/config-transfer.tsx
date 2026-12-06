@@ -43,18 +43,18 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
     setMessage('');
   }
 
-  async function choose(file: File) {
+  async function choose(picked: File) {
     setPreview(null);
     setMessage('');
-    if (file.size > MAX_FILE_BYTES) {
+    if (picked.size > MAX_FILE_BYTES) {
       setMessage(t('transfer.tooLarge'));
       toast.warning(t('transfer.tooLarge'));
       return;
     }
-    setFile(file);
+    setFile(picked);
     let text: string;
     try {
-      text = await file.text();
+      text = await picked.text();
     } catch {
       setMessage(t('transfer.readFailed'));
       toast.error(t('transfer.readFailed'));

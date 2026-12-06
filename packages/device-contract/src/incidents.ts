@@ -71,7 +71,7 @@ export function parseDeviceIncidents(value: unknown): DeviceIncidents | null {
     generatedAt: value.generatedAt,
     days: value.days,
     truncated: value.truncated === true,
-    incidents: listOf(value.incidents).flatMap(readTimelineIncident),
-    maintenance: listOf(value.maintenance).flatMap(readMaintenance),
+    incidents: listOf(value.incidents).flatMap((entry) => readTimelineIncident(entry)),
+    maintenance: listOf(value.maintenance).flatMap((entry) => readMaintenance(entry)),
   };
 }

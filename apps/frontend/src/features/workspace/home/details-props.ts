@@ -56,7 +56,7 @@ export function defaultSelection(
 ) {
   return (
     services.find((service) => isDown(service) && !isQuiet(service.id)) ??
-    services.find(isDown) ??
+    services.find((service) => isDown(service)) ??
     services.find((service) => service.pinned) ??
     services[0] ??
     null

@@ -12,11 +12,14 @@ import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
 
+const noWidgets: NonNullable<ServiceCardLayoutProps['widgets']> = [];
+const ignoreResource: NonNullable<ServiceCardLayoutProps['onResource']> = () => {};
+
 export function ServiceCardList({
   service,
-  widgets = [],
+  widgets = noWidgets,
   resourceLink,
-  onResource = () => {},
+  onResource = ignoreResource,
   uptime,
   host = null,
   impact = 'none',

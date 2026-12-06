@@ -48,15 +48,15 @@ it('shows the service with open, copy and full page links, and says when there i
 });
 
 it('closes on Escape', () => {
-  const onClose = vi.fn();
+  const onClose = vi.fn<() => void>();
   show(service, onClose);
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
   expect(onClose).toHaveBeenCalled();
 });
 
 it('names the likely cause and offers the map and the permission', () => {
-  const onShowMap = vi.fn();
-  const onAllow = vi.fn();
+  const onShowMap = vi.fn<() => void>();
+  const onAllow = vi.fn<() => void>();
   render(
     <MemoryRouter>
       <ServiceDrawer

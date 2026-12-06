@@ -100,11 +100,12 @@ export function useHostMapDiagram({
     if (service) onPick(service, to);
   });
   const edges = showConnections
-    ? mapEdges(placed, dependencies).map((edge) => ({
-        ...edge,
+    ? mapEdges(placed, dependencies).map((edge) =>
         // The arrow points at what the service needs: red when that is down.
-        broken: healthOf(placed.get(edge.dependsOnId)!.service) === 'down',
-      }))
+        Object.assign({}, edge, {
+          broken: healthOf(placed.get(edge.dependsOnId)!.service) === 'down',
+        }),
+      )
     : [];
   const focus =
     linkDrag.draft?.from ?? hovered ?? (selection?.kind === 'service' ? selection.id : null);

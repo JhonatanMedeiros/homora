@@ -42,6 +42,8 @@ type Props = {
   onOpenConnections?: () => void;
 };
 
+const noMaintenance: NonNullable<Props['maintenance']> = [];
+
 const WINDOW_COLOR: Record<WindowState, string> = {
   down: 'bg-destructive',
   degraded: 'bg-warning',
@@ -78,7 +80,7 @@ export function StatusBanner({
   statuses,
   blockedIds,
   overview,
-  maintenance = [],
+  maintenance = noMaintenance,
   uptime,
   range,
   now: fixedNow,

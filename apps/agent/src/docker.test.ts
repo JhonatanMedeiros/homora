@@ -102,7 +102,9 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
         ]),
       );
     });
-    await new Promise<void>((resolve) => docker.listen(join(dir, 'docker.sock'), () => resolve()));
+    await new Promise<void>((resolve) => {
+      docker.listen(join(dir, 'docker.sock'), () => resolve());
+    });
     let received: { auth?: string; body: { containers: unknown[]; version?: number } } | undefined;
     let path: string | undefined;
     const tls = createHttps(
@@ -116,7 +118,9 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
         res.end();
       },
     );
-    await new Promise<void>((resolve) => tls.listen(0, '127.0.0.1', () => resolve()));
+    await new Promise<void>((resolve) => {
+      tls.listen(0, '127.0.0.1', () => resolve());
+    });
     try {
       const inventory = await collect(join(dir, 'docker.sock'));
       const origin = `https://127.0.0.1:${(tls.address() as AddressInfo).port}`;
@@ -133,8 +137,12 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
       assert.equal(JSON.stringify(received?.body).includes('secret'), false);
     } finally {
       await Promise.all([
-        new Promise<void>((resolve) => docker.close(() => resolve())),
-        new Promise<void>((resolve) => tls.close(() => resolve())),
+        new Promise<void>((resolve) => {
+          docker.close(() => resolve());
+        }),
+        new Promise<void>((resolve) => {
+          tls.close(() => resolve());
+        }),
       ]);
     }
   } finally {

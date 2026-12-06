@@ -1,10 +1,11 @@
 import { expect, it, vi } from 'vitest';
+import type { IntegrationTransport } from '../../backend.js';
 import { createProxmoxConnectionAdapter } from './testing.js';
 
 const config = { url: 'https://pve.example:8006', tokenId: 'user@pve!test', secret: 'test' };
 
 it('uses the authorized transport and returns only aggregated data', async () => {
-  const transport = vi.fn(async () => ({
+  const transport = vi.fn<IntegrationTransport>(async () => ({
     status: 200,
     body: { data: [{ type: 'qemu', status: 'running', name: 'private' }] },
   }));
@@ -21,6 +22,8 @@ it('uses the authorized transport and returns only aggregated data', async () =>
 
 it('rejects unsafe configuration and invalid responses', async () => {
   const adapter = createProxmoxConnectionAdapter(async () => ({ status: 200, body: {} }));
-  expect(() => adapter.validate({ ...config, url: 'http://pve.example' })).toThrow();
+  expect(() => adapter.validate({ ...config, url: 'http://pve.example' })).toThrow(
+    'https-url-required',
+  );
   await expect(adapter.collect(config)).rejects.toThrow('Invalid Proxmox response');
 });

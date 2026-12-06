@@ -5,8 +5,8 @@ import type { ProxmoxConfig } from './integrations/proxmox/contracts.js';
 import type { InputErrorFactory } from './backend.js';
 
 export function createVault(base: string, inputError: InputErrorFactory) {
-  const keyPath = `${base}.key`,
-    dataPath = `${base}.proxmox`;
+  const dataPath = `${base}.proxmox`,
+    keyPath = `${base}.key`;
   function key(create: boolean) {
     try {
       const value = readFileSync(keyPath);

@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample following the official OpenAPI schema of GET /api/v1/results/latest (a Result object, not wrapped in `data`)",
     "docs": "https://docs.speedtest-tracker.dev/api/responses/results",
     "note": "Docs read on 2026-11-12: Bearer token, the token needs the results:read ability, the 200 response is the Result schema itself. Not recorded from a live instance."

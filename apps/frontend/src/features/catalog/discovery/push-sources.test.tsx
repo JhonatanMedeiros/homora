@@ -59,7 +59,7 @@ it('creates a source, shows its token once and imports only reviewed suggestions
       return { ok: true, status: 200, json: async () => body };
     }),
   );
-  const onImported = vi.fn();
+  const onImported = vi.fn<() => void>();
   render(<PushSources onImported={onImported} />);
   fireEvent.click(screen.getByRole('button', { name: 'Adicionar fonte remota' }));
   fireEvent.change(await screen.findByLabelText('Nome da fonte'), { target: { value: 'LXC' } });
@@ -101,25 +101,28 @@ function sourcesAnswer(sources: unknown[], url: string, init?: RequestInit) {
   return url === '/api/discovery/state' ? noContainerState : { sources };
 }
 
+const openMenu = (row: HTMLElement) =>
+  fireEvent.keyDown(within(row).getByRole('button', { name: /^Ações de/ }), { key: 'Enter' });
+
 it('requires an explicit dialog before rotating and cannot rotate a revoked source', async () => {
   setLocale('pt-BR');
   const sources = [
     { id: 'a'.repeat(32), name: 'Ativa', revoked: 0, receivedAt: null, stale: false },
     { id: 'b'.repeat(32), name: 'Fonte antiga', revoked: 1, receivedAt: null, stale: false },
   ];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => ({
-    ok: true,
-    status: 200,
-    json: async () => sourcesAnswer(sources, url, init),
-  }));
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => ({
+      ok: true,
+      status: 200,
+      json: async () => sourcesAnswer(sources, url, init),
+    }),
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<PushSources onImported={() => {}} />);
   await screen.findByText('Ativa');
   const active = screen.getByText('Ativa').closest('li');
   const revoked = screen.getByText('Fonte antiga').closest('li');
   if (!active || !revoked) throw new Error('missing source');
-  const openMenu = (row: HTMLElement) =>
-    fireEvent.keyDown(within(row).getByRole('button', { name: /^Ações de/ }), { key: 'Enter' });
 
   openMenu(revoked);
   expect(
@@ -151,16 +154,18 @@ it('turns container state on for one remote source and shows that nothing arrive
   setLocale('en');
   const id = 'b'.repeat(32);
   let shared = false;
-  const request = vi.fn(async (url: string, init?: RequestInit) => {
-    if (init?.method === 'PUT') shared = true;
-    const body =
-      url === '/api/discovery/state'
-        ? { ...noContainerState, sources: shared ? [{ id, receivedAt: null }] : [] }
-        : { sources: [{ id, name: 'NAS', revoked: 0, receivedAt: null, stale: false }] };
-    return { ok: true, status: init?.method === 'PUT' ? 204 : 200, json: async () => body };
-  });
+  const request = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') shared = true;
+      const body =
+        url === '/api/discovery/state'
+          ? { ...noContainerState, sources: shared ? [{ id, receivedAt: null }] : [] }
+          : { sources: [{ id, name: 'NAS', revoked: 0, receivedAt: null, stale: false }] };
+      return { ok: true, status: init?.method === 'PUT' ? 204 : 200, json: async () => body };
+    },
+  );
   vi.stubGlobal('fetch', request);
-  render(<PushSources onImported={vi.fn()} />);
+  render(<PushSources onImported={vi.fn<() => void>()} />);
   fireEvent.keyDown(await screen.findByRole('button', { name: /NAS/ }), { key: 'Enter' });
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Turn on container state' }));
   expect(await screen.findByText('Container state on, nothing received yet')).toBeTruthy();

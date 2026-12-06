@@ -44,6 +44,12 @@ type Options = {
   sqlite?: ReturnType<typeof getSqliteHandle>;
 };
 
+const hasSession = (response: { headers: Record<string, unknown> }) =>
+  cookiesOf(response).some(
+    (cookie) =>
+      cookie.startsWith('homora.session_token=') && !cookie.startsWith('homora.session_token=;'),
+  );
+
 export async function fresh(options: Options = {}) {
   const idp = options.idp ?? (await createMockIdp());
   const allowedOrigins = options.allowedOrigins ?? [];
@@ -55,7 +61,7 @@ export async function fresh(options: Options = {}) {
   const logger = createLogger({ level: 'warn', stream: { write: (line) => lines.push(line) } });
   const directory = await mkdtemp(join(tmpdir(), 'homora-oidc-'));
   const vault = createVault(join(directory, 'homora.sqlite'));
-  const build = (oidc: OidcConfig | undefined) => {
+  const build = (oidc?: OidcConfig) => {
     const auth = createAuth({
       sqlite,
       secret: 'x'.repeat(48),
@@ -143,11 +149,6 @@ export async function fresh(options: Options = {}) {
         sqlite.prepare('SELECT actor, action, result, detail FROM audit_events ORDER BY id').all(),
       );
   const count = (sql: string) => z.object({ n: z.number() }).parse(sqlite.prepare(sql).get()).n;
-  const hasSession = (response: { headers: Record<string, unknown> }) =>
-    cookiesOf(response).some(
-      (cookie) =>
-        cookie.startsWith('homora.session_token=') && !cookie.startsWith('homora.session_token=;'),
-    );
   return {
     idp,
     app,

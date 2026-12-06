@@ -44,6 +44,23 @@ import {
 } from '../definition.js';
 import { useWeatherReading, type WeatherReading } from './use-weather-reading.js';
 
+function keyedPlaces(results: readonly WeatherLocationResult[]) {
+  const seen = new Map<string, number>();
+  return results.map((result) => {
+    const base = [
+      result.name,
+      result.region ?? '',
+      result.country ?? '',
+      result.latitude,
+      result.longitude,
+      result.timezone ?? '',
+    ].join('\n');
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { result, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
+
 function ConditionIcon({
   condition,
   isDay,
@@ -377,6 +394,7 @@ export function Editor({
       .listProviders(controller.signal)
       .then((list) => {
         if (!controller.signal.aborted && list.length > 0) setProviders(list);
+        return null;
       })
       .catch(() => {
         // Keep fallback provider list on transient failure.
@@ -613,11 +631,11 @@ export function Editor({
             {searchResults.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('weatherWidget.searchNoResults')}</p>
             ) : (
-              searchResults.map((result, index) => {
+              keyedPlaces(searchResults).map(({ result, key }) => {
                 const detail = [result.region, result.country].filter(Boolean).join(', ');
                 return (
                   <Button
-                    key={`${result.latitude}:${result.longitude}:${index}`}
+                    key={key}
                     type="button"
                     variant="outline"
                     className="h-auto justify-between px-3 py-2 text-left"

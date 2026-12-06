@@ -245,10 +245,11 @@ export function createConfigurationTransfer({
         pages: [...pageNames.values()],
         widgets,
         summaryLayouts,
-        groups: selectGroups().map((group) => ({
-          ...group,
-          page: group.pageId === null ? undefined : pageNames.get(group.pageId),
-        })),
+        groups: selectGroups().map((group) =>
+          Object.assign({}, group, {
+            page: group.pageId === null ? undefined : pageNames.get(group.pageId),
+          }),
+        ),
         services: (() => {
           const links = selectLinks();
           const pins = new Set(
@@ -259,13 +260,13 @@ export function createConfigurationTransfer({
               .map((row) => row.id),
           );
           return selectServices().map(({ checkInsecure, ...row }) => {
-            void checkInsecure; // A TLS exception must be granted again after import.
-            return {
-              ...row,
+            // A TLS exception must be granted again after import.
+            void checkInsecure;
+            return Object.assign({}, row, {
               pinned: pins.has(row.id),
               allowPrivate: Boolean(row.allowPrivate),
               links: links.get(row.id) ?? [],
-            };
+            });
           }) as Service[];
         })(),
       };
@@ -438,7 +439,7 @@ export function createConfigurationTransfer({
             continue;
           // A page holds a limited number of widgets; the rest of the file's widgets are skipped.
           if (!widgetStore.hasRoom(pageId)) continue;
-          const created = widgetStore.insert({
+          const widgetId = widgetStore.insert({
             pageId,
             type: widget.type,
             name: widget.name,
@@ -447,7 +448,7 @@ export function createConfigurationTransfer({
             size: widget.size ?? 'normal',
           });
           const ref = parsed.document.widgetRefs?.[index];
-          if (ref !== undefined) widgetIds.set(ref, created);
+          if (ref !== undefined) widgetIds.set(ref, widgetId);
           widgetsCreated += 1;
         }
         let layoutsApplied = 0;

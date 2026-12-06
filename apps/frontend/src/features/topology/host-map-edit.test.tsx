@@ -10,7 +10,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import type { Service } from '@homora/shared';
+import type { HostLink, Service } from '@homora/shared';
 import { HostMap } from './host-map';
 import { DependencyPicker } from './dependency-picker';
 import { chooseSelectOption } from '@/test-select';
@@ -28,7 +28,7 @@ beforeEach(() => {
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),
   );
-  HTMLElement.prototype.scrollTo = vi.fn() as never;
+  HTMLElement.prototype.scrollTo = vi.fn<(options?: ScrollToOptions) => void>() as never;
 });
 beforeEach(() => {
   render(<Toaster />);
@@ -66,18 +66,26 @@ const inventories: HostInventories = {
 
 function setup(over: { readOnly?: boolean; fail?: string | null } = {}) {
   const edit = {
-    onLinkHost: vi.fn(async () => true),
-    onMarkExternal: vi.fn(async () => true),
-    onAddDependency: vi.fn(async () => over.fail ?? null),
-    onRemoveDependency: vi.fn(async () => null),
+    onLinkHost: vi.fn<(service: Service, host: HostLink | null) => Promise<boolean>>(
+      async () => true,
+    ),
+    onMarkExternal: vi.fn<(service: Service, external: boolean) => Promise<boolean>>(
+      async () => true,
+    ),
+    onAddDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => over.fail ?? null,
+    ),
+    onRemoveDependency: vi.fn<(serviceId: number, dependsOnId: number) => Promise<string | null>>(
+      async () => null,
+    ),
     connectionsLoaded: true,
-    onReload: vi.fn(),
+    onReload: vi.fn<(connectionId: number, refresh?: boolean) => void>(),
   };
   const handlers = {
-    onRefresh: vi.fn(),
-    onListView: vi.fn(),
-    onOpenCard: vi.fn(),
-    onChangeHost: vi.fn(),
+    onRefresh: vi.fn<() => void>(),
+    onListView: vi.fn<() => void>(),
+    onOpenCard: vi.fn<(service: Service) => void>(),
+    onChangeHost: vi.fn<(service: Service) => void>(),
   };
   render(
     <HostMap
@@ -93,7 +101,10 @@ function setup(over: { readOnly?: boolean; fail?: string | null } = {}) {
   );
   return { edit, ...handlers };
 }
-const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
+const dataTransfer = {
+  setData: vi.fn<(format: string, data: string) => void>(),
+  effectAllowed: '',
+};
 const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}, `) });
 /** Radix tabs switch on mouse down. */
 const showDependencies = () =>
@@ -211,7 +222,7 @@ it('is read-only on a phone and without edit access, keeping the form-based alte
 });
 
 it('adds and removes dependencies in the form without a pointer', async () => {
-  const onChange = vi.fn();
+  const onChange = vi.fn<(value: number[]) => void>();
   render(<DependencyPicker selfId={3} services={services} value={[1]} onChange={onChange} />);
   expect(screen.getByText('pihole')).toBeTruthy();
   // Self and already chosen services are not offered.

@@ -53,12 +53,15 @@ describe('a Summary draft', () => {
   });
 
   it('asks only about widgets that could not be added back as they were', () => {
-    const draft = [1, 2, 3].reduce(removeWidget, start);
+    const draft = [1, 2, 3].reduce((current, id) => removeWidget(current, id), start);
     expect(lostSettings(draft, stored).map((item) => item.id)).toEqual([2, 3]);
   });
 
   it('restores the Summary widgets without repeating the ones present', () => {
-    const draft = restoreDefault([1, 3].reduce(removeWidget, start), stored);
+    const draft = restoreDefault(
+      [1, 3].reduce((current, id) => removeWidget(current, id), start),
+      stored,
+    );
     expect(draft.items).toBeNull();
     expect(draft.remove).toEqual([3]);
     const types = draft.add.map((item) => item.type);

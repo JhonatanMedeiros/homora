@@ -32,14 +32,16 @@ const pick = async (type: RegExp) => {
   fireEvent.click(await screen.findByRole('button', { name: type }));
 };
 it('registers Home Assistant with explicit private network authorization', async () => {
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
-    if (init?.method === 'POST')
-      return {
-        ok: true,
-        json: async () => connection({ id: 1, type: 'home-assistant', name: 'Casa' }),
-      };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(_url: string, init?: RequestInit) => Promise<unknown>>(
+    async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST')
+        return {
+          ok: true,
+          json: async () => connection({ id: 1, type: 'home-assistant', name: 'Casa' }),
+        };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   await pick(/Home Assistant/);
@@ -65,13 +67,15 @@ it('registers Home Assistant with explicit private network authorization', async
   expect(await screen.findByText('Integração salva.')).toBeTruthy();
 });
 it('creates a named Proxmox connection with its own credentials', async () => {
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => ({
-    ok: true,
-    json: async () =>
-      init?.method === 'POST'
-        ? connection({ id: 1, type: 'proxmox', name: 'Cluster principal' })
-        : [],
-  }));
+  const fetchMock = vi.fn<(_url: string, init?: RequestInit) => Promise<unknown>>(
+    async (_url: string, init?: RequestInit) => ({
+      ok: true,
+      json: async () =>
+        init?.method === 'POST'
+          ? connection({ id: 1, type: 'proxmox', name: 'Cluster principal' })
+          : [],
+    }),
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   await pick(/Proxmox/);
@@ -194,31 +198,33 @@ it('creates, queries, and removes named widgets using linked connection', async 
     name: 'Mídia sala',
   });
   let created = false;
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/widgets' && init?.method === 'POST') {
-      created = true;
-      return { ok: true, json: async () => widget };
-    }
-    if (url === '/api/widgets' && !init?.method)
-      return { ok: true, json: async () => (created ? [widget] : []) };
-    if (url === '/api/widgets/5' && init?.method === 'DELETE')
-      return { ok: true, json: async () => ({ ok: true }) };
-    if (url === '/api/widgets') return { ok: true, json: async () => [] };
-    if (url === '/api/connections/1/data')
-      return { ok: true, json: async () => ({ data: { name: 'Servidor', version: '10.0' } }) };
-    return {
-      ok: true,
-      json: async () => [
-        connection({
-          id: 1,
-          type: 'jellyfin',
-          name: 'Mídia',
-          url: 'https://example.com',
-          hasSecret: false,
-        }),
-      ],
-    };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/widgets' && init?.method === 'POST') {
+        created = true;
+        return { ok: true, json: async () => widget };
+      }
+      if (url === '/api/widgets' && !init?.method)
+        return { ok: true, json: async () => (created ? [widget] : []) };
+      if (url === '/api/widgets/5' && init?.method === 'DELETE')
+        return { ok: true, json: async () => ({ ok: true }) };
+      if (url === '/api/widgets') return { ok: true, json: async () => [] };
+      if (url === '/api/connections/1/data')
+        return { ok: true, json: async () => ({ data: { name: 'Servidor', version: '10.0' } }) };
+      return {
+        ok: true,
+        json: async () => [
+          connection({
+            id: 1,
+            type: 'jellyfin',
+            name: 'Mídia',
+            url: 'https://example.com',
+            hasSecret: false,
+          }),
+        ],
+      };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   await screen.findByRole('tab', { name: /Widgets/ });
@@ -248,42 +254,44 @@ it('creates, queries, and removes named widgets using linked connection', async 
 
 it('offers Proxmox as widget source and queries aggregated numbers', async () => {
   const widgets: IntegrationWidget[] = [];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/connections')
-      return {
-        ok: true,
-        json: async () => [
-          connection({
-            id: 99,
-            type: 'proxmox',
-            name: 'Servidor Proxmox',
-            url: 'https://pve.example',
-            allowPrivate: true,
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/connections')
+        return {
+          ok: true,
+          json: async () => [
+            connection({
+              id: 99,
+              type: 'proxmox',
+              name: 'Servidor Proxmox',
+              url: 'https://pve.example',
+              allowPrivate: true,
+            }),
+          ],
+        };
+      if (url === '/api/widgets' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body));
+        widgets.push(
+          integrationWidget({ id: 7, integrationId: 99, type: 'proxmox', name: body.name }),
+        );
+        return { ok: true, json: async () => widgets[0] };
+      }
+      if (url === '/api/widgets') return { ok: true, json: async () => [...widgets] };
+      if (url === '/api/connections/99/data')
+        return {
+          ok: true,
+          json: async () => ({
+            data: {
+              vms: { running: 1, total: 1 },
+              containers: { running: 16, total: 25 },
+              cpu: 6,
+              memory: null,
+            },
           }),
-        ],
-      };
-    if (url === '/api/widgets' && init?.method === 'POST') {
-      const body = JSON.parse(String(init.body));
-      widgets.push(
-        integrationWidget({ id: 7, integrationId: 99, type: 'proxmox', name: body.name }),
-      );
-      return { ok: true, json: async () => widgets[0] };
-    }
-    if (url === '/api/widgets') return { ok: true, json: async () => [...widgets] };
-    if (url === '/api/connections/99/data')
-      return {
-        ok: true,
-        json: async () => ({
-          data: {
-            vms: { running: 1, total: 1 },
-            containers: { running: 16, total: 25 },
-            cpu: 6,
-            memory: null,
-          },
-        }),
-      };
-    return { ok: true, json: async () => [] };
-  });
+        };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   await screen.findByRole('tab', { name: /Widgets/ });
@@ -367,18 +375,20 @@ it('still lets you pick a type when the catalog cannot be loaded', async () => {
 });
 
 it('asks before removing a connection and removes it once confirmed', async () => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/connections/1' && init?.method === 'DELETE')
-      return { ok: true, json: async () => ({ ok: true }) };
-    if (url === '/api/connections')
-      return {
-        ok: true,
-        json: async () => [
-          connection({ id: 1, type: 'jellyfin', name: 'Mídia', url: 'https://x.test' }),
-        ],
-      };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/connections/1' && init?.method === 'DELETE')
+        return { ok: true, json: async () => ({ ok: true }) };
+      if (url === '/api/connections')
+        return {
+          ok: true,
+          json: async () => [
+            connection({ id: 1, type: 'jellyfin', name: 'Mídia', url: 'https://x.test' }),
+          ],
+        };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   const dialog = await openDetails('Mídia');
@@ -546,20 +556,22 @@ it('offers to update the credentials of a rejected connection and focuses them',
 
 it('keeps the result of a test after reloading and shows it in the details', async () => {
   let tested = false;
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/connections/2/test' && init?.method === 'POST') {
-      tested = true;
-      return { ok: true, json: async () => ({ ok: true }) };
-    }
-    if (url === '/api/connections')
-      return {
-        ok: true,
-        json: async () => [
-          { ...working, lastTest: tested ? { at: Date.now(), result: 'ok' } : null },
-        ],
-      };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/connections/2/test' && init?.method === 'POST') {
+        tested = true;
+        return { ok: true, json: async () => ({ ok: true }) };
+      }
+      if (url === '/api/connections')
+        return {
+          ok: true,
+          json: async () => [
+            { ...working, lastTest: tested ? { at: Date.now(), result: 'ok' } : null },
+          ],
+        };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<Connections />);
   const dialog = await openDetails('Mídia');

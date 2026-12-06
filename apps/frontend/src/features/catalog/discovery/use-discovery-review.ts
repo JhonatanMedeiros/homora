@@ -53,9 +53,15 @@ export function useDiscoveryReview({
     latestSend.current = send;
   });
 
+  const requestedCheck = useRef(`${sendKey}#${recheck}`);
   useEffect(() => {
+    // A new payload or an explicit recheck starts a check, and only the latest one answers.
+    const generation = `${sendKey}#${recheck}`;
+    requestedCheck.current = generation;
     if (!items || outcome) return;
     const controller = new AbortController();
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedCheck.current, generation);
     const timer = setTimeout(async () => {
       try {
         const body = await latestSend.current(
@@ -66,14 +72,14 @@ export function useDiscoveryReview({
           },
           controller.signal,
         );
-        if (controller.signal.aborted) return;
+        if (!isCurrent()) return;
         if ('fingerprint' in body) setEvaluation(body);
         else {
           setEvaluation(null);
           setNotice(t('discovery.reviewFailed'));
         }
       } catch (error) {
-        if (!controller.signal.aborted) {
+        if (isCurrent()) {
           setEvaluation(null);
           setNotice(apiErrorText(error, t('discovery.reviewFailed')));
         }

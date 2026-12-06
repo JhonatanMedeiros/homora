@@ -76,12 +76,13 @@ export function registerServiceConfigurationRoutes(
     const shared = publicStatus.publicIds();
     const pinned = attention.pinnedIds();
     const pinOrder = new Map(attention.pinnedOrder().map((id, index) => [id, index]));
-    return configuration.listServices().map((row) => ({
-      ...row,
-      isPublic: shared.has(row.id),
-      pinned: pinned.has(row.id),
-      pinnedPosition: pinOrder.get(row.id) ?? null,
-    }));
+    return configuration.listServices().map((row) =>
+      Object.assign({}, row, {
+        isPublic: shared.has(row.id),
+        pinned: pinned.has(row.id),
+        pinnedPosition: pinOrder.get(row.id) ?? null,
+      }),
+    );
   });
   registerAttentionRoutes(app, attention, record);
   registerRoute(app, services.defaults, () => ({

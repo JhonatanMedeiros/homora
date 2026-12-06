@@ -49,7 +49,11 @@ export function HomeSidebar({
         }}
         groups={categories.map((name) => {
           const members = services.filter((service) => service.category === name);
-          return { name, total: members.length, down: members.filter(health.isDown).length };
+          return {
+            name,
+            total: members.length,
+            down: members.filter((service) => health.isDown(service)).length,
+          };
         })}
         selectedGroup={browse.selected}
         onSelectGroup={(name) => {

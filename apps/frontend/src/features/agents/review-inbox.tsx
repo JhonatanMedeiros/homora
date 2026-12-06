@@ -99,7 +99,7 @@ export function ReviewInbox({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [latest]);
 
   const routine = all
     .filter(

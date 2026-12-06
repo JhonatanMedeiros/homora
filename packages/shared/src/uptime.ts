@@ -36,6 +36,8 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorSettings = {
 export const THRESHOLD_MAX = 10;
 export const DEGRADED_LATENCY_MIN = 50;
 export const DEGRADED_LATENCY_MAX = 60_000;
+const threshold = (n: unknown): n is number =>
+  Number.isSafeInteger(n) && Number(n) >= 1 && Number(n) <= THRESHOLD_MAX;
 /** Returns normalized settings, or null when the value is not a well-formed settings object. */
 export function parseMonitorSettings(value: unknown): MonitorSettings | null {
   if (!value || typeof value !== 'object') return null;
@@ -44,8 +46,6 @@ export function parseMonitorSettings(value: unknown): MonitorSettings | null {
     unknown
   >;
   if (Object.keys(rest).length > 0) return null;
-  const threshold = (n: unknown): n is number =>
-    Number.isSafeInteger(n) && Number(n) >= 1 && Number(n) <= THRESHOLD_MAX;
   if (!threshold(failureThreshold) || !threshold(recoveryThreshold)) return null;
   if (
     degradedLatencyMs !== null &&

@@ -37,7 +37,6 @@ export type Credentials = { email: string; password: string; name?: string; reme
 /** Access status: checks session, creates admin account, and signs in or out. */
 export function useAuth() {
   const [status, setStatus] = useState<AuthStatus | null>(null);
-  const [error, setError] = useState('');
   // The password was accepted but a code from the authenticator app is still needed.
   const [challenge, setChallenge] = useState(false);
 
@@ -47,6 +46,12 @@ export function useAuth() {
   const authenticated = status?.authenticated === true;
   // The provider's redirect back leaves its outcome in the address; read before anything navigates.
   const [returned] = useState(takeOidcReturn);
+  // A failed sign-in is already known on the first render. A failed link leaves the person signed in.
+  const [error, setError] = useState(() =>
+    returned !== null && !('linked' in returned) && !returned.linking
+      ? oidcReturnMessage(returned)
+      : '',
+  );
   /** The provider is being opened by itself; holds its label. */
   const [redirecting, setRedirecting] = useState<string | null>(null);
 
@@ -69,10 +74,7 @@ export function useAuth() {
       toast.success(t('account.oidcLinkedToast'), { id: 'oidc-return' });
       return;
     }
-    const message = oidcReturnMessage(returned);
-    // A failed link leaves the person signed in: only the sign-in page keeps the message.
-    if (!returned.linking) setError(message);
-    toast.error(message, { id: 'oidc-return' });
+    toast.error(oidcReturnMessage(returned), { id: 'oidc-return' });
   }, [returned]);
 
   useEffect(() => {
@@ -92,6 +94,7 @@ export function useAuth() {
         .request(account.status)
         .then((value) => {
           if (!value.authenticated) expire();
+          return null;
         })
         .catch(() => {});
     };
@@ -108,16 +111,18 @@ export function useAuth() {
     api
       .request(account.status)
       .then((value: AuthStatus) => {
-        if (!active) return;
+        if (!active) return null;
         // Only on arrival: a later check (after signing out, or a retry) stays on the page.
         if (attempt === 0 && shouldRedirect(value, returned !== null)) {
           setRedirecting(value.oidc?.enabled ? value.oidc.name : null);
           void signInWithOidc({ auto: true }).then((result) => {
             // The provider does not answer: the sign-in page takes over, without an alarm.
             if (active && oidcFailed(result)) setRedirecting(null);
+            return null;
           });
         }
         setStatus(value);
+        return null;
       })
       .catch(() => {
         if (active) setError(t('auth.serverUnreachable'));

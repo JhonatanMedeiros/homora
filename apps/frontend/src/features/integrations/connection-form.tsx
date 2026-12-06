@@ -95,12 +95,12 @@ export function ConnectionForm({
           )}
           <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 [&>*:only-child]:sm:col-span-2">
             {extraFields(form.type).map((field) =>
-              field.picker && connectionId == null ? null : (
+              field.picker && (connectionId === null || connectionId === undefined) ? null : (
                 <Field key={field.key}>
                   <FieldLabel htmlFor={`connection-field-${field.key}`}>
                     {tOr(field.labelKey, field.label)}
                   </FieldLabel>
-                  {field.picker && connectionId != null ? (
+                  {field.picker && connectionId !== null && connectionId !== undefined ? (
                     <NodePicker
                       id={`connection-field-${field.key}`}
                       connectionId={connectionId}

@@ -24,7 +24,10 @@ const sampleConnections: Connection[] = [
   },
 ];
 
-function renderGallery(connections: Connection[] = sampleConnections, onPick = vi.fn()) {
+function renderGallery(
+  connections: Connection[] = sampleConnections,
+  onPick = vi.fn<(connection: Connection | null, type: string) => void>(),
+) {
   return {
     onPick,
     ...render(

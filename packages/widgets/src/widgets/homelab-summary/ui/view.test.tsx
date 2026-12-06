@@ -7,7 +7,8 @@ import { widgetUI } from './index.js';
 
 afterEach(cleanup);
 it('labels every state and sends the selected state to the host', async () => {
-  const filterStatus = vi.fn();
+  const filterStatus =
+    vi.fn<(state: 'ok' | 'down' | 'degraded' | 'maintenance' | 'unmeasured') => void>();
   const View = widgetUI.View;
   render(
     <WidgetHostProvider

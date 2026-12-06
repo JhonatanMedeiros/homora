@@ -32,7 +32,7 @@ describe('domain-expiry source reader', () => {
 
   it('caches IANA bootstrap and queries RDAP endpoints directly with allowPrivate: false', async () => {
     let now = 1_000_000;
-    const fetchMock = vi.fn(async (destination: string) => {
+    const fetchMock = vi.fn<WidgetSourceContext['fetch']>(async (destination: string) => {
       if (destination === IANA_RDAP_BOOTSTRAP_URL) {
         return { status: 200, body: SAMPLE_BOOTSTRAP };
       }
@@ -88,7 +88,7 @@ describe('domain-expiry source reader', () => {
   });
 
   it('isolates per-domain errors while throwing when all domains fail', async () => {
-    const partialFetch = vi.fn(async (destination: string) => {
+    const partialFetch = vi.fn<WidgetSourceContext['fetch']>(async (destination: string) => {
       if (destination === IANA_RDAP_BOOTSTRAP_URL) {
         return { status: 200, body: SAMPLE_BOOTSTRAP };
       }
@@ -112,7 +112,7 @@ describe('domain-expiry source reader', () => {
       { domain: 'failing.com', status: 'error', expiresAt: null },
     ]);
 
-    const allFailFetch = vi.fn(async (destination: string) => {
+    const allFailFetch = vi.fn<WidgetSourceContext['fetch']>(async (destination: string) => {
       if (destination === IANA_RDAP_BOOTSTRAP_URL) {
         return { status: 200, body: SAMPLE_BOOTSTRAP };
       }
@@ -128,7 +128,7 @@ describe('domain-expiry source reader', () => {
   });
 
   it('propagates SourcePolicyBlockedError when blocked by network policy', async () => {
-    const blockedFetch = vi.fn(async () => {
+    const blockedFetch = vi.fn<WidgetSourceContext['fetch']>(async () => {
       throw new SourcePolicyBlockedError('destination-disallowed');
     });
 

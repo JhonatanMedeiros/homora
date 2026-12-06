@@ -47,9 +47,9 @@ const coreScopeOption = (id: (typeof CORE_AGENT_SCOPES)[number]) => ({
 });
 
 export const SCOPES = [
-  ...CORE_AGENT_SCOPES.slice(0, 10).map(coreScopeOption),
+  ...CORE_AGENT_SCOPES.slice(0, 10).map((id) => coreScopeOption(id)),
   ...integrationScopeOptions,
-  ...CORE_AGENT_SCOPES.slice(10).map(coreScopeOption),
+  ...CORE_AGENT_SCOPES.slice(10).map((id) => coreScopeOption(id)),
 ] as const;
 /** Scopes that let an agent suggest changes (everything else only reads). */
 export const isWriteScope = (id: string) => id === 'proposals:create' || id.endsWith(':propose');
@@ -187,6 +187,6 @@ export type { Service };
 /** Counts of what an agent can read and suggest, from its scopes. */
 export function permissionCounts(agent: Agent) {
   const scopes = parseScopes(agent.scopes);
-  const write = scopes.filter(isWriteScope).length;
+  const write = scopes.filter((id) => isWriteScope(id)).length;
   return { read: scopes.length - write, write };
 }

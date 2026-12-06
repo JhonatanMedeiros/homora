@@ -5,6 +5,9 @@ import { GroupSection } from './group-section';
 
 afterEach(cleanup);
 
+const open = () =>
+  fireEvent.keyDown(screen.getByLabelText('Opções do grupo Infra'), { key: 'Enter' });
+
 const base = {
   category: 'Infra',
   count: 2,
@@ -54,9 +57,9 @@ it('uses card grid without a selected count and respects saved counts', () => {
 });
 
 it('puts columns, rename, and remove in the group menu in organize mode only', async () => {
-  const onColumns = vi.fn();
-  const onRename = vi.fn();
-  const onRemove = vi.fn();
+  const onColumns = vi.fn<(columns: number | null) => void>();
+  const onRename = vi.fn<() => void>();
+  const onRemove = vi.fn<() => void>();
   const { rerender } = render(
     <GroupSection {...base} columns={3} onColumns={onColumns}>
       <li>a</li>
@@ -76,8 +79,6 @@ it('puts columns, rename, and remove in the group menu in organize mode only', a
       <li>a</li>
     </GroupSection>,
   );
-  const open = () =>
-    fireEvent.keyDown(screen.getByLabelText('Opções do grupo Infra'), { key: 'Enter' });
   open();
   // A saved value of 5 is shown as 3, the largest option.
   const three = await screen.findByRole('menuitemradio', { name: '3 colunas' });
@@ -88,8 +89,8 @@ it('puts columns, rename, and remove in the group menu in organize mode only', a
 });
 
 it('renames and removes from the group menu', async () => {
-  const onRename = vi.fn();
-  const onRemove = vi.fn();
+  const onRename = vi.fn<() => void>();
+  const onRemove = vi.fn<() => void>();
   render(
     <GroupSection {...base} organizing canRemove onRename={onRename} onRemove={onRemove}>
       <li>a</li>

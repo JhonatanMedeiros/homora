@@ -3,8 +3,8 @@ import { defineWidget } from '@homora/widgets';
 import { parseTransfer, planImport, serializeConfiguration } from './index.js';
 
 vi.mock('@homora/integrations', async () => {
-  const { defineWidget } = await import('@homora/widgets');
-  const synthetic = defineWidget({
+  const { defineWidget: defineSyntheticWidget } = await import('@homora/widgets');
+  const synthetic = defineSyntheticWidget({
     type: 'synthetic',
     version: 1,
     locations: ['page'],
@@ -53,7 +53,7 @@ it('defaults definitions and rejects invalid sizes', () => {
     parseConfig: (value: unknown) => value,
   };
   expect(defineWidget(base).sizes).toEqual(['normal']);
-  expect(() => defineWidget({ ...base, sizes: ['wide'] })).toThrow();
+  expect(() => defineWidget({ ...base, sizes: ['wide'] })).toThrow('Invalid widget sizes');
 });
 
 it('imports internal sources as local, with no connection descriptor', () => {

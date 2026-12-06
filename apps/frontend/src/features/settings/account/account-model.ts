@@ -5,4 +5,10 @@ export type Profile = AccountProfile;
 export type { AccountSession };
 
 export const initials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map(firstCharacter).join('').toLocaleUpperCase() || '?';
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => firstCharacter(part))
+    .join('')
+    .toLocaleUpperCase() || '?';

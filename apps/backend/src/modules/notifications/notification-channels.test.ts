@@ -47,18 +47,26 @@ describe('ntfy and Discord channels', () => {
       expect(save({ type: 'discord', destination: DISCORD })).toMatchObject({ type: 'discord' });
       expect(() =>
         save({ type: 'discord', destination: 'https://example.com/api/webhooks/1/x' }),
-      ).toThrow();
+      ).toThrow('Invalid destination');
       expect(() =>
         save({ type: 'discord', destination: 'http://discord.com/api/webhooks/1/x' }),
-      ).toThrow();
-      expect(() => save({ type: 'discord', destination: 'https://discord.com/other' })).toThrow();
+      ).toThrow('Invalid destination');
+      expect(() => save({ type: 'discord', destination: 'https://discord.com/other' })).toThrow(
+        'Invalid destination',
+      );
       expect(save({ type: 'ntfy', destination: 'https://ntfy.sh/homora' })).toMatchObject({
         type: 'ntfy',
       });
-      expect(() => save({ type: 'ntfy', destination: 'https://ntfy.sh/' })).toThrow();
-      expect(() => save({ type: 'ntfy', destination: 'https://ntfy.sh/a?x=1' })).toThrow();
+      expect(() => save({ type: 'ntfy', destination: 'https://ntfy.sh/' })).toThrow(
+        'Invalid destination',
+      );
+      expect(() => save({ type: 'ntfy', destination: 'https://ntfy.sh/a?x=1' })).toThrow(
+        'Invalid destination',
+      );
       // Plain HTTP only for a private address and no token.
-      expect(() => save({ type: 'ntfy', destination: 'http://ntfy.lan/homora' })).toThrow();
+      expect(() => save({ type: 'ntfy', destination: 'http://ntfy.lan/homora' })).toThrow(
+        'Invalid destination',
+      );
       expect(() =>
         save({
           type: 'ntfy',
@@ -66,7 +74,7 @@ describe('ntfy and Discord channels', () => {
           token: 'tk_1',
           destination: 'http://ntfy.lan/homora',
         }),
-      ).toThrow();
+      ).toThrow('Invalid destination');
       expect(
         save({ type: 'ntfy', allowPrivate: true, destination: 'http://ntfy.lan/homora' }),
       ).toBeTruthy();
@@ -165,7 +173,7 @@ describe('ntfy and Discord channels', () => {
           destination: DISCORD,
           locale: 'invalid',
         }),
-      ).toThrow();
+      ).toThrow(Error);
     } finally {
       await notifier.stop();
       rmSync(dir, { recursive: true, force: true });

@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { WidgetHostProvider } from '../../../ui/host.js';
+import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import type { MonitoringAvailability } from '../../../monitoring.js';
 import { en } from '../messages.js';
 import { AvailabilityContent, AvailabilityView, widgetUI } from './index.js';
 import type { AvailabilityReading } from './use-reading.js';
+
+type MonitoringApi = NonNullable<WidgetHost['monitoring']>;
 
 afterEach(() => {
   cleanup();
@@ -26,7 +28,7 @@ function renderContent(
     openMonitor?: (id: number, hasService: boolean) => void;
   } = {},
 ) {
-  const openMonitor = options.openMonitor ?? vi.fn();
+  const openMonitor = options.openMonitor ?? vi.fn<NonNullable<WidgetHost['openMonitor']>>();
   render(
     <WidgetHostProvider value={{ locale: 'en', t, wide: options.wide ?? false, openMonitor }}>
       <AvailabilityContent
@@ -171,7 +173,7 @@ describe('availability widget UI', () => {
       },
     };
     const readAvailability = vi
-      .fn()
+      .fn<NonNullable<MonitoringApi['readAvailability']>>()
       .mockResolvedValueOnce(first)
       .mockRejectedValueOnce(new Error('offline'));
 
@@ -181,8 +183,8 @@ describe('availability widget UI', () => {
           locale: 'en',
           t,
           monitoring: {
-            readSummary: vi.fn(),
-            readScopes: vi.fn(),
+            readSummary: vi.fn<MonitoringApi['readSummary']>(),
+            readScopes: vi.fn<MonitoringApi['readScopes']>(),
             readAvailability,
           },
         }}
@@ -204,9 +206,9 @@ describe('availability widget UI', () => {
   });
 
   it('lists services and probes in editor and validates submission', async () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(config: unknown) => void>();
     const Editor = widgetUI.Editor;
-    const readTargets = vi.fn(async () => [
+    const readTargets = vi.fn<NonNullable<MonitoringApi['readTargets']>>(async () => [
       { name: 'Jellyfin', isService: true },
       { name: 'Ping 1.1.1.1', isService: false },
     ]);
@@ -216,8 +218,8 @@ describe('availability widget UI', () => {
           locale: 'en',
           t,
           monitoring: {
-            readSummary: vi.fn(),
-            readScopes: vi.fn(),
+            readSummary: vi.fn<MonitoringApi['readSummary']>(),
+            readScopes: vi.fn<MonitoringApi['readScopes']>(),
             readTargets,
           },
         }}

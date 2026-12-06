@@ -282,6 +282,8 @@ export function createServiceMonitor(
         Array.from({ length: Math.min(maxConcurrentChecks, monitored.length) }, async () => {
           while (
             nextIndex < monitored.length &&
+            // A newer cycle replaces `generation` from outside this worker.
+            // oxlint-disable-next-line eslint/no-unmodified-loop-condition
             runGeneration === generation &&
             now() - startedAt < cycleBudgetMs
           ) {

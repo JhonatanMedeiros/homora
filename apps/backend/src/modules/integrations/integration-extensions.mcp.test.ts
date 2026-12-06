@@ -4,12 +4,14 @@ import type { McpRuntimeContext } from '../agents/mcp/tool-context.js';
 import { executeIntegrationTool } from './integration-extensions.mcp.js';
 
 it('checks scope before executing and confines tools to their own integration connections', async () => {
-  const listConnections = vi.fn().mockResolvedValue([
+  const listConnections = vi.fn<() => Promise<{ id: number; type: string }[]>>().mockResolvedValue([
     { id: 1, type: 'alpha' },
     { id: 2, type: 'beta' },
   ]);
-  const connectionData = vi.fn().mockResolvedValue({ data: 'private' });
-  const execute = vi.fn(async (context) => {
+  const connectionData = vi
+    .fn<(id: number) => Promise<{ data: string }>>()
+    .mockResolvedValue({ data: 'private' });
+  const execute = vi.fn<RegisteredIntegrationTool['execute']>(async (context) => {
     expect(await context.listConnections()).toEqual([{ id: 1, type: 'alpha' }]);
     expect(await context.readConnection(2)).toBeNull();
     expect(await context.readConnection(1)).toEqual({ data: 'private' });
@@ -25,7 +27,7 @@ it('checks scope before executing and confines tools to their own integration co
   };
   const context = {
     options: { connections: { listConnections, connectionData } },
-    authorize: vi.fn(() => null),
+    authorize: vi.fn<(scope: string) => string | null>(() => null),
     result: (value: unknown) => ({ content: [{ type: 'text' as const, text: String(value) }] }),
     failed: () => ({
       content: [{ type: 'text' as const, text: 'failed' }],

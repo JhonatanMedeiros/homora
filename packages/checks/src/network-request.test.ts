@@ -1,9 +1,22 @@
-import { EventEmitter } from 'node:events';
 import http from 'node:http';
 import https from 'node:https';
 import { afterEach, expect, it, vi } from 'vitest';
 import * as networkPolicy from './network-policy.js';
 import { getAuthorizedJson, getAuthorizedResponse } from './network-request.js';
+
+/** Node HTTP messages are event emitters. The fake is an EventTarget with that same `on`/`emit` shape. */
+class NodeEvents extends EventTarget {
+  on(type: string, listener: (...args: never[]) => void) {
+    this.addEventListener(type, (event) => {
+      listener(...((event as CustomEvent<never[]>).detail ?? []));
+    });
+    return this;
+  }
+
+  emit(type: string, ...args: unknown[]) {
+    this.dispatchEvent(new CustomEvent(type, { detail: args }));
+  }
+}
 
 afterEach(() => vi.restoreAllMocks());
 it('keeps TLS verification enabled by default even for private addresses', async () => {
@@ -11,8 +24,8 @@ it('keeps TLS verification enabled by default even for private addresses', async
     url: new URL('https://service.test/'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 200, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 200, destroy: vi.fn<() => void>() });
   const spy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -40,8 +53,8 @@ it.each([
       url: new URL('https://service.test/'),
       address: { address, family: 4 },
     });
-    const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-    const res = Object.assign(new EventEmitter(), { statusCode: 200, destroy: vi.fn() });
+    const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+    const res = Object.assign(new NodeEvents(), { statusCode: 200, destroy: vi.fn<() => void>() });
     const spy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
       queueMicrotask(() => {
         (args[2] as (response: typeof res) => void)(res);
@@ -65,8 +78,8 @@ it('pins validated address and preserves original URL for Host and TLS', async (
     url: new URL('http://service.test/data'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 200, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 200, destroy: vi.fn<() => void>() });
   const spy = vi.spyOn(http, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -92,7 +105,7 @@ it('pins validated address and preserves original URL for Host and TLS', async (
     ) => void;
   };
   expect(options.agent).toBe(false);
-  const callback = vi.fn();
+  const callback = vi.fn<(...args: unknown[]) => void>();
   options.lookup('service.test', { all: false }, callback);
   expect(callback).toHaveBeenCalledWith(null, '10.0.0.4', 4);
 });
@@ -142,8 +155,8 @@ it('returns sanitized status code without propagating remote error body', async 
     url: new URL('http://service.test/data'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 401, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 401, destroy: vi.fn<() => void>() });
   vi.spyOn(http, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -164,8 +177,8 @@ it('rejects redirects without following destination', async () => {
     url: new URL('http://service.test/data'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 302, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 302, destroy: vi.fn<() => void>() });
   const spy = vi.spyOn(http, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -188,8 +201,8 @@ it('reports 3xx status code only when requested, without following redirect', as
     url: new URL('http://service.test/'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 302, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 302, destroy: vi.fn<() => void>() });
   const spy = vi.spyOn(http, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -210,8 +223,11 @@ it('sends JSON with the pinned address and does not follow redirects', async () 
     url: new URL('http://service.test/hook'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn(), end: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode: 302, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), {
+    destroy: vi.fn<() => void>(),
+    end: vi.fn<(body?: string) => void>(),
+  });
+  const res = Object.assign(new NodeEvents(), { statusCode: 302, destroy: vi.fn<() => void>() });
   const spy = vi.spyOn(http, 'request').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -238,7 +254,7 @@ it('sends JSON with the pinned address and does not follow redirects', async () 
     ) => void;
   };
   expect(options.method).toBe('POST');
-  const callback = vi.fn();
+  const callback = vi.fn<(...args: unknown[]) => void>();
   options.lookup('service.test', { all: false }, callback);
   expect(callback).toHaveBeenCalledWith(null, '10.0.0.4', 4);
 });
@@ -248,8 +264,12 @@ function respondWith(statusCode: number, headers: Record<string, string>) {
     url: new URL('http://service.test/data'),
     address: { address: '10.0.0.4', family: 4 },
   });
-  const req = Object.assign(new EventEmitter(), { destroy: vi.fn() });
-  const res = Object.assign(new EventEmitter(), { statusCode, headers, destroy: vi.fn() });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), {
+    statusCode,
+    headers,
+    destroy: vi.fn<() => void>(),
+  });
   vi.spyOn(http, 'get').mockImplementation((...args: unknown[]) => {
     queueMicrotask(() => {
       (args[2] as (response: typeof res) => void)(res);
@@ -260,23 +280,23 @@ function respondWith(statusCode: number, headers: Record<string, string>) {
 }
 const policy = { origins: ['http://service.test'], allowPrivate: true };
 
+const readRetry = async (header: string) => {
+  vi.restoreAllMocks();
+  respondWith(429, { 'retry-after': header });
+  const response = await getAuthorizedResponse('http://service.test/data', policy);
+  expect(response.status).toBe(429);
+  return response.retryAfterSeconds;
+};
+
 it('exposes Retry-After seconds of a 429, clamped, and ignores invalid values', async () => {
-  for (const [header, expected] of [
-    ['30', 30],
-    ['0', 1],
-    ['99999', 3600],
-    [' 5 ', 5],
-    ['Wed, 21 Oct 2026 07:28:00 GMT', undefined],
-    ['1.5', undefined],
-    ['-3', undefined],
-    ['', undefined],
-  ] as const) {
-    vi.restoreAllMocks();
-    respondWith(429, { 'retry-after': header });
-    const response = await getAuthorizedResponse('http://service.test/data', policy);
-    expect(response.status).toBe(429);
-    expect(response.retryAfterSeconds).toBe(expected);
-  }
+  expect(await readRetry('30')).toBe(30);
+  expect(await readRetry('0')).toBe(1);
+  expect(await readRetry('99999')).toBe(3600);
+  expect(await readRetry(' 5 ')).toBe(5);
+  expect(await readRetry('Wed, 21 Oct 2026 07:28:00 GMT')).toBeUndefined();
+  expect(await readRetry('1.5')).toBeUndefined();
+  expect(await readRetry('-3')).toBeUndefined();
+  expect(await readRetry('')).toBeUndefined();
 });
 
 it('does not expose Retry-After for other statuses and still rejects extra request headers', async () => {

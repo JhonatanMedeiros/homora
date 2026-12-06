@@ -51,7 +51,7 @@ const containers: DockerContainer[] = [
 ];
 
 it('parses Docker address strictly as local socket or proxy http, without credentials or path', () => {
-  expect(parseDockerHost(undefined)).toBeNull();
+  expect(parseDockerHost()).toBeNull();
   expect(parseDockerHost('  ')).toBeNull();
   expect(parseDockerHost('unix:///var/run/docker.sock')).toEqual({
     kind: 'unix',
@@ -109,12 +109,21 @@ it('limits to the selected set of IDs', () => {
 
 const sockets: http.Server[] = [];
 afterEach(async () => {
-  await Promise.all(sockets.splice(0).map((s) => new Promise((r) => s.close(r))));
+  await Promise.all(
+    sockets.splice(0).map(
+      (s) =>
+        new Promise<void>((resolve) => {
+          s.close(() => resolve());
+        }),
+    ),
+  );
 });
 function serve(handler: http.RequestListener, listen: string | number) {
   const server = http.createServer(handler);
   sockets.push(server);
-  return new Promise<void>((resolve) => server.listen(listen as never, '127.0.0.1', resolve));
+  return new Promise<void>((resolve) => {
+    server.listen(listen as never, '127.0.0.1', resolve);
+  });
 }
 
 it('client performs single GET /containers/json over socket and TCP, rejecting invalid responses', async () => {
@@ -133,7 +142,9 @@ it('client performs single GET /containers/json over socket and TCP, rejecting i
     const unixPath = join(dir, 'docker.sock');
     const unix = http.createServer(handler);
     sockets.push(unix);
-    await new Promise<void>((resolve) => unix.listen(unixPath, resolve));
+    await new Promise<void>((resolve) => {
+      unix.listen(unixPath, resolve);
+    });
     expect(await createDockerSource({ kind: 'unix', path: unixPath }).list()).toHaveLength(6);
 
     await serve(handler, 0);

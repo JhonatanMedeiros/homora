@@ -48,10 +48,12 @@ const services = [
   card(4, 'd', 101),
   card(5, 'e', 101),
 ];
+const at = (status: 'available' | 'unavailable' | 'unknown', patch = {}) =>
+  serviceHealth({ status, lastAttempt: null, ...patch }, false);
+const hostNode = (online: boolean, offline = false) =>
+  buildHostView(services, connections, inventories(false, offline)).nodes[0]!;
 
 it('reads health from the same status text rules as the rest of the app', () => {
-  const at = (status: 'available' | 'unavailable' | 'unknown', patch = {}) =>
-    serviceHealth({ status, lastAttempt: null, ...patch }, false);
   expect(at('available')).toBe('ok');
   expect(at('unavailable')).toBe('down');
   expect(at('unknown')).toBe('unknown');
@@ -92,22 +94,23 @@ it('summarises a guest: a failing service, or a stopped guest, is a problem', ()
 });
 
 it('summarises a node: online, degraded by a problem below it, offline, unknown', () => {
-  const node = (online: boolean, offline = false) =>
-    buildHostView(services, connections, inventories(false, offline)).nodes[0]!;
-  expect(nodeSummary(node(true), healthOf)).toMatchObject({ state: 'degraded', problem: true });
-  expect(nodeSummary(node(true), () => 'ok')).toMatchObject({ state: 'online', problem: false });
-  expect(nodeSummary(node(false, true), () => 'ok')).toMatchObject({
+  expect(nodeSummary(hostNode(true), healthOf)).toMatchObject({ state: 'degraded', problem: true });
+  expect(nodeSummary(hostNode(true), () => 'ok')).toMatchObject({
+    state: 'online',
+    problem: false,
+  });
+  expect(nodeSummary(hostNode(false, true), () => 'ok')).toMatchObject({
     state: 'offline',
     problem: true,
   });
-  expect(nodeSummary(node(true), healthOf).counts.total).toBe(5);
+  expect(nodeSummary(hostNode(true), healthOf).counts.total).toBe(5);
 });
 
 it('turns metrics into whole percents and omits what is missing', () => {
   expect(cpuPercent(0.126)).toBe(13);
-  expect(cpuPercent(undefined)).toBeNull();
+  expect(cpuPercent()).toBeNull();
   expect(cpuPercent(3)).toBe(100);
   expect(usagePercent({ used: 1, total: 4 })).toBe(25);
   expect(usagePercent({ used: 1, total: 0 })).toBeNull();
-  expect(usagePercent(undefined)).toBeNull();
+  expect(usagePercent()).toBeNull();
 });

@@ -30,6 +30,13 @@ function ServicesLayout(props: WidgetProps, environment: WidgetEnvironment) {
     unavailable: palette?.down ?? 'red',
     unknown: muted,
   };
+  const seen = new Map<string, number>();
+  const rows = (props.rows ?? []).map((row) => {
+    const base = row.link || `${row.name}:${row.state}:${row.tone}`;
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { row, key: count === 1 ? base : `${base}#${count}` };
+  });
   return (
     <Button modifiers={[fillMaxSize()]} {...{ target: props.link ?? 'open:homora://' }}>
       <Column
@@ -54,9 +61,9 @@ function ServicesLayout(props: WidgetProps, environment: WidgetEnvironment) {
             {props.message}
           </Text>
         ) : null}
-        {(props.rows ?? []).map((row, index) => (
+        {rows.map(({ row, key }) => (
           <Button
-            key={`${index}`}
+            key={key}
             modifiers={[fillMaxWidth()]}
             {...{ target: row.link ?? 'open:homora://' }}
           >

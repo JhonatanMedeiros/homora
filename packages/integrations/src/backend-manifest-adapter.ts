@@ -106,6 +106,9 @@ export function createManifestAdapter(
 ): IntegrationAdapter<ManifestConfig, ManifestData> {
   const label = manifest.label;
   const validate = (config: ManifestConfig) => validateConfig(manifest, config, inputError);
+  const fail = (): never => {
+    throw invalidResponse(label);
+  };
   return {
     type: manifest.type,
     label,
@@ -141,9 +144,6 @@ export function createManifestAdapter(
         bodies.set(request.id, response.body);
       }
       const body = (request?: string) => bodies.get(request ?? manifest.requests[0]!.id);
-      const fail = (): never => {
-        throw invalidResponse(label);
-      };
       if (!requiredValuesMatch(manifest, body, config)) fail();
       const out: ManifestData = {};
       for (const step of manifest.extract) extractManifestStep(step, body, config, fail, out);
@@ -152,9 +152,9 @@ export function createManifestAdapter(
         typeof value === 'string'
           ? secrets.some((secret) => value.includes(secret))
           : Array.isArray(value)
-            ? value.some(containsSecret)
+            ? value.some((entry) => containsSecret(entry))
             : value !== null && typeof value === 'object'
-              ? Object.values(value).some(containsSecret)
+              ? Object.values(value).some((entry) => containsSecret(entry))
               : false;
       if (containsSecret(out)) fail();
       return out;

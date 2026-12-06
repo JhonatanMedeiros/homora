@@ -82,6 +82,6 @@ export function parseDeviceServiceDetail(value: unknown): DeviceServiceDetail | 
     start,
     slotMs,
     slots: value.slots.map(readSlot),
-    incidents: listOf(value.incidents).flatMap(readIncident),
+    incidents: listOf(value.incidents).flatMap((entry) => readIncident(entry)),
   };
 }

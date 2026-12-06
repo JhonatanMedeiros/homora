@@ -12,10 +12,31 @@ afterEach(() => {
 const device = { id: 'a1', name: 'Watch', createdAt: 1_700_000_000_000, lastUsedAt: null };
 const ok = (body: unknown) => ({ ok: true, json: async () => body });
 
+const create = async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValueOnce(ok({ devices: [] }))
+      .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
+      .mockResolvedValueOnce(ok({ devices: [device] })),
+  );
+  render(<DeviceSettings />);
+  await screen.findByText('No device has access.');
+  fireEvent.change(screen.getByLabelText('Device name'), { target: { value: 'Watch' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
+  await screen.findByLabelText('Device token');
+};
+
 it('shows a new token once and hides it when done', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce(ok({ devices: [] }))
     .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
     .mockResolvedValueOnce(ok({ devices: [device] }));
@@ -35,21 +56,6 @@ it('shows a new token once and hides it when done', async () => {
 
 it('offers a QR code for a new token only over HTTPS', async () => {
   setLocale('en');
-  const create = async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(ok({ devices: [] }))
-        .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
-        .mockResolvedValueOnce(ok({ devices: [device] })),
-    );
-    render(<DeviceSettings />);
-    await screen.findByText('No device has access.');
-    fireEvent.change(screen.getByLabelText('Device name'), { target: { value: 'Watch' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await screen.findByLabelText('Device token');
-  };
   const code = { name: 'QR code to connect the phone app' };
 
   await create();
@@ -67,7 +73,12 @@ it('offers a QR code for a new token only over HTTPS', async () => {
 it('revokes a device only after confirmation', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce(ok({ devices: [device] }))
     .mockResolvedValueOnce(ok(null))
     .mockResolvedValueOnce(ok({ devices: [] }));

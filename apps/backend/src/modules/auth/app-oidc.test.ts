@@ -13,6 +13,18 @@ import { createMockIdp, IDP_CLIENT_SECRET } from '../../test-support/test-oidc.j
 
 afterEach(closeAll);
 
+async function linked() {
+  const t = await fresh();
+  const session = await t.signIn();
+  await t.link(session);
+  return { t, session };
+}
+const failedLogin = (response: { headers: Record<string, unknown> }) =>
+  expect(String(response.headers.location)).toMatch(/error=/);
+const signingWarnings = (lines: string[]) => lines.filter((line) => line.includes('signing key'));
+const health = async (t: Awaited<ReturnType<typeof fresh>>) =>
+  (await t.call('POST', '/api/account/oidc/test', {}, await t.signIn())).json().health;
+
 describe('OIDC sign-in', () => {
   it('stays off without configuration and keeps the local sign-in working', async () => {
     const t = await fresh({ config: null });
@@ -115,13 +127,6 @@ describe('OIDC sign-in', () => {
   });
 
   describe('signing in', () => {
-    async function linked() {
-      const t = await fresh();
-      const session = await t.signIn();
-      await t.link(session);
-      return { t, session };
-    }
-
     it('asks the provider with PKCE, state and nonce, and keeps only the state cookie cross-site', async () => {
       const { t } = await linked();
       const { url, response } = await t.beginLogin();
@@ -236,12 +241,11 @@ describe('OIDC sign-in', () => {
 
     it('refuses callbacks that were forged, repeated, or lost their state cookie', async () => {
       const { t } = await linked();
-      const failed = (response: { headers: Record<string, unknown> }) =>
-        expect(String(response.headers.location)).toMatch(/error=/);
 
       const start = await t.beginLogin();
       const path = t.idp.approve(start.url, claimsOf('subject-1'));
-      failed(await t.call('GET', path)); // another browser: no cookie
+      // Another browser: no cookie.
+      failedLogin(await t.call('GET', path));
       const ok = await t.call('GET', path, undefined, start.cookie);
       expect(ok.headers.location).toBe('/');
       const replay = await t.call('GET', path, undefined, start.cookie);
@@ -249,21 +253,22 @@ describe('OIDC sign-in', () => {
       expect(replay.headers.location).toBe('/login?error=failed');
 
       const second = await t.beginLogin();
-      failed(
+      failedLogin(
         await t.callback(second, claimsOf('subject-1'), (p) =>
           p.replace(/state=([^&]+)/, 'state=forged'),
         ),
       );
       const third = await t.beginLogin();
-      failed(
+      failedLogin(
         await t.callback(third, claimsOf('subject-1'), (p) =>
           p.replace(/code=([^&]+)/, 'code=forged'),
         ),
       );
       const fourth = await t.beginLogin();
       const stolen = t.idp.approve(fourth.url, claimsOf('subject-1'));
-      failed(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie)); // someone else's cookie
-      failed(await t.call('GET', `/api/auth/callback/${t.auth.oidc!.providerId}`));
+      // Someone else's cookie.
+      failedLogin(await t.call('GET', stolen, undefined, (await t.beginLogin()).cookie));
+      failedLogin(await t.call('GET', `/api/auth/callback/${t.auth.oidc!.providerId}`));
     });
 
     it('reports a refusal at the provider without echoing its text', async () => {
@@ -330,11 +335,6 @@ describe('OIDC sign-in', () => {
 
   describe('diagnosing the provider', () => {
     const hmacOnly = { id_token_signing_alg_values_supported: ['HS256'] };
-    const signingWarnings = (lines: string[]) =>
-      lines.filter((line) => line.includes('signing key'));
-
-    const health = async (t: Awaited<ReturnType<typeof fresh>>) =>
-      (await t.call('POST', '/api/account/oidc/test', {}, await t.signIn())).json().health;
 
     it('says in the log that an HMAC-only provider cannot work, once', async () => {
       const idp = await createMockIdp();
@@ -414,7 +414,7 @@ describe('OIDC sign-in', () => {
       const first = await fresh();
       const session = await first.signIn();
       await first.link(session);
-      const { app } = first.build(undefined);
+      const { app } = first.build();
       const headers = { origin: 'http://localhost:5173', cookie: session };
       const info = await app.inject({ method: 'GET', url: '/api/account/oidc', headers });
       expect(info.json()).toMatchObject({ enabled: false, identity: { current: false } });
@@ -508,24 +508,26 @@ describe('OIDC sign-in', () => {
     it('keeps every other Better Auth route closed', async () => {
       const t = await fresh();
       const session = await t.signIn();
-      for (const path of [
-        '/api/auth/sign-in/social',
-        '/api/auth/sign-in/oauth2',
-        '/api/auth/link-social',
-        '/api/auth/oauth2/link',
-        '/api/auth/oauth2/callback/x',
-        '/api/auth/list-accounts',
-        '/api/auth/unlink-account',
-        '/api/auth/account-info',
-        '/api/auth/get-access-token',
-        '/api/auth/refresh-token',
-        '/api/auth/callback/some-other-provider',
-      ]) {
-        expect((await t.call('GET', path, undefined, session)).statusCode).toBe(404);
-        expect(
-          (await t.call('POST', path, { provider: t.auth.oidc!.providerId }, session)).statusCode,
-        ).toBe(404);
-      }
+      await Promise.all(
+        [
+          '/api/auth/sign-in/social',
+          '/api/auth/sign-in/oauth2',
+          '/api/auth/link-social',
+          '/api/auth/oauth2/link',
+          '/api/auth/oauth2/callback/x',
+          '/api/auth/list-accounts',
+          '/api/auth/unlink-account',
+          '/api/auth/account-info',
+          '/api/auth/get-access-token',
+          '/api/auth/refresh-token',
+          '/api/auth/callback/some-other-provider',
+        ].map(async (path) => {
+          expect((await t.call('GET', path, undefined, session)).statusCode).toBe(404);
+          expect(
+            (await t.call('POST', path, { provider: t.auth.oidc!.providerId }, session)).statusCode,
+          ).toBe(404);
+        }),
+      );
     });
 
     it('does not trust forwarded headers for the redirect URI', async () => {
@@ -542,15 +544,16 @@ describe('OIDC sign-in', () => {
 
     it('requires an allowed origin for every state-changing request', async () => {
       const t = await fresh();
-      for (const path of [
-        '/api/auth/oidc/login',
-        '/api/auth/oidc/link',
-        '/api/account/oidc/unlink',
-      ])
-        expect(
-          (await t.call('POST', path, {}, undefined, { origin: 'https://evil.example.test' }))
-            .statusCode,
-        ).toBe(403);
+      await Promise.all(
+        ['/api/auth/oidc/login', '/api/auth/oidc/link', '/api/account/oidc/unlink'].map(
+          async (path) => {
+            expect(
+              (await t.call('POST', path, {}, undefined, { origin: 'https://evil.example.test' }))
+                .statusCode,
+            ).toBe(403);
+          },
+        ),
+      );
     });
 
     it('limits how often attempts can start', async () => {

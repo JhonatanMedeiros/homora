@@ -24,11 +24,16 @@ export type StatusReason =
   | 'reachable'
   | 'destination-blocked'
   | 'no-response'
-  | 'content-mismatch' // answered, but the expected keyword or JSON value is missing
-  | 'cert-expired' // the TLS certificate is past its expiry
-  | 'cert-invalid' // the TLS certificate is not trusted or does not match the host
-  | 'cert-expiring' // valid, but expires within the warning period
-  | 'maintenance' // inside a scheduled maintenance window: not probed, not counted
+  /** Answered, but the expected keyword or JSON value is missing. */
+  | 'content-mismatch'
+  /** The TLS certificate is past its expiry. */
+  | 'cert-expired'
+  /** The TLS certificate is not trusted or does not match the host. */
+  | 'cert-invalid'
+  /** Valid, but expires within the warning period. */
+  | 'cert-expiring'
+  /** Inside a scheduled maintenance window: not probed, not counted. */
+  | 'maintenance'
   | 'unchecked';
 
 export type ServiceStatus = {

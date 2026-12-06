@@ -147,18 +147,18 @@ export function ProposalCard({
       </div>
       {!hideReview && (pending || proposal.state === 'stale') && (
         <footer className={DETAIL_FOOTER_CLASS}>
-          {!pending ? (
-            <p className="mr-auto text-sm text-muted-foreground max-sm:basis-full">
-              {proposal.staleReason
-                ? t(`proposal.stale.${proposal.staleReason}`)
-                : t('proposal.staleHint')}
-            </p>
-          ) : (
+          {pending ? (
             hold && (
               <p className="mr-auto text-xs text-muted-foreground max-sm:basis-full">
                 {t('proposal.holdHint')}
               </p>
             )
+          ) : (
+            <p className="mr-auto text-sm text-muted-foreground max-sm:basis-full">
+              {proposal.staleReason
+                ? t(`proposal.stale.${proposal.staleReason}`)
+                : t('proposal.staleHint')}
+            </p>
           )}
           <Button
             type="button"

@@ -19,41 +19,48 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const menu = () =>
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Opções do grupo Infra' }), {
+    key: 'Enter',
+  });
+
 it('creates, displays, and removes an empty group via UI', async () => {
   let groups: { id: number; name: string; position: number }[] = [];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
-    if (url === '/api/connections') return { ok: true, json: async () => [] };
-    if (url === '/api/services')
-      return {
-        ok: true,
-        json: async () => [
-          { id: 1, name: 'Wiki', url: 'http://localhost:1/', category: 'Casa', description: '' },
-        ],
-      };
-    if (url === '/api/groups' && init?.method === 'POST') {
-      const group = {
-        id: groups.length + 1,
-        name: JSON.parse(String(init.body)).name,
-        position: groups.length,
-      };
-      groups.push(group);
-      return { ok: true, status: 201, json: async () => group };
-    }
-    if (url.startsWith('/api/groups/') && init?.method === 'DELETE') {
-      groups = groups.filter((group) => `/api/groups/${group.id}` !== url);
-      return { ok: true, json: async () => ({ deleted: true }) };
-    }
-    if (url.startsWith('/api/groups/') && init?.method === 'PUT') {
-      const id = Number(url.split('/').at(-1));
-      groups = groups.map((group) =>
-        group.id === id ? { ...group, name: JSON.parse(String(init.body)).name } : group,
-      );
-      return { ok: true, json: async () => groups.find((group) => group.id === id) };
-    }
-    if (url === '/api/groups') return { ok: true, json: async () => [...groups] };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
+      if (url === '/api/connections') return { ok: true, json: async () => [] };
+      if (url === '/api/services')
+        return {
+          ok: true,
+          json: async () => [
+            { id: 1, name: 'Wiki', url: 'http://localhost:1/', category: 'Casa', description: '' },
+          ],
+        };
+      if (url === '/api/groups' && init?.method === 'POST') {
+        const group = {
+          id: groups.length + 1,
+          name: JSON.parse(String(init.body)).name,
+          position: groups.length,
+        };
+        groups.push(group);
+        return { ok: true, status: 201, json: async () => group };
+      }
+      if (url.startsWith('/api/groups/') && init?.method === 'DELETE') {
+        groups = groups.filter((group) => `/api/groups/${group.id}` !== url);
+        return { ok: true, json: async () => ({ deleted: true }) };
+      }
+      if (url.startsWith('/api/groups/') && init?.method === 'PUT') {
+        const id = Number(url.split('/').at(-1));
+        groups = groups.map((group) =>
+          group.id === id ? { ...group, name: JSON.parse(String(init.body)).name } : group,
+        );
+        return { ok: true, json: async () => groups.find((group) => group.id === id) };
+      }
+      if (url === '/api/groups') return { ok: true, json: async () => [...groups] };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   await screen.findByRole('link', { name: /Wiki/ });
@@ -66,10 +73,6 @@ it('creates, displays, and removes an empty group via UI', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Criar grupo' }));
   expect(await screen.findByRole('heading', { name: /Infra/ })).toBeTruthy();
   expect(screen.getByText('Este grupo ainda não tem cards.')).toBeTruthy();
-  const menu = () =>
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Opções do grupo Infra' }), {
-      key: 'Enter',
-    });
   menu();
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Renomear' }));
   expect(screen.queryByLabelText('Novo grupo')).toBeNull();
@@ -129,7 +132,7 @@ it('reorders cards and closes form with Escape restoring focus', async () => {
       position: 1,
     },
   ];
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     if (url === '/api/connections') return { ok: true, json: async () => [] };
     if (url === '/api/groups')
@@ -247,6 +250,8 @@ it('moves a service to another group from the organize menu', async () => {
   window.history.replaceState(null, '', '/');
 });
 
+const rowOf = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
+
 it('moves a service by dragging it onto another group row or an empty group', async () => {
   localStorage.clear();
   window.history.replaceState(null, '', '/manage/services');
@@ -279,8 +284,7 @@ it('moves a service by dragging it onto another group row or an empty group', as
   render(<App />);
   await screen.findByText('Wiki');
   fireEvent.click(screen.getByRole('button', { name: 'Organizar' }));
-  const rowOf = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
-  const dataTransfer = { effectAllowed: '', dropEffect: '', setData: vi.fn() };
+  const dataTransfer = { effectAllowed: '', dropEffect: '', setData: vi.fn<() => void>() };
   // Onto a row of another group.
   fireEvent.dragStart(rowOf('Wiki'), { dataTransfer });
   fireEvent.dragOver(rowOf('Proxmox'), { dataTransfer });

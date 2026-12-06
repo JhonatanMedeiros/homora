@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, useRef } from 'react';
 import type { Maintenance, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
@@ -30,11 +30,27 @@ export function MaintenanceReview({
   const [failed, setFailed] = useState(false);
   const [names, setNames] = useState<Pick<Service, 'id' | 'name'>[]>(services ?? []);
   const prefix = useId();
+  const [seenQuery, setSeenQuery] = useState({ open, serviceId, attempt, services });
+  if (
+    seenQuery.open !== open ||
+    seenQuery.serviceId !== serviceId ||
+    seenQuery.attempt !== attempt ||
+    seenQuery.services !== services
+  ) {
+    setSeenQuery({ open, serviceId, attempt, services });
+    if (open) {
+      setWindows(null);
+      setFailed(false);
+    }
+  }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (!open) return;
     const controller = new AbortController();
-    setWindows(null);
-    setFailed(false);
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void api
       .request(maintenance.ofService, { params: { id: serviceId }, signal: controller.signal })
       .then(({ windows: rows }) => {
@@ -54,25 +70,27 @@ export function MaintenanceReview({
         return rows;
       })
       .then((data) => {
-        if (!controller.signal.aborted) {
+        if (isCurrent()) {
           setWindows(data);
           setReadAt(Date.now());
         }
+        return null;
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (isCurrent()) setFailed(true);
       });
     if (!services)
       void api
         .request(serviceRoutes.list, { signal: controller.signal })
         .then((data) => {
-          if (!controller.signal.aborted)
+          if (isCurrent())
             setNames(
               data.filter(
                 (item) =>
                   Number.isSafeInteger(item.id) && item.id > 0 && typeof item.name === 'string',
               ),
             );
+          return null;
         })
         .catch(() => {});
     return () => controller.abort();

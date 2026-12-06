@@ -20,15 +20,26 @@ const icons = {};
 async function drawing(name) {
   const file = join(lucide, `dist/esm/icons/${name}.mjs`);
   const module = await import(pathToFileURL(file).href);
-  if (module.__iconData) return module.__iconData.node;
+  const iconData = module['__iconData'];
+  if (iconData) return iconData.node;
   const next = /from '\.\/([a-z0-9-]+)\.mjs'/.exec(readFileSync(file, 'utf8'))?.[1];
   if (!next) throw new Error(`No drawing for ${name}`);
   return drawing(next);
 }
 
-for (const name of names) {
-  const node = await drawing(name);
-  icons[name] = node.map(([tag, { key: _key, ...attributes }]) => [tag, attributes]);
+const drawings = await Promise.all(
+  names.map(async (name) => {
+    try {
+      return { node: await drawing(name) };
+    } catch (error) {
+      return { error };
+    }
+  }),
+);
+for (const [index, name] of names.entries()) {
+  const result = drawings[index];
+  if (result.error) throw result.error;
+  icons[name] = result.node.map(([tag, { key: _key, ...attributes }]) => [tag, attributes]);
 }
 
 const target = join(root, 'packages/icons/src/lucide.ts');

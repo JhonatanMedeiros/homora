@@ -57,6 +57,19 @@ export type AlertThresholds = (serviceId: number) => {
 };
 const immediately: AlertThresholds = () => ({ failureThreshold: 1, recoveryThreshold: 1 });
 
+/** One successful check during an outage; the up alert waits until recovery has held. */
+function applyRecovery(state: Previous, recoveryThreshold: number): 'up' | undefined {
+  const oks = (state.oks ?? 0) + 1;
+  state.oks = oks;
+  if (oks < recoveryThreshold) return;
+  const event = state.notifiedDown ? 'up' : undefined;
+  state.notifiedDown = false;
+  state.status = 'available';
+  state.failures = 0;
+  state.oks = 0;
+  return event;
+}
+
 /** Ignores repeated publications and preserves the last known status through unknown checks. */
 export function createNotificationTransitions(
   cooldownMs = 5 * 60_000,
@@ -115,15 +128,7 @@ export function createNotificationTransitions(
             }
             state.status = 'unavailable';
           } else if (state.status === 'unavailable') {
-            const oks = (state.oks ?? 0) + 1;
-            state.oks = oks;
-            if (oks >= recoveryThreshold) {
-              if (state.notifiedDown) event = 'up';
-              state.notifiedDown = false;
-              state.status = 'available';
-              state.failures = 0;
-              state.oks = 0;
-            }
+            event = applyRecovery(state, recoveryThreshold);
           } else {
             state.status = 'available';
             state.failures = 0;

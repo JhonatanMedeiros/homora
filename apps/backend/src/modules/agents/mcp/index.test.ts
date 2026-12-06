@@ -195,10 +195,12 @@ it('validates proposal inputs and lists services without secrets', async () => {
     expect(
       JSON.stringify(await client.callTool({ name: 'get_service_status', arguments: { id: 1 } })),
     ).toContain('unchecked');
-    for (const name of ['list_agents', 'get_agent', 'list_audit_history']) {
-      const args = name === 'get_agent' ? { id: identity.id } : {};
-      expect((await client.callTool({ name, arguments: args })).isError).toBe(true);
-    }
+    await Promise.all(
+      ['list_agents', 'get_agent', 'list_audit_history'].map(async (name) => {
+        const args = name === 'get_agent' ? { id: identity.id } : {};
+        expect((await client.callTool({ name, arguments: args })).isError).toBe(true);
+      }),
+    );
     const reader = createProposalService(db).issue('reader', ['agents:read', 'audit:read']);
     process.env.HOMORA_AGENT_TOKEN = reader.token;
     expect((await client.callTool({ name: 'list_pages', arguments: {} })).isError).toBe(true);
@@ -244,23 +246,27 @@ it('validates proposal inputs and lists services without secrets', async () => {
       arguments: { op: 'reorder', category: 'Media', ids: [1] },
     });
     expect(order.isError, JSON.stringify(order)).not.toBe(true);
-    for (const [name, args] of [
-      ['propose_service_card', { op: 'create' }],
-      ['propose_service_card', { op: 'unknown' }],
-      ['propose_service_card', { op: 'delete', id: 1, extra: 1 }],
-      ['propose_group_change', { op: 'rename', name: 'x' }],
-      ['propose_group_change', { op: 'unknown' }],
-      ['propose_group_change', { op: 'create', name: 'x', extra: 1 }],
-      ['propose_card_order', { op: 'reorder', category: 'Media' }],
-      ['propose_card_order', { op: 'unknown' }],
-      ['propose_card_order', { op: 'reorder', category: 'Media', ids: [1], extra: 1 }],
-      ['propose_widget_change', { op: 'link', id: 1 }],
-      ['propose_widget_change', { op: 'unknown' }],
-      ['propose_widget_change', { op: 'delete', id: 1, extra: 1 }],
-    ] as const) {
-      const rejected = await client.callTool({ name, arguments: { ...args } });
-      expect(rejected.isError, `${name} ${JSON.stringify(args)}`).toBe(true);
-    }
+    await Promise.all(
+      (
+        [
+          ['propose_service_card', { op: 'create' }],
+          ['propose_service_card', { op: 'unknown' }],
+          ['propose_service_card', { op: 'delete', id: 1, extra: 1 }],
+          ['propose_group_change', { op: 'rename', name: 'x' }],
+          ['propose_group_change', { op: 'unknown' }],
+          ['propose_group_change', { op: 'create', name: 'x', extra: 1 }],
+          ['propose_card_order', { op: 'reorder', category: 'Media' }],
+          ['propose_card_order', { op: 'unknown' }],
+          ['propose_card_order', { op: 'reorder', category: 'Media', ids: [1], extra: 1 }],
+          ['propose_widget_change', { op: 'link', id: 1 }],
+          ['propose_widget_change', { op: 'unknown' }],
+          ['propose_widget_change', { op: 'delete', id: 1, extra: 1 }],
+        ] as const
+      ).map(async ([name, args]) => {
+        const rejected = await client.callTool({ name, arguments: { ...args } });
+        expect(rejected.isError, `${name} ${JSON.stringify(args)}`).toBe(true);
+      }),
+    );
     expect(
       JSON.stringify(await client.callTool({ name: 'list_integrations', arguments: {} })),
     ).not.toContain('sensitive-secret');

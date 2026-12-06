@@ -60,6 +60,7 @@ export function useConnectionsPage(initialDraft?: ConnectionFormState | null) {
           setItems(data);
           setWidgets(widgetData);
         }
+        return null;
       })
       .catch(() => {
         if (!controller.signal.aborted) {

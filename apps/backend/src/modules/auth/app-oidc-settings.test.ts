@@ -64,6 +64,17 @@ const lifetime = (sqlite: Awaited<ReturnType<typeof blank>>['sqlite']) => {
 };
 const sessionCookie = (response: { headers: Record<string, unknown> }) =>
   cookiesOf(response).find((cookie) => cookie.startsWith('homora.session_token='))!;
+const holdTokenGate = () => {};
+const holdReplacementGate = () => {};
+const auto = (t: Awaited<ReturnType<typeof blank>>) =>
+  t.call('POST', '/api/auth/oidc/login', { auto: true });
+const signInWith = async (t: Awaited<ReturnType<typeof blank>>, body: object) => {
+  const started = await t.call('POST', '/api/auth/oidc/login', body);
+  return t.callback({
+    url: started.json().url as string,
+    cookie: pairsOf(started).join('; '),
+  });
+};
 
 describe('configuring the provider in the interface', () => {
   it('saves, tests and uses a provider without restarting, and keeps the secret unreadable', async () => {
@@ -108,12 +119,19 @@ describe('configuring the provider in the interface', () => {
 
   it('refuses an issuer that is not HTTPS and fields that are not plain text', async () => {
     const t = await blank();
-    for (const issuer of ['http://auth.example.test/', 'https://a:b@auth.example.test/', 'nope']) {
-      const response = await t.post('config', { password, issuer });
-      expect(response.json().code).toBe('oidc-invalid-issuer');
-    }
-    for (const extra of [{ name: '<b>' }, { clientSecret: 'a\nb' }, { surprise: true }])
-      expect((await t.post('config', providerOf(t.idp, extra))).statusCode).toBe(400);
+    await Promise.all(
+      ['http://auth.example.test/', 'https://a:b@auth.example.test/', 'nope'].map(
+        async (issuer) => {
+          const response = await t.post('config', { password, issuer });
+          expect(response.json().code).toBe('oidc-invalid-issuer');
+        },
+      ),
+    );
+    await Promise.all(
+      [{ name: '<b>' }, { clientSecret: 'a\nb' }, { surprise: true }].map(async (extra) => {
+        expect((await t.post('config', providerOf(t.idp, extra))).statusCode).toBe(400);
+      }),
+    );
     expect(t.count('SELECT COUNT(*) AS n FROM oidc_settings')).toBe(0);
   });
 
@@ -258,8 +276,10 @@ describe('configuring the provider in the interface', () => {
         const t = mode === 'login' ? await configured() : await blank();
         if (mode === 'link') await t.post('config', providerOf(t.idp));
         const pending = mode === 'login' ? await t.beginLogin() : await t.beginLink(t.session);
-        let release = () => {};
-        t.idp.state.tokenGate = new Promise<void>((resolve) => (release = resolve));
+        let release = holdTokenGate;
+        t.idp.state.tokenGate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
         const returning = t.callback(pending);
         await vi.waitFor(() => expect(t.idp.requests).toContain('/token'));
         const off = await t.post('preferences', { password, disabled: true });
@@ -383,9 +403,6 @@ describe('configuring the provider in the interface', () => {
   });
 
   describe('automatic redirect', () => {
-    const auto = (t: Awaited<ReturnType<typeof blank>>) =>
-      t.call('POST', '/api/auth/oidc/login', { auto: true });
-
     it('can only be turned on once a working provider is linked', async () => {
       const t = await blank();
       await t.post('config', providerOf(t.idp));
@@ -409,14 +426,6 @@ describe('configuring the provider in the interface', () => {
   });
 
   describe('session length', () => {
-    const signInWith = async (t: Awaited<ReturnType<typeof blank>>, body: object) => {
-      const started = await t.call('POST', '/api/auth/oidc/login', body);
-      return t.callback({
-        url: started.json().url as string,
-        cookie: pairsOf(started).join('; '),
-      });
-    };
-
     it('keeps eight hours unless "keep me signed in" was chosen', async () => {
       const t = await configured();
       const short = await signInWith(t, {});
@@ -465,8 +474,10 @@ describe('configuring the provider in the interface', () => {
     it('does not delay the callbacks of the provider that replaces it', async () => {
       const t = await configured();
       const pending = await t.beginLogin();
-      let release = () => {};
-      t.idp.state.tokenGate = new Promise<void>((resolve) => (release = resolve));
+      let release = holdReplacementGate;
+      t.idp.state.tokenGate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       const returning = t.callback(pending);
       await vi.waitFor(() => expect(t.idp.requests.at(-1)).toBe('/token'));
       const next = await createMockIdp();
@@ -549,7 +560,7 @@ describe('configuring the provider in the interface', () => {
       const t = await configured();
       await rm(join(t.directory, 'homora.sqlite.key'));
       const weather = createWeatherService(t.sqlite, t.vault);
-      expect(() => weather.setProviderApiKey('openweathermap', 'a'.repeat(32))).toThrow();
+      expect(() => weather.setProviderApiKey('openweathermap', 'a'.repeat(32))).toThrow('ENOENT');
     });
   });
 });

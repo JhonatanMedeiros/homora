@@ -61,6 +61,9 @@ export function useMaintenanceReading(
   return {
     status: 'ready',
     data: state.data,
-    stale: state.failed || Date.now() - state.data.generatedAt > 120_000,
+    stale:
+      state.failed ||
+      // oxlint-disable-next-line react/purity -- stale is measured from the time of this render
+      Date.now() - state.data.generatedAt > 120_000,
   };
 }

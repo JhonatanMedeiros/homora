@@ -24,10 +24,13 @@ it('sets, changes, and clears group columns, persisting values in export and imp
     expect(four.json()).toMatchObject({ id: group.id, name: 'Infra', columns: 4 });
     expect((await send('GET', '/api/groups')).json()[0].columns).toBe(4);
 
-    for (const bad of [0, 7, 2.5, '3', undefined])
-      expect(
-        (await send('PUT', `/api/groups/${group.id}/columns`, { columns: bad })).json().code,
-      ).toBe('invalid-columns');
+    await Promise.all(
+      [0, 7, 2.5, '3', undefined].map(async (bad) => {
+        expect(
+          (await send('PUT', `/api/groups/${group.id}/columns`, { columns: bad })).json().code,
+        ).toBe('invalid-columns');
+      }),
+    );
     expect((await send('PUT', `/api/groups/${group.id}/columns`, {})).statusCode).toBe(400);
     expect(
       (await send('PUT', `/api/groups/${group.id}/columns`, { columns: 2, x: 1 })).statusCode,

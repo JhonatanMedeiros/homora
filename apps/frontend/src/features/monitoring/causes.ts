@@ -88,8 +88,10 @@ export function groupCauses(services: CauseInput[]): Cause[] {
       const last = run.at(-1);
       const near =
         !last ||
-        service.since == null ||
-        last.since == null ||
+        service.since === null ||
+        service.since === undefined ||
+        last.since === null ||
+        last.since === undefined ||
         service.since - last.since <= SAME_TIME_WINDOW_MS;
       if (!near) flush();
       run.push(service);

@@ -28,13 +28,15 @@ const lan: LinkTypeWithUses = { id: 1, name: 'LAN', color: 'green', uses: 2 };
 function setup(initial: LinkDraft[] = [], types: LinkTypeWithUses[] = [lan]) {
   const api = {
     types,
-    create: vi.fn(async (name: string, color: LinkColor) => ({
+    create: vi.fn<LinkTypesApi['create']>(async (name: string, color: LinkColor) => ({
       type: { id: 9, name, color, uses: 0 },
     })),
-    update: vi.fn(async (id: number, patch: { name?: string; color?: LinkColor }) => ({
-      type: { id, name: patch.name ?? 'x', color: patch.color ?? 'neutral', uses: 0 },
-    })),
-    remove: vi.fn(async () => ({ ok: true as const })),
+    update: vi.fn<LinkTypesApi['update']>(
+      async (id: number, patch: { name?: string; color?: LinkColor }) => ({
+        type: { id, name: patch.name ?? 'x', color: patch.color ?? 'neutral', uses: 0 },
+      }),
+    ),
+    remove: vi.fn<LinkTypesApi['remove']>(async () => ({ ok: true as const })),
   } satisfies LinkTypesApi;
   let latest: LinkDraft[] = initial;
   function Harness() {

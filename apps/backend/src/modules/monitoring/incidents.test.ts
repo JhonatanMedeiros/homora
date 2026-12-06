@@ -59,9 +59,9 @@ describe('incidents', () => {
       db.prepare(
         'INSERT INTO service_incidents(id,service_id,started_at,reason) VALUES(?,?,?,?)',
       ).run(9, 1, t0, 'no-response');
-      expect(store.find(1, 9)).toMatchObject({ id: 9, serviceId: 1, startedAt: t0 });
-      expect(store.find(2, 9)).toBeNull();
-      expect(store.find(1, 10)).toBeNull();
+      expect(store.get(1, 9)).toMatchObject({ id: 9, serviceId: 1, startedAt: t0 });
+      expect(store.get(2, 9)).toBeNull();
+      expect(store.get(1, 10)).toBeNull();
     } finally {
       db.close();
     }
@@ -191,24 +191,23 @@ describe('incidents', () => {
   });
 });
 
-describe('overview', () => {
-  const insert = (db: DatabaseSync, startedAgo: number, durationMs: number | null) =>
-    db
-      .prepare(
-        'INSERT INTO service_incidents(service_id,started_at,ended_at,reason) VALUES(1,?,?,?)',
-      )
-      .run(
-        t0 - startedAgo,
-        durationMs === null ? null : t0 - startedAgo + durationMs,
-        'error-status',
-      );
+const insert = (db: DatabaseSync, startedAgo: number, durationMs: number | null) =>
+  db
+    .prepare('INSERT INTO service_incidents(service_id,started_at,ended_at,reason) VALUES(1,?,?,?)')
+    .run(
+      t0 - startedAgo,
+      durationMs === null ? null : t0 - startedAgo + durationMs,
+      'error-status',
+    );
 
+describe('overview', () => {
   it('counts incidents per week, averages recovery time and finds the longest clean stretch', () => {
     const { db, store } = setup();
     db.prepare(
       'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
     ).run('x', t0 - 30 * DAY, '{"status":"available"}');
-    insert(db, 10 * DAY, 10 * MIN); // previous week
+    // Previous week.
+    insert(db, 10 * DAY, 10 * MIN);
     insert(db, 3 * DAY, 20 * MIN);
     insert(db, 1 * DAY, 10 * MIN);
     const body = store.overview(() => ({}), t0);
@@ -261,15 +260,24 @@ describe('overview', () => {
       guard.observe(fleet, states, t0 + minute * MIN);
       store.observe(fleet, guard.mask(states));
     };
-    publish(Array(6).fill('unavailable'), 0);
-    publish(Array(6).fill('unavailable'), 1);
-    publish(Array(6).fill('unavailable'), 2);
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      0,
+    );
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      1,
+    );
+    publish(
+      Array.from({ length: 6 }, () => 'unavailable' as const),
+      2,
+    );
     expect(store.open()).toEqual({});
     expect(db.prepare('SELECT COUNT(*) AS n FROM service_incidents').get()).toEqual({ n: 0 });
     expect(guard.current()).not.toBeNull();
 
     // Measuring again: the first cycle after recovery decides, and nothing is inherited.
-    publish(['unavailable', ...Array(5).fill('available')], 3);
+    publish(['unavailable', ...Array.from({ length: 5 }, () => 'available' as const)], 3);
     expect(guard.current()).toBeNull();
     expect(store.open()[1]).toMatchObject({ failedChecks: 1 });
     expect(Object.keys(store.open())).toEqual(['1']);

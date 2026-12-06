@@ -50,7 +50,7 @@ import {
 export function withinParseBudget(content: string): boolean {
   let openers = 0;
   for (let i = 0; i < content.length; i++) {
-    const c = content.charCodeAt(i);
+    const c = content.codePointAt(i);
     if ((c === 91 || c === 123) && ++openers > MAX_FLOW_OPENERS) return false;
   }
   return true;
@@ -174,28 +174,29 @@ export function parseService(
   };
 }
 
+const toId = (items: unknown) =>
+  items === undefined
+    ? null
+    : Array.isArray(items)
+      ? items.map((item: unknown) => {
+          // Ids of an installation mean nothing in a file.
+          if (!isRecord(item) || item.widgetId !== undefined) return null;
+          const { widget, ...rest } = item;
+          return typeof widget === 'number' ? { ...rest, widgetId: widget + 1 } : item;
+        })
+      : items;
+const toIndex = (items: (SummaryDesktopItem | SummaryPhoneItem)[]) =>
+  items.map(({ widgetId, ...item }) => ({
+    ...item,
+    widget: widgetId - 1,
+  })) as PortableSummaryItem[];
+
 /** Reads the optional `summaryLayouts`; an invalid one is dropped with a warning. */
 function parseSummaryLayouts(raw: unknown, issues: ImportIssue[]): PortableSummaryLayout[] {
   const warn = (path: string) =>
     issues.push({ path, code: 'summary-layout-invalid', severity: 'warning' });
   if (!Array.isArray(raw) || raw.length > MAX_PAGES) return (warn('summaryLayouts'), []);
   // A file names a widget by its position; the shared rules expect a positive id.
-  const toId = (items: unknown) =>
-    items === undefined
-      ? null
-      : Array.isArray(items)
-        ? items.map((item: unknown) => {
-            // Ids of an installation mean nothing in a file.
-            if (!isRecord(item) || item.widgetId !== undefined) return null;
-            const { widget, ...rest } = item;
-            return typeof widget === 'number' ? { ...rest, widgetId: widget + 1 } : item;
-          })
-        : items;
-  const toIndex = (items: (SummaryDesktopItem | SummaryPhoneItem)[]) =>
-    items.map(({ widgetId, ...item }) => ({
-      ...item,
-      widget: widgetId - 1,
-    })) as PortableSummaryItem[];
   const layouts: PortableSummaryLayout[] = [];
   raw.forEach((entry: unknown, index: number) => {
     const path = `summaryLayouts[${index}]`;

@@ -1,3 +1,4 @@
+import { reversed } from '@homora/utils';
 import { describe, expect, it } from 'vitest';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import {
@@ -26,7 +27,7 @@ const ids = (items: { widgetId: number }[]) => items.map((item) => item.widgetId
 
 describe('default arrangements', () => {
   it('reads the Summary in its order, with added widgets beside latency and maintenance', () => {
-    const items = resolveDesktop(null, [...added, ...[...own].reverse()]);
+    const items = resolveDesktop(null, [...added, ...reversed(own)]);
     const order = ids(items);
     expect(order[0]).toBe(idOf('summary-pinned'));
     expect(order.indexOf(100)).toBe(order.indexOf(idOf('summary-latency')) + 1);

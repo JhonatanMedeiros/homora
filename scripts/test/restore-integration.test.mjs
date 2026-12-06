@@ -14,6 +14,19 @@ const { createAuth } = await import('../../apps/backend/src/modules/auth/auth.ts
 const { createDatabase, getSqliteHandle } = await import('../../packages/db/src/index.ts');
 const { createVault } = await import('../../apps/backend/src/core/vault.ts');
 
+const authOptions = (db) => ({
+  sqlite: getSqliteHandle(db.db),
+  secret: 'restore-test-secret'.repeat(3),
+  webPort: 5173,
+});
+
+const runBackup = (from, to) => {
+  const result = spawnSync(process.execPath, ['scripts/backup.mjs', from, to], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+};
+
 test('restores database (with its administrator account), key and integration to a different path', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-restore-full-'));
   const source = join(dir, 'source.sqlite');
@@ -21,11 +34,6 @@ test('restores database (with its administrator account), key and integration to
   const restored = join(dir, 'restored.sqlite');
   const password = 'restore-test-password';
   const email = 'admin@homora.test';
-  const authOptions = (db) => ({
-    sqlite: getSqliteHandle(db.db),
-    secret: 'restore-test-secret'.repeat(3),
-    webPort: 5173,
-  });
   const integration = {
     url: 'https://pve.example:8006',
     tokenId: 'user@pve!dashboard',
@@ -81,16 +89,14 @@ test('restores database (with its administrator account), key and integration to
       )
       .run(JSON.stringify(maintenance));
     sourceDb.close();
-    const runBackup = (from, to) => {
-      const result = spawnSync(process.execPath, ['scripts/backup.mjs', from, to], {
-        encoding: 'utf8',
-      });
-      assert.equal(result.status, 0, result.stderr);
-    };
     runBackup(source, backup);
-    for (const suffix of ['.key', '.proxmox']) await copyFile(source + suffix, backup + suffix);
+    await Promise.all(
+      ['.key', '.proxmox'].map((suffix) => copyFile(source + suffix, backup + suffix)),
+    );
     runBackup(backup, restored);
-    for (const suffix of ['.key', '.proxmox']) await copyFile(backup + suffix, restored + suffix);
+    await Promise.all(
+      ['.key', '.proxmox'].map((suffix) => copyFile(backup + suffix, restored + suffix)),
+    );
     const restoredDb = new DatabaseSync(restored, { readOnly: true });
     try {
       assert.equal(restoredDb.prepare('SELECT name FROM service_cards').get().name, 'test');
@@ -136,9 +142,9 @@ test('restores database (with its administrator account), key and integration to
         .prepare('SELECT secret_ref FROM integration_instances WHERE type = ?')
         .get('home-assistant');
       assert.ok(row?.secret_ref);
-      const credentials = JSON.parse(restoredVault.unseal(row.secret_ref));
-      assert.equal(credentials.secret, 'dummy-ha-secret');
-      assert.equal(credentials.ca, rootCertificates[0]);
+      const restoredCredentials = JSON.parse(restoredVault.unseal(row.secret_ref));
+      assert.equal(restoredCredentials.secret, 'dummy-ha-secret');
+      assert.equal(restoredCredentials.ca, rootCertificates[0]);
     } finally {
       inspectDb.close();
     }

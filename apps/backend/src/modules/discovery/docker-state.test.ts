@@ -10,7 +10,7 @@ import { createDockerState, LOCAL_STATE_CACHE_MS } from './state.js';
 const id = (n: number) => String(n).repeat(64);
 const databases: ReturnType<typeof createDatabase>[] = [];
 afterEach(() => {
-  for (const database of databases.splice(0)) database.close();
+  for (const opened of databases.splice(0)) opened.close();
 });
 function database() {
   const db = createDatabase(':memory:');
@@ -21,6 +21,7 @@ const source = (listAll: () => Promise<unknown[]>): DockerSource => ({
   list: async () => [],
   listAll,
 });
+const pendingContainers = () => {};
 const payload = (name = 'app') => ({
   version: 1,
   truncated: false,
@@ -64,10 +65,15 @@ describe('local container state', () => {
 
   it('serves nothing read before the source was turned off', async () => {
     const { sqlite } = database();
-    let answer: (value: unknown[]) => void = () => {};
+    let answer: (value: unknown[]) => void = pendingContainers;
     const listAll = vi
       .fn<() => Promise<unknown[]>>()
-      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      )
       .mockResolvedValue([]);
     const state = createDockerState(sqlite, source(listAll));
     state.setLocal(true);
@@ -85,7 +91,7 @@ describe('local container state', () => {
 
   it('cannot be turned on without Docker access', async () => {
     const { sqlite } = database();
-    const state = createDockerState(sqlite, undefined);
+    const state = createDockerState(sqlite);
     expect(state.setLocal(true)).toBe(false);
     expect(state.settings().local).toEqual({ configured: false, enabled: false });
     expect((await state.read('', 20)).source.status).toBe('disabled');
@@ -97,7 +103,9 @@ describe('local container state', () => {
       paths.push(`${request.method} ${request.url}`);
       response.end(JSON.stringify(Array.from({ length: 1001 }, () => ({}))));
     });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
     try {
       const { port } = server.address() as { port: number };
       const docker = createDockerSource({ kind: 'tcp', host: '127.0.0.1', port });
@@ -105,7 +113,9 @@ describe('local container state', () => {
       expect(await docker.listAll()).toHaveLength(1001);
       expect(paths).toEqual(['GET /containers/json', 'GET /containers/json?all=true']);
     } finally {
-      await new Promise((resolve) => server.close(resolve));
+      await new Promise((resolve) => {
+        server.close(resolve);
+      });
     }
   });
 });
@@ -191,29 +201,37 @@ it('protects settings and the source route, ingests from agents only and audits 
     app.inject({ method, url, headers, payload: body });
   const url = '/api/widget-sources/homora%3Adocker-containers';
   try {
-    for (const [method, path] of [
-      ['GET', url],
-      ['GET', '/api/discovery/state'],
-      ['PUT', '/api/discovery/state'],
-    ] as const)
-      expect(
-        (
-          await app.inject({
-            method,
-            url: path,
-            headers: { origin: headers.origin },
-            payload: method === 'PUT' ? { enabled: true } : undefined,
-          })
-        ).statusCode,
-      ).toBe(401);
+    await Promise.all(
+      (
+        [
+          ['GET', url],
+          ['GET', '/api/discovery/state'],
+          ['PUT', '/api/discovery/state'],
+        ] as const
+      ).map(async ([method, path]) => {
+        expect(
+          (
+            await app.inject({
+              method,
+              url: path,
+              headers: { origin: headers.origin },
+              payload: method === 'PUT' ? { enabled: true } : undefined,
+            })
+          ).statusCode,
+        ).toBe(401);
+      }),
+    );
     expect((await send('GET', url)).json().source.status).toBe('disabled');
     expect((await send('PUT', '/api/discovery/state', { enabled: 'yes' })).statusCode).toBe(400);
     expect((await send('PUT', '/api/discovery/state', { enabled: true })).statusCode).toBe(204);
     expect((await send('GET', `${url}?limit=1`)).json().attention.items[0].name).toBe(
       'private-name',
     );
-    for (const query of ['?limit=0', '?limit=51', '?other=1'])
-      expect((await send('GET', url + query)).statusCode).toBe(400);
+    await Promise.all(
+      ['?limit=0', '?limit=51', '?other=1'].map(async (query) => {
+        expect((await send('GET', url + query)).statusCode).toBe(400);
+      }),
+    );
 
     const remote = (await send('POST', '/api/discovery/sources', { name: 'NAS' })).json();
     const post = (extra: Record<string, string> = {}, body: object = payload()) =>
@@ -239,13 +257,16 @@ it('protects settings and the source route, ingests from agents only and audits 
     const audit = sqlite
       .prepare("SELECT action,detail FROM audit_events WHERE action LIKE 'docker-state-%'")
       .all();
-    expect(audit.map((event) => ({ ...event }))).toEqual([
+    expect(audit.map((event) => Object.assign({}, event))).toEqual([
       { action: 'docker-state-enable', detail: 'local' },
       { action: 'docker-state-enable', detail: remote.id },
     ]);
     // Existing discovery answers and card exports carry none of it.
-    for (const path of ['/api/discovery/sources', '/api/config/export'])
-      expect((await send('GET', path)).body).not.toContain('private-name');
+    await Promise.all(
+      ['/api/discovery/sources', '/api/config/export'].map(async (path) => {
+        expect((await send('GET', path)).body).not.toContain('private-name');
+      }),
+    );
   } finally {
     await app.close();
   }

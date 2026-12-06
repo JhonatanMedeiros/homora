@@ -95,7 +95,8 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   - Keep the skeleton shape close to the real component so the page does not shift when
     data arrives, and cover new compositions with a small test (see `skeletons.test.tsx`).
 - Files in `packages/ui/src/components` mirror upstream shadcn; oxlint exempts them
-  from Fast Refresh and pure-render checks.
+  from Fast Refresh, pure-render checks, constructed context values and length checks that
+  misfire on the `size` variant.
 
 ## Contracts and Validation
 

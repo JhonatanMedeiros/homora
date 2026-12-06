@@ -53,6 +53,7 @@ export function useProposals(enabled = true) {
 /** All badges and the review page derive their counts from the same snapshot. */
 export function usePendingProposals(_refreshKey: string, enabled: boolean) {
   const snapshot = useProposals(enabled);
+  // oxlint-disable-next-line react/purity -- pending means not yet expired at the time of this render
   const now = Date.now();
   return (snapshot ?? []).filter((item) => isOpen(item, now)).length;
 }

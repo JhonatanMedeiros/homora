@@ -127,7 +127,7 @@ export function Editor({
         >
           <FormSelectOption value="">
             {t('settings.ui.timeZoneBrowser', {
-              zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              zone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
             })}
           </FormSelectOption>
           {listTimeZones().map((zone) => (

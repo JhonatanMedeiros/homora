@@ -9,6 +9,37 @@ const LOGIN_QUERY_KEY = /^[a-z][a-z0-9_]{0,31}$/i;
 const LOGIN_QUERY_VALUE = /^[A-Za-z0-9_.-]{1,64}$/;
 /** A fixed query is configuration of the wire format, never a place for credentials. */
 const LOGIN_QUERY_FORBIDDEN_KEY = /secret|passw|token|key|auth|sid|sig/i;
+const safeKey = (key: string) =>
+  typeof key === 'string' &&
+  /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(key) &&
+  !['constructor', 'prototype', '__proto__'].includes(key);
+const safePath = (path: readonly string[]) =>
+  Array.isArray(path) && path.length > 0 && path.length <= 6 && path.every((key) => safeKey(key));
+const readPath = (value: unknown, path: readonly string[]): unknown => {
+  let current = value;
+  for (const key of path) {
+    if (
+      !current ||
+      typeof current !== 'object' ||
+      Array.isArray(current) ||
+      !Object.hasOwn(current, key)
+    )
+      return undefined;
+    current = (current as Record<string, unknown>)[key];
+  }
+  return current;
+};
+function validSuccessCode(code: unknown): boolean {
+  if (code === undefined) return true;
+  if (!code || typeof code !== 'object' || Array.isArray(code)) return false;
+  const { path, value } = code as { path?: unknown; value?: unknown };
+  return (
+    safePath(path as readonly string[]) &&
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    Math.abs(value) <= 1_000_000
+  );
+}
 
 export function createIntegrationTransport(
   data: ConnectionData,
@@ -20,26 +51,6 @@ export function createIntegrationTransport(
   let session: { id: string; expires: number; ttl: number } | undefined;
   let pending: Promise<string> | undefined;
   const policy = { origins: [new URL(data.url).origin], allowPrivate: data.allowPrivate };
-  const safeKey = (key: string) =>
-    typeof key === 'string' &&
-    /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(key) &&
-    !['constructor', 'prototype', '__proto__'].includes(key);
-  const safePath = (path: readonly string[]) =>
-    Array.isArray(path) && path.length > 0 && path.length <= 6 && path.every(safeKey);
-  const readPath = (value: unknown, path: readonly string[]): unknown => {
-    let current = value;
-    for (const key of path) {
-      if (
-        !current ||
-        typeof current !== 'object' ||
-        Array.isArray(current) ||
-        !Object.hasOwn(current, key)
-      )
-        return undefined;
-      current = (current as Record<string, unknown>)[key];
-    }
-    return current;
-  };
   function validLoginQuery(query: unknown): boolean {
     if (query === undefined) return true;
     if (!query || typeof query !== 'object' || Array.isArray(query)) return false;
@@ -58,17 +69,6 @@ export function createIntegrationTransport(
           LOGIN_QUERY_VALUE.test(value) &&
           !credentialValues.has(value),
       )
-    );
-  }
-  function validSuccessCode(code: unknown): boolean {
-    if (code === undefined) return true;
-    if (!code || typeof code !== 'object' || Array.isArray(code)) return false;
-    const { path, value } = code as { path?: unknown; value?: unknown };
-    return (
-      safePath(path as readonly string[]) &&
-      typeof value === 'number' &&
-      Number.isSafeInteger(value) &&
-      Math.abs(value) <= 1_000_000
     );
   }
   function validateProfile(): NonNullable<typeof sessionAuth> {

@@ -11,11 +11,12 @@ const counts = { all: 18, down: 7, degraded: 0, maintenance: 0, ok: 0, unmeasure
 
 function setup(overrides: Partial<Parameters<typeof ServiceOptionsSheet>[0]> = {}) {
   const handlers = {
-    onSelect: vi.fn(),
-    onArrangeChange: vi.fn(),
-    onViewChange: vi.fn(),
-    onHostSuggestions: vi.fn(),
-    onToggleOrganizing: vi.fn(),
+    onSelect:
+      vi.fn<(filter: 'all' | 'down' | 'degraded' | 'maintenance' | 'ok' | 'unmeasured') => void>(),
+    onArrangeChange: vi.fn<(value: 'group' | 'host' | 'map') => void>(),
+    onViewChange: vi.fn<(value: 'tiles' | 'list' | 'cards') => void>(),
+    onHostSuggestions: vi.fn<() => void>(),
+    onToggleOrganizing: vi.fn<() => void>(),
   };
   render(
     <ServiceOptionsSheet

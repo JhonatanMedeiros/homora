@@ -5,6 +5,12 @@ import { createAuth } from './auth.js';
 import { createVirtualAuthenticator } from '../../test-support/test-passkey.js';
 import { totpCode } from '../../test-support/test-totp.js';
 
+const cookiesOf = (response: { headers: Record<string, unknown> }) =>
+  ([] as string[])
+    .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
+    .map((cookie) => cookie.split(';')[0]!)
+    .filter((pair) => !pair.endsWith('='));
+
 describe('passkey API', () => {
   const origin = 'http://localhost:5173';
   const account = {
@@ -33,11 +39,6 @@ describe('passkey API', () => {
         payload,
       });
     await call('POST', '/api/auth/setup', account);
-    const cookiesOf = (response: { headers: Record<string, unknown> }) =>
-      ([] as string[])
-        .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
-        .map((cookie) => cookie.split(';')[0]!)
-        .filter((pair) => !pair.endsWith('='));
     const session = async () => {
       const response = await call('POST', '/api/auth/sign-in/email', {
         email: account.email,
@@ -176,16 +177,26 @@ describe('passkey API', () => {
     try {
       const cookie = await t.session();
       const authenticator = createVirtualAuthenticator();
-      for (const tamper of [
-        { verified: false },
-        { claimedOrigin: 'http://localhost:9999' },
-        { claimedOrigin: 'https://evil.example' },
-        { rpIdHash: 'evil.example' },
-      ]) {
-        const refused = await t.register(cookie, authenticator, 'Bad', tamper);
-        expect(refused.statusCode).toBe(400);
-        expect(refused.json().code).toBe('passkey-registration-failed');
-      }
+      const refusedUnverified = await t.register(cookie, authenticator, 'Bad', {
+        verified: false,
+      });
+      expect(refusedUnverified.statusCode).toBe(400);
+      expect(refusedUnverified.json().code).toBe('passkey-registration-failed');
+      const refusedLoopback = await t.register(cookie, authenticator, 'Bad', {
+        claimedOrigin: 'http://localhost:9999',
+      });
+      expect(refusedLoopback.statusCode).toBe(400);
+      expect(refusedLoopback.json().code).toBe('passkey-registration-failed');
+      const refusedOrigin = await t.register(cookie, authenticator, 'Bad', {
+        claimedOrigin: 'https://evil.example',
+      });
+      expect(refusedOrigin.statusCode).toBe(400);
+      expect(refusedOrigin.json().code).toBe('passkey-registration-failed');
+      const refusedRp = await t.register(cookie, authenticator, 'Bad', {
+        rpIdHash: 'evil.example',
+      });
+      expect(refusedRp.statusCode).toBe(400);
+      expect(refusedRp.json().code).toBe('passkey-registration-failed');
       expect(t.sqlite.prepare('SELECT COUNT(*) AS n FROM passkey').get()).toEqual({ n: 0 });
       // Names are validated.
       const long = await t.register(cookie, authenticator, 'x'.repeat(61));
@@ -462,15 +473,20 @@ describe('passkey API', () => {
     const t = await fresh();
     try {
       const cookie = await t.session();
-      for (const [method, url] of [
-        ['GET', `${BASE}/other`],
-        ['POST', `${BASE}/list-user-passkeys`],
-        ['GET', `${BASE}/verify-authentication`],
-        ['POST', `${BASE}/generate-authenticate-options`],
-      ] as const)
-        expect(
-          (await t.call(method, url, method === 'POST' ? {} : undefined, cookie)).statusCode,
-        ).toBe(404);
+      await Promise.all(
+        (
+          [
+            ['GET', `${BASE}/other`],
+            ['POST', `${BASE}/list-user-passkeys`],
+            ['GET', `${BASE}/verify-authentication`],
+            ['POST', `${BASE}/generate-authenticate-options`],
+          ] as const
+        ).map(async ([method, url]) => {
+          expect(
+            (await t.call(method, url, method === 'POST' ? {} : undefined, cookie)).statusCode,
+          ).toBe(404);
+        }),
+      );
       // Adding a passkey never opens a session, whatever the body asks for.
       const before = t.sqlite.prepare('SELECT COUNT(*) AS n FROM session').get();
       await t.register(cookie, createVirtualAuthenticator());

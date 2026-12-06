@@ -59,7 +59,7 @@ it('shows the exact suggested connection and opens setup only after approval', (
       before: null,
     }),
   };
-  const open = vi.fn();
+  const open = vi.fn<() => void>();
   const { container } = render(
     <ProposalCard
       proposal={proposal}
@@ -119,7 +119,7 @@ it('shows the target and requested permissions before an identity decision', () 
 
 it('shows the remaining seconds and an expired proposal with a recreate action', () => {
   const proposal = { id: 'p', author: 'a', state: 'pending', expiresAt: 130_000, diff: '{}' };
-  const recreate = vi.fn();
+  const recreate = vi.fn<() => void>();
   const { rerender } = render(
     <ProposalCard
       proposal={proposal}

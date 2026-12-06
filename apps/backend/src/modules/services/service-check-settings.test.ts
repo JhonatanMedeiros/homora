@@ -103,15 +103,18 @@ it('stores check method and interval, validates bounds, and carries values in ex
     expect(ping).toMatchObject({ checkType: 'ping', checkInterval: 30 });
 
     // bounds and invalid values
-    for (const bad of [
-      { checkInterval: 29 },
-      { checkInterval: 3601 },
-      { checkInterval: 1.5 },
-      { checkType: 'smtp' },
-    ])
-      expect((await send('POST', '/api/services', { ...base, name: 'X', ...bad })).statusCode).toBe(
-        400,
-      );
+    await Promise.all(
+      [
+        { checkInterval: 29 },
+        { checkInterval: 3601 },
+        { checkInterval: 1.5 },
+        { checkType: 'smtp' },
+      ].map(async (bad) => {
+        expect(
+          (await send('POST', '/api/services', { ...base, name: 'X', ...bad })).statusCode,
+        ).toBe(400);
+      }),
+    );
     expect(
       (await send('POST', '/api/services', { ...base, name: 'Y', checkInterval: 3600 })).statusCode,
     ).toBe(201);
@@ -202,15 +205,15 @@ it('validates HTTP expectations and paths and preserves them through export and 
     description: '',
   };
   try {
-    for (const checkPath of [
-      '//evil.test/x',
-      '/\\evil.test',
-      'https://evil.test',
-      '/has space',
-      '/a#fragment',
-    ]) {
-      expect((await send('POST', '/api/services', { ...base, checkPath })).statusCode).toBe(400);
-    }
+    await Promise.all(
+      ['//evil.test/x', '/\\evil.test', 'https://evil.test', '/has space', '/a#fragment'].map(
+        async (checkPath) => {
+          expect((await send('POST', '/api/services', { ...base, checkPath })).statusCode).toBe(
+            400,
+          );
+        },
+      ),
+    );
     expect(
       (await send('POST', '/api/services', { ...base, expectedStatus: '600' })).statusCode,
     ).toBe(400);
@@ -242,23 +245,27 @@ it('validates HTTP expectations and paths and preserves them through export and 
       checkUrl: 'http://192.168.1.20:8080/health',
       expectedStatus: '2xx',
     });
-    for (const format of ['yaml', 'json']) {
-      const content = (await send('GET', `/api/config/export?format=${format}`)).body;
-      const preview = (await send('POST', '/api/config/import/preview', { content })).json();
-      expect(preview.plan.issues).toEqual([]);
-      const exported = parse(content);
-      expect(
-        parseTransfer(content).document.groups[0].services.find(
-          (service) => service.name === 'Service',
-        ),
-      ).toMatchObject({ checkPath: '/health?full=1', expectedStatus: '2xx' });
-      expect(
-        exported.groups[0].services.find((service: { name: string }) => service.name === 'Service'),
-      ).toMatchObject({
-        checkPath: '/health?full=1',
-        expectedStatus: '2xx',
-      });
-    }
+    await Promise.all(
+      ['yaml', 'json'].map(async (format) => {
+        const content = (await send('GET', `/api/config/export?format=${format}`)).body;
+        const preview = (await send('POST', '/api/config/import/preview', { content })).json();
+        expect(preview.plan.issues).toEqual([]);
+        const exported = parse(content);
+        expect(
+          parseTransfer(content).document.groups[0].services.find(
+            (service) => service.name === 'Service',
+          ),
+        ).toMatchObject({ checkPath: '/health?full=1', expectedStatus: '2xx' });
+        expect(
+          exported.groups[0].services.find(
+            (service: { name: string }) => service.name === 'Service',
+          ),
+        ).toMatchObject({
+          checkPath: '/health?full=1',
+          expectedStatus: '2xx',
+        });
+      }),
+    );
   } finally {
     await app.close();
     db.close();

@@ -16,7 +16,7 @@ export function useGroupCollapse(category: string, revealSignal?: number, auto =
     }
   });
   // Expand for a reveal request without persisting it. Updating during render avoids one stale pass.
-  const [seenReveal, setSeenReveal] = useState<number | undefined>(undefined);
+  const [seenReveal, setSeenReveal] = useState<number | undefined>();
   const [override, setOverride] = useState<boolean | null>(null);
   if (revealSignal !== seenReveal) {
     setSeenReveal(revealSignal);

@@ -111,8 +111,7 @@ function savepoint(sqlite: DatabaseSync) {
 
 function applyWidgetConfig(db: DatabaseSync, change: z.infer<typeof widgetConfigChangeSchema>) {
   const store = createPageWidgetStore(db);
-  const { find } = store;
-  const current = find(change.id);
+  const current = store.get(change.id);
   if (!current) throw new Error('widget-not-found');
   if (current.version !== 1) throw new Error('invalid-widget');
   const checked = checkPageWidget(db, {
@@ -209,8 +208,7 @@ export function configurationBefore(db: DatabaseSync, { kind, change }: Configur
   if (kind === 'dependency')
     return { services: serviceNames(db, [change.serviceId, change.dependsOnId]) };
   if (kind === 'widget-config') {
-    const { find } = createPageWidgetStore(db);
-    const widget = find(change.id);
+    const widget = createPageWidgetStore(db).get(change.id);
     return {
       widgets: widget
         ? [{ id: widget.id, pageId: widget.pageId, type: widget.type, name: widget.name }]

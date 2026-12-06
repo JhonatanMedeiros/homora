@@ -10,41 +10,43 @@ test('generates deterministic opt-in catalogs and rejects malformed descriptors'
   try {
     const source = join(root, 'packages/integrations/src');
     await mkdir(join(source, 'generated'), { recursive: true });
-    for (const [id, order] of [
-      ['alpha', 20],
-      ['beta', 10],
-    ]) {
-      const folder = join(source, 'integrations', id);
-      await mkdir(folder, { recursive: true });
-      await writeFile(join(folder, 'definition.ts'), '');
-      await writeFile(join(folder, 'registration.ts'), '');
-      await writeFile(join(folder, 'frontend.ts'), '');
-      await writeFile(join(folder, 'messages.ts'), '');
-      await writeFile(join(folder, 'development.ts'), '');
-      await writeFile(join(folder, 'mcp.ts'), '');
-      await writeFile(
-        join(folder, 'integration.json'),
-        JSON.stringify({
-          type: id,
-          order,
-          definition: `${id}Def`,
-          backend: 'register',
-          frontend: 'present',
-          translations: true,
-          development: true,
-          mcp: 'tools',
-          scopes: [
-            {
-              id: `${id}:read`,
-              label: `${id}.label`,
-              hint: `${id}.hint`,
-              labelFallback: 'Read',
-              hintFallback: 'Read data',
-            },
-          ],
-        }),
-      );
-    }
+    await Promise.all(
+      [
+        ['alpha', 20],
+        ['beta', 10],
+      ].map(async ([id, order]) => {
+        const folder = join(source, 'integrations', id);
+        await mkdir(folder, { recursive: true });
+        await writeFile(join(folder, 'definition.ts'), '');
+        await writeFile(join(folder, 'registration.ts'), '');
+        await writeFile(join(folder, 'frontend.ts'), '');
+        await writeFile(join(folder, 'messages.ts'), '');
+        await writeFile(join(folder, 'development.ts'), '');
+        await writeFile(join(folder, 'mcp.ts'), '');
+        await writeFile(
+          join(folder, 'integration.json'),
+          JSON.stringify({
+            type: id,
+            order,
+            definition: `${id}Def`,
+            backend: 'register',
+            frontend: 'present',
+            translations: true,
+            development: true,
+            mcp: 'tools',
+            scopes: [
+              {
+                id: `${id}:read`,
+                label: `${id}.label`,
+                hint: `${id}.hint`,
+                labelFallback: 'Read',
+                hintFallback: 'Read data',
+              },
+            ],
+          }),
+        );
+      }),
+    );
     await mkdir(join(source, 'integrations/unregistered'));
     await generateCatalog(root, true);
     await generateCatalog(root);

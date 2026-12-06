@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 it('loads on demand and presents reasons and review links', async () => {
-  const fetchMock = vi.fn().mockResolvedValue(
+  const fetchMock = vi.fn<() => Promise<Response>>().mockResolvedValue(
     new Response(
       JSON.stringify({
         evaluatedAt: new Date().toISOString(),

@@ -152,7 +152,7 @@ export function ServicesCategoryFilter({ screen }: { screen: ServicesScreen }) {
       onSelect={setSelected}
       counts={(category) =>
         category === null
-          ? services.filter(onPage).length
+          ? services.filter((service) => onPage(service)).length
           : services.filter((s) => s.category === category).length
       }
     />

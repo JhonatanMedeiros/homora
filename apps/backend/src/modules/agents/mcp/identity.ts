@@ -29,6 +29,7 @@ export function createMcpIdentity(
   token: () => string | undefined,
 ) {
   const authorize = (scope: string) => proposalService.authenticate(token(), scope);
-  const proposalAuthor = () => PROPOSAL_SCOPES.map(authorize).find(Boolean) ?? null;
+  const proposalAuthor = () =>
+    PROPOSAL_SCOPES.map((scope) => authorize(scope)).find(Boolean) ?? null;
   return { token, authorize, proposalAuthor };
 }

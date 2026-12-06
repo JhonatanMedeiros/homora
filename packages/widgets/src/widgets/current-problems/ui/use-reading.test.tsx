@@ -18,7 +18,10 @@ afterEach(() => {
 it('keeps a failed refresh stale while another instance has its own error', async () => {
   vi.useFakeTimers();
   vi.setSystemTime(data.generatedAt);
-  const read = vi.fn().mockResolvedValueOnce(data).mockRejectedValue(new Error('offline'));
+  const read = vi
+    .fn<() => Promise<typeof data>>()
+    .mockResolvedValueOnce(data)
+    .mockRejectedValue(new Error('offline'));
   const first = renderHook(() => useProblemsReading(query, read));
   const second = renderHook(() => useProblemsReading({ ...query, limit: 2 }, read));
   await act(async () => {

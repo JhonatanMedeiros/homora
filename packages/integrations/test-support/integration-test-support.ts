@@ -15,10 +15,10 @@ export function fixture(path: string): unknown {
   const file = JSON.parse(
     readFileSync(new URL(path.replace('/', '/fixtures/'), fixtureDir), 'utf8'),
   ) as {
-    _source?: { docs?: string; note?: string };
+    source?: { docs?: string; note?: string };
     body: unknown;
   };
-  if (!file._source?.docs || !file._source.note) throw new Error(`Fixture ${path} lacks a source.`);
+  if (!file.source?.docs || !file.source.note) throw new Error(`Fixture ${path} lacks a source.`);
   return file.body;
 }
 export const long = 'x'.repeat(5000);

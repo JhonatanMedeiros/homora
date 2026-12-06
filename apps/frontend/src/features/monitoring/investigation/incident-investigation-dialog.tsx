@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { X } from 'lucide-react';
 import type { EvidenceFact, EvidenceUnknown } from '@homora/shared';
 import { readInvestigation, type Investigation } from './incident-investigation-model';
@@ -66,17 +66,29 @@ export function IncidentInvestigationDialog({
   const monitorName = useMonitorNames(incidentId !== null && value?.incidentId === incidentId);
   const [failedId, setFailedId] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [seenQuery, setSeenQuery] = useState({ incidentId, attempt });
+  if (seenQuery.incidentId !== incidentId || seenQuery.attempt !== attempt) {
+    setSeenQuery({ incidentId, attempt });
+    if (incidentId !== null) {
+      setValue(null);
+      setFailedId(null);
+    }
+  }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (incidentId === null) return;
     const controller = new AbortController();
-    setValue(null);
-    setFailedId(null);
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void readInvestigation(incidentId, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setValue(result);
+        if (isCurrent()) setValue(result);
+        return null;
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailedId(incidentId);
+        if (isCurrent()) setFailedId(incidentId);
       });
     return () => controller.abort();
   }, [incidentId, attempt]);
@@ -179,17 +191,18 @@ export function IncidentInvestigationDialog({
                         )}
                       <span>
                         {t('investigation.evidence')}{' '}
-                        {item.evidenceIds.map((id, index) => (
-                          <span key={id}>
-                            {index > 0 && ', '}
-                            <a className="underline" href={`#evidence-${id}`}>
-                              {id}
-                              {facts.find((fact) => fact.id === id)
-                                ? ` · ${monitorName(facts.find((fact) => fact.id === id)!.subject.id)}`
-                                : ''}
-                            </a>
-                          </span>
-                        ))}
+                        {item.evidenceIds.map((id, index) => {
+                          const fact = facts.find((entry) => entry.id === id);
+                          return (
+                            <span key={id}>
+                              {index > 0 && ', '}
+                              <a className="underline" href={`#evidence-${id}`}>
+                                {id}
+                                {fact ? ` · ${monitorName(fact.subject.id)}` : ''}
+                              </a>
+                            </span>
+                          );
+                        })}
                       </span>
                     </li>
                   ))}

@@ -132,7 +132,7 @@ it('safe mode (?safe=1) loads no stylesheet and shows a banner with a way out', 
   window.history.replaceState(null, '', '/?safe=1');
   resetCustomCssStore({ safe: true });
   mockServer({ css: 'button { display: none }', enabled: true });
-  const onEdit = vi.fn();
+  const onEdit = vi.fn<() => void>();
   render(<SafeModeBanner onEdit={onEdit} />);
   expect(screen.getByText('Safe mode: custom CSS is not loaded in this tab.')).toBeTruthy();
   await waitFor(() => expect(calls.some((c) => c.method === 'GET')).toBe(true));

@@ -13,7 +13,7 @@ it('keeps the last result stale after a failed refresh and isolates another inst
   vi.useFakeTimers();
   const data = { generatedAt: Date.now(), periodDays: 7, items: [], truncated: false };
   const fetcher = vi
-    .fn()
+    .fn<() => Promise<Response>>()
     .mockResolvedValueOnce(new Response(JSON.stringify(data)))
     .mockResolvedValueOnce(new Response('', { status: 500 }))
     .mockResolvedValue(new Response('', { status: 500 }));

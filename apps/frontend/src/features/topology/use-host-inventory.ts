@@ -53,8 +53,11 @@ export function useHostInventory(enabled: boolean, needed: number[]) {
   const wanted = enabled ? connections.map((connection) => connection.id) : needed;
   const key = wanted.join(',');
   useEffect(() => {
-    for (const id of key ? key.split(',').map(Number) : [])
-      if (!requested.current.has(id)) void load(id);
+    const ids = key ? key.split(',').map(Number) : [];
+    // Guest inventory for an explicit connection can start before the connection list arrives.
+    // An empty key waits for that list, which is the only signal that the first read finished.
+    if (!connectionsLoaded && ids.length === 0) return;
+    for (const id of ids) if (!requested.current.has(id)) void load(id);
   }, [key, load, connectionsLoaded]);
   // Re-reads the (30 s cached) inventory once a minute, like the monitor status, so the offline
   // banner follows reality. A failed refresh turns the state into "unknown", never "offline".

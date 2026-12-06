@@ -136,7 +136,7 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
         organizing={organizing}
         list={list}
         compact={compact}
-        autoCollapse={collapseHealthy && !!isDown && !items.some(isDown)}
+        autoCollapse={collapseHealthy && !!isDown && !items.some((item) => isDown?.(item) ?? false)}
         revealSignal={
           revealServiceId !== undefined && items.some((item) => item.id === revealServiceId)
             ? revealNonce

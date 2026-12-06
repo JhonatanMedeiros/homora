@@ -42,9 +42,9 @@ export const healthchecksJobsSource: WidgetSourceReader<Params, JobsResult> = {
       typeof data.stale !== 'boolean'
     )
       throw new SourceParseError();
-    const checks: Job[] = data.checks.map((raw: unknown) => {
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SourceParseError();
-      const item = raw as Record<string, unknown>;
+    const checks: Job[] = data.checks.map((check: unknown) => {
+      if (!check || typeof check !== 'object' || Array.isArray(check)) throw new SourceParseError();
+      const item = check as Record<string, unknown>;
       if (
         typeof item.name !== 'string' ||
         item.name.length > 256 ||

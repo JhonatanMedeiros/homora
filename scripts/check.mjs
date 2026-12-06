@@ -19,7 +19,7 @@ function run(script) {
 // Fast enough to run side by side. `type-check` also compiles the workspace packages, which the
 // tests import, so it must finish before them.
 const staticChecks = ['lint', 'format:check', 'type-check'];
-const staticResults = await Promise.all(staticChecks.map(run));
+const staticResults = await Promise.all(staticChecks.map((script) => run(script)));
 
 if (staticResults.some((code) => code !== 0)) process.exit(1);
 

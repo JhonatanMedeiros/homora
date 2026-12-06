@@ -23,6 +23,10 @@ async function connect(db: ReturnType<typeof getSqliteHandle>, token: string) {
   await Promise.all([server.connect(s), client.connect(c)]);
   return client;
 }
+const cardOf = (n: number) => ({
+  op: 'create',
+  service: { name: `C${n}`, url: `https://c${n}.example`, category: 'X' },
+});
 
 it('exposes only trusted CA metadata to an authorized agent', async () => {
   const storage = createDatabase(':memory:');
@@ -103,13 +107,15 @@ it('refuses every write for a read-only agent and persists nothing', async () =>
       ['list_audit_history', {}],
       ['list_agents', {}],
     ];
-    for (const [name, args] of attempts) {
-      const result = await client.callTool({ name, arguments: args }).catch(() => ({
-        isError: true,
-        content: [{ text: 'rejected' }],
-      }));
-      expect(failed(result), name).toBe(true);
-    }
+    await Promise.all(
+      attempts.map(async ([name, args]) => {
+        const result = await client.callTool({ name, arguments: args }).catch(() => ({
+          isError: true,
+          content: [{ text: 'rejected' }],
+        }));
+        expect(failed(result), name).toBe(true);
+      }),
+    );
     expect(db.prepare('SELECT count(*) AS n FROM service_proposals').get()).toEqual({ n: 0 });
     // The capability report never offers a tool the token cannot use.
     const caps = JSON.parse(text(await client.callTool({ name: 'get_homora_capabilities' }))) as {
@@ -312,15 +318,11 @@ it('tells an agent that it reached the pending proposal limit instead of a gener
     const service = createProposalService(db);
     const agent = service.issue('busy', ['proposals:create', 'groups:propose']);
     const client = await connect(db, agent.token);
-    const card = (n: number) => ({
-      op: 'create',
-      service: { name: `C${n}`, url: `https://c${n}.example`, category: 'X' },
-    });
     for (let n = 0; n < 100; n += 1)
-      await client.callTool({ name: 'propose_service_card', arguments: card(n) });
+      await client.callTool({ name: 'propose_service_card', arguments: cardOf(n) });
     const cardResult = await client.callTool({
       name: 'propose_service_card',
-      arguments: card(100),
+      arguments: cardOf(100),
     });
     const groupResult = await client.callTool({
       name: 'propose_group_change',

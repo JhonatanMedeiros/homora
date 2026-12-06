@@ -24,6 +24,8 @@ export function availabilitySummary(slots: readonly DeviceSlot[], t: Translate) 
   });
 }
 
+const round = (value: number) => Math.round(value * 10) / 10;
+
 /**
  * SVG path of the latency over a box of the given size. The line breaks where there is no
  * measurement, so that a gap never looks like a good period.
@@ -31,7 +33,6 @@ export function availabilitySummary(slots: readonly DeviceSlot[], t: Translate) 
 export function latencyPath(slots: readonly DeviceSlot[], width: number, height: number) {
   const highest = Math.max(1, ...slots.map((slot) => slot.latencyMs ?? 0));
   const step = width / Math.max(1, slots.length);
-  const round = (value: number) => Math.round(value * 10) / 10;
   let drawing = false;
   return slots
     .map(({ latencyMs }, index) => {

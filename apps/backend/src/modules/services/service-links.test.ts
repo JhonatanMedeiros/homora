@@ -6,7 +6,11 @@ import { createTestSession } from '../../test-support/test-auth.js';
 
 const closers: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
-  while (closers.length > 0) await closers.pop()?.();
+  await Promise.all(
+    closers.splice(0).map(async (close) => {
+      await close();
+    }),
+  );
 });
 
 type Link = {
@@ -98,21 +102,23 @@ describe('extra addresses on a service', () => {
   it('rejects invalid addresses without changing the card', async () => {
     const { send, create, list, base } = await setup();
     const service = await create({ links: [{ url: 'http://192.168.1.5' }] });
-    for (const links of [
-      [{ url: 'javascript:alert(1)' }],
-      [{ url: 'http://user:secret@192.168.1.5' }],
-      [{ url: 'http://192.168.1.5', name: 'x'.repeat(81) }],
-      [{ url: 'http://192.168.1.5', typeId: 999 }],
-      Array.from({ length: 11 }, () => ({ url: 'http://192.168.1.5' })),
-    ]) {
-      const response = await send('PUT', `/api/services/${service.id}`, {
-        ...base,
-        name: 'Should not be saved',
-        links,
-      });
-      expect(response.statusCode).toBe(400);
-      expect(['invalid-links', 'invalid-data']).toContain(response.json().code);
-    }
+    await Promise.all(
+      [
+        [{ url: 'javascript:alert(1)' }],
+        [{ url: 'http://user:secret@192.168.1.5' }],
+        [{ url: 'http://192.168.1.5', name: 'x'.repeat(81) }],
+        [{ url: 'http://192.168.1.5', typeId: 999 }],
+        Array.from({ length: 11 }, () => ({ url: 'http://192.168.1.5' })),
+      ].map(async (links) => {
+        const response = await send('PUT', `/api/services/${service.id}`, {
+          ...base,
+          name: 'Should not be saved',
+          links,
+        });
+        expect(response.statusCode).toBe(400);
+        expect(['invalid-links', 'invalid-data']).toContain(response.json().code);
+      }),
+    );
     expect((await list())[0]).toMatchObject({
       name: 'Nextcloud',
       links: [{ url: 'http://192.168.1.5/' }],
@@ -350,11 +356,13 @@ describe('short aliases', () => {
       url: 'https://cloud.example.com/',
     });
     expect((await send('POST', '/api/services', { ...base, alias: 'cloud' })).statusCode).toBe(409);
-    for (const alias of ['Upper', '-bad', 'two--hyphens', 'a b', 'x'.repeat(64)]) {
-      const invalid = await send('PUT', `/api/services/${id}`, { ...base, alias });
-      expect(invalid.statusCode).toBe(400);
-      expect(invalid.json()).toMatchObject({ code: 'invalid-alias' });
-    }
+    await Promise.all(
+      ['Upper', '-bad', 'two--hyphens', 'a b', 'x'.repeat(64)].map(async (alias) => {
+        const invalid = await send('PUT', `/api/services/${id}`, { ...base, alias });
+        expect(invalid.statusCode).toBe(400);
+        expect(invalid.json()).toMatchObject({ code: 'invalid-alias' });
+      }),
+    );
     expect(
       (
         await send('PUT', `/api/services/${id}`, {

@@ -89,7 +89,7 @@ type Db = Parameters<typeof createPageWidgetStore>[0];
 
 function movePageWidget(db: Db, change: Extract<WidgetChange, { op: 'move' }>) {
   const store = createPageWidgetStore(db);
-  const widget = store.find(change.id);
+  const widget = store.get(change.id);
   if (!widget || !db.prepare('SELECT id FROM pages WHERE id=?').get(change.pageId))
     throw new Error('Widget or page not found');
   const staying = widget.pageId === change.pageId;
@@ -133,7 +133,8 @@ function createConnectionWidget(db: Db, change: Extract<WidgetChange, { op: 'cre
           .get();
   if (!connection) throw new Error('Connection not found');
   if (
-    change.serviceId != null &&
+    change.serviceId !== null &&
+    change.serviceId !== undefined &&
     !db.prepare('SELECT id FROM services WHERE id=?').get(change.serviceId)
   )
     throw new Error('Service not found');

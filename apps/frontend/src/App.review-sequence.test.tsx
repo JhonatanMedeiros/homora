@@ -38,39 +38,46 @@ function setup(items: Item[]) {
   }));
   const gate: { release?: () => void; hold: boolean } = { hold: false };
   const calls: string[] = [];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
-    if (url === '/api/agents')
-      return {
-        ok: true,
-        json: async () => [
-          { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
-        ],
-      };
-    if (url === '/api/proposals') return { ok: true, json: async () => proposals };
-    const refresh = /^\/api\/proposals\/(\w+)\/refresh$/.exec(url);
-    if (refresh && init?.method === 'POST') {
-      calls.push(`refresh:${refresh[1]}`);
-      proposals = proposals.map((p) =>
-        p.id === refresh[1] ? { ...p, state: 'pending', staleReason: undefined } : p,
-      );
-      return { ok: true, json: async () => ({}) };
-    }
-    const review = /^\/api\/proposals\/(\w+)\/(review|undo)$/.exec(url);
-    if (review && init?.method === 'POST') {
-      calls.push(`${review[2]}:${review[1]}${init.body ? ':' + String(init.body) : ''}`);
-      if (gate.hold) await new Promise<void>((resolve) => (gate.release = resolve));
-      const state =
-        review[2] === 'undo'
-          ? 'pending'
-          : JSON.parse(String(init.body)).approve
-            ? 'approved'
-            : 'rejected';
-      proposals = proposals.map((p) => (p.id === review[1] ? { ...p, state } : p));
-      return { ok: true, json: async () => ({ state }) };
-    }
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
+      if (url === '/api/agents')
+        return {
+          ok: true,
+          json: async () => [
+            { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
+          ],
+        };
+      if (url === '/api/proposals') return { ok: true, json: async () => proposals };
+      const refresh = /^\/api\/proposals\/(\w+)\/refresh$/.exec(url);
+      if (refresh && init?.method === 'POST') {
+        calls.push(`refresh:${refresh[1]}`);
+        proposals = proposals.map((p) =>
+          p.id === refresh[1] ? { ...p, state: 'pending', staleReason: undefined } : p,
+        );
+        return { ok: true, json: async () => ({}) };
+      }
+      const review = /^\/api\/proposals\/(\w+)\/(review|undo)$/.exec(url);
+      if (review && init?.method === 'POST') {
+        calls.push(`${review[2]}:${review[1]}${init.body ? ':' + String(init.body) : ''}`);
+        if (gate.hold)
+          await new Promise<void>((resolve) => {
+            gate.release = resolve;
+          });
+        const state =
+          review[2] === 'undo'
+            ? 'pending'
+            : JSON.parse(String(init.body)).approve
+              ? 'approved'
+              : 'rejected';
+        proposals = proposals.map((p) =>
+          p.id === review[1] ? Object.assign({}, p, { state }) : p,
+        );
+        return { ok: true, json: async () => ({ state }) };
+      }
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return { calls, gate };
 }

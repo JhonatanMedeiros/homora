@@ -34,7 +34,7 @@ async function open() {
 it('asks where the groups go before deleting a page that has them, then deletes', async () => {
   const calls: [string, RequestInit | undefined][] = [];
   stub(calls);
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => unknown>();
   render(<PageTabMenu page={rows[0]!} onChanged={onChanged} />);
   await waitFor(() => expect(calls.length).toBeGreaterThan(0));
   await open();

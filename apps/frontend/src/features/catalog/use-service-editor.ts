@@ -72,7 +72,8 @@ export function useServiceEditor({
   // Extra addresses are saved with the card. The request carries them only when they differ from
   // what the form opened with, so an untouched list leaves the server's copy alone.
   const [linkDraft, setLinkDraft] = useState<LinkDraft[]>([]);
-  const linkBase = useRef<LinkDraft[]>([]);
+  /** Addresses the form opened with, so an untouched list is left out of the save request. */
+  const [linkBase, setLinkBase] = useState<LinkDraft[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [host, setHost] = useState<HostLink | null>(null);
   // Dependency edits are applied with the card when the form is saved.
@@ -81,11 +82,11 @@ export function useServiceEditor({
   const [editing, setEditing] = useState<number | null>(null);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
-  const privateDefaultRef = useRef(false);
   /** The card as the form opened, to tell whether closing it would lose typing. */
   const [opened, setOpened] = useState<ServiceInput>(emptyService);
   const [section, setSection] = useState<Section>('look');
-  const initializedRoute = useRef<'new' | number | null>(null);
+  /** The route whose draft is already on screen. A missing card stays unset so it can retry. */
+  const [appliedRoute, setAppliedRoute] = useState<'new' | number | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const linkedConnections = useMemo(
     () => [
@@ -96,15 +97,8 @@ export function useServiceEditor({
   const hostData = useHostInventory(hostView || formOpen, linkedConnections);
   const linkTypes = useLinkTypes(formOpen, () => void refresh());
 
-  const privateDefault = useApiQuery(serviceRoutes.defaults).data?.allowPrivate === true;
-  useEffect(() => {
-    privateDefaultRef.current = privateDefault;
-    // It can arrive after a "new service" form opened: seed it while the form is untouched.
-    if (privateDefault && initializedRoute.current === 'new') {
-      setForm(seed);
-      setOpened(seed);
-    }
-  }, [privateDefault]);
+  // Whether a new service may use a private address. The server answers after the page opens.
+  const allowPrivateDefault = useApiQuery(serviceRoutes.defaults).data?.allowPrivate === true;
 
   function openForm(service?: Service, at: Section = 'look') {
     onOpenForm();
@@ -117,9 +111,10 @@ export function useServiceEditor({
     setShared(service?.isPublic === true);
     setMonitorDraft(null);
     setTagDraft(null);
-    linkBase.current = linkDrafts(service?.links);
-    setLinkDraft(linkBase.current);
-    startDraft(service?.id ?? null, serviceDraft(service, privateDefaultRef.current));
+    const links = linkDrafts(service?.links);
+    setLinkBase(links);
+    setLinkDraft(links);
+    startDraft(service?.id ?? null, serviceDraft(service, allowPrivateDefault));
     setFormError('');
     setFormOpen(true);
   }
@@ -133,7 +128,7 @@ export function useServiceEditor({
   const dirty =
     formOpen &&
     (JSON.stringify(form) !== JSON.stringify(opened) ||
-      !sameLinks(linkDraft, linkBase.current) ||
+      !sameLinks(linkDraft, linkBase) ||
       monitorDraft !== null ||
       tagDraft !== null ||
       depAdded.length > 0 ||
@@ -153,36 +148,41 @@ export function useServiceEditor({
     navigate('/services', true);
   }
 
-  useEffect(() => {
-    if (formRoute === null) {
-      initializedRoute.current = null;
-      // Synchronize the controlled dialog with browser history.
-      setFormOpen(false);
-      return;
+  // The dialog follows the route. Applying it while rendering opens the form before paint, and a
+  // remembered route keeps a later services refresh from replacing what is being typed.
+  if (formRoute === null) {
+    if (appliedRoute !== null || formOpen) {
+      setAppliedRoute(null);
+      if (formOpen) setFormOpen(false);
     }
+  } else if (appliedRoute !== formRoute) {
     const service =
       typeof formRoute === 'number' ? services.find((item) => item.id === formRoute) : undefined;
-    if (initializedRoute.current === formRoute) return;
     if (typeof formRoute === 'number' && !service) {
-      setFormOpen(false);
-      return;
+      // The card is not in the list yet. Stay closed and try again when it arrives.
+      if (formOpen) setFormOpen(false);
+    } else {
+      const links = linkDrafts(service?.links);
+      setAppliedRoute(formRoute);
+      setSection(initialSection ?? 'look');
+      setEditing(service?.id ?? null);
+      setHost(service?.host ?? null);
+      setDepAdded([]);
+      setDepRemoved([]);
+      setShared(service?.isPublic === true);
+      setMonitorDraft(null);
+      setTagDraft(null);
+      setLinkBase(links);
+      setLinkDraft(links);
+      startDraft(service?.id ?? null, serviceDraft(service, allowPrivateDefault));
+      setFormError('');
+      setFormOpen(true);
     }
-    initializedRoute.current = formRoute;
-    // Initialize the draft once per route after service data arrives.
-    setSection(initialSection ?? 'look');
-    setEditing(service?.id ?? null);
-    setHost(service?.host ?? null);
-    setDepAdded([]);
-    setDepRemoved([]);
-    setShared(service?.isPublic === true);
-    setMonitorDraft(null);
-    setTagDraft(null);
-    linkBase.current = linkDrafts(service?.links);
-    setLinkDraft(linkBase.current);
-    startDraft(service?.id ?? null, serviceDraft(service, privateDefaultRef.current));
-    setFormError('');
-    setFormOpen(true);
-  }, [formRoute, services, initialSection]);
+  } else if (allowPrivateDefault && appliedRoute === 'new' && seed(form) !== form) {
+    // The default arrived after the new-service form opened, and nothing has been typed yet.
+    setForm(seed);
+    setOpened(seed);
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -192,7 +192,7 @@ export function useServiceEditor({
       const body = {
         ...form,
         host,
-        ...(sameLinks(linkDraft, linkBase.current) ? {} : { links: linkInputs(linkDraft) }),
+        ...(sameLinks(linkDraft, linkBase) ? {} : { links: linkInputs(linkDraft) }),
       };
       const saved =
         editing === null

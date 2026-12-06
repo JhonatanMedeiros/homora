@@ -46,7 +46,7 @@ export function registerServiceIncidentRoutes(
     app,
     incidentRoutes.get,
     ({ params, reply }) =>
-      incidents.find(params.id, params.incidentId) ?? reply.code(404).send(errorBody('not-found')),
+      incidents.get(params.id, params.incidentId) ?? reply.code(404).send(errorBody('not-found')),
   );
   registerRoute(app, monitoring.latency, ({ params, query, reply }) => {
     const id = known(params.id);

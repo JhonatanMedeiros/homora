@@ -7,7 +7,9 @@ import { createIntegrationConnections } from './integration-connections.js';
 import { createVault } from '../../core/vault.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 
 afterEach(() => vi.restoreAllMocks());
 

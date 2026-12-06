@@ -16,6 +16,7 @@ import {
   uptimeServicesOf,
   uptimeSummarizerOf,
 } from './uptime.js';
+import { reversed } from '@homora/utils';
 
 // The history and its aggregates stay SQL (ADR 0050); their rows are checked here.
 const historyRows = z.array(
@@ -132,6 +133,19 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const history = db.prepare(
           'INSERT OR IGNORE INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(?,?,?,?)',
         );
+        const recordHistory = (
+          serviceId: number,
+          serviceSignature: string,
+          parsed: z.infer<typeof observationSchema>,
+          json: string,
+        ) => {
+          if (!parsed.lastAttempt) return;
+          const observedAt = Date.parse(parsed.lastAttempt);
+          if (observedAt >= now - HISTORY_RETENTION && observedAt <= now) {
+            const stored = history.run(serviceId, serviceSignature, observedAt, json);
+            if (stored.changes > 0) rollup?.record(serviceId, observedAt, parsed.status);
+          }
+        };
         if (published === null) db.prepare('DELETE FROM service_observations').run();
         for (const service of services) {
           const state = states[service.id];
@@ -148,13 +162,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           next.set(service.id, { state, sig, key: json });
           if (before && before.sig === sig && before.key === json) continue;
           insert.run(service.id, sig, json);
-          if (parsed.lastAttempt) {
-            const observedAt = Date.parse(parsed.lastAttempt);
-            if (observedAt >= now - HISTORY_RETENTION && observedAt <= now) {
-              const stored = history.run(service.id, sig, observedAt, json);
-              if (stored.changes > 0) rollup?.record(service.id, observedAt, parsed.status);
-            }
-          }
+          recordHistory(service.id, sig, parsed, json);
         }
         if (published) for (const id of published.keys()) if (!next.has(id)) remove.run(id);
         db.exec('COMMIT');
@@ -184,11 +192,12 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const events = historyRows
         .parse(rows)
         .slice(0, limit)
-        .map((row) => ({
-          id: row.id,
-          observedAt: row.observedAt,
-          ...observationSchema.parse(JSON.parse(row.observation) as unknown),
-        }));
+        .map((row) =>
+          Object.assign(
+            { id: row.id, observedAt: row.observedAt },
+            observationSchema.parse(JSON.parse(row.observation) as unknown),
+          ),
+        );
       return { events, nextBefore: rows.length > limit ? (events.at(-1)?.id ?? null) : null };
     },
     /**
@@ -202,17 +211,13 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
       const failing = run > 0;
       const lastSuccess = events.find((event) => event.status === 'available');
       return {
-        recent: events
-          .slice(0, FAILURE_DETAIL_BARS)
-          .reverse()
-          .map(({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) => ({
-            observedAt,
-            status,
-            reason,
-            httpStatus,
-            latencyMs,
-            ...(expectedStatus ? { expectedStatus } : {}),
-          })),
+        recent: reversed(events.slice(0, FAILURE_DETAIL_BARS)).map(
+          ({ observedAt, status, reason, httpStatus, latencyMs, expectedStatus }) =>
+            Object.assign(
+              { observedAt, status, reason, httpStatus, latencyMs },
+              expectedStatus ? { expectedStatus } : {},
+            ),
+        ),
         failingSince: failing ? (events[run - 1]?.observedAt ?? null) : null,
         // The outage began before the checks that were read, so `failingSince` is a lower bound.
         failingSinceIsApproximate: failing && run === events.length,
@@ -267,7 +272,9 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const result: Record<number, UptimeSummary> = {};
         for (let i = 0; i < rows.length; i += UPTIME_SLICE) {
           for (const row of rows.slice(i, i + UPTIME_SLICE)) result[row.id] = summarize(row);
-          await new Promise<void>((resolve) => setImmediate(resolve));
+          await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+          });
         }
         // One shared Buffer: sending a string would copy tens of MB per connection.
         const body = Buffer.from(JSON.stringify(result));
@@ -407,11 +414,11 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const stale =
           age !== null &&
           (age < 0 || age > ((row.checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2 + 30) * 1000);
-        return {
-          id: row.id,
-          ...(stale ? { ...unchecked, lastAttempt: state.lastAttempt } : state),
-          stale,
-        };
+        return Object.assign(
+          { id: row.id },
+          stale ? Object.assign({}, unchecked, { lastAttempt: state.lastAttempt }) : state,
+          { stale },
+        );
       });
     },
   };

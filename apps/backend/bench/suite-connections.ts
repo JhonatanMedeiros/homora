@@ -8,27 +8,24 @@ const openIdleSockets = async (port: number, count: number) => {
   const sockets: net.Socket[] = [];
   let failed = 0;
   const batch = 500;
-  for (let i = 0; i < count; i += batch) {
-    await Promise.all(
-      Array.from(
-        { length: Math.min(batch, count - i) },
-        () =>
-          new Promise<void>((resolve) => {
-            const socket = net.connect(port, '127.0.0.1');
-            socket.once('connect', () => {
-              // Incomplete request headers keep the connection occupied (slowloris shape).
-              socket.write('GET /api/auth/status HTTP/1.1\r\nHost: localhost\r\nX-Slow: ');
-              sockets.push(socket);
-              resolve();
-            });
-            socket.once('error', () => {
-              failed++;
-              resolve();
-            });
-          }),
-      ),
-    );
-  }
+  // One connector for every attempt. Declaring it here keeps the loop free of a closure
+  // over the batch index, while sockets are still recorded in completion order.
+  const connectOne = () =>
+    new Promise<void>((resolve) => {
+      const socket = net.connect(port, '127.0.0.1');
+      socket.once('connect', () => {
+        // Incomplete request headers keep the connection occupied (slowloris shape).
+        socket.write('GET /api/auth/status HTTP/1.1\r\nHost: localhost\r\nX-Slow: ');
+        sockets.push(socket);
+        resolve();
+      });
+      socket.once('error', () => {
+        failed++;
+        resolve();
+      });
+    });
+  for (let i = 0; i < count; i += batch)
+    await Promise.all(Array.from({ length: Math.min(batch, count - i) }, connectOne));
   return { sockets, failed };
 };
 

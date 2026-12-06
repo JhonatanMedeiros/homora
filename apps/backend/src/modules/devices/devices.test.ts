@@ -48,8 +48,11 @@ describe('device tokens', () => {
       problems: [],
     });
     expect((await read('/api/device/hosts')).statusCode).toBe(401);
-    for (const url of ['/api/services', '/api/devices', '/api/connections'])
-      expect((await read(url, authorization)).statusCode).toBe(401);
+    await Promise.all(
+      ['/api/services', '/api/devices', '/api/connections'].map(async (url) => {
+        expect((await read(url, authorization)).statusCode).toBe(401);
+      }),
+    );
 
     const listed = await context.app.inject({
       method: 'GET',
@@ -139,14 +142,20 @@ describe('device tokens', () => {
     expect(detail.body).not.toContain('10.0.0.21');
     expect((await read(`/api/device/services/${id}`, authorization)).json().range).toBe('24h');
     expect((await read('/api/device/services/999999', authorization)).statusCode).toBe(404);
-    for (const url of [`/api/device/services/x`, `/api/device/services/${id}?range=1y`])
-      expect((await read(url, authorization)).statusCode).toBe(400);
-    for (const url of [
-      `/api/device/services/${id}/uptime`,
-      `/api/services/${id}/uptime`,
-      `/api/services/${id}/incidents`,
-    ])
-      expect((await read(url, authorization)).statusCode).toBe(401);
+    await Promise.all(
+      [`/api/device/services/x`, `/api/device/services/${id}?range=1y`].map(async (url) => {
+        expect((await read(url, authorization)).statusCode).toBe(400);
+      }),
+    );
+    await Promise.all(
+      [
+        `/api/device/services/${id}/uptime`,
+        `/api/services/${id}/uptime`,
+        `/api/services/${id}/incidents`,
+      ].map(async (url) => {
+        expect((await read(url, authorization)).statusCode).toBe(401);
+      }),
+    );
     expect((await read(`/api/device/services/${id}`)).statusCode).toBe(401);
     const session = await context.app.inject({
       method: 'GET',

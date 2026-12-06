@@ -20,6 +20,20 @@ const login = (sid = 'session123', validity = 300) => ({
   body: JSON.stringify({ session: { valid: true, sid, validity } }),
 });
 const summary = { status: 200, body: '{"ok":true}' };
+const codeLogin = (over: Record<string, unknown> = {}, token = 'tok-1', expiresIn = 7200) => ({
+  status: 200,
+  body: JSON.stringify({
+    errorCode: 0,
+    msg: 'Success.',
+    result: {
+      accessToken: token,
+      tokenType: 'bearer',
+      expiresIn,
+      refreshToken: 'refresh-secret',
+    },
+    ...over,
+  }),
+});
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -233,22 +247,14 @@ describe('integration session transport with a fixed query and a response code',
     sendAs: { type: 'authorization', scheme: 'access-token' },
     refreshOnSuccess: false,
   } as const;
-  const codeLogin = (over: Record<string, unknown> = {}, token = 'tok-1', expiresIn = 7200) => ({
-    status: 200,
-    body: JSON.stringify({
-      errorCode: 0,
-      msg: 'Success.',
-      result: {
-        accessToken: token,
-        tokenType: 'bearer',
-        expiresIn,
-        refreshToken: 'refresh-secret',
-      },
-      ...over,
-    }),
-  });
-  const make = (profile: unknown = codeProfile, creds = codeCredentials) =>
-    createIntegrationTransport(codeData, creds, 'error', undefined, profile as typeof codeProfile);
+  const make = (candidate: unknown = codeProfile, creds = codeCredentials) =>
+    createIntegrationTransport(
+      codeData,
+      creds,
+      'error',
+      undefined,
+      candidate as typeof codeProfile,
+    );
 
   it('posts the fixed query and body, then sends the token in the enumerated format', async () => {
     const send = vi
@@ -364,10 +370,13 @@ describe('integration session transport with a fixed query and a response code',
       'grant_type=x',
       null,
     ];
-    for (const loginQuery of bad)
-      await expect(make({ ...codeProfile, loginQuery })(request)).rejects.toThrow(
-        'authentication unavailable',
-      );
+    await Promise.all(
+      bad.map(async (loginQuery) => {
+        await expect(make({ ...codeProfile, loginQuery })(request)).rejects.toThrow(
+          'authentication unavailable',
+        );
+      }),
+    );
     expect(send).not.toHaveBeenCalled();
   });
   it('rejects unknown authorization schemes and unsafe success codes', async () => {
@@ -383,8 +392,11 @@ describe('integration session transport with a fixed query and a response code',
       { ...codeProfile, successCode: { path: [], value: 0 } },
       { ...codeProfile, successCode: [] },
     ];
-    for (const profile of bad)
-      await expect(make(profile)(request)).rejects.toThrow('authentication unavailable');
+    await Promise.all(
+      bad.map(async (candidate) => {
+        await expect(make(candidate)(request)).rejects.toThrow('authentication unavailable');
+      }),
+    );
     expect(send).not.toHaveBeenCalled();
   });
   it('does not widen the Pi-hole profile: no query, no code, same wire format', async () => {

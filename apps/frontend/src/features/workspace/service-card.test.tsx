@@ -145,9 +145,11 @@ it('opens failure details from the card and loads the recent checks', async () =
     failingSinceIsApproximate: false,
     lastSuccess: { observedAt: Date.now() - 180_000, latencyMs: 40 },
   };
-  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => detail }));
+  const fetchMock = vi.fn<() => Promise<{ ok: true; json: () => Promise<typeof detail> }>>(
+    async () => ({ ok: true, json: async () => detail }),
+  );
   vi.stubGlobal('fetch', fetchMock);
-  const onEdit = vi.fn();
+  const onEdit = vi.fn<() => void>();
   show({ ...base, status: 'unavailable', reason: 'no-response', httpStatus: null }, false, {
     onEdit,
   });

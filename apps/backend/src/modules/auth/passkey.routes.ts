@@ -117,7 +117,7 @@ export async function handlePasskeyRoute({
     text = JSON.stringify(passkeyErrorBody(pathname, response.status, text));
   } else if (pathname === PASSKEY_ROUTES.list.path) {
     const rows = JSON.parse(text ?? '[]') as Parameters<typeof publicPasskey>[0][];
-    text = JSON.stringify(rows.map(publicPasskey));
+    text = JSON.stringify(rows.map((row) => publicPasskey(row)));
   } else if (pathname === PASSKEY_ROUTES.register.path) {
     text = JSON.stringify(publicPasskey(JSON.parse(text ?? '{}')));
   } else if (pathname === PASSKEY_ROUTES.rename.path) {

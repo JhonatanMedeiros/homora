@@ -1,5 +1,6 @@
 import type { Dependency, Service } from '@homora/shared';
 import type { Impact } from '@/features/topology/hosts';
+import { reversed } from '@homora/utils';
 
 export type { Dependency };
 
@@ -66,7 +67,7 @@ export function upstreamChain(id: number, dependencies: readonly Dependency[]): 
   let current = id;
   for (;;) {
     const next = dependsOn(current, dependencies).find((item) => !seen.has(item));
-    if (next === undefined) return chain.reverse();
+    if (next === undefined) return reversed(chain);
     chain.push(next);
     seen.add(next);
     current = next;

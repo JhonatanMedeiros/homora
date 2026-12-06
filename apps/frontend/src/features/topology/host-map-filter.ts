@@ -19,6 +19,15 @@ const serviceText = (service: Service) =>
 const guestText = (group: HostGuestGroup) =>
   fold([group.guest.name, String(group.guest.vmid), group.guest.node].join(' '));
 
+/** A search mutes services that did not match; the row stays on the map. */
+function dimServicesMissedBySearch(
+  services: readonly Service[],
+  matches: Set<number> | null,
+  dimmed: Set<number>,
+) {
+  for (const service of services) if (!matches?.has(service.id)) dimmed.add(service.id);
+}
+
 export type MapView = {
   /** Keys of the guests drawn with only their header. */
   collapsed: Set<string>;
@@ -95,9 +104,7 @@ export function mapView({
         (collapseHealthy && !guest.problem);
       const collapse = hit ? false : (overrides.get(group.key) ?? automatic);
       if (collapse) view.collapsed.add(group.key);
-      if (searching)
-        for (const service of group.services)
-          if (!matches?.has(service.id)) view.dimmedServices.add(service.id);
+      if (searching) dimServicesMissedBySearch(group.services, matches, view.dimmedServices);
     }
     if (
       (filter === 'problems' && !summary.problem) ||

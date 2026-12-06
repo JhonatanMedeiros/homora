@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PublicStatus } from '@/features/monitoring/public-status/public-status-model';
 import { PublicStatusView } from '@/features/monitoring/public-status/public-status-view';
-import { formatDateTime, t, useI18n } from '@/i18n';
+import { formatDateTime, getLocale, t, useI18n } from '@/i18n';
 import { PublicStatusSkeleton } from '@/components/skeletons';
 import { publicStatus } from '@homora/contracts';
 import { api, ApiError } from '@/lib/api-client';
@@ -49,6 +49,7 @@ export function StatusPage() {
     };
   }, []);
   useEffect(() => {
+    if (getLocale() !== locale) return;
     document.title = data?.title || t('publicStatus.title');
   }, [data?.title, locale]);
   return (

@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { WidgetSourceContext } from '../../source.js';
 import { homeAssistantEntitiesSource } from './source.js';
+
+type ReadIntegration = NonNullable<WidgetSourceContext['readIntegration']>;
+
+const parse = (query: Record<string, string>) => homeAssistantEntitiesSource.parseQuery(query);
 
 describe('Home Assistant entities source', () => {
   it('validates connection-scoped queries and bounds the entity list', () => {
-    const parse = (query: Record<string, string>) => homeAssistantEntitiesSource.parseQuery(query);
     expect(parse({ connectionId: '4', entities: 'sensor.temperature,light.living_room' })).toEqual({
       cacheKey: '4\0sensor.temperature\0light.living_room',
       cacheTags: ['integration:4'],
@@ -25,7 +29,7 @@ describe('Home Assistant entities source', () => {
   });
 
   it('uses the authorized integration query and projects only state fields', async () => {
-    const readIntegration = vi.fn(async () => ({
+    const readIntegration = vi.fn<ReadIntegration>(async () => ({
       entities: [
         {
           entityId: 'sensor.temperature',
@@ -44,7 +48,7 @@ describe('Home Assistant entities source', () => {
       entities: 'sensor.temperature',
     })!;
     const result = await homeAssistantEntitiesSource.read(parsed.params, {
-      fetch: vi.fn(),
+      fetch: vi.fn<WidgetSourceContext['fetch']>(),
       now: () => 123,
       readIntegration,
     });
@@ -72,9 +76,13 @@ describe('Home Assistant entities source', () => {
     })!;
     await expect(
       homeAssistantEntitiesSource.read(parsed.params, {
-        fetch: vi.fn(),
+        fetch: vi.fn<WidgetSourceContext['fetch']>(),
         now: () => 123,
-        readIntegration: vi.fn(async () => ({ entities: [], fetchedAt: 123, stale: false })),
+        readIntegration: vi.fn<ReadIntegration>(async () => ({
+          entities: [],
+          fetchedAt: 123,
+          stale: false,
+        })),
       }),
     ).rejects.toThrow('Could not parse source response.');
   });

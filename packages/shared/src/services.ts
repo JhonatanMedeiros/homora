@@ -217,7 +217,7 @@ const ICON_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * characters), `lucide:name` or `brand:name` (built-in icons) and http(s) image URL without credentials.
  * Anything else falls back to short text.
  */
-export function normalizeIcon(value: unknown): string {
+export function normalizeIcon(value?: unknown): string {
   const raw = String(value ?? '').trim();
   if (raw.startsWith('lucide:')) {
     const name = raw.slice('lucide:'.length);

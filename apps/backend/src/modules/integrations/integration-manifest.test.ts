@@ -89,7 +89,7 @@ describe('manifest schema', () => {
       createIntegrationRegistry([
         createManifestRegistration(broken((m) => void (m.brandIcon = 'x'))),
       ]),
-    ).toThrow();
+    ).toThrow('Invalid integration definition "uptime-kuma": unknown brand icon x');
   });
 });
 
@@ -109,9 +109,14 @@ describe('template injection', () => {
   ];
   for (const slug of hostile)
     it(`never lets ${JSON.stringify(slug)} reach a request path`, async () => {
-      const transport = vi.fn(async () => ({ status: 200, body: { heartbeatList: {} } }));
+      const transport = vi.fn<IntegrationTransport>(async () => ({
+        status: 200,
+        body: { heartbeatList: {} },
+      }));
       const adapter = createManifestAdapter(uptimeKumaManifest, transport);
-      await expect(adapter.collect({ url: 'https://k.test', slug })).rejects.toThrow();
+      await expect(adapter.collect({ url: 'https://k.test', slug })).rejects.toThrow(
+        'Provide a valid status page identifier.',
+      );
       expect(transport).not.toHaveBeenCalled();
     });
   it('encodes values that pass a permissive pattern', async () => {
@@ -129,19 +134,26 @@ describe('template injection', () => {
   });
 });
 
-describe('interpreter bounds', () => {
-  const run = (manifest: IntegrationManifest, config: Record<string, string>, body: unknown) =>
-    createManifestAdapter(manifest, async () => ({ status: 200, body })).collect(config);
-  const extract = (step: IntegrationManifest['extract'][number], body: unknown) => {
-    const manifest = { ...clone(jellyfinManifest), extract: [step] };
-    manifest.display = { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] };
-    return run(manifest, { url: 'https://j.test' }, body);
+const run = (manifest: IntegrationManifest, config: Record<string, string>, body: unknown) =>
+  createManifestAdapter(manifest, async () => ({ status: 200, body })).collect(config);
+const extract = (step: IntegrationManifest['extract'][number], body: unknown) => {
+  const manifest = {
+    ...clone(jellyfinManifest),
+    extract: [step],
+    display: { summary: { text: 'x' }, stats: [{ label: 'x', value: 'x' }] },
   };
+  return run(manifest, { url: 'https://j.test' }, body);
+};
+
+describe('interpreter bounds', () => {
   it('rejects numbers outside their bounds and non-finite numbers', async () => {
     const step = { op: 'pick', out: 'n', path: ['n'], type: 'integer', min: 0, max: 10 } as const;
     await expect(extract(step, { n: 5 })).resolves.toEqual({ n: 5 });
-    for (const n of [-1, 11, 1.5, Infinity, '5', null])
-      await expect(extract(step, { n })).rejects.toThrow();
+    await Promise.all(
+      [-1, 11, 1.5, Infinity, '5', null].map(async (n) => {
+        await expect(extract(step, { n })).rejects.toThrow('Invalid response from Jellyfin.');
+      }),
+    );
   });
   it('counts, sums and takes the last element within limits', async () => {
     await expect(
@@ -161,7 +173,7 @@ describe('interpreter bounds', () => {
         { op: 'sum', out: 's', path: ['a'], field: ['v'], max: 10 },
         { a: [{ v: 6 }, { v: 5 }] },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
     await expect(
       extract(
         { op: 'last', out: 'l', path: ['a'], field: ['v'], type: 'string', maxLength: 3 },
@@ -173,10 +185,10 @@ describe('interpreter bounds', () => {
         { op: 'last', out: 'l', path: ['a'], field: ['v'], type: 'string', maxLength: 3 },
         { a: [] },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
     await expect(
       extract({ op: 'count', out: 'c', path: ['a'], max: 1 }, { a: [1, 2] }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
   });
   it('maps states through a closed table and never partially succeeds', async () => {
     const step = {
@@ -195,7 +207,7 @@ describe('interpreter bounds', () => {
   it('does not read inherited properties', async () => {
     await expect(
       extract({ op: 'pick', out: 'x', path: ['toString'], type: 'string', maxLength: 50 }, {}),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Jellyfin.');
   });
   it('rejects a secret reflected by the remote service', async () => {
     const manifest = clone(
@@ -207,7 +219,7 @@ describe('interpreter bounds', () => {
         { url: 'https://h.test', entityId: 'sensor.a', secret: 'abc123' },
         { entity_id: 'sensor.a', state: 'x abc123 y' },
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Invalid response from Home Assistant.');
   });
 });
 
@@ -225,23 +237,23 @@ describe('registry as the single source of truth', () => {
     expect(publicFieldKeys).toEqual(expect.arrayContaining(['entityId', 'slug', 'username']));
   });
   it('validates connection input and proposals against the registered types only', () => {
-    const base = { name: 'X', url: 'https://x.test' };
-    expect(createConnectionSchema.safeParse({ ...base, type: 'jellyfin' }).success).toBe(true);
-    expect(createConnectionSchema.safeParse({ ...base, type: 'made-up' }).success).toBe(false);
+    const fields = { name: 'X', url: 'https://x.test' };
+    expect(createConnectionSchema.safeParse({ ...fields, type: 'jellyfin' }).success).toBe(true);
+    expect(createConnectionSchema.safeParse({ ...fields, type: 'made-up' }).success).toBe(false);
     expect(
-      createConnectionSchema.safeParse({ ...base, type: 'jellyfin', other: 'x' }).success,
+      createConnectionSchema.safeParse({ ...fields, type: 'jellyfin', other: 'x' }).success,
     ).toBe(false);
-    expect(connectionSetupSchema.safeParse({ ...base, type: 'made-up' }).success).toBe(false);
+    expect(connectionSetupSchema.safeParse({ ...fields, type: 'made-up' }).success).toBe(false);
     expect(
       connectionSetupSchema.safeParse({
-        ...base,
+        ...fields,
         type: 'home-assistant',
         url: 'http://x.test',
         entityId: 'sensor.a',
       }).success,
     ).toBe(false);
     expect(
-      connectionSetupSchema.safeParse({ ...base, type: 'uptime-kuma', slug: 'home' }).success,
+      connectionSetupSchema.safeParse({ ...fields, type: 'uptime-kuma', slug: 'home' }).success,
     ).toBe(true);
   });
 });

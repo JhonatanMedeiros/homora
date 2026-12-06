@@ -21,8 +21,8 @@ const channel = (
     ...fields,
   }) satisfies NotificationChannel;
 
-function stubNotificationFetch(fetchMock: (url: string, init?: RequestInit) => unknown) {
-  vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+function stubNotificationFetch(fetchMock: (url: string, init: { body: string }) => unknown) {
+  vi.stubGlobal('fetch', (url: string, init: { body: string }) =>
     url === '/api/notifications/smtp'
       ? Promise.resolve({ ok: true, json: () => Promise.resolve(null) })
       : fetchMock(url, init),
@@ -32,7 +32,12 @@ function stubNotificationFetch(fetchMock: (url: string, init?: RequestInit) => u
 it('creates a webhook without displaying its saved destination', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
     .mockResolvedValueOnce({
       ok: true,
@@ -73,7 +78,12 @@ it('opens the Telegram form separately and allows cancelling it', async () => {
 it('creates an ntfy channel with an optional token and a Discord channel without one', async () => {
   setLocale('en');
   const fetchMock = vi
-    .fn()
+    .fn<
+      (
+        url: string,
+        init: { body: string },
+      ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+    >()
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
     .mockResolvedValueOnce({
       ok: true,

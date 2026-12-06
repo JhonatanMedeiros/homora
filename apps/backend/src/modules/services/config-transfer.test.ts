@@ -10,17 +10,20 @@ describe('Configuration transfer API', () => {
     const headers = { origin: 'http://localhost:5173', cookie };
     const post = (url: string, payload: unknown) =>
       app.inject({ method: 'POST', url, headers, payload: payload as object });
-    for (const [name, category] of [
-      ['Jellyfin', 'Mídia'],
-      ['Proxmox', 'Infra'],
-    ])
-      await post('/api/services', {
-        name,
-        url: `http://localhost/${name}`,
-        category,
-        icon: 'lucide:server',
-        allowPrivate: true,
-      });
+    await post('/api/services', {
+      name: 'Jellyfin',
+      url: 'http://localhost/Jellyfin',
+      category: 'Mídia',
+      icon: 'lucide:server',
+      allowPrivate: true,
+    });
+    await post('/api/services', {
+      name: 'Proxmox',
+      url: 'http://localhost/Proxmox',
+      category: 'Infra',
+      icon: 'lucide:server',
+      allowPrivate: true,
+    });
     expect((await app.inject({ method: 'GET', url: '/api/config/export' })).statusCode).toBe(401);
     const exported = await app.inject({
       method: 'GET',

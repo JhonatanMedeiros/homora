@@ -16,18 +16,23 @@ import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { repeatsName, SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
 
+const noWidgets: NonNullable<ServiceCardLayoutProps['widgets']> = [];
+const ignoreResource: NonNullable<ServiceCardLayoutProps['onResource']> = () => {};
+const noTags: NonNullable<ServiceCardLayoutProps['tags']> = [];
+const ignoreUptimeRange: NonNullable<ServiceCardLayoutProps['onUptimeRangeChange']> = () => {};
+
 export function ServiceCardTile({
   service,
   status,
-  widgets = [],
+  widgets = noWidgets,
   resourceLink,
-  onResource = () => {},
+  onResource = ignoreResource,
   uptime,
   monitor,
-  tags = [],
+  tags = noTags,
   onTag,
   uptimeRange = '24h',
-  onUptimeRangeChange = () => {},
+  onUptimeRangeChange = ignoreUptimeRange,
   host = null,
   impact = 'none',
   dependencyNote,

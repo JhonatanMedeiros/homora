@@ -53,7 +53,7 @@ describe('rss-feed source reader', () => {
   });
 
   it('blocks HTTP without allowPrivateNetwork and embedded URL credentials', async () => {
-    const fetch = vi.fn();
+    const fetch = vi.fn<WidgetSourceContext['fetch']>();
     const ctx: WidgetSourceContext = { fetch, now: () => 1000 };
 
     const httpQuery = rssFeedSource.parseQuery({ url: 'http://example.com/feed.xml' })!;
@@ -72,7 +72,10 @@ describe('rss-feed source reader', () => {
   });
 
   it('fetches via restricted context, parses newest-first, and projects by limit', async () => {
-    const fetch = vi.fn(async () => ({ status: 200, body: SAMPLE_RSS }));
+    const fetch = vi.fn<WidgetSourceContext['fetch']>(async () => ({
+      status: 200,
+      body: SAMPLE_RSS,
+    }));
     const ctx: WidgetSourceContext = { fetch, now: () => 5000 };
 
     const parsed = rssFeedSource.parseQuery({

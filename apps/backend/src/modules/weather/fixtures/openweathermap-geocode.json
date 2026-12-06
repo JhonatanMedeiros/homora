@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written-from-official-docs",
     "docs": "https://openweathermap.org/api/geocoding-api",
     "note": "Constructed from OpenWeatherMap Geocoding API v1.0 documentation (checked 2026-11-17), not recorded from a live request."

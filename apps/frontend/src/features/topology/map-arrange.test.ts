@@ -12,6 +12,7 @@ const card = (id: number, category: string): Service => ({
   description: '',
 });
 const layout = layoutGroups([card(1, 'A'), card(2, 'B')], ['A', 'B']);
+const tile = (x: number, y: number) => ({ x, y, w: 100, h: 40 });
 
 it('keeps the automatic layout without saved positions, or with only unknown ones', () => {
   expect(arrangeLayout(layout, null)).toBe(layout);
@@ -46,7 +47,6 @@ it('puts a new container below the arranged ones', () => {
 });
 
 it('joins facing edges, and loops on the right between tiles above one another', () => {
-  const tile = (x: number, y: number) => ({ x, y, w: 100, h: 40 });
   expect(edgePath(tile(0, 0), tile(200, 0))).toMatch(/^M100 20 .* 198 20$/);
   expect(edgePath(tile(200, 0), tile(0, 0))).toMatch(/^M200 20 .* 102 20$/);
   expect(edgePath(tile(0, 0), tile(0, 100))).toBe('M100 20 C 144 20, 144 120, 102 120');

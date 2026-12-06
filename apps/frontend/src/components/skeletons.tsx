@@ -66,16 +66,22 @@ function ServiceRowSkeleton() {
   );
 }
 
+/** Two fixed groups of three placeholders. The names are the slots, not their order. */
+const SERVICE_PLACEHOLDER_GROUPS = [
+  { key: 'leading', slots: ['one', 'two', 'three'] },
+  { key: 'trailing', slots: ['one', 'two', 'three'] },
+] as const;
+
 /** Home / management view while the service list loads: summary line plus two groups. */
 export function ServicesSkeleton({ label, list = false }: { label: string; list?: boolean }) {
   return (
     <LoadingRegion label={label} className="flex flex-col gap-8">
-      {[3, 3].map((count, group) => (
-        <div key={group} className="flex flex-col gap-3">
+      {SERVICE_PLACEHOLDER_GROUPS.map((group) => (
+        <div key={group.key} className="flex flex-col gap-3">
           <Bone className="h-4 w-28" />
           <div className={list ? 'grid grid-cols-1 gap-1.5' : COLUMNS}>
-            {Array.from({ length: count }, (_, index) =>
-              list ? <ServiceRowSkeleton key={index} /> : <ServiceCardSkeleton key={index} />,
+            {group.slots.map((slot) =>
+              list ? <ServiceRowSkeleton key={slot} /> : <ServiceCardSkeleton key={slot} />,
             )}
           </div>
         </div>
