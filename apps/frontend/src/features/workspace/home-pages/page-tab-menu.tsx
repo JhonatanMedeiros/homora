@@ -1,21 +1,7 @@
 import { toast } from 'sonner';
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { PAGE_NAME_MAX } from '@homora/shared';
-import { FormError } from '@/components/form-error';
-import { FormSelect, FormSelectOption } from '@/components/form-select';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@homora/ui/alert-dialog';
 import { Button } from '@homora/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@homora/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@homora/ui/dropdown-menu';
-import { Input } from '@homora/ui/input';
+import { DeletePageConfirm, RenamePageDialog } from './page-tab-dialogs';
 import { removePage, renamePage, reorderPages, usePages, type PageRow } from './use-pages';
 import { t } from '@/i18n';
 
@@ -130,62 +116,24 @@ export function PageTabMenu({ page, pages: providedPages, onChanged, triggerClas
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={renaming} onOpenChange={setRenaming}>
-        <DialogContent>
-          <form className="flex flex-col gap-4" onSubmit={submitRename}>
-            <DialogHeader>
-              <DialogTitle>{t('pages.rename')}</DialogTitle>
-            </DialogHeader>
-            <Input
-              aria-label={t('pages.name')}
-              maxLength={PAGE_NAME_MAX}
-              value={draft}
-              autoFocus
-              onChange={(event) => setDraft(event.target.value)}
-            />
-            <FormError>{error}</FormError>
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setRenaming(false)}>
-                {t('pages.cancel')}
-              </Button>
-              <Button type="submit" disabled={!draft.trim()}>
-                {t('pages.save')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <AlertDialog open={deleting} onOpenChange={setDeleting}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('pages.deleteTitle', { name: page.name })}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {holdsContent ? t('pageWidgets.deleteMove') : t('pages.deleteEmpty')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {holdsContent && (
-            <FormSelect
-              aria-label={t('pages.moveTo')}
-              value={moveTo}
-              onChange={(event) => setMoveTo(event.target.value)}
-            >
-              {pages
-                .filter((item) => item.id !== page.id)
-                .map((item) => (
-                  <FormSelectOption key={item.id} value={String(item.id)}>
-                    {item.name}
-                  </FormSelectOption>
-                ))}
-            </FormSelect>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('pages.cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={() => void confirmDelete()}>
-              {t('pages.delete')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RenamePageDialog
+        open={renaming}
+        draft={draft}
+        error={error}
+        onDraft={setDraft}
+        onOpenChange={setRenaming}
+        onSubmit={submitRename}
+      />
+      <DeletePageConfirm
+        open={deleting}
+        page={page}
+        pages={pages}
+        holdsContent={holdsContent}
+        moveTo={moveTo}
+        onMoveTo={setMoveTo}
+        onOpenChange={setDeleting}
+        onConfirm={() => void confirmDelete()}
+      />
     </>
   );
 }
