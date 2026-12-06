@@ -1,3 +1,7 @@
+import type { Service } from '@homora/shared';
+import { ItemMedia } from '@homora/ui/item';
+import { cn } from '@homora/ui/lib/utils';
+import { ServiceIcon } from '@/components/service-icon';
 import { t } from '@/i18n';
 import type { HostLabel, Impact } from '@/features/topology/hosts';
 
@@ -33,5 +37,30 @@ export function HostLine({ host, impact }: { host: HostLabel; impact: Impact }) 
         </>
       )}
     </span>
+  );
+}
+
+/** The service's icon in a square that is tinted while it is available. */
+export function ServiceCardIcon({
+  service,
+  available,
+  className,
+}: {
+  service: Service;
+  available: boolean;
+  className: string;
+}) {
+  return (
+    <ItemMedia
+      variant="icon"
+      aria-hidden="true"
+      className={cn(
+        'rounded-md bg-secondary font-semibold',
+        className,
+        available && 'bg-primary/15 text-accent-text',
+      )}
+    >
+      <ServiceIcon icon={service.icon} name={service.name} />
+    </ItemMedia>
   );
 }

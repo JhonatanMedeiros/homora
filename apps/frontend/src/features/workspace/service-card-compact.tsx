@@ -1,15 +1,12 @@
 import { HostAddress } from '@/components/host-address';
-import { Info } from 'lucide-react';
-import { Button } from '@homora/ui/button';
-import { Item, ItemContent, ItemMedia, ItemTitle } from '@homora/ui/item';
+import { Item, ItemContent, ItemTitle } from '@homora/ui/item';
 import { t } from '@/i18n';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
-import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
 import { UptimeMiniBar } from '@/features/monitoring/uptime-bars';
 import { cn } from '@homora/ui/lib/utils';
-import { HostLine, StatusMeta } from '@/features/workspace/service-card-common';
-import { ServiceLinksMenu } from '@/components/service-links-menu';
+import { HostLine, ServiceCardIcon, StatusMeta } from '@/features/workspace/service-card-common';
+import { CompactActions } from '@/features/workspace/service-card-compact-actions';
 import { SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
 
@@ -49,16 +46,11 @@ export function ServiceCardCompact({
         )}
       >
         <div className="flex w-full min-w-0 items-center gap-2.5">
-          <ItemMedia
-            variant="icon"
-            aria-hidden="true"
-            className={cn(
-              'size-9 rounded-md bg-secondary text-base font-semibold',
-              view.state === 'available' && !isBlocked && 'bg-primary/15 text-accent-text',
-            )}
-          >
-            <ServiceIcon icon={service.icon} name={service.name} />
-          </ItemMedia>
+          <ServiceCardIcon
+            service={service}
+            available={view.state === 'available' && !isBlocked}
+            className="size-9 text-base"
+          />
           <ItemContent className="min-w-0 gap-0">
             <ItemTitle className="w-full text-sm">
               <a
@@ -75,20 +67,7 @@ export function ServiceCardCompact({
             </ItemTitle>
             <HostAddress url={service.url} />
           </ItemContent>
-          <span className="relative z-10 flex shrink-0 items-center">
-            <ServiceLinksMenu service={service} variant="icon" />
-            {onDetails && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('card.detailsFor', { name: service.name })}
-                onClick={onDetails}
-              >
-                <Info />
-              </Button>
-            )}
-          </span>
+          <CompactActions service={service} onDetails={onDetails} />
         </div>
         {host && impact !== 'none' && <HostLine host={host} impact={impact} />}
         {dependencyNote && (
