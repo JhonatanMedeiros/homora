@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Contrast, ExternalLink, LogOut, Sparkles, UserRound } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@homora/ui/avatar';
 import { Badge } from '@homora/ui/badge';
-import { Button } from '@homora/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,12 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@homora/ui/dropdown-menu';
-import { initials, type Profile } from '@/features/settings/account/account-model';
+import type { Profile } from '@/features/settings/account/account-model';
+import { AccountMenuTrigger } from './account-menu-trigger';
+import { useAccountMenu } from './use-account-menu';
 import { VersionMenuItem } from './version-menu-item';
-import { useBuildVersion } from '@/hooks/use-build-version';
-import { useTheme } from '@/hooks/use-theme';
-import { hasUpdate } from '@/features/shell/releases/release-feed';
-import { useReleaseFeed } from '@/features/shell/releases/use-release-feed';
 import { ReleasesDialog } from '@/features/shell/releases/releases-dialog';
 import { t } from '@/i18n';
 
@@ -31,33 +27,12 @@ type Props = {
 /** The person's menu: account, theme, what is new and signing out. */
 export function AccountMenu({ profile, onAccount, onLogout, placement }: Props) {
   const [releasesOpen, setReleasesOpen] = useState(false);
-  const { toggleTheme } = useTheme();
-  const build = useBuildVersion();
-  const feed = useReleaseFeed();
-  const installedTag = build?.releaseTag ?? null;
-  const updateAvailable = !feed.demo && hasUpdate(installedTag, feed.releases);
+  const { toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`${t('userMenu.label', { name: profile?.name ?? '' })}${updateAvailable ? ` · ${t('releases.update')}` : ''}`}
-            className="relative size-11 rounded-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-expanded:bg-sidebar-accent"
-          >
-            <Avatar className="size-8">
-              <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-                {profile ? initials(profile.name) : <UserRound className="size-4" />}
-              </AvatarFallback>
-            </Avatar>
-            {updateAvailable && (
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1 size-2 rounded-full bg-primary"
-              />
-            )}
-          </Button>
+          <AccountMenuTrigger profile={profile} updateAvailable={updateAvailable} />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side={placement === 'rail' ? 'right' : 'bottom'}

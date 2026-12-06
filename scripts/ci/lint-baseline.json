@@ -69,8 +69,6 @@
     "apps/frontend/src/features/monitoring/public-status/public-status-settings.tsx": 1,
     "apps/frontend/src/features/monitoring/service-detail-screen.tsx": 1,
     "apps/frontend/src/features/monitoring/service-uptime.tsx": 1,
-    "apps/frontend/src/features/shell/account-menu.tsx": 1,
-    "apps/frontend/src/features/shell/alerts-bell.tsx": 1,
     "apps/frontend/src/features/shell/app-shell.tsx": 1,
     "apps/frontend/src/features/shell/auth/use-auth.ts": 1,
     "apps/frontend/src/features/shell/releases/releases-dialog.tsx": 1,
