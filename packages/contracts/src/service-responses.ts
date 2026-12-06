@@ -29,51 +29,55 @@ export const linkTypeUsageSchema = shaped<LinkTypeUsage>()(
 
 const nullableText = z.string().nullable().optional();
 export const serviceSchema = shaped<Service>()(
-  z.object({
-    id: z.number(),
-    alias: nullableText,
-    openTarget: z.enum(OPEN_TARGETS).optional(),
-    name: z.string(),
-    url: z.string(),
-    category: z.string(),
-    description: z.string(),
-    icon: z.string().optional(),
-    position: z.number().optional(),
-    allowPrivate: z.boolean().optional(),
-    checkInsecure: z.boolean().optional(),
-    checkType: z.enum(CHECK_TYPES).optional(),
-    checkInterval: z.number().nullable().optional(),
-    expectedStatus: z.union([z.string(), z.number()]).nullable().optional(),
-    checkPath: nullableText,
-    checkUrl: nullableText,
-    checkMatch: nullableText,
-    isPublic: z.boolean().optional(),
-    host: hostLinkSchema.nullable().optional(),
-    hostExternal: z.boolean().optional(),
-    pinned: z.boolean().optional(),
-    pinnedPosition: z.number().nullable().optional(),
-    links: z
-      .array(
-        z.object({
-          id: z.number(),
-          url: z.string(),
-          name: z.string(),
-          openTarget: z.enum(OPEN_TARGETS).nullable(),
-          type: linkTypeSchema.nullable(),
-        }),
-      )
-      .optional(),
-  }),
+  z
+    .object({
+      id: z.number(),
+      alias: nullableText,
+      openTarget: z.enum(OPEN_TARGETS).optional(),
+      name: z.string(),
+      url: z.string(),
+      category: z.string(),
+      description: z.string(),
+      icon: z.string().optional(),
+      position: z.number().optional(),
+      allowPrivate: z.boolean().optional(),
+      checkInsecure: z.boolean().optional(),
+      checkType: z.enum(CHECK_TYPES).optional(),
+      checkInterval: z.number().nullable().optional(),
+      expectedStatus: z.union([z.string(), z.number()]).nullable().optional(),
+      checkPath: nullableText,
+      checkUrl: nullableText,
+      checkMatch: nullableText,
+      isPublic: z.boolean().optional(),
+      host: hostLinkSchema.nullable().optional(),
+      hostExternal: z.boolean().optional(),
+      pinned: z.boolean().optional(),
+      pinnedPosition: z.number().nullable().optional(),
+      links: z
+        .array(
+          z.object({
+            id: z.number(),
+            url: z.string(),
+            name: z.string(),
+            openTarget: z.enum(OPEN_TARGETS).nullable(),
+            type: linkTypeSchema.nullable(),
+          }),
+        )
+        .optional(),
+    })
+    .meta({ id: 'Card' }),
 );
 
 export const serviceGroupSchema = shaped<ServiceGroup>()(
-  z.object({
-    id: z.number(),
-    name: z.string(),
-    position: z.number(),
-    pageId: z.number().nullable().optional(),
-    columns: z.number().nullable().optional(),
-  }),
+  z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      position: z.number(),
+      pageId: z.number().nullable().optional(),
+      columns: z.number().nullable().optional(),
+    })
+    .meta({ id: 'ServiceGroup' }),
 );
 
 export const acknowledgementSchema = shaped<Acknowledgement>()(

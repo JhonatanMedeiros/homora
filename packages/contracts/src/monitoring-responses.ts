@@ -62,38 +62,40 @@ const evidenceBase = {
   attributes: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
 };
 export const evidenceBundleSchema = shaped<EvidenceBundle>()(
-  z.object({
-    version: z.literal(1),
-    evaluatedAt: z.string(),
-    items: z.array(
-      z.discriminatedUnion('kind', [
-        z.object({
-          ...evidenceBase,
-          kind: z.literal('fact'),
-          confidence: z.literal('confirmed'),
-          observedAt: z.string(),
-          freshness: z.enum(['fresh', 'stale', 'historical']),
-          window: z.object({ from: z.string(), to: z.string() }).optional(),
-        }),
-        z.object({
-          ...evidenceBase,
-          kind: z.literal('hypothesis'),
-          confidence: z.literal('inferred'),
-          observedAt: z.string().nullable(),
-          freshness: z.enum(['fresh', 'stale', 'unknown', 'historical']),
-          evidenceIds: z.array(z.string()),
-        }),
-        z.object({
-          ...evidenceBase,
-          kind: z.literal('unknown'),
-          confidence: z.literal('unknown'),
-          observedAt: z.null(),
-          freshness: z.literal('unknown'),
-          missing: z.array(z.string()),
-        }),
-      ]),
-    ),
-  }),
+  z
+    .object({
+      version: z.literal(1),
+      evaluatedAt: z.string(),
+      items: z.array(
+        z.discriminatedUnion('kind', [
+          z.object({
+            ...evidenceBase,
+            kind: z.literal('fact'),
+            confidence: z.literal('confirmed'),
+            observedAt: z.string(),
+            freshness: z.enum(['fresh', 'stale', 'historical']),
+            window: z.object({ from: z.string(), to: z.string() }).optional(),
+          }),
+          z.object({
+            ...evidenceBase,
+            kind: z.literal('hypothesis'),
+            confidence: z.literal('inferred'),
+            observedAt: z.string().nullable(),
+            freshness: z.enum(['fresh', 'stale', 'unknown', 'historical']),
+            evidenceIds: z.array(z.string()),
+          }),
+          z.object({
+            ...evidenceBase,
+            kind: z.literal('unknown'),
+            confidence: z.literal('unknown'),
+            observedAt: z.null(),
+            freshness: z.literal('unknown'),
+            missing: z.array(z.string()),
+          }),
+        ]),
+      ),
+    })
+    .meta({ id: 'EvidenceBundle' }),
 );
 
 export const operationalSummarySchema = shaped<OperationalSummary>()(
@@ -134,16 +136,18 @@ export const monitorSettingsResponse = shaped<MonitorSettings>()(
 );
 
 export const incidentSchema = shaped<Incident>()(
-  z.object({
-    id: z.number(),
-    serviceId: z.number(),
-    startedAt: z.number(),
-    endedAt: z.number().nullable(),
-    reason: z.string(),
-    httpStatus: z.number().nullable(),
-    failedChecks: z.number(),
-    origin: z.enum(INCIDENT_ORIGINS),
-  }),
+  z
+    .object({
+      id: z.number(),
+      serviceId: z.number(),
+      startedAt: z.number(),
+      endedAt: z.number().nullable(),
+      reason: z.string(),
+      httpStatus: z.number().nullable(),
+      failedChecks: z.number(),
+      origin: z.enum(INCIDENT_ORIGINS),
+    })
+    .meta({ id: 'IncidentRecord' }),
 );
 
 export const incidentUpdateResponse = shaped<IncidentUpdate>()(
@@ -219,18 +223,20 @@ export const serviceInsightsSchema = shaped<ServiceInsights>()(
 );
 
 export const probeSchema = shaped<Probe>()(
-  z.object({
-    id: z.number(),
-    name: z.string(),
-    address: z.string(),
-    checkType: z.enum(CHECK_TYPES),
-    checkInterval: z.number().nullable(),
-    expectedStatus: z.string().nullable(),
-    checkMatch: z.string().nullable(),
-    allowPrivate: z.boolean(),
-    isPublic: z.boolean(),
-    agent: z.object({ sourceId: z.string(), name: z.string() }).nullable(),
-  }),
+  z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      address: z.string(),
+      checkType: z.enum(CHECK_TYPES),
+      checkInterval: z.number().nullable(),
+      expectedStatus: z.string().nullable(),
+      checkMatch: z.string().nullable(),
+      allowPrivate: z.boolean(),
+      isPublic: z.boolean(),
+      agent: z.object({ sourceId: z.string(), name: z.string() }).nullable(),
+    })
+    .meta({ id: 'ProbeSettings' }),
 );
 
 export const maintenanceResponse = shaped<Maintenance>()(

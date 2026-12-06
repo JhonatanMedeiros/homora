@@ -12,43 +12,47 @@ const previewBody = z
 
 const existing = z.enum(['new', 'existing']);
 export const importPlanSchema = shaped<ImportPlan>()(
-  z.object({
-    groups: z.array(z.object({ name: z.string(), status: existing, page: z.string().optional() })),
-    pages: z.array(z.object({ name: z.string(), status: existing })),
-    services: z.array(
-      z.object({
-        group: z.string(),
-        name: z.string(),
-        url: z.string(),
-        alias: z.string().optional(),
-        status: z.enum(['new', 'duplicate']),
+  z
+    .object({
+      groups: z.array(
+        z.object({ name: z.string(), status: existing, page: z.string().optional() }),
+      ),
+      pages: z.array(z.object({ name: z.string(), status: existing })),
+      services: z.array(
+        z.object({
+          group: z.string(),
+          name: z.string(),
+          url: z.string(),
+          alias: z.string().optional(),
+          status: z.enum(['new', 'duplicate']),
+        }),
+      ),
+      widgets: z.array(
+        z.object({
+          page: z.string(),
+          name: z.string(),
+          type: z.string(),
+          status: z.enum(['new', 'skipped']),
+        }),
+      ),
+      issues: z.array(
+        z.object({
+          path: z.string(),
+          code: z.enum(ISSUE_CODES),
+          severity: z.enum(['error', 'warning']),
+        }),
+      ),
+      summary: z.object({
+        newGroups: z.number(),
+        newPages: z.number(),
+        newServices: z.number(),
+        newWidgets: z.number(),
+        duplicates: z.number(),
+        errors: z.number(),
+        warnings: z.number(),
       }),
-    ),
-    widgets: z.array(
-      z.object({
-        page: z.string(),
-        name: z.string(),
-        type: z.string(),
-        status: z.enum(['new', 'skipped']),
-      }),
-    ),
-    issues: z.array(
-      z.object({
-        path: z.string(),
-        code: z.enum(ISSUE_CODES),
-        severity: z.enum(['error', 'warning']),
-      }),
-    ),
-    summary: z.object({
-      newGroups: z.number(),
-      newPages: z.number(),
-      newServices: z.number(),
-      newWidgets: z.number(),
-      duplicates: z.number(),
-      errors: z.number(),
-      warnings: z.number(),
-    }),
-  }),
+    })
+    .meta({ id: 'ImportPlan' }),
 );
 
 /** What an import would do, and the configuration version it was planned against. */

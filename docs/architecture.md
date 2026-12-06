@@ -74,9 +74,10 @@ row schemas. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `n
 `.all()` result.
 
 HTTP routes are typed contracts in `@homora/contracts`, registered with `registerRoute` from
-`core/http/`; `contracts-registered.test.ts` fails when a contract has no route. Bodies the contract
-cannot describe alone keep a schema next to their module (`agents/http-schemas.ts`,
-`integrations/http-schemas.ts`).
+`core/http/`; `contracts-registered.test.ts` fails when a contract has no route. Each body and answer
+is one Zod schema in the contract, which both apps parse; `contracts-coverage.test.ts` lists the few
+routes whose shape another owner checks. The OpenAPI documents in `apps/backend/openapi/` are
+generated from the contracts ([ADR 0052](decisions/0052-typed-http-contracts-and-route-access.md)).
 
 ## Request paths
 
