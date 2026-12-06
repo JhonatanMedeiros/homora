@@ -53,7 +53,6 @@
     "apps/frontend/src/features/catalog/transfer/config-transfer.tsx": 1,
     "apps/frontend/src/features/catalog/use-service-editor.ts": 1,
     "apps/frontend/src/features/integrations/connection-form.tsx": 1,
-    "apps/frontend/src/features/integrations/connections.tsx": 1,
     "apps/frontend/src/features/monitoring/activity/operational-summary.tsx": 1,
     "apps/frontend/src/features/monitoring/maintenance-dialog.tsx": 1,
     "apps/frontend/src/features/monitoring/probes/probe-dialog.tsx": 1,
