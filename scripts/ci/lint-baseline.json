@@ -85,7 +85,6 @@
     "apps/frontend/src/features/workspace/home-pages/page-tab-menu.tsx": 1,
     "apps/frontend/src/features/workspace/summary/summary-renderers.tsx": 1,
     "apps/frontend/src/features/workspace/widgets/page-widget-card.tsx": 1,
-    "apps/frontend/src/features/workspace/widgets/page-widget-dialog.tsx": 1,
     "apps/frontend/src/features/workspace/widgets/use-page-widgets.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,

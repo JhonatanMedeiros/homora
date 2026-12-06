@@ -1,22 +1,17 @@
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@homora/ui/button';
-import { Input } from '@homora/ui/input';
-import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
-import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
+import { compatibleConnections } from './compatible-connections';
 import { WidgetGallery } from './widget-gallery';
+import { WidgetDialogFooter } from './widget-dialog-footer';
+import { WidgetDialogPreview } from './widget-dialog-preview';
+import { WidgetFields } from './widget-dialog-fields';
 import { WidgetHost } from './widget-host';
 import { getWidgetUI } from '@/lib/widget-ui';
 import type { Connection } from '@/features/integrations/connection-model';
-import { useWidgetMonitoring } from './use-widget-monitoring';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t, tOr } from '@/i18n';
-import { integrationWidgetDefinition, resolveWidget } from '@homora/integrations';
-import { supportsSource } from '@homora/widgets';
+import { resolveWidget } from '@homora/integrations';
 import type { WidgetSize } from '@homora/widgets';
 
-import { GenericPreview } from './generic-widget-preview';
 export type WidgetDraft = {
   id: number | null;
   pageId: number;
@@ -71,23 +66,11 @@ function DialogContents({
   const sizes = (draft && resolveWidget(draft.type)?.sizes) || ['normal'];
   const definition = draft && resolveWidget(draft.type);
   const connectedModule = Boolean(entry && definition?.source?.contract.startsWith('integration:'));
-  const compatibleConnections = connectedModule
-    ? connections.filter((connection) =>
-        supportsSource(
-          definition!.source,
-          integrationWidgetDefinition(connection.type)?.source ?? null,
-        ),
-      )
-    : [];
+  const compatible = connectedModule ? compatibleConnections(definition!.source, connections) : [];
   const Editor = entry?.Editor;
   const Preview = entry?.Preview;
   const parsedConfig = !gallery && draft && entry ? entry.parse(draft.config) : null;
   const canSubmitConfig = !draft || !entry?.canSubmit || entry.canSubmit(draft.config);
-  const monitoring = useWidgetMonitoring(
-    !Preview && parsedConfig !== null && parsedConfig !== undefined && entry?.monitoringQuery
-      ? entry.monitoringQuery(parsedConfig)
-      : null,
-  );
   const hasPreview = Boolean(Preview || entry?.View);
   const kindName =
     draft?.connectionId === null || draft?.connectionId === undefined
@@ -147,138 +130,34 @@ function DialogContents({
                 : 'flex flex-col gap-4'
             }
           >
-            <FieldGroup>
-              {sizes.length > 1 && (
-                <Field>
-                  <FieldLabel htmlFor="pw-size">{t('pageWidgets.size')}</FieldLabel>
-                  <FormSelect
-                    id="pw-size"
-                    value={draft.size}
-                    onChange={(event) =>
-                      onChange({ ...draft, size: event.target.value as WidgetSize })
-                    }
-                  >
-                    {sizes.map((size) => (
-                      <FormSelectOption key={size} value={size}>
-                        {t(size === 'wide' ? 'pageWidgets.sizeWide' : 'pageWidgets.sizeNormal')}
-                      </FormSelectOption>
-                    ))}
-                  </FormSelect>
-                </Field>
-              )}
-              {connectedModule && (
-                <Field>
-                  <FieldLabel htmlFor="pw-connection">
-                    {t('pageWidgets.groupConnections')}
-                  </FieldLabel>
-                  <FormSelect
-                    id="pw-connection"
-                    value={String(draft.connectionId ?? '')}
-                    onChange={(event) =>
-                      onChange({
-                        ...draft,
-                        connectionId: event.target.value ? Number(event.target.value) : null,
-                      })
-                    }
-                  >
-                    <FormSelectOption value="">—</FormSelectOption>
-                    {compatibleConnections.map((connection) => (
-                      <FormSelectOption key={connection.id} value={String(connection.id)}>
-                        {connection.name}
-                      </FormSelectOption>
-                    ))}
-                  </FormSelect>
-                </Field>
-              )}
-              {Editor && (
-                <Editor
-                  config={draft.config}
-                  onChange={(config) => onChange({ ...draft, config })}
-                />
-              )}
-              <Collapsible defaultOpen={draft.id !== null && draft.name !== ''}>
-                <CollapsibleTrigger asChild>
-                  <Button type="button" variant="ghost" size="sm" className="-ml-2">
-                    {t('pageWidgets.details')}
-                  </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="pt-2">
-                  <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="pw-name">{t('pageWidgets.name')}</FieldLabel>
-                      <Input
-                        id="pw-name"
-                        maxLength={80}
-                        value={draft.name}
-                        onChange={(event) => onChange({ ...draft, name: event.target.value })}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="pw-page">{t('pageWidgets.page')}</FieldLabel>
-                      <FormSelect
-                        id="pw-page"
-                        value={String(draft.pageId)}
-                        onChange={(event) =>
-                          onChange({ ...draft, pageId: Number(event.target.value) })
-                        }
-                      >
-                        {pages.map((page) => (
-                          <FormSelectOption key={page.id} value={String(page.id)}>
-                            {page.name}
-                          </FormSelectOption>
-                        ))}
-                      </FormSelect>
-                    </Field>
-                  </FieldGroup>
-                </CollapsibleContent>
-              </Collapsible>
-            </FieldGroup>
-            {Preview ? (
-              <Preview config={draft.config} name={draft.name} />
-            ) : (
-              entry?.View && (
-                <GenericPreview
-                  type={draft.type}
-                  entry={entry}
-                  parsedConfig={parsedConfig}
-                  connectionId={draft.connectionId}
-                  name={draft.name}
-                  wide={draft.size === 'wide'}
-                  groups={groups}
-                  pages={pages}
-                  monitoring={monitoring}
-                />
-              )
+            <WidgetFields
+              draft={draft}
+              sizes={sizes}
+              connections={connectedModule ? compatible : null}
+              Editor={Editor}
+              pages={pages}
+              onChange={onChange}
+            />
+            {entry && (Preview || entry.View) && (
+              <WidgetDialogPreview
+                draft={draft}
+                entry={entry}
+                parsedConfig={parsedConfig}
+                groups={groups}
+                pages={pages}
+              />
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {draft.id === null ? (
-              <Button type="button" variant="ghost" onClick={() => onChoose(false)}>
-                <ArrowLeft />
-                {t('pageWidgets.back')}
-              </Button>
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={onClose}>
-                {t('pages.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={
-                  busy ||
-                  (connectedModule &&
-                    !compatibleConnections.some(
-                      (connection) => connection.id === draft.connectionId,
-                    )) ||
-                  !canSubmitConfig
-                }
-              >
-                {draft.id === null ? t('pageWidgets.add') : t('widgets.save')}
-              </Button>
-            </div>
-          </div>
+          <WidgetDialogFooter
+            adding={draft.id === null}
+            canSubmit={
+              !busy &&
+              !(connectedModule && !compatible.some((item) => item.id === draft.connectionId)) &&
+              canSubmitConfig
+            }
+            onBack={() => onChoose(false)}
+            onClose={onClose}
+          />
         </form>
       )}
     </ResponsiveDialog>
