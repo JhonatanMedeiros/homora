@@ -1,31 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@homora/ui/alert-dialog';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@homora/ui/button';
-import { Kbd, KbdGroup } from '@homora/ui/kbd';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
-import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
-import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
-import { parseDiff, proposalSummary, type Proposal, type Service } from './agent-model';
-import { reviewEntries, validity, type ReviewEntry } from './review-model';
-import { RiskLabel } from './risk-label';
-import { shortcutAllowed } from './review-shortcuts';
-
+import type { Proposal, Service } from './agent-model';
 import { BatchDetail } from './batch-detail';
-type Filter = 'all' | 'low' | 'attention';
-const matches = (entry: ReviewEntry, filter: Filter) =>
-  filter === 'all' || (filter === 'low' ? entry.risk === 'low' : entry.risk !== 'low');
+import { ReviewQueue } from './review-queue';
+import { matches, reviewEntries, type Filter, type ReviewEntry } from './review-model';
+import { shortcutAllowed } from './review-shortcuts';
+import { ReviewShortcutHint } from './review-shortcut-hint';
 
 type Props = {
   pending: Proposal[];
@@ -108,85 +91,21 @@ export function ReviewInbox({
     .map((entry) => entry.proposals[0].id);
 
   const queue = (onPick?: () => void) => (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-3 border-b p-3">
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          spacing={1}
-          value={filter}
-          aria-label={t('proposal.filterLabel')}
-          className="flex-wrap"
-          onValueChange={(value) => value && setFilter(value as Filter)}
-        >
-          {(['all', 'low', 'attention'] as const).map((id) => (
-            <ToggleGroupItem key={id} value={id} className="rounded-full px-3 text-xs">
-              {t(`proposal.filter.${id}`, { count: counts[id] })}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        {routine.length > 1 && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="outline" size="sm" disabled={busy} className="w-full">
-                <ListChecks data-icon="inline-start" />
-                {t('proposal.approveLow', { count: routine.length })}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {t('proposal.approveLowTitle', { count: routine.length })}
-                </AlertDialogTitle>
-                <AlertDialogDescription>{t('proposal.approveLowBody')}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => onApproveMany(routine)}>
-                  {t('proposal.approveLow', { count: routine.length })}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
-      </div>
-      <ul
-        aria-label={t('proposal.queueLabel')}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
-      >
-        {entries.map((entry) => {
-          const first = entry.proposals[0];
-          const title = entry.batchId
-            ? t('proposal.batchTitle', { count: entry.proposals.length })
-            : proposalSummary(parseDiff(first.diff), serviceFor(first));
-          const current = entry.key === selected?.key;
-          return (
-            <li key={entry.key} className="border-b last:border-b-0">
-              <button
-                type="button"
-                aria-current={current || undefined}
-                onClick={() => {
-                  select(entry);
-                  onPick?.();
-                }}
-                className={cn(
-                  'flex w-full flex-col gap-1 border-l-2 border-transparent px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
-                  current && 'border-primary bg-primary/10 hover:bg-primary/10',
-                )}
-              >
-                <span className="font-label text-sm font-medium">{title}</span>
-                <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <RiskLabel risk={entry.risk} />
-                  <span className="font-mono tabular-nums">{validity(first, now, true)}</span>
-                </span>
-                <span className="text-xs text-muted-foreground">{agentName(first.author)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ReviewQueue
+      filter={filter}
+      counts={counts}
+      entries={entries}
+      selectedKey={selected?.key}
+      routine={routine}
+      busy={busy}
+      now={now}
+      agentName={agentName}
+      serviceFor={serviceFor}
+      onFilter={setFilter}
+      onSelect={select}
+      onApproveMany={onApproveMany}
+      onPick={onPick}
+    />
   );
 
   const detail = selected ? (
@@ -241,21 +160,7 @@ export function ReviewInbox({
           {detail}
         </div>
       </div>
-      <KbdGroup className="max-lg:hidden flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <Kbd>J</Kbd>
-          <Kbd>K</Kbd>
-          {t('proposal.shortcut.navigate')}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Kbd>A</Kbd>
-          {t('proposal.shortcut.approve')}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Kbd>R</Kbd>
-          {t('proposal.shortcut.reject')}
-        </span>
-      </KbdGroup>
+      <ReviewShortcutHint />
       <Sheet open={queueOpen} onOpenChange={setQueueOpen}>
         <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-xl">
           <SheetHeader>

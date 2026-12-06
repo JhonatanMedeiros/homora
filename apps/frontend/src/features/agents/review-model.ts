@@ -67,3 +67,8 @@ export function reviewEntries(pending: Proposal[]): ReviewEntry[] {
   }
   return entries;
 }
+
+export type Filter = 'all' | 'low' | 'attention';
+
+export const matches = (entry: ReviewEntry, filter: Filter) =>
+  filter === 'all' || (filter === 'low' ? entry.risk === 'low' : entry.risk !== 'low');
