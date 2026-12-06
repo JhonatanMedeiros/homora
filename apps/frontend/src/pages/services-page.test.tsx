@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { ServicesPage } from './services-page';
 import { setLocale } from '@/i18n';
 import type { useServices } from '@/features/catalog/use-services';
+import { probe } from '@/test-api-responses';
 
 type Data = ReturnType<typeof useServices>;
 const service = {
@@ -78,9 +79,7 @@ it('shows probes on the Home at any width and lists a probe that is down in Need
     vi.fn(async (url: string) => {
       if (url === '/api/probes')
         return new Response(
-          JSON.stringify([
-            { id: 20, name: 'Internet', checkUrl: 'https://1.1.1.1/', checkType: 'http' },
-          ]),
+          JSON.stringify([probe({ id: 20, name: 'Internet', address: 'https://1.1.1.1/' })]),
         );
       return new Response('[]');
     }),
@@ -109,9 +108,7 @@ it('counts a probe that is down in the health banner and in the Offline view', a
     vi.fn(async (url: string) =>
       url === '/api/probes'
         ? new Response(
-            JSON.stringify([
-              { id: 20, name: 'Internet', address: 'https://1.1.1.1', checkType: 'http' },
-            ]),
+            JSON.stringify([probe({ id: 20, name: 'Internet', address: 'https://1.1.1.1' })]),
           )
         : new Response('[]'),
     ),

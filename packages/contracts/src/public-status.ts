@@ -141,6 +141,6 @@ export const publicStatus = {
     params: idParams,
     invalidParams: { status: 404, code: 'service-not-found' },
     body: servicePublicSchema,
-    response: z.looseObject({ id: z.number(), isPublic: z.boolean() }),
+    response: z.object({ id: z.number(), isPublic: z.boolean() }),
   }),
 };

@@ -187,6 +187,7 @@ it('lists the latest incidents of the service in the history panel', async () =>
                   reason: 'error-status',
                   httpStatus: 502,
                   failedChecks: 4,
+                  origin: 'automatic',
                 },
                 {
                   id: 1,
@@ -196,6 +197,7 @@ it('lists the latest incidents of the service in the history panel', async () =>
                   reason: 'no-response',
                   httpStatus: null,
                   failedChecks: 2,
+                  origin: 'automatic',
                 },
               ],
             }

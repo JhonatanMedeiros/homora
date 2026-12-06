@@ -7,7 +7,14 @@ import type {
   ProposalSummary,
   ServiceGroup,
 } from '@homora/contracts';
-import type { ImportPlan, ResourceLink, Service } from '@homora/shared';
+import type {
+  EvidenceFact,
+  ImportPlan,
+  Incident,
+  Probe,
+  ResourceLink,
+  Service,
+} from '@homora/shared';
 
 /**
  * Complete API answers for tests. The client parses every answer by its contract, so a test double
@@ -107,5 +114,46 @@ export const resourceLink = (
   resourceType: 'application',
   seenName: 'Resource',
   seenUrl: null,
+  ...fields,
+});
+
+/** A fact the monitor recorded, as the evidence of a summary or an investigation cites it. */
+export const evidenceFact = (
+  fields: Pick<EvidenceFact, 'id' | 'subject' | 'observedAt'> & Partial<EvidenceFact>,
+): EvidenceFact => ({
+  version: 1,
+  kind: 'fact',
+  confidence: 'confirmed',
+  source: 'monitor-incident',
+  evaluatedAt: fields.observedAt,
+  summary: 'event',
+  freshness: 'historical',
+  link: null,
+  attributes: {},
+  ...fields,
+});
+
+/** An automatic incident; open unless `endedAt` is given. */
+export const incident = (
+  fields: Pick<Incident, 'id' | 'serviceId' | 'startedAt'> & Partial<Incident>,
+): Incident => ({
+  endedAt: null,
+  reason: 'no-response',
+  httpStatus: null,
+  failedChecks: 1,
+  origin: 'automatic',
+  ...fields,
+});
+
+/** A probe the monitor runs itself, with the default check options. */
+export const probe = (fields: Pick<Probe, 'id' | 'name'> & Partial<Probe>): Probe => ({
+  address: 'https://probe.example',
+  checkType: 'http',
+  checkInterval: null,
+  expectedStatus: null,
+  checkMatch: null,
+  allowPrivate: false,
+  isPublic: false,
+  agent: null,
   ...fields,
 });

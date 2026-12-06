@@ -74,7 +74,7 @@ const view = shaped<OidcAccount>()(
   }),
 );
 /** Where the browser goes to sign in at the provider. */
-const startResponse = z.looseObject({ url: z.string() });
+const startResponse = z.object({ url: z.string() });
 
 /** The sign-in provider in Account (ADR 0032). Every change asks for the current password. */
 export const oidcSettings = {

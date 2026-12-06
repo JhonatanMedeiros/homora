@@ -94,11 +94,9 @@ const authStatus = shaped<AuthStatus>()(
   }),
 );
 
-const profileResponse = z.looseObject({
-  name: z.string(),
-  email: z.string(),
-  twoFactorEnabled: z.boolean(),
-}) satisfies z.ZodType<AccountProfile>;
+const profileResponse = shaped<AccountProfile>()(
+  z.object({ name: z.string(), email: z.string(), twoFactorEnabled: z.boolean() }),
+);
 
 export const account = {
   status: defineRoute({

@@ -35,7 +35,7 @@
   "react(only-export-components)": 53,
   "react(purity)": 8,
   "react(set-state-in-effect)": 13,
-  "unicorn(consistent-function-scoping)": 145,
+  "unicorn(consistent-function-scoping)": 144,
   "unicorn(explicit-length-check)": 4,
   "unicorn(new-for-builtins)": 28,
   "unicorn(no-array-callback-reference)": 59,

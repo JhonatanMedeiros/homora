@@ -1,18 +1,7 @@
 import { z } from 'zod';
-import type {
-  EvidenceBundle,
-  Incident,
-  IncidentUpdate,
-  IncidentUpdates,
-  LatencySeries,
-  Maintenance,
-  MaintenanceOverview,
-  MonitorSettings,
-  Probe,
-  ServiceInsights,
-  StatusOverview,
-} from '@homora/shared';
-import { dto, idParams, listOf, numericId } from './common.js';
+import type { EvidenceBundle, Incident, IncidentUpdate } from '@homora/shared';
+import { idParams, numericId } from './common.js';
+import * as answers from './monitoring-responses.js';
 import { defineRoute } from './route.js';
 import {
   incidentQuerySchema,
@@ -80,7 +69,7 @@ export const monitoring = {
     method: 'GET',
     path: '/api/monitoring/trust',
     access: 'session',
-    response: dto<MonitoringTrust>(),
+    response: answers.monitoringTrustResponse,
   }),
   setTrust: defineRoute({
     method: 'PUT',
@@ -88,19 +77,19 @@ export const monitoring = {
     access: 'session',
     body: monitoringTrustSchema,
     invalid: 'invalid-ca',
-    response: dto<MonitoringTrust>(),
+    response: answers.monitoringTrustResponse,
   }),
   removeTrust: defineRoute({
     method: 'DELETE',
     path: '/api/monitoring/trust',
     access: 'session',
-    response: dto<MonitoringTrust>(),
+    response: answers.monitoringTrustResponse,
   }),
   coverage: defineRoute({
     method: 'GET',
     path: '/api/monitoring/coverage',
     access: 'session',
-    response: dto<MonitoringCoverage>(),
+    response: answers.monitoringCoverageSchema,
   }),
   operationalSummary: defineRoute({
     method: 'GET',
@@ -108,13 +97,13 @@ export const monitoring = {
     access: 'session',
     query: z.object({ range: z.enum(['24h', '7d']).default('24h') }).strict(),
     invalid: 'invalid-query',
-    response: dto<OperationalSummary>(),
+    response: answers.operationalSummarySchema,
   }),
   statusOverview: defineRoute({
     method: 'GET',
     path: '/api/status-overview',
     access: 'session',
-    response: dto<StatusOverview>(),
+    response: answers.statusOverviewSchema,
   }),
   setSettings: defineRoute({
     method: 'PUT',
@@ -123,7 +112,7 @@ export const monitoring = {
     params: idParams,
     ...service,
     body: monitorSettingsSchema,
-    response: dto<MonitorSettings>(),
+    response: answers.monitorSettingsResponse,
   }),
   latency: defineRoute({
     method: 'GET',
@@ -133,7 +122,7 @@ export const monitoring = {
     params: rawId,
     query: latencyQuerySchema,
     invalid: 'invalid-query',
-    response: dto<LatencySeries>(),
+    response: answers.latencySeriesSchema,
   }),
   insights: defineRoute({
     method: 'GET',
@@ -141,7 +130,7 @@ export const monitoring = {
     access: 'session',
     params: idParams,
     ...service,
-    response: dto<ServiceInsights>(),
+    response: answers.serviceInsightsSchema,
   }),
 };
 
@@ -150,14 +139,14 @@ export const probes = {
     method: 'GET',
     path: '/api/probes',
     access: 'session',
-    response: listOf<Probe>(),
+    response: z.array(answers.probeSchema),
   }),
   create: defineRoute({
     method: 'POST',
     path: '/api/probes',
     access: 'session',
     body: probeBodySchema,
-    response: dto<Probe>(),
+    response: answers.probeSchema,
     status: 201,
   }),
   update: defineRoute({
@@ -167,7 +156,7 @@ export const probes = {
     params: idParams,
     invalidParams: { status: 404, code: 'probe-not-found' },
     body: probeBodySchema,
-    response: dto<Probe>(),
+    response: answers.probeSchema,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -188,7 +177,10 @@ export const incidents = {
     params: rawId,
     query: incidentQuerySchema,
     invalid: 'invalid-query',
-    response: dto<IncidentList>(),
+    response: z.object({
+      incidents: z.array(answers.incidentSchema),
+      nextBefore: z.number().nullable().optional(),
+    }),
   }),
   get: defineRoute({
     method: 'GET',
@@ -196,7 +188,7 @@ export const incidents = {
     access: 'session',
     params: incidentParams,
     invalidParams: { status: 404, code: 'not-found' },
-    response: dto<Incident>(),
+    response: answers.incidentSchema,
   }),
   investigation: defineRoute({
     method: 'GET',
@@ -205,7 +197,7 @@ export const incidents = {
     params: rawId,
     query: z.object({}).strict(),
     invalid: 'invalid-query',
-    response: dto<IncidentInvestigation>(),
+    response: answers.incidentInvestigationSchema,
   }),
   report: defineRoute({
     method: 'POST',
@@ -214,7 +206,10 @@ export const incidents = {
     params: idParams,
     ...service,
     body: incidentReportSchema,
-    response: dto<IncidentReport>(),
+    response: z.object({
+      incident: answers.incidentSchema,
+      update: answers.incidentUpdateResponse,
+    }),
     status: 201,
   }),
   updates: defineRoute({
@@ -223,7 +218,7 @@ export const incidents = {
     access: 'session',
     params: incidentParams,
     invalidParams: { status: 404, code: 'incident-not-found' },
-    response: dto<IncidentUpdates>(),
+    response: z.object({ updates: z.array(answers.incidentUpdateResponse) }),
   }),
   addUpdate: defineRoute({
     method: 'POST',
@@ -232,7 +227,10 @@ export const incidents = {
     params: incidentParams,
     invalidParams: { status: 404, code: 'incident-not-found' },
     body: incidentUpdateSchema,
-    response: dto<IncidentReport>(),
+    response: z.object({
+      incident: answers.incidentSchema,
+      update: answers.incidentUpdateResponse,
+    }),
     status: 201,
   }),
   editUpdate: defineRoute({
@@ -242,7 +240,7 @@ export const incidents = {
     params: updateParams,
     invalidParams: { status: 404, code: 'update-not-found' },
     body: incidentUpdateEditSchema,
-    response: dto<IncidentUpdate>(),
+    response: answers.incidentUpdateResponse,
   }),
   removeUpdate: defineRoute({
     method: 'DELETE',
@@ -259,7 +257,7 @@ export const maintenance = {
     method: 'GET',
     path: '/api/maintenance',
     access: 'session',
-    response: dto<MaintenanceOverview>(),
+    response: z.object({ windows: z.array(answers.maintenanceResponse) }),
   }),
   ofService: defineRoute({
     method: 'GET',
@@ -267,7 +265,7 @@ export const maintenance = {
     access: 'session',
     params: idParams,
     ...service,
-    response: dto<MaintenanceOverview>(),
+    response: z.object({ windows: z.array(answers.maintenanceResponse) }),
   }),
   summary: defineRoute({
     method: 'GET',
@@ -275,7 +273,7 @@ export const maintenance = {
     access: 'session',
     params: z.strictObject({ id: numericId, windowId: numericId }),
     invalidParams: { status: 404, code: 'maintenance-not-found' },
-    response: dto<MaintenanceSummary>(),
+    response: answers.maintenanceSummarySchema,
   }),
   create: defineRoute({
     method: 'POST',
@@ -284,7 +282,7 @@ export const maintenance = {
     params: idParams,
     ...service,
     body: maintenanceSchema,
-    response: dto<Maintenance>(),
+    response: answers.maintenanceResponse,
     status: 201,
   }),
   remove: defineRoute({

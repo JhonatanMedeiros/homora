@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idParams, okResponse, shaped } from './common.js';
+import { channelBody, smtpSettingsBody, smtpTestBody } from './notification-schemas.js';
 import { defineRoute } from './route.js';
 
 /** A notification channel without its destination, token or signing secret. */
@@ -96,8 +97,6 @@ const inboxPage = shaped<InboxPage>()(
 );
 
 const notFound = { invalidParams: { status: 404, code: 'not-found' } } as const;
-/** Channel and mail bodies are checked by the notification settings, which own their rules. */
-const settingsBody = z.unknown();
 
 export const notifications = {
   smtp: defineRoute({
@@ -111,14 +110,14 @@ export const notifications = {
     method: 'PUT',
     path: '/api/notifications/smtp',
     access: 'session',
-    body: settingsBody,
+    body: smtpSettingsBody,
     response: smtpSchema.nullable(),
   }),
   testSmtp: defineRoute({
     method: 'POST',
     path: '/api/notifications/smtp/test',
     access: 'session',
-    body: settingsBody,
+    body: smtpTestBody,
     response: okResponse,
   }),
   channels: defineRoute({
@@ -131,7 +130,7 @@ export const notifications = {
     method: 'POST',
     path: '/api/notifications/channels',
     access: 'session',
-    body: settingsBody,
+    body: channelBody,
     response: channelSchema,
     status: 201,
   }),
@@ -141,7 +140,7 @@ export const notifications = {
     access: 'session',
     params: idParams,
     ...notFound,
-    body: settingsBody,
+    body: channelBody,
     response: channelSchema,
   }),
   removeChannel: defineRoute({
