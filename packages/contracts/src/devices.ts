@@ -5,13 +5,16 @@ import {
   DEVICE_RANGES,
   DEVICE_SERVICE_PATH,
   DEVICE_STATUS_PATH,
-  type DeviceHosts,
-  type DeviceIncidents,
-  type DeviceServiceDetail,
-  type DeviceStatus,
 } from '@homora/device-contract';
-import { DEVICE_NAME_MAX, type Device, type IssuedDevice } from '@homora/shared';
-import { dto } from './common.js';
+import { DEVICE_NAME_MAX } from '@homora/shared';
+import {
+  deviceHostsSchema,
+  deviceIncidentsSchema,
+  deviceSchema,
+  deviceServiceDetailSchema,
+  deviceStatusSchema,
+  issuedDeviceSchema,
+} from './device-responses.js';
 import { defineRoute } from './route.js';
 
 /** Paired phones and watches, managed from the web session. A token is shown once, on issue. */
@@ -20,14 +23,14 @@ export const devices = {
     method: 'GET',
     path: '/api/devices',
     access: 'session',
-    response: z.looseObject({ devices: z.array(dto<Device>()) }),
+    response: z.object({ devices: z.array(deviceSchema) }),
   }),
   issue: defineRoute({
     method: 'POST',
     path: '/api/devices',
     access: 'session',
     body: z.object({ name: z.string().trim().min(1).max(DEVICE_NAME_MAX) }).strict(),
-    response: dto<IssuedDevice>(),
+    response: issuedDeviceSchema,
     status: 201,
   }),
   revoke: defineRoute({
@@ -45,19 +48,19 @@ export const deviceApi = {
     method: 'GET',
     path: DEVICE_STATUS_PATH,
     access: 'device',
-    response: dto<DeviceStatus>(),
+    response: deviceStatusSchema,
   }),
   hosts: defineRoute({
     method: 'GET',
     path: DEVICE_HOSTS_PATH,
     access: 'device',
-    response: dto<DeviceHosts>(),
+    response: deviceHostsSchema,
   }),
   incidents: defineRoute({
     method: 'GET',
     path: DEVICE_INCIDENTS_PATH,
     access: 'device',
-    response: dto<DeviceIncidents>(),
+    response: deviceIncidentsSchema,
   }),
   service: defineRoute({
     method: 'GET',
@@ -65,6 +68,6 @@ export const deviceApi = {
     access: 'device',
     params: z.object({ id: z.coerce.number().int().positive() }),
     query: z.object({ range: z.enum(DEVICE_RANGES).default('24h') }),
-    response: dto<DeviceServiceDetail>(),
+    response: deviceServiceDetailSchema,
   }),
 };

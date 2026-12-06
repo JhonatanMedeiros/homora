@@ -4,6 +4,7 @@ import { ApiError, createApiClient } from './client.js';
 import { buildOpenApiDocument } from './openapi.js';
 import { REST_V1_INFO, restV1 } from './rest-v1.js';
 import { buildPath, defineRoute } from './route.js';
+import { shaped } from './common.js';
 
 const item = defineRoute({
   method: 'POST',
@@ -123,5 +124,32 @@ describe('OpenAPI', () => {
     };
     expect(service.parameters).toMatchObject([{ in: 'path', required: true }]);
     expect(JSON.stringify(document)).not.toContain('$schema');
+  });
+});
+
+describe('shaped', () => {
+  type Item = { id: number; tag?: string; parts: { name: string | null }[] };
+  it('accepts only a schema that produces exactly the type, and drops unnamed fields', () => {
+    const schema = shaped<Item>()(
+      z.object({
+        id: z.number(),
+        tag: z.string().optional(),
+        parts: z.array(z.object({ name: z.string().nullable() })),
+      }),
+    );
+    expect(schema.parse({ id: 1, parts: [], secret: 'x' })).toEqual({ id: 1, parts: [] });
+    // The type check is the test here: each line fails to compile without its directive.
+    // @ts-expect-error -- the optional `tag` is missing.
+    shaped<Item>()(
+      z.object({ id: z.number(), parts: z.array(z.object({ name: z.string().nullable() })) }),
+    );
+    // @ts-expect-error -- a nested field lost its null.
+    shaped<Item>()(
+      z.object({
+        id: z.number(),
+        tag: z.string().optional(),
+        parts: z.array(z.object({ name: z.string() })),
+      }),
+    );
   });
 });

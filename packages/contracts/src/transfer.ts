@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MAX_TRANSFER_CHARS, TRANSFER_SOURCES, type ImportPlan } from '@homora/shared';
-import { dto } from './common.js';
+import { ISSUE_CODES, MAX_TRANSFER_CHARS, TRANSFER_SOURCES, type ImportPlan } from '@homora/shared';
+import { shaped } from './common.js';
 import { defineRoute } from './route.js';
 
 const previewBody = z
@@ -10,9 +10,56 @@ const previewBody = z
   })
   .strict();
 
+const existing = z.enum(['new', 'existing']);
+const importPlan = shaped<ImportPlan>()(
+  z.object({
+    groups: z.array(z.object({ name: z.string(), status: existing, page: z.string().optional() })),
+    pages: z.array(z.object({ name: z.string(), status: existing })),
+    services: z.array(
+      z.object({
+        group: z.string(),
+        name: z.string(),
+        url: z.string(),
+        alias: z.string().optional(),
+        status: z.enum(['new', 'duplicate']),
+      }),
+    ),
+    widgets: z.array(
+      z.object({
+        page: z.string(),
+        name: z.string(),
+        type: z.string(),
+        status: z.enum(['new', 'skipped']),
+      }),
+    ),
+    issues: z.array(
+      z.object({
+        path: z.string(),
+        code: z.enum(ISSUE_CODES),
+        severity: z.enum(['error', 'warning']),
+      }),
+    ),
+    summary: z.object({
+      newGroups: z.number(),
+      newPages: z.number(),
+      newServices: z.number(),
+      newWidgets: z.number(),
+      duplicates: z.number(),
+      errors: z.number(),
+      warnings: z.number(),
+    }),
+  }),
+);
+
 /** What an import would do, and the configuration version it was planned against. */
-export type ImportPreview = { version: number; plan: ImportPlan };
-export type ImportResult = { created: number; widgetsCreated: number; plan: ImportPlan };
+const importPreview = z.object({ version: z.number(), plan: importPlan });
+export type ImportPreview = z.output<typeof importPreview>;
+const importResult = z.object({
+  created: z.number(),
+  widgetsCreated: z.number(),
+  plan: importPlan,
+});
+export type ImportResult = z.output<typeof importResult>;
 
 /** Export and import of services and groups. No secrets or connections enter the file. */
 export const configTransfer = {
@@ -30,7 +77,7 @@ export const configTransfer = {
     path: '/api/config/import/preview',
     access: 'session',
     body: previewBody,
-    response: dto<ImportPreview>(),
+    response: importPreview,
   }),
   apply: defineRoute({
     method: 'POST',
@@ -44,6 +91,6 @@ export const configTransfer = {
         expectedVersion: z.number().int().safe().nonnegative().optional(),
       })
       .strict(),
-    response: dto<ImportResult>(),
+    response: importResult,
   }),
 };

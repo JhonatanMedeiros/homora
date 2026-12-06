@@ -6,35 +6,37 @@ export type TransferSource = 'homora' | 'homepage' | 'dashy';
 export const TRANSFER_SOURCES: readonly TransferSource[] = ['homora', 'homepage', 'dashy'];
 
 /** Stable codes: the UI translates them; the server returns no language-specific text. */
-export type IssueCode =
-  | 'alias-ignored'
-  | 'alias-conflict'
-  | 'invalid-syntax'
-  | 'invalid-document'
-  | 'unsupported-version'
-  | 'too-many-groups'
-  | 'too-many-services'
-  | 'invalid-group'
-  | 'invalid-service'
-  | 'invalid-name'
-  | 'invalid-url'
-  | 'icon-ignored'
-  | 'duplicate-in-file'
-  | 'icon-unsupported'
-  | 'columns-ignored'
-  | 'open-target-ignored'
-  | 'link-ignored'
-  | 'link-limit'
-  | 'check-ignored'
-  | 'widget-ignored'
-  | 'widget-source-unavailable'
-  | 'widget-invalid'
-  | 'widget-limit'
-  | 'summary-layout-invalid'
-  | 'pages-ignored'
-  | 'page-invalid'
-  | 'page-limit'
-  | 'group-renamed';
+export const ISSUE_CODES = [
+  'alias-ignored',
+  'alias-conflict',
+  'invalid-syntax',
+  'invalid-document',
+  'unsupported-version',
+  'too-many-groups',
+  'too-many-services',
+  'invalid-group',
+  'invalid-service',
+  'invalid-name',
+  'invalid-url',
+  'icon-ignored',
+  'duplicate-in-file',
+  'icon-unsupported',
+  'columns-ignored',
+  'open-target-ignored',
+  'link-ignored',
+  'link-limit',
+  'check-ignored',
+  'widget-ignored',
+  'widget-source-unavailable',
+  'widget-invalid',
+  'widget-limit',
+  'summary-layout-invalid',
+  'pages-ignored',
+  'page-invalid',
+  'page-limit',
+  'group-renamed',
+] as const;
+export type IssueCode = (typeof ISSUE_CODES)[number];
 
 export type ImportIssue = { path: string; code: IssueCode; severity: 'error' | 'warning' };
 
