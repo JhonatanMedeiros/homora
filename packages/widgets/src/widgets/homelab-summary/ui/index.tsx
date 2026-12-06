@@ -27,6 +27,7 @@ function useScopes(readScopes: Monitoring['readScopes']) {
     void readScopes(controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setScopes({ ...data, loading: false, error: false });
+        return null;
       },
       () => {
         if (!controller.signal.aborted)
@@ -51,12 +52,21 @@ function useSummary(
     error: boolean;
     stale: boolean;
   }>({ data: null, loading: true, error: false, stale: false });
+  const [seenQuery, setSeenQuery] = useState({ enabled, groupKey, pageKey, readSummary });
+  if (
+    seenQuery.enabled !== enabled ||
+    seenQuery.groupKey !== groupKey ||
+    seenQuery.pageKey !== pageKey ||
+    seenQuery.readSummary !== readSummary
+  ) {
+    setSeenQuery({ enabled, groupKey, pageKey, readSummary });
+    // A new query drops the previous summary while rendering, then the effect loads the next one.
+    if (enabled) setResult({ data: null, loading: true, error: false, stale: false });
+  }
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
     let sequence = 0;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setResult({ data: null, loading: true, error: false, stale: false });
     const load = async () => {
       const current = ++sequence;
       try {
@@ -77,7 +87,10 @@ function useSummary(
           setResult((old) => ({ ...old, loading: false, error: true, stale: old.data !== null }));
       }
     };
-    void load();
+    // The result is stored only after the response.
+    void (async () => {
+      await load();
+    })();
     const timer = window.setInterval(() => void load(), 60_000);
     return () => {
       controller.abort();

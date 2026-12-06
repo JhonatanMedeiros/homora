@@ -36,8 +36,17 @@ const inventories: HostInventories = {
   },
 };
 
+const card = (id: number, name: string, host: HostLink | null) => ({
+  id,
+  name,
+  url: `https://${name}.test`,
+  category: 'Home',
+  description: '',
+  host,
+});
+
 function setup(value: HostLink | null = null, data = inventories) {
-  const onChange = vi.fn();
+  const onChange = vi.fn<(value: HostLink | null) => void>();
   render(
     <HostPicker
       value={value}
@@ -103,14 +112,6 @@ it('points to Integrations when there is no host inventory connection', () => {
 });
 
 it('renders the Host view with node sections, an unlinked section and "Host not found"', () => {
-  const card = (id: number, name: string, host: HostLink | null) => ({
-    id,
-    name,
-    url: `https://${name}.test`,
-    category: 'Home',
-    description: '',
-    host,
-  });
   render(
     <HostView
       services={[

@@ -5,7 +5,7 @@ import type { HostLink, Service } from '@homora/shared';
 import { HostImpactBanner } from './host-impact-banner';
 import { HostView } from './host-view';
 import { setLocale } from '@/i18n';
-import { offlineNodes, type HostInventories } from '@/features/topology/hosts';
+import { offlineNodes, type HostInventories, type OfflineNode } from '@/features/topology/hosts';
 
 beforeEach(() => {
   setLocale('en');
@@ -55,7 +55,7 @@ const services = [
 ];
 
 it('announces an offline node with its affected count and opens the impact', () => {
-  const onSeeImpact = vi.fn();
+  const onSeeImpact = vi.fn<(node: OfflineNode) => void>();
   render(
     <HostImpactBanner
       nodes={offlineNodes(services, connections, inventories)}
@@ -78,7 +78,7 @@ it('shows no banner when nothing is offline or the inventory is unreadable', () 
 });
 
 it('filters the Host view to one node and labels the affected services', () => {
-  const onClear = vi.fn();
+  const onClear = vi.fn<() => void>();
   render(
     <HostView
       services={services}

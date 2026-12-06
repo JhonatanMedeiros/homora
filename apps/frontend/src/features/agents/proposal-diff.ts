@@ -13,8 +13,8 @@ export function diffRows(diff: Diff, current?: Service) {
     return {
       key,
       label: t(label),
-      before: before == null ? '' : String(before),
-      next: next == null ? '' : String(next),
+      before: before === null || before === undefined ? '' : String(before),
+      next: next === null || next === undefined ? '' : String(next),
     };
   });
   if (diff.op === 'create' && diff.page)

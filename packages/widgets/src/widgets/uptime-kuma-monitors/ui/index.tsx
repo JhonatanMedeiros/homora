@@ -19,11 +19,7 @@ function View({ config }: { config: Config }) {
           <p role="status" className="text-sm text-muted-foreground">
             {t('kumaMonitors.loading')}
           </p>
-        ) : !selected ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t('kumaMonitors.error')}
-          </p>
-        ) : (
+        ) : selected ? (
           <>
             {connectionReading.status === 'ready' && connectionReading.stale && (
               <p role="status" className="text-xs text-muted-foreground">
@@ -71,6 +67,10 @@ function View({ config }: { config: Config }) {
               </p>
             )}
           </>
+        ) : (
+          <p role="alert" className="text-sm text-destructive">
+            {t('kumaMonitors.error')}
+          </p>
         )
       ) : (
         <p className="text-sm text-muted-foreground">{t('kumaMonitors.preview')}</p>

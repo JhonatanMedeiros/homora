@@ -20,7 +20,11 @@ import {
 import { cardAddresses, rankSuggestions, type GuestFacts } from './host-suggestions.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
+
+type Lookup = (hostname: string) => Promise<{ address: string; family: number }[]>;
 afterEach(() => vi.restoreAllMocks());
 
 const guest = (vmid: number, patch: Partial<GuestFacts> = {}): GuestFacts => ({
@@ -125,7 +129,7 @@ it('does not suggest a dismissed guest for that card only', () => {
 });
 
 it('uses the outbound policy for hostnames and treats a block as no signal', async () => {
-  const resolver = vi.fn(async () => [{ address: '192.168.1.5', family: 4 }]);
+  const resolver = vi.fn<Lookup>(async () => [{ address: '192.168.1.5', family: 4 }]);
   // IP literal: no lookup at all.
   expect(
     await cardAddresses({ url: 'http://10.0.0.7:8080/', allowPrivate: false }, resolver),
@@ -140,7 +144,7 @@ it('uses the outbound policy for hostnames and treats a block as no signal', asy
     '192.168.1.5',
   ]);
   // Failed lookup: absent, no error.
-  const failing = vi.fn(async () => {
+  const failing = vi.fn<Lookup>(async () => {
     throw new Error('ENOTFOUND');
   });
   expect(await cardAddresses({ url: 'http://gone.lan/', allowPrivate: true }, failing)).toEqual([]);
@@ -152,10 +156,11 @@ const resources = [
   { type: 'lxc', vmid: 101, name: 'dns', node: 'pve1', status: 'running' },
   { type: 'qemu', vmid: 100, name: 'nas', node: 'pve1', status: 'running' },
 ];
+const reply = (data: unknown, status = 200) => ({ status, body: JSON.stringify({ data }) });
+
 function mockProxmox(agentAllowed: boolean) {
   vi.mocked(getAuthorizedResponse).mockImplementation(async (url) => {
     const path = new URL(String(url)).pathname;
-    const reply = (data: unknown, status = 200) => ({ status, body: JSON.stringify({ data }) });
     if (path.endsWith('/cluster/resources')) return reply(resources);
     if (path.endsWith('/lxc/101/config')) return reply({ net0: 'name=eth0,ip=10.0.0.7/24' });
     if (path.endsWith('/qemu/100/config')) return reply({ ipconfig0: 'ip=10.0.0.9/24' });
@@ -166,6 +171,11 @@ function mockProxmox(agentAllowed: boolean) {
     return { status: 404, body: '{}' };
   });
 }
+
+const proxmoxCalls = () =>
+  vi
+    .mocked(getAuthorizedResponse)
+    .mock.calls.filter((call) => String(call[0]).includes('pve.example'));
 
 it('suggests, dismisses, undoes and accepts through the API with a session only', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-suggest-'));
@@ -198,10 +208,6 @@ it('suggests, dismisses, undoes and accepts through the API with a session only'
     expect((await app.inject({ method: 'GET', url: '/api/host-suggestions' })).statusCode).toBe(
       401,
     );
-    const proxmoxCalls = () =>
-      vi
-        .mocked(getAuthorizedResponse)
-        .mock.calls.filter((call) => String(call[0]).includes('pve.example'));
     expect(proxmoxCalls()).toHaveLength(0);
     const first = (await send('GET', '/api/host-suggestions')).json();
     const forCard = (id: number) =>
@@ -283,6 +289,8 @@ it('suggests, dismisses, undoes and accepts through the API with a session only'
   }
 });
 
+const text = (value: unknown) => (value as { content: { text: string }[] }).content[0].text;
+
 it('lets an agent propose a link only with scopes and server-computed evidence, then audits it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-suggest-mcp-'));
   const path = join(dir, 'db.sqlite');
@@ -319,7 +327,6 @@ it('lets an agent propose a link only with scopes and server-computed evidence, 
     await Promise.all([server.connect(b), client.connect(a)]);
     return client;
   };
-  const text = (value: unknown) => (value as { content: { text: string }[] }).content[0].text;
   try {
     const readOnly = await connect(['hosts:read']);
     const listed = JSON.parse(

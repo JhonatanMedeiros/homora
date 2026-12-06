@@ -9,15 +9,16 @@ const show = (extra: Partial<Parameters<typeof HomeRail>[0]> = {}) => {
   const props = {
     statusFilter: 'all' as const,
     counts: { all: 5, down: 2, degraded: 0, maintenance: 1, ok: 0, unmeasured: 0 },
-    onStatusFilter: vi.fn(),
+    onStatusFilter:
+      vi.fn<(filter: 'all' | 'down' | 'degraded' | 'maintenance' | 'ok' | 'unmeasured') => void>(),
     groups: [
       { name: 'Media', total: 3, down: 2 },
       { name: 'Network', total: 2, down: 0 },
     ],
     selectedGroup: null,
-    onSelectGroup: vi.fn(),
-    favorites: { count: 2, active: false, onToggle: vi.fn() },
-    widgets: { shown: true, onToggle: vi.fn() },
+    onSelectGroup: vi.fn<(name: string | null) => void>(),
+    favorites: { count: 2, active: false, onToggle: vi.fn<() => void>() },
+    widgets: { shown: true, onToggle: vi.fn<() => void>() },
     ...extra,
   };
   render(<HomeRail {...props} />);
@@ -56,12 +57,12 @@ it('shows Favorites only when something is pinned, and toggles the view', () => 
   fireEvent.click(screen.getByRole('button', { name: /Favoritos/ }));
   expect(props.favorites.onToggle).toHaveBeenCalled();
   cleanup();
-  show({ favorites: { count: 0, active: false, onToggle: vi.fn() } });
+  show({ favorites: { count: 0, active: false, onToggle: vi.fn<() => void>() } });
   expect(screen.queryByRole('button', { name: /Favoritos/ })).toBeNull();
 });
 
 it('lists probes with their state in words and opens the probes screen', () => {
-  const onOpen = vi.fn();
+  const onOpen = vi.fn<() => void>();
   show({
     probes: {
       items: [
@@ -100,6 +101,6 @@ it('lists probes with their state in words and opens the probes screen', () => {
 });
 
 it('leaves the probes block out when there are none', () => {
-  show({ probes: { items: [], onOpen: vi.fn() } });
+  show({ probes: { items: [], onOpen: vi.fn<() => void>() } });
   expect(screen.queryByRole('region', { name: 'Probes' })).toBeNull();
 });

@@ -1,6 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createDockerPush } from './push.js';
+import { reversed } from '@homora/utils';
+
+const container = (name: string) => ({
+  containers: [
+    {
+      Id: 'a'.repeat(64),
+      Names: ['/app'],
+      Labels: { 'homora.url': `https://${name}.example.test`, 'homora.name': name },
+    },
+  ],
+});
+const namedPayload = (name: string) => ({
+  containers: [
+    {
+      Id: 'b'.repeat(64),
+      Names: ['/app'],
+      Labels: { 'homora.url': `https://${name}.example.test` },
+    },
+  ],
+});
+const inventory = (url: string) => ({
+  containers: [
+    { Id: 'a'.repeat(64), Names: ['/app'], Labels: { 'homora.url': url } },
+    { Id: 'b'.repeat(64), Names: ['/plain'], Labels: {} },
+  ],
+});
 
 describe('Docker push sources', () => {
   it('stores only a token hash and rejects unauthorized, invalid and revoked updates', () => {
@@ -59,15 +85,6 @@ it('isolates sources and enforces snapshot review, authorization and revocation 
     );
     const a = (await send('POST', '/api/discovery/sources', { name: 'A' })).json();
     const b = (await send('POST', '/api/discovery/sources', { name: 'B' })).json();
-    const container = (name: string) => ({
-      containers: [
-        {
-          Id: 'a'.repeat(64),
-          Names: ['/app'],
-          Labels: { 'homora.url': `https://${name}.example.test`, 'homora.name': name },
-        },
-      ],
-    });
     expect((await push(a.token, container('first'))).statusCode).toBe(204);
     expect((await push(b.token, container('second'))).statusCode).toBe(204);
     expect(
@@ -250,22 +267,13 @@ it('rejects an outdated or revoked snapshot inside the card transaction', async 
     const two = createDockerPush(getSqliteHandle(second.db));
     const identity = one.create('host');
     if (!identity) throw new Error();
-    const payload = (name: string) => ({
-      containers: [
-        {
-          Id: 'b'.repeat(64),
-          Names: ['/app'],
-          Labels: { 'homora.url': `https://${name}.example.test` },
-        },
-      ],
-    });
-    one.ingest(identity.token, payload('before'));
+    one.ingest(identity.token, namedPayload('before'));
     const snapshot = one.snapshot(identity.id);
     if (!snapshot) throw new Error();
     const configuration = createServiceConfiguration(getSqliteHandle(first.db));
     const parsed = parseDocker(snapshot.containers).parsed;
     const version = configuration.previewImport(parsed).version;
-    two.ingest(identity.token, payload('after'));
+    two.ingest(identity.token, namedPayload('after'));
     expect(
       configuration.applyImport(parsed, {
         keepPrivate: false,
@@ -280,7 +288,9 @@ it('rejects an outdated or revoked snapshot inside the card transaction', async 
       keepPrivate: false,
       expectedVersion: version,
       guard: () => {
-        expect(() => two.ingest(identity.token, payload('during'))).toThrow();
+        expect(() => two.ingest(identity.token, namedPayload('during'))).toThrow(
+          'database is locked',
+        );
         return one.isCurrent(identity.id, locked.version);
       },
     });
@@ -319,9 +329,11 @@ it('enforces the source cap, freshness, unchanged inventory and token rotation',
     expect(push.ingest(source.token, data)).toBe('ok');
     expect(push.ingest(source.token, data)).toBe('ok');
     expect(push.snapshot(source.id)?.version).toBe(1);
-    expect(push.ingest(source.token, { containers: Array(1001).fill(data.containers[0]) })).toBe(
-      'invalid',
-    );
+    expect(
+      push.ingest(source.token, {
+        containers: Array.from({ length: 1001 }, () => data.containers[0]),
+      }),
+    ).toBe('invalid');
     expect(
       push.ingest(source.token, { containers: [data.containers[0], data.containers[0]] }),
     ).toBe('invalid');
@@ -355,7 +367,7 @@ it('does not change the inventory version when Docker reorders containers', () =
       Labels: { 'homora.url': `https://${id}.example.test` },
     }));
     expect(push.ingest(source.token, { containers })).toBe('ok');
-    expect(push.ingest(source.token, { containers: [...containers].reverse() })).toBe('ok');
+    expect(push.ingest(source.token, { containers: reversed(containers) })).toBe('ok');
     expect(push.snapshot(source.id)?.version).toBe(1);
   } finally {
     db.close();
@@ -373,10 +385,10 @@ it('rolls back lifecycle changes if their audit record cannot be stored', () => 
     sqlite.exec(
       "CREATE TRIGGER fail_push_audit BEFORE INSERT ON audit_events WHEN NEW.action LIKE 'docker-source-%' BEGIN SELECT RAISE(ABORT, 'audit failure'); END;",
     );
-    expect(() => push.rotate(source.id, actor)).toThrow();
-    expect(() => push.revoke(source.id, actor)).toThrow();
-    expect(() => push.remove(source.id, actor)).toThrow();
-    expect(() => push.create('other', actor)).toThrow();
+    expect(() => push.rotate(source.id, actor)).toThrow('audit failure');
+    expect(() => push.revoke(source.id, actor)).toThrow('audit failure');
+    expect(() => push.remove(source.id, actor)).toThrow('audit failure');
+    expect(() => push.create('other', actor)).toThrow('audit failure');
     expect(push.list()).toHaveLength(1);
     expect(push.ingest(source.token, { containers: [] })).toBe('ok');
   } finally {
@@ -421,12 +433,6 @@ it('previews remote edits without creating anything and rejects a changed invent
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = (method: 'GET' | 'POST', url: string, payload?: object) =>
     app.inject({ method, url, headers, payload });
-  const inventory = (url: string) => ({
-    containers: [
-      { Id: 'a'.repeat(64), Names: ['/app'], Labels: { 'homora.url': url } },
-      { Id: 'b'.repeat(64), Names: ['/plain'], Labels: {} },
-    ],
-  });
   try {
     const source = (await send('POST', '/api/discovery/sources', { name: 'A' })).json();
     const push = (url: string) =>

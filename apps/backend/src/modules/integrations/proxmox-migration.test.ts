@@ -8,7 +8,9 @@ import { migrateLegacyConnectionsAtStartup } from './legacy-integrations.js';
 import { createVault } from '../../core/vault.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('../../core/network/network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 
 it('migrates the legacy connection without changing widget IDs or exposing credentials', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-proxmox-migration-'));
@@ -122,7 +124,7 @@ it('supports independent Proxmox connections without a legacy configuration', as
         tokenId: 'user@pve!bad',
         secret: 'secret',
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Provide a valid HTTPS URL.');
   } finally {
     database.close();
     rmSync(dir, { recursive: true, force: true });
@@ -171,7 +173,7 @@ it('rolls back the migration if the legacy key is missing', async () => {
     unlinkSync(`${path}.key`);
     await expect(
       createIntegrationConnections(database.db, vault).listConnections(),
-    ).rejects.toThrow();
+    ).rejects.toThrow('ENOENT');
     expect(
       sqlite
         .prepare('SELECT public_config,secret_ref FROM integration_instances WHERE id=42')
@@ -207,7 +209,7 @@ it('migrates at startup, keeps the file as backup and changes nothing on a secon
   try {
     await f.vault.save(legacy);
     const before = readFileSync(`${f.path}.proxmox`, 'utf8');
-    const log = vi.fn();
+    const log = vi.fn<(message: string) => void>();
     migrateLegacyConnectionsAtStartup(f.database.db, f.vault, log);
     const snapshot = () => ({
       instances: f.sqlite.prepare('SELECT * FROM integration_instances').all(),
@@ -255,7 +257,7 @@ it('survives a missing key or a corrupt legacy file and leaves the file untouche
     await f.vault.save(legacy);
     const before = readFileSync(`${f.path}.proxmox`, 'utf8');
     unlinkSync(`${f.path}.key`);
-    const log = vi.fn();
+    const log = vi.fn<(message: string) => void>();
     expect(() => migrateLegacyConnectionsAtStartup(f.database.db, f.vault, log)).not.toThrow();
     expect(log).toHaveBeenCalledTimes(1);
     expect(log.mock.calls[0][0]).not.toContain('legacy-secret');

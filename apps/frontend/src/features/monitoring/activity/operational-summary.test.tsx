@@ -72,7 +72,7 @@ it.each(['en', 'pt-BR'] as const)(
 );
 
 it('loads incident evidence on request and lets the user change the period', async () => {
-  const fetchMock = vi.fn(
+  const fetchMock = vi.fn<(_url: string) => Promise<unknown>>(
     async (_url: string) =>
       new Response(
         JSON.stringify({
@@ -135,7 +135,7 @@ it('reports failure and allows retry', async () => {
 });
 
 it('opens the exact probe incident and reports when it has disappeared', async () => {
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url.startsWith('/api/operational-summary'))
       return new Response(
         JSON.stringify({

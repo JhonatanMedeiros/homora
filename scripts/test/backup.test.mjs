@@ -77,6 +77,9 @@ test('source failure does not leave incomplete backup nor modify existing target
   }
 });
 
+const run = (from, to) =>
+  spawnSync(process.execPath, ['scripts/backup.mjs', from, to], { encoding: 'utf8' });
+
 test('backup takes the background image along and a restore round trip keeps it', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-backup-image-'));
   try {
@@ -88,8 +91,6 @@ test('backup takes the background image along and a restore round trip keeps it'
     db.close();
     const picture = Buffer.from('processed-picture-bytes');
     await writeFile(`${source}.background`, picture);
-    const run = (from, to) =>
-      spawnSync(process.execPath, ['scripts/backup.mjs', from, to], { encoding: 'utf8' });
     assert.equal(run(source, target).status, 0);
     assert.deepEqual(await readFile(`${target}.background`), picture);
     assert.equal((await stat(`${target}.background`)).mode & 0o777, 0o600);

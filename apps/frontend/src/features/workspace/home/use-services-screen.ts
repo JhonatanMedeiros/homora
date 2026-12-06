@@ -42,11 +42,12 @@ export function useServicesScreen(props: ServicesScreenProps) {
       ? groups
           .map((group, index) => ({ group, index, down: group.items.filter(isDown).length }))
           .sort((a, b) => (b.down > 0 ? 1 : 0) - (a.down > 0 ? 1 : 0) || a.index - b.index)
-          .map(({ group }) => ({
-            ...group,
+          .map(({ group }) =>
             // Inside a group the offline cards come first too; the saved order is untouched.
-            items: [...group.items].sort((a, b) => Number(isDown(b)) - Number(isDown(a))),
-          }))
+            Object.assign({}, group, {
+              items: [...group.items].sort((a, b) => Number(isDown(b)) - Number(isDown(a))),
+            }),
+          )
       : groups;
   const pinnedServices = services
     .filter((service) => service.pinned)
@@ -72,7 +73,12 @@ export function useServicesScreen(props: ServicesScreenProps) {
     browsing: !organizing && !hostView,
   });
   const panelService =
-    selectedService ?? defaultSelection(services.filter(onPage), isDown, health.quietNow);
+    selectedService ??
+    defaultSelection(
+      services.filter((service) => onPage(service)),
+      isDown,
+      health.quietNow,
+    );
   const detailsOf = (service: (typeof services)[number]) =>
     detailsFor(service, {
       data,

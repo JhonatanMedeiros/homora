@@ -111,7 +111,10 @@ test('a restored backup keeps two-factor sign-in with the same session secret an
           .n,
         0,
       );
-      assert.equal(sqlite.prepare('SELECT twoFactorEnabled AS on_ FROM "user"').get().on_, 0);
+      assert.equal(
+        sqlite.prepare('SELECT twoFactorEnabled AS enabled FROM "user"').get().enabled,
+        0,
+      );
       const auth = makeAuth(after.db, secretB);
       assert.ok(await auth.createSessionCookie(email, password));
       const again = await call(auth, '/sign-in/email', { email, password, rememberMe: false });

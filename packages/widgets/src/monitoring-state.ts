@@ -12,7 +12,8 @@ export function monitoringState(input: {
   if (input.reason === 'maintenance') return 'maintenance';
   if (
     ((input.blocked || input.reason === 'destination-blocked') && input.status !== 'available') ||
-    (input.measurementReason != null &&
+    (input.measurementReason !== null &&
+      input.measurementReason !== undefined &&
       input.status === 'unavailable' &&
       input.reason === input.measurementReason)
   )

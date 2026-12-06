@@ -51,19 +51,23 @@ describe('custom CSS storage', () => {
 describe('custom CSS API', () => {
   it('requires a session', async () => {
     const { app } = await setup();
-    for (const [method, url] of [
-      ['GET', '/api/appearance/custom-css'],
-      ['PUT', '/api/appearance/custom-css'],
-      ['GET', '/api/appearance/custom.css'],
-    ] as const) {
-      const response = await app.inject({
-        method,
-        url,
-        headers: { origin: 'http://localhost:5173' },
-        payload: method === 'PUT' ? { enabled: false } : undefined,
-      });
-      expect(response.statusCode).toBe(401);
-    }
+    await Promise.all(
+      (
+        [
+          ['GET', '/api/appearance/custom-css'],
+          ['PUT', '/api/appearance/custom-css'],
+          ['GET', '/api/appearance/custom.css'],
+        ] as const
+      ).map(async ([method, url]) => {
+        const response = await app.inject({
+          method,
+          url,
+          headers: { origin: 'http://localhost:5173' },
+          payload: method === 'PUT' ? { enabled: false } : undefined,
+        });
+        expect(response.statusCode).toBe(401);
+      }),
+    );
   });
 
   it('saves, enables and serves a same-origin stylesheet with safe headers', async () => {

@@ -90,29 +90,35 @@ describe('undoing a rejection', () => {
     const { db, api, agent } = fixture();
     const approved = api.proposeManaged(agent.id, probe('A', 'https://a.example/'));
     api.decide(approved.id, true, 'user:1');
-    expect(() => api.undoRejection(approved.id, false, 'user:1')).toThrow();
+    expect(() => api.undoRejection(approved.id, false, 'user:1')).toThrow(
+      'Proposal is unavailable',
+    );
     const rejected = api.proposeManaged(agent.id, probe('B', 'https://b.example/'));
     api.decide(rejected.id, false, 'user:1');
-    expect(() => api.undoRejection(rejected.id, false, 'user:2')).toThrow();
+    expect(() => api.undoRejection(rejected.id, false, 'user:2')).toThrow(
+      'Proposal is unavailable',
+    );
     db.prepare('UPDATE service_proposals SET reviewed_at=? WHERE id=?').run(
       Date.now() - 120_000,
       rejected.id,
     );
-    expect(() => api.undoRejection(rejected.id, false, 'user:1')).toThrow();
+    expect(() => api.undoRejection(rejected.id, false, 'user:1')).toThrow(
+      'Proposal is unavailable',
+    );
     db.close();
   });
 });
 
-describe('refreshing a stale proposal', () => {
-  const svc = (db: DatabaseSync, name: string) =>
-    Number(
-      db
-        .prepare(
-          "INSERT INTO service_cards(name,url,category,position) VALUES(?,'https://x.example','Apps',0)",
-        )
-        .run(name).lastInsertRowid,
-    );
+const svc = (db: DatabaseSync, name: string) =>
+  Number(
+    db
+      .prepare(
+        "INSERT INTO service_cards(name,url,category,position) VALUES(?,'https://x.example','Apps',0)",
+      )
+      .run(name).lastInsertRowid,
+  );
 
+describe('refreshing a stale proposal', () => {
   it('re-bases it on the current state, keeps the request and audits it', () => {
     const { db, api, agent } = fixture();
     const a = api.proposeManaged(agent.id, probe('A', 'https://a.example/'));

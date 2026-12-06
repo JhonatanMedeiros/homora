@@ -84,13 +84,13 @@ export function useSummaryGrid({ entries, items, widgets, editing, onChange }: W
     const row = box.height / item.height || 1;
     const id = item.widgetId;
     let last = items;
-    const onMove = (move: PointerEvent) => {
+    const onMove = (pointer: PointerEvent) => {
       const next = resize(
         last,
         id,
         {
-          width: item.width + (move.clientX - start.x) / column,
-          height: item.height + (move.clientY - start.y) / row,
+          width: item.width + (pointer.clientX - start.x) / column,
+          height: item.height + (pointer.clientY - start.y) / row,
         },
         widgets,
       );

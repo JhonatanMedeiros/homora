@@ -75,7 +75,9 @@ export type NodeSummary = {
 };
 export function nodeSummary(node: HostNodeGroup, healthOf: HealthOf): NodeSummary {
   const guests = node.guests.map((group) => guestSummary(group, healthOf));
-  const counts = guests.map((guest) => guest.counts).reduce(add, countHealth([], healthOf));
+  const counts = guests
+    .map((guest) => guest.counts)
+    .reduce((total, part) => add(total, part), countHealth([], healthOf));
   const status = node.node.status;
   const problem = status === 'offline' || guests.some((guest) => guest.problem);
   const state: NodeState =

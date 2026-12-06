@@ -27,13 +27,15 @@ it('deduplicates inventory reads and discards the old inventory after an error',
     version: 1,
     size: 'normal',
   }));
-  const fetchMock = vi.fn(async (url: string, options?: RequestInit) => {
+  const fetchMock = vi.fn<
+    (url: string, options?: RequestInit) => Promise<{ ok: boolean; json?: () => Promise<unknown> }>
+  >(async (url: string, options?: RequestInit) => {
     if (url === '/api/page-widgets' && options?.method === 'POST') {
       fail = true;
       return { ok: true, json: async () => ({ ...widgets[0], id: 3 }) };
     }
     if (url === '/api/page-widgets')
-      return { ok: true, json: async () => widgets.map((widget) => ({ ...widget })) };
+      return { ok: true, json: async () => widgets.map((widget) => Object.assign({}, widget)) };
     if (url === '/api/connections')
       return { ok: true, json: async () => [{ id: 7, name: 'Example' }] };
     if (url === '/api/connections/7/resources')

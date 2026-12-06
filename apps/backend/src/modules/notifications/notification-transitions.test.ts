@@ -20,6 +20,8 @@ function observation(status: ServiceStatus['status'], minute: number): ServiceSt
   };
 }
 
+const thresholds = () => ({ failureThreshold: 2, recoveryThreshold: 2 });
+
 describe('notification transitions', () => {
   it('emits once per change, ignoring repeated publications and unknown checks', () => {
     const tracker = createNotificationTransitions();
@@ -70,7 +72,6 @@ describe('notification transitions', () => {
   });
 
   it('keeps the first failure across restart and measures through confirmed recovery', () => {
-    const thresholds = () => ({ failureThreshold: 2, recoveryThreshold: 2 });
     const tracker = createNotificationTransitions(0, [], thresholds);
     tracker.observe([service], { 1: observation('unavailable', 0) });
     tracker.observe([service], { 1: observation('unavailable', 1) });

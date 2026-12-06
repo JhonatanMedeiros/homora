@@ -9,7 +9,7 @@ export function useHostNodeOptions(connectionId: number) {
     const controller = new AbortController();
     readConnection(connectionId, controller.signal, 'guests')
       .then(({ data }) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) return null;
         const nodes = isRecord(data) ? data.nodes : undefined;
         if (!Array.isArray(nodes)) return setNames('failed');
         setNames(
@@ -17,6 +17,7 @@ export function useHostNodeOptions(connectionId: number) {
             .map((node: unknown) => (isRecord(node) ? node.name : undefined))
             .filter((name): name is string => typeof name === 'string'),
         );
+        return null;
       })
       .catch(() => {
         if (!controller.signal.aborted) setNames('failed');

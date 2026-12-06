@@ -58,7 +58,7 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
 
   return {
     list,
-    find,
+    get: find,
     /** The first page: where new groups go unless told otherwise. */
     firstId(): number {
       const row = list()[0];

@@ -69,8 +69,8 @@ afterEach(() => {
 });
 
 function setup() {
-  const onChanged = vi.fn();
-  const onChooseManually = vi.fn();
+  const onChanged = vi.fn<() => void>();
+  const onChooseManually = vi.fn<(service: Service) => void>();
   render(
     <HostSuggestionsPanel
       open

@@ -29,7 +29,7 @@ const content = summaryContent({
   showHost: () => {},
 });
 const show = (type: string, config: unknown = {}, name = '') =>
-  render(<>{content({ type, name, config }).node}</>);
+  render(content({ type, name, config }).node);
 
 beforeEach(() => setLocale('en'));
 afterEach(cleanup);

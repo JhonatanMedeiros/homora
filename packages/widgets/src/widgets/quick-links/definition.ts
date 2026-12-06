@@ -8,7 +8,7 @@ export function isSafeLinkUrl(value: string): boolean {
   if (
     !/^https?:\/\//i.test(value) ||
     /[\s\\]/.test(value) ||
-    [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+    [...value].some((char) => char.codePointAt(0)! < 32 || char.codePointAt(0) === 127)
   )
     return false;
   try {
@@ -44,9 +44,9 @@ export const widgetQuickLinksWidget = defineWidget<QuickLinksConfig>({
     )
       return null;
     const links: QuickLinksConfig['links'] = [];
-    for (const value of config.links) {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-      const link = value as Record<string, unknown>;
+    for (const entry of config.links) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+      const link = entry as Record<string, unknown>;
       if (
         Object.keys(link).some((key) => !['label', 'url'].includes(key)) ||
         typeof link.label !== 'string' ||

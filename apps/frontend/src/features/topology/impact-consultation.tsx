@@ -1,6 +1,6 @@
 import { dependencies as dependencyRoutes } from '@homora/contracts';
 import { api } from '@/lib/api-client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { potentialDependents, type Dependency } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { useNow } from '@/hooks/use-now';
@@ -26,11 +26,22 @@ export function ImpactConsultation({
     .map((root) => root.id)
     .sort((a, b) => a - b)
     .join(',');
+  const [seenQuery, setSeenQuery] = useState({ attempt, key });
+  if (seenQuery.attempt !== attempt || seenQuery.key !== key) {
+    setSeenQuery({ attempt, key });
+    if (attempt) {
+      setState('loading');
+      setValue(null);
+    }
+  }
+  const requestedKey = useRef(key);
   useEffect(() => {
+    const generation = key;
+    requestedKey.current = generation;
     if (!attempt) return;
     const controller = new AbortController();
-    setState('loading');
-    setValue(null);
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedKey.current, generation);
     void api
       .request(dependencyRoutes.list, { signal: controller.signal })
       .then((data) => {
@@ -46,13 +57,14 @@ export function ImpactConsultation({
         return data;
       })
       .then((edges) => {
-        if (!controller.signal.aborted) {
+        if (isCurrent()) {
           setValue({ edges, at: Date.now() });
           setState('ready');
         }
+        return null;
       })
       .catch(() => {
-        if (!controller.signal.aborted) setState('error');
+        if (isCurrent()) setState('error');
       });
     return () => controller.abort();
   }, [attempt, key]);

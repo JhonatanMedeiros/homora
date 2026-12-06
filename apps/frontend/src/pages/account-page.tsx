@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyRound, Lock, LogIn, Smartphone } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { FormError } from '@/components/form-error';
@@ -52,17 +52,20 @@ export function AccountPage({
   const passkeys = usePasskeys();
   const origins = usePasskeyOrigins();
   const oidc = useOidcAccount();
+  const listPasskeys = useRef(passkeys.list);
+  useEffect(() => {
+    listPasskeys.current = passkeys.list;
+  });
 
   useEffect(() => {
     let active = true;
-    void passkeys.list().then((result) => {
+    void listPasskeys.current().then((result) => {
       if (active && !failed(result)) setPasskeyCount(result.length);
+      return null;
     });
     return () => {
       active = false;
     };
-    // The calls are stable; the count loads once and the passkey dialog keeps it current.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const close = useCallback(() => setPanel(null), []);
@@ -182,14 +185,14 @@ export function AccountPage({
         <>
           <ResponsiveDialog
             open={panel === 'profile'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.profile')}
           >
             <ProfileForm embedded profile={profile} onChange={onProfileChange} onDone={close} />
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'password'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.password')}
           >
             <PasswordForm
@@ -202,7 +205,7 @@ export function AccountPage({
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'twoFactor'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.twoFactor')}
             locked={locked}
           >
@@ -219,7 +222,7 @@ export function AccountPage({
           </ResponsiveDialog>
           <ResponsiveDialog
             open={panel === 'passkeys'}
-            onOpenChange={(open) => !open && close()}
+            onOpenChange={(shown) => !shown && close()}
             title={t('account.passkeys')}
           >
             <PasskeysForm
@@ -233,7 +236,7 @@ export function AccountPage({
           {oidc.account && (
             <ResponsiveDialog
               open={panel === 'oidc'}
-              onOpenChange={(open) => !open && close()}
+              onOpenChange={(shown) => !shown && close()}
               title={t('account.oidc')}
               size="form"
             >

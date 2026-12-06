@@ -54,7 +54,7 @@ it('preserves GitHub pull request and commit links from an escaped Atom entry', 
 it('rejects DTDs and ignores links outside the fixed project', () => {
   expect(() =>
     parseReleases('<!DOCTYPE feed [<!ENTITY x SYSTEM "file:///etc/passwd">]><feed/>'),
-  ).toThrow();
+  ).toThrow('Invalid release feed');
   expect(
     parseReleases(
       feed(entry('v0.1.0').replace('github.com/JhonatanMedeiros', 'example.test/other')),
@@ -64,7 +64,7 @@ it('rejects DTDs and ignores links outside the fixed project', () => {
 
 it('reads only the authenticated same-origin endpoint and does not follow redirects', async () => {
   const fetchMock = vi
-    .fn()
+    .fn<(input: string, init?: RequestInit) => Promise<Response>>()
     .mockResolvedValue(new Response(JSON.stringify({ feed: feed('') }), { status: 200 }));
   vi.stubGlobal('fetch', fetchMock);
   await expect(fetchReleases(new AbortController().signal)).resolves.toEqual({
@@ -78,11 +78,16 @@ it('reads only the authenticated same-origin endpoint and does not follow redire
 });
 
 it('rejects oversized, malformed and unavailable responses', async () => {
-  const fetchMock = vi.fn();
+  const fetchMock = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>();
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockResolvedValueOnce(new Response('x'.repeat(2_000_001)));
   fetchMock.mockResolvedValueOnce(new Response('not xml'));
   fetchMock.mockResolvedValueOnce(new Response('', { status: 403 }));
-  for (let i = 0; i < 3; i++)
-    await expect(fetchReleases(new AbortController().signal)).rejects.toThrow();
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(
+    'Release list too large',
+  );
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(SyntaxError);
+  await expect(fetchReleases(new AbortController().signal)).rejects.toThrow(
+    'Release list unavailable',
+  );
 });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { Connection, DeviceAnswer } from './api';
 import { useServer } from './ServerProvider';
@@ -25,13 +25,23 @@ export function useDeviceAnswer<T>(
   const [held, setHeld] = useState<Held<T> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const enabled = ask !== null;
+  // `ask` is rebuilt on every render. The poll reads the latest one without subscribing to it.
+  const askRef = useRef(ask);
+  const requestedAttempt = useRef(attempt);
+  useEffect(() => {
+    askRef.current = ask;
+  });
 
   useEffect(() => {
-    if (!connection || !ask) return;
+    const generation = attempt;
+    requestedAttempt.current = generation;
+    if (!connection || !enabled) return;
     let current = true;
     const run = async () => {
-      const result = await ask(connection);
-      if (!current) return;
+      const askNow = askRef.current;
+      if (!askNow) return;
+      const result = await askNow(connection);
+      if (!current || !Object.is(requestedAttempt.current, generation)) return;
       // The status request erases what a refused token had read.
       if (!result.ok && result.failure === 'unauthorized') void refresh();
       setHeld((previous) => {
@@ -53,8 +63,6 @@ export function useDeviceAnswer<T>(
       clearInterval(timer);
       subscription.remove();
     };
-    // `ask` is rebuilt on every render; `key` and `enabled` say when it asks something else.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [connection, key, enabled, refresh, attempt]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);

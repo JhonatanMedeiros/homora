@@ -1,5 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
+import { reversed } from '@homora/utils';
 import { describe, expect, it } from 'vitest';
+import { ZodError } from 'zod';
 import { createProposalService } from './index.js';
 import { CARD_SCHEMA } from '../../../test-support/test-card-schema.js';
 
@@ -165,11 +167,13 @@ describe('managed proposals', () => {
       expect(db.prepare("SELECT position FROM service_groups WHERE name='New'").get()).toEqual({
         position: 4,
       });
-      const names = (
-        db.prepare('SELECT name FROM service_groups ORDER BY position').all() as { name: string }[]
-      )
-        .map((row) => row.name)
-        .reverse();
+      const names = reversed(
+        (
+          db.prepare('SELECT name FROM service_groups ORDER BY position').all() as {
+            name: string;
+          }[]
+        ).map((row) => row.name),
+      );
       const reorder = api.proposeManaged(agent.id, {
         kind: 'group',
         change: { op: 'reorder', names },
@@ -201,7 +205,7 @@ describe('managed proposals', () => {
             probe: { name: 'x', address: 'https://x.example', isPublic: true },
           },
         } as never),
-      ).toThrow();
+      ).toThrow(ZodError);
       expect(() =>
         api.proposeManaged(agent.id, {
           kind: 'public-visibility',
@@ -248,7 +252,7 @@ describe('managed proposals', () => {
       expect(db.prepare('SELECT category FROM services WHERE id=1').get()).toEqual({
         category: 'Movies',
       });
-      expect(() => api.decide(p.id, true, 'local-admin')).toThrow();
+      expect(() => api.decide(p.id, true, 'local-admin')).toThrow('Proposal is unavailable');
       expect(
         db
           .prepare(
@@ -258,7 +262,7 @@ describe('managed proposals', () => {
       ).toEqual([{ result: 'approved' }, { result: 'failed' }]);
       expect(() =>
         api.proposeManaged(agent.id, { kind: 'group', change: { op: 'delete', id: 1 } }),
-      ).toThrow();
+      ).toThrow('Group not empty');
     } finally {
       db.close();
     }
@@ -289,7 +293,7 @@ describe('managed proposals', () => {
           kind: 'card-order',
           change: { ...change.change, targetIds: [1, 1] },
         }),
-      ).toThrow();
+      ).toThrow('Invalid order');
       const p = api.proposeManaged(agent.id, change);
       api.decide(p.id, true, 'local-admin');
       expect(
@@ -341,13 +345,13 @@ describe('managed proposals', () => {
           kind: 'connection-setup',
           change: { ...change, secret: 'not-allowed' },
         }),
-      ).toThrow();
+      ).toThrow(ZodError);
       expect(() =>
         api.proposeManaged(agent.id, {
           kind: 'connection-setup',
           change: { ...change, url: 'https://user:pass@media.example/' },
         }),
-      ).toThrow();
+      ).toThrow(ZodError);
       const p = api.proposeManaged(agent.id, {
         kind: 'connection-setup',
         change: { ...change, allowPrivate: true },
@@ -358,7 +362,7 @@ describe('managed proposals', () => {
           kind: 'connection-setup',
           change: { ...change, allowPrivate: 'yes' },
         }),
-      ).toThrow();
+      ).toThrow(ZodError);
       api.decide(p.id, true, 'local-admin');
       expect(db.prepare('SELECT id FROM integration_instances').all()).toHaveLength(1);
     } finally {

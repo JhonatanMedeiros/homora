@@ -6,9 +6,12 @@ import { useWidgetHost } from '../../../ui/host.js';
 function useNow(seconds: boolean) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    // Ticks on the next boundary (second or minute), not on a drifting interval.
+    // Ticks on the next boundary of the clock on screen, not on a drifting interval.
     const step = seconds ? 1_000 : 60_000;
-    const timer = window.setTimeout(() => setNow(new Date()), step - (Date.now() % step));
+    const shown = now.getTime();
+    const tickAt = shown - (shown % step) + step;
+    const delay = Math.max(0, tickAt - Date.now());
+    const timer = window.setTimeout(() => setNow(new Date()), delay);
     return () => window.clearTimeout(timer);
   }, [now, seconds]);
   return now;

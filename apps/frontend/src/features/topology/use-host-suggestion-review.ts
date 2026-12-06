@@ -51,12 +51,13 @@ export function useHostSuggestionReview({
 
   async function acceptSelected() {
     await run(async () => {
-      let ok = true;
-      for (const item of withCandidate) {
-        if (!selected.has(item.serviceId) || decisions[item.serviceId]) continue;
-        ok = (await accept(item.serviceId, item.candidates[0]!)) && ok;
-      }
-      return ok;
+      const results = await Promise.all(
+        withCandidate.map(async (item) => {
+          if (!selected.has(item.serviceId) || decisions[item.serviceId]) return true;
+          return accept(item.serviceId, item.candidates[0]!);
+        }),
+      );
+      return results.every(Boolean);
     });
   }
 

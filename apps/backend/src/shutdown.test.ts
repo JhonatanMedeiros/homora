@@ -2,9 +2,9 @@ import { expect, it, vi } from 'vitest';
 import { createShutdownHandler } from './shutdown.js';
 
 it('closes resources and exits cleanly once, ignoring duplicate signals', async () => {
-  const close = vi.fn(async () => undefined);
-  const exit = vi.fn();
-  const log = vi.fn();
+  const close = vi.fn<() => Promise<void>>(async () => {});
+  const exit = vi.fn<(code: number) => void>();
+  const log = vi.fn<(message: string) => void>();
   const shutdown = createShutdownHandler({ close, exit, log });
 
   await shutdown('SIGTERM');
@@ -17,11 +17,11 @@ it('closes resources and exits cleanly once, ignoring duplicate signals', async 
 });
 
 it('exits with a failure code when closing rejects', async () => {
-  const close = vi.fn(async () => {
+  const close = vi.fn<() => Promise<void>>(async () => {
     throw new Error('database is locked');
   });
-  const exit = vi.fn();
-  const log = vi.fn();
+  const exit = vi.fn<(code: number) => void>();
+  const log = vi.fn<(message: string) => void>();
   const shutdown = createShutdownHandler({ close, exit, log });
 
   await shutdown('SIGTERM');
@@ -33,9 +33,14 @@ it('exits with a failure code when closing rejects', async () => {
 it('forces an exit when closing hangs past the timeout', async () => {
   vi.useFakeTimers();
   try {
-    const close = vi.fn(() => new Promise<void>(() => undefined));
-    const exit = vi.fn();
-    const log = vi.fn();
+    const close = vi.fn<() => Promise<void>>(
+      () =>
+        new Promise<void>(() => {
+          // Stays pending so the shutdown timeout is what ends the process.
+        }),
+    );
+    const exit = vi.fn<(code: number) => void>();
+    const log = vi.fn<(message: string) => void>();
     const shutdown = createShutdownHandler({ close, exit, log, timeoutMs: 5_000 });
 
     void shutdown('SIGTERM');

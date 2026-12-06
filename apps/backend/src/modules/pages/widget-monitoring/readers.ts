@@ -73,6 +73,14 @@ export type WidgetMonitoringDependencies = {
   observations?: Pick<ReturnType<typeof createObservationStore>, 'latency' | 'lastValidLatency'>;
 };
 
+const attemptOf = (value: string | null | undefined) => {
+  const parsed = value ? Date.parse(value) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+};
+const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
+  lastAttempt !== null &&
+  now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
+
 /** Each reader owns its cache and validates its complete response before returning it. */
 export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencies) {
   const { db, source, monitor, incidents, measurement, degradedSince, caHash, observations } =
@@ -88,16 +96,12 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       latencyMs: view.state.latencyMs,
       degradedLatencyMs,
       blocked:
-        view.check?.url != null && !view.check.allowPrivate && isHomePrivateHost(view.check.url),
+        view.check?.url !== null &&
+        view.check?.url !== undefined &&
+        !view.check.allowPrivate &&
+        isHomePrivateHost(view.check.url),
       measurementReason: measurement.current()?.reason,
     });
-  const attemptOf = (value: string | null | undefined) => {
-    const parsed = value ? Date.parse(value) : NaN;
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-  };
-  const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
-    lastAttempt !== null &&
-    now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
   const pictured = (now: number) =>
     monitorView.list({
       audience: 'widget',
@@ -173,18 +177,19 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
           .map((item) => {
             const current = savedSignature(item.id) === serviceSignature(item, caHash?.());
             const status = current ? states[item.id] : undefined;
-            return {
-              id: item.id,
-              name: item.name,
-              ...certificateReading(db, item, now, caHash?.()),
-              state: monitoringState({
-                status: status?.status,
-                reason: status?.reason,
-                latencyMs: status?.latencyMs,
-                blocked: item.url !== null && !item.allowPrivate && isHomePrivateHost(item.url),
-                measurementReason: measurement.current()?.reason,
-              }),
-            };
+            return Object.assign(
+              { id: item.id, name: item.name },
+              certificateReading(db, item, now, caHash?.()),
+              {
+                state: monitoringState({
+                  status: status?.status,
+                  reason: status?.reason,
+                  latencyMs: status?.latencyMs,
+                  blocked: item.url !== null && !item.allowPrivate && isHomePrivateHost(item.url),
+                  measurementReason: measurement.current()?.reason,
+                }),
+              },
+            );
           })
           .sort((a, b) => (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity) || a.id - b.id);
     return certificatesSchema.parse({
@@ -246,7 +251,14 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     return maintenanceSchema.parse({
       generatedAt: now,
       total,
-      items: rows.map((row) => ({ ...row, hasService: Boolean(row.hasService) })),
+      items: rows.map((row) => {
+        const item: Omit<typeof row, 'hasService'> & { hasService: boolean } = Object.assign(
+          {},
+          row,
+          { hasService: Boolean(row.hasService) },
+        );
+        return item;
+      }),
     });
   };
 
@@ -262,22 +274,26 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     return incidentsSchema.parse({
       generatedAt: now,
       periodDays: days,
-      items: rows.slice(0, limit).map((row) => ({
-        ...row,
-        reason: monitoringIncidentReasons.includes(
+      items: rows.slice(0, limit).map((row) => {
+        const reason = monitoringIncidentReasons.includes(
           row.reason as (typeof monitoringIncidentReasons)[number],
         )
           ? row.reason
-          : 'other',
-        httpStatus:
+          : 'other';
+        const httpStatus =
           row.httpStatus !== null &&
           Number.isInteger(row.httpStatus) &&
           row.httpStatus >= 100 &&
           row.httpStatus <= 599
             ? row.httpStatus
-            : null,
-        hasService: Boolean(row.hasService),
-      })),
+            : null;
+        const item: Omit<typeof row, 'reason' | 'httpStatus' | 'hasService'> & {
+          reason: typeof reason;
+          httpStatus: typeof httpStatus;
+          hasService: boolean;
+        } = Object.assign({}, row, { reason, httpStatus, hasService: Boolean(row.hasService) });
+        return item;
+      }),
       truncated: rows.length > limit,
     });
   };

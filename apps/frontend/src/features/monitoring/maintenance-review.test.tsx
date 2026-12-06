@@ -15,13 +15,15 @@ it.each(['en', 'pt-BR'] as const)(
   'lets a person review overlapping windows and a temporary checklist in %s without applying changes',
   async (locale) => {
     setLocale(locale);
-    const fetcher = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          windows: [{ id: 2, serviceId: 1, startsAt: 150, endsAt: 250, note: '' }],
-        }),
-      ),
-    );
+    const fetcher = vi
+      .fn<(url: string, init?: RequestInit) => Promise<Response>>()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            windows: [{ id: 2, serviceId: 1, startsAt: 150, endsAt: 250, note: '' }],
+          }),
+        ),
+      );
     vi.stubGlobal('fetch', fetcher);
     const view = render(
       <MaintenanceReview serviceId={1} services={services} startsAt={100} endsAt={200} />,

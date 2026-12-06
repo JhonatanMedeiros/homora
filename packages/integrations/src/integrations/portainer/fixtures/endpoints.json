@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample following the Portainer source annotations for GET /api/endpoints (a JSON array of environments)",
     "docs": "https://api-docs.portainer.io/ (field names and status values from api/portainer.go and api/http/handler/endpoints/endpoint_list.go on the develop branch)",
     "note": "Read on 2026-11-12: authentication is the X-API-Key header; Status 1 is up and 2 is down; excludeSnapshots is a documented query parameter. Not recorded from a live instance."

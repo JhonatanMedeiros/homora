@@ -42,6 +42,6 @@ export function integrationTools(): readonly RegisteredIntegrationTool[] {
         throw new Error(`Invalid integration tool scopes: ${tool.name}`);
       names.add(tool.name);
     }
-    return tools.map((tool) => ({ ...tool, integrationType: type }));
+    return tools.map((tool) => Object.assign({}, tool, { integrationType: type }));
   });
 }

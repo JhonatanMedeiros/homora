@@ -2,6 +2,14 @@ import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { isoBase64URL, isoCBOR } from '@simplewebauthn/server/helpers';
 
 type Options = { challenge: string; rp?: { id?: string } };
+const hash = (data: Uint8Array | string) => createHash('sha256').update(data).digest();
+const clientData = (type: string, challenge: string, claimedOrigin: string) =>
+  Buffer.from(JSON.stringify({ type, challenge, origin: claimedOrigin, crossOrigin: false }));
+const counter = (value: number) => {
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32BE(value);
+  return bytes;
+};
 
 /**
  * A software WebAuthn authenticator (ES256, `none` attestation) for API tests, standing in for a
@@ -24,14 +32,6 @@ export function createVirtualAuthenticator({
       [-3, isoBase64URL.toBuffer(jwk.y!)],
     ]),
   );
-  const hash = (data: Uint8Array | string) => createHash('sha256').update(data).digest();
-  const clientData = (type: string, challenge: string, claimedOrigin: string) =>
-    Buffer.from(JSON.stringify({ type, challenge, origin: claimedOrigin, crossOrigin: false }));
-  const counter = (value: number) => {
-    const bytes = Buffer.alloc(4);
-    bytes.writeUInt32BE(value);
-    return bytes;
-  };
   const USER_PRESENT = 0x01;
   const USER_VERIFIED = 0x04;
   const ATTESTED = 0x40;

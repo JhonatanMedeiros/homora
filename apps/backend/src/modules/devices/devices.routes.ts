@@ -31,6 +31,11 @@ export function registerDeviceRoutes(
   auth: ReturnType<typeof createAuth>,
   audit: AuditLog,
 ) {
+  const requireDevice = async (request: FastifyRequest, reply: FastifyReply) => {
+    const token = /^Bearer ([A-Za-z0-9_-]+)$/i.exec(request.headers.authorization ?? '')?.[1];
+    if (!token || !devices.authenticate(token))
+      return reply.code(401).send(errorBody('auth-required'));
+  };
   // Authenticated by the device token instead of the web session (see the hook in `app.ts`).
   // Encapsulated so the limiter only ever applies to these routes.
   void app.register(async (scope) => {
@@ -45,11 +50,6 @@ export function registerDeviceRoutes(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-requests'));
       return sendSanitizedError(error, request, reply);
     });
-    const requireDevice = async (request: FastifyRequest, reply: FastifyReply) => {
-      const token = /^Bearer ([A-Za-z0-9_-]+)$/i.exec(request.headers.authorization ?? '')?.[1];
-      if (!token || !devices.authenticate(token))
-        return reply.code(401).send(errorBody('auth-required'));
-    };
     const device = { preHandler: requireDevice };
     registerRoute(scope, deviceApi.status, () => read.status(), device);
     registerRoute(scope, deviceApi.hosts, () => read.hosts(), device);

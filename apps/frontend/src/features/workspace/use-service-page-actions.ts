@@ -30,7 +30,7 @@ export function useServicePageActions({
     }
     setConfirming(null);
     try {
-      if (!(await data.deleteService(service.id))) throw Error();
+      if (!(await data.deleteService(service.id))) throw new Error();
       setSelected(null);
       await data.refresh();
       announce(t('page.removed'));
@@ -59,6 +59,7 @@ export function useServicePageActions({
               setMessage(undoFailure);
               toast.error(undoFailure);
             }
+            return null;
           }),
       },
     });

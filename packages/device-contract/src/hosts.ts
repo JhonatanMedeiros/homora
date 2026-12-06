@@ -118,9 +118,9 @@ export function parseDeviceHosts(value: unknown): DeviceHosts | null {
   return {
     version: 1,
     generatedAt: value.generatedAt,
-    hosts: listOf(value.hosts).flatMap(readHost),
-    attention: listOf(value.attention).flatMap(readWorkload),
+    hosts: listOf(value.hosts).flatMap((entry) => readHost(entry)),
+    attention: listOf(value.attention).flatMap((entry) => readWorkload(entry)),
     truncated: value.truncated === true,
-    problems: listOf(value.problems).flatMap(readProblem),
+    problems: listOf(value.problems).flatMap((entry) => readProblem(entry)),
   };
 }

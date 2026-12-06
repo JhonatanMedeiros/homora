@@ -8,7 +8,7 @@ import type { MaintenanceReading } from './use-reading.js';
 
 afterEach(cleanup);
 function show(reading: MaintenanceReading, locale = 'en', messages: Record<string, string> = en) {
-  const openMonitor = vi.fn();
+  const openMonitor = vi.fn<(id: number, hasService: boolean) => void>();
   const t = (key: string, params?: Record<string, string | number>) =>
     Object.entries(params ?? {}).reduce(
       (text, [name, value]) => text.replace(`{${name}}`, String(value)),
@@ -38,8 +38,8 @@ it('distinguishes loading, error, empty, and retained stale data', () => {
 });
 it('presents dates in the browser zone including DST and navigates by keyboard-accessible button', () => {
   const now = Date.parse('2026-03-08T06:30:00Z');
-  const startsAt = now,
-    endsAt = Date.parse('2026-03-08T07:30:00Z');
+  const endsAt = Date.parse('2026-03-08T07:30:00Z'),
+    startsAt = now;
   const open = show(
     {
       status: 'ready',

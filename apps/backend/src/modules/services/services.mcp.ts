@@ -153,7 +153,7 @@ export function registerMcpServiceTools(
         configuration
           .listMcpServices()
           .filter((row) => row.category === found.name)
-          .map((row) => ({ ...row, url: publicUrl(String(row.url)) })),
+          .map((row) => Object.assign({}, row, { url: publicUrl(String(row.url)) })),
       );
     },
   );

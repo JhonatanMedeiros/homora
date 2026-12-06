@@ -17,7 +17,7 @@ const risky = (onApprove: () => void, shortcut?: string) =>
   );
 
 it('approves a risky change only after the button is held', () => {
-  const onApprove = vi.fn();
+  const onApprove = vi.fn<() => void>();
   risky(onApprove);
   const button = screen.getByRole('button', { name: 'Hold to approve' });
   fireEvent.pointerDown(button);
@@ -31,7 +31,7 @@ it('approves a risky change only after the button is held', () => {
 });
 
 it('lets the keyboard hold Enter the same way', () => {
-  const onApprove = vi.fn();
+  const onApprove = vi.fn<() => void>();
   risky(onApprove);
   const button = screen.getByRole('button', { name: 'Hold to approve' });
   fireEvent.keyDown(button, { key: 'Enter' });
@@ -44,7 +44,7 @@ it('lets the keyboard hold Enter the same way', () => {
 });
 
 it('asks in a dialog when it is activated without a hold', () => {
-  const onApprove = vi.fn();
+  const onApprove = vi.fn<() => void>();
   risky(onApprove);
   fireEvent.click(screen.getByRole('button', { name: 'Hold to approve' }));
   expect(screen.getByRole('alertdialog')).toBeTruthy();
@@ -52,7 +52,7 @@ it('asks in a dialog when it is activated without a hold', () => {
 });
 
 it('applies a routine change at once, also from its shortcut', () => {
-  const onApprove = vi.fn();
+  const onApprove = vi.fn<() => void>();
   render(
     <ApproveButton confirm={false} description="" shortcut="a" onApprove={onApprove}>
       Approve
@@ -65,7 +65,7 @@ it('applies a routine change at once, also from its shortcut', () => {
 });
 
 it('holds a shortcut for a risky change and ignores it while typing', () => {
-  const onApprove = vi.fn();
+  const onApprove = vi.fn<() => void>();
   render(
     <>
       <input aria-label="field" />

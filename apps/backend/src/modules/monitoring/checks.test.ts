@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Service } from '@homora/shared';
 import { createServiceMonitor } from './monitor.js';
 
+type Probe = NonNullable<Parameters<typeof createServiceMonitor>[1]>;
+
 describe('monitor', () => {
   it('uses the check outcome, keeps the certificate expiry and ignores the check path for connection checks', async () => {
     const services: Service[] = [
@@ -24,7 +26,7 @@ describe('monitor', () => {
         checkMatch: 'ok',
       },
     ];
-    const check = vi.fn(async (url: string) =>
+    const check = vi.fn<Probe>(async (url: string) =>
       url.includes('a.test')
         ? {
             httpStatus: null,

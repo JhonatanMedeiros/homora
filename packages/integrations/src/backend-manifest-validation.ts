@@ -47,8 +47,8 @@ const field = z
       .max(200)
       .refine((value) => {
         try {
-          new RegExp(`^(?:${value})$`);
-          return true;
+          const pattern = new RegExp(`^(?:${value})$`);
+          return pattern instanceof RegExp;
         } catch {
           return false;
         }

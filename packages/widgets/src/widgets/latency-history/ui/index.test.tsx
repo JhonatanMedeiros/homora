@@ -1,14 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { WidgetHostProvider } from '../../../ui/host.js';
+import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import { en } from '../messages.js';
 import { widgetUI } from './index.js';
 
 afterEach(cleanup);
+type MonitoringApi = NonNullable<WidgetHost['monitoring']>;
+type ReadLatency = NonNullable<MonitoringApi['readLatency']>;
+
 const t = (key: string) => en[key as keyof typeof en] ?? key;
 const target = 'a'.repeat(32);
-const renderWidget = (readLatency: ReturnType<typeof vi.fn>, wide = false) => {
+const renderWidget = (readLatency: ReadLatency, wide = false) => {
   const Component = widgetUI.View;
   return render(
     <WidgetHostProvider
@@ -16,7 +19,11 @@ const renderWidget = (readLatency: ReturnType<typeof vi.fn>, wide = false) => {
         locale: 'en',
         t,
         wide,
-        monitoring: { readLatency, readSummary: vi.fn(), readScopes: vi.fn() },
+        monitoring: {
+          readLatency,
+          readSummary: vi.fn<MonitoringApi['readSummary']>(),
+          readScopes: vi.fn<MonitoringApi['readScopes']>(),
+        },
       }}
     >
       <Component config={{ target, range: '24h' }} />
@@ -26,7 +33,7 @@ const renderWidget = (readLatency: ReturnType<typeof vi.fn>, wide = false) => {
 it('shows a last reading and leaves chart gaps when the monitor is offline', async () => {
   const now = Date.now();
   renderWidget(
-    vi.fn().mockResolvedValue({
+    vi.fn<ReadLatency>().mockResolvedValue({
       generatedAt: now,
       range: '24h',
       target: {
@@ -52,18 +59,20 @@ it('shows a last reading and leaves chart gaps when the monitor is offline', asy
   expect(chart.querySelectorAll('circle')).toHaveLength(2);
 });
 it('shows missing and error states without choosing a different service', async () => {
-  const read = vi.fn().mockResolvedValue({ generatedAt: Date.now(), range: '24h', target: null });
+  const read = vi
+    .fn<ReadLatency>()
+    .mockResolvedValue({ generatedAt: Date.now(), range: '24h', target: null });
   renderWidget(read);
   expect(await screen.findByText(en['latencyWidget.missing'])).toBeTruthy();
   expect(read.mock.calls[0][0].target).toBe(target);
   cleanup();
-  renderWidget(vi.fn().mockRejectedValue(new Error('failed')));
+  renderWidget(vi.fn<ReadLatency>().mockRejectedValue(new Error('failed')));
   expect((await screen.findByRole('alert')).textContent).toBe(en['latencyWidget.error']);
 });
 
 it('never calls a stale or maintenance reading current', async () => {
   const now = Date.now();
-  const data = {
+  const data: Awaited<ReturnType<ReadLatency>> = {
     generatedAt: now,
     range: '24h',
     target: {
@@ -76,7 +85,7 @@ it('never calls a stale or maintenance reading current', async () => {
       points: [{ start: now, p50: 0 }],
     },
   };
-  renderWidget(vi.fn().mockResolvedValue(data));
+  renderWidget(vi.fn<ReadLatency>().mockResolvedValue(data));
   expect(await screen.findByText(/Last valid reading/)).toBeTruthy();
   expect(screen.getByText('Maintenance')).toBeTruthy();
   expect(screen.getByText(en['latencyWidget.stale'])).toBeTruthy();

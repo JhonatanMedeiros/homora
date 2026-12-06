@@ -32,6 +32,7 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
         {t('incWidget.error')}
       </p>
     );
+  // oxlint-disable-next-line react/purity -- durations are measured from the time of this render
   const now = Date.now();
   const items = recentIncidents(reading.data.items, config, now);
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });

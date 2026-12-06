@@ -90,9 +90,9 @@ export function useAuthPage({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending.current) return;
-    const creating = !status?.configured;
-    setMismatch(creating && password !== confirmation);
-    if (creating && password !== confirmation) return;
+    const signingUp = !status?.configured;
+    setMismatch(signingUp && password !== confirmation);
+    if (signingUp && password !== confirmation) return;
     pending.current = true;
     setBusy(true);
     try {

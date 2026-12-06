@@ -53,13 +53,14 @@ it('keeps the previous value and reports an error when saving fails', async () =
 
 it('uploads and removes a monitoring certificate bundle', async () => {
   let certificates: { subject: string; validFrom: string; validTo: string }[] = [];
+  let uploaded: unknown;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       if (url !== '/api/monitoring/trust')
         return new Response(JSON.stringify({ allowPrivate: false }));
       if (init?.method === 'PUT') {
-        expect(JSON.parse(String(init.body))).toEqual({ bundle: 'test certificate' });
+        uploaded = JSON.parse(String(init.body));
         certificates = [
           {
             subject: 'CN=Example',
@@ -78,6 +79,7 @@ it('uploads and removes a monitoring certificate bundle', async () => {
   fireEvent.change(screen.getByLabelText('Certificate bundle'), { target: { files: [file] } });
   fireEvent.click(screen.getByRole('button', { name: 'Upload certificates' }));
   expect(await screen.findByText('CN=Example')).toBeTruthy();
+  expect(uploaded).toEqual({ bundle: 'test certificate' });
   fireEvent.click(screen.getByRole('button', { name: 'Remove certificates' }));
   await waitFor(() => expect(screen.queryByText('CN=Example')).toBeNull());
 });

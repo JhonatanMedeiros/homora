@@ -5,6 +5,7 @@ import { defaultSelection } from '@/features/workspace/home/details-props';
 const service = (id: number, pinned = false) => ({ id, pinned }) as Service;
 const services = [service(1), service(2, true), service(3), service(4)];
 const down = (item: Service) => item.id >= 3;
+const healthy = () => false;
 
 describe('defaultSelection', () => {
   it('prefers a problem nobody acknowledged', () => {
@@ -16,7 +17,6 @@ describe('defaultSelection', () => {
   });
 
   it('falls back to a favorite, then to the first service, then to nothing', () => {
-    const healthy = () => false;
     expect(defaultSelection(services, healthy, healthy)?.id).toBe(2);
     expect(defaultSelection([service(7)], healthy, healthy)?.id).toBe(7);
     expect(defaultSelection([], healthy, healthy)).toBeNull();

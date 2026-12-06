@@ -3,9 +3,27 @@ import { add, results, type Fixture } from './runtime.js';
 
 /* ---------------------------------------------------------------- suite: blocking */
 
+async function measureBlockingScenario(
+  session: Fixture['session'],
+  scenario: { name: string; run: () => Promise<unknown> },
+) {
+  await sleep(500);
+  const probe = startProbe(session, 10);
+  await sleep(200);
+  const op = await timeAsync(async () => scenario.run().catch(() => null));
+  await sleep(200);
+  const probed = await probe.stop();
+  return {
+    operação: scenario.name,
+    'duração ms': op.ms,
+    'maior parada da API ms': probed.maxStallMs,
+    'p99 sonda ms': probed.p99Ms,
+    sondas: probed.probes,
+  };
+}
+
 export async function suiteBlocking(fixture: Fixture) {
   const { server, session } = fixture;
-  const rows: Record<string, unknown>[] = [];
   const scenarios: { name: string; run: () => Promise<unknown> }[] = [
     {
       name: 'GET export json',
@@ -85,21 +103,26 @@ export async function suiteBlocking(fixture: Fixture) {
       },
     },
   ];
-  for (const scenario of scenarios) {
-    await sleep(500);
-    const probe = startProbe(session, 10);
-    await sleep(200);
-    const op = await timeAsync(async () => scenario.run().catch(() => null));
-    await sleep(200);
-    const probed = await probe.stop();
-    rows.push({
-      operação: scenario.name,
-      'duração ms': op.ms,
-      'maior parada da API ms': probed.maxStallMs,
-      'p99 sonda ms': probed.p99Ms,
-      sondas: probed.probes,
-    });
-  }
+  const [
+    exportJson,
+    exportYaml,
+    listServices,
+    uptimeAll,
+    createService,
+    loginOk,
+    loginWrong,
+    importPreview,
+  ] = scenarios;
+  const rows = [
+    await measureBlockingScenario(session, exportJson),
+    await measureBlockingScenario(session, exportYaml),
+    await measureBlockingScenario(session, listServices),
+    await measureBlockingScenario(session, uptimeAll),
+    await measureBlockingScenario(session, createService),
+    await measureBlockingScenario(session, loginOk),
+    await measureBlockingScenario(session, loginWrong),
+    await measureBlockingScenario(session, importPreview),
+  ];
   add({
     suite: 'blocking',
     title: 'Bloqueio do event loop — quanto a API para durante operações pesadas',

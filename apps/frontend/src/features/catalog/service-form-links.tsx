@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { LINK_NAME_MAX, LINK_URL_MAX, SERVICE_LINKS_MAX, type OpenTarget } from '@homora/shared';
@@ -29,18 +29,10 @@ const OPEN_VALUES: readonly OpenTarget[] = ['new-tab', 'same-tab'];
  */
 export function ServiceFormLinks({ value, onChange, types }: FormLinks) {
   const [open, setOpen] = useState(value.length > 0);
-  const [focusKey, setFocusKey] = useState<string | null>(null);
-  const urlInputs = useRef(new Map<string, HTMLInputElement>());
+  /** The row whose address field should be focused once it is on the page. */
+  const pendingFocus = useRef<string | null>(null);
   const count = value.length;
   const full = count >= SERVICE_LINKS_MAX;
-
-  useEffect(() => {
-    if (!focusKey) return;
-    urlInputs.current.get(focusKey)?.focus();
-    // Focus the new row once it exists, then forget it.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFocusKey(null);
-  }, [focusKey, value]);
 
   const patch = (key: string, next: Partial<LinkDraft>) =>
     onChange(value.map((item) => (item.key === key ? { ...item, ...next } : item)));
@@ -53,8 +45,8 @@ export function ServiceFormLinks({ value, onChange, types }: FormLinks) {
   const add = () => {
     if (full) return;
     const draft = emptyLinkDraft();
+    pendingFocus.current = draft.key;
     onChange([...value, draft]);
-    setFocusKey(draft.key);
   };
 
   return (
@@ -141,8 +133,9 @@ export function ServiceFormLinks({ value, onChange, types }: FormLinks) {
                   </div>
                   <Input
                     ref={(element) => {
-                      if (element) urlInputs.current.set(link.key, element);
-                      else urlInputs.current.delete(link.key);
+                      if (!element || pendingFocus.current !== link.key) return;
+                      element.focus();
+                      pendingFocus.current = null;
                     }}
                     type="url"
                     inputMode="url"

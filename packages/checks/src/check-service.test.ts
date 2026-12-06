@@ -6,16 +6,18 @@ import { readCertificate, tcpConnect } from './network-checks.js';
 import { authorizeDestination } from './network-policy.js';
 import { getAuthorizedResponse } from './network-request.js';
 
-vi.mock('./network-request.js', () => ({ getAuthorizedResponse: vi.fn() }));
+vi.mock('./network-request.js', () => ({
+  getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
+}));
 vi.mock('./network-policy.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-policy.js')>()),
-  authorizeDestination: vi.fn(),
+  authorizeDestination: vi.fn<typeof authorizeDestination>(),
 }));
 vi.mock('./network-checks.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-checks.js')>()),
-  readCertificate: vi.fn(),
+  readCertificate: vi.fn<typeof readCertificate>(),
 }));
-vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
+vi.mock('node:child_process', () => ({ execFile: vi.fn<typeof execFile>() }));
 
 const DAY = 86_400_000;
 const authorize = (address = '10.0.0.5') =>
@@ -26,6 +28,8 @@ const authorize = (address = '10.0.0.5') =>
 afterEach(() => vi.clearAllMocks());
 const respond = (body: string, status = 200) =>
   vi.mocked(getAuthorizedResponse).mockResolvedValue({ status, body });
+const read = (validTo: number, authorized = true, error: string | null = null) =>
+  vi.mocked(readCertificate).mockResolvedValue({ validTo, authorized, error, latencyMs: 30 });
 
 it('keyword: passes when the text is there and fails with content-mismatch when it is not', async () => {
   respond('<p>Status: ALL GOOD</p>');
@@ -120,7 +124,9 @@ it('supplies private trust only for HTTP and for TLS at private addresses', asyn
 });
 it('tcp: connects to the port of the URL through the destination policy', async () => {
   const server = net.createServer((socket) => socket.end());
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const { port } = server.address() as net.AddressInfo;
   authorize('127.0.0.1');
   try {
@@ -142,14 +148,12 @@ it('dns: succeeds when the name resolves and fails when the policy lookup does',
     httpStatus: null,
   });
   vi.mocked(authorizeDestination).mockRejectedValue(new Error('not found'));
-  await expect(checkService('https://nas.lan/', false, 'dns')).rejects.toThrow();
+  await expect(checkService('https://nas.lan/', false, 'dns')).rejects.toThrow('not found');
 });
 
 it('tls: separates valid, expiring, expired and untrusted certificates', async () => {
   authorize();
   const now = 1_800_000_000_000;
-  const read = (validTo: number, authorized = true, error: string | null = null) =>
-    vi.mocked(readCertificate).mockResolvedValue({ validTo, authorized, error, latencyMs: 30 });
   read(now + 60 * DAY);
   expect(await checkService('https://nas.lan/', false, 'tls', null, () => now)).toMatchObject({
     outcome: { status: 'available', reason: 'reachable' },

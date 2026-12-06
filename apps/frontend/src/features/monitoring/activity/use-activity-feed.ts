@@ -24,12 +24,13 @@ export function useActivityFeed(kind: 'all' | ActivityKind, outcome: 'all' | Act
   useEffect(() => {
     let active = true;
     void fetchPage().then((page) => {
-      if (!active) return;
+      if (!active) return null;
       setFailed(page === null);
       if (page) {
         setEvents(page.events);
         setNext(page.nextBefore);
       }
+      return null;
     });
     return () => {
       active = false;

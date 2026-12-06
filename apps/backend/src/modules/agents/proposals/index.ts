@@ -28,6 +28,11 @@ import { z } from 'zod';
 export { agentChangeSchema, AGENT_SCOPES };
 import { incidentAnnouncements, type IncidentProposalWrite } from './incident-announcements.js';
 export type { IncidentProposalWrite };
+const effect = (value: unknown) => {
+  const d = value as { kind?: unknown; change?: unknown } | null;
+  return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
+};
+
 export function createProposalService(
   sqlite: DatabaseSync,
   configuration = createServiceConfiguration(sqlite),
@@ -93,6 +98,13 @@ export function createProposalService(
         .get()?.n ?? 0;
     if (pending >= 100) throw new Error('Pending proposal limit reached');
   }
+  /** Only an identical probe already in place matters to a new one. */
+  const existingProbe = (name: string, address: string) =>
+    sqlite
+      .prepare(
+        'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
+      )
+      .all(name, address);
   // The trailing `null` keeps the hashes of pending proposals created before this change. An
   // incident note goes stale only if its incident goes away or changes state.
   const managedBaseHash = (change?: import('./managed-proposals.js').ManagedChange) =>
@@ -139,12 +151,7 @@ export function createProposalService(
                       .all(change.change.serviceId)
                   : change?.kind === 'probe'
                     ? change.change.op === 'create'
-                      ? // Only an identical probe already in place matters to a new one.
-                        sqlite
-                          .prepare(
-                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.name=? AND m.check_url=? ORDER BY m.id',
-                          )
-                          .all(change.change.probe.name, change.change.probe.address)
+                      ? existingProbe(change.change.probe.name, change.change.probe.address)
                       : sqlite
                           .prepare(
                             'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
@@ -170,10 +177,6 @@ export function createProposalService(
    */
   function findDuplicate(diff: unknown, baseHash: string, baseVersion?: number) {
     if (batchContext.currentBatchId) return null;
-    const effect = (value: unknown) => {
-      const d = value as { kind?: unknown; change?: unknown } | null;
-      return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
-    };
     const wanted = effect(diff);
     const rows = orm
       .select({

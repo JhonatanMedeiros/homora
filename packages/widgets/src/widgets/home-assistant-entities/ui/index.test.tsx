@@ -6,6 +6,8 @@ import { defaultConfig, type Config } from '../definition.js';
 import { en } from '../messages.js';
 import { widgetUI } from './index.js';
 
+type ReadSource = NonNullable<WidgetHost['readSource']>;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -48,9 +50,9 @@ it('shows selected entity states and timestamps, including per-entity missing re
     fetchedAt: 1,
     stale: false,
   };
-  const readSource: NonNullable<WidgetHost['readSource']> = vi.fn(
+  const readSource = vi.fn<ReadSource>(
     async <T,>(_contract: string, _params: WidgetSourceParams, _signal: AbortSignal) => data as T,
-  );
+  ) as ReadSource;
   show({ entities: ['sensor.temperature', 'light.living_room'] }, { connectionId: 7, readSource });
   expect(await screen.findByText('21.5')).toBeTruthy();
   expect(screen.getByText('Not found')).toBeTruthy();
@@ -67,7 +69,7 @@ it('shows selected entity states and timestamps, including per-entity missing re
 });
 
 it('marks cached data stale and shows errors when no result is available', async () => {
-  const readSource: NonNullable<WidgetHost['readSource']> = vi.fn(
+  const readSource = vi.fn<ReadSource>(
     async <T,>() =>
       ({
         entities: [
@@ -76,15 +78,15 @@ it('marks cached data stale and shows errors when no result is available', async
         fetchedAt: 1,
         stale: true,
       }) as T,
-  );
+  ) as ReadSource;
   show({ entities: ['sensor.temperature'] }, { connectionId: 2, readSource });
   expect(await screen.findByText('21.5')).toBeTruthy();
   expect(screen.getByText('Showing the last successful reading.')).toBeTruthy();
 
   cleanup();
-  const failedRead: NonNullable<WidgetHost['readSource']> = vi.fn(async () => {
+  const failedRead = vi.fn<ReadSource>(async () => {
     throw new Error('unavailable');
-  });
+  }) as ReadSource;
   show({ entities: ['sensor.temperature'] }, { connectionId: 2, readSource: failedRead });
   expect(await screen.findByRole('alert')).toBeTruthy();
 });
@@ -97,7 +99,7 @@ it('requires a Home Assistant connection', () => {
 });
 
 it('exposes an accessible entity editor and prevents invalid configuration saves', () => {
-  const onChange = vi.fn();
+  const onChange = vi.fn<(config: unknown) => void>();
   const Editor = widgetUI.Editor;
   render(
     <WidgetHostProvider value={{ locale: 'en', t: (key) => en[key as keyof typeof en] ?? key }}>

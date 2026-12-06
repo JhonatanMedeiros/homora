@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 it('adds a normalised tag on Enter, ignores duplicates and removes with the button', () => {
   setLocale('en');
-  const onChange = vi.fn();
+  const onChange = vi.fn<() => void>();
   render(<TagInput id="t" value={['prod']} onChange={onChange} />);
   const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: ' Media Server ' } });

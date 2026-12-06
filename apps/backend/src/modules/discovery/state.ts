@@ -46,13 +46,26 @@ export const pushStateSchema = z
 type Actor = { id: string; ipAddress: string };
 type Local = { snapshot: DockerStateSnapshot | null; readAt: number };
 
+function stored(payload: string | null): DockerStateSnapshot | null {
+  if (payload === null) return null;
+  try {
+    const parsed = pushStateSchema.safeParse(JSON.parse(payload));
+    if (!parsed.success) return null;
+    const { containers, truncated, incomplete } = parsed.data;
+    return { containers, truncated, incomplete };
+  } catch {
+    // A stored reading that is not valid JSON counts as no reading.
+    return null;
+  }
+}
+
 /**
  * Opt-in, read-only container state (ADR 0036): the local source is read on demand, remote agents
  * push theirs. Only the latest reading is kept, and nothing is read or stored while a source is off.
  */
 export function createDockerState(
   sqlite: DatabaseSync,
-  source: DockerSource | undefined,
+  source?: DockerSource,
   now: () => number = Date.now,
 ) {
   let cached: Local | undefined;
@@ -130,19 +143,6 @@ export function createDockerState(
       .where(eq(dockerPushSources.revoked, false))
       .orderBy(asc(dockerPushSources.name))
       .all();
-
-  function stored(payload: string | null): DockerStateSnapshot | null {
-    if (payload === null) return null;
-    try {
-      const parsed = pushStateSchema.safeParse(JSON.parse(payload));
-      if (!parsed.success) return null;
-      const { containers, truncated, incomplete } = parsed.data;
-      return { containers, truncated, incomplete };
-    } catch {
-      // A stored reading that is not valid JSON counts as no reading.
-      return null;
-    }
-  }
 
   return {
     settings() {

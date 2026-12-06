@@ -32,46 +32,50 @@ export function serializeConfiguration(
     ...(settings.pages && settings.pages.length > 0 ? { pages: settings.pages } : {}),
     ...(settings.widgets?.length ? { widgets: settings.widgets } : {}),
     ...(settings.summaryLayouts?.length ? { summaryLayouts: settings.summaryLayouts } : {}),
-    groups: names.map((name) => ({
-      name,
-      ...(groups.find((group) => group.name === name)?.columns
-        ? { columns: groups.find((group) => group.name === name)?.columns }
-        : {}),
-      ...(groups.find((group) => group.name === name)?.page
-        ? { page: groups.find((group) => group.name === name)?.page }
-        : {}),
-      services: services
-        .filter((service) => service.category === name)
-        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.name.localeCompare(b.name))
-        .map((service) => ({
-          name: service.name,
-          url: service.url,
-          ...(service.alias ? { alias: service.alias } : {}),
-          ...(service.description ? { description: service.description } : {}),
-          ...(service.icon ? { icon: service.icon } : {}),
-          ...(service.allowPrivate ? { allowPrivate: true } : {}),
-          ...(service.openTarget === 'same-tab' ? { openTarget: 'same-tab' } : {}),
-          ...(service.pinned ? { pinned: true } : {}),
-          ...(service.checkType && service.checkType !== 'http'
-            ? { check: service.checkType }
-            : {}),
-          ...(service.expectedStatus ? { expectedStatus: service.expectedStatus } : {}),
-          ...(service.checkUrl ? { checkUrl: service.checkUrl } : {}),
-          ...(service.checkPath ? { checkPath: service.checkPath } : {}),
-          ...(service.checkMatch ? { checkMatch: service.checkMatch } : {}),
-          ...(service.checkInterval ? { interval: service.checkInterval } : {}),
-          ...(service.links?.length
-            ? {
-                links: service.links.map((link) => ({
-                  url: link.url,
-                  ...(link.name ? { name: link.name } : {}),
-                  ...(link.openTarget ? { openTarget: link.openTarget } : {}),
-                  ...(link.type ? { type: { name: link.type.name, color: link.type.color } } : {}),
-                })),
-              }
-            : {}),
-        })),
-    })),
+    groups: names.map((name) => {
+      const group = groups.find((item) => item.name === name);
+      return Object.assign(
+        { name },
+        group?.columns ? { columns: group.columns } : {},
+        group?.page ? { page: group.page } : {},
+        {
+          services: services
+            .filter((service) => service.category === name)
+            .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.name.localeCompare(b.name))
+            .map((service) =>
+              Object.assign(
+                { name: service.name, url: service.url },
+                service.alias ? { alias: service.alias } : {},
+                service.description ? { description: service.description } : {},
+                service.icon ? { icon: service.icon } : {},
+                service.allowPrivate ? { allowPrivate: true } : {},
+                service.openTarget === 'same-tab' ? { openTarget: 'same-tab' as const } : {},
+                service.pinned ? { pinned: true } : {},
+                service.checkType && service.checkType !== 'http'
+                  ? { check: service.checkType }
+                  : {},
+                service.expectedStatus ? { expectedStatus: service.expectedStatus } : {},
+                service.checkUrl ? { checkUrl: service.checkUrl } : {},
+                service.checkPath ? { checkPath: service.checkPath } : {},
+                service.checkMatch ? { checkMatch: service.checkMatch } : {},
+                service.checkInterval ? { interval: service.checkInterval } : {},
+                service.links?.length
+                  ? {
+                      links: service.links.map((link) => ({
+                        url: link.url,
+                        ...(link.name ? { name: link.name } : {}),
+                        ...(link.openTarget ? { openTarget: link.openTarget } : {}),
+                        ...(link.type
+                          ? { type: { name: link.type.name, color: link.type.color } }
+                          : {}),
+                      })),
+                    }
+                  : {},
+              ),
+            ),
+        },
+      );
+    }),
   };
   return format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringify(document);
 }

@@ -60,13 +60,13 @@ const deviceIcon = (icon = '') =>
 const OPTIONAL: Partial<DeviceServiceStatus>[] = [{ links: [] }, { icon: '' }, { url: null }];
 
 function withinLimit(status: DeviceStatus): DeviceStatus {
-  let result = status;
+  const result: DeviceStatus = {
+    ...status,
+    services: status.services.map((service) => ({ ...service })),
+  };
   for (const without of OPTIONAL) {
     if (Buffer.byteLength(JSON.stringify(result)) <= DEVICE_STATUS_MAX_BYTES) break;
-    result = {
-      ...result,
-      services: result.services.map((service) => ({ ...service, ...without })),
-    };
+    for (const service of result.services) Object.assign(service, without);
   }
   return result;
 }
@@ -84,7 +84,6 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
   const groups = sources.groups
     .filter((group) => used.has(group.name))
     // `filter` returned a new array, so sorting it in place changes nothing else.
-    // oxlint-disable-next-line unicorn/no-array-sort
     .sort((a, b) => rank(a.pageId) - rank(b.pageId) || a.position - b.position);
   const groupIds = new Map(groups.map((group) => [group.name, group.id]));
 
@@ -117,7 +116,6 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
       };
     })
     // `map` returned a new array, so sorting it in place changes nothing else.
-    // oxlint-disable-next-line unicorn/no-array-sort
     .sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name));
   const count = (status: Availability) => rows.filter((row) => row.status === status).length;
   return withinLimit({

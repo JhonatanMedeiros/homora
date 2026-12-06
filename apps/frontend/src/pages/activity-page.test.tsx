@@ -23,7 +23,7 @@ const event = (id: number): ActivityEvent => ({
 });
 
 const stubFetch = (pages: { events: ActivityEvent[]; nextBefore: number | null }[]) => {
-  const fetchMock = vi.fn(async () => {
+  const fetchMock = vi.fn<() => Promise<unknown>>(async () => {
     const page = pages.shift() ?? { events: [], nextBefore: null };
     return new Response(JSON.stringify(page), { status: 200 });
   });

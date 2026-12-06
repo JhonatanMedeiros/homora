@@ -26,10 +26,10 @@ function renderDialog(draft: WidgetDraft) {
       pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
       busy={false}
       error=""
-      onChange={vi.fn()}
-      onChoose={vi.fn()}
-      onSubmit={vi.fn()}
-      onClose={vi.fn()}
+      onChange={vi.fn<(draft: WidgetDraft) => void>()}
+      onChoose={vi.fn<(chosen: boolean) => void>()}
+      onSubmit={vi.fn<() => void>()}
+      onClose={vi.fn<() => void>()}
     />,
   );
 }
@@ -87,10 +87,10 @@ it('shows an incomplete hint in the preview until required options are valid', (
       pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
       busy={false}
       error=""
-      onChange={vi.fn()}
-      onChoose={vi.fn()}
-      onSubmit={vi.fn()}
-      onClose={vi.fn()}
+      onChange={vi.fn<(draft: WidgetDraft) => void>()}
+      onChoose={vi.fn<(chosen: boolean) => void>()}
+      onSubmit={vi.fn<() => void>()}
+      onClose={vi.fn<() => void>()}
     />,
   );
 
@@ -115,10 +115,10 @@ it('shows validation instead of a save error and retains real save errors for va
     pages: [{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }],
     busy: false,
     error: 'Could not save widgets. Try again.',
-    onChange: vi.fn(),
-    onChoose: vi.fn(),
-    onSubmit: vi.fn(),
-    onClose: vi.fn(),
+    onChange: vi.fn<(draft: WidgetDraft) => void>(),
+    onChoose: vi.fn<(chosen: boolean) => void>(),
+    onSubmit: vi.fn<() => void>(),
+    onClose: vi.fn<() => void>(),
   };
   const { rerender } = render(<PageWidgetDialog {...props} draft={draft} />);
   expect(

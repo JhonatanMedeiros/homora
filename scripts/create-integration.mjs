@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 
 /** Create only a new integration directory. Registration remains a deliberate review step. */
 export async function createIntegration(root, id, kind) {
@@ -22,7 +21,7 @@ export async function createIntegration(root, id, kind) {
       ? `import type { IntegrationManifest } from '../../integration-manifest.js';\nimport { urlField } from '../fields.js';\n\n// TODO: replace the illustrative endpoint, response and display before registration.\nexport const ${symbol}: IntegrationManifest = {\n  kind: 'manifest',\n${identity}\n  auth: { type: 'none' },\n  requests: [{ id: 'summary', path: '/example' }],\n  extract: [{ op: 'pick', out: 'name', path: ['name'], type: 'string', maxLength: 128 }],\n  display: { summary: { text: '{name}' }, stats: [{ label: 'Name', value: '{name}' }] },\n};\n`
       : `import type { CodeDefinition } from '../../integration-manifest.js';\nimport { urlField } from '../fields.js';\n\n// TODO: describe the real fields and capabilities before registration.\nexport const ${symbol}: CodeDefinition = {\n  kind: 'code',\n${identity}\n  display: 'custom',\n};\n`;
   const fixture = {
-    _source: {
+    source: {
       kind: 'illustrative',
       docs: 'TODO: link to official documentation or describe a sanitized live recording',
       note: 'Placeholder only; replace with a sourced, sanitized response before registration.',
@@ -80,12 +79,12 @@ export async function createIntegration(root, id, kind) {
   return target;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const [, , id, kind] = process.argv;
   try {
     if (!id || !kind || process.argv.length !== 4)
       throw new Error('Usage: pnpm integration:create <id> <manifest|code>');
-    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const root = resolve(import.meta.dirname, '..');
     const target = await createIntegration(root, id, kind);
     console.log(`Created ${target}. Follow its README before registering the integration.`);
   } catch (error) {

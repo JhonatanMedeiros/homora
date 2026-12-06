@@ -20,7 +20,7 @@ type Props = {
 
 /** Create or edit a widget; the connection is chosen on creation and fixed afterwards. */
 export function WidgetDialog({ form, items, cards, busy, onChange, onSubmit, onClose }: Props) {
-  const editing = form?.id != null;
+  const editing = form?.id !== null && form?.id !== undefined;
   return (
     <ResponsiveDialog
       open={form !== null}

@@ -32,8 +32,11 @@ test('creates unregistered manifest and code skeletons without overwriting', asy
       await readFile(join(code, 'integration.json.example'), 'utf8'),
       /createRegistration/,
     );
-    for (const id of ['../outside', 'x', 'a/b', 'a--b', 'Upper'])
-      await assert.rejects(createIntegration(root, id, 'manifest'));
+    await assert.rejects(createIntegration(root, '../outside', 'manifest'));
+    await assert.rejects(createIntegration(root, 'x', 'manifest'));
+    await assert.rejects(createIntegration(root, 'a/b', 'manifest'));
+    await assert.rejects(createIntegration(root, 'a--b', 'manifest'));
+    await assert.rejects(createIntegration(root, 'Upper', 'manifest'));
     await assert.rejects(createIntegration(root, 'valid-name', 'invalid'));
   } finally {
     await rm(root, { recursive: true, force: true });

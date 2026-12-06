@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { authorizeDestination, isPrivateDestination } from './network-policy.js';
 
+type Lookup = (hostname: string) => Promise<{ address: string; family: number }[]>;
+
 it.each([
   ['10.0.0.1', true],
   ['172.31.0.1', true],
@@ -17,14 +19,19 @@ it.each([
 
 const policy = { origins: ['https://service.example:443'], allowPrivate: true };
 it('requires exact origin, without credentials or unsafe schemes', async () => {
-  const dns = vi.fn(async () => [{ address: '10.0.0.2', family: 4 as const }]);
-  for (const url of [
-    'https://evil.example',
-    'http://service.example',
-    'https://x@service.example',
-    'file:///etc/passwd',
-  ])
-    await expect(authorizeDestination(url, policy, dns)).rejects.toThrow();
+  const dns = vi.fn<Lookup>(async () => [{ address: '10.0.0.2', family: 4 as const }]);
+  await Promise.all(
+    (
+      [
+        ['https://evil.example', 'Unauthorized destination.'],
+        ['http://service.example', 'Unauthorized destination.'],
+        ['https://x@service.example', 'Invalid destination.'],
+        ['file:///etc/passwd', 'Invalid destination.'],
+      ] as const
+    ).map(async ([url, message]) => {
+      await expect(authorizeDestination(url, policy, dns)).rejects.toThrow(message);
+    }),
+  );
   expect(dns).not.toHaveBeenCalled();
   await expect(
     authorizeDestination('https://service.example/api', policy, dns),
@@ -70,7 +77,7 @@ it('requires explicit permission for private destinations and rejects mixed DNS'
       privateAddress,
       { address: '169.254.169.254', family: 4 },
     ]),
-  ).rejects.toThrow();
+  ).rejects.toThrow('Destination points to disallowed address.');
 });
 
 it('rejects DNS response mixing public and private address even with opt-in', async () => {
@@ -79,7 +86,7 @@ it('rejects DNS response mixing public and private address even with opt-in', as
       { address: '203.0.113.10', family: 4 },
       { address: '192.168.0.5', family: 4 },
     ]),
-  ).rejects.toThrow();
+  ).rejects.toThrow('Destination points to disallowed address.');
 });
 
 it('allows public IPv4-mapped address after classification as IPv4', async () => {
@@ -92,13 +99,15 @@ it('allows public IPv4-mapped address after classification as IPv4', async () =>
 
 it('returns already authorized IP for connection without second DNS resolution', async () => {
   const dns = vi
-    .fn()
+    .fn<Lookup>()
     .mockResolvedValueOnce([{ address: '10.0.0.1', family: 4 }])
     .mockResolvedValueOnce([{ address: '127.0.0.1', family: 4 }]);
   const target = await authorizeDestination('https://service.example/api', policy, dns);
   expect(target.address).toEqual({ address: '10.0.0.1', family: 4 });
   expect(dns).toHaveBeenCalledTimes(1);
-  await expect(authorizeDestination('https://service.example/api', policy, dns)).rejects.toThrow();
+  await expect(authorizeDestination('https://service.example/api', policy, dns)).rejects.toThrow(
+    'Destination points to disallowed address.',
+  );
 });
 
 it('authorizes SMTP hosts with the shared all-address and private-network rules', async () => {

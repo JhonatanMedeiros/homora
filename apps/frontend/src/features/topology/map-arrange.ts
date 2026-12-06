@@ -67,16 +67,17 @@ export function moveContainer(
   id: string,
   dx: number,
   dy: number,
-  offset: { x: number; y: number } = { x: 0, y: 0 },
+  offset?: { x: number; y: number },
 ): MapPositions {
+  const shift = offset ?? { x: 0, y: 0 };
   return Object.fromEntries(
     layout.containers.map((container) => {
       const own = container.id === id;
       return [
         container.id,
         {
-          x: Math.max(0, Math.round(container.x + offset.x + (own ? dx : 0))),
-          y: Math.max(0, Math.round(container.y + offset.y + (own ? dy : 0))),
+          x: Math.max(0, Math.round(container.x + shift.x + (own ? dx : 0))),
+          y: Math.max(0, Math.round(container.y + shift.y + (own ? dy : 0))),
         },
       ];
     }),

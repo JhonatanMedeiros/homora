@@ -12,6 +12,16 @@ import { SettingsGroup } from '@/components/setting-row';
 import { monitoring, type MonitoringTrust as Trust } from '@homora/contracts';
 import { api } from '@/lib/api-client';
 
+function listedCertificates(certificates: Trust['certificates']) {
+  const seen = new Map<string, number>();
+  return certificates.map((certificate) => {
+    const base = `${certificate.subject}\n${certificate.validFrom}\n${certificate.validTo}`;
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { certificate, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
+
 export function MonitoringTrustSettings() {
   const [trust, setTrust] = useState<Trust | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -63,8 +73,8 @@ export function MonitoringTrustSettings() {
             <AlertDescription>{error || t('settings.trust.invalid')}</AlertDescription>
           </Alert>
         )}
-        {trust?.certificates?.map((certificate, index) => (
-          <div key={`${certificate.subject}-${index}`} className="text-sm">
+        {listedCertificates(trust?.certificates ?? []).map(({ certificate, key }) => (
+          <div key={key} className="text-sm">
             <p className="break-all">{certificate.subject}</p>
             <p className="text-muted-foreground">
               {t('settings.trust.validity', {

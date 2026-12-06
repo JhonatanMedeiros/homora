@@ -4,7 +4,8 @@ import { round } from './common.js';
 
 /* ---------------------------------------------------------------- process sampling */
 
-const CLOCK_TICKS = 100; // sysconf(_SC_CLK_TCK) on Linux is 100 everywhere that matters here.
+// sysconf(_SC_CLK_TCK) on Linux is 100 everywhere that matters here.
+const CLOCK_TICKS = 100;
 
 export type ProcSample = { t: number; rssMb: number; cpuTicks: number; fds: number };
 

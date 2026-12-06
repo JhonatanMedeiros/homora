@@ -45,17 +45,17 @@ function panel(account: OidcAccount, overrides: Partial<OidcActions> = {}) {
   const actions: OidcActions = {
     account,
     loadFailed: false,
-    reload: vi.fn(),
-    link: vi.fn().mockResolvedValue(true),
-    unlink: vi.fn().mockResolvedValue(true),
-    save: vi.fn().mockResolvedValue(true),
-    setPreferences: vi.fn().mockResolvedValue(true),
-    discardDraft: vi.fn().mockResolvedValue(true),
-    remove: vi.fn().mockResolvedValue(true),
-    test: vi.fn().mockResolvedValue(true),
+    reload: vi.fn<OidcActions['reload']>(),
+    link: vi.fn<OidcActions['link']>().mockResolvedValue(true),
+    unlink: vi.fn<OidcActions['unlink']>().mockResolvedValue(true),
+    save: vi.fn<OidcActions['save']>().mockResolvedValue(true),
+    setPreferences: vi.fn<OidcActions['setPreferences']>().mockResolvedValue(true),
+    discardDraft: vi.fn<OidcActions['discardDraft']>().mockResolvedValue(true),
+    remove: vi.fn<OidcActions['remove']>().mockResolvedValue(true),
+    test: vi.fn<OidcActions['test']>().mockResolvedValue(true),
     ...overrides,
   };
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   render(<OidcPanel oidc={actions} onChanged={onChanged} />);
   return { actions, onChanged };
 }
@@ -88,7 +88,7 @@ it('saves a draft until the client ID and secret are filled in', async () => {
 
 it('keeps the saved secret for the same issuer and asks to confirm a new one', async () => {
   const save = vi
-    .fn()
+    .fn<OidcActions['save']>()
     .mockResolvedValueOnce({ error: 'confirm', code: 'oidc-confirm-issuer' })
     .mockResolvedValue(true);
   const { onChanged } = panel(saved, { save });

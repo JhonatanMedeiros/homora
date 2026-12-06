@@ -1,19 +1,27 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { WidgetHostProvider } from '../../../ui/host.js';
+import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import { defaultCertificateConfig } from '../definition.js';
 import { en, ptBR } from '../messages.js';
 import { CertificateView } from './index.js';
+
+type MonitoringApi = NonNullable<WidgetHost['monitoring']>;
+type ReadCertificates = NonNullable<MonitoringApi['readCertificates']>;
+type OpenMonitor = NonNullable<WidgetHost['openMonitor']>;
+
+const tStale = (key: string) => en[key as keyof typeof en] ?? key;
+const tEmpty = (key: string) => en[key as keyof typeof en] ?? key;
+const tError = (key: string) => en[key as keyof typeof en] ?? key;
 
 afterEach(cleanup);
 it.each([
   ['en', en],
   ['pt-BR', ptBR],
 ] as const)('shows prior readings and opens service details in %s', async (locale, messages) => {
-  const openMonitor = vi.fn();
+  const openMonitor = vi.fn<OpenMonitor>();
   const now = Date.now();
-  const readCertificates = vi.fn().mockResolvedValue({
+  const readCertificates = vi.fn<ReadCertificates>().mockResolvedValue({
     generatedAt: now,
     total: 6,
     missingFilter: false,
@@ -39,7 +47,11 @@ it.each([
         locale,
         t,
         openMonitor,
-        monitoring: { readCertificates, readSummary: vi.fn(), readScopes: vi.fn() },
+        monitoring: {
+          readCertificates,
+          readSummary: vi.fn<MonitoringApi['readSummary']>(),
+          readScopes: vi.fn<MonitoringApi['readScopes']>(),
+        },
       }}
     >
       <CertificateView config={defaultCertificateConfig} />
@@ -73,20 +85,23 @@ it('keeps failed refreshes marked stale and updates after renewal', async () => 
     items: [{ ...item, expiresAt }],
   });
   const readCertificates = vi
-    .fn()
+    .fn<ReadCertificates>()
     .mockResolvedValueOnce(data(item.expiresAt))
     .mockRejectedValueOnce(new Error('unavailable'))
     .mockImplementation(async () => data(Date.now() + 90 * 86_400_000));
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
   try {
     await act(async () => {
       render(
         <WidgetHostProvider
           value={{
             locale: 'en',
-            t,
-            openMonitor: vi.fn(),
-            monitoring: { readCertificates, readSummary: vi.fn(), readScopes: vi.fn() },
+            t: tStale,
+            openMonitor: vi.fn<OpenMonitor>(),
+            monitoring: {
+              readCertificates,
+              readSummary: vi.fn<MonitoringApi['readSummary']>(),
+              readScopes: vi.fn<MonitoringApi['readScopes']>(),
+            },
           }}
         >
           <CertificateView config={defaultCertificateConfig} />
@@ -121,17 +136,16 @@ it.each([
     { generatedAt: Date.now(), total: 0, missingFilter: true, items: [] },
     en['certificate.missing'],
   ],
-] as const)('distinguishes %s from failure', async (_name, data, expected) => {
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
+])('distinguishes %s from failure', async (_name, data, expected) => {
   render(
     <WidgetHostProvider
       value={{
         locale: 'en',
-        t,
+        t: tEmpty,
         monitoring: {
-          readCertificates: vi.fn().mockResolvedValue(data),
-          readSummary: vi.fn(),
-          readScopes: vi.fn(),
+          readCertificates: vi.fn<ReadCertificates>().mockResolvedValue(data),
+          readSummary: vi.fn<MonitoringApi['readSummary']>(),
+          readScopes: vi.fn<MonitoringApi['readScopes']>(),
         },
       }}
     >
@@ -142,16 +156,15 @@ it.each([
 });
 
 it('shows an error when the initial source request fails', async () => {
-  const t = (key: string) => en[key as keyof typeof en] ?? key;
   render(
     <WidgetHostProvider
       value={{
         locale: 'en',
-        t,
+        t: tError,
         monitoring: {
-          readCertificates: vi.fn().mockRejectedValue(new Error('unavailable')),
-          readSummary: vi.fn(),
-          readScopes: vi.fn(),
+          readCertificates: vi.fn<ReadCertificates>().mockRejectedValue(new Error('unavailable')),
+          readSummary: vi.fn<MonitoringApi['readSummary']>(),
+          readScopes: vi.fn<MonitoringApi['readScopes']>(),
         },
       }}
     >

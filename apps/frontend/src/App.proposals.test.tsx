@@ -25,22 +25,24 @@ it('shows pending proposals in clear language and approves with a single click',
       }),
     },
   ];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-    if (url === '/api/agents')
-      return {
-        ok: true,
-        json: async () => [
-          { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
-        ],
-      };
-    if (url === '/api/proposals') return { ok: true, json: async () => proposals };
-    if (url === '/api/proposals/p1/review' && init?.method === 'POST')
-      return { ok: true, json: async () => ({}) };
-    if (url === '/api/connections') return { ok: true, json: async () => [] };
-    return { ok: true, json: async () => [] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/agents')
+        return {
+          ok: true,
+          json: async () => [
+            { id: 'a1', name: 'Assistente', scopes: '["services:read"]', revokedAt: null },
+          ],
+        };
+      if (url === '/api/proposals') return { ok: true, json: async () => proposals };
+      if (url === '/api/proposals/p1/review' && init?.method === 'POST')
+        return { ok: true, json: async () => ({}) };
+      if (url === '/api/connections') return { ok: true, json: async () => [] };
+      return { ok: true, json: async () => [] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   await screen.findByRole('heading', { name: 'Tudo em seu lugar.' });
@@ -98,6 +100,9 @@ it('does not treat unauthorized private network as service down', async () => {
   expect(screen.getByText(/1 serviço sem monitoramento/)).toBeTruthy();
 });
 
+const line = (text: string) =>
+  screen.getByText((_, node) => node?.tagName === 'SPAN' && node.textContent === text);
+
 it('shows before and after of an update proposal', async () => {
   window.history.replaceState(null, '', '/services');
   vi.stubGlobal(
@@ -154,8 +159,6 @@ it('shows before and after of an update proposal', async () => {
   );
   expect(await screen.findByRole('heading', { name: 'Alterar “Jellyfin”' })).toBeTruthy();
   // The part that changed is emphasized, so a line is matched by its whole text.
-  const line = (text: string) =>
-    screen.getByText((_, node) => node?.tagName === 'SPAN' && node.textContent === text);
   expect(line('−Antes:http://antigo.local:8096/')).toBeTruthy();
   expect(line('+Depois:http://novo.local:8096/')).toBeTruthy();
   expect(screen.getByText('2 campos continuam iguais.')).toBeTruthy();

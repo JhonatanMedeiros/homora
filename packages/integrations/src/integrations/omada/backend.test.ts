@@ -81,6 +81,50 @@ const devicePages =
     return { status: 200, body: page(rows, total, current) };
   };
 const unavailableDash = '—';
+const id = (n: number) => `s${String(n).padStart(23, '0')}`;
+const listing =
+  (total: number) =>
+  (path: string): Response | undefined => {
+    if (kind(path) !== 'sites') return undefined;
+    const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
+    const rows = Array.from({ length: total }, (_, i) => ({ siteId: id(i) })).slice(
+      (current - 1) * 50,
+      current * 50,
+    );
+    return { status: 200, body: page(rows, total, current) };
+  };
+const collection = (clientStatEnable: unknown, clientsDataEnable: unknown): Response => ({
+  status: 200,
+  body: envelope({ clientStatEnable, clientsDataEnable }),
+});
+const clients = (total: number, wired: number, wireless: number): Response => ({
+  status: 200,
+  body: envelope({
+    totalRows: total,
+    currentPage: 1,
+    currentSize: 1,
+    data: total ? [{}] : [],
+    clientStat: { total, wired, wireless },
+  }),
+});
+const moving = (path: string): Response | undefined => {
+  if (kind(path) !== 'devices') return undefined;
+  const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
+  const rows = Array.from({ length: 50 }, (_, i) => device(i + (current - 1) * 50));
+  return { status: 200, body: page(rows, current === 1 ? 100 : 101, current) };
+};
+const t = (key: string) => key;
+const deviceGroup = (connected: number, total: number, unknown = 0) => ({
+  total,
+  connected,
+  disconnected: total - connected - unknown,
+  pending: 0,
+  heartbeatMissed: 0,
+  isolated: 0,
+  unknown,
+});
+const find = (stats: { label: string; value: string }[] | null, label: string) =>
+  stats?.find((stat) => stat.label === label)?.value;
 
 describe('requests', () => {
   it('uses only GET paths built from validated IDs, with required paging and a bounded window', async () => {
@@ -125,18 +169,6 @@ describe('site selection', () => {
     expect(calls).toHaveLength(1);
   });
   it('finds the site on a later page and refuses to guess when the list exceeds the ceiling', async () => {
-    const id = (n: number) => `s${String(n).padStart(23, '0')}`;
-    const listing =
-      (total: number) =>
-      (path: string): Response | undefined => {
-        if (kind(path) !== 'sites') return undefined;
-        const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
-        const rows = Array.from({ length: total }, (_, i) => ({ siteId: id(i) })).slice(
-          (current - 1) * 50,
-          current * 50,
-        );
-        return { status: 200, body: page(rows, total, current) };
-      };
     const found = setup(listing(120));
     await expect(found.adapter.collect({ ...config, siteId: id(110) })).resolves.toBeTruthy();
     const capped = setup(listing(1500));
@@ -146,39 +178,38 @@ describe('site selection', () => {
     expect(capped.calls.filter((path) => kind(path) === 'sites')).toHaveLength(20);
   });
   it('rejects malformed site lists', async () => {
-    for (const body of [page([{ siteId: 'bad id' }]), page([{}]), page([], 3), envelope({}, 5)]) {
-      const { adapter } = setup({ sites: { status: 200, body } });
-      await expect(adapter.collect(config)).rejects.toThrow('Could not query Omada.');
+    const bodies = [page([{ siteId: 'bad id' }]), page([{}]), page([], 3), envelope({}, 5)];
+    const errors = await Promise.all(
+      bodies.map((body) =>
+        setup({ sites: { status: 200, body } })
+          .adapter.collect(config)
+          .catch((error: unknown) => error),
+      ),
+    );
+    for (const error of errors) {
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toBe('Could not query Omada.');
     }
   });
 });
 
 describe('clients and collection state', () => {
-  const collection = (clientStatEnable: unknown, clientsDataEnable: unknown): Response => ({
-    status: 200,
-    body: envelope({ clientStatEnable, clientsDataEnable }),
-  });
-  const clients = (total: number, wired: number, wireless: number): Response => ({
-    status: 200,
-    body: envelope({
-      totalRows: total,
-      currentPage: 1,
-      currentSize: 1,
-      data: total ? [{}] : [],
-      clientStat: { total, wired, wireless },
-    }),
-  });
   it('shows a legitimate zero only when collection is verified enabled', async () => {
     const data = await setup({ clients: clients(0, 0, 0) }).adapter.collect(config);
     expect(data.clients).toEqual({ total: 0, wired: 0, wireless: 0 });
     expect(data.clientCollection).toBe('enabled');
   });
   it('reports disabled collection as unavailable, even with a zero or nonzero count', async () => {
-    for (const stat of [clients(0, 0, 0), clients(4, 1, 3)]) {
-      const data = await setup({
-        clients: stat,
-        collection: collection(false, false),
-      }).adapter.collect(config);
+    const stats = [clients(0, 0, 0), clients(4, 1, 3)];
+    const observed = await Promise.all(
+      stats.map((stat) =>
+        setup({
+          clients: stat,
+          collection: collection(false, false),
+        }).adapter.collect(config),
+      ),
+    );
+    for (const data of observed) {
       expect(data.clients).toBeNull();
       expect(data.clientCollection).toBe('disabled');
       expect(data.unavailable.clients).toBe('collection-disabled');
@@ -194,29 +225,39 @@ describe('clients and collection state', () => {
       { status: 200, body: { errorCode: -1 } },
       collection(true, false),
     ];
-    for (const response of unreadable) {
-      const zero = await setup({ clients: clients(0, 0, 0), collection: response }).adapter.collect(
-        config,
-      );
+    const outcomes = await Promise.all(
+      unreadable.map(async (response) => {
+        const zero = await setup({
+          clients: clients(0, 0, 0),
+          collection: response,
+        }).adapter.collect(config);
+        const some = await setup({
+          clients: clients(2, 1, 1),
+          collection: response,
+        }).adapter.collect(config);
+        return { zero, some };
+      }),
+    );
+    for (const { zero, some } of outcomes) {
       expect(zero.clientCollection).toBe('unknown');
       expect(zero.clients).toBeNull();
       expect(zero.unavailable.clients).toBe('collection-unknown');
-      const some = await setup({ clients: clients(2, 1, 1), collection: response }).adapter.collect(
-        config,
-      );
       expect(some.clientCollection).toBe('unknown');
       expect(some.clients).toEqual({ total: 2, wired: 1, wireless: 1 });
     }
   });
   it('marks clients unavailable for an inconsistent aggregate without touching other sections', async () => {
-    for (const body of [
+    const bodies = [
       envelope({ data: [], clientStat: { total: 1, wired: 1, wireless: 1 } }),
       envelope({ data: [], clientStat: { total: 'x', wired: 0, wireless: 0 } }),
       envelope({ data: [], clientStat: { total: 5, wired: -1, wireless: 0 } }),
       envelope({ data: [{}, {}], clientStat: { total: 2, wired: 1, wireless: 1 } }),
       envelope({ data: [] }),
-    ]) {
-      const data = await setup({ clients: { status: 200, body } }).adapter.collect(config);
+    ];
+    const observed = await Promise.all(
+      bodies.map((body) => setup({ clients: { status: 200, body } }).adapter.collect(config)),
+    );
+    for (const data of observed) {
       expect(data.clients).toBeNull();
       expect(data.unavailable.clients).toBe('failed');
       expect(data.devices).not.toBeNull();
@@ -281,12 +322,6 @@ describe('devices', () => {
     expect(exact.devices!.ap.total).toBe(1000);
   });
   it('rejects duplicates, a moving total, short pages and malformed records', async () => {
-    const moving = (path: string): Response | undefined => {
-      if (kind(path) !== 'devices') return undefined;
-      const current = Number(new URL(path, 'https://x.test').searchParams.get('page'));
-      const rows = Array.from({ length: 50 }, (_, i) => device(i + (current - 1) * 50));
-      return { status: 200, body: page(rows, current === 1 ? 100 : 101, current) };
-    };
     const cases: ((path: string) => Response | undefined)[] = [
       devicePages(60, (i) => device(i % 55)),
       moving,
@@ -298,8 +333,8 @@ describe('devices', () => {
       (path) =>
         kind(path) === 'devices' ? { status: 200, body: page([device(1)], 1, 2) } : undefined,
     ];
-    for (const over of cases) {
-      const data = await setup(over).adapter.collect(config);
+    const observed = await Promise.all(cases.map((over) => setup(over).adapter.collect(config)));
+    for (const data of observed) {
       expect(data.devices).toBeNull();
       expect(data.unavailable.devices).toBe('failed');
       expect(data.clients).not.toBeNull();
@@ -331,10 +366,12 @@ describe('alerts', () => {
     const resolved = [{ time: NOW - 1, resolved: true }];
     const old = [{ time: NOW - 30 * 3_600_000, resolved: false }];
     const future = [{ time: NOW + 3_600_000, resolved: false }];
-    for (const rows of [resolved, old, future]) {
-      const data = await setup({ alerts: { status: 200, body: page(rows) } }).adapter.collect(
-        config,
-      );
+    const observed = await Promise.all(
+      [resolved, old, future].map((rows) =>
+        setup({ alerts: { status: 200, body: page(rows) } }).adapter.collect(config),
+      ),
+    );
+    for (const data of observed) {
       expect(data.alerts).toBeNull();
       expect(data.unavailable.alerts).toBe('failed');
     }
@@ -345,15 +382,16 @@ describe('alerts', () => {
     expect(seconds.alerts?.unresolved).toBe(1);
   });
   it('rejects a malformed alert page', async () => {
-    for (const body of [
+    const bodies = [
       page([{}, {}], 1),
       page([], 2),
       envelope({ data: [] }),
       envelope({ totalRows: 1.5, data: [] }),
-    ]) {
-      const data = await setup({ alerts: { status: 200, body } }).adapter.collect(config);
-      expect(data.alerts).toBeNull();
-    }
+    ];
+    const observed = await Promise.all(
+      bodies.map((body) => setup({ alerts: { status: 200, body } }).adapter.collect(config)),
+    );
+    for (const data of observed) expect(data.alerts).toBeNull();
   });
 });
 
@@ -369,14 +407,17 @@ describe('failures', () => {
     expect(data.unavailable).toEqual({ devices: 'failed', alerts: 'failed' });
   });
   it('treats HTTP 400 HTML, non-JSON and 403 on a section as unavailable', async () => {
-    for (const devices of [
+    const responses = [
       { status: 400, body: '<html>bad</html>' },
       new Error('Resposta JSON inválida.'),
       { status: 403 },
       { status: 404 },
       { status: 500 },
-    ] as Response[]) {
-      const data = await setup({ devices }).adapter.collect(config);
+    ] as Response[];
+    const observed = await Promise.all(
+      responses.map((devices) => setup({ devices }).adapter.collect(config)),
+    );
+    for (const data of observed) {
       expect(data.devices).toBeNull();
       expect(data.clients).not.toBeNull();
     }
@@ -403,10 +444,14 @@ describe('failures', () => {
       { sites: new Error('Integration authentication failed.') },
       { clients: new Error('Integration authentication unavailable.') },
     ];
-    for (const routes of cases) {
-      const error = await setup(routes)
-        .adapter.collect(config)
-        .catch((e: unknown) => e);
+    const errors = await Promise.all(
+      cases.map((routes) =>
+        setup(routes)
+          .adapter.collect(config)
+          .catch((e: unknown) => e),
+      ),
+    );
+    for (const error of errors) {
       expect(error).toBeInstanceOf(OmadaError);
       expect((error as OmadaError).kind).toBe('auth');
       expect((error as Error).message).toBe('Omada rejected the credentials or permissions.');
@@ -421,19 +466,24 @@ describe('failures', () => {
     expect((error as OmadaError).retryAfterSeconds).toBe(90);
   });
   it('maps certificate verification errors by code and never forwards transport text', async () => {
-    for (const code of [
+    const codes = [
       'ERR_TLS_CERT_ALTNAME_INVALID',
       'DEPTH_ZERO_SELF_SIGNED_CERT',
       'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
       'CERT_HAS_EXPIRED',
-    ]) {
-      const failure = Object.assign(
-        new Error(`Hostname/IP does not match certificate's altnames: ${config.url}`),
-        { code },
-      );
-      const error = await setup({ sites: failure })
-        .adapter.collect(config)
-        .catch((e: unknown) => e);
+    ];
+    const errors = await Promise.all(
+      codes.map((code) => {
+        const failure = Object.assign(
+          new Error(`Hostname/IP does not match certificate's altnames: ${config.url}`),
+          { code },
+        );
+        return setup({ sites: failure })
+          .adapter.collect(config)
+          .catch((e: unknown) => e);
+      }),
+    );
+    for (const error of errors) {
       expect((error as OmadaError).kind).toBe('certificate');
       expect((error as Error).message).toBe(
         'The Omada certificate could not be verified. Add the CA that signed it to the connection and use a name listed in the certificate.',
@@ -455,8 +505,8 @@ describe('failures', () => {
     expect(delay(new OmadaError('auth'))).toBe(60);
     expect(delay(new OmadaError('rate-limited', 300))).toBe(300);
     expect(delay(new OmadaError('rate-limited'))).toBe(60);
-    for (const kind of ['certificate', 'site', 'incomplete', 'unavailable'] as const)
-      expect(delay(new OmadaError(kind))).toBeNull();
+    for (const code of ['certificate', 'site', 'incomplete', 'unavailable'] as const)
+      expect(delay(new OmadaError(code))).toBeNull();
     expect(delay(new Error('other'))).toBeNull();
   });
 });
@@ -511,26 +561,19 @@ describe('registration', () => {
 });
 
 describe('presentation', () => {
-  const t = (key: string) => key;
   const present = createOmadaPresentation(t);
-  const group = (connected: number, total: number, unknown = 0) => ({
-    total,
-    connected,
-    disconnected: total - connected - unknown,
-    pending: 0,
-    heartbeatMissed: 0,
-    isolated: 0,
-    unknown,
-  });
   const full = {
     clients: { total: 12, wired: 3, wireless: 9 },
     clientCollection: 'enabled',
-    devices: { ap: group(3, 4), switch: group(1, 1), gateway: group(1, 1), other: 0 },
+    devices: {
+      ap: deviceGroup(3, 4),
+      switch: deviceGroup(1, 1),
+      gateway: deviceGroup(1, 1),
+      other: 0,
+    },
     alerts: { unresolved: 0, windowHours: 24 },
     unavailable: {},
   };
-  const find = (stats: { label: string; value: string }[] | null, label: string) =>
-    stats?.find((stat) => stat.label === label)?.value;
   it('shows values, a verified zero and the 24 hour window in the label', () => {
     const stats = present.stats(full);
     expect(find(stats, 'omada.clients')).toBe('12');
@@ -566,7 +609,12 @@ describe('presentation', () => {
     expect(find(failed, 'omada.clientHistory')).toBeUndefined();
     const extra = present.stats({
       ...full,
-      devices: { ap: group(3, 4, 1), switch: group(1, 1), gateway: group(1, 1), other: 2 },
+      devices: {
+        ap: deviceGroup(3, 4, 1),
+        switch: deviceGroup(1, 1),
+        gateway: deviceGroup(1, 1),
+        other: 2,
+      },
     });
     expect(find(extra, 'omada.unknownState')).toBe('1');
     expect(find(extra, 'omada.otherDevices')).toBe('2');
@@ -593,7 +641,12 @@ describe('presentation', () => {
       clients: null,
       clientCollection: 'disabled',
       unavailable: { clients: 'collection-disabled' },
-      devices: { ap: group(1, 2, 1), switch: group(1, 1), gateway: group(1, 1), other: 1 },
+      devices: {
+        ap: deviceGroup(1, 2, 1),
+        switch: deviceGroup(1, 1),
+        gateway: deviceGroup(1, 1),
+        other: 1,
+      },
     });
     createOmadaPresentation((key) => (used.add(key), key)).stats({
       ...full,

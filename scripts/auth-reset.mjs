@@ -47,52 +47,59 @@ try {
   const hasPasskeys = tables.has('passkey');
   const userColumns = db.prepare('PRAGMA table_info("user")').all();
   const hasTwoFactorFlag = userColumns.some((column) => column.name === 'twoFactorEnabled');
+  // The identity is a row of the library's account table; the password row stays.
+  const clearOidc = () => {
+    if (
+      db
+        .prepare('PRAGMA table_info(account)')
+        .all()
+        .some((c) => c.name === 'providerId')
+    )
+      db.exec("DELETE FROM account WHERE providerId LIKE 'oidc-%'");
+    // A provider saved in the interface goes too, so that the variables apply again.
+    if (tables.has('oidc_settings')) db.exec('DELETE FROM oidc_settings');
+    db.exec('DELETE FROM session');
+    // Unfinished sign-in attempts.
+    db.exec("DELETE FROM verification WHERE value LIKE '%codeVerifier%'");
+  };
+  const clearPasskeys = () => {
+    for (const table of hasPasskeys ? ['passkey', 'session'] : ['session'])
+      db.exec(`DELETE FROM "${table}"`);
+    // Unfinished registration and sign-in challenges.
+    db.exec(
+      `DELETE FROM verification WHERE value LIKE '%"type":"registration"%' OR value LIKE '%"type":"authentication"%'`,
+    );
+  };
+  const clearTwoFactor = () => {
+    for (const table of hasTwoFactor ? ['twoFactor', 'session'] : ['session'])
+      db.exec(`DELETE FROM "${table}"`);
+    // Unfinished sign-in challenges and trusted-device records live here.
+    db.exec(
+      "DELETE FROM verification WHERE identifier LIKE '2fa-%' OR identifier LIKE 'trust-device-%'",
+    );
+    if (hasTwoFactorFlag) db.exec('UPDATE "user" SET twoFactorEnabled = 0');
+  };
+  // Child rows first: no authenticator secret, recovery code or passkey outlives its account.
+  const clearAccounts = () => {
+    for (const table of [
+      ...(hasTwoFactor ? ['twoFactor'] : []),
+      ...(hasPasskeys ? ['passkey'] : []),
+      // A provider saved by the removed account must not outlive it.
+      ...(tables.has('oidc_settings') ? ['oidc_settings'] : []),
+      'session',
+      'account',
+      'verification',
+      'user',
+    ])
+      db.exec(`DELETE FROM "${table}"`);
+  };
   if (confirmed) {
     db.exec('BEGIN IMMEDIATE');
     try {
-      if (oidcOnly) {
-        // The identity is a row of the library's account table; the password row stays.
-        if (
-          db
-            .prepare('PRAGMA table_info(account)')
-            .all()
-            .some((c) => c.name === 'providerId')
-        )
-          db.exec("DELETE FROM account WHERE providerId LIKE 'oidc-%'");
-        // A provider saved in the interface goes too, so that the variables apply again.
-        if (tables.has('oidc_settings')) db.exec('DELETE FROM oidc_settings');
-        db.exec('DELETE FROM session');
-        // Unfinished sign-in attempts.
-        db.exec("DELETE FROM verification WHERE value LIKE '%codeVerifier%'");
-      } else if (passkeysOnly) {
-        for (const table of hasPasskeys ? ['passkey', 'session'] : ['session'])
-          db.exec(`DELETE FROM "${table}"`);
-        // Unfinished registration and sign-in challenges.
-        db.exec(
-          `DELETE FROM verification WHERE value LIKE '%"type":"registration"%' OR value LIKE '%"type":"authentication"%'`,
-        );
-      } else if (twoFactorOnly) {
-        for (const table of hasTwoFactor ? ['twoFactor', 'session'] : ['session'])
-          db.exec(`DELETE FROM "${table}"`);
-        // Unfinished sign-in challenges and trusted-device records live here.
-        db.exec(
-          "DELETE FROM verification WHERE identifier LIKE '2fa-%' OR identifier LIKE 'trust-device-%'",
-        );
-        if (hasTwoFactorFlag) db.exec('UPDATE "user" SET twoFactorEnabled = 0');
-      } else {
-        // Child rows first: no authenticator secret, recovery code or passkey outlives its account.
-        for (const table of [
-          ...(hasTwoFactor ? ['twoFactor'] : []),
-          ...(hasPasskeys ? ['passkey'] : []),
-          // A provider saved by the removed account must not outlive it.
-          ...(tables.has('oidc_settings') ? ['oidc_settings'] : []),
-          'session',
-          'account',
-          'verification',
-          'user',
-        ])
-          db.exec(`DELETE FROM "${table}"`);
-      }
+      if (oidcOnly) clearOidc();
+      else if (passkeysOnly) clearPasskeys();
+      else if (twoFactorOnly) clearTwoFactor();
+      else clearAccounts();
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');

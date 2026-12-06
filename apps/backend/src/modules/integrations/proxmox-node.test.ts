@@ -41,8 +41,10 @@ const cluster = [
   { type: 'lxc', node: 'pve3', vmid: 201, status: 'stopped', name: 'e' },
   { type: 'storage', node: 'pve1', storage: 'local' },
 ];
-const adapterFor = (status = 200, body: unknown = { data: cluster }) =>
-  createProxmoxConnectionAdapter(vi.fn(async () => ({ status, body })));
+const adapterFor = (status = 200, body?: unknown) =>
+  createProxmoxConnectionAdapter(
+    vi.fn(async () => ({ status, body: body === undefined ? { data: cluster } : body })),
+  );
 
 it('keeps the cluster totals when no node is selected', async () => {
   const summary = await adapterFor().collect(config);
@@ -80,13 +82,18 @@ it('reports a missing or offline node as unavailable and never falls back to the
 });
 
 it('still fails on permission errors and invalid responses instead of reporting a scope', async () => {
-  for (const status of [401, 403, 500])
-    await expect(adapterFor(status, { data: [] }).collectNode(config, 'pve1')).rejects.toThrow();
+  await Promise.all(
+    [401, 403, 500].map(async (status) => {
+      await expect(adapterFor(status, { data: [] }).collectNode(config, 'pve1')).rejects.toThrow(
+        'Invalid Proxmox response.',
+      );
+    }),
+  );
   await expect(adapterFor(200, {}).collectNode(config, 'pve1')).rejects.toThrow('Invalid Proxmox');
 });
 
 it('rejects a malformed node name before any request', () => {
-  const transport = vi.fn();
+  const transport = vi.fn<Parameters<typeof createProxmoxConnectionAdapter>[0]>();
   for (const node of ['../x', 'a b', 'a/b', 'a'.repeat(64), '-x'])
     expect(() =>
       integrationRegistry.prepare('proxmox', {
@@ -94,7 +101,7 @@ it('rejects a malformed node name before any request', () => {
         credentials: { tokenId: config.tokenId, secret: config.secret },
         transport,
       }),
-    ).toThrow();
+    ).toThrow('Provide valid values for this integration.');
   expect(transport).not.toHaveBeenCalled();
 });
 

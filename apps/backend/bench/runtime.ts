@@ -211,7 +211,7 @@ export const loadRow = (label: string, r: LoadResult) => ({
   statuses: Object.entries(r.statuses)
     .map(([k, v]) => `${k}:${v}`)
     .join(' '),
-  errs: Object.keys(r.errors).length ? JSON.stringify(r.errors) : '-',
+  errs: Object.keys(r.errors).length > 0 ? JSON.stringify(r.errors) : '-',
   srvCPU: r.proc?.cpuAvgPct ?? '-',
   srvRSS: r.proc?.rssPeakMb ?? '-',
   genCPU: r.generatorCpuPct,

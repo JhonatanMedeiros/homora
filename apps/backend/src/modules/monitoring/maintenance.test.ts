@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Service } from '@homora/shared';
 import { createMaintenanceStore, MaintenanceError } from './maintenance.js';
 import { createServiceMonitor } from './monitor.js';
+
+type Probe = NonNullable<Parameters<typeof createServiceMonitor>[1]>;
 import { CARD_SCHEMA } from '../../test-support/test-card-schema.js';
 
 const MIN = 60_000;
@@ -16,6 +18,8 @@ function setup() {
     CREATE TABLE service_maintenance(id INTEGER PRIMARY KEY AUTOINCREMENT,service_id INTEGER NOT NULL,starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,note TEXT NOT NULL DEFAULT '');`);
   return createMaintenanceStore(db);
 }
+const fails = (code: string, run: () => unknown) =>
+  expect(run).toThrowError(expect.objectContaining({ code }) as MaintenanceError);
 const window = (from: number, to: number, note = '') => ({
   startsAt: now + from,
   endsAt: now + to,
@@ -37,8 +41,6 @@ describe('maintenance windows', () => {
 
   it('rejects short, long, past and overlapping windows and unknown services', () => {
     const store = setup();
-    const fails = (code: string, run: () => unknown) =>
-      expect(run).toThrowError(expect.objectContaining({ code }) as MaintenanceError);
     fails('invalid-window', () => store.create(1, window(0, 30_000), now));
     fails('invalid-window', () => store.create(1, window(0, 31 * 24 * HOUR), now));
     fails('invalid-window', () => store.create(1, window(-2 * HOUR, -HOUR), now));
@@ -77,7 +79,7 @@ describe('monitor and maintenance', () => {
   it('records "maintenance" instead of probing, and probes again as soon as it ends', async () => {
     let clock = now;
     let paused = new Set([1]);
-    const check = vi.fn(async () => ({ httpStatus: 200, latencyMs: 4 }));
+    const check = vi.fn<Probe>(async () => ({ httpStatus: 200, latencyMs: 4 }));
     const monitor = createServiceMonitor(
       async () => services,
       check,

@@ -181,37 +181,57 @@ test('application and integration runtime respect integration boundaries', async
   const integrationDir = join(root, 'packages/integrations/src/integrations');
   const types = new Set();
   const symbols = new Set();
-  for (const entry of await readdir(integrationDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    try {
-      const descriptor = JSON.parse(
-        await readFile(join(integrationDir, entry.name, 'integration.json'), 'utf8'),
-      );
-      types.add(descriptor.type);
-      for (const name of [
-        descriptor.definition,
-        descriptor.backend,
-        descriptor.frontend,
-        descriptor.mcp,
-      ])
-        if (name) symbols.add(name);
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
+  const directoryEntries = (await readdir(integrationDir, { withFileTypes: true })).filter(
+    (entry) => entry.isDirectory(),
+  );
+  const descriptors = await Promise.all(
+    directoryEntries.map(async (entry) => {
+      try {
+        return {
+          descriptor: JSON.parse(
+            await readFile(join(integrationDir, entry.name, 'integration.json'), 'utf8'),
+          ),
+        };
+      } catch (error) {
+        return { error };
+      }
+    }),
+  );
+  for (const result of descriptors) {
+    if (result.error) {
+      if (result.error.code !== 'ENOENT') throw result.error;
+      continue;
     }
+    const descriptor = result.descriptor;
+    types.add(descriptor.type);
+    for (const name of [
+      descriptor.definition,
+      descriptor.backend,
+      descriptor.frontend,
+      descriptor.mcp,
+    ])
+      if (name) symbols.add(name);
   }
-  for (const [folder, side] of [
+  const targets = [
     ['apps/backend/src', 'app'],
     ['apps/frontend/src', 'app'],
     ['packages/integrations/src', 'sdk'],
     ['packages/integrations/test-support', 'sdk'],
     ['packages/widgets/src', 'widget'],
     ['packages/widgets/test-support', 'widget'],
-  ]) {
-    for (const file of await sourceFiles(join(root, folder), side !== 'app')) {
-      const problems = violations(await readFile(file, 'utf8'), file, root, types, side, symbols);
+  ];
+  const groups = await Promise.all(
+    targets.map(async ([folder, side]) => {
+      const paths = await sourceFiles(join(root, folder), side !== 'app');
+      const sources = await Promise.all(paths.map((file) => readFile(file, 'utf8')));
+      return { side, paths, sources };
+    }),
+  );
+  for (const { side, paths, sources } of groups)
+    for (const [index, file] of paths.entries()) {
+      const problems = violations(sources[index], file, root, types, side, symbols);
       assert.deepEqual(problems, [], `${file}: ${problems.join(', ')}`);
     }
-  }
 });
 
 test('integration runtime dependencies do not include application packages', async () => {

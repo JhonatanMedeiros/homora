@@ -75,6 +75,13 @@ function View({ config }: { config: LatencyHistoryConfig }) {
       runs.at(-1)!.push(coord);
     }
   }
+  const seenRuns = new Map<string, number>();
+  const keyedRuns = runs.map((run) => {
+    const base = run.join(' ') || 'gap';
+    const count = (seenRuns.get(base) ?? 0) + 1;
+    seenRuns.set(base, count);
+    return { run, key: count === 1 ? base : `${base}#${count}` };
+  });
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -114,10 +121,10 @@ function View({ config }: { config: LatencyHistoryConfig }) {
           preserveAspectRatio="none"
           className="h-20 w-full overflow-visible text-accent-text"
         >
-          {runs.map((run, i) =>
+          {keyedRuns.map(({ run, key: runKey }) =>
             run.length === 1 ? (
               <circle
-                key={i}
+                key={runKey}
                 cx={run[0]!.split(',')[0]}
                 cy={run[0]!.split(',')[1]}
                 r="1"
@@ -125,7 +132,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
               />
             ) : (
               <polyline
-                key={i}
+                key={runKey}
                 points={run.join(' ')}
                 fill="none"
                 stroke="currentColor"
@@ -179,16 +186,17 @@ function Editor({
   const { monitoring, t } = useWidgetHost();
   const readServiceTargets = monitoring?.readServiceTargets;
   const [targets, setTargets] = useState<{ target: string; name: string }[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [fetchFailed, setFetchFailed] = useState(false);
+  // No reader means the list cannot be loaded. That is known while rendering.
+  const failed = !readServiceTargets || fetchFailed;
   useEffect(() => {
+    if (!readServiceTargets) return;
     const controller = new AbortController();
-    if (readServiceTargets)
-      readServiceTargets(controller.signal)
-        .then(setTargets)
-        .catch(() => {
-          if (!controller.signal.aborted) setFailed(true);
-        });
-    else setFailed(true);
+    void readServiceTargets(controller.signal)
+      .then(setTargets)
+      .catch(() => {
+        if (!controller.signal.aborted) setFetchFailed(true);
+      });
     return () => controller.abort();
   }, [readServiceTargets]);
   return (

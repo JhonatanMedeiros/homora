@@ -6,14 +6,14 @@ import { FileField } from './file-field';
 afterEach(cleanup);
 
 test('shows a picker while empty and forwards the chosen file', () => {
-  const onSelect = vi.fn();
+  const onSelect = vi.fn<(file: File) => void>();
   const { container } = render(
     <FileField
       id="f"
       accept=".pem"
       value={null}
       onSelect={onSelect}
-      onClear={vi.fn()}
+      onClear={vi.fn<() => void>()}
       chooseLabel="Choose"
       removeLabel={(n) => `Remove ${n}`}
     />,
@@ -24,13 +24,13 @@ test('shows a picker while empty and forwards the chosen file', () => {
 });
 
 test('shows the chosen file with a remove action', () => {
-  const onClear = vi.fn();
+  const onClear = vi.fn<() => void>();
   render(
     <FileField
       id="f"
       accept=".pem"
       value={{ name: 'ca.pem', size: 2048 }}
-      onSelect={vi.fn()}
+      onSelect={vi.fn<(file: File) => void>()}
       onClear={onClear}
       chooseLabel="Choose"
       removeLabel={(n) => `Remove ${n}`}

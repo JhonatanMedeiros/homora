@@ -22,6 +22,7 @@ export function usePublicStatusSettings() {
         setAdmin(data);
         setTitle(data.title);
         setDescription(data.description ?? '');
+        return null;
       })
       .catch(() => {
         if (!controller.signal.aborted)

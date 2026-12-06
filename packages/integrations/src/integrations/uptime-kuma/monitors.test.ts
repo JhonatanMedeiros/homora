@@ -7,6 +7,7 @@ const collect = (page: unknown, heartbeat: unknown = fixture('uptime-kuma/heartb
     status: 200,
     body: request.path.includes('/heartbeat/') ? heartbeat : page,
   })).collect({ url: 'https://kuma.example.test', slug: 'home' });
+const page = (items: unknown[]) => ({ publicGroupList: [{ name: 'Group', monitorList: items }] });
 
 it('joins published monitors by id, deduplicates and leaves missing heartbeats unknown', async () => {
   const data = await collect({
@@ -37,7 +38,6 @@ it('joins published monitors by id, deduplicates and leaves missing heartbeats u
 
 it('enforces the limit after deduplication and rejects malformed external data', async () => {
   const monitors = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, name: `Monitor ${i}` }));
-  const page = (items: unknown[]) => ({ publicGroupList: [{ name: 'Group', monitorList: items }] });
   expect((await collect(page(monitors))).monitors).toHaveLength(50);
   await expect(collect(page([...monitors, { id: 51, name: 'Extra' }]))).rejects.toMatchObject({
     name: 'IntegrationRowsLimitError',

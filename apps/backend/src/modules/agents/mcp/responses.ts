@@ -54,7 +54,7 @@ export const failed = (error?: unknown) => ({
 
 /** MCP clients may inspect their proposals, but maintenance notes and connection URLs stay in the human UI. */
 export function redactMcpValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(redactMcpValue);
+  if (Array.isArray(value)) return value.map((entry) => redactMcpValue(entry));
   if (!value || typeof value !== 'object') return value;
   const input = value as Record<string, unknown>;
   const output: Record<string, unknown> = {};

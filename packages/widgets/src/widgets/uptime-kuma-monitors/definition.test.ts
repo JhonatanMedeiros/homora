@@ -34,7 +34,9 @@ describe('Uptime Kuma monitor widget', () => {
     });
     expect(selectMonitors(rows, { group: 'Missing', limit: 10 }).rows).toEqual([]);
     expect(parseMonitors({ monitors: [{ ...data.monitors[0], status: 'bogus' }] })).toBeNull();
-    expect(parseMonitors({ monitors: Array(51).fill(data.monitors[0]) })).toBeNull();
+    expect(
+      parseMonitors({ monitors: Array.from({ length: 51 }, () => data.monitors[0]) }),
+    ).toBeNull();
     expect(parseMonitors({})).toBeNull();
   });
 });

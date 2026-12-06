@@ -1,10 +1,10 @@
 import { splitDurationMs } from '@homora/utils';
-import i18next from 'i18next';
+import { createInstance } from 'i18next';
 import type { Locale } from '@homora/i18n';
 import { notificationEnglish, notificationPortuguese } from '@homora/i18n/notifications';
 import type { NotificationEvent } from './notification-transitions.js';
 
-const i18n = i18next.createInstance();
+const i18n = createInstance();
 void i18n.init({
   initAsync: false,
   fallbackLng: 'en',

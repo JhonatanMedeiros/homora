@@ -1,5 +1,5 @@
 {
-  "_source": {
+  "source": {
     "kind": "hand-written minimal sample",
     "docs": "https://github.com/louislam/uptime-kuma/wiki/Status-Page",
     "note": "Public page shape is synthetic; live version compatibility is unverified."

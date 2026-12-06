@@ -29,11 +29,21 @@ function capture(level: LogLevel = 'debug') {
   };
 }
 
+async function setup(level: LogLevel = 'debug') {
+  const log = capture(level);
+  const database = createDatabase(':memory:');
+  const { auth, cookie } = await createTestSession();
+  const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
+    logger: log.logger,
+  });
+  return { log, app, cookie, close: async () => (await app.close(), database.close()) };
+}
+
 afterEach(() => vi.restoreAllMocks());
 
 describe('logger configuration', () => {
   it('reads HOMORA_LOG_LEVEL, defaulting to info, and rejects unknown levels', () => {
-    expect(parseLogLevel(undefined)).toBe('info');
+    expect(parseLogLevel()).toBe('info');
     expect(parseLogLevel('')).toBe('info');
     expect(parseLogLevel('WARN')).toBe('warn');
     expect(parseLogLevel('silent')).toBe('silent');
@@ -55,16 +65,6 @@ describe('logger configuration', () => {
 });
 
 describe('request logging and the error handler', () => {
-  async function setup(level: LogLevel = 'debug') {
-    const log = capture(level);
-    const database = createDatabase(':memory:');
-    const { auth, cookie } = await createTestSession();
-    const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
-      logger: log.logger,
-    });
-    return { log, app, cookie, close: async () => (await app.close(), database.close()) };
-  }
-
   it('logs the original error, route and method of a 5xx, and keeps the response body', async () => {
     const { log, app, cookie, close } = await setup();
     app.get('/api/boom/:id', { config: { access: 'session' } }, async () => {
@@ -332,8 +332,8 @@ describe('notification delivery failures', () => {
 describe('fatal error handlers', () => {
   it('logs the error and shuts down with a failure code', () => {
     const listeners = new Map<string, (error: unknown) => void>();
-    const logFatal = vi.fn();
-    const shutdown = vi.fn(async () => {});
+    const logFatal = vi.fn<(error: unknown, event: string) => void>();
+    const shutdown = vi.fn<(signal: string, exitCode: number) => Promise<void>>(async () => {});
     installFatalErrorHandlers({
       on: (event, listener) => void listeners.set(event, listener),
       logFatal,

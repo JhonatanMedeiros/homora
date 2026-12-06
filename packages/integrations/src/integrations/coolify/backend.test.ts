@@ -6,6 +6,7 @@ import {
   normalizeCoolifyState,
   parseCoolifyUrls,
 } from './testing.js';
+import type { IntegrationTransport } from '../../backend.js';
 import type { FakeRequest, FakeResponse } from '../../../test-support/adapter-contract.js';
 
 const read = (name: string) =>
@@ -21,7 +22,7 @@ function routed(
   routes: Record<string, (FakeResponse & { retryAfterSeconds?: number }) | (() => never)>,
 ) {
   const requests: FakeRequest[] = [];
-  const transport = vi.fn(async (request: FakeRequest) => {
+  const transport = vi.fn<IntegrationTransport>(async (request: FakeRequest) => {
     requests.push(request);
     const route = routes[request.path];
     if (!route) return { status: 404, body: null };
@@ -117,7 +118,7 @@ describe('Coolify adapter', () => {
   });
 
   it('keeps the inventory when the applications read fails or is oversized', async () => {
-    for (const second of [
+    const seconds = [
       { status: 403, body: null },
       { status: 429, body: null, retryAfterSeconds: 30 },
       { status: 500, body: null },
@@ -125,12 +126,17 @@ describe('Coolify adapter', () => {
       (() => {
         throw new Error('Response exceeded limit.');
       }) as () => never,
-    ]) {
-      const { adapter } = routed({
-        '/api/v1/resources': { status: 200, body: read('resources') },
-        '/api/v1/applications': second,
-      });
-      const { resources } = await adapter.inventory(config);
+    ];
+    const inventories = await Promise.all(
+      seconds.map(async (second) => {
+        const { adapter } = routed({
+          '/api/v1/resources': { status: 200, body: read('resources') },
+          '/api/v1/applications': second,
+        });
+        return adapter.inventory(config);
+      }),
+    );
+    for (const { resources } of inventories) {
       expect(resources).toHaveLength(4);
       expect(resources.every(({ urls }) => urls.length === 0)).toBe(true);
     }
@@ -167,9 +173,13 @@ describe('Coolify adapter', () => {
   });
 
   it('reports auth failures and rate limits as typed errors with fixed messages', async () => {
-    for (const status of [401, 403]) {
-      const { adapter } = routed({ '/api/v1/resources': { status, body: { message: token } } });
-      const error = await adapter.collect(config).catch((e: unknown) => e);
+    const failures = await Promise.all(
+      [401, 403].map(async (status) => {
+        const { adapter } = routed({ '/api/v1/resources': { status, body: { message: token } } });
+        return adapter.collect(config).catch((e: unknown) => e);
+      }),
+    );
+    for (const error of failures) {
       expect(error).toBeInstanceOf(CoolifyBackoffError);
       expect((error as CoolifyBackoffError).kind).toBe('auth');
       expect((error as Error).message).not.toContain(token);
@@ -188,9 +198,11 @@ describe('Coolify adapter', () => {
   });
 
   it('never calls the network for an invalid config', async () => {
-    const transport = vi.fn();
+    const transport = vi.fn<IntegrationTransport>();
     const adapter = createCoolifyAdapter(transport);
-    await expect(adapter.inventory({ url: 'http://x.test', secret: token })).rejects.toThrow();
+    await expect(adapter.inventory({ url: 'http://x.test', secret: token })).rejects.toThrow(
+      'https-url-required',
+    );
     expect(transport).not.toHaveBeenCalled();
   });
 });

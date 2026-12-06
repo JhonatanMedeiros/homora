@@ -2,6 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { defaultProblemsConfig, selectProblems, widgetProblemsWidget } from './definition.js';
 import type { MonitoringProblem } from '../../monitoring.js';
 
+const item = (id: number, state: 'down' | 'degraded', since: number | null): MonitoringProblem => ({
+  id,
+  name: String(id),
+  state,
+  since,
+  stale: false,
+  lastAttempt: null,
+  latencyMs: null,
+  reason: null,
+  httpStatus: null,
+  isService: true,
+});
+
 describe('problems widget', () => {
   it('validates the complete configuration strictly', () => {
     expect(widgetProblemsWidget.parseConfig(defaultProblemsConfig)).toEqual(defaultProblemsConfig);
@@ -16,22 +29,6 @@ describe('problems widget', () => {
       expect(widgetProblemsWidget.parseConfig(config)).toBeNull();
   });
   it('orders offline first, oldest first, then limits the result', () => {
-    const item = (
-      id: number,
-      state: 'down' | 'degraded',
-      since: number | null,
-    ): MonitoringProblem => ({
-      id,
-      name: String(id),
-      state,
-      since,
-      stale: false,
-      lastAttempt: null,
-      latencyMs: null,
-      reason: null,
-      httpStatus: null,
-      isService: true,
-    });
     const items = [
       item(1, 'degraded', 10),
       item(5, 'degraded', 1),

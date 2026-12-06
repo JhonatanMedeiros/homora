@@ -13,7 +13,7 @@ it('renders nothing without probes', () => {
 
 it('says the state in words next to each probe and opens the probes screen', () => {
   setLocale('en');
-  const onOpen = vi.fn();
+  const onOpen = vi.fn<() => void>();
   render(
     <HomeProbes
       probes={[

@@ -5,6 +5,8 @@ import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import { widgetUI } from './index.js';
 import { en } from '../messages.js';
 
+type ReadSource = NonNullable<WidgetHost['readSource']>;
+
 afterEach(cleanup);
 function show(readSource?: WidgetHost['readSource'], connectionId?: number) {
   const View = widgetUI.View;
@@ -22,7 +24,7 @@ function show(readSource?: WidgetHost['readSource'], connectionId?: number) {
   );
 }
 it('shows states and the source timestamp with a stale warning', async () => {
-  const readSource: NonNullable<WidgetHost['readSource']> = vi.fn(
+  const readSource = vi.fn<ReadSource>(
     async <T,>() =>
       ({
         checks: [
@@ -33,7 +35,7 @@ it('shows states and the source timestamp with a stale warning', async () => {
         fetchedAt: 1000,
         stale: true,
       }) as T,
-  );
+  ) as ReadSource;
   show(readSource, 3);
   expect(await screen.findByText('Database backup')).toBeTruthy();
   expect(screen.getByText('Down')).toBeTruthy();
@@ -46,15 +48,15 @@ it('shows states and the source timestamp with a stale warning', async () => {
   );
 });
 it('distinguishes an empty project, connection errors and missing configuration', async () => {
-  const empty: NonNullable<WidgetHost['readSource']> = vi.fn(
+  const empty = vi.fn<ReadSource>(
     async <T,>() => ({ checks: [], total: 0, fetchedAt: 1000, stale: false }) as T,
-  );
+  ) as ReadSource;
   show(empty, 3);
   expect(await screen.findByText('No checks in this project.')).toBeTruthy();
   cleanup();
-  const failed: NonNullable<WidgetHost['readSource']> = vi.fn(async () => {
+  const failed = vi.fn<ReadSource>(async () => {
     throw new Error();
-  });
+  }) as ReadSource;
   show(failed, 3);
   expect(await screen.findByRole('alert')).toBeTruthy();
   cleanup();

@@ -4,6 +4,13 @@ import { createApp } from '../../app.js';
 import { createAuth } from './auth.js';
 import { totpCode as totp } from '../../test-support/test-totp.js';
 
+const cookiesOf = (response: { headers: Record<string, unknown> }) =>
+  ([] as string[])
+    .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
+    .map((cookie) => cookie.split(';')[0])
+    .filter((pair) => !pair.endsWith('='));
+const days = (ms: number) => Math.round(ms / 3_600_000);
+
 describe('two-factor authentication API', () => {
   const origin = 'http://localhost:5173';
   const account = {
@@ -25,11 +32,6 @@ describe('two-factor authentication API', () => {
         payload,
       });
     await call('POST', '/api/auth/setup', account);
-    const cookiesOf = (response: { headers: Record<string, unknown> }) =>
-      ([] as string[])
-        .concat((response.headers['set-cookie'] as string | string[] | undefined) ?? [])
-        .map((cookie) => cookie.split(';')[0])
-        .filter((pair) => !pair.endsWith('='));
     const signIn = async (rememberMe = false) => {
       const response = await call('POST', '/api/auth/sign-in/email', {
         email: account.email,
@@ -157,10 +159,10 @@ describe('two-factor authentication API', () => {
         cookie,
       );
       expect(confirmed.statusCode).toBe(200);
-      const fresh = t.cookiesOf(confirmed).join('; ');
-      expect((await t.call('GET', '/api/account', undefined, fresh)).json().twoFactorEnabled).toBe(
-        true,
-      );
+      const confirmedCookie = t.cookiesOf(confirmed).join('; ');
+      expect(
+        (await t.call('GET', '/api/account', undefined, confirmedCookie)).json().twoFactorEnabled,
+      ).toBe(true);
       expect(
         t
           .activity()
@@ -172,7 +174,7 @@ describe('two-factor authentication API', () => {
         'POST',
         '/api/auth/two-factor/enable',
         { password: account.password },
-        fresh,
+        confirmedCookie,
       );
       expect(again.json().code).toBe('two-factor-already-enabled');
     } finally {
@@ -343,10 +345,10 @@ describe('two-factor authentication API', () => {
         cookie,
       );
       expect(regenerated.statusCode).toBe(200);
-      const fresh = regenerated.json().backupCodes as string[];
-      expect(fresh).toHaveLength(10);
+      const nextCodes = regenerated.json().backupCodes as string[];
+      expect(nextCodes).toHaveLength(10);
       expect((await useCode(backupCodes[2])).statusCode).toBe(401);
-      expect((await useCode(fresh[0])).statusCode).toBe(200);
+      expect((await useCode(nextCodes[0])).statusCode).toBe(200);
       expect(
         t
           .activity()
@@ -387,7 +389,6 @@ describe('two-factor authentication API', () => {
           current: row.current,
           ms: Date.parse(row.expiresAt) - Date.parse(row.createdAt),
         }));
-      const days = (ms: number) => Math.round(ms / 3_600_000);
       expect(lifetimes.find((row: { current: boolean }) => row.current).ms).toBeLessThan(
         8 * 3_600_000 + 5_000,
       );
@@ -463,12 +464,14 @@ describe('two-factor authentication API', () => {
         JSON.stringify((await t.call('GET', '/api/activity', undefined, cookie)).json());
       for (const sensitive of [secret, totpURI, account.password, ...backupCodes])
         expect(audit).not.toContain(sensitive);
-      for (const url of ['/api/account', '/api/account/sessions', '/api/auth/get-session']) {
-        const body = (await t.call('GET', url, undefined, cookie)).body;
-        for (const sensitive of [secret, totpURI, ...backupCodes])
-          expect(body, url).not.toContain(sensitive);
-        expect(body, url).not.toContain('backupCodes');
-      }
+      await Promise.all(
+        ['/api/account', '/api/account/sessions', '/api/auth/get-session'].map(async (url) => {
+          const body = (await t.call('GET', url, undefined, cookie)).body;
+          for (const sensitive of [secret, totpURI, ...backupCodes])
+            expect(body, url).not.toContain(sensitive);
+          expect(body, url).not.toContain('backupCodes');
+        }),
+      );
     } finally {
       await t.done();
     }
@@ -478,21 +481,25 @@ describe('two-factor authentication API', () => {
     const t = await fresh();
     try {
       const { secret, cookie } = await t.enable(await t.session());
-      for (const [method, url] of [
-        ['POST', '/api/auth/two-factor/get-totp-uri'],
-        ['POST', '/api/auth/two-factor/send-otp'],
-        ['POST', '/api/auth/two-factor/verify-otp'],
-        ['POST', '/api/auth/two-factor/view-backup-codes'],
-        ['POST', '/api/auth/two-factor/generate-totp'],
-      ] as const) {
-        const response = await t.call(
-          method,
-          url,
-          { password: account.password, userId: 'x' },
-          cookie,
-        );
-        expect(response.statusCode, url).toBe(404);
-      }
+      await Promise.all(
+        (
+          [
+            ['POST', '/api/auth/two-factor/get-totp-uri'],
+            ['POST', '/api/auth/two-factor/send-otp'],
+            ['POST', '/api/auth/two-factor/verify-otp'],
+            ['POST', '/api/auth/two-factor/view-backup-codes'],
+            ['POST', '/api/auth/two-factor/generate-totp'],
+          ] as const
+        ).map(async ([method, url]) => {
+          const response = await t.call(
+            method,
+            url,
+            { password: account.password, userId: 'x' },
+            cookie,
+          );
+          expect(response.statusCode, url).toBe(404);
+        }),
+      );
       const { challengeCookies } = await t.challenge();
       const verified = await t.call(
         'POST',

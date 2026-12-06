@@ -6,6 +6,16 @@ import { Badge } from '@homora/ui/badge';
 import { t, tOr, type MessageKey } from '@/i18n';
 import type { Plan } from './transfer-model';
 
+function withDistinctKeys<T>(items: readonly T[], label: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = label(item);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return { item, key: count === 1 ? base : `${base}#${count}` };
+  });
+}
+
 /** Import report: what is added, what already exists, and what was skipped. */
 export function ImportPreview({ plan }: { plan: Plan }) {
   const { summary } = plan;
@@ -39,11 +49,12 @@ export function ImportPreview({ plan }: { plan: Plan }) {
       </p>
       {plan.services.length > 0 && (
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto rounded-md border p-2 text-sm">
-          {plan.services.map((service, index) => (
-            <li
-              key={`${service.group}:${service.url}:${index}`}
-              className="flex flex-wrap items-center justify-between gap-2 px-1 py-0.5"
-            >
+          {withDistinctKeys(plan.services, (service) =>
+            [service.group, service.name, service.url, service.alias ?? '', service.status].join(
+              '\n',
+            ),
+          ).map(({ item: service, key }) => (
+            <li key={key} className="flex flex-wrap items-center justify-between gap-2 px-1 py-0.5">
               <span className="min-w-0 break-words">
                 <b className="font-semibold">{service.name}</b>{' '}
                 <span className="text-muted-foreground">· {service.group}</span>
@@ -57,8 +68,10 @@ export function ImportPreview({ plan }: { plan: Plan }) {
       )}
       {widgets.length > 0 && (
         <ul className="flex flex-col gap-1 rounded-md border p-2 text-sm">
-          {widgets.map((widget, index) => (
-            <li key={index} className="flex justify-between gap-2">
+          {withDistinctKeys(widgets, (widget) =>
+            [widget.page, widget.name, widget.type, widget.status].join('\n'),
+          ).map(({ item: widget, key }) => (
+            <li key={key} className="flex justify-between gap-2">
               <span>
                 {widget.name || tOr(getWidgetUI(widget.type)?.name ?? '', widget.type)} ·{' '}
                 {widget.page}
@@ -74,10 +87,12 @@ export function ImportPreview({ plan }: { plan: Plan }) {
         <section aria-label={t('transfer.issues')} className="flex flex-col gap-2">
           <h3 className="font-label text-base">{t('transfer.issues')}</h3>
           <ul className="flex flex-col gap-1 text-sm">
-            {plan.issues.map((issue, index) => {
+            {withDistinctKeys(plan.issues, (issue) =>
+              [issue.path, issue.code, issue.severity].join('\n'),
+            ).map(({ item: issue, key }) => {
               const Icon = issue.severity === 'error' ? CircleAlert : TriangleAlert;
               return (
-                <li key={`${issue.path}:${issue.code}:${index}`} className="flex items-start gap-2">
+                <li key={key} className="flex items-start gap-2">
                   <Icon
                     aria-hidden="true"
                     className={

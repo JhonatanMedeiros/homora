@@ -82,13 +82,15 @@ export type AdapterContractOptions<Config, Data> = {
 /** Throws when the output is not bounded: long strings, huge arrays, non-finite numbers. */
 export function assertBounded(value: unknown, depth = 0) {
   expect(depth).toBeLessThanOrEqual(8);
-  if (typeof value === 'string') expect(value.length).toBeLessThanOrEqual(MAX_STRING);
-  else if (typeof value === 'number') expect(Number.isFinite(value)).toBe(true);
-  else if (Array.isArray(value)) {
-    expect(value.length).toBeLessThanOrEqual(MAX_ARRAY);
-    value.forEach((item) => assertBounded(item, depth + 1));
-  } else if (value && typeof value === 'object')
-    Object.values(value).forEach((item) => assertBounded(item, depth + 1));
+  expect(typeof value !== 'string' || value.length <= MAX_STRING).toBe(true);
+  expect(typeof value !== 'number' || Number.isFinite(value)).toBe(true);
+  expect(!Array.isArray(value) || value.length <= MAX_ARRAY).toBe(true);
+  const items = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object'
+      ? Object.values(value)
+      : [];
+  items.forEach((item) => assertBounded(item, depth + 1));
 }
 
 /** Rules for each request an adapter makes, regardless of the adapter. */
@@ -106,19 +108,15 @@ export function assertRequestIsSafe(request: FakeRequest, secrets: readonly stri
   expect(request.path).not.toContain('#');
   expect(request.path.split('?')[0]!.split('/')).not.toContain('..');
   expect(request.path).not.toMatch(/%2f|%5c|%00/i);
-  if (request.authorization !== undefined) {
-    expect(request.authorization.length).toBeLessThanOrEqual(4096);
-    expect(request.authorization).not.toMatch(/[\r\n]/);
-  }
-  if (request.maxBodyBytes !== undefined) {
-    expect(Number.isSafeInteger(request.maxBodyBytes)).toBe(true);
-    expect(request.maxBodyBytes).toBeGreaterThan(0);
-    expect(request.maxBodyBytes).toBeLessThanOrEqual(2_000_000);
-  }
-  if (request.apiKey !== undefined) {
-    expect(request.apiKey.length).toBeLessThanOrEqual(4096);
-    expect(request.apiKey).not.toMatch(/[\r\n]/);
-  }
+  expect((request.authorization ?? '').length).toBeLessThanOrEqual(4096);
+  expect(request.authorization ?? '').not.toMatch(/[\r\n]/);
+  expect(request.maxBodyBytes === undefined || Number.isSafeInteger(request.maxBodyBytes)).toBe(
+    true,
+  );
+  expect(request.maxBodyBytes ?? 1).toBeGreaterThan(0);
+  expect(request.maxBodyBytes ?? 1).toBeLessThanOrEqual(2_000_000);
+  expect((request.apiKey ?? '').length).toBeLessThanOrEqual(4096);
+  expect(request.apiKey ?? '').not.toMatch(/[\r\n]/);
   for (const secret of secrets) {
     expect(request.origin).not.toContain(secret);
     expect(request.path).not.toContain(secret);
@@ -165,8 +163,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
       for (const { label, config } of options.invalidConfigs)
         it(`rejects ${label}`, async () => {
           const { transport, adapter } = respond({ status: 200, body: {} });
-          expect(() => adapter.validate(config as Config)).toThrow();
-          await expect(adapter.collect(config as Config)).rejects.toThrow();
+          expect(() => adapter.validate(config as Config)).toThrow(Error);
+          await expect(adapter.collect(config as Config)).rejects.toThrow(Error);
           expect(transport).not.toHaveBeenCalled();
         });
       for (const field of options.pathFields ?? [])
@@ -174,8 +172,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           it(`rejects ${JSON.stringify(value)} in ${field} before any request`, async () => {
             const { transport, adapter } = respond({ status: 200, body: {} });
             const config = { ...validConfig, [field]: value } as Config;
-            expect(() => adapter.validate(config)).toThrow();
-            await expect(adapter.collect(config)).rejects.toThrow();
+            expect(() => adapter.validate(config)).toThrow(Error);
+            await expect(adapter.collect(config)).rejects.toThrow(Error);
             expect(transport).not.toHaveBeenCalled();
           });
     });
@@ -228,14 +226,18 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           expectGeneric(await rejection(adapter));
         });
       it('rejects a 200 whose body is missing or not an object', async () => {
-        for (const body of [null, undefined, '<html>not json</html>', 42, true]) {
-          const { adapter } = respond({ status: 200, body });
-          expectGeneric(await rejection(adapter));
-        }
+        const messages = await Promise.all(
+          [null, undefined, '<html>not json</html>', 42, true].map(async (body) => {
+            const { adapter } = respond({ status: 200, body });
+            return rejection(adapter);
+          }),
+        );
+        for (const message of messages) expectGeneric(message);
       });
-      if (fixtures.echoSecret)
-        for (const secret of secrets)
-          it('never returns a secret echoed by the remote service', async () => {
+      for (const secret of secrets)
+        it.skipIf(!fixtures.echoSecret)(
+          'never returns a secret echoed by the remote service',
+          async () => {
             const { adapter } = respond({ status: 200, body: fixtures.echoSecret!(secret) });
             try {
               const data = await adapter.collect(validConfig);
@@ -243,7 +245,8 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
             } catch (error) {
               expectGeneric(error instanceof Error ? error.message : String(error));
             }
-          });
+          },
+        );
       const statuses = [
         ...(options.authenticated === false ? [] : [401, 403]),
         404,
@@ -260,22 +263,26 @@ export function runAdapterContract<Config, Data>(options: AdapterContractOptions
           expectGeneric(await rejection(adapter));
         });
       it('rejects a network error or timeout', async () => {
-        for (const message of ['Timeout exceeded.', 'Connection failed.', 'ECONNRESET']) {
-          const adapter = options.create(async () => {
-            throw new Error(message);
-          });
-          const text = await rejection(adapter);
+        const messages = ['Timeout exceeded.', 'Connection failed.', 'ECONNRESET'];
+        const texts = await Promise.all(
+          messages.map(async (message) => {
+            const adapter = options.create(async () => {
+              throw new Error(message);
+            });
+            return rejection(adapter);
+          }),
+        );
+        for (const [index, text] of texts.entries()) {
           expectGeneric(text);
-          if (sanitizes) expect(text).not.toBe(message);
+          expect(!sanitizes || text !== messages[index]).toBe(true);
         }
       });
-      if (sanitizes)
-        it('does not forward text thrown by the transport', async () => {
-          const adapter = options.create(async () => {
-            throw new Error(`failed ${secrets.join(' ')} ${REMOTE_BODY_MARKER}`);
-          });
-          expectGeneric(await rejection(adapter));
+      it.skipIf(!sanitizes)('does not forward text thrown by the transport', async () => {
+        const adapter = options.create(async () => {
+          throw new Error(`failed ${secrets.join(' ')} ${REMOTE_BODY_MARKER}`);
         });
+        expectGeneric(await rejection(adapter));
+      });
       it('rejects an invalid-JSON signal from the transport', async () => {
         const adapter = options.create(async () => {
           throw new Error('Invalid JSON response.');

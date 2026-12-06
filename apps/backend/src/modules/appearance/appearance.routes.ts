@@ -127,9 +127,9 @@ export function registerAppearanceRoutes(
           originalBytes: processed.originalBytes,
         };
         // Start from the user's dimming and fade further until the picture keeps text readable.
-        let next: Appearance = { ...current, image };
+        const next: Appearance = { ...current, image: { ...image } };
         while (contrastProblems(next).length > 0 && next.image!.dim < IMAGE_DIM_MAX)
-          next = { ...next, image: { ...next.image!, dim: next.image!.dim + IMAGE_DIM_STEP } };
+          next.image = { ...next.image!, dim: next.image!.dim + IMAGE_DIM_STEP };
         if (contrastProblems(next).length > 0) return reply.code(422).send(contrastBody(next));
         await background.write(processed.data);
         appearance.set(next);

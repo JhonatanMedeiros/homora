@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Button } from '@homora/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, t } from '@/i18n';
@@ -25,22 +25,34 @@ export function MonitoringCoverage() {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const now = useNow();
+  const [seenQuery, setSeenQuery] = useState({ enabled, attempt });
+  if (seenQuery.enabled !== enabled || seenQuery.attempt !== attempt) {
+    setSeenQuery({ enabled, attempt });
+    if (enabled) {
+      setData(null);
+      setFailed(false);
+      setLoading(true);
+    }
+  }
+  const requestedAttempt = useRef(attempt);
   useEffect(() => {
+    const generation = attempt;
+    requestedAttempt.current = generation;
     if (!enabled) return;
     const controller = new AbortController();
-    setData(null);
-    setFailed(false);
-    setLoading(true);
+    const isCurrent = () =>
+      !controller.signal.aborted && Object.is(requestedAttempt.current, generation);
     void api
       .request(monitoring.coverage, { signal: controller.signal })
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (isCurrent()) setData(result);
+        return null;
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (isCurrent()) setFailed(true);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (isCurrent()) setLoading(false);
       });
     return () => controller.abort();
   }, [enabled, attempt]);

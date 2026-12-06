@@ -32,6 +32,14 @@ if (event === 'pull_request' && baseBranch) {
 
 const seed = runId ?? String(Date.now() % 1_000_000);
 console.log(`Sequence seed: ${seed}`);
-const args = ['exec', 'vitest', 'run', `--shard=${shard}`, '--sequence.shuffle.files'];
-args.push(`--sequence.seed=${seed}`, '--passWithNoTests', ...files);
+const args = [
+  'exec',
+  'vitest',
+  'run',
+  `--shard=${shard}`,
+  '--sequence.shuffle.files',
+  `--sequence.seed=${seed}`,
+  '--passWithNoTests',
+  ...files,
+];
 process.exit(spawnSync('pnpm', args, { stdio: 'inherit' }).status ?? 1);

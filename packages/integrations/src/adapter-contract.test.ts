@@ -21,12 +21,16 @@ describe('contract coverage', () => {
         expect(() => fixture(`${dir.name}/${file}`)).not.toThrow();
   });
   it('helper rejects unsafe requests and unbounded output', () => {
-    expect(() => assertRequestIsSafe({ origin: 'https://a.test', path: '/a/../b' }, [])).toThrow();
-    expect(() => assertRequestIsSafe({ origin: 'https://a.test', path: '/a b' }, [])).toThrow();
+    expect(() => assertRequestIsSafe({ origin: 'https://a.test', path: '/a/../b' }, [])).toThrow(
+      Error,
+    );
+    expect(() => assertRequestIsSafe({ origin: 'https://a.test', path: '/a b' }, [])).toThrow(
+      Error,
+    );
     expect(() =>
       assertRequestIsSafe({ origin: 'https://a.test', path: '/a', method: 'POST' } as never, []),
-    ).toThrow();
-    expect(() => assertBounded({ a: 'x'.repeat(5000) })).toThrow();
+    ).toThrow(Error);
+    expect(() => assertBounded({ a: 'x'.repeat(5000) })).toThrow(Error);
     expect(HOSTILE_PATH_VALUES.length).toBeGreaterThan(10);
   });
 });

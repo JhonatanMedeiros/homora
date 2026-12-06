@@ -19,16 +19,22 @@ before(async () => {
   await cp(join(repo, 'oxlint.ratchet.ts'), join(sandbox, 'oxlint.ratchet.ts'));
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
-  for (const entry of await readdir(source, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const target = join(sandbox, 'packages/integrations/src/integrations', entry.name);
-    await mkdir(target, { recursive: true });
-    await cp(join(source, entry.name, 'integration.json'), join(target, 'integration.json')).catch(
-      (error) => {
-        if (error.code !== 'ENOENT') throw error;
-      },
-    );
-  }
+  const integrationRoot = join(sandbox, 'packages/integrations/src/integrations');
+  await mkdir(integrationRoot, { recursive: true });
+  await Promise.all(
+    (await readdir(source, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map(async (entry) => {
+        const target = join(integrationRoot, entry.name);
+        await mkdir(target, { recursive: true });
+        await cp(
+          join(source, entry.name, 'integration.json'),
+          join(target, 'integration.json'),
+        ).catch((error) => {
+          if (error.code !== 'ENOENT') throw error;
+        });
+      }),
+  );
 });
 after(() => rm(sandbox, { recursive: true, force: true }));
 

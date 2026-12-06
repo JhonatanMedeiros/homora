@@ -394,6 +394,19 @@ export function createProposalReviewService({
         if (pending.length === 0 || (accept && pending.length !== rows.length))
           throw new Error('Proposal is unavailable');
         const version = configuration.version();
+        const applyProposal = (proposal: (typeof rows)[number]) => {
+          const decoded = JSON.parse(proposal.diff) as Record<string, unknown>;
+          if (decoded.kind === 'managed') {
+            const change = managedChangeSchema.parse(decoded.change);
+            const affectedId = applyManagedChange(sqlite, change, proposal.author_id);
+            auditManagedChange(change, human, proposal.id, now, affectedId);
+            return;
+          }
+          const change = serviceProposalSchema.parse(decoded) as ServiceChange;
+          if (change.op === 'create')
+            change.service.position = configuration.nextServicePosition(change.service.category);
+          applyServiceChange(change, human, proposal.id, now);
+        };
         if (accept) {
           // Every fingerprint is checked against the original state before any changes are applied.
           for (const p of rows) {
@@ -407,21 +420,7 @@ export function createProposalReviewService({
               throw new Error('Configuration has changed');
           }
           try {
-            for (const p of rows) {
-              const decoded = JSON.parse(p.diff) as Record<string, unknown>;
-              if (decoded.kind === 'managed') {
-                const change = managedChangeSchema.parse(decoded.change);
-                const affectedId = applyManagedChange(sqlite, change, p.author_id);
-                auditManagedChange(change, human, p.id, now, affectedId);
-              } else {
-                const change = serviceProposalSchema.parse(decoded) as ServiceChange;
-                if (change.op === 'create')
-                  change.service.position = configuration.nextServicePosition(
-                    change.service.category,
-                  );
-                applyServiceChange(change, human, p.id, now);
-              }
-            }
+            for (const p of rows) applyProposal(p);
           } catch (error) {
             if (
               error instanceof MaintenanceError ||

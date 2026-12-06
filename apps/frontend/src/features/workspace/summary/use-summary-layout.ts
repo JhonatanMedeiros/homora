@@ -24,9 +24,10 @@ export function useSummaryLayouts() {
   }, []);
 
   useEffect(() => {
-    // Initial load synchronizes this view with the server.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void reload();
+    // State is set only after the response. Awaiting the reload keeps that update out of this effect.
+    void (async () => {
+      await reload();
+    })();
   }, [reload]);
 
   const save = useCallback(async (pageId: number, change: SummaryChange): Promise<SummarySave> => {

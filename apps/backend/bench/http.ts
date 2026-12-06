@@ -195,6 +195,8 @@ export function startProbe(session: Session, everyMs = 20) {
   let running = true;
   const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
   const loop = (async () => {
+    // `stop()` clears `running` from outside this probe loop.
+    // oxlint-disable-next-line eslint/no-unmodified-loop-condition
     while (running) {
       const startedAt = process.hrtime.bigint();
       try {
@@ -214,7 +216,7 @@ export function startProbe(session: Session, everyMs = 20) {
       running = false;
       await loop;
       agent.destroy();
-      const sorted = latencies.filter(Number.isFinite).sort((a, b) => a - b);
+      const sorted = latencies.filter((latency) => Number.isFinite(latency)).sort((a, b) => a - b);
       const at = (p: number) =>
         sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] ?? 0;
       return {

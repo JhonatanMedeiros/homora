@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 it('lists every page with its counters, marks the current one, and selects on click', () => {
-  const onSelect = vi.fn();
-  const onOpenChange = vi.fn();
+  const onSelect = vi.fn<() => void>();
+  const onOpenChange = vi.fn<() => void>();
   render(
     <PageListDialog
       open

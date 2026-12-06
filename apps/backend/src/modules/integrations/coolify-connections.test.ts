@@ -218,18 +218,21 @@ it('serves resources, links cards to them and cascades on card and connection de
     expect(all.json()).toHaveLength(2);
 
     // Validation.
-    for (const bad of [
-      { ...link, resourceUuid: 'a b' },
-      { ...link, resourceUuid: '../x' },
-      { ...link, resourceType: 'database' },
-      { ...link, name: '' },
-      { ...link, name: 'x'.repeat(201) },
-      { ...link, url: 'javascript:alert(1)' },
-      { ...link, url: 'https://u:p@x.test' },
-      { ...link, extra: true },
-      { ...link, integrationId: 0 },
-    ])
-      expect((await put(one, bad)).statusCode).toBe(400);
+    await Promise.all(
+      [
+        { ...link, resourceUuid: 'a b' },
+        { ...link, resourceUuid: '../x' },
+        { ...link, resourceType: 'database' },
+        { ...link, name: '' },
+        { ...link, name: 'x'.repeat(201) },
+        { ...link, url: 'javascript:alert(1)' },
+        { ...link, url: 'https://u:p@x.test' },
+        { ...link, extra: true },
+        { ...link, integrationId: 0 },
+      ].map(async (bad) => {
+        expect((await put(one, bad)).statusCode).toBe(400);
+      }),
+    );
     expect((await put(999, link)).json().code).toBe('service-not-found');
     expect((await put(one, { ...link, integrationId: 999 })).json().code).toBe(
       'integration-not-found',
@@ -288,7 +291,9 @@ it('backs off after 401, 403 and 429 without touching the network, and recovers'
   const spy = vi.spyOn(networkRequest, 'getAuthorizedResponse');
   try {
     spy.mockResolvedValue(respond(401, null));
-    await expect(connections.connectionData(id)).rejects.toThrow();
+    await expect(connections.connectionData(id)).rejects.toThrow(
+      'Coolify refused the token or its permissions.',
+    );
     expect(spy).toHaveBeenCalledTimes(1);
     // Within 60 s neither the summary nor the inventory reaches the network.
     now += 59_000;
@@ -302,15 +307,20 @@ it('backs off after 401, 403 and 429 without touching the network, and recovers'
     expect(spy).toHaveBeenCalledTimes(2);
 
     // 429 honours Retry-After (longer than the minimum), capped at 15 minutes.
-    now += 31_000; // expire the 30 s cache
+    // Expire the 30 s cache.
+    now += 31_000;
     spy.mockResolvedValue(respond(429, null, 300));
-    await expect(connections.connectionData(id, true)).rejects.toThrow();
+    await expect(connections.connectionData(id, true)).rejects.toThrow(
+      'Coolify is limiting requests; try again later.',
+    );
     const calls = spy.mock.calls.length;
     now += 299_000;
     await expect(connections.connectionData(id, true)).rejects.toThrow('temporarily unavailable');
     now += 2_000;
     spy.mockResolvedValue(respond(429, null, 3600));
-    await expect(connections.connectionData(id, true)).rejects.toThrow();
+    await expect(connections.connectionData(id, true)).rejects.toThrow(
+      'Coolify is limiting requests; try again later.',
+    );
     now += 899_000;
     await expect(connections.connectionData(id, true)).rejects.toThrow('temporarily unavailable');
     now += 2_000;
@@ -329,8 +339,12 @@ it('lets the explicit test bypass a backoff, and editing the connection clears i
   const spy = vi.spyOn(networkRequest, 'getAuthorizedResponse');
   try {
     spy.mockResolvedValue(respond(403, null));
-    await expect(connections.connectionData(id)).rejects.toThrow();
-    await expect(connections.testConnection(id)).rejects.toThrow();
+    await expect(connections.connectionData(id)).rejects.toThrow(
+      'Coolify refused the token or its permissions.',
+    );
+    await expect(connections.testConnection(id)).rejects.toThrow(
+      'Coolify refused the token or its permissions.',
+    );
     expect(spy).toHaveBeenCalledTimes(2);
     await expect(connections.connectionData(id, true)).rejects.toThrow('temporarily unavailable');
     // A new token: the update clears the backoff, the next read goes out.
@@ -343,8 +357,8 @@ it('lets the explicit test bypass a backoff, and editing the connection clears i
     });
     // A server error is never a reason to back off.
     spy.mockResolvedValue(respond(500, null));
-    await expect(connections.connectionData(id, true)).rejects.toThrow();
-    await expect(connections.connectionData(id, true)).rejects.toThrow();
+    await expect(connections.connectionData(id, true)).rejects.toThrow('Could not query Coolify.');
+    await expect(connections.connectionData(id, true)).rejects.toThrow('Could not query Coolify.');
     expect(spy).toHaveBeenCalledTimes(5);
   } finally {
     f.close();
@@ -366,7 +380,9 @@ it('isolates a failing Coolify connection from the others', async () => {
       String(url).startsWith('https://coolify.') ? respond(401, null) : respond(200, resources),
     );
   try {
-    await expect(connections.connectionData(id)).rejects.toThrow();
+    await expect(connections.connectionData(id)).rejects.toThrow(
+      'Coolify refused the token or its permissions.',
+    );
     await expect(connections.connectionData(second.id)).resolves.toMatchObject({
       data: { total: 2 },
     });

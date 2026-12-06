@@ -28,7 +28,7 @@ it('shows direct and transitive paths and selects a related service', async () =
       ),
     ),
   );
-  const select = vi.fn();
+  const select = vi.fn<(id: number) => void>();
   render(<ImpactConsultation roots={[services[0]!]} services={services} onSelect={select} />);
   fireEvent.click(screen.getByRole('button', { name: /avaliar impacto|assess potential/i }));
   expect(await screen.findByText(/transitivo|transitive/i)).toBeTruthy();

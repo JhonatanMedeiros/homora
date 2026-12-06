@@ -32,7 +32,7 @@ describe('loadSessionSecret', () => {
     try {
       const path = join(dir, 'secret');
       expect(loadSessionSecret(path, 'configured-secret')).toBe('configured-secret');
-      expect(() => statSync(path)).toThrow();
+      expect(() => statSync(path)).toThrow('ENOENT');
       writeFileSync(path, 'not-a-secret');
       expect(() => loadSessionSecret(path)).toThrow('Invalid session secret file.');
     } finally {
@@ -61,7 +61,9 @@ describe('createAuth', () => {
         userId: expect.any(String),
         twoFactorEnabled: false,
       });
-      await expect(auth.createSessionCookie(TEST_EMAIL, 'wrong-password')).rejects.toThrow();
+      await expect(auth.createSessionCookie(TEST_EMAIL, 'wrong-password')).rejects.toThrow(
+        'Invalid email or password',
+      );
     } finally {
       database.close();
     }

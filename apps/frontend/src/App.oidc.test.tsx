@@ -30,7 +30,7 @@ type Options = {
 };
 function stub({ oidc, login, signedIn = false }: Options = {}) {
   let authenticated = signedIn;
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url === '/api/auth/status')
       return new Response(
         JSON.stringify({
@@ -168,15 +168,15 @@ const clearRedirectMemory = () => {
   localStorage.removeItem('homora.signed-out');
   sessionStorage.removeItem('homora.oidc-redirected');
 };
+const loginBody = (fetchMock: ReturnType<typeof stub>) =>
+  fetchMock.mock.calls
+    .map((call) => call as unknown as [string, RequestInit?])
+    .filter(([url]) => url === '/api/auth/oidc/login')
+    .map(([, init]) => JSON.parse(String(init?.body)) as object);
 
 describe('automatic redirect', () => {
   beforeEach(clearRedirectMemory);
   afterEach(clearRedirectMemory);
-  const loginBody = (fetchMock: ReturnType<typeof stub>) =>
-    fetchMock.mock.calls
-      .map((call) => call as unknown as [string, RequestInit?])
-      .filter(([url]) => url === '/api/auth/oidc/login')
-      .map(([, init]) => JSON.parse(String(init?.body)) as object);
 
   it('opens the provider on arrival, once', async () => {
     const fetchMock = stub({ oidc: automatic });

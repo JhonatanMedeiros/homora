@@ -45,11 +45,10 @@ export function createPageWidgets(
       } catch {
         // Invalid saved data stays isolated: the widget is returned with `config: null`.
       }
-      return {
-        ...row,
+      return Object.assign({}, row, {
         config,
         size: row.size === 'wide' ? ('wide' as const) : ('normal' as const),
-      };
+      });
     });
   /** A widget just written in this request's transaction. */
   const saved = (id: number) => {
@@ -85,7 +84,7 @@ export function createPageWidgets(
     update(id: number | null, raw: unknown) {
       const checked = checkPageWidget(sqlite, raw, resolve);
       if (!checked.ok) return failed('invalid-widget');
-      const current = id === null ? undefined : store.find(id);
+      const current = id === null ? undefined : store.get(id);
       if (!current) return failed('widget-not-found');
       if (current.version !== 1) return failed('widget-version');
       const { value } = checked;
@@ -95,7 +94,7 @@ export function createPageWidgets(
       return done(saved(current.id));
     },
     remove(id: number | null) {
-      if (id === null || !store.find(id)) return failed('widget-not-found');
+      if (id === null || !store.get(id)) return failed('widget-not-found');
       transaction(() => store.remove(id));
       return done(null);
     },

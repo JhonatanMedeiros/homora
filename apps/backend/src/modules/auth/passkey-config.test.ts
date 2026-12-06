@@ -31,7 +31,9 @@ describe('passkey relying party configuration', () => {
         rpId: 'example.home',
         allowedOrigins: ['https://badexample.home'],
       }),
-    ).toThrow();
+    ).toThrow(
+      'HOMORA_PASSKEY_RP_ID needs an HTTPS origin under that domain in HOMORA_ALLOWED_ORIGINS.',
+    );
   });
 
   it('rejects addresses, ports and schemes as RP ID', () => {
@@ -41,7 +43,9 @@ describe('passkey relying party configuration', () => {
       'example.home:8443',
       'Example.Home',
     ])
-      expect(() => parsePasskeyRpId(value)).toThrow();
+      expect(() => parsePasskeyRpId(value)).toThrow(
+        'HOMORA_PASSKEY_RP_ID must be a lowercase domain name, without scheme or port.',
+      );
     expect(parsePasskeyRpId('')).toBeUndefined();
     expect(parsePasskeyRpId(' example.home ')).toBe('example.home');
   });

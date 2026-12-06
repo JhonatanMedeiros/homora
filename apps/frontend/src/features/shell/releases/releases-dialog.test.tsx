@@ -14,7 +14,7 @@ const releases = [
   { tag: 'v0.1.0', title: 'Old', date: '2026-01-01T00:00:00Z', body: '### Fixes\n- Previous fix' },
 ];
 function show(status: 'loading' | 'ready' | 'error' = 'ready') {
-  const retry = vi.fn();
+  const retry = vi.fn<() => void>();
   render(
     <ReleasesDialog
       open

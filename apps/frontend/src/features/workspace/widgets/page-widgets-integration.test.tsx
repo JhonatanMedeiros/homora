@@ -11,8 +11,35 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const clock = (id: number, name: string) => ({
+  id,
+  pageId: 1,
+  type: 'clock',
+  name,
+  config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
+  connectionId: null,
+  position: id,
+  version: 1,
+});
+
+const item = (id: number, pastBehavior: string) => ({
+  id,
+  pageId: 1,
+  type: 'countdown',
+  name: '',
+  config: {
+    eventName: `Event ${id}`,
+    localDateTime: '2000-01-01T12:00',
+    timeZone: 'UTC',
+    pastBehavior,
+  },
+  connectionId: null,
+  position: id,
+  version: 1,
+});
+
 it('shows a clock without querying a connection and opens a prefilled creation form', async () => {
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) =>
       new Response(
         JSON.stringify(
@@ -67,17 +94,7 @@ it('adds a widget from the gallery, with a prefilled form', async () => {
 });
 
 it('reorders a widget from its card menu', async () => {
-  const clock = (id: number, name: string) => ({
-    id,
-    pageId: 1,
-    type: 'clock',
-    name,
-    config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) =>
       new Response(
         JSON.stringify(url === '/api/page-widgets' ? [clock(1, 'A'), clock(2, 'B')] : []),
@@ -160,13 +177,15 @@ it('removes a widget after confirmation without sending an empty JSON body', asy
     version: 1,
   };
   let removed = false;
-  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
-    if (init?.method === 'DELETE') {
-      removed = true;
-      return new Response(null, { status: 204 });
-    }
-    return new Response(JSON.stringify(url === '/api/page-widgets' && !removed ? [widget] : []));
-  });
+  const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+    async (url: string, init?: RequestInit) => {
+      if (init?.method === 'DELETE') {
+        removed = true;
+        return new Response(null, { status: 204 });
+      }
+      return new Response(JSON.stringify(url === '/api/page-widgets' && !removed ? [widget] : []));
+    },
+  );
   vi.stubGlobal('fetch', fetcher);
   render(
     <PageWidgets
@@ -220,17 +239,7 @@ it('adds another widget from the tile after the cards', async () => {
 });
 
 it('reorders by dragging a card past another one', async () => {
-  const clock = (id: number, name: string) => ({
-    id,
-    pageId: 1,
-    type: 'clock',
-    name,
-    config: { hourFormat: '24h', timeZone: 'UTC', seconds: false, date: true },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) =>
       new Response(
         JSON.stringify(url === '/api/page-widgets' ? [clock(1, 'A'), clock(2, 'B')] : []),
@@ -244,7 +253,11 @@ it('reorders by dragging a card past another one', async () => {
     />,
   );
   const [first, second] = (await screen.findAllByRole('listitem')) as [HTMLElement, HTMLElement];
-  const dataTransfer = { setData: vi.fn(), effectAllowed: '', dropEffect: '' };
+  const dataTransfer = {
+    setData: vi.fn<(format: string, data: string) => void>(),
+    effectAllowed: '',
+    dropEffect: '',
+  };
   fireEvent.dragStart(second, { dataTransfer });
   fireEvent.dragOver(first, { dataTransfer });
   fireEvent.drop(first, { dataTransfer });
@@ -273,7 +286,7 @@ it('creates and edits a countdown with localized fields', async () => {
     position: 0,
     version: 1,
   };
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) =>
       new Response(JSON.stringify(url === '/api/page-widgets' ? [widget] : [])),
   );
@@ -313,21 +326,6 @@ it('creates and edits a countdown with localized fields', async () => {
 
 it('shows or hides past countdowns in English', async () => {
   setLocale('en');
-  const item = (id: number, pastBehavior: string) => ({
-    id,
-    pageId: 1,
-    type: 'countdown',
-    name: '',
-    config: {
-      eventName: `Event ${id}`,
-      localDateTime: '2000-01-01T12:00',
-      timeZone: 'UTC',
-      pastBehavior,
-    },
-    connectionId: null,
-    position: id,
-    version: 1,
-  });
   vi.stubGlobal(
     'fetch',
     vi.fn(
@@ -349,7 +347,7 @@ it('shows or hides past countdowns in English', async () => {
 });
 
 it('adds a local note with Markdown text', async () => {
-  const fetcher = vi.fn(async () => new Response('[]'));
+  const fetcher = vi.fn<() => Promise<Response>>(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
   render(
     <PageWidgets
@@ -380,7 +378,7 @@ it('edits an existing note and preserves its text in the request', async () => {
     position: 0,
     version: 1,
   };
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) => new Response(JSON.stringify(url === '/api/page-widgets' ? [note] : [])),
   );
   vi.stubGlobal('fetch', fetcher);
@@ -452,7 +450,7 @@ it('isolates invalid note configuration', async () => {
 });
 
 it('saves a clock without leaking note text into its configuration', async () => {
-  const fetcher = vi.fn(async () => new Response('[]'));
+  const fetcher = vi.fn<() => Promise<Response>>(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
   render(
     <PageWidgets

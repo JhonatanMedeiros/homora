@@ -20,8 +20,14 @@ async function setup(sessionOnly = false) {
     method: 'GET' | 'POST' | 'PATCH',
     url: string,
     payload?: InjectOptions['payload'],
-    headers: Record<string, string> = { cookie },
-  ) => app.inject({ method, url, payload, headers: { origin: ORIGIN, ...headers } });
+    headers?: Record<string, string>,
+  ) =>
+    app.inject({
+      method,
+      url,
+      payload,
+      headers: { origin: ORIGIN, ...(headers ?? { cookie }) },
+    });
   return { database, auth, app, cookie, call };
 }
 
@@ -35,12 +41,18 @@ afterEach(async () => {
 describe('account and activity API', () => {
   it('requires a session', async () => {
     open = await setup(true);
-    for (const [method, url] of [
-      ['GET', '/api/account'],
-      ['GET', '/api/account/sessions'],
-      ['GET', '/api/activity'],
-    ] as const)
-      expect((await open.call(method, url, undefined, {})).statusCode).toBe(401);
+    const app = open;
+    await Promise.all(
+      (
+        [
+          ['GET', '/api/account'],
+          ['GET', '/api/account/sessions'],
+          ['GET', '/api/activity'],
+        ] as const
+      ).map(async ([method, url]) => {
+        expect((await app.call(method, url, undefined, {})).statusCode).toBe(401);
+      }),
+    );
   });
 
   it('shows and renames the profile', async () => {
@@ -105,7 +117,9 @@ describe('account and activity API', () => {
     expect((await open.call('GET', '/api/account', undefined, { cookie: other })).statusCode).toBe(
       401,
     );
-    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow();
+    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow(
+      'Invalid email or password',
+    );
     await expect(open.auth.createSessionCookie(TEST_EMAIL, NEW_PASSWORD)).resolves.toContain('=');
   });
 
@@ -144,10 +158,13 @@ describe('account and activity API', () => {
     const wrong = await change({ email: 'ana@homora.test', currentPassword: 'not-the-password' });
     expect(wrong.statusCode).toBe(400);
     expect(wrong.json().code).toBe('invalid-current-password');
-    for (const email of ['not-an-email', '', 'a'.repeat(250) + '@x.test'])
-      expect((await change({ email, currentPassword: TEST_PASSWORD })).json().code).toBe(
-        'invalid-email',
-      );
+    await Promise.all(
+      ['not-an-email', '', 'a'.repeat(250) + '@x.test'].map(async (email) => {
+        expect((await change({ email, currentPassword: TEST_PASSWORD })).json().code).toBe(
+          'invalid-email',
+        );
+      }),
+    );
     expect((await change({ email: TEST_EMAIL, currentPassword: TEST_PASSWORD })).json().code).toBe(
       'email-unchanged',
     );
@@ -172,7 +189,9 @@ describe('account and activity API', () => {
     await expect(
       open.auth.createSessionCookie('ana@homora.test', TEST_PASSWORD),
     ).resolves.toContain('=');
-    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow();
+    await expect(open.auth.createSessionCookie(TEST_EMAIL, TEST_PASSWORD)).rejects.toThrow(
+      'Invalid email or password',
+    );
   });
 
   it('requires a session to change the e-mail and throttles password guesses', async () => {
@@ -296,7 +315,11 @@ describe('account and activity API', () => {
     expect(combined.events).toHaveLength(1);
     const none = (await open.call('GET', '/api/activity?kind=agent&outcome=failure')).json();
     expect(none.events).toEqual([]);
-    for (const query of ['limit=0', 'limit=101', 'before=-1', 'before=abc', 'outcome=ok'])
-      expect((await open.call('GET', `/api/activity?${query}`)).statusCode).toBe(400);
+    const app = open;
+    await Promise.all(
+      ['limit=0', 'limit=101', 'before=-1', 'before=abc', 'outcome=ok'].map(async (query) => {
+        expect((await app.call('GET', `/api/activity?${query}`)).statusCode).toBe(400);
+      }),
+    );
   });
 });

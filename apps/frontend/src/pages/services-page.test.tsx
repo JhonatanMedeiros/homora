@@ -68,7 +68,9 @@ it('starts the checkbox of a new service from the instance setting', async () =>
 it('keeps the stored value when editing a service', async () => {
   open(7);
   await screen.findByRole('form', { name: 'Edit service' });
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
   expect(checkbox().getAttribute('aria-checked')).toBe('false');
 });
 

@@ -5,6 +5,20 @@ import type { Source } from './transfer-model';
 
 export type ConfigPageOption = { id: number; name: string };
 
+function preview(content: string, source: Source) {
+  return api.request(configTransfer.preview, { body: { content, source } });
+}
+
+function apply(input: {
+  content: string;
+  source: Source;
+  keepPrivate: boolean;
+  pageId?: number;
+  expectedVersion: number;
+}) {
+  return api.request(configTransfer.apply, { body: input });
+}
+
 export function useConfigTransferApi() {
   const [pages, setPages] = useState<ConfigPageOption[]>([]);
 
@@ -16,20 +30,6 @@ export function useConfigTransferApi() {
       .catch(() => {});
     return () => controller.abort();
   }, []);
-
-  function preview(content: string, source: Source) {
-    return api.request(configTransfer.preview, { body: { content, source } });
-  }
-
-  function apply(input: {
-    content: string;
-    source: Source;
-    keepPrivate: boolean;
-    pageId?: number;
-    expectedVersion: number;
-  }) {
-    return api.request(configTransfer.apply, { body: input });
-  }
 
   return { pages, preview, apply };
 }

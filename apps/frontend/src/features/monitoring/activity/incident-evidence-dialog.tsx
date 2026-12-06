@@ -26,11 +26,17 @@ export function IncidentEvidenceDialog({
 }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [failed, setFailed] = useState(false);
+  const [seenTarget, setSeenTarget] = useState(target);
+  if (seenTarget !== target) {
+    setSeenTarget(target);
+    if (target) {
+      setDetail(null);
+      setFailed(false);
+    }
+  }
   useEffect(() => {
     if (!target) return;
     const controller = new AbortController();
-    setDetail(null);
-    setFailed(false);
     void api
       .request(incidents.get, {
         params: { id: target.monitorId, incidentId: target.incidentId },
@@ -51,6 +57,7 @@ export function IncidentEvidenceDialog({
       })
       .then((value) => {
         if (!controller.signal.aborted) setDetail(value);
+        return null;
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);

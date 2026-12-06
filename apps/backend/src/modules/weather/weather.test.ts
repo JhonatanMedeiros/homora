@@ -33,6 +33,25 @@ afterEach(() => {
   }
 });
 
+const openWeatherMapTransport: WeatherTransport = async (destination, policy) => {
+  expect(policy.allowPrivate).toBe(false);
+  expect(policy.origins).toEqual(['https://api.openweathermap.org']);
+  if (destination.includes('/data/2.5/weather'))
+    return { status: 200, body: JSON.stringify(owmCurrentFixture.body) };
+  if (destination.includes('/data/2.5/forecast'))
+    return { status: 200, body: JSON.stringify(owmForecastFixture.body) };
+  if (destination.includes('/geo/1.0/direct'))
+    return { status: 200, body: JSON.stringify(owmGeocodeFixture.body) };
+  return { status: 404, body: '' };
+};
+
+const makeTransport =
+  (result: { status: number; body: string } | Error): WeatherTransport =>
+  async () => {
+    if (result instanceof Error) throw result;
+    return result;
+  };
+
 describe('weather providers and condition mapping', () => {
   it('maps WMO and OpenWeatherMap condition codes to normalized values', () => {
     expect(mapWmoCode(0)).toBe('clear');
@@ -114,19 +133,8 @@ describe('weather providers and condition mapping', () => {
 
   it('parses OpenWeatherMap fixtures, aggregates 5-day forecast, and isolates secrets', async () => {
     const secretKey = 'owm-secret-test-key-12345';
-    const transport: WeatherTransport = async (destination, policy) => {
-      expect(policy.allowPrivate).toBe(false);
-      expect(policy.origins).toEqual(['https://api.openweathermap.org']);
-      if (destination.includes('/data/2.5/weather'))
-        return { status: 200, body: JSON.stringify(owmCurrentFixture.body) };
-      if (destination.includes('/data/2.5/forecast'))
-        return { status: 200, body: JSON.stringify(owmForecastFixture.body) };
-      if (destination.includes('/geo/1.0/direct'))
-        return { status: 200, body: JSON.stringify(owmGeocodeFixture.body) };
-      return { status: 404, body: '' };
-    };
 
-    const provider = createOpenWeatherMapProvider(transport);
+    const provider = createOpenWeatherMapProvider(openWeatherMapTransport);
     await expect(
       provider.fetchWeather({ latitude: 52.52, longitude: 13.41, unit: 'metric' }),
     ).rejects.toMatchObject({ code: 'provider-not-configured' });
@@ -169,12 +177,6 @@ describe('weather providers and condition mapping', () => {
 
   it('isolates upstream errors and never leaks remote bodies or API keys', async () => {
     const secretKey = 'secret-leak-check-key';
-    const makeTransport =
-      (result: { status: number; body: string } | Error): WeatherTransport =>
-      async () => {
-        if (result instanceof Error) throw result;
-        return result;
-      };
 
     const cases: Array<[Parameters<typeof makeTransport>[0], string]> = [
       [{ status: 401, body: `Invalid key ${secretKey}` }, 'auth-failed'],
@@ -189,24 +191,26 @@ describe('weather providers and condition mapping', () => {
       [{ status: 200, body: JSON.stringify({ unexpected: true }) }, 'invalid-response'],
     ];
 
-    for (const [response, expectedCode] of cases) {
-      const owm = createOpenWeatherMapProvider(makeTransport(response));
-      let caught: unknown;
-      try {
-        await owm.fetchWeather({
-          latitude: 52.52,
-          longitude: 13.41,
-          unit: 'metric',
-          apiKey: secretKey,
-        });
-      } catch (error) {
-        caught = error;
-      }
-      expect(caught).toBeInstanceOf(WeatherProviderError);
-      expect((caught as WeatherProviderError).code).toBe(expectedCode);
-      expect((caught as Error).message).not.toContain(secretKey);
-      expect((caught as Error).message).not.toContain('Upstream down');
-    }
+    await Promise.all(
+      cases.map(async ([response, expectedCode]) => {
+        const owm = createOpenWeatherMapProvider(makeTransport(response));
+        let caught: unknown;
+        try {
+          await owm.fetchWeather({
+            latitude: 52.52,
+            longitude: 13.41,
+            unit: 'metric',
+            apiKey: secretKey,
+          });
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBeInstanceOf(WeatherProviderError);
+        expect((caught as WeatherProviderError).code).toBe(expectedCode);
+        expect((caught as Error).message).not.toContain(secretKey);
+        expect((caught as Error).message).not.toContain('Upstream down');
+      }),
+    );
   });
 
   it('blocks private and forbidden IPs under public-only weather destination policy', async () => {
@@ -238,7 +242,9 @@ describe('weather service caching, deduplication, and vault credentials', () => 
     const transport: WeatherTransport = async (destination) => {
       if (destination.includes('api.open-meteo.com')) {
         fetchCount++;
-        await new Promise((resolve) => setTimeout(resolve, 15));
+        await new Promise((resolve) => {
+          setTimeout(resolve, 15);
+        });
         return { status: 200, body: JSON.stringify(openMeteoForecastFixture.body) };
       }
       if (destination.includes('api.openweathermap.org/data/2.5/weather')) {

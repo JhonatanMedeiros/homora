@@ -9,6 +9,14 @@ import { createApp } from '../../app.js';
 import { createTestSession } from '../../test-support/test-auth.js';
 import { createVault } from '../../core/vault.js';
 
+const clockWidget = (pageId: number) => ({
+  pageId,
+  type: 'clock',
+  name: '',
+  config: defaultClockConfig,
+  connectionId: null,
+});
+
 it('persists, validates, reorders and moves page widgets without changing legacy widgets', async () => {
   const path = join(mkdtempSync(join(tmpdir(), 'homora-page-widgets-')), 'data.sqlite');
   const { db } = createDatabase(path);
@@ -193,27 +201,24 @@ it('holds at most the widget limit per page, for creating and for moving in', as
     .json()
     .find((page: { name: string }) => page.name === 'Lab').id;
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const data = (pageId: number) => ({
-    pageId,
-    type: 'clock',
-    name: '',
-    config: defaultClockConfig,
-    connectionId: null,
-  });
   for (let index = 0; index < MAX_WIDGETS_PER_PAGE; index += 1)
-    expect((await req('POST', '/api/page-widgets', data(lab))).statusCode).toBe(201);
-  const refused = await req('POST', '/api/page-widgets', data(lab));
+    expect((await req('POST', '/api/page-widgets', clockWidget(lab))).statusCode).toBe(201);
+  const refused = await req('POST', '/api/page-widgets', clockWidget(lab));
   expect(refused.statusCode).toBe(409);
   expect(refused.json().code).toBe('widget-limit');
   // Another page is not affected, and moving into the full page is refused too.
-  const other = (await req('POST', '/api/page-widgets', data(home))).json();
+  const other = (await req('POST', '/api/page-widgets', clockWidget(home))).json();
   expect(other.id).toBeGreaterThan(0);
-  expect((await req('PUT', `/api/page-widgets/${other.id}`, data(lab))).statusCode).toBe(409);
+  expect((await req('PUT', `/api/page-widgets/${other.id}`, clockWidget(lab))).statusCode).toBe(
+    409,
+  );
   // Editing a widget that already lives on the full page still works.
   const inLab = (await req('GET', '/api/page-widgets'))
     .json()
     .find((row: { pageId: number }) => row.pageId === lab);
-  expect((await req('PUT', `/api/page-widgets/${inLab.id}`, data(lab))).statusCode).toBe(200);
+  expect((await req('PUT', `/api/page-widgets/${inLab.id}`, clockWidget(lab))).statusCode).toBe(
+    200,
+  );
   await app.close();
 });
 

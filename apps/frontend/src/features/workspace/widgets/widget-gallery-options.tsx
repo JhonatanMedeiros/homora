@@ -4,7 +4,7 @@ import { integrationDefinition } from '@homora/integrations';
 
 export function Highlight({ text, needle }: { text: string; needle: string }) {
   const index = needle ? text.toLowerCase().indexOf(needle) : -1;
-  if (index < 0) return <>{text}</>;
+  if (index < 0) return text;
   return (
     <>
       {text.slice(0, index)}

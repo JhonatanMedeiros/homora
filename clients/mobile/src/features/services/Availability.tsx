@@ -21,6 +21,15 @@ export function Availability({ detail }: { detail: DeviceServiceDetail }) {
     unknown: colors.border,
   };
   const { p50Ms, p95Ms } = detail.latency;
+  const origin = Date.parse(detail.start);
+  const slots = detail.slots.map((slot, index) => ({
+    slot,
+    // Each slot starts one `slotMs` after the previous, from `detail.start`.
+    key:
+      Number.isFinite(origin) && detail.slotMs > 0
+        ? String(origin + index * detail.slotMs)
+        : `slot-${index + 1}`,
+  }));
   return (
     <>
       <View style={styles.card}>
@@ -36,10 +45,9 @@ export function Availability({ detail }: { detail: DeviceServiceDetail }) {
           accessibilityRole="image"
           style={styles.bars}
         >
-          {detail.slots.map((slot, index) => (
-            // Slots are places in time: their order never changes.
+          {slots.map(({ slot, key }) => (
             <View
-              key={index}
+              key={key}
               style={[
                 styles.bar,
                 { backgroundColor: barColor[slot.status] },

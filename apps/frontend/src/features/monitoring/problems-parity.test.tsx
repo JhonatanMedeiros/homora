@@ -40,7 +40,7 @@ it.each(['en', 'pt-BR'] as const)('uses the same monitor reason as the popover i
           openMonitor: () => {},
           monitoring: {
             readSummary: async () => {
-              throw Error();
+              throw new Error();
             },
             readScopes: async () => ({ pages: [], groups: [] }),
           },

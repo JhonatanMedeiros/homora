@@ -7,8 +7,8 @@ import { PasskeysForm } from './passkeys-form';
 
 const browser = vi.hoisted(() => ({
   supported: true,
-  startRegistration: vi.fn(),
-  startAuthentication: vi.fn(),
+  startRegistration: vi.fn<() => Promise<{ id: string }>>(),
+  startAuthentication: vi.fn<() => Promise<{ id: string }>>(),
 }));
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: () => browser.supported,
@@ -43,19 +43,21 @@ function stub(
   state: { list: ReturnType<typeof passkey>[]; origins?: string[] },
   handler: (path: string, body: Record<string, unknown>) => Response | null = () => null,
 ) {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-    const custom = handler(url, body);
-    if (custom) return custom;
-    if (url === '/api/auth/status')
-      return json({
-        configured: true,
-        authenticated: true,
-        passkey: { origins: state.origins ?? [window.location.origin] },
-      });
-    if (url.endsWith('/list-user-passkeys')) return json(state.list);
-    return json({}, 404);
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      const custom = handler(url, body);
+      if (custom) return custom;
+      if (url === '/api/auth/status')
+        return json({
+          configured: true,
+          authenticated: true,
+          passkey: { origins: state.origins ?? [window.location.origin] },
+        });
+      if (url.endsWith('/list-user-passkeys')) return json(state.list);
+      return json({}, 404);
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -141,7 +143,7 @@ it('reports a cancelled prompt and a duplicate authenticator in plain words', as
 });
 
 it('renames a passkey and removes one only with the password, warning about the last one', async () => {
-  const onChanged = vi.fn();
+  const onChanged = vi.fn<() => void>();
   const fetchMock = stub({ list: [passkey('p1', 'Laptop')] }, (path, body) => {
     if (path.endsWith('/update-passkey')) return json(passkey('p1', String(body.name)));
     if (path.endsWith('/delete-passkey'))

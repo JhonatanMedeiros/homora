@@ -36,8 +36,16 @@ const notLinked: OidcAccount = {
 const identity = { createdAt: '2026-11-13T12:00:00.000Z', current: true };
 
 it('asks for the password before leaving for the provider', async () => {
-  const onLink = vi.fn().mockResolvedValue(true);
-  render(<OidcForm account={notLinked} onLink={onLink} onUnlink={vi.fn()} />);
+  const onLink = vi
+    .fn<(password: string) => Promise<true | { error: string }>>()
+    .mockResolvedValue(true);
+  render(
+    <OidcForm
+      account={notLinked}
+      onLink={onLink}
+      onUnlink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
+    />,
+  );
   fireEvent.change(screen.getByLabelText('Current password'), {
     target: { value: 'secret-password' },
   });
@@ -46,20 +54,30 @@ it('asks for the password before leaving for the provider', async () => {
 });
 
 it('shows a refusal such as a wrong password', async () => {
-  const onLink = vi.fn().mockResolvedValue({ error: 'The current password is incorrect.' });
-  render(<OidcForm account={notLinked} onLink={onLink} onUnlink={vi.fn()} />);
+  const onLink = vi
+    .fn<(password: string) => Promise<true | { error: string }>>()
+    .mockResolvedValue({ error: 'The current password is incorrect.' });
+  render(
+    <OidcForm
+      account={notLinked}
+      onLink={onLink}
+      onUnlink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
+    />,
+  );
   fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'wrong-wrong' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue to Authentik' }));
   expect((await screen.findByRole('alert')).textContent).toBe('The current password is incorrect.');
 });
 
 it('shows the link without its subject and removes it with the password', async () => {
-  const onUnlink = vi.fn().mockResolvedValue(true);
-  const onChanged = vi.fn();
+  const onUnlink = vi
+    .fn<(password: string) => Promise<true | { error: string }>>()
+    .mockResolvedValue(true);
+  const onChanged = vi.fn<() => void>();
   render(
     <OidcForm
       account={{ ...notLinked, identity }}
-      onLink={vi.fn()}
+      onLink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
       onUnlink={onUnlink}
       onChanged={onChanged}
     />,
@@ -78,8 +96,8 @@ it('says when the link belongs to a provider that is no longer configured', () =
   render(
     <OidcForm
       account={{ ...notLinked, identity: { ...identity, current: false } }}
-      onLink={vi.fn()}
-      onUnlink={vi.fn()}
+      onLink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
+      onUnlink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
     />,
   );
   expect(screen.getByText(/no longer configured and cannot sign in/)).toBeTruthy();
@@ -89,8 +107,8 @@ it('explains why an identity cannot be linked and keeps the button off', () => {
   render(
     <OidcForm
       account={notLinked}
-      onLink={vi.fn()}
-      onUnlink={vi.fn()}
+      onLink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
+      onUnlink={vi.fn<(password: string) => Promise<true | { error: string }>>()}
       linkBlocked="Fix the provider first."
     />,
   );

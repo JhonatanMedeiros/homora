@@ -6,6 +6,14 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../../app.js';
 import { createTestSession } from '../../test-support/test-auth.js';
 
+const status = (at: number) => ({
+  status: 'available',
+  reason: 'responding',
+  latencyMs: 200,
+  httpStatus: 200,
+  lastAttempt: new Date(at).toISOString(),
+});
+
 it('requires the existing authenticated session', async () => {
   const database = createDatabase(':memory:');
   const { auth, cookie } = await createTestSession();
@@ -201,16 +209,19 @@ it('filters before limiting, keeps long open incidents, and exposes only safe re
     hasService: true,
   });
   expect(filtered.truncated).toBe(false);
-  for (const query of [
-    'days=31',
-    'limit=51',
-    'minimumMinutes=43201',
-    'groups=garbage',
-    'pages=%5B%221%22%2C%221%22%5D',
-  ])
-    expect((await app.inject(`/api/widget-sources/monitoring/incidents?${query}`)).statusCode).toBe(
-      400,
-    );
+  await Promise.all(
+    [
+      'days=31',
+      'limit=51',
+      'minimumMinutes=43201',
+      'groups=garbage',
+      'pages=%5B%221%22%2C%221%22%5D',
+    ].map(async (query) => {
+      expect(
+        (await app.inject(`/api/widget-sources/monitoring/incidents?${query}`)).statusCode,
+      ).toBe(400);
+    }),
+  );
   await app.close();
   db.close();
 });
@@ -302,13 +313,6 @@ it('orders degraded monitors by first observed degradation before applying the l
     allowPrivate: false,
     checkInterval: 60,
   }));
-  const status = (at: number) => ({
-    status: 'available',
-    reason: 'responding',
-    latencyMs: 200,
-    httpStatus: 200,
-    lastAttempt: new Date(at).toISOString(),
-  });
   const tracker = createDegradedSince(db);
   tracker.observe(targets as never, { 1: status(now - 1000), 2: status(now - 5000) } as never, now);
   const app = Fastify();

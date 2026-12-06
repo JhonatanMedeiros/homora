@@ -1,9 +1,10 @@
 import { definePresentation, type WidgetStat } from '../../frontend.js';
 import { parseSummary, type OmadaDeviceGroup } from './contracts.js';
 
+const dash = () => '—';
+
 /** An unavailable section is shown as the dash, never as zero. */
 export function createOmadaPresentation(t: (key: string) => string) {
-  const dash = () => '—';
   return definePresentation({
     placeholderCount: 6,
     stats(value): WidgetStat[] | null {

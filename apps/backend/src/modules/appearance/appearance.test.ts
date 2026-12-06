@@ -49,15 +49,17 @@ describe('appearance storage', () => {
 describe('appearance API', () => {
   it('requires a session', async () => {
     const { app } = await setup();
-    for (const method of ['GET', 'PUT', 'DELETE'] as const) {
-      const response = await app.inject({
-        method,
-        url: '/api/appearance',
-        headers: { origin: 'http://localhost:5173' },
-        payload: method === 'PUT' ? valid : undefined,
-      });
-      expect(response.statusCode).toBe(401);
-    }
+    await Promise.all(
+      (['GET', 'PUT', 'DELETE'] as const).map(async (method) => {
+        const response = await app.inject({
+          method,
+          url: '/api/appearance',
+          headers: { origin: 'http://localhost:5173' },
+          payload: method === 'PUT' ? valid : undefined,
+        });
+        expect(response.statusCode).toBe(401);
+      }),
+    );
   });
 
   it('serves the default look until something is saved', async () => {

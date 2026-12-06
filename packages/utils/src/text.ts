@@ -1,8 +1,8 @@
 /** Returns true when `value` contains ASCII control characters (0x00–0x1F or 0x7F). */
 export function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
-    const code = value.charCodeAt(i);
-    if (code < 32 || code === 127) return true;
+    const code = value.codePointAt(i);
+    if (code !== undefined && (code < 32 || code === 127)) return true;
   }
   return false;
 }

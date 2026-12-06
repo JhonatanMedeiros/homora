@@ -102,7 +102,9 @@ export async function createMockIdp() {
     }
     return send(404, {});
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}/application/o/homora/`;
 
   return {
@@ -120,16 +122,14 @@ export async function createMockIdp() {
       };
     },
     /** The person approves at the provider: returns the redirect (path and query) it sends back. */
-    approve(
-      authorizationUrl: string,
-      claims: Claims = { sub: 'subject-1', email: 'idp@example.test' },
-    ) {
+    approve(authorizationUrl: string, claims?: Claims) {
+      const approved = claims ?? { sub: 'subject-1', email: 'idp@example.test' };
       const params = new URL(authorizationUrl).searchParams;
       const code = randomUUID();
       grants.set(code, {
         challenge: params.get('code_challenge') ?? '',
         nonce: params.get('nonce') ?? '',
-        claims,
+        claims: approved,
         redirectUri: params.get('redirect_uri') ?? '',
       });
       const back = new URL(params.get('redirect_uri') ?? '');

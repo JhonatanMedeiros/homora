@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
   failed,
@@ -52,18 +52,21 @@ export function usePasskeysForm({
   const origins = usePasskeyOrigins();
   const availability = origins ? passkeyAvailability(origins) : null;
 
+  const listPasskeys = useRef(api.list);
+  useEffect(() => {
+    listPasskeys.current = api.list;
+  });
   useEffect(() => {
     let active = true;
-    void api.list().then((result) => {
-      if (!active) return;
+    void listPasskeys.current().then((result) => {
+      if (!active) return null;
       if (failed(result)) setError(result.error);
       else setPasskeys(result);
+      return null;
     });
     return () => {
       active = false;
     };
-    // The calls are stable; the list loads once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const count = passkeys?.length;
@@ -71,8 +74,8 @@ export function usePasskeysForm({
     if (count !== undefined) onCountChange?.(count);
   }, [count, onCountChange]);
 
-  const reset = (next: Stage = { name: 'idle' }) => {
-    setStage(next);
+  const reset = (next?: Stage) => {
+    setStage(next ?? { name: 'idle' });
     setName('');
     setPassword('');
     setError('');

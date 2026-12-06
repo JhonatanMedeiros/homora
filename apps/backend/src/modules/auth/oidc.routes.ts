@@ -35,6 +35,11 @@ export const oidcCallbackPath = (providerId: string) =>
 const rememberCookie = (value: '1' | '') =>
   `${REMEMBER_COOKIE}=${value}; Path=${AUTH_BASE_PATH}${OIDC_CALLBACK_PREFIX}; HttpOnly; SameSite=Lax; Max-Age=${value ? 600 : 0}`;
 
+const clientLabel = (request: FastifyRequest) => {
+  const { browser, os } = describeUserAgent(request.headers['user-agent']);
+  return [browser, os].filter(Boolean).join(' · ') || null;
+};
+
 /**
  * Optional OIDC sign-in and linking (ADR 0032). The protocol, the PKCE/state/nonce handling, the
  * ID token verification, the account link and the session are Better Auth's generic OAuth plugin.
@@ -58,10 +63,6 @@ export function registerOidcRoutes(
         max: SIGN_IN_MAX_ATTEMPTS,
       })
     ).allowed;
-  const clientLabel = (request: FastifyRequest) => {
-    const { browser, os } = describeUserAgent(request.headers['user-agent']);
-    return [browser, os].filter(Boolean).join(' · ') || null;
-  };
   const failedLogin = (request: FastifyRequest) =>
     audit.record({
       actor: ANONYMOUS_ACTOR,

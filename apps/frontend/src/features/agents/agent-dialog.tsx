@@ -72,7 +72,7 @@ export function AgentDialog({
           />
           <Scopes
             title={t('agents.canSuggest')}
-            scopes={scopes.filter(isWriteScope)}
+            scopes={scopes.filter((id) => isWriteScope(id))}
             empty={t('agents.suggestNone')}
           />
           {!agent.revokedAt && scopes.some((scope) => isWriteScope(scope)) && (

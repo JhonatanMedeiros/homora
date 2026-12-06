@@ -11,7 +11,7 @@ afterEach(() => {
 
 it('renders without a session and calls only the public endpoint', async () => {
   window.history.replaceState(null, '', '/status');
-  const fetchMock = vi.fn(async (url: string) => ({
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
     url,
     ok: true,
     status: 200,
@@ -50,13 +50,15 @@ it('shows a neutral message when the page is closed', async () => {
 
 it('explains when an access gateway redirects the request', async () => {
   window.history.replaceState(null, '', '/status');
-  const fetchMock = vi.fn(async (...args: [string, RequestInit?]) => ({
-    ok: false,
-    status: 0,
-    type: 'opaqueredirect',
-    args,
-    json: async () => ({}),
-  }));
+  const fetchMock = vi.fn<(...args: [string, RequestInit?]) => Promise<unknown>>(
+    async (...args: [string, RequestInit?]) => ({
+      ok: false,
+      status: 0,
+      type: 'opaqueredirect',
+      args,
+      json: async () => ({}),
+    }),
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   expect(await screen.findByText(/portão de login/)).toBeTruthy();

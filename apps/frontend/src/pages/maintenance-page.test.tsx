@@ -43,11 +43,13 @@ const windows = () => [
 ];
 
 function stubApi(maintenance: () => Response, onDelete: () => Response = () => new Response('{}')) {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (init?.method === 'DELETE') return onDelete();
-    if (url === '/api/maintenance') return maintenance();
-    return new Response('[]');
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (init?.method === 'DELETE') return onDelete();
+      if (url === '/api/maintenance') return maintenance();
+      return new Response('[]');
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -57,7 +59,7 @@ function Harness({ value, navigate }: { value: Data; navigate: (path: string) =>
   return <MaintenancePage data={value} browse={browse} navigate={navigate} />;
 }
 function show(value: Data = data) {
-  const navigate = vi.fn();
+  const navigate = vi.fn<() => void>();
   render(
     <MemoryRouter>
       <Harness value={value} navigate={navigate} />
@@ -130,7 +132,7 @@ it('asks for a service first when there is none', () => {
 
 it('says the services could not be read and offers to try again', async () => {
   stubApi(() => new Response(JSON.stringify({ windows: [] })));
-  const refresh = vi.fn();
+  const refresh = vi.fn<() => void>();
   show({
     ...data,
     services: [],

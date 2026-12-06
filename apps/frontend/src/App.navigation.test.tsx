@@ -14,7 +14,7 @@ afterEach(() => {
 
 /** Signed in, with `extra` answering the paths a test needs. */
 function stubSignedIn(extra: Record<string, unknown> = {}) {
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url in extra) return { ok: true, json: () => Promise.resolve(extra[url]) };
     if (url === '/api/auth/status')
       return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
@@ -163,7 +163,7 @@ it('opens the palette from the header button and goes to a card inside a collaps
   localStorage.clear();
   localStorage.setItem('homora-collapsed-groups', JSON.stringify(['Infra']));
   window.history.replaceState(null, '', '/services');
-  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>();
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -393,6 +393,10 @@ it.each([
   await waitFor(() => expect(window.location.pathname).toBe(now));
 });
 
+const activePage = () =>
+  document.querySelector('[data-homora="page-tabs"] [data-page-tab][aria-current="page"]')
+    ?.textContent;
+
 it('names the Home page in the URL, so a link and Back reopen it', async () => {
   stubSignedIn({
     '/api/pages': [
@@ -400,9 +404,6 @@ it('names the Home page in the URL, so a link and Back reopen it', async () => {
       { id: 2, name: 'Laboratório', position: 1, groups: 0, widgets: 0 },
     ],
   });
-  const activePage = () =>
-    document.querySelector('[data-homora="page-tabs"] [data-page-tab][aria-current="page"]')
-      ?.textContent;
   window.history.replaceState(null, '', '/services?page=2');
   render(<App />);
   await waitFor(() => expect(activePage()).toContain('Laboratório'));

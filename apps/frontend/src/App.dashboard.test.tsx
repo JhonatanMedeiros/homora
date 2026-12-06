@@ -21,17 +21,19 @@ it('displays services, filters, and submits a new entry', async () => {
   const services = [
     { id: 1, name: 'Jellyfin', url: 'http://localhost:8096/', category: 'Mídia', description: '' },
   ];
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
-    if (_url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-    if (_url === '/api/connections') return { ok: true, json: async () => [] };
-    if (init?.method === 'POST') {
-      const created = { id: 2, ...JSON.parse(String(init.body)) };
-      services.push(created);
-      return { ok: true, json: async () => created };
-    }
-    return { ok: true, json: async () => [...services] };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (_url: string, init?: RequestInit) => {
+      if (_url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (_url === '/api/connections') return { ok: true, json: async () => [] };
+      if (init?.method === 'POST') {
+        const created = { id: 2, ...JSON.parse(String(init.body)) };
+        services.push(created);
+        return { ok: true, json: async () => created };
+      }
+      return { ok: true, json: async () => [...services] };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   expect(await screen.findByRole('link', { name: /Jellyfin/ })).toBeTruthy();
@@ -160,24 +162,26 @@ it('keeps global filter separate from a category named All', async () => {
 });
 
 it('only removes a service after inline confirmation', async () => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-    if (url === '/api/connections') return { ok: true, json: async () => [] };
-    if (init?.method === 'DELETE') return { ok: true, json: async () => ({}) };
-    return {
-      ok: true,
-      json: async () => [
-        {
-          id: 7,
-          name: 'Immich',
-          url: 'http://localhost:2283/',
-          category: 'Mídia',
-          description: '',
-        },
-      ],
-    };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/connections') return { ok: true, json: async () => [] };
+      if (init?.method === 'DELETE') return { ok: true, json: async () => ({}) };
+      return {
+        ok: true,
+        json: async () => [
+          {
+            id: 7,
+            name: 'Immich',
+            url: 'http://localhost:2283/',
+            category: 'Mídia',
+            description: '',
+          },
+        ],
+      };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   await screen.findByRole('link', { name: /Immich/ });
@@ -193,24 +197,26 @@ it('only removes a service after inline confirmation', async () => {
 });
 
 it('edits an existing service in the page form', async () => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
-    if (url === '/api/connections') return { ok: true, json: async () => [] };
-    if (init?.method === 'PUT') return { ok: true, json: async () => ({}) };
-    return {
-      ok: true,
-      json: async () => [
-        {
-          id: 3,
-          name: 'Jellyfin',
-          url: 'http://localhost:8096/',
-          category: 'Mídia',
-          description: '',
-        },
-      ],
-    };
-  });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      if (url === '/api/auth/status')
+        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/connections') return { ok: true, json: async () => [] };
+      if (init?.method === 'PUT') return { ok: true, json: async () => ({}) };
+      return {
+        ok: true,
+        json: async () => [
+          {
+            id: 3,
+            name: 'Jellyfin',
+            url: 'http://localhost:8096/',
+            category: 'Mídia',
+            description: '',
+          },
+        ],
+      };
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   render(<App />);
   await screen.findByRole('link', { name: /Jellyfin/ });

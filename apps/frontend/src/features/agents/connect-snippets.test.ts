@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildSnippet, FOLDER_PLACEHOLDER, TOKEN_PLACEHOLDER } from './connect-snippets';
 
+const parse = (client: Parameters<typeof buildSnippet>[0]) =>
+  JSON.parse(buildSnippet(client, { token: 'tok', folder: '/srv/homora' }).text);
+
 describe('buildSnippet', () => {
   it('uses placeholders until the token and folder are known', () => {
     const { text } = buildSnippet('claude-code', {});
@@ -31,8 +34,6 @@ describe('buildSnippet', () => {
   });
 
   it("uses each client's own JSON shape", () => {
-    const parse = (client: Parameters<typeof buildSnippet>[0]) =>
-      JSON.parse(buildSnippet(client, { token: 'tok', folder: '/srv/homora' }).text);
     expect(parse('claude-desktop').mcpServers.homora.env.HOMORA_AGENT_TOKEN).toBe('tok');
     expect(parse('cursor').mcpServers.homora.type).toBe('stdio');
     expect(parse('vscode').servers.homora).toMatchObject({ type: 'stdio', command: 'node' });

@@ -42,10 +42,11 @@ const ofType = (widgets: LayoutWidget[], type: string) =>
  */
 function desktopOrder(widgets: LayoutWidget[]): LayoutWidget[] {
   const waiting = widgets.filter((widget) => !isOwn(widget));
-  const order = summaryWidgetTypes.flatMap((type) => [
-    ...ofType(widgets, type),
-    ...(type === 'summary-latency' || type === 'summary-maintenance' ? waiting.splice(0, 1) : []),
-  ]);
+  const order = summaryWidgetTypes.flatMap((type) =>
+    ofType(widgets, type).concat(
+      type === 'summary-latency' || type === 'summary-maintenance' ? waiting.splice(0, 1) : [],
+    ),
+  );
   return [...order, ...waiting];
 }
 
@@ -69,7 +70,10 @@ function merge<T extends SummaryPhoneItem>(
   const known = new Set(ordered.map((widget) => widget.id));
   const kept = saved.filter((item) => known.has(item.widgetId));
   const present = new Set(kept.map((item) => item.widgetId));
-  return [...kept, ...ordered.filter((widget) => !present.has(widget.id)).map(make)];
+  return [
+    ...kept,
+    ...ordered.filter((widget) => !present.has(widget.id)).map((widget) => make(widget)),
+  ];
 }
 
 export function resolveDesktop(
@@ -81,7 +85,7 @@ export function resolveDesktop(
     return { widgetId: widget.id, width, height };
   };
   const ordered = desktopOrder(widgets);
-  return saved ? merge(saved, ordered, make) : ordered.map(make);
+  return saved ? merge(saved, ordered, make) : ordered.map((widget) => make(widget));
 }
 
 export function resolvePhone(
@@ -90,7 +94,7 @@ export function resolvePhone(
 ): SummaryPhoneItem[] {
   const make = (widget: LayoutWidget): SummaryPhoneItem => ({ widgetId: widget.id });
   const ordered = phoneOrder(widgets);
-  return saved ? merge(saved, ordered, make) : ordered.map(make);
+  return saved ? merge(saved, ordered, make) : ordered.map((widget) => make(widget));
 }
 
 /** Moves an entry to the place another holds; unknown widgets change nothing. */
@@ -116,6 +120,9 @@ export function step<T extends SummaryPhoneItem>(
   return at >= 0 && target ? moveTo(items, id, target.widgetId) : items;
 }
 
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.round(value)));
+
 export function resize(
   items: SummaryDesktopItem[],
   id: number,
@@ -125,8 +132,6 @@ export function resize(
   const widget = widgets.find((item) => item.id === id);
   if (!widget) return items;
   const limits = limitsOf(widget);
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, Math.round(value)));
   return items.map((item) => {
     if (item.widgetId !== id) return item;
     const width = clamp(size.width, limits.minWidth, SUMMARY_COLUMNS);

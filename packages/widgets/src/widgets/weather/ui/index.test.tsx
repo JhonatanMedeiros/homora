@@ -68,8 +68,8 @@ function renderWithHost(
   options: { wide?: boolean; locale?: string; weather?: Partial<WeatherHost> } = {},
 ) {
   const weatherHost: WeatherHost = {
-    read: vi.fn(),
-    listProviders: vi.fn().mockResolvedValue([
+    read: vi.fn<WeatherHost['read']>(),
+    listProviders: vi.fn<WeatherHost['listProviders']>().mockResolvedValue([
       {
         id: 'open-meteo',
         label: 'Open-Meteo',
@@ -85,7 +85,10 @@ function renderWithHost(
         attribution: 'OpenWeatherMap',
       },
     ]),
-    geocode: vi.fn().mockResolvedValue({ provider: 'open-meteo', results: [] }),
+    geocode: vi.fn<WeatherHost['geocode']>().mockResolvedValue({
+      provider: 'open-meteo',
+      results: [],
+    }),
     ...options.weather,
   };
 
@@ -143,7 +146,7 @@ describe('weather widget UI', () => {
       longitude: -46.6333,
       locationName: 'São Paulo',
     };
-    const read = vi.fn().mockResolvedValue(SAMPLE_OBSERVATION);
+    const read = vi.fn<WeatherHost['read']>().mockResolvedValue(SAMPLE_OBSERVATION);
 
     renderWithHost(<WeatherView config={config} />, { wide: false, weather: { read } });
     await waitFor(() => expect(screen.getByText('22°C')).toBeTruthy());
@@ -161,7 +164,7 @@ describe('weather widget UI', () => {
       unit: 'imperial',
       current: { ...SAMPLE_OBSERVATION.current, temperature: 72, feelsLike: 71, windSpeed: 9 },
     };
-    const readWide = vi.fn().mockResolvedValue(imperialObs);
+    const readWide = vi.fn<WeatherHost['read']>().mockResolvedValue(imperialObs);
 
     renderWithHost(<WeatherView config={{ ...config, unit: 'imperial' }} />, {
       wide: true,
@@ -194,7 +197,7 @@ describe('weather widget UI', () => {
 
   it('shows provider-not-configured alert when read throws WeatherSourceError', async () => {
     const read = vi
-      .fn()
+      .fn<WeatherHost['read']>()
       .mockRejectedValue(new WeatherSourceError('provider-not-configured', 'Missing key'));
     renderWithHost(
       <WeatherView
@@ -214,8 +217,8 @@ describe('weather widget UI', () => {
   });
 
   it('supports city search, manual coordinates, and API key management without storing keys in config', async () => {
-    const onChange = vi.fn();
-    const geocode = vi.fn().mockResolvedValue({
+    const onChange = vi.fn<(config: WeatherConfig) => void>();
+    const geocode = vi.fn<WeatherHost['geocode']>().mockResolvedValue({
       provider: 'open-meteo',
       results: [
         {
@@ -228,7 +231,7 @@ describe('weather widget UI', () => {
         },
       ],
     });
-    const saveApiKey = vi.fn().mockResolvedValue({
+    const saveApiKey = vi.fn<NonNullable<WeatherHost['saveApiKey']>>().mockResolvedValue({
       id: 'openweathermap',
       label: 'OpenWeatherMap',
       requiresApiKey: true,
@@ -276,7 +279,13 @@ describe('weather widget UI', () => {
   });
 
   it('shows browser geolocation button only in secure context and invokes it only on click', () => {
-    const getCurrentPosition = vi.fn((success: PositionCallback) => {
+    const getCurrentPosition = vi.fn<
+      (
+        success: PositionCallback,
+        error?: PositionErrorCallback | null,
+        options?: PositionOptions,
+      ) => void
+    >((success) => {
       success({ coords: { latitude: 48.8566, longitude: 2.3522 } } as GeolocationPosition);
     });
 
@@ -291,7 +300,7 @@ describe('weather widget UI', () => {
       writable: true,
     });
 
-    const onChange = vi.fn();
+    const onChange = vi.fn<(config: WeatherConfig) => void>();
     renderWithHost(<Editor config={defaultWeatherConfig} onChange={onChange} />);
     expect(screen.queryByRole('button', { name: 'weatherWidget.useMyLocation' })).toBeNull();
     expect(getCurrentPosition).not.toHaveBeenCalled();

@@ -75,7 +75,7 @@ afterEach(() => {
 
 it('renders and saves a synthetic widget through the generic host', async () => {
   setLocale('en');
-  const fetcher = vi.fn(async () => new Response('[]'));
+  const fetcher = vi.fn<() => Promise<Response>>(async () => new Response('[]'));
   vi.stubGlobal('fetch', fetcher);
   render(
     <PageWidgets
@@ -147,7 +147,7 @@ it('selects only a compatible connection and delivers its shared reading to conn
     version: 1,
     size: 'normal',
   }));
-  const fetcher = vi.fn(
+  const fetcher = vi.fn<(url: string) => Promise<Response>>(
     async (url: string) =>
       new Response(
         JSON.stringify(

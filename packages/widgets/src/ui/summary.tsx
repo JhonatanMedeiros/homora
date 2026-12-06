@@ -69,6 +69,7 @@ function useChoices(options: readonly SummaryOption[]) {
     void read().then(
       (choices) => {
         if (!controller.signal.aborted) setState({ choices, failed: false, loading: false });
+        return null;
       },
       () => {
         if (!controller.signal.aborted) setState({ choices: {}, failed: true, loading: false });

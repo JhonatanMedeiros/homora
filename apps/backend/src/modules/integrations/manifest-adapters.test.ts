@@ -24,6 +24,21 @@ async function collect(
   const data = await createManifestAdapter(manifest, transport).collect(config);
   return { data, calls: transport.mock.calls.map(([request]) => request) };
 }
+const status = (code: number) =>
+  createManifestAdapter(uptimeKumaManifest, async () => ({ status: code, body: null }));
+const run = async (auth: IntegrationManifest['auth'], secret: string) => {
+  const manifest = {
+    ...jellyfinManifest,
+    auth,
+    fields: [
+      ...jellyfinManifest.fields,
+      { key: 'secret', kind: 'secret', label: 'S', required: true, maxLength: 50 } as const,
+    ],
+  };
+  return (
+    await collect(manifest, { url: 'https://x.test', secret }, { ServerName: 'a', Version: '1' })
+  ).calls[0];
+};
 
 it('jellyfin keeps its request and data, including a reverse-proxy path prefix', async () => {
   const result = await collect(
@@ -113,8 +128,6 @@ it('adguard-home keeps basic auth and renames protection_enabled', async () => {
 });
 
 it('keeps the specific messages for not found and refused access', async () => {
-  const status = (code: number) =>
-    createManifestAdapter(uptimeKumaManifest, async () => ({ status: code, body: null }));
   await expect(status(404).collect({ url: 'https://k.example', slug: 'a' })).rejects.toThrow(
     'Status page not found',
   );
@@ -128,19 +141,6 @@ it('keeps the specific messages for not found and refused access', async () => {
 });
 
 it('sends the secret only through the whitelisted header each auth type names', async () => {
-  const run = async (auth: IntegrationManifest['auth'], secret: string) => {
-    const manifest = {
-      ...jellyfinManifest,
-      auth,
-      fields: [
-        ...jellyfinManifest.fields,
-        { key: 'secret', kind: 'secret', label: 'S', required: true, maxLength: 50 } as const,
-      ],
-    };
-    return (
-      await collect(manifest, { url: 'https://x.test', secret }, { ServerName: 'a', Version: '1' })
-    ).calls[0];
-  };
   expect(await run({ type: 'token' }, 'abc')).toMatchObject({ authorization: 'Token abc' });
   expect(await run({ type: 'api-key' }, 'abc')).toMatchObject({ apiKey: 'abc' });
   expect(await run({ type: 'api-key' }, 'abc')).not.toHaveProperty('authorization');

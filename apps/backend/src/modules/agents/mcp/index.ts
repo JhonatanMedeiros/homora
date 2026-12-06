@@ -36,10 +36,11 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   /** Groups with the name of the page they are on, so agents can name it. */
   const groupsWithPage = () => {
     const names = new Map(configuration.listPages().map((page) => [page.id, page.name]));
-    return configuration.listGroups().map(({ pageId, ...group }) => ({
-      ...group,
-      page: pageId === null ? null : (names.get(pageId) ?? null),
-    }));
+    return configuration
+      .listGroups()
+      .map(({ pageId, ...group }) =>
+        Object.assign(group, { page: pageId === null ? null : (names.get(pageId) ?? null) }),
+      );
   };
   const dockerPush = createDockerPush(database);
   const proposalService = createProposalService(database, configuration);

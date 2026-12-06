@@ -14,6 +14,19 @@ type Configuration = ReturnType<typeof createServiceConfiguration>;
 
 export type StaleReason = 'batch' | 'target-gone' | 'config-changed' | 'agent' | 'recreate';
 
+function managedOf(decoded: Record<string, unknown>) {
+  return decoded.kind === 'managed' ? managedChangeSchema.parse(decoded.change) : null;
+}
+
+const destructive = (decoded: Record<string, unknown>) => {
+  const inner = decoded.change as { op?: unknown; change?: { op?: unknown } } | undefined;
+  return (
+    decoded.op === 'delete' ||
+    inner?.change?.op === 'delete' ||
+    ['delete', 'unlink', 'cancel', 'remove'].includes(String(inner?.op))
+  );
+};
+
 /**
  * Re-bases a stale proposal on the current configuration without changing what was asked: the
  * requested change is kept, only the snapshot it was checked against is renewed. A proposal whose
@@ -30,10 +43,6 @@ export function createProposalRefresh({
   configHash: () => string;
   managedBaseHash: (change?: ManagedChange) => string;
 }) {
-  function managedOf(decoded: Record<string, unknown>) {
-    return decoded.kind === 'managed' ? managedChangeSchema.parse(decoded.change) : null;
-  }
-
   function isStale(row: ProposalRow, decoded: Record<string, unknown>) {
     const managed = managedOf(decoded);
     return (
@@ -103,15 +112,6 @@ export function createProposalRefresh({
       return { id, state: 'pending' as const };
     });
   }
-
-  const destructive = (decoded: Record<string, unknown>) => {
-    const inner = decoded.change as { op?: unknown; change?: { op?: unknown } } | undefined;
-    return (
-      decoded.op === 'delete' ||
-      inner?.change?.op === 'delete' ||
-      ['delete', 'unlink', 'cancel', 'remove'].includes(String(inner?.op))
-    );
-  };
 
   /**
    * Refreshes every stale, still applicable proposal that does not destroy anything. Destructive

@@ -97,6 +97,22 @@ export async function suiteDb() {
 
 /* ---------------------------------------------------------------- suite: monitor (scheduler) */
 
+const makeServices = (count: number): Service[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    name: `S${i}`,
+    url: `http://10.0.0.${(i % 250) + 1}:8080/${i}`,
+    category: 'Bench',
+    description: '',
+    icon: '',
+    position: i,
+    allowPrivate: true,
+    checkType: 'http',
+    checkInterval: null,
+    expectedStatus: null,
+    checkPath: null,
+  })) as unknown as Service[];
+
 export async function suiteMonitor() {
   const rows: Record<string, unknown>[] = [];
   const notes: string[] = [];
@@ -104,21 +120,6 @@ export async function suiteMonitor() {
   const database = createDatabase(dbPath);
   const sqlite = getSqliteHandle(database.db);
   const observations = createObservationStore(sqlite);
-  const makeServices = (count: number): Service[] =>
-    Array.from({ length: count }, (_, i) => ({
-      id: i + 1,
-      name: `S${i}`,
-      url: `http://10.0.0.${(i % 250) + 1}:8080/${i}`,
-      category: 'Bench',
-      description: '',
-      icon: '',
-      position: i,
-      allowPrivate: true,
-      checkType: 'http',
-      checkInterval: null,
-      expectedStatus: null,
-      checkPath: null,
-    })) as unknown as Service[];
 
   // 1. Pure scheduler cost: the check returns immediately, so this is CPU/memory of bookkeeping + publish.
   for (const count of profile!.monitorInstant) {

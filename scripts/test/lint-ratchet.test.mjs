@@ -1,25 +1,32 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compare, countByRule } from '../ci/lint-ratchet.mjs';
+import { compare, countByFile } from '../ci/lint-ratchet.mjs';
 
-test('only warnings are counted, by rule', () => {
+test('only warnings are counted, by rule and file', () => {
   const diagnostics = [
-    { code: 'b', severity: 'warning' },
-    { code: 'a', severity: 'warning' },
-    { code: 'b', severity: 'warning' },
-    { code: 'a', severity: 'error' },
+    { code: 'b', severity: 'warning', filename: '/repo/src/b.ts' },
+    { code: 'a', severity: 'warning', filename: '/repo/src/a.ts' },
+    { code: 'b', severity: 'warning', filename: '/repo/src/b.ts' },
+    { code: 'b', severity: 'warning', filename: '/repo/src/c.ts' },
+    { code: 'a', severity: 'error', filename: '/repo/src/a.ts' },
   ];
-  assert.deepEqual(countByRule(diagnostics), { a: 1, b: 2 });
+  assert.deepEqual(countByFile(diagnostics, '/repo'), {
+    a: { 'src/a.ts': 1 },
+    b: { 'src/b.ts': 2, 'src/c.ts': 1 },
+  });
 });
 
-test('a rule that grows or appears fails; one that shrinks or disappears is reported', () => {
-  const { grown, shrunk } = compare({ a: 2, b: 1, c: 1 }, { a: 3, b: 1, d: 1 });
-  assert.deepEqual(
-    grown.map((change) => change.rule),
-    ['a', 'd'],
+test('a warning moved to another file fails, and a removed one is reported', () => {
+  const { grown, shrunk } = compare(
+    { a: { 'src/one.ts': 2, 'src/two.ts': 1 }, b: { 'src/one.ts': 1 } },
+    { a: { 'src/one.ts': 1, 'src/two.ts': 1, 'src/three.ts': 1 }, c: { 'src/one.ts': 1 } },
   );
   assert.deepEqual(
-    shrunk.map((change) => change.rule),
-    ['c'],
+    grown.map((change) => `${change.rule} ${change.file}`),
+    ['a src/three.ts', 'c src/one.ts'],
+  );
+  assert.deepEqual(
+    shrunk.map((change) => `${change.rule} ${change.file}`),
+    ['a src/one.ts', 'b src/one.ts'],
   );
 });

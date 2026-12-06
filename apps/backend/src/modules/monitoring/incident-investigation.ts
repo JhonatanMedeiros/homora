@@ -5,6 +5,7 @@ import type {
   EvidenceHypothesis,
   EvidenceUnknown,
 } from '@homora/shared';
+import { reversed } from '@homora/utils';
 import { z } from 'zod';
 
 const DAY = 86_400_000;
@@ -180,7 +181,7 @@ export function investigateIncident(db: DatabaseSync, incidentId: number, now = 
     groups.set(key, group);
   }
   // Most recent windows first, with a stable id tie-break inherited from the sorted facts.
-  const overlapGroups = [...groups.values()].reverse();
+  const overlapGroups = reversed([...groups.values()]);
   if (overlapGroups.length > HYPOTHESIS_LIMIT) missing.push('hypotheses-truncated');
   const unknown: EvidenceUnknown = {
     id: `gap:incident:${incident.id}`,

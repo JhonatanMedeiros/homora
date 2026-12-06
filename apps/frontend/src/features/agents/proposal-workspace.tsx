@@ -40,30 +40,32 @@ export function ProposalWorkspace({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      {!proposalsLoaded ? (
-        <RowListSkeleton label={t('common.loading')} rows={2} />
-      ) : pending.length === 0 ? (
-        <Empty className="border border-dashed py-8">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CheckCircle2 />
-            </EmptyMedia>
-            <EmptyTitle>{t('agents.nothingWaiting')}</EmptyTitle>
-            <EmptyDescription>{t('agents.nothingWaitingHint')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      {proposalsLoaded ? (
+        pending.length === 0 ? (
+          <Empty className="border border-dashed py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <CheckCircle2 />
+              </EmptyMedia>
+              <EmptyTitle>{t('agents.nothingWaiting')}</EmptyTitle>
+              <EmptyDescription>{t('agents.nothingWaitingHint')}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <ReviewInbox
+            pending={pending}
+            reviewing={reviewing}
+            now={now}
+            agentName={agentName}
+            serviceFor={serviceFor}
+            onReview={onReview}
+            onApproveMany={onApproveMany}
+            renderProposal={renderProposal}
+            renderBatchItem={renderBatchItem}
+          />
+        )
       ) : (
-        <ReviewInbox
-          pending={pending}
-          reviewing={reviewing}
-          now={now}
-          agentName={agentName}
-          serviceFor={serviceFor}
-          onReview={onReview}
-          onApproveMany={onApproveMany}
-          renderProposal={renderProposal}
-          renderBatchItem={renderBatchItem}
-        />
+        <RowListSkeleton label={t('common.loading')} rows={2} />
       )}
       {expired.length > 0 && (
         <Collapsible className="flex flex-col gap-3">

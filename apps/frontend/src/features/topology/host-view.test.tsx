@@ -16,7 +16,7 @@ beforeEach(() => {
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),
   );
-  HTMLElement.prototype.scrollTo = vi.fn() as never;
+  HTMLElement.prototype.scrollTo = vi.fn<(options?: ScrollToOptions) => void>() as never;
 });
 afterEach(() => {
   cleanup();
@@ -83,10 +83,10 @@ it('gives the map the same service order as the list when problems come first', 
   render(
     <HostMap
       {...props}
-      onRefresh={vi.fn()}
-      onListView={vi.fn()}
-      onOpenCard={vi.fn()}
-      onChangeHost={vi.fn()}
+      onRefresh={vi.fn<() => void>()}
+      onListView={vi.fn<() => void>()}
+      onOpenCard={vi.fn<(service: Service) => void>()}
+      onChangeHost={vi.fn<(service: Service) => void>()}
     />,
   );
   const mapped = screen

@@ -35,5 +35,5 @@ export function ServiceIcon({ icon, name }: { icon?: string; name: string }) {
       />
     );
   }
-  return <>{kind === 'text' ? value : initial}</>;
+  return kind === 'text' ? value : initial;
 }

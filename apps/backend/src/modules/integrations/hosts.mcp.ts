@@ -56,11 +56,12 @@ export function registerMcpHostTools(
         return result(
           createServiceDependencies(database)
             .list()
-            .map((item) => ({
-              ...item,
-              serviceName: names.get(item.serviceId) ?? '',
-              dependsOnName: names.get(item.dependsOnId) ?? '',
-            })),
+            .map((item) =>
+              Object.assign({}, item, {
+                serviceName: names.get(item.serviceId) ?? '',
+                dependsOnName: names.get(item.dependsOnId) ?? '',
+              }),
+            ),
         );
       } catch (error) {
         return failed(error);

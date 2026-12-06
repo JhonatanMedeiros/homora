@@ -28,8 +28,10 @@ function createSyntheticSource(): WidgetSourceReader<SampleParams, SampleResult>
     read: async (params, ctx) => {
       const res = await ctx.fetch(params.url, {
         allowPrivate: params.allowPrivate,
-        timeoutMs: 99_999, // host must clamp to 8000
-        maxBodyBytes: 9_999_999, // host must clamp to 512 KB
+        // The host must clamp this to 8000.
+        timeoutMs: 99_999,
+        // The host must clamp this to 512 KB.
+        maxBodyBytes: 9_999_999,
       });
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       return {
@@ -105,7 +107,9 @@ it('caches, deduplicates concurrent requests, clamps limits, and falls back to s
   const p2 = app.inject(
     '/api/widget-sources/sample-source?url=http://10.0.0.5/data&limit=1&allowPrivate=true',
   );
-  await new Promise((r) => setTimeout(r, 10));
+  await new Promise((r) => {
+    setTimeout(r, 10);
+  });
   resolveFetch?.();
   const [r1, r2] = await Promise.all([p1, p2]);
 
@@ -210,7 +214,9 @@ it('does not cache or return an in-flight integration read after invalidation', 
   const path = '/api/widget-sources/integration-inflight-test?connectionId=19';
 
   const first = app.inject(path);
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
   cache.invalidateIntegration(19);
   releaseFirstRead?.();
   const invalidated = await first;
@@ -228,7 +234,9 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
     res.writeHead(302, { Location: 'https://example.com/other' });
     res.end();
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const addr = server.address();
   const port = typeof addr === 'object' && addr ? addr.port : 0;
 
@@ -249,7 +257,7 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
   const blockingReader: WidgetSourceReader<unknown, unknown> = {
     contract: 'policy-test',
     parseQuery: () => ({ cacheKey: 'k', params: {} }),
-    read: vi.fn(async () => {
+    read: vi.fn<WidgetSourceReader['read']>(async () => {
       throw new SourcePolicyBlockedError('https-required');
     }),
   };
@@ -263,5 +271,7 @@ it('maps policy-blocked errors to 403 without serving stale cache and enforces r
 
   await app.close();
   await app2.close();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+  });
 });

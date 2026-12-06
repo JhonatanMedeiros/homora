@@ -48,6 +48,7 @@ function show(value: DockerReading, messages: Record<string, string> = en) {
 }
 const ready = (data: DockerStateReading, outdated = false) =>
   ({ status: 'ready', data, outdated }) as const;
+const next = () => act(() => vi.advanceTimersByTimeAsync(DOCKER_REFRESH_MS));
 
 it('never calls a running container without a healthcheck healthy', () => {
   show(ready(reading([{ Id: id(1), Names: ['/a'], State: 'running', Status: 'Up 1 day' }])));
@@ -109,7 +110,7 @@ it('keeps the last current reading on failure and drops it when the source is tu
   vi.useFakeTimers();
   const good = reading([{ Id: id(1), Names: ['/a'], State: 'dead' }]);
   const read = vi
-    .fn()
+    .fn<() => Promise<DockerStateReading>>()
     .mockResolvedValueOnce(good)
     .mockResolvedValueOnce(reading([], 'unavailable'))
     .mockRejectedValueOnce(new Error('offline'))
@@ -119,7 +120,6 @@ it('keeps the last current reading on failure and drops it when the source is tu
   const { result } = renderHook(() =>
     useDockerReading(config, read as unknown as WidgetHost['readSource']),
   );
-  const next = () => act(() => vi.advanceTimersByTimeAsync(DOCKER_REFRESH_MS));
   await act(() => vi.advanceTimersByTimeAsync(0));
   expect(result.current).toEqual(ready(good));
   await next();
@@ -133,8 +133,8 @@ it('keeps the last current reading on failure and drops it when the source is tu
 });
 
 it('offers the enabled sources and keeps a removed selection visible', async () => {
-  const onChange = vi.fn();
-  const readSource = vi.fn(async () => reading([]));
+  const onChange = vi.fn<(config: unknown) => void>();
+  const readSource = vi.fn<() => Promise<DockerStateReading>>(async () => reading([]));
   render(
     <WidgetHostProvider
       value={{

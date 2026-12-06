@@ -93,7 +93,10 @@ export function registerMcpCapabilitiesTool(
           'propose_agent_revoke',
           'propose_agent_rotate',
         ].map((name) => ({ name, scopes: ['agents:propose'] })),
-        ...integrationTools().map(({ name, scopes }) => ({ name, scopes: [...scopes] })),
+        ...integrationTools().map(({ name, scopes: required }) => ({
+          name,
+          scopes: [...required],
+        })),
         ...['propose_service_card', 'propose_card_order'].map((name) => ({
           name,
           scopes: ['proposals:create'],

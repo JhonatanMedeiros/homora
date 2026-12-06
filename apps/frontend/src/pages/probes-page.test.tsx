@@ -25,26 +25,32 @@ const wan: Probe = {
 /** Serves `probes` and records every write; a failing write answers with the given body. */
 function stub(probes: Probe[], failWith?: { status: number; body: unknown }) {
   const writes: { url: string; method: string; body: unknown }[] = [];
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const method = init?.method ?? 'GET';
-    if (method !== 'GET') {
-      writes.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : null });
-      if (failWith) return new Response(JSON.stringify(failWith.body), { status: failWith.status });
-      if (method === 'DELETE') {
-        probes.splice(0);
-        return new Response(null, { status: 204 });
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
+    async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      if (method !== 'GET') {
+        writes.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : null });
+        if (failWith)
+          return new Response(JSON.stringify(failWith.body), { status: failWith.status });
+        if (method === 'DELETE') {
+          probes.splice(0);
+          return new Response(null, { status: 204 });
+        }
+        if (method === 'POST') probes.push({ ...wan, ...(writes.at(-1)!.body as object), id: 8 });
+        return new Response(JSON.stringify(probes.at(-1) ?? wan), { status: 200 });
       }
-      if (method === 'POST') probes.push({ ...wan, ...(writes.at(-1)!.body as object), id: 8 });
-      return new Response(JSON.stringify(probes.at(-1) ?? wan), { status: 200 });
-    }
-    if (url.startsWith('/api/probes')) return new Response(JSON.stringify(probes), { status: 200 });
-    if (url.startsWith('/api/service-status'))
-      return new Response(
-        JSON.stringify({ 7: { status: 'unavailable', lastAttempt: null, reason: 'no-response' } }),
-        { status: 200 },
-      );
-    return new Response('{}', { status: 200 });
-  });
+      if (url.startsWith('/api/probes'))
+        return new Response(JSON.stringify(probes), { status: 200 });
+      if (url.startsWith('/api/service-status'))
+        return new Response(
+          JSON.stringify({
+            7: { status: 'unavailable', lastAttempt: null, reason: 'no-response' },
+          }),
+          { status: 200 },
+        );
+      return new Response('{}', { status: 200 });
+    },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return writes;
 }

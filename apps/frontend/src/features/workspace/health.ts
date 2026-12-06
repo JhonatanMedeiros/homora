@@ -73,7 +73,7 @@ export function deriveHealth(
     statusFilter,
     statusCounts,
   });
-  const downNow = [...services.filter(isDown), ...probes.downProbes];
+  const downNow = [...services.filter((service) => isDown(service)), ...probes.downProbes];
   const entries = [...services, ...probes.probeStatusItems];
   const summary = summarizeStatus({
     services: entries,
