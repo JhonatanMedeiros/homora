@@ -63,7 +63,6 @@
     "apps/frontend/src/features/monitoring/public-status/public-status-settings.tsx": 1,
     "apps/frontend/src/features/monitoring/service-detail-screen.tsx": 1,
     "apps/frontend/src/features/monitoring/service-uptime.tsx": 1,
-    "apps/frontend/src/features/topology/host-suggestions-panel.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,
     "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
