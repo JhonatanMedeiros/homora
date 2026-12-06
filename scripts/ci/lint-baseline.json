@@ -45,9 +45,7 @@
   },
   "import(max-dependencies)": {
     "apps/frontend/src/components/service-links-menu.tsx": 1,
-    "apps/frontend/src/features/agents/new-agent-dialog.tsx": 1,
     "apps/frontend/src/features/agents/review-inbox.tsx": 1,
-    "apps/frontend/src/features/agents/token-dialog.tsx": 1,
     "apps/frontend/src/features/catalog/discovery/local-discovery.tsx": 1,
     "apps/frontend/src/features/catalog/discovery/push-source-dialogs.tsx": 1,
     "apps/frontend/src/features/catalog/service-form-links.tsx": 1,
