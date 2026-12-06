@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OperationalSummary } from './operational-summary';
 import { setLocale } from '@/i18n';
+import { evidenceFact, incident, service } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -21,7 +22,7 @@ it.each(['en', 'pt-BR'] as const)(
           new Response(
             JSON.stringify(
               url === '/api/services'
-                ? [{ id: 1, name: 'Synthetic service' }]
+                ? [service({ id: 1, name: 'Synthetic service' })]
                 : {
                     from: '2026-01-01T00:00:00Z',
                     to: '2026-01-02T00:00:00Z',
@@ -32,22 +33,20 @@ it.each(['en', 'pt-BR'] as const)(
                       version: 1,
                       evaluatedAt: '2026-01-02T00:00:00Z',
                       items: [
-                        {
+                        evidenceFact({
                           id: 'incident:1:opened',
-                          kind: 'fact',
                           subject: { type: 'monitor', id: '1' },
                           observedAt: '2026-01-01T12:00:00Z',
                           link: '/services/1',
                           attributes: { event: 'opened' },
-                        },
-                        {
+                        }),
+                        evidenceFact({
                           id: 'incident:2:opened',
-                          kind: 'fact',
                           subject: { type: 'monitor', id: '2' },
                           observedAt: '2026-01-01T12:00:00Z',
                           link: null,
                           attributes: { event: 'opened' },
-                        },
+                        }),
                       ],
                     },
                   },
@@ -79,18 +78,19 @@ it('loads incident evidence on request and lets the user change the period', asy
           from: '2026-01-01T00:00:00Z',
           to: '2026-01-02T00:00:00Z',
           truncated: false,
+          monitors: [],
+          monitorsTruncated: false,
           evidence: {
             version: 1,
             evaluatedAt: '2026-01-02T00:00:00Z',
             items: [
-              {
+              evidenceFact({
                 id: 'incident:1:opened',
-                kind: 'fact',
                 subject: { type: 'monitor', id: '1' },
                 observedAt: '2026-01-01T12:00:00Z',
                 link: '/services/1',
                 attributes: { event: 'opened' },
-              },
+              }),
             ],
           },
         }),
@@ -142,18 +142,19 @@ it('opens the exact probe incident and reports when it has disappeared', async (
           from: '2026-01-01T00:00:00Z',
           to: '2026-01-02T00:00:00Z',
           truncated: false,
+          monitors: [],
+          monitorsTruncated: false,
           evidence: {
             version: 1,
             evaluatedAt: '2026-01-02T00:00:00Z',
             items: [
-              {
+              evidenceFact({
                 id: 'incident:42:opened',
-                kind: 'fact',
                 subject: { type: 'monitor', id: '7' },
                 observedAt: '2026-01-01T12:00:00Z',
                 link: null,
                 attributes: { event: 'opened' },
-              },
+              }),
             ],
           },
         }),
@@ -186,25 +187,26 @@ it('shows the selected probe incident without displaying unrelated records', asy
             from: '2026-01-01T00:00:00Z',
             to: '2026-01-02T00:00:00Z',
             truncated: false,
+            monitors: [],
+            monitorsTruncated: false,
             evidence: {
               version: 1,
               evaluatedAt: '2026-01-02T00:00:00Z',
               items: [
-                {
+                evidenceFact({
                   id: 'incident:42:opened',
-                  kind: 'fact',
                   subject: { type: 'monitor', id: '7' },
                   observedAt: '2026-01-01T12:00:00Z',
                   link: null,
                   attributes: { event: 'opened' },
-                },
+                }),
               ],
             },
           }),
           { status: 200 },
         );
       return new Response(
-        JSON.stringify({ id: 42, serviceId: 7, startedAt: 1767268800000, endedAt: null }),
+        JSON.stringify(incident({ id: 42, serviceId: 7, startedAt: 1767268800000 })),
         { status: 200 },
       );
     }),

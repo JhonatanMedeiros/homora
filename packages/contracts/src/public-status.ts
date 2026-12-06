@@ -1,6 +1,5 @@
-import { dto } from './common.js';
 import { defineRoute } from './route.js';
-import { idParams } from './common.js';
+import { idParams, shaped } from './common.js';
 import { z } from 'zod';
 import { publicStatusSettingsSchema, servicePublicSchema } from './monitoring-schemas.js';
 
@@ -54,26 +53,86 @@ export type PublicStatusAdmin = {
   preview: PublicStatus;
 };
 
+const publicState = z.enum(['up', 'down', 'unknown']);
+const publicStatusSchema = shaped<PublicStatus>()(
+  z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    updatedAt: z.string(),
+    monitoring: z.enum(['ok', 'unavailable']).optional(),
+    services: z.array(
+      z.object({
+        name: z.string(),
+        category: z.string(),
+        status: publicState,
+        checkedAt: z.string().nullable(),
+        uptime: z.number().nullable(),
+        bars: z.array(publicState),
+        days: z.array(publicState).optional(),
+        uptime90: z.number().nullable().optional(),
+      }),
+    ),
+    incidents: z
+      .array(
+        z.object({
+          name: z.string(),
+          startedAt: z.string(),
+          endedAt: z.string().nullable(),
+          reported: z.boolean().optional(),
+          updates: z
+            .array(
+              z.object({
+                phase: z.enum(['investigating', 'identified', 'monitoring', 'resolved']),
+                message: z.string(),
+                at: z.string(),
+                editedAt: z.string().nullable(),
+              }),
+            )
+            .optional(),
+        }),
+      )
+      .optional(),
+    maintenance: z
+      .array(
+        z.object({
+          name: z.string(),
+          startsAt: z.string(),
+          endsAt: z.string(),
+          active: z.boolean(),
+        }),
+      )
+      .optional(),
+  }),
+);
+const publicStatusAdmin = shaped<PublicStatusAdmin>()(
+  z.object({
+    enabled: z.boolean(),
+    title: z.string(),
+    description: z.string(),
+    preview: publicStatusSchema,
+  }),
+);
+
 export const publicStatus = {
   /** The only anonymous API path, rate limited per client. */
   read: defineRoute({
     method: 'GET',
     path: '/api/public/status',
     access: 'public',
-    response: dto<PublicStatus>(),
+    response: publicStatusSchema,
   }),
   admin: defineRoute({
     method: 'GET',
     path: '/api/public-status/admin',
     access: 'session',
-    response: dto<PublicStatusAdmin>(),
+    response: publicStatusAdmin,
   }),
   setAdmin: defineRoute({
     method: 'PUT',
     path: '/api/public-status/admin',
     access: 'session',
     body: publicStatusSettingsSchema,
-    response: dto<PublicStatusAdmin>(),
+    response: publicStatusAdmin,
   }),
   setServicePublic: defineRoute({
     method: 'PUT',
@@ -82,6 +141,6 @@ export const publicStatus = {
     params: idParams,
     invalidParams: { status: 404, code: 'service-not-found' },
     body: servicePublicSchema,
-    response: z.looseObject({ id: z.number(), isPublic: z.boolean() }),
+    response: z.object({ id: z.number(), isPublic: z.boolean() }),
   }),
 };

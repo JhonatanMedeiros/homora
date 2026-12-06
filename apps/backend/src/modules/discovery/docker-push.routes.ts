@@ -2,32 +2,10 @@ import { discovery, dockerPush } from '@homora/contracts';
 import { errorBody, registerRoute, sendSanitizedError } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
-import { z } from 'zod';
-import { AGENT_CHECKS_BODY_MAX, isAgentCheckKey } from '@homora/shared';
-import { fingerprintReview, importResults, overridesSchema, toOverrides } from './review.js';
+import { AGENT_CHECKS_BODY_MAX } from '@homora/shared';
+import { fingerprintReview, importResults, toOverrides } from './review.js';
 import { parseDocker } from './labels.js';
 import type { DiscoveryRouteDependencies as Deps } from './route-dependencies.js';
-
-const checkParamsSchema = z
-  .object({ id: z.string().regex(/^[a-f0-9]{32}$/u), key: z.string().refine(isAgentCheckKey) })
-  .strict();
-const importSchema = z
-  .object({
-    ids: z
-      .array(z.string().regex(/^[a-f0-9]{12}$/u))
-      .min(1)
-      .max(200),
-    inventoryVersion: z.number().int().safe().positive(),
-    expectedVersion: z.number().int().safe().nonnegative(),
-    keepPrivate: z.boolean().optional(),
-    overrides: overridesSchema,
-    preview: z.boolean().optional(),
-    fingerprint: z
-      .string()
-      .regex(/^[a-f0-9]{64}$/u)
-      .optional(),
-  })
-  .strict();
 
 const signedOut = (reply: FastifyReply) => reply.code(401).send(errorBody('auth-required'));
 
@@ -123,62 +101,54 @@ export function registerDockerPushRoutes(
     receivedAt: agentChecks.receivedAt(params.id),
     checks: agentChecks.list(params.id),
   }));
-  registerRoute(
-    app,
-    { ...discovery.acceptCheck, params: checkParamsSchema },
-    async ({ params, request, reply }) => {
-      const who = await actor(request);
-      if (!who) return signedOut(reply);
-      const result = agentChecks.accept(params.id, params.key, who);
-      if (result.status === 'not-found')
-        return reply.code(404).send(errorBody('agent-check-unavailable'));
-      if (result.status === 'exists') return reply.code(409).send(errorBody('agent-check-exists'));
-      void monitor.invalidate();
-      return { monitorId: result.monitorId };
-    },
-  );
-  registerRoute(
-    app,
-    { ...discovery.importSource, body: importSchema },
-    ({ params, body, reply }) => {
-      const source = push.snapshot(params.id);
-      if (!source || source.version !== body.inventoryVersion)
-        return reply.code(409).send(errorBody('discovery-stale'));
-      const ids = [...new Set(body.ids)];
-      const selected = new Set(ids);
-      const { parsed, entries, rejected } = parseDocker(
-        source.containers,
-        selected,
-        toOverrides(body.overrides),
-      );
-      if (entries.length + rejected.length !== selected.size)
-        return reply.code(409).send(errorBody('discovery-stale'));
-      const digest = fingerprintReview(parsed);
-      if (body.preview) {
-        const review = configuration.previewImport(parsed);
-        return {
-          ...review,
-          fingerprint: digest,
-          results: importResults(ids, entries, rejected, review.plan),
-        };
-      }
-      if (body.fingerprint !== undefined && body.fingerprint !== digest)
-        return reply.code(409).send(errorBody('discovery-stale'));
-      const result = configuration.applyImport(parsed, {
-        keepPrivate: false,
-        grantPrivate: body.keepPrivate === true,
-        expectedVersion: body.expectedVersion,
-        guard: () => push.isCurrent(params.id, body.inventoryVersion),
-      });
-      if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
-      void monitor.invalidate();
+  registerRoute(app, discovery.acceptCheck, async ({ params, request, reply }) => {
+    const who = await actor(request);
+    if (!who) return signedOut(reply);
+    const result = agentChecks.accept(params.id, params.key, who);
+    if (result.status === 'not-found')
+      return reply.code(404).send(errorBody('agent-check-unavailable'));
+    if (result.status === 'exists') return reply.code(409).send(errorBody('agent-check-exists'));
+    void monitor.invalidate();
+    return { monitorId: result.monitorId };
+  });
+  registerRoute(app, discovery.importSource, ({ params, body, reply }) => {
+    const source = push.snapshot(params.id);
+    if (!source || source.version !== body.inventoryVersion)
+      return reply.code(409).send(errorBody('discovery-stale'));
+    const ids = [...new Set(body.ids)];
+    const selected = new Set(ids);
+    const { parsed, entries, rejected } = parseDocker(
+      source.containers,
+      selected,
+      toOverrides(body.overrides),
+    );
+    if (entries.length + rejected.length !== selected.size)
+      return reply.code(409).send(errorBody('discovery-stale'));
+    const digest = fingerprintReview(parsed);
+    if (body.preview) {
+      const review = configuration.previewImport(parsed);
       return {
-        created: result.created,
-        plan: result.plan,
-        results: importResults(ids, entries, rejected, result.plan),
+        ...review,
+        fingerprint: digest,
+        results: importResults(ids, entries, rejected, review.plan),
       };
-    },
-  );
+    }
+    if (body.fingerprint !== undefined && body.fingerprint !== digest)
+      return reply.code(409).send(errorBody('discovery-stale'));
+    const result = configuration.applyImport(parsed, {
+      keepPrivate: false,
+      grantPrivate: body.keepPrivate === true,
+      expectedVersion: body.expectedVersion,
+      guard: () => push.isCurrent(params.id, body.inventoryVersion),
+    });
+    if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
+    void monitor.invalidate();
+    return {
+      created: result.created,
+      plan: result.plan,
+      results: importResults(ids, entries, rejected, result.plan),
+    };
+  });
   void app.register(async (scope) => {
     await scope.register(rateLimit, {
       max: 60,

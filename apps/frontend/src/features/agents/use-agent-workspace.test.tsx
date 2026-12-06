@@ -2,6 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useAgentWorkspace } from './use-agent-workspace';
+import { proposalSummary } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -35,9 +36,7 @@ it('loads proposals created while the agents page is open', async () => {
     await vi.advanceTimersByTimeAsync(0);
   });
   expect(result.current.proposals).toEqual([]);
-  proposals = [
-    { id: 'p1', state: 'pending', expiresAt: Date.now() + 60000, createdAt: Date.now() },
-  ];
+  proposals = [proposalSummary({ id: 'p1', expiresAt: Date.now() + 60000, createdAt: Date.now() })];
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15000);
   });

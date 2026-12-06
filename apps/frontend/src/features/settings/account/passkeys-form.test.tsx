@@ -4,11 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { toast } from 'sonner';
 import { setLocale } from '@/i18n';
 import { PasskeysForm } from './passkeys-form';
+import { authStatus } from '@/test-api-responses';
 
 const browser = vi.hoisted(() => ({
   supported: true,
-  startRegistration: vi.fn<() => Promise<{ id: string }>>(),
-  startAuthentication: vi.fn<() => Promise<{ id: string }>>(),
+  startRegistration: vi.fn<() => Promise<unknown>>(),
+  startAuthentication: vi.fn<() => Promise<unknown>>(),
 }));
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: () => browser.supported,
@@ -49,11 +50,9 @@ function stub(
       const custom = handler(url, body);
       if (custom) return custom;
       if (url === '/api/auth/status')
-        return json({
-          configured: true,
-          authenticated: true,
-          passkey: { origins: state.origins ?? [window.location.origin] },
-        });
+        return json(
+          authStatus({ passkey: { origins: state.origins ?? [window.location.origin] } }),
+        );
       if (url.endsWith('/list-user-passkeys')) return json(state.list);
       return json({}, 404);
     },

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { AuditKind, AuditOutcome } from '@homora/shared';
-import { dto, listOf, okResponse } from './common.js';
+import { AUDIT_KINDS, AUDIT_OUTCOMES } from '@homora/shared';
+import { okResponse, shaped } from './common.js';
 import { defineRoute } from './route.js';
 import {
   auditQuerySchema,
@@ -24,9 +24,9 @@ export type AccountSession = {
 export type ActivityEvent = {
   id: number;
   createdAt: number;
-  kind: AuditKind;
+  kind: (typeof AUDIT_KINDS)[number];
   action: string;
-  outcome: AuditOutcome;
+  outcome: (typeof AUDIT_OUTCOMES)[number];
   /** `id` is set for agents, so their events can be matched without relying on the name. */
   actor: { type: 'user' | 'agent' | 'anonymous' | 'system'; name: string | null; id?: string };
   detail: string | null;
@@ -34,6 +34,40 @@ export type ActivityEvent = {
   proposalId: string | null;
 };
 export type ActivityPage = { events: ActivityEvent[]; nextBefore: number | null };
+
+const accountSession = shaped<AccountSession>()(
+  z.object({
+    id: z.string(),
+    ipAddress: z.string().nullable(),
+    createdAt: z.string(),
+    expiresAt: z.string(),
+    current: z.boolean(),
+    browser: z.string().nullable(),
+    os: z.string().nullable(),
+  }),
+);
+const activityPage = shaped<ActivityPage>()(
+  z.object({
+    events: z.array(
+      z.object({
+        id: z.number(),
+        createdAt: z.number(),
+        kind: z.enum(AUDIT_KINDS),
+        action: z.string(),
+        outcome: z.enum(AUDIT_OUTCOMES),
+        actor: z.object({
+          type: z.enum(['user', 'agent', 'anonymous', 'system']),
+          name: z.string().nullable(),
+          id: z.string().optional(),
+        }),
+        detail: z.string().nullable(),
+        ipAddress: z.string().nullable(),
+        proposalId: z.string().nullable(),
+      }),
+    ),
+    nextBefore: z.number().nullable(),
+  }),
+);
 export type AuthStatus = {
   configured: boolean;
   authenticated: boolean;
@@ -43,19 +77,33 @@ export type AuthStatus = {
     | { enabled: false }
     | { enabled: true; name: string; linked: boolean; autoRedirect: boolean };
 };
+const authStatus = shaped<AuthStatus>()(
+  z.object({
+    configured: z.boolean(),
+    authenticated: z.boolean(),
+    passkey: z.object({ origins: z.array(z.string()) }),
+    oidc: z.discriminatedUnion('enabled', [
+      z.object({ enabled: z.literal(false) }),
+      z.object({
+        enabled: z.literal(true),
+        name: z.string(),
+        linked: z.boolean(),
+        autoRedirect: z.boolean(),
+      }),
+    ]),
+  }),
+);
 
-const profileResponse = z.looseObject({
-  name: z.string(),
-  email: z.string(),
-  twoFactorEnabled: z.boolean(),
-}) satisfies z.ZodType<AccountProfile>;
+const profileResponse = shaped<AccountProfile>()(
+  z.object({ name: z.string(), email: z.string(), twoFactorEnabled: z.boolean() }),
+);
 
 export const account = {
   status: defineRoute({
     method: 'GET',
     path: '/api/auth/status',
     access: 'auth-flow',
-    response: dto<AuthStatus>(),
+    response: authStatus,
   }),
   /** Creates the only account; refused once one exists. */
   setup: defineRoute({
@@ -102,7 +150,7 @@ export const account = {
     method: 'GET',
     path: '/api/account/sessions',
     access: 'session',
-    response: listOf<AccountSession>(),
+    response: z.array(accountSession),
   }),
   revokeOtherSessions: defineRoute({
     method: 'POST',
@@ -123,6 +171,6 @@ export const account = {
     access: 'session',
     query: auditQuerySchema,
     invalid: 'invalid-query',
-    response: dto<ActivityPage>(),
+    response: activityPage,
   }),
 };

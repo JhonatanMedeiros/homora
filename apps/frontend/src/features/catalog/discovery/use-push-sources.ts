@@ -121,7 +121,12 @@ export function usePushSources(onImported: () => void | Promise<void>) {
     send: (body, signal) =>
       api.request(discovery.importSource, {
         params: { id: preview?.source.id ?? '' },
-        body: { ...body, inventoryVersion: preview?.source.version ?? 0 },
+        // A preview has no evaluation yet; it is checked against the version the suggestions used.
+        body: {
+          expectedVersion: preview?.version ?? 0,
+          ...body,
+          inventoryVersion: preview?.source.version ?? 0,
+        },
         signal,
       }),
     sendKey: preview ? `${preview.source.id}@${preview.source.version}` : '',

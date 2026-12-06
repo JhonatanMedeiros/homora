@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { dto, idParams, listOf, okResponse } from './common.js';
+import { idParams, okResponse, shaped } from './common.js';
+import { channelBody, smtpSettingsBody, smtpTestBody } from './notification-schemas.js';
 import { defineRoute } from './route.js';
 
 /** A notification channel without its destination, token or signing secret. */
@@ -45,9 +46,57 @@ export type InboxItem = {
 };
 export type InboxPage = { items: InboxItem[]; unread: number; nextBefore: number | null };
 
+const channelSchema = shaped<NotificationChannel>()(
+  z.object({
+    id: z.number(),
+    name: z.string(),
+    type: z.enum(['webhook', 'telegram', 'ntfy', 'discord', 'slack', 'email']),
+    locale: z.enum(['en', 'pt-BR']),
+    enabled: z.boolean(),
+    allowPrivate: z.boolean(),
+    includeUrl: z.boolean(),
+    lastSentAt: z.string().nullable(),
+    lastError: z.string().nullable(),
+    failures: z.number(),
+    recipients: z.array(z.string()).optional(),
+  }),
+);
+const smtpSchema = shaped<SmtpSettings>()(
+  z.object({
+    host: z.string(),
+    port: z.number(),
+    tlsMode: z.enum(['starttls', 'implicit']),
+    allowPrivate: z.boolean(),
+    username: z.string(),
+    hasPassword: z.boolean(),
+    fromAddress: z.string(),
+  }),
+);
+const inboxPage = shaped<InboxPage>()(
+  z.object({
+    items: z.array(
+      z.object({
+        id: z.number(),
+        serviceId: z.number().nullable(),
+        incidentId: z.number().nullable(),
+        kind: z.enum(['down', 'up', 'measurement-down', 'measurement-up', 'auto-approved']),
+        serviceName: z.string(),
+        confirmedAt: z.number(),
+        startedAt: z.number(),
+        endedAt: z.number().nullable(),
+        reason: z.string().nullable(),
+        httpStatus: z.number().nullable(),
+        readAt: z.number().nullable(),
+        proposalId: z.string().nullable().optional(),
+        probe: z.boolean().optional(),
+      }),
+    ),
+    unread: z.number(),
+    nextBefore: z.number().nullable(),
+  }),
+);
+
 const notFound = { invalidParams: { status: 404, code: 'not-found' } } as const;
-/** Channel and mail bodies are checked by the notification settings, which own their rules. */
-const settingsBody = z.unknown();
 
 export const notifications = {
   smtp: defineRoute({
@@ -55,34 +104,34 @@ export const notifications = {
     path: '/api/notifications/smtp',
     access: 'session',
     // Null until a mail server is saved.
-    response: dto<SmtpSettings>().nullable(),
+    response: smtpSchema.nullable(),
   }),
   setSmtp: defineRoute({
     method: 'PUT',
     path: '/api/notifications/smtp',
     access: 'session',
-    body: settingsBody,
-    response: dto<SmtpSettings>().nullable(),
+    body: smtpSettingsBody,
+    response: smtpSchema.nullable(),
   }),
   testSmtp: defineRoute({
     method: 'POST',
     path: '/api/notifications/smtp/test',
     access: 'session',
-    body: settingsBody,
+    body: smtpTestBody,
     response: okResponse,
   }),
   channels: defineRoute({
     method: 'GET',
     path: '/api/notifications/channels',
     access: 'session',
-    response: listOf<NotificationChannel>(),
+    response: z.array(channelSchema),
   }),
   createChannel: defineRoute({
     method: 'POST',
     path: '/api/notifications/channels',
     access: 'session',
-    body: settingsBody,
-    response: dto<NotificationChannel>(),
+    body: channelBody,
+    response: channelSchema,
     status: 201,
   }),
   updateChannel: defineRoute({
@@ -91,8 +140,8 @@ export const notifications = {
     access: 'session',
     params: idParams,
     ...notFound,
-    body: settingsBody,
-    response: dto<NotificationChannel>(),
+    body: channelBody,
+    response: channelSchema,
   }),
   removeChannel: defineRoute({
     method: 'DELETE',
@@ -126,7 +175,7 @@ export const inbox = {
       })
       .strict(),
     invalid: 'invalid-query',
-    response: dto<InboxPage>(),
+    response: inboxPage,
   }),
   readAll: defineRoute({
     method: 'POST',

@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
 import { createVault, hasSealedValues } from '../../core/vault.js';
-import { createSmtpSettings, mailbox } from './smtp-settings.js';
+import { mailbox } from '@homora/contracts';
+import { createSmtpSettings } from './smtp-settings.js';
 import { createNotificationChannels } from './notification-channels.js';
 
 it('keeps the password sealed, preserves it on blank edit and explicitly clears authentication', () => {

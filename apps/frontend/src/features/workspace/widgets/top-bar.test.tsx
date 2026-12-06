@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { TopBar } from './top-bar';
 import { widgetStats } from '@/features/integrations/connection-model';
+import { connection } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -52,7 +53,7 @@ it('displays clock only when no Proxmox widget exists', async () => {
 it('queries the selected connection even without a widget', async () => {
   localStorage.setItem('homora-top-bar-connection', '21');
   stubApi({
-    '/api/connections': json([{ id: 21, type: 'proxmox', name: 'PVE' }]),
+    '/api/connections': json([connection({ id: 21, type: 'proxmox', name: 'PVE' })]),
     '/api/connections/21/data': json({
       data: {
         vms: { running: 0, total: 0 },

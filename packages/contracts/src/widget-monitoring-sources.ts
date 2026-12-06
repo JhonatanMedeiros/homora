@@ -9,8 +9,7 @@ import {
   type MonitoringMaintenance,
 } from '@homora/widgets';
 
-// What each internal monitoring source may answer; every response is parsed before it leaves.
-export const countsSchema = z
+const countsSchema = z
   .object({
     down: z.number().int().nonnegative(),
     degraded: z.number().int().nonnegative(),
@@ -20,8 +19,8 @@ export const countsSchema = z
     unknown: z.number().int().nonnegative(),
   })
   .strict();
-export const timestamp = z.number().int().nonnegative();
-export const latencySchema = z
+const timestamp = z.number().int().nonnegative();
+const latencySchema = z
   .object({
     generatedAt: timestamp,
     range: z.enum(availabilityRanges),
@@ -48,10 +47,10 @@ export const latencySchema = z
       .nullable(),
   })
   .strict();
-export const serviceTargetsSchema = z.array(
+const serviceTargetsSchema = z.array(
   z.object({ target: z.string().regex(/^[0-9a-f]{32}$/), name: z.string().max(200) }).strict(),
 );
-export const summarySchema: z.ZodType<MonitoringSummary> = z
+const summarySchema: z.ZodType<MonitoringSummary> = z
   .object({
     generatedAt: timestamp,
     counts: countsSchema,
@@ -59,7 +58,7 @@ export const summarySchema: z.ZodType<MonitoringSummary> = z
     measurementFailure: z.boolean(),
   })
   .strict();
-export const problemsSchema: z.ZodType<MonitoringProblems> = z
+const problemsSchema: z.ZodType<MonitoringProblems> = z
   .object({
     generatedAt: timestamp,
     items: z
@@ -85,7 +84,7 @@ export const problemsSchema: z.ZodType<MonitoringProblems> = z
     unmeasured: z.number().int().nonnegative(),
   })
   .strict();
-export const incidentsSchema: z.ZodType<MonitoringIncidents> = z
+const incidentsSchema: z.ZodType<MonitoringIncidents> = z
   .object({
     generatedAt: timestamp,
     periodDays: z.number().int().min(1).max(30),
@@ -108,7 +107,7 @@ export const incidentsSchema: z.ZodType<MonitoringIncidents> = z
     truncated: z.boolean(),
   })
   .strict();
-export const maintenanceSchema: z.ZodType<MonitoringMaintenance> = z
+const maintenanceSchema: z.ZodType<MonitoringMaintenance> = z
   .object({
     generatedAt: timestamp,
     total: z.number().int().nonnegative(),
@@ -128,7 +127,7 @@ export const maintenanceSchema: z.ZodType<MonitoringMaintenance> = z
       .max(50),
   })
   .strict();
-export const availabilitySchema: z.ZodType<MonitoringAvailability> = z
+const availabilitySchema: z.ZodType<MonitoringAvailability> = z
   .object({
     generatedAt: timestamp,
     range: z.enum(availabilityRanges),
@@ -164,7 +163,7 @@ export const availabilitySchema: z.ZodType<MonitoringAvailability> = z
   })
   .strict();
 
-export const certificatesSchema = z
+const certificatesSchema = z
   .object({
     generatedAt: timestamp,
     items: z
@@ -185,3 +184,18 @@ export const certificatesSchema = z
     missingFilter: z.boolean(),
   })
   .strict();
+
+/**
+ * What each monitoring source of the local widgets answers (ADR 0052). The server parses its
+ * readings through these before they leave, and the browser parses them again on arrival.
+ */
+export const monitoringSourceSchemas = {
+  summary: summarySchema,
+  problems: problemsSchema,
+  incidents: incidentsSchema,
+  availability: availabilitySchema,
+  latency: latencySchema,
+  serviceTargets: serviceTargetsSchema,
+  certificates: certificatesSchema,
+  maintenance: maintenanceSchema,
+};

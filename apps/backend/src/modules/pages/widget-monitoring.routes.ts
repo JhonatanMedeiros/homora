@@ -1,8 +1,8 @@
-import type { FastifyInstance } from 'fastify';
-import { widgetSources } from '@homora/contracts';
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import { monitoringSourceSchemas, widgetSources } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import { z } from 'zod';
-import { availabilityRanges, monitoringSources } from '@homora/widgets';
+import { availabilityRanges } from '@homora/widgets';
 import {
   createWidgetMonitoring,
   type MonitoringSourceKind,
@@ -83,9 +83,6 @@ const rules: Record<MonitoringSourceKind, SourceRule> = {
   },
 };
 
-const isSource = (kind: string): kind is MonitoringSourceKind =>
-  Object.hasOwn(monitoringSources, kind);
-
 export function registerWidgetMonitoringRoutes(
   app: FastifyInstance,
   db: Dependencies['db'],
@@ -107,38 +104,51 @@ export function registerWidgetMonitoringRoutes(
     caHash,
     observations,
   });
-  registerRoute(app, widgetSources.monitoring, ({ params, query: raw, reply }) => {
-    const { kind } = params;
-    if (!isSource(kind)) return reply.code(404).send(errorBody('not-found'));
-    const invalid = () => reply.code(400).send(errorBody('invalid-query'));
-    const rule = rules[kind];
-    const query = querySchema.safeParse(raw);
-    if (!query.success) return invalid();
-    const parsed: ParsedQuery = {
-      ...query.data,
-      limit:
-        raw.limit === undefined && rule.defaultLimit !== undefined
-          ? rule.defaultLimit
-          : query.data.limit,
+  /** Checks the query against the source's rules, then reads it as its schema declares. */
+  const answer =
+    <S extends z.ZodType>(kind: MonitoringSourceKind, schema: S) =>
+    ({ query: raw, reply }: { query: Record<string, string>; reply: FastifyReply }) => {
+      const invalid = () => reply.code(400).send(errorBody('invalid-query'));
+      const rule = rules[kind];
+      const query = querySchema.safeParse(raw);
+      if (!query.success) return invalid();
+      const parsed: ParsedQuery = {
+        ...query.data,
+        limit:
+          raw.limit === undefined && rule.defaultLimit !== undefined
+            ? rule.defaultLimit
+            : query.data.limit,
+      };
+      const { days, groups, pages, minimumMinutes, includeDegraded, target, range, limit } = parsed;
+      const groupNames = rule.named ? parseNames(groups) : [];
+      const pageNames = rule.named ? parseNames(pages) : [];
+      if (!groupNames || !pageNames) return invalid();
+      if (target !== undefined && !rule.targeted) return invalid();
+      if (rule.accepts && !rule.accepts(parsed)) return invalid();
+      const value = sources.read(kind, {
+        limit,
+        days,
+        groups,
+        pages,
+        groupNames,
+        pageNames,
+        minimumMinutes,
+        includeDegraded: includeDegraded === 'true',
+        target,
+        range,
+      });
+      return value === null
+        ? reply.code(503).send(errorBody('internal-error'))
+        : schema.parse(value);
     };
-    const { days, groups, pages, minimumMinutes, includeDegraded, target, range, limit } = parsed;
-    const groupNames = rule.named ? parseNames(groups) : [];
-    const pageNames = rule.named ? parseNames(pages) : [];
-    if (!groupNames || !pageNames) return invalid();
-    if (target !== undefined && !rule.targeted) return invalid();
-    if (rule.accepts && !rule.accepts(parsed)) return invalid();
-    const value = sources.read(kind, {
-      limit,
-      days,
-      groups,
-      pages,
-      groupNames,
-      pageNames,
-      minimumMinutes,
-      includeDegraded: includeDegraded === 'true',
-      target,
-      range,
-    });
-    return value === null ? reply.code(503).send(errorBody('internal-error')) : value;
-  });
+  const routes = widgetSources.monitoring;
+  const schemas = monitoringSourceSchemas;
+  registerRoute(app, routes.summary, answer('summary', schemas.summary));
+  registerRoute(app, routes.problems, answer('problems', schemas.problems));
+  registerRoute(app, routes.incidents, answer('incidents', schemas.incidents));
+  registerRoute(app, routes.availability, answer('availability', schemas.availability));
+  registerRoute(app, routes.latency, answer('latency', schemas.latency));
+  registerRoute(app, routes.serviceTargets, answer('serviceTargets', schemas.serviceTargets));
+  registerRoute(app, routes.certificates, answer('certificates', schemas.certificates));
+  registerRoute(app, routes.maintenance, answer('maintenance', schemas.maintenance));
 }

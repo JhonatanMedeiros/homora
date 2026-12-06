@@ -38,12 +38,15 @@ export function useSmtpSettings() {
       });
     return () => controller.abort();
   }, []);
+  /** Sends a test message, or saves the form once it has loaded. */
+  function send(test: boolean) {
+    if (test) return api.request(notifications.testSmtp, { body: { recipient } });
+    return form && api.request(notifications.setSmtp, { body: form });
+  }
   async function submit(test: boolean) {
     setBusy(true);
     try {
-      await (test
-        ? api.request(notifications.testSmtp, { body: { recipient } })
-        : api.request(notifications.setSmtp, { body: form }));
+      await send(test);
       if (!test) setForm((current) => current && { ...current, password: '' });
       toast.success(t(test ? 'notifications.success' : 'notifications.saved'));
     } catch {

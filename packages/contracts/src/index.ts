@@ -2,6 +2,7 @@ export {
   ACCESS_POLICIES,
   buildPath,
   defineRoute,
+  routesIn,
   type Access,
   type BodyInput,
   type BodyOf,
@@ -34,3 +35,12 @@ export * from './discovery.js';
 export * from './devices.js';
 export * from './agents.js';
 export * from './health.js';
+export * from './integration-schemas.js';
+export * from './integration-responses.js';
+export * from './device-responses.js';
+export * from './settings-responses.js';
+export * from './discovery-responses.js';
+export * from './service-responses.js';
+export * from './monitoring-responses.js';
+export { monitoringSourceSchemas } from './widget-monitoring-sources.js';
+export * from './notification-schemas.js';

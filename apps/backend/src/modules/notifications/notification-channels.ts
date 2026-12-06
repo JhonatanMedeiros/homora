@@ -3,10 +3,11 @@ import { asc, eq } from 'drizzle-orm';
 import { notificationChannels, syncDatabase } from '@homora/db';
 import { z } from 'zod';
 import { supportedLocales } from '@homora/i18n';
-import { mailbox } from './smtp-settings.js';
+import { CHANNEL_TYPES, channelBody, mailbox } from '@homora/contracts';
+
+export { CHANNEL_TYPES };
 import { hasSealedValues, type createVault } from '../../core/vault.js';
 
-export const CHANNEL_TYPES = ['webhook', 'telegram', 'ntfy', 'discord', 'slack', 'email'] as const;
 /** A stored channel, column names as stored; the secret is sealed by the vault. */
 const channelRow = z.object({
   id: z.number(),
@@ -26,22 +27,6 @@ export type NotificationChannel = z.infer<typeof channelRow>;
 
 const DISCORD_HOSTS = /^(?:(?:ptb|canary)\.)?discord(?:app)?\.com$/;
 
-const channelSchema = z
-  .object({
-    name: z.string().trim().min(1).max(100),
-    type: z.enum(CHANNEL_TYPES),
-    enabled: z.boolean(),
-    allowPrivate: z.boolean().default(false),
-    includeUrl: z.boolean().default(false),
-    locale: z.enum(supportedLocales).optional(),
-    destination: z.string().max(2048).optional(),
-    token: z.string().max(256).optional(),
-    chatId: z.string().max(128).optional(),
-    signingSecret: z.string().max(256).optional(),
-    clearSigningSecret: z.boolean().optional(),
-    recipients: z.array(mailbox).min(1).max(5).optional(),
-  })
-  .strict();
 const secretsSchema = z
   .object({
     destination: z.string().max(2048).optional(),
@@ -88,7 +73,7 @@ export function createNotificationChannels(db: DatabaseSync, vault?: Vault) {
   }
   function save(input: unknown, id?: number) {
     if (!vault) throw new Error('Vault unavailable');
-    const data = channelSchema.parse(input);
+    const data = channelBody.parse(input);
     const old = id === undefined ? undefined : row(id);
     if (id !== undefined && !old) return null;
     const previous = old && old.type === data.type ? credentials(old) : {};

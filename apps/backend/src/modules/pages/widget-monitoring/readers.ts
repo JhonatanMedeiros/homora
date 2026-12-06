@@ -23,16 +23,18 @@ import {
   type createObservationStore,
   type MonitorView,
 } from '../../monitoring/index.js';
-import {
-  availabilitySchema,
-  certificatesSchema,
-  incidentsSchema,
-  latencySchema,
-  maintenanceSchema,
-  problemsSchema,
-  serviceTargetsSchema,
-  summarySchema,
-} from './contract.js';
+import { monitoringSourceSchemas } from '@homora/contracts';
+
+const {
+  availability: availabilitySchema,
+  certificates: certificatesSchema,
+  incidents: incidentsSchema,
+  latency: latencySchema,
+  maintenance: maintenanceSchema,
+  problems: problemsSchema,
+  serviceTargets: serviceTargetsSchema,
+  summary: summarySchema,
+} = monitoringSourceSchemas;
 import { createWidgetMonitoringStore } from './store.js';
 
 const safeReasons = new Set([

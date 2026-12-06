@@ -11,12 +11,6 @@ import { isLegacyUnavailableCode } from '@homora/integrations';
 import type { createVault } from '../../core/vault.js';
 import { InputError, errorBody, registerRoute, type RouteContext } from '../../core/http/index.js';
 import { createIntegrationConnections } from './integration-connections.js';
-import {
-  createConnectionSchema,
-  createWidgetSchema,
-  updateConnectionSchema,
-  updateWidgetSchema,
-} from './http-schemas.js';
 
 type Db = ReturnType<typeof createDatabase>['db'];
 type Vault = ReturnType<typeof createVault>;
@@ -37,29 +31,21 @@ export function registerConnectionRoutes(
   registerWidgetRoutes(app, connections);
   registerRoute(app, integrations.connections, () => connections.listConnections());
   // The body schemas follow the integration definitions, so they live with the integrations.
-  registerRoute(
-    app,
-    { ...integrations.createConnection, body: createConnectionSchema },
-    async ({ body, reply }) => {
-      try {
-        return await connections.createConnection(body);
-      } catch (error) {
-        return reply.code(400).send(connectionInputError(error));
-      }
-    },
-  );
-  registerRoute(
-    app,
-    { ...integrations.updateConnection, body: updateConnectionSchema },
-    async ({ params, body, reply }) => {
-      try {
-        const updated = await connections.updateConnection(params.id, body);
-        return updated ?? reply.code(404).send(errorBody('integration-not-found'));
-      } catch (error) {
-        return reply.code(400).send(connectionInputError(error));
-      }
-    },
-  );
+  registerRoute(app, integrations.createConnection, async ({ body, reply }) => {
+    try {
+      return await connections.createConnection(body);
+    } catch (error) {
+      return reply.code(400).send(connectionInputError(error));
+    }
+  });
+  registerRoute(app, integrations.updateConnection, async ({ params, body, reply }) => {
+    try {
+      const updated = await connections.updateConnection(params.id, body);
+      return updated ?? reply.code(404).send(errorBody('integration-not-found'));
+    } catch (error) {
+      return reply.code(400).send(connectionInputError(error));
+    }
+  });
   registerRoute(app, integrations.removeConnection, async ({ params, reply }) => {
     const result = await connections.deleteConnection(params.id);
     if (result === 'missing') return reply.code(404).send(errorBody('integration-not-found'));
@@ -82,36 +68,28 @@ export function registerConnectionRoutes(
 
 function registerWidgetRoutes(app: FastifyInstance, connections: Connections) {
   registerRoute(app, integrations.widgets, () => connections.listWidgets());
-  registerRoute(
-    app,
-    { ...integrations.createWidget, body: createWidgetSchema },
-    async ({ body, request, reply }) => {
-      let widget;
-      try {
-        widget = await connections.createWidget(
-          body.source ? { source: body.source } : { integrationId: body.integrationId! },
-          body.name,
-          body.serviceId ?? null,
-        );
-      } catch (error) {
-        request.log.warn({ err: error }, 'could not create the integration widget');
-        return reply
-          .code(error instanceof InputError && isLegacyUnavailableCode(error.code) ? 404 : 502)
-          .send(errorBody(error instanceof InputError ? error.code : 'integration-save-failed'));
-      }
-      if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
-      return widget ?? reply.code(404).send(errorBody('integration-not-found'));
-    },
-  );
-  registerRoute(
-    app,
-    { ...integrations.updateWidget, body: updateWidgetSchema },
-    async ({ params, body, reply }) => {
-      const widget = await connections.updateWidget(params.id, body);
-      if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
-      return widget ?? reply.code(404).send(errorBody('widget-not-found'));
-    },
-  );
+  registerRoute(app, integrations.createWidget, async ({ body, request, reply }) => {
+    let widget;
+    try {
+      widget = await connections.createWidget(
+        body.source ? { source: body.source } : { integrationId: body.integrationId! },
+        body.name,
+        body.serviceId ?? null,
+      );
+    } catch (error) {
+      request.log.warn({ err: error }, 'could not create the integration widget');
+      return reply
+        .code(error instanceof InputError && isLegacyUnavailableCode(error.code) ? 404 : 502)
+        .send(errorBody(error instanceof InputError ? error.code : 'integration-save-failed'));
+    }
+    if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
+    return widget ?? reply.code(404).send(errorBody('integration-not-found'));
+  });
+  registerRoute(app, integrations.updateWidget, async ({ params, body, reply }) => {
+    const widget = await connections.updateWidget(params.id, body);
+    if (widget === 'service-missing') return reply.code(404).send(errorBody('service-not-found'));
+    return widget ?? reply.code(404).send(errorBody('widget-not-found'));
+  });
   registerRoute(app, integrations.removeWidget, async ({ params, reply }) =>
     (await connections.deleteWidget(params.id))
       ? { ok: true as const }

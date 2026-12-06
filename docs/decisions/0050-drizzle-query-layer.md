@@ -22,7 +22,15 @@ shared type, and 176 row types were still asserted with `as`, tracked by a ratch
 - **JSON columns are parsed once at the boundary** with a Zod schema next to the repository that
   reads them.
 - **Prepared SQL remains for analytical queries** where SQLite window functions, CTEs or rollups are
-  clearer or measurably faster, mainly in `monitoring/`. Their rows are parsed with a Zod schema.
+  clearer or measurably faster. New prepared SQL is written only in `modules/monitoring/`. Its rows
+  are parsed with a Zod schema.
+- **The migration is incremental and held by a ratchet.** When this decision was accepted, many
+  stores outside `monitoring/` still used prepared SQL, including the proposal engine, discovery,
+  pages and the card stores: 316 `prepare()` calls in 57 files when the ratchet was added.
+  `scripts/ci/sql-prepare-ratchet.mjs` counts them per file against
+  `scripts/ci/sql-prepare-baseline.json`; a count may only fall, and a file outside `monitoring/`
+  may not start using prepared SQL. A store moves to Drizzle when it is next changed, and
+  `node scripts/ci/sql-prepare-ratchet.mjs --write` records the lower count.
 - **No unchecked casts.** `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` assertion on a
   `.get()` or `.all()` result in the backend (tests excluded); `as unknown` before a Zod parse is the
   only form allowed. Its baseline is gone: the count is zero.
@@ -36,5 +44,6 @@ shared type, and 176 row types were still asserted with `as`, tracked by a ratch
 ## Consequences
 
 The database schema, migrations and stored data are unchanged; only how the backend reads and
-writes them changes. Capability folders and the entry-point rule of ADR 0041 continue as the modules
+writes them changes. Until the baseline is empty, a reader finds both styles outside `monitoring/`;
+the ratchet, not this document, says which files still have prepared SQL. Capability folders and the entry-point rule of ADR 0041 continue as the modules
 of [ADR 0049](0049-backend-vertical-modules-and-registries.md).

@@ -78,6 +78,7 @@ const routes: Record<string, unknown> = {
         reason: 'error-status',
         httpStatus: 502,
         failedChecks: 3,
+        origin: 'automatic',
       },
     ],
     nextBefore: null,

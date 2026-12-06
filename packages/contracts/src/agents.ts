@@ -1,25 +1,27 @@
 import { z } from 'zod';
-import { AUTO_APPROVAL_CATEGORIES, type CoreAgentScope } from '@homora/shared';
-import { anyOf, dto, listOf, okResponse } from './common.js';
+import { AUTO_APPROVAL_CATEGORIES, CORE_AGENT_SCOPES } from '@homora/shared';
+import { integrationAgentScopeIds } from '@homora/integrations';
+import { okResponse, shaped } from './common.js';
 import { defineRoute } from './route.js';
 
 /** Proposal and agent ids are opaque 32-digit hexadecimal strings. */
 export const opaqueIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
 export const proposalReviewSchema = z.object({ approve: z.boolean() }).strict();
 
-/**
- * Proposals carry the change of their kind; the review screen checks each kind it shows, so the
- * contract passes them through.
- */
-const proposalData = anyOf<unknown>();
+/** Existing tokens retain their permissions; new domains require explicit grants. */
+export const AGENT_SCOPES = [...CORE_AGENT_SCOPES, ...integrationAgentScopeIds] as const;
+export type AgentScope = (typeof AGENT_SCOPES)[number];
+
+/** A proposal an action created or renewed; the browser lists them again to show them. */
+const proposalState = z.object({ id: z.string(), state: z.string() });
 const proposal = { invalidParams: { status: 404, code: 'proposal-unavailable' } } as const;
 const agent = { invalidParams: { status: 404, code: 'identity-not-found' } } as const;
 const proposalParams = z.strictObject({ id: opaqueIdSchema });
 /** Path parameters that a route checks after the session, to keep the order of its answers. */
 const rawId = z.strictObject({ id: z.string() });
-const stateResponse = z.looseObject({ state: z.string() });
+const stateResponse = z.object({ state: z.string() });
 /** The categories of an agent's proposals that apply without review (ADR 0048). */
-const autoApprovalPolicy = z.looseObject({
+const autoApprovalPolicy = z.object({
   categories: z.array(z.enum(AUTO_APPROVAL_CATEGORIES)),
 });
 
@@ -49,22 +51,51 @@ export type ProposalSummary = {
   refreshedAt?: number | null;
 };
 
+const proposalSummary = shaped<ProposalSummary>()(
+  z.object({
+    id: z.string(),
+    diff: z.string(),
+    expiresAt: z.number(),
+    state: z.string(),
+    author: z.string(),
+    batchId: z.string().nullable().optional(),
+    createdAt: z.number().optional(),
+    staleReason: z.enum(['config-changed', 'target-gone', 'batch', 'agent', 'recreate']).optional(),
+    refreshedAt: z.number().nullable().optional(),
+  }),
+);
+
 /** Agent identities and the proposals people review (ADR 0049). Agents never review their own. */
 export const agents = {
   list: defineRoute({
     method: 'GET',
     path: '/api/agents',
     access: 'session',
-    response: listOf<AgentIdentity>(),
+    response: z.array(
+      shaped<AgentIdentity>()(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          scopes: z.string(),
+          revokedAt: z.number().nullable(),
+          createdAt: z.number().optional(),
+        }),
+      ),
+    ),
   }),
   /** The token is shown once. Scopes include those the installed integrations declare. */
   issue: defineRoute({
     method: 'POST',
     path: '/api/agents',
     access: 'session',
-    body: dto<{ name: string; scopes: (CoreAgentScope | string)[] }>(),
+    body: z
+      .object({
+        name: z.string().trim().min(1).max(80),
+        scopes: z.array(z.enum(AGENT_SCOPES)).min(1).max(AGENT_SCOPES.length),
+      })
+      .strict(),
     invalid: 'identity-invalid',
-    response: z.looseObject({ id: z.string(), name: z.string(), token: z.string() }),
+    response: z.object({ id: z.string(), name: z.string(), token: z.string() }),
     status: 201,
   }),
   revoke: defineRoute({
@@ -81,7 +112,7 @@ export const agents = {
     access: 'session',
     params: proposalParams,
     ...agent,
-    response: z.looseObject({ token: z.string() }),
+    response: z.object({ token: z.string() }),
   }),
   /** Only a person reads or changes it; agents have no route or tool for it. */
   autoApproval: defineRoute({
@@ -112,41 +143,45 @@ export const proposals = {
     method: 'GET',
     path: '/api/proposals',
     access: 'session',
-    response: listOf<ProposalSummary>(),
+    response: z.array(proposalSummary),
   }),
   settings: defineRoute({
     method: 'GET',
     path: '/api/proposal-settings',
     access: 'session',
-    response: z.looseObject({ ttlMinutes: z.number() }),
+    response: z.object({ ttlMinutes: z.number() }),
   }),
   setSettings: defineRoute({
     method: 'PUT',
     path: '/api/proposal-settings',
     access: 'session',
     body: z.object({ ttlMinutes: z.number().int().min(1).max(120) }).strict(),
-    response: z.looseObject({ ttlMinutes: z.number() }),
+    response: z.object({ ttlMinutes: z.number() }),
   }),
   recreate: defineRoute({
     method: 'POST',
     path: '/api/proposals/:id/recreate',
     access: 'session',
     params: rawId,
-    response: proposalData,
+    response: z.object({
+      // Each `diff` is the change of its proposal's kind, as the agent proposed it.
+      proposals: z.array(proposalState.extend({ expiresAt: z.number(), diff: z.unknown() })),
+      batchId: z.string().nullable(),
+    }),
     status: 201,
   }),
   refreshStale: defineRoute({
     method: 'POST',
     path: '/api/proposals/refresh-stale',
     access: 'session',
-    response: proposalData,
+    response: z.object({ refreshed: z.number() }),
   }),
   refresh: defineRoute({
     method: 'POST',
     path: '/api/proposals/:id/refresh',
     access: 'session',
     params: rawId,
-    response: proposalData,
+    response: proposalState,
   }),
   review: defineRoute({
     method: 'POST',
@@ -157,7 +192,7 @@ export const proposals = {
     body: proposalReviewSchema,
     invalid: 'invalid-decision',
     // Approving an agent proposal issues its identity: the token is shown once.
-    response: z.looseObject({
+    response: z.object({
       state: z.string(),
       agentId: z.string().optional(),
       token: z.string().optional(),
@@ -188,7 +223,7 @@ export const proposals = {
     access: 'session',
     params: proposalParams,
     ...proposal,
-    response: z.looseObject({ state: z.literal('reverted'), proposalId: z.string() }),
+    response: z.object({ state: z.literal('reverted'), proposalId: z.string() }),
   }),
   undoBatch: defineRoute({
     method: 'POST',

@@ -1,16 +1,35 @@
-import { LEGACY_WIDGET_SOURCES } from '@homora/integrations';
-import { OPEN_TARGETS } from '@homora/shared';
 import { z } from 'zod';
-import {
-  integrationTypeSchema as integrationType,
-  publicFieldShape,
-} from './integration-fields.js';
+import { LEGACY_WIDGET_SOURCES, integrationDefinitions } from '@homora/integrations';
+import { OPEN_TARGETS } from '@homora/shared';
+
+/** Types and stored fields come from the definitions, so no schema lists them by hand. */
+export const integrationTypes = integrationDefinitions.map(({ type }) => type) as [
+  string,
+  ...string[],
+];
+export const integrationTypeSchema = z.enum(integrationTypes);
+
+/** Public (non-secret) keys across all integrations, stored in `public_config`. */
+export const publicFieldKeys = [
+  ...new Set(
+    integrationDefinitions.flatMap(({ fields }) =>
+      fields.filter(({ kind }) => kind === 'text').map(({ key }) => key),
+    ),
+  ),
+];
+export const publicFieldShape = (max: number, trim = false) =>
+  Object.fromEntries(
+    publicFieldKeys.map((key) => [
+      key,
+      (trim ? z.string().trim() : z.string()).max(max).optional(),
+    ]),
+  ) as Record<string, z.ZodOptional<z.ZodString>>;
 
 const boundedText = (max: number) => z.string().max(max);
 
 const connectionFields = z
   .object({
-    type: integrationType.optional(),
+    type: integrationTypeSchema.optional(),
     name: z.string().trim().min(1).max(80).optional(),
     url: z.string().trim().min(1).max(2048).optional(),
     allowPrivate: z.boolean().optional(),
@@ -23,14 +42,17 @@ const connectionFields = z
   })
   .strict();
 
+/** A new connection; the integration's definition then checks the fields it requires. */
 export const createConnectionSchema = connectionFields.extend({
-  type: integrationType,
+  type: integrationTypeSchema,
   name: z.string().trim().min(1).max(80),
   url: z.string().trim().min(1).max(2048),
 });
 
+/** The fields to change; a secret or CA left out keeps the stored one. */
 export const updateConnectionSchema = connectionFields;
 
+/** A widget reads one connection, or a legacy source of the instance itself. */
 export const createWidgetSchema = z
   .object({
     integrationId: z.number().int().safe().positive().optional(),

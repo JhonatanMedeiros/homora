@@ -69,14 +69,17 @@ The root keeps the process wiring: `app`, `runtime`, `config`, `server`, `mcp-se
 the stdio entry (`dist/mcp-server.js`). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
 
 Data access is [ADR 0050](decisions/0050-drizzle-query-layer.md): stores query through typed Drizzle
-on `syncDatabase(sqlite)`, and only the analytical queries of `monitoring/` keep prepared SQL, with Zod
-row schemas. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
+on `syncDatabase(sqlite)`, and new prepared SQL is written only for the analytical queries of
+`monitoring/`, with Zod row schemas. Older stores elsewhere still use prepared SQL while they move to
+Drizzle; `scripts/ci/sql-prepare-ratchet.mjs` keeps their count from growing and lists them in its
+baseline. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
 `.all()` result.
 
 HTTP routes are typed contracts in `@homora/contracts`, registered with `registerRoute` from
-`core/http/`; `contracts-registered.test.ts` fails when a contract has no route. Bodies the contract
-cannot describe alone keep a schema next to their module (`agents/http-schemas.ts`,
-`integrations/http-schemas.ts`).
+`core/http/`; `contracts-registered.test.ts` fails when a contract has no route. Each body and answer
+is one Zod schema in the contract, which both apps parse; `contracts-coverage.test.ts` lists the few
+routes whose shape another owner checks. The OpenAPI documents in `apps/backend/openapi/` are
+generated from the contracts ([ADR 0052](decisions/0052-typed-http-contracts-and-route-access.md)).
 
 ## Request paths
 

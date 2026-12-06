@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AlertsBell } from './alerts-bell';
 import { setLocale } from '@/i18n';
+import { proposalSummary } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -12,7 +13,7 @@ afterEach(() => {
 it('shows unread events and marks one read without opening the service', async () => {
   setLocale('en');
   let unread = 1;
-  const fetcher = vi.fn<(url: string, options?: RequestInit) => Promise<Response>>(
+  const fetcher = vi.fn<(_url: string, options?: RequestInit) => Promise<unknown>>(
     async (_url: string, options?: RequestInit) => {
       if (options?.method === 'POST') {
         unread = 0;
@@ -26,6 +27,7 @@ it('shows unread events and marks one read without opening the service', async (
             {
               id: 1,
               serviceId: 5,
+              incidentId: null,
               serviceName: 'Example',
               kind: 'down',
               confirmedAt: 1700000000000,
@@ -41,7 +43,7 @@ it('shows unread events and marks one read without opening the service', async (
     },
   );
   vi.stubGlobal('fetch', fetcher);
-  const onService = vi.fn<(id: number, probe: boolean) => void>();
+  const onService = vi.fn<() => void>();
   render(<AlertsBell onService={onService} />);
   const bell = await screen.findByRole('button', { name: /1 unread/ });
   fireEvent.click(bell);
@@ -90,6 +92,7 @@ it('shows deleted services without a link and marks all notifications as read', 
             {
               id: 1,
               serviceId: null,
+              incidentId: null,
               serviceName: 'Removed',
               kind: 'up',
               confirmedAt: 1700000000000,
@@ -104,7 +107,7 @@ it('shows deleted services without a link and marks all notifications as read', 
       );
     }),
   );
-  const navigate = vi.fn<(id: number, probe: boolean) => void>();
+  const navigate = vi.fn<() => void>();
   render(<AlertsBell onService={navigate} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   expect(await screen.findByText('Removed')).toBeTruthy();
@@ -123,7 +126,7 @@ it('counts pending agent proposals in the bell and links to them', async () => {
     vi.fn(async (url: string) =>
       url.startsWith('/api/proposals')
         ? new Response(
-            JSON.stringify([{ id: 'p1', state: 'pending', expiresAt: Date.now() + 60_000 }]),
+            JSON.stringify([proposalSummary({ id: 'p1', expiresAt: Date.now() + 60_000 })]),
           )
         : new Response(JSON.stringify({ items: [], unread: 0, nextBefore: null })),
     ),
@@ -149,6 +152,7 @@ it('tells the opener when an event comes from a probe', async () => {
               {
                 id: 1,
                 serviceId: 9,
+                incidentId: null,
                 serviceName: 'Internet',
                 kind: 'down',
                 confirmedAt: 1700000000000,
@@ -164,7 +168,7 @@ it('tells the opener when an event comes from a probe', async () => {
         ),
     ),
   );
-  const onService = vi.fn<(id: number, probe: boolean) => void>();
+  const onService = vi.fn<() => void>();
   render(<AlertsBell onService={onService} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Unread: Internet/ }));
@@ -173,7 +177,7 @@ it('tells the opener when an event comes from a probe', async () => {
 
 it('opens the service and marks the notification as read from the row', async () => {
   setLocale('en');
-  const fetcher = vi.fn<() => Promise<Response>>(
+  const fetcher = vi.fn<() => Promise<unknown>>(
     async () =>
       new Response(
         JSON.stringify({
@@ -183,6 +187,7 @@ it('opens the service and marks the notification as read from the row', async ()
             {
               id: 7,
               serviceId: 3,
+              incidentId: null,
               serviceName: 'Tetto',
               kind: 'up',
               confirmedAt: 1700000000000,
@@ -197,7 +202,7 @@ it('opens the service and marks the notification as read from the row', async ()
       ),
   );
   vi.stubGlobal('fetch', fetcher);
-  const onService = vi.fn<(id: number, probe: boolean) => void>();
+  const onService = vi.fn<() => void>();
   render(<AlertsBell onService={onService} />);
   fireEvent.click(await screen.findByRole('button', { name: /1 unread/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Unread: Tetto/ }));
@@ -221,6 +226,7 @@ it('names a probe event as a probe', async () => {
               {
                 id: 1,
                 serviceId: 9,
+                incidentId: null,
                 serviceName: 'Internet',
                 kind: 'up',
                 confirmedAt: 1700000000000,
@@ -247,6 +253,7 @@ function stubMeasurement(serviceName: string, reason: string) {
   const item = {
     id: 1,
     serviceId: null,
+    incidentId: null,
     serviceName,
     kind: 'measurement-down',
     confirmedAt: 1700000000000,

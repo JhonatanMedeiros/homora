@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { PageWidgets } from './page-widgets';
 import { setLocale } from '@/i18n';
 import { useWidgetHost } from '@homora/widgets/ui';
+import { connection } from '@/test-api-responses';
 
 function ConnectedView() {
   const { connectionReading } = useWidgetHost();
@@ -135,7 +136,7 @@ it('spans two columns only in the strip', async () => {
 
 it('selects only a compatible connection and delivers its shared reading to connected modules', async () => {
   setLocale('en');
-  const connection = { id: 7, type: 'proxmox', name: 'Sample source' };
+  const source = connection({ id: 7, type: 'proxmox', name: 'Sample source' });
   const widgets = [1, 2].map((id) => ({
     id,
     pageId: 1,
@@ -154,7 +155,7 @@ it('selects only a compatible connection and delivers its shared reading to conn
           url === '/api/page-widgets'
             ? widgets
             : url === '/api/connections'
-              ? [connection, { id: 8, type: 'coolify', name: 'Other source' }]
+              ? [source, connection({ id: 8, type: 'coolify', name: 'Other source' })]
               : url === '/api/connections/7/data'
                 ? { data: { value: 42 } }
                 : [],

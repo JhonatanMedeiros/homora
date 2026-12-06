@@ -3,6 +3,8 @@ import { Toaster, toast } from 'sonner';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Connections } from './connections';
+import type { IntegrationWidget } from '@homora/contracts';
+import { connection, integrationWidget } from '@/test-api-responses';
 beforeEach(() => {
   render(<Toaster />);
 });
@@ -32,7 +34,11 @@ const pick = async (type: RegExp) => {
 it('registers Home Assistant with explicit private network authorization', async () => {
   const fetchMock = vi.fn<(_url: string, init?: RequestInit) => Promise<unknown>>(
     async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'POST') return { ok: true, json: async () => ({ ok: true }) };
+      if (init?.method === 'POST')
+        return {
+          ok: true,
+          json: async () => connection({ id: 1, type: 'home-assistant', name: 'Casa' }),
+        };
       return { ok: true, json: async () => [] };
     },
   );
@@ -64,7 +70,10 @@ it('creates a named Proxmox connection with its own credentials', async () => {
   const fetchMock = vi.fn<(_url: string, init?: RequestInit) => Promise<unknown>>(
     async (_url: string, init?: RequestInit) => ({
       ok: true,
-      json: async () => (init?.method === 'POST' ? { ok: true } : []),
+      json: async () =>
+        init?.method === 'POST'
+          ? connection({ id: 1, type: 'proxmox', name: 'Cluster principal' })
+          : [],
     }),
   );
   vi.stubGlobal('fetch', fetchMock);
@@ -182,7 +191,12 @@ it('allows retrying load when the API fails', async () => {
 });
 
 it('creates, queries, and removes named widgets using linked connection', async () => {
-  const widget = { id: 5, integrationId: 1, type: 'jellyfin', name: 'Mídia sala' };
+  const widget = integrationWidget({
+    id: 5,
+    integrationId: 1,
+    type: 'jellyfin',
+    name: 'Mídia sala',
+  });
   let created = false;
   const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
     async (url: string, init?: RequestInit) => {
@@ -200,15 +214,13 @@ it('creates, queries, and removes named widgets using linked connection', async 
       return {
         ok: true,
         json: async () => [
-          {
+          connection({
             id: 1,
             type: 'jellyfin',
             name: 'Mídia',
             url: 'https://example.com',
-            allowPrivate: false,
             hasSecret: false,
-            hasCa: false,
-          },
+          }),
         ],
       };
     },
@@ -241,31 +253,27 @@ it('creates, queries, and removes named widgets using linked connection', async 
 });
 
 it('offers Proxmox as widget source and queries aggregated numbers', async () => {
-  const widgets: unknown[] = [];
+  const widgets: IntegrationWidget[] = [];
   const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
     async (url: string, init?: RequestInit) => {
       if (url === '/api/connections')
         return {
           ok: true,
           json: async () => [
-            {
+            connection({
               id: 99,
               type: 'proxmox',
               name: 'Servidor Proxmox',
               url: 'https://pve.example',
               allowPrivate: true,
-            },
+            }),
           ],
         };
       if (url === '/api/widgets' && init?.method === 'POST') {
         const body = JSON.parse(String(init.body));
-        widgets.push({
-          id: 7,
-          integrationId: 99,
-          type: 'proxmox',
-          name: body.name,
-          serviceId: null,
-        });
+        widgets.push(
+          integrationWidget({ id: 7, integrationId: 99, type: 'proxmox', name: body.name }),
+        );
         return { ok: true, json: async () => widgets[0] };
       }
       if (url === '/api/widgets') return { ok: true, json: async () => [...widgets] };
@@ -314,7 +322,13 @@ it('lists the types to connect with what each one reads, then opens its form wit
         return {
           ok: true,
           json: async () => [
-            { id: 1, type: 'proxmox', name: 'Phobos', url: 'https://pve.test', allowPrivate: true },
+            connection({
+              id: 1,
+              type: 'proxmox',
+              name: 'Phobos',
+              url: 'https://pve.test',
+              allowPrivate: true,
+            }),
           ],
         };
       return { ok: true, json: async () => [] };
@@ -369,7 +383,7 @@ it('asks before removing a connection and removes it once confirmed', async () =
         return {
           ok: true,
           json: async () => [
-            { id: 1, type: 'jellyfin', name: 'Mídia', url: 'https://x.test', allowPrivate: false },
+            connection({ id: 1, type: 'jellyfin', name: 'Mídia', url: 'https://x.test' }),
           ],
         };
       return { ok: true, json: async () => [] };
@@ -432,7 +446,10 @@ it('scopes a Proxmox connection to a node picked from its inventory, and can cle
     vi.fn(async (url: string, init?: RequestInit) => {
       if (init?.method === 'PUT') {
         bodies.push(JSON.parse(String(init.body)));
-        return { ok: true, json: async () => ({ ok: true }) };
+        return {
+          ok: true,
+          json: async () => connection({ id: 1, type: 'proxmox', name: 'Phobos' }),
+        };
       }
       if (url === '/api/connections/1/guests')
         return {
@@ -446,15 +463,14 @@ it('scopes a Proxmox connection to a node picked from its inventory, and can cle
         return {
           ok: true,
           json: async () => [
-            {
+            connection({
               id: 1,
               type: 'proxmox',
               name: 'Phobos',
               url: 'https://pve.test',
               allowPrivate: true,
               node: 'pve2',
-              hasSecret: true,
-            },
+            }),
           ],
         };
       return { ok: true, json: async () => [] };

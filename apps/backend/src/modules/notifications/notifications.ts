@@ -1,5 +1,4 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { z } from 'zod';
 import type { createVault } from '../../core/vault.js';
 import type { MonitoringService, ServiceStatus } from '../monitoring/index.js';
 import { noopLog, type Log } from '../../core/logger.js';
@@ -9,7 +8,8 @@ import {
   readTransitionState,
 } from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
-import { createSmtpSettings, mailbox, sendEmail } from './smtp.js';
+import { smtpTestBody } from '@homora/contracts';
+import { createSmtpSettings, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
 type Vault = ReturnType<typeof createVault>;
@@ -22,7 +22,7 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     smtpGet: smtp.get,
     smtpSave: smtp.save,
     async smtpTest(input: unknown) {
-      const { recipient } = z.object({ recipient: mailbox }).strict().parse(input);
+      const { recipient } = smtpTestBody.parse(input);
       await sendEmail(smtp, [recipient], 'Homora test', 'Homora test');
     },
     list: channels.list,
