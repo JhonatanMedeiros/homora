@@ -77,7 +77,6 @@
     "apps/frontend/src/features/settings/account/two-factor-form.tsx": 1,
     "apps/frontend/src/features/settings/appearance-advanced-settings.tsx": 1,
     "apps/frontend/src/features/settings/custom-css-settings.tsx": 1,
-    "apps/frontend/src/features/settings/device-settings.tsx": 1,
     "apps/frontend/src/features/settings/interface-settings.tsx": 1,
     "apps/frontend/src/features/settings/monitoring-trust-settings.tsx": 1,
     "apps/frontend/src/features/settings/notification-settings.tsx": 1,
