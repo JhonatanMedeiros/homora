@@ -69,8 +69,10 @@ The root keeps the process wiring: `app`, `runtime`, `config`, `server`, `mcp-se
 the stdio entry (`dist/mcp-server.js`). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
 
 Data access is [ADR 0050](decisions/0050-drizzle-query-layer.md): stores query through typed Drizzle
-on `syncDatabase(sqlite)`, and only the analytical queries of `monitoring/` keep prepared SQL, with Zod
-row schemas. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
+on `syncDatabase(sqlite)`, and new prepared SQL is written only for the analytical queries of
+`monitoring/`, with Zod row schemas. Older stores elsewhere still use prepared SQL while they move to
+Drizzle; `scripts/ci/sql-prepare-ratchet.mjs` keeps their count from growing and lists them in its
+baseline. `scripts/ci/sql-cast-ratchet.mjs` fails on any `as` applied to a `node:sqlite` `.get()` or
 `.all()` result.
 
 HTTP routes are typed contracts in `@homora/contracts`, registered with `registerRoute` from
