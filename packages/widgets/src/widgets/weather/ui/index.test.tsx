@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WeatherSourceError, WidgetHostProvider, type WeatherHost } from '../../../ui/host.js';
 import type { WeatherObservation } from '../../../weather.js';
 import { defaultWeatherConfig, type WeatherConfig } from '../definition.js';
-import { Editor, WeatherContent, WeatherView, widgetUI } from './index.js';
+import { Editor } from './editor.js';
+import { WeatherContent, WeatherView, widgetUI } from './index.js';
 
 afterEach(() => {
   cleanup();

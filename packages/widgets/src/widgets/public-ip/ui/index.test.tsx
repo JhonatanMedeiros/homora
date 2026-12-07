@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WidgetHostProvider, WidgetSourceError } from '../../../ui/host.js';
 import { defaultPublicIpConfig, type PublicIpConfig } from '../definition.js';
 import type { PublicIpSourceResult } from '../source.js';
-import { Editor, PublicIpContent, PublicIpView, widgetUI } from './index.js';
+import { Editor } from './editor.js';
+import { PublicIpContent, PublicIpView, widgetUI } from './index.js';
 
 type ReadIp = (
   contract: string,
