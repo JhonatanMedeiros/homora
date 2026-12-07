@@ -51,13 +51,7 @@
     "clients/mobile/src/features/services/ServiceDetailScreen.tsx": 1,
     "clients/mobile/src/features/services/ServicesScreen.tsx": 1,
     "clients/mobile/src/features/settings/SettingsScreen.tsx": 1,
-    "clients/mobile/src/features/widgets/background.ts": 1,
-    "packages/widgets/src/widgets/availability/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/countdown/ui/editor.tsx": 1,
-    "packages/widgets/src/widgets/current-problems/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/maintenance-schedule/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/public-ip/ui/index.tsx": 1,
-    "packages/widgets/src/widgets/weather/ui/index.tsx": 1
+    "clients/mobile/src/features/widgets/background.ts": 1
   },
   "react(only-export-components)": {
     "apps/frontend/src/features/catalog/type-chip.tsx": 2,
