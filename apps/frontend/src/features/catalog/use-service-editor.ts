@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import {
   DEFAULT_MONITOR_SETTINGS,
   type HostLink,
@@ -8,17 +7,16 @@ import {
   type ServiceInput,
 } from '@homora/shared';
 import { useHostInventory } from '@/features/topology/use-host-inventory';
-import { useDependencies } from '@/features/topology/use-dependencies';
+import type { useDependencies } from '@/features/topology/use-dependencies';
 import { useLinkTypes } from './use-link-types';
 import type { useServices } from './use-services';
 import { clearDraft, readDraft, seed, serviceDraft, writeDraft } from './service-draft';
 import type { Section } from './service-form-summary';
-import { monitoring, publicStatus, services as serviceRoutes } from '@homora/contracts';
-import { t } from '@/i18n';
-import { ApiError, api, apiErrorText } from '@/lib/api-client';
+import { services as serviceRoutes } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 import { emptyService } from '@/lib/services';
-import { linkDrafts, linkInputs, sameLinks, type LinkDraft } from '@/lib/service-links';
+import { linkDrafts, sameLinks, type LinkDraft } from '@/lib/service-links';
+import { useServiceSave } from './use-service-save';
 
 type ServicesData = ReturnType<typeof useServices>;
 type Dependencies = ReturnType<typeof useDependencies>;
@@ -40,11 +38,6 @@ type Options = {
   onTagsSaved?: () => void;
   /** The section the form route opens on; the first one when absent. */
   initialSection?: Section;
-};
-
-/** A follow-up write that failed is reported with its own message. */
-const orFail = (message: string) => () => {
-  throw new Error(message);
 };
 
 export function useServiceEditor({
@@ -80,8 +73,6 @@ export function useServiceEditor({
   const [depAdded, setDepAdded] = useState<number[]>([]);
   const [depRemoved, setDepRemoved] = useState<number[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
-  const [formError, setFormError] = useState('');
-  const [saving, setSaving] = useState(false);
   /** The card as the form opened, to tell whether closing it would lose typing. */
   const [opened, setOpened] = useState<ServiceInput>(emptyService);
   const [section, setSection] = useState<Section>('look');
@@ -99,6 +90,29 @@ export function useServiceEditor({
 
   // Whether a new service may use a private address. The server answers after the page opens.
   const allowPrivateDefault = useApiQuery(serviceRoutes.defaults).data?.allowPrivate === true;
+
+  const { save, saving, formError, setFormError } = useServiceSave({
+    form,
+    host,
+    linkDraft,
+    linkBase,
+    editing,
+    shared,
+    services,
+    monitorDraft,
+    monitorSettings,
+    tagDraft,
+    tagMap,
+    depAdded,
+    depRemoved,
+    deps,
+    refresh,
+    announce,
+    closeForm,
+    onSaved,
+    onMonitoringSaved,
+    onTagsSaved,
+  });
 
   function openForm(service?: Service, at: Section = 'look') {
     onOpenForm();
@@ -182,72 +196,6 @@ export function useServiceEditor({
     // The default arrived after the new-service form opened, and nothing has been typed yet.
     setForm(seed);
     setOpened(seed);
-  }
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    setFormError('');
-    try {
-      const body = {
-        ...form,
-        host,
-        ...(sameLinks(linkDraft, linkBase) ? {} : { links: linkInputs(linkDraft) }),
-      };
-      const saved =
-        editing === null
-          ? await api.request(serviceRoutes.create, { body })
-          : await api.request(serviceRoutes.update, { params: { id: editing }, body });
-      const savedId = saved.id;
-      const wasShared =
-        editing !== null && services.find((service) => service.id === editing)?.isPublic === true;
-      if (shared !== wasShared) {
-        await api
-          .request(publicStatus.setServicePublic, {
-            params: { id: savedId },
-            body: { isPublic: shared },
-          })
-          .catch(orFail(t('error.savePublic')));
-      }
-      {
-        const before = (editing !== null && monitorSettings?.[editing]) || DEFAULT_MONITOR_SETTINGS;
-        if (monitorDraft && JSON.stringify(before) !== JSON.stringify(monitorDraft)) {
-          await api
-            .request(monitoring.setSettings, { params: { id: savedId }, body: monitorDraft })
-            .catch(orFail(t('error.saveMonitoring')));
-          onMonitoringSaved?.();
-        }
-        if (tagDraft && JSON.stringify(tagDraft) !== JSON.stringify(tagMap[savedId] ?? [])) {
-          await api
-            .request(serviceRoutes.setTags, { params: { id: savedId }, body: { tags: tagDraft } })
-            .catch(orFail(t('error.saveTags')));
-          onTagsSaved?.();
-        }
-        for (const id of depAdded) {
-          const failure = await deps.add(savedId, id);
-          if (failure) throw new Error(failure);
-        }
-        for (const id of depRemoved) {
-          const failure = await deps.remove(savedId, id);
-          if (failure) throw new Error(failure);
-        }
-      }
-      const wasNew = editing === null;
-      closeForm();
-      onSaved();
-      await refresh();
-      announce(wasNew ? t('page.added') : t('page.saved'));
-    } catch (error) {
-      const message =
-        error instanceof ApiError
-          ? apiErrorText(error, t('error.save'))
-          : error instanceof Error && error.message
-            ? error.message
-            : t('error.save');
-      setFormError(message);
-    } finally {
-      setSaving(false);
-    }
   }
 
   return {
