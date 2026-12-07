@@ -1,40 +1,19 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  Pressable,
-  RefreshControl,
-  SectionList,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { RefreshControl, SectionList, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
-import { formatTime, t } from '../../i18n/i18n';
-import { failureKey, type MessageKey } from '../../i18n/messages';
-import { Choices, Input } from '../../ui/components';
-import { RefreshIcon } from '../../ui/icons';
+import { t } from '../../i18n/i18n';
+import { failureKey } from '../../i18n/messages';
 import { useStyles, useTheme } from '../../ui/theme';
-import { UpdateNotice } from '../updates/UpdateNotice';
-import { useUpdate } from '../updates/useUpdate';
-import { cardGroups, favoriteIds, FILTERS, rows, type Filter } from './cards';
-import { ServiceCard } from './ServiceCard';
-import { StatusSummary } from './StatusSummary';
-
-const FILTER_LABELS: Record<Filter, MessageKey> = {
-  all: 'filterAll',
-  attention: 'attention',
-  favorites: 'filterFavorites',
-};
+import { cardGroups, favoriteIds, rows, type Filter } from './cards';
+import { ServicesHeader } from './ServicesHeader';
+import { ServicesRow } from './ServicesRow';
 
 /** Two cards side by side only while each still has room for its text. */
 const columnsFor = (width: number, fontScale: number) => (width / fontScale < 320 ? 1 : 2);
 
 export function ServicesScreen() {
   const { connection, status, failure, favorites, refresh } = useServer();
-  const router = useRouter();
-  const update = useUpdate();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
@@ -78,18 +57,7 @@ export function ServicesScreen() {
         />
       }
       renderItem={({ item }) => (
-        <View style={styles.row}>
-          {item.map((service) => (
-            <ServiceCard
-              key={service.id}
-              serverUrl={connection?.url ?? ''}
-              service={service}
-              onShow={() => router.push(`/service/${service.id}`)}
-            />
-          ))}
-          {/* Keeps the last card of an odd group as wide as the others. */}
-          {item.length < columns ? <View style={styles.gap} /> : null}
-        </View>
+        <ServicesRow row={item} columns={columns} serverUrl={connection?.url ?? ''} />
       )}
       renderSectionHeader={({ section }) =>
         section.title ? (
@@ -99,62 +67,15 @@ export function ServicesScreen() {
         ) : null
       }
       ListHeaderComponent={
-        <View style={styles.header}>
-          <View style={styles.top}>
-            <View style={styles.heading}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {t('appName')}
-              </Text>
-              {status ? (
-                <Text style={styles.muted}>
-                  {t('updated', { time: formatTime(status.generatedAt) })}
-                </Text>
-              ) : null}
-            </View>
-            <Pressable
-              accessibilityLabel={t('refresh')}
-              accessibilityRole="button"
-              onPress={() => void pull()}
-              style={styles.refresh}
-            >
-              <RefreshIcon color={colors.ink} size={22} />
-            </Pressable>
-          </View>
-          {update.release && !update.dismissed ? (
-            <UpdateNotice release={update.release} onClose={update.dismiss} />
-          ) : null}
-          {error ? (
-            <Text accessibilityLiveRegion="polite" style={styles.error}>
-              {error}
-              {status ? ` ${t('stale', { time: formatTime(status.generatedAt) })}` : ''}
-            </Text>
-          ) : null}
-          {status ? (
-            <>
-              <StatusSummary status={status} />
-              {status.features.includes('cards') ? null : (
-                <Text style={styles.muted}>{t('updateServer')}</Text>
-              )}
-              <Input
-                accessibilityLabel={t('search')}
-                autoCapitalize="none"
-                autoCorrect={false}
-                inputMode="search"
-                placeholder={t('search')}
-                value={query}
-                onChangeText={setQuery}
-              />
-              <Choices
-                label={t('filter')}
-                options={FILTERS.map((value) => ({ value, label: t(FILTER_LABELS[value]) }))}
-                value={filter}
-                onChange={setFilter}
-              />
-            </>
-          ) : error ? null : (
-            <Text style={styles.muted}>{t('loading')}</Text>
-          )}
-        </View>
+        <ServicesHeader
+          status={status}
+          error={error}
+          query={query}
+          filter={filter}
+          onQuery={setQuery}
+          onFilter={setFilter}
+          onRefresh={() => void pull()}
+        />
       }
       ListEmptyComponent={
         services.length > 0 ? <Text style={styles.empty}>{t('noMatch')}</Text> : undefined
