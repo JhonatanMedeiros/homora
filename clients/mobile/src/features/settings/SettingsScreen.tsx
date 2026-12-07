@@ -2,12 +2,12 @@ import { layout, type NativeColors } from '@homora/design-tokens';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '../../i18n/i18n';
 import { useStyles } from '../../ui/theme';
-import { ServerSettings } from '../connection/ServerSettings';
-import { NotificationSettings } from '../notifications/NotificationSettings';
 import { AboutSettings } from './AboutSettings';
-import { AppearanceSettings, WidgetSettings } from './AppearanceSettings';
-import { SettingsSection } from './SettingsSection';
+import { AppearanceSettings } from './AppearanceSettings';
+import { NotificationSettingsSection } from './NotificationSettingsSection';
+import { ServerSettingsSection } from './ServerSettingsSection';
 import { WatchSettings } from './WatchSettings';
+import { WidgetSettings } from './WidgetSettings';
 
 export function SettingsScreen() {
   const styles = useStyles(makeStyles);
@@ -16,15 +16,11 @@ export function SettingsScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         {t('settings')}
       </Text>
-      <SettingsSection title={t('servers')}>
-        <ServerSettings />
-      </SettingsSection>
+      <ServerSettingsSection />
       <WatchSettings />
       <AppearanceSettings />
       <WidgetSettings />
-      <SettingsSection title={t('notifications')}>
-        <NotificationSettings />
-      </SettingsSection>
+      <NotificationSettingsSection />
       <AboutSettings />
     </ScrollView>
   );
