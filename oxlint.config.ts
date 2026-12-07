@@ -126,6 +126,9 @@ export default defineConfig({
   env: { node: true, es2022: true },
   rules: {
     ...ratchet,
+    // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
+    // roots, tests, test support, benchmarks and generated files are exempt below.
+    'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
     // The JSX runtime is automatic, so React does not need to be in scope.
     'react/react-in-jsx-scope': 'off',
     // These stay off. A frozen warning budget would not make them rules, and several of the

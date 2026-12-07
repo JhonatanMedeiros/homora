@@ -43,16 +43,6 @@
     "packages/integrations/src/integrations/omada/backend.ts": 2,
     "packages/integrations/src/integrations/proxmox/backend.ts": 2
   },
-  "import(max-dependencies)": {
-    "clients/mobile/src/data/ServerProvider.tsx": 1,
-    "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,
-    "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
-    "clients/mobile/src/features/incidents/IncidentsScreen.tsx": 1,
-    "clients/mobile/src/features/services/ServiceDetailScreen.tsx": 1,
-    "clients/mobile/src/features/services/ServicesScreen.tsx": 1,
-    "clients/mobile/src/features/settings/SettingsScreen.tsx": 1,
-    "clients/mobile/src/features/widgets/background.ts": 1
-  },
   "react(only-export-components)": {
     "apps/frontend/src/features/catalog/type-chip.tsx": 2,
     "apps/frontend/src/features/monitoring/health-figures.tsx": 2,

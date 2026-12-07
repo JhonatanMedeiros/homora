@@ -1,21 +1,12 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
-import type { DeviceHost, DeviceSourceProblem, DeviceWorkload } from '@homora/device-contract';
-import { useState } from 'react';
+import type { DeviceSourceProblem, DeviceWorkload } from '@homora/device-contract';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { fetchHosts } from '../../data/api';
-import { useServer } from '../../data/ServerProvider';
-import { useDeviceAnswer } from '../../data/useDeviceAnswer';
-import { formatTime, locale, t } from '../../i18n/i18n';
+import { formatTime, t } from '../../i18n/i18n';
 import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Button } from '../../ui/components';
 import { useStyles, useTheme } from '../../ui/theme';
-import { meters, size, type Meter } from './meters';
-
-const METER_LABELS: Record<Meter['kind'], MessageKey> = {
-  cpu: 'cpu',
-  memory: 'memory',
-  disk: 'disk',
-};
+import { HostCard } from './HostCard';
+import { useHosts } from './useHosts';
 
 const PROBLEMS: Record<DeviceSourceProblem['condition'], MessageKey> = {
   unavailable: 'sourceUnavailable',
@@ -36,58 +27,10 @@ function keyedAttention(items: readonly DeviceWorkload[]) {
   });
 }
 
-function HostCard({ host }: { host: DeviceHost }) {
-  const styles = useStyles(makeStyles);
-  const rows = meters(host);
-  return (
-    <View style={[styles.card, host.status === 'offline' && styles.alarm]}>
-      <View accessible style={styles.row}>
-        <Text style={styles.name}>{host.name}</Text>
-        <Text style={host.status === 'offline' ? styles.error : styles.muted}>
-          {`${t(host.status === 'online' ? 'online' : host.status === 'offline' ? 'offline' : 'unknown')} · ${host.source}`}
-        </Text>
-      </View>
-      {rows.map(({ kind, percent, high, usage }) => {
-        const amount = usage
-          ? t('usedOf', { used: size(usage.used, locale), total: size(usage.total, locale) })
-          : `${percent}%`;
-        return (
-          <View
-            accessible
-            accessibilityLabel={`${t(METER_LABELS[kind])}: ${amount}${high ? `, ${t('highUse')}` : ''}`}
-            key={kind}
-            style={styles.meter}
-          >
-            <View style={styles.row}>
-              <Text style={styles.muted}>{t(METER_LABELS[kind])}</Text>
-              <Text style={high ? styles.warning : styles.muted}>
-                {high ? `${amount} · ${t('highUse')}` : amount}
-              </Text>
-            </View>
-            <View style={styles.track}>
-              <View style={[styles.fill, high && styles.high, { width: `${percent}%` }]} />
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 export function HostsScreen() {
-  const { status, refresh } = useServer();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
-  const [refreshing, setRefreshing] = useState(false);
-  const supported = status?.features.includes('hosts') ?? false;
-  const { value, failure, retry } = useDeviceAnswer('hosts', supported ? fetchHosts : null);
-
-  async function pull() {
-    setRefreshing(true);
-    retry();
-    await refresh();
-    setRefreshing(false);
-  }
+  const { status, supported, value, failure, retry, refreshing, pull } = useHosts();
 
   return (
     <ScrollView
