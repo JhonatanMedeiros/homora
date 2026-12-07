@@ -1,157 +1,22 @@
-import { toast } from 'sonner';
-import { useState } from 'react';
-import { Download } from 'lucide-react';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
-import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
-import { FileField } from '@homora/ui/file-field';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
-import { useConfigTransferApi } from './use-config-transfer-api';
+import { ConfigExportCard } from './config-export-card';
+import { ImportKeepPrivate, ImportPageTarget, ImportSourceFields } from './import-fields';
 import { ImportPreview } from './import-preview';
-import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { MAX_FILE_BYTES, SOURCES, type Preview, type Source } from './transfer-model';
-import { ApiError, apiErrorText } from '@/lib/api-client';
-
-const FROM_FILE = 'file';
+import { useConfigTransfer } from './use-config-transfer';
 
 /** Export and import of groups and cards, with mandatory preview before saving. */
 export function ConfigTransfer({ onImported }: { onImported: () => void | Promise<void> }) {
-  const [content, setContent] = useState('');
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [keepPrivate, setKeepPrivate] = useState(false);
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [source, setSource] = useState<Source>('homora');
-  const [target, setTarget] = useState(FROM_FILE);
-  const { pages, preview: requestPreview, apply: requestApply } = useConfigTransferApi();
-
-  function reset() {
-    setContent('');
-    setPreview(null);
-    setKeepPrivate(false);
-    setFile(null);
-  }
-
-  function clearFile() {
-    setFile(null);
-    setContent('');
-    setPreview(null);
-    setMessage('');
-  }
-
-  async function choose(picked: File) {
-    setPreview(null);
-    setMessage('');
-    if (picked.size > MAX_FILE_BYTES) {
-      setMessage(t('transfer.tooLarge'));
-      toast.warning(t('transfer.tooLarge'));
-      return;
-    }
-    setFile(picked);
-    let text: string;
-    try {
-      text = await picked.text();
-    } catch {
-      setMessage(t('transfer.readFailed'));
-      toast.error(t('transfer.readFailed'));
-      return;
-    }
-    setContent(text);
-    await runPreview(text, source);
-  }
-
-  async function runPreview(text: string, from: Source) {
-    setBusy(true);
-    setMessage('');
-    try {
-      setPreview(await requestPreview(text, from));
-    } catch {
-      setPreview(null);
-      setMessage(t('transfer.previewFailed'));
-      toast.error(t('transfer.previewFailed'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function changeSource(next: Source) {
-    setSource(next);
-    setKeepPrivate(false);
-    if (content) void runPreview(content, next);
-  }
-
-  async function apply() {
-    if (!preview) return;
-    setBusy(true);
-    setMessage('');
-    try {
-      let body;
-      try {
-        body = await requestApply({
-          content,
-          source,
-          keepPrivate: source === 'homora' && keepPrivate,
-          ...(target !== FROM_FILE && { pageId: Number(target) }),
-          expectedVersion: preview.version,
-        });
-      } catch (error) {
-        // The configuration changed since the preview: the user reviews it again.
-        if (!(error instanceof ApiError) || error.status !== 409) throw error;
-        setMessage(t('transfer.stale'));
-        toast.warning(t('transfer.stale'));
-        setPreview(null);
-        return;
-      }
-      reset();
-      toast.success(
-        body.widgetsCreated
-          ? t('pageWidgets.importDone', { cards: body.created ?? 0, widgets: body.widgetsCreated })
-          : t('transfer.done', { count: body.created ?? 0 }),
-      );
-      await onImported();
-    } catch (error) {
-      const failure = apiErrorText(error, t('transfer.applyFailed'));
-      setMessage(failure);
-      toast.error(failure);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const hasChanges = preview
-    ? preview.plan.summary.newServices +
-        preview.plan.summary.newGroups +
-        (preview.plan.summary.newWidgets ?? 0) >
-      0
-    : false;
+  const transfer = useConfigTransfer(onImported);
+  const { preview, keepPrivate, setKeepPrivate, message, busy, file, source, target, setTarget } =
+    transfer;
+  const { pages, hasChanges, reset, clearFile, choose, changeSource, apply } = transfer;
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="export-title">
-        <Card>
-          <CardHeader>
-            <SectionTitle id="export-title">{t('transfer.exportTitle')}</SectionTitle>
-            <CardDescription>{t('transfer.exportHint')}</CardDescription>
-          </CardHeader>
-          <CardFooter className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <a href="/api/config/export?format=yaml" download>
-                <Download data-icon="inline-start" />
-                {t('transfer.downloadYaml')}
-              </a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href="/api/config/export?format=json" download>
-                <Download data-icon="inline-start" />
-                {t('transfer.downloadJson')}
-              </a>
-            </Button>
-          </CardFooter>
-        </Card>
-      </section>
+      <ConfigExportCard />
       <section aria-labelledby="import-title">
         <Card>
           <CardHeader>
@@ -159,72 +24,20 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
             <CardDescription>{t('transfer.importHint')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <Field>
-              <FieldLabel htmlFor="import-source">{t('transfer.source')}</FieldLabel>
-              <FormSelect
-                id="import-source"
-                aria-label={t('transfer.source')}
-                value={source}
-                disabled={busy}
-                onChange={(event) => changeSource(event.target.value as Source)}
-              >
-                {SOURCES.map((item) => (
-                  <FormSelectOption key={item} value={item}>
-                    {t(`transfer.source.${item}` as const)}
-                  </FormSelectOption>
-                ))}
-              </FormSelect>
-              {source !== 'homora' && (
-                <FieldDescription>{t(`transfer.sourceHint.${source}` as const)}</FieldDescription>
-              )}
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="import-file">{t('transfer.file')}</FieldLabel>
-              <FileField
-                chooseLabel={t('common.chooseFile')}
-                removeLabel={(name) => t('common.removeFile', { name })}
-                id="import-file"
-                accept=".yaml,.yml,.json"
-                disabled={busy}
-                value={file ? { name: file.name, size: file.size } : null}
-                onSelect={(selected) => void choose(selected)}
-                onClear={clearFile}
-              />
-            </Field>
+            <ImportSourceFields
+              source={source}
+              file={file}
+              busy={busy}
+              onSource={changeSource}
+              onFile={(selected) => void choose(selected)}
+              onClearFile={clearFile}
+            />
             {preview && <ImportPreview plan={preview.plan} />}
             {preview && pages.length > 1 && (
-              <Field>
-                <FieldLabel htmlFor="import-page">{t('pages.importTarget')}</FieldLabel>
-                <FormSelect
-                  id="import-page"
-                  aria-label={t('pages.importTarget')}
-                  value={target}
-                  disabled={busy}
-                  onChange={(event) => setTarget(event.target.value)}
-                >
-                  <FormSelectOption value={FROM_FILE}>
-                    {t('pages.importTargetFile')}
-                  </FormSelectOption>
-                  {pages.map((page) => (
-                    <FormSelectOption key={page.id} value={String(page.id)}>
-                      {page.name}
-                    </FormSelectOption>
-                  ))}
-                </FormSelect>
-              </Field>
+              <ImportPageTarget pages={pages} target={target} busy={busy} onTarget={setTarget} />
             )}
             {preview && source === 'homora' && (
-              <Field orientation="horizontal" className="items-start">
-                <Checkbox
-                  id="import-keep-private"
-                  checked={keepPrivate}
-                  onCheckedChange={(checked) => setKeepPrivate(checked === true)}
-                />
-                <div className="flex flex-col gap-1">
-                  <FieldLabel htmlFor="import-keep-private">{t('transfer.keepPrivate')}</FieldLabel>
-                  <FieldDescription>{t('transfer.keepPrivateHint')}</FieldDescription>
-                </div>
-              </Field>
+              <ImportKeepPrivate keep={keepPrivate} onChange={setKeepPrivate} />
             )}
             <div role="status" className="empty:hidden">
               {message && (

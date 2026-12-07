@@ -1,10 +1,14 @@
-import { Container, RefreshCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@homora/ui/empty';
 import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
 import { ImportPreview } from '@/features/catalog/transfer/import-preview';
+import {
+  LocalDiscoveryNone,
+  LocalDiscoveryOff,
+  LocalDiscoveryScanBar,
+  RescanButton,
+} from './local-discovery-parts';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';
@@ -21,18 +25,7 @@ export function LocalDiscovery({ onImported }: { onImported: () => void | Promis
   return (
     <div className="flex flex-col gap-4">
       {state.status === 'loading' && <SectionSkeleton label={t('discovery.loading')} />}
-      {state.status === 'disabled' && (
-        <Empty className="rounded-lg border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Container aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('discovery.localOffTitle')}</EmptyTitle>
-            <EmptyDescription>{t('discovery.localOffHint')}</EmptyDescription>
-          </EmptyHeader>
-          <p className="max-w-[60ch] text-sm text-muted-foreground">{t('discovery.disabled')}</p>
-        </Empty>
-      )}
+      {state.status === 'disabled' && <LocalDiscoveryOff />}
       {state.status === 'error' && (
         <Alert variant="destructive">
           <AlertDescription>{state.message}</AlertDescription>
@@ -40,27 +33,14 @@ export function LocalDiscovery({ onImported }: { onImported: () => void | Promis
       )}
       {state.status === 'ready' && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">
-              {t('discovery.scanned', { count: state.found.scanned })}{' '}
-              {newCount > 0 && (
-                <span className="font-mono text-foreground">
-                  · {t('discovery.newCount', { count: newCount })}
-                </span>
-              )}
-            </p>
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={rescan}>
-              <RefreshCw data-icon="inline-start" />
-              {t('discovery.rescan')}
-            </Button>
-          </div>
+          <LocalDiscoveryScanBar
+            scanned={state.found.scanned}
+            newCount={newCount}
+            busy={busy}
+            onRescan={rescan}
+          />
           {items.length === 0 ? (
-            <Empty className="rounded-lg border">
-              <EmptyHeader>
-                <EmptyTitle>{t('discovery.none')}</EmptyTitle>
-                <EmptyDescription>{t('discovery.labelsHint')}</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <LocalDiscoveryNone />
           ) : (
             <SuggestionList
               idPrefix="discovery"
@@ -91,10 +71,7 @@ export function LocalDiscovery({ onImported }: { onImported: () => void | Promis
       )}
       {state.status === 'error' && (
         <div>
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={rescan}>
-            <RefreshCw data-icon="inline-start" />
-            {t('discovery.rescan')}
-          </Button>
+          <RescanButton busy={busy} onRescan={rescan} />
         </div>
       )}
       <DiscoveryReviewDialog review={review} />

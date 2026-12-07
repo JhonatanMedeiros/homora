@@ -44,9 +44,6 @@
     "packages/integrations/src/integrations/proxmox/backend.ts": 2
   },
   "import(max-dependencies)": {
-    "apps/frontend/src/features/catalog/discovery/local-discovery.tsx": 1,
-    "apps/frontend/src/features/catalog/discovery/push-source-dialogs.tsx": 1,
-    "apps/frontend/src/features/catalog/transfer/config-transfer.tsx": 1,
     "clients/mobile/src/data/ServerProvider.tsx": 1,
     "clients/mobile/src/features/connection/ConnectScreen.tsx": 1,
     "clients/mobile/src/features/hosts/HostsScreen.tsx": 1,
