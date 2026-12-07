@@ -9,9 +9,9 @@ it('resolves portable scope names through the shared host reader before requesti
       urls.push(input);
       const body =
         input === '/api/groups'
-          ? [{ id: 7, name: 'Media' }]
+          ? [{ id: 7, name: 'Media', position: 0 }]
           : input === '/api/pages'
-            ? [{ id: 4, name: 'Home' }]
+            ? [{ id: 4, name: 'Home', position: 0, groups: 0, widgets: 0 }]
             : { generatedAt: 1, items: [], total: 0, unmeasured: 0, truncated: false };
       return { ok: true, json: async () => body };
     }),
@@ -44,4 +44,23 @@ it('requests availability for a portable target name and range', async () => {
   expect(url.pathname).toBe('/api/widget-sources/monitoring/availability');
   expect(url.searchParams.get('target')).toBe('Jellyfin');
   expect(url.searchParams.get('range')).toBe('7d');
+});
+
+it('refuses a malformed source answer instead of handing it to the widget', async () => {
+  const malformed = { generatedAt: 1, items: [{ name: 'bad' }], total: 1, unmeasured: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ ...malformed, truncated: false }),
+      }),
+    ),
+  );
+  await expect(
+    readProblems(
+      { limit: 5, groups: [], pages: [], includeDegraded: true },
+      new AbortController().signal,
+    ),
+  ).rejects.toThrow('Monitoring source failed');
 });

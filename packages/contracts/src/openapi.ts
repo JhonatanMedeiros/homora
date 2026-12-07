@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RouteContract } from './route.js';
+import { ACCESS_POLICIES, type Access, type RouteContract } from './route.js';
 
 type JsonSchema = Record<string, unknown>;
 type Info = { title: string; version: string; description?: string };
@@ -11,6 +11,15 @@ export type OpenApiOptions = {
   routes: readonly RouteContract[];
   /** Error statuses every authenticated operation may answer. */
   errorStatuses?: readonly number[];
+  /** How each kind of access authenticates, by scheme name; public access needs none. */
+  security?: { schemes: Record<string, JsonSchema>; byAccess: Partial<Record<Access, string>> };
+};
+
+const BEARER: NonNullable<OpenApiOptions['security']> = {
+  schemes: { bearerAuth: { type: 'http', scheme: 'bearer' } },
+  byAccess: Object.fromEntries(
+    ACCESS_POLICIES.filter((access) => access !== 'public').map((access) => [access, 'bearerAuth']),
+  ),
 };
 
 const COMPONENTS = '#/components/schemas/';
@@ -63,14 +72,19 @@ function parameters(schema: z.ZodType | undefined, location: 'path' | 'query') {
   );
 }
 
-function operation(route: RouteContract, errorStatuses: readonly number[], hasError: boolean) {
+function operation(
+  route: RouteContract,
+  errorStatuses: readonly number[],
+  hasError: boolean,
+  scheme: string | undefined,
+) {
   const errorResponse = {
     description: 'Error',
     content: { 'application/json': { schema: hasError ? ref('Error') : { type: 'object' } } },
   };
-  const statuses = route.access === 'public' ? [429] : errorStatuses;
+  const statuses = scheme === undefined ? [429] : errorStatuses;
   return {
-    security: route.access === 'public' ? [] : [{ bearerAuth: [] }],
+    security: scheme === undefined ? [] : [{ [scheme]: [] }],
     ...(route.docs?.summary ? { summary: route.docs.summary } : {}),
     ...(route.docs?.description ? { description: route.docs.description } : {}),
     parameters: [...parameters(route.params, 'path'), ...parameters(route.query, 'query')],
@@ -111,12 +125,18 @@ function referenced(value: unknown, named: Record<string, JsonSchema>, found = n
 export function buildOpenApiDocument(options: OpenApiOptions) {
   const named = namedSchemas();
   const errorStatuses = options.errorStatuses ?? [400, 401, 403, 404, 429];
+  const security = options.security ?? BEARER;
   const paths: Record<string, Record<string, unknown>> = {};
   for (const route of options.routes) {
     const path = route.path.slice(options.basePath.length).replaceAll(/:([A-Za-z0-9_]+)/gu, '{$1}');
     paths[path] = {
       ...paths[path],
-      [route.method.toLowerCase()]: operation(route, errorStatuses, 'Error' in named),
+      [route.method.toLowerCase()]: operation(
+        route,
+        errorStatuses,
+        'Error' in named,
+        security.byAccess[route.access],
+      ),
     };
   }
   // Components follow the order in which the paths first reference them.
@@ -127,7 +147,7 @@ export function buildOpenApiDocument(options: OpenApiOptions) {
     servers: [{ url: options.basePath }],
     paths,
     components: {
-      securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } },
+      securitySchemes: security.schemes,
       schemas: Object.fromEntries(used.map((id) => [id, named[id]])),
     },
   };

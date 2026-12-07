@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAX_PAGE_WIDGETS, type Page, type StoredSummaryLayout } from '@homora/shared';
-import { dto, idParams, listOf, numericId } from './common.js';
+import { idParams, numericId, shaped } from './common.js';
 import { defineRoute } from './route.js';
 
 /** A page (tab of the Home) with what is on it. */
@@ -18,6 +18,38 @@ export type PageWidget = {
   size: 'normal' | 'wide';
 };
 
+const pageView = shaped<PageView>()(
+  z.object({
+    id: z.number(),
+    name: z.string(),
+    position: z.number(),
+    groups: z.number(),
+    widgets: z.number(),
+  }),
+);
+const pageWidget = shaped<PageWidget>()(
+  z.object({
+    id: z.number(),
+    pageId: z.number(),
+    type: z.string(),
+    name: z.string(),
+    config: z.unknown(),
+    connectionId: z.number().nullable(),
+    position: z.number(),
+    version: z.number(),
+    size: z.enum(['normal', 'wide']),
+  }),
+);
+const storedSummaryLayout = shaped<StoredSummaryLayout>()(
+  z.object({
+    pageId: z.number(),
+    revision: z.number(),
+    desktop: z
+      .array(z.object({ widgetId: z.number(), width: z.number(), height: z.number() }))
+      .nullable(),
+    phone: z.array(z.object({ widgetId: z.number() })).nullable(),
+  }),
+);
 const positiveId = z.number().int().safe().positive();
 const nameBody = z.object({ name: z.string().max(200) }).strict();
 const page = { invalidParams: { status: 404, code: 'page-not-found' } } as const;
@@ -29,7 +61,7 @@ export const pages = {
     method: 'GET',
     path: '/api/pages',
     access: 'session',
-    response: listOf<PageView>(),
+    response: z.array(pageView),
   }),
   create: defineRoute({
     method: 'POST',
@@ -37,7 +69,7 @@ export const pages = {
     access: 'session',
     body: nameBody,
     invalid: 'invalid-page-name',
-    response: listOf<PageView>(),
+    response: z.array(pageView),
     status: 201,
   }),
   order: defineRoute({
@@ -46,7 +78,7 @@ export const pages = {
     access: 'session',
     body: z.object({ ids: z.array(positiveId).max(50) }).strict(),
     invalid: 'invalid-page-order',
-    response: listOf<PageView>(),
+    response: z.array(pageView),
   }),
   rename: defineRoute({
     method: 'PUT',
@@ -56,7 +88,7 @@ export const pages = {
     ...page,
     body: nameBody,
     invalid: 'invalid-page-name',
-    response: listOf<PageView>(),
+    response: z.array(pageView),
   }),
   /** Groups on the page move to `moveTo`; the last page cannot be deleted. */
   remove: defineRoute({
@@ -66,7 +98,7 @@ export const pages = {
     params: idParams,
     ...page,
     query: z.object({ moveTo: numericId.optional() }),
-    response: listOf<PageView>(),
+    response: z.array(pageView),
   }),
   setGroupPage: defineRoute({
     method: 'PUT',
@@ -84,7 +116,7 @@ export const pageWidgets = {
     method: 'GET',
     path: '/api/page-widgets',
     access: 'session',
-    response: listOf<PageWidget>(),
+    response: z.array(pageWidget),
   }),
   /** The body is checked against the widget type's own definition. */
   create: defineRoute({
@@ -92,7 +124,7 @@ export const pageWidgets = {
     path: '/api/page-widgets',
     access: 'session',
     body: z.unknown(),
-    response: dto<PageWidget>(),
+    response: pageWidget,
     status: 201,
   }),
   order: defineRoute({
@@ -100,7 +132,7 @@ export const pageWidgets = {
     path: '/api/page-widgets/order',
     access: 'session',
     body: z.object({ pageId: positiveId, ids: z.array(positiveId).max(MAX_PAGE_WIDGETS) }).strict(),
-    response: listOf<PageWidget>(),
+    response: z.array(pageWidget),
   }),
   update: defineRoute({
     method: 'PUT',
@@ -109,7 +141,7 @@ export const pageWidgets = {
     // An unknown id is the store's `widget-not-found`, after the body is checked.
     params: rawId,
     body: z.unknown(),
-    response: dto<PageWidget>(),
+    response: pageWidget,
   }),
   remove: defineRoute({
     method: 'DELETE',
@@ -125,7 +157,7 @@ export const summaryLayouts = {
     method: 'GET',
     path: '/api/summary-layouts',
     access: 'session',
-    response: listOf<StoredSummaryLayout>(),
+    response: z.array(storedSummaryLayout),
   }),
   /** One edit of a page's Summary arrangement, against the revision it was made on. */
   save: defineRoute({
@@ -147,6 +179,6 @@ export const summaryLayouts = {
       })
       .strict(),
     invalid: 'invalid-summary-layout',
-    response: dto<StoredSummaryLayout>(),
+    response: storedSummaryLayout,
   }),
 };

@@ -1,6 +1,14 @@
 import { z } from 'zod';
-import type { CheckType, ImportPlan } from '@homora/shared';
-import { dto } from './common.js';
+import { isAgentCheckKey, type CheckType, type ImportPlan } from '@homora/shared';
+import {
+  agentCheck,
+  containerStateSettings,
+  discoveryImport,
+  issuedPushSource,
+  localDiscovery,
+  pushSource,
+  sourceSuggestions,
+} from './discovery-responses.js';
 import { defineRoute } from './route.js';
 
 export type AddressNote = 'loopback' | 'internal-name';
@@ -80,8 +88,28 @@ export type ContainerStateSettings = {
 
 const sourceParams = z.strictObject({ id: z.string().regex(/^[a-f0-9]{32}$/u) });
 const stateBody = z.object({ enabled: z.boolean() }).strict();
+
+const containerId = z.string().regex(/^[a-f0-9]{12}$/u);
+const field = (max: number) => z.string().max(max).optional();
+/** Review edits by container id. Only these three fields can change, and the parser re-checks them. */
+const overridesSchema = z
+  .record(containerId, z.object({ name: field(200), group: field(200), url: field(2048) }).strict())
+  .refine((value) => Object.keys(value).length <= 200);
 /** Per-container edits of the suggested name, group and address; checked by the server. */
-export type ReviewOverrides = Record<string, Partial<Record<'name' | 'group' | 'url', string>>>;
+export type ReviewOverrides = z.output<typeof overridesSchema>;
+
+const selection = {
+  ids: z.array(containerId).min(1).max(200),
+  keepPrivate: z.boolean().optional(),
+  overrides: overridesSchema.optional(),
+  /** Evaluates the selection and edits without creating anything. */
+  preview: z.boolean().optional(),
+  /** From a previous preview; a different current evaluation rejects the confirmation. */
+  fingerprint: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/u)
+    .optional(),
+};
 
 /**
  * Docker discovery. Listing never persists anything; importing re-reads Docker on the server, so
@@ -92,27 +120,22 @@ export const discovery = {
     method: 'GET',
     path: '/api/discovery',
     access: 'session',
-    response: dto<LocalDiscovery>(),
+    response: localDiscovery,
   }),
   importLocal: defineRoute({
     method: 'POST',
     path: '/api/discovery/import',
     access: 'session',
-    body: dto<{
-      ids: string[];
-      keepPrivate?: boolean;
-      expectedVersion?: number;
-      overrides?: ReviewOverrides;
-      preview?: boolean;
-      fingerprint?: string;
-    }>(),
-    response: dto<DiscoveryImport>(),
+    body: z
+      .object({ ...selection, expectedVersion: z.number().int().safe().nonnegative().optional() })
+      .strict(),
+    response: discoveryImport,
   }),
   state: defineRoute({
     method: 'GET',
     path: '/api/discovery/state',
     access: 'session',
-    response: dto<ContainerStateSettings>(),
+    response: containerStateSettings,
   }),
   setLocalState: defineRoute({
     method: 'PUT',
@@ -125,14 +148,14 @@ export const discovery = {
     method: 'GET',
     path: '/api/discovery/sources',
     access: 'session',
-    response: z.looseObject({ sources: z.array(dto<PushSource>()) }),
+    response: z.object({ sources: z.array(pushSource) }),
   }),
   createSource: defineRoute({
     method: 'POST',
     path: '/api/discovery/sources',
     access: 'session',
     body: z.object({ name: z.string().trim().min(1).max(80) }).strict(),
-    response: dto<IssuedPushSource>(),
+    response: issuedPushSource,
     status: 201,
   }),
   setSourceState: defineRoute({
@@ -148,7 +171,7 @@ export const discovery = {
     path: '/api/discovery/sources/:id/rotate',
     access: 'session',
     params: sourceParams,
-    response: z.looseObject({ token: z.string() }),
+    response: z.object({ token: z.string() }),
   }),
   revokeSource: defineRoute({
     method: 'POST',
@@ -169,25 +192,24 @@ export const discovery = {
     path: '/api/discovery/sources/:id/suggestions',
     access: 'session',
     params: sourceParams,
-    response: dto<SourceSuggestions>(),
+    response: sourceSuggestions,
   }),
   sourceChecks: defineRoute({
     method: 'GET',
     path: '/api/discovery/sources/:id/checks',
     access: 'session',
     params: sourceParams,
-    response: z.looseObject({
-      receivedAt: z.number().nullable(),
-      checks: z.array(dto<AgentCheck>()),
-    }),
+    response: z.object({ receivedAt: z.number().nullable(), checks: z.array(agentCheck) }),
   }),
   acceptCheck: defineRoute({
     method: 'POST',
     path: '/api/discovery/sources/:id/checks/:key/accept',
     access: 'session',
-    // The key is checked by the server against the agent-check rules.
-    params: z.strictObject({ id: z.string().regex(/^[a-f0-9]{32}$/u), key: z.string() }),
-    response: z.looseObject({ monitorId: z.number() }),
+    params: z.strictObject({
+      id: z.string().regex(/^[a-f0-9]{32}$/u),
+      key: z.string().refine(isAgentCheckKey),
+    }),
+    response: z.object({ monitorId: z.number() }),
     status: 201,
   }),
   importSource: defineRoute({
@@ -195,17 +217,14 @@ export const discovery = {
     path: '/api/discovery/sources/:id/import',
     access: 'session',
     params: sourceParams,
-    body: dto<{
-      ids: string[];
-      inventoryVersion: number;
-      // A preview evaluates the selection before there is a version to confirm.
-      expectedVersion?: number;
-      keepPrivate?: boolean;
-      overrides?: ReviewOverrides;
-      preview?: boolean;
-      fingerprint?: string;
-    }>(),
-    response: dto<DiscoveryImport>(),
+    body: z
+      .object({
+        ...selection,
+        inventoryVersion: z.number().int().safe().positive(),
+        expectedVersion: z.number().int().safe().nonnegative(),
+      })
+      .strict(),
+    response: discoveryImport,
   }),
 };
 

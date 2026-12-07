@@ -10,7 +10,14 @@ import {
 } from '@homora/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { t, type MessageKey } from '@/i18n';
-import { isWriteScope, scopeHint, scopeLabel, SCOPES, type Profile } from './agent-model';
+import {
+  isWriteScope,
+  scopeHint,
+  scopeLabel,
+  SCOPES,
+  type AgentScope,
+  type Profile,
+} from './agent-model';
 
 const PROFILE_OPTIONS: { id: Profile; label: MessageKey; hint: MessageKey }[] = [
   { id: 'read', label: 'profile.read', hint: 'profile.read.hint' },
@@ -27,10 +34,10 @@ export function AgentScopeFields({
   onCustomChange,
 }: {
   profile: Profile;
-  scopes: string[];
-  custom: string[];
+  scopes: AgentScope[];
+  custom: AgentScope[];
   onChoose: (profile: Profile) => void;
-  onCustomChange: (update: (current: string[]) => string[]) => void;
+  onCustomChange: (update: (current: AgentScope[]) => AgentScope[]) => void;
 }) {
   return (
     <>

@@ -2,6 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { usePendingProposals, useProposals } from './use-pending-proposals';
+import { proposalSummary } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -26,7 +27,7 @@ it('updates both badges and the review list from one snapshot, including expirat
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
   });
-  data = [{ id: 'p1', state: 'pending', expiresAt: Date.now() + 20_000 }];
+  data = [proposalSummary({ id: 'p1', expiresAt: Date.now() + 20_000 })];
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15_000);
   });

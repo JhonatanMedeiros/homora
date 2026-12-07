@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
-import { AGENT_SCOPES } from '../agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 import type { AuditLog } from '../../../core/audit.js';
 import type { createProposalService } from '../proposals/index.js';
 import { createRestReader, type Measurement } from './read.js';

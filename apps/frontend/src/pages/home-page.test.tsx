@@ -8,6 +8,7 @@ import { HomePage } from './home-page';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import { setLocale } from '@/i18n';
 import type { useServices } from '@/features/catalog/use-services';
+import type { StatusOverview } from '@homora/shared';
 
 type Data = ReturnType<typeof useServices>;
 const service = (id: number, name: string, pinned = false) => ({
@@ -49,7 +50,8 @@ function dataWith(extra: Partial<Record<keyof Data, unknown>> = {}) {
   } as unknown as Data;
 }
 
-const overview = {
+const overview: StatusOverview = {
+  generatedAt: '2026-01-01T00:00:00.000Z',
   incidents7d: 2,
   incidentsPrevious7d: 1,
   mttrMs: 60_000,
@@ -170,7 +172,10 @@ it('does not claim all is well when statuses are unknown or stale', async () => 
 
 it('explains that Homora cannot measure instead of listing failures', async () => {
   stubApi({
-    '/api/status-overview': { ...overview, measurement: { reason: 'network' } },
+    '/api/status-overview': {
+      ...overview,
+      measurement: { startedAt: Date.now(), reason: 'network', failing: 3, measured: 3 },
+    },
   });
   const { navigate } = show();
   fireEvent.click(await screen.findByRole('button', { name: 'Review connections' }));

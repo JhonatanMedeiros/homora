@@ -1,3 +1,4 @@
+import type { AgentScope } from './agent-model';
 import { Spinner } from '@homora/ui/spinner';
 import { Button } from '@homora/ui/button';
 import {
@@ -19,7 +20,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Resolves true when the agent was created (the token dialog takes over). */
-  onCreate: (name: string, scopes: string[]) => Promise<boolean>;
+  onCreate: (name: string, scopes: AgentScope[]) => Promise<boolean>;
 };
 
 /** Step 1 of creating an agent: a name and what it can do. */

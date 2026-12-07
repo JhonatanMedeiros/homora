@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '@/App';
 import { widgetStats } from '@/features/integrations/connection-model';
+import { authStatus } from '@/test-api-responses';
 
 // The cards live in the Services view.
 beforeEach(() => {
@@ -94,8 +95,7 @@ it('displays card data, isolates connection failure, and ignores widgets without
     'fetch',
     vi.fn(async (url: string) => {
       requested.push(url);
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services') return { ok: true, json: async () => services };
       if (url === '/api/widgets') return { ok: true, json: async () => widgets };
       if (url === '/api/connections/10/data')
@@ -124,8 +124,7 @@ it('preserves cards when widget list request fails', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services')
         return {
           ok: true,

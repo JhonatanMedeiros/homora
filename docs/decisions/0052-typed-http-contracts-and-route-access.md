@@ -14,8 +14,9 @@ was edited by hand and could drift from the routes. Authentication was decided f
 
 - **`@homora/contracts`** holds every HTTP route as a `defineRoute` contract: method, path, access
   policy, and Zod v4 schemas for path parameters, query, body and success response. It depends only
-  on `zod`, `@homora/shared`, `@homora/device-contract` and `@homora/utils`; it carries no server or
-  client framework.
+  on `zod` and the domain packages whose vocabularies its schemas name (`@homora/shared`,
+  `@homora/device-contract`, `@homora/utils`, `@homora/widgets`, `@homora/integrations` and
+  `@homora/i18n`); it carries no server or client framework.
 - **The backend registers routes from contracts** (`registerRoute` in `core/http`). Parameters,
   query and body are parsed before the handler runs and answer the route's documented error code.
   The handler's result is parsed through the response schema, so a field the contract does not
@@ -28,9 +29,16 @@ was edited by hand and could drift from the routes. Authentication was decided f
   parsed with the server's schemas; objects drop fields they do not know, so a newer server never
   breaks a page that is still open. A failed status or an unexpected body is an `ApiError` carrying
   the server's error code.
-- **The `/api/v1` OpenAPI document is generated** from the REST contracts with Zod's
-  `z.toJSONSchema()`. The committed `apps/backend/openapi/v1.json` is verified by a test and
-  refreshed with `pnpm openapi:write`.
+- **Every answer and body is a full schema.** There is no pass-through helper: each schema is the
+  single definition of its shape, tied to the shared type with `shaped<T>()`. A test
+  (`packages/contracts/src/contracts-coverage.test.ts`) walks every route and allows an open answer
+  or body only on a short list where something else owns the check: integration widget sources,
+  whose shape a manifest declares at run time; page widget and appearance bodies, checked by the
+  widget type and the appearance rules; and agent pushes, parsed only after the token is accepted.
+- **The OpenAPI documents are generated** from the contracts with Zod's `z.toJSONSchema()`:
+  `apps/backend/openapi/v1.json` for `/api/v1`, and `apps/backend/openapi/web.json` for every
+  other route, which the web and phone apps use and which has no version of its own. Tests verify
+  both, and `pnpm openapi:write` refreshes them.
 
 ## Alternatives
 
@@ -43,6 +51,8 @@ was edited by hand and could drift from the routes. Authentication was decided f
 ## Consequences
 
 A contract change is one edit that fails to compile on the side that did not follow. Response
-schemas must use plain or loose objects, never strict ones, so that clients stay forward compatible.
+schemas use plain objects, never strict ones, so that clients stay forward compatible: the server
+strips what the contract does not declare, and a page still open after an upgrade drops fields it
+does not know. A test double in the web tests must answer the full shape the contract declares.
 Wire paths, statuses and error codes are unchanged: routes that answered 404 for an invalid id
 declare it with `invalidParams`, and the REST API keeps its code-only error bodies.

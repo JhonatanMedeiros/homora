@@ -4,6 +4,22 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { NotificationSettings } from './notification-settings';
 import { setLocale } from '@/i18n';
 import { notificationErrorMessage } from './use-notification-settings';
+import type { NotificationChannel } from '@homora/contracts';
+
+/** A saved channel as the server lists it. */
+const channel = (
+  fields: Pick<NotificationChannel, 'id' | 'name' | 'type'> & Partial<NotificationChannel>,
+) =>
+  ({
+    locale: 'en',
+    enabled: true,
+    allowPrivate: false,
+    includeUrl: false,
+    lastSentAt: null,
+    lastError: null,
+    failures: 0,
+    ...fields,
+  }) satisfies NotificationChannel;
 
 function stubNotificationFetch(fetchMock: (url: string, init: { body: string }) => unknown) {
   vi.stubGlobal('fetch', (url: string, init: { body: string }) =>
@@ -23,22 +39,13 @@ it('creates a webhook without displaying its saved destination', async () => {
       ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
     >()
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 1 }) })
     .mockResolvedValueOnce({
       ok: true,
-      json: async () => [
-        {
-          id: 1,
-          name: 'Alerts',
-          type: 'webhook',
-          enabled: true,
-          allowPrivate: false,
-          includeUrl: false,
-          lastSentAt: null,
-          lastError: null,
-          failures: 0,
-        },
-      ],
+      json: async () => channel({ id: 1, name: 'Alerts', type: 'webhook' }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => [channel({ id: 1, name: 'Alerts', type: 'webhook' })],
     });
   stubNotificationFetch(fetchMock);
   render(<NotificationSettings />);
@@ -78,9 +85,15 @@ it('creates an ntfy channel with an optional token and a Discord channel without
       ) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
     >()
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 1 }) })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => channel({ id: 1, name: 'Phone', type: 'ntfy' }),
+    })
     .mockResolvedValueOnce({ ok: true, json: async () => [] })
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 2 }) })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => channel({ id: 2, name: 'Team', type: 'discord' }),
+    })
     .mockResolvedValue({ ok: true, json: async () => [] });
   stubNotificationFetch(fetchMock);
   render(<NotificationSettings />);
@@ -126,28 +139,8 @@ it('groups existing channels and edits one without revealing its secret', async 
     vi.fn().mockResolvedValue({
       ok: true,
       json: async () => [
-        {
-          id: 1,
-          name: 'Automation',
-          type: 'webhook',
-          enabled: true,
-          allowPrivate: false,
-          includeUrl: false,
-          lastSentAt: null,
-          lastError: null,
-          failures: 0,
-        },
-        {
-          id: 2,
-          name: 'My chat',
-          type: 'telegram',
-          enabled: false,
-          allowPrivate: false,
-          includeUrl: false,
-          lastSentAt: null,
-          lastError: null,
-          failures: 0,
-        },
+        channel({ id: 1, name: 'Automation', type: 'webhook' }),
+        channel({ id: 2, name: 'My chat', type: 'telegram', enabled: false }),
       ],
     }),
   );
@@ -171,8 +164,8 @@ it('filters channels by name or type and restores the list when cleared', async 
       ok: true,
       json: () =>
         Promise.resolve([
-          { id: 1, name: 'Homelab', type: 'webhook', enabled: true },
-          { id: 2, name: 'Phone', type: 'telegram', enabled: true },
+          channel({ id: 1, name: 'Homelab', type: 'webhook' }),
+          channel({ id: 2, name: 'Phone', type: 'telegram' }),
         ]),
     }),
   );

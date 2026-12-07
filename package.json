@@ -35,14 +35,14 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "widget:create": "node scripts/create-widget.mjs",
-    "openapi:write": "HOMORA_WRITE_OPENAPI=1 vitest run apps/backend/src/modules/agents/rest/openapi.test.ts && oxfmt apps/backend/openapi/v1.json"
+    "openapi:write": "HOMORA_WRITE_OPENAPI=1 vitest run apps/backend/src/modules/agents/rest/openapi.test.ts apps/backend/src/core/http/web-openapi.test.ts && oxfmt apps/backend/openapi"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "26.6.11",

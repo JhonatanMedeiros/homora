@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AGENT_SCOPES } from './agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 
 /** Reviewable agent identity changes (ADR 0002). Shared by proposal creation and review. */
 const identityId = z.string().regex(/^[0-9a-f]{32}$/);

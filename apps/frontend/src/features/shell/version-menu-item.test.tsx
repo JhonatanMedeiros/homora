@@ -3,13 +3,16 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@homora/ui/dropdown-menu';
 import { VersionMenuItem } from './version-menu-item';
+import type { Health } from '@homora/contracts';
+import { healthStatus } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-function showVersion(body: unknown, status = 200) {
+function showVersion(fields: Partial<Health>, status = 200) {
+  const body = healthStatus({ ...fields, ...(status === 503 ? { status: 'unhealthy' } : {}) });
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));
   render(
     <DropdownMenu open>

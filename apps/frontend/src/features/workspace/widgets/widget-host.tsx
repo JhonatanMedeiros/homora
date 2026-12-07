@@ -15,7 +15,6 @@ import type {
   MonitoringIncidents,
   MonitoringMaintenance,
 } from '@homora/widgets';
-import { parseWidgetMonitoringSource } from './use-widget-monitoring-source';
 import type {
   MonitoringAvailabilityQuery,
   MonitoringProblemsQuery,
@@ -33,29 +32,24 @@ import {
 import { ApiError, api } from '@/lib/api-client';
 
 /**
- * A widget source answer. Each widget owns the shape of its sources and the source contract passes
- * them through (ADR 0052), so the host hands the answer over as the widget declares it.
+ * A widget source answer. Integration and manifest sources are declared at run time and each widget
+ * owns the shape of its own (ADR 0052), so the host hands the answer over as the widget declares it.
  */
 const widgetData = <T,>(value: unknown) => value as T;
 
-const monitoringSource = async <T,>(kind: string, query: URLSearchParams, signal: AbortSignal) =>
-  widgetData<T>(
-    await api
-      .request(widgetSources.monitoring, {
-        params: { kind },
-        query: Object.fromEntries(query),
-        signal,
-      })
-      .catch(() => {
-        throw new Error('Monitoring source failed');
-      }),
-  );
+const monitoring = widgetSources.monitoring;
+/** A monitoring source that cannot be read reads as unavailable, whatever the cause. */
+const sourceFailed = (): never => {
+  throw new Error('Monitoring source failed');
+};
 
 function readSummary(groups: number[], pages: number[], signal: AbortSignal) {
   const query = new URLSearchParams();
   if (groups.length > 0) query.set('groups', groups.join(','));
   if (pages.length > 0) query.set('pages', pages.join(','));
-  return monitoringSource<never>('summary', query, signal);
+  return api
+    .request(monitoring.summary, { query: Object.fromEntries(query), signal })
+    .catch(sourceFailed);
 }
 async function readScopes(signal: AbortSignal) {
   const [groups, pages] = await Promise.all([
@@ -80,7 +74,9 @@ export function readIncidents(
   });
   if (options.groups.length > 0) query.set('groups', JSON.stringify(options.groups));
   if (options.pages.length > 0) query.set('pages', JSON.stringify(options.pages));
-  return monitoringSource('incidents', query, signal);
+  return api
+    .request(monitoring.incidents, { query: Object.fromEntries(query), signal })
+    .catch(sourceFailed);
 }
 
 export function readMaintenance(
@@ -90,7 +86,9 @@ export function readMaintenance(
   const params = new URLSearchParams({ days: String(query.days), limit: String(query.limit) });
   if (query.groups.length > 0) params.set('groups', JSON.stringify(query.groups));
   if (query.pages.length > 0) params.set('pages', JSON.stringify(query.pages));
-  return monitoringSource('maintenance', params, signal);
+  return api
+    .request(monitoring.maintenance, { query: Object.fromEntries(params), signal })
+    .catch(sourceFailed);
 }
 
 export async function readProblems(query: MonitoringProblemsQuery, signal: AbortSignal) {
@@ -108,7 +106,9 @@ export async function readProblems(query: MonitoringProblemsQuery, signal: Abort
       params.set(key, ids.length > 0 ? ids.join(',') : '0');
     }
   }
-  return parseWidgetMonitoringSource(await monitoringSource<unknown>('problems', params, signal));
+  return api
+    .request(monitoring.problems, { query: Object.fromEntries(params), signal })
+    .catch(sourceFailed);
 }
 
 export function readAvailability(
@@ -119,7 +119,9 @@ export function readAvailability(
     target: query.target,
     range: query.range,
   });
-  return monitoringSource('availability', params, signal);
+  return api
+    .request(monitoring.availability, { query: Object.fromEntries(params), signal })
+    .catch(sourceFailed);
 }
 
 function readCertificates(
@@ -131,7 +133,9 @@ function readCertificates(
     pages: JSON.stringify(query.pages),
     groups: JSON.stringify(query.groups),
   });
-  return monitoringSource('certificates', params, signal);
+  return api
+    .request(monitoring.certificates, { query: Object.fromEntries(params), signal })
+    .catch(sourceFailed);
 }
 
 async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[]> {
@@ -157,10 +161,10 @@ async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[
 }
 
 function readLatency(query: { target: string; range: string }, signal: AbortSignal) {
-  return monitoringSource<never>('latency', new URLSearchParams(query), signal);
+  return api.request(monitoring.latency, { query, signal }).catch(sourceFailed);
 }
 function readServiceTargets(signal: AbortSignal) {
-  return monitoringSource<never>('serviceTargets', new URLSearchParams(), signal);
+  return api.request(monitoring.serviceTargets, { query: {}, signal }).catch(sourceFailed);
 }
 
 export async function readWidgetSource<T = unknown>(

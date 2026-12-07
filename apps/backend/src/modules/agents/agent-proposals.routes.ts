@@ -2,7 +2,6 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { agents, opaqueIdSchema, proposals as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import { RevertError, type createProposalService } from './proposals/index.js';
-import { createAgentSchema } from './http-schemas.js';
 import { type createServiceMonitor, MaintenanceError } from '../monitoring/index.js';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
@@ -197,19 +196,15 @@ function registerAgentRoutes(
       });
   };
   // The scopes include those of the installed integrations, so the server's schema checks the body.
-  registerRoute(
-    app,
-    { ...agents.issue, body: createAgentSchema },
-    async ({ body, request, reply }) => {
-      try {
-        const issued = proposals.issue(body.name, body.scopes);
-        await recordAgentEvent(request, 'agent-issue', issued.name);
-        return issued;
-      } catch {
-        return reply.code(400).send(errorBody('identity-invalid'));
-      }
-    },
-  );
+  registerRoute(app, agents.issue, async ({ body, request, reply }) => {
+    try {
+      const issued = proposals.issue(body.name, body.scopes);
+      await recordAgentEvent(request, 'agent-issue', issued.name);
+      return issued;
+    } catch {
+      return reply.code(400).send(errorBody('identity-invalid'));
+    }
+  });
   registerRoute(app, agents.list, () => proposals.listAgents());
   registerRoute(app, agents.revoke, async ({ params, request }) => {
     const name = agentName(params.id);

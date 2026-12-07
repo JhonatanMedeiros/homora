@@ -31,8 +31,11 @@ export function createIntegrationRegistry<T extends IntegrationRegistration>(
                 kind: definition.kind,
                 mark: definition.mark,
                 brandIcon: definition.brandIcon,
-                fields: definition.fields,
-                display: definition.display,
+                fields: [...definition.fields],
+                display:
+                  definition.display === 'custom'
+                    ? definition.display
+                    : { ...definition.display, stats: [...definition.display.stats] },
               }
             : {},
         ),

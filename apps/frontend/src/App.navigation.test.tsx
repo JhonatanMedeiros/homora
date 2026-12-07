@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
+import { authStatus } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -16,8 +17,7 @@ afterEach(() => {
 function stubSignedIn(extra: Record<string, unknown> = {}) {
   const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
     if (url in extra) return { ok: true, json: () => Promise.resolve(extra[url]) };
-    if (url === '/api/auth/status')
-      return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+    if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
     if (url === '/api/account')
       return { ok: true, json: async () => ({ name: 'Maria', email: 'maria@example.com' }) };
     if (url === '/api/account/sessions') return { ok: true, json: async () => [] };
@@ -107,8 +107,7 @@ it('displays error for unknown pages and missing service', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       return { ok: true, json: async () => [] };
     }),
   );
@@ -126,8 +125,7 @@ it('shows compact tiles by default and opens the command palette with Ctrl K', a
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services')
         return {
           ok: true,
@@ -167,8 +165,7 @@ it('opens the palette from the header button and goes to a card inside a collaps
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated: true }) };
+      if (url === '/api/auth/status') return { ok: true, json: async () => authStatus() };
       if (url === '/api/services')
         return {
           ok: true,
@@ -304,7 +301,7 @@ function stubSession(authenticated = true) {
     'fetch',
     vi.fn(async (url: string) => {
       if (url === '/api/auth/status')
-        return { ok: true, json: async () => ({ configured: true, authenticated }) };
+        return { ok: true, json: async () => authStatus({ authenticated }) };
       if (url === '/api/services') return { ok: true, json: async () => [] };
       if (url === '/api/status') return { ok: false, status: 500, json: async () => ({}) };
       return { ok: true, json: async () => [] };

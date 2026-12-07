@@ -115,7 +115,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
   const hasChanges = preview
     ? preview.plan.summary.newServices +
         preview.plan.summary.newGroups +
-        (preview.plan.summary.newWidgets ?? 0) >
+        preview.plan.summary.newWidgets >
       0
     : false;
 

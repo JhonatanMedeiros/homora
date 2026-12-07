@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
 /**
  * Who may call a route. The backend refuses to start when a route does not declare one, and
@@ -86,4 +86,26 @@ export function buildPath(path: string, params?: Record<string, unknown>): strin
       throw new TypeError(`Missing path parameter ${name}`);
     return encodeURIComponent(String(value));
   });
+}
+
+const isRoute = (value: unknown): value is RouteContract =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as RouteContract).method === 'string' &&
+  typeof (value as RouteContract).path === 'string' &&
+  typeof (value as RouteContract).access === 'string';
+
+/** Every route contract in a module namespace or group of routes, once each, in declaration order. */
+export function routesIn(value: unknown): RouteContract[] {
+  const found = new Set<RouteContract>();
+  const seen = new Set<object>();
+  const visit = (item: unknown) => {
+    if (typeof item !== 'object' || item === null || seen.has(item) || item instanceof z.ZodType)
+      return;
+    seen.add(item);
+    if (isRoute(item)) found.add(item);
+    else for (const child of Object.values(item)) visit(child);
+  };
+  visit(value);
+  return [...found];
 }

@@ -1,12 +1,27 @@
 import { z } from 'zod';
-import { anyOf } from './common.js';
+import type { monitoringSources } from '@homora/widgets';
 import { defineRoute } from './route.js';
+import { monitoringSourceSchemas } from './widget-monitoring-sources.js';
 
 /** Each source checks its own query string. A repeated parameter is not one a source reads. */
 const sourceQuery = z.record(z.string(), z.string());
 
+type MonitoringKind = keyof typeof monitoringSources;
+const monitoringRoute = <K extends MonitoringKind>(kind: K) =>
+  defineRoute({
+    method: 'GET',
+    path: `/api/widget-sources/monitoring/${kind}`,
+    access: 'session',
+    query: sourceQuery,
+    invalid: 'invalid-query',
+    response: monitoringSourceSchemas[kind],
+  });
+
 export const widgetSources = {
-  /** A widget source by contract name; the answer has the shape that contract declares. */
+  /**
+   * A widget source by contract name. Integrations and manifests declare their sources at run
+   * time, so the answer has the shape the source declares and the widget that reads it checks it.
+   */
   read: defineRoute({
     method: 'GET',
     path: '/api/widget-sources/:contract',
@@ -14,16 +29,17 @@ export const widgetSources = {
     params: z.strictObject({ contract: z.string() }),
     query: sourceQuery,
     invalid: 'invalid-query',
-    response: anyOf<unknown>(),
+    response: z.unknown(),
   }),
-  /** The monitoring sources local widgets read: summary, problems, incidents and others. */
-  monitoring: defineRoute({
-    method: 'GET',
-    path: '/api/widget-sources/monitoring/:kind',
-    access: 'session',
-    params: z.strictObject({ kind: z.string() }),
-    query: z.record(z.string(), z.unknown()),
-    invalid: 'invalid-query',
-    response: anyOf<unknown>(),
-  }),
+  /** The monitoring sources local widgets read, one route and one answer per kind. */
+  monitoring: {
+    summary: monitoringRoute('summary'),
+    problems: monitoringRoute('problems'),
+    incidents: monitoringRoute('incidents'),
+    availability: monitoringRoute('availability'),
+    latency: monitoringRoute('latency'),
+    serviceTargets: monitoringRoute('serviceTargets'),
+    certificates: monitoringRoute('certificates'),
+    maintenance: monitoringRoute('maintenance'),
+  } satisfies Record<MonitoringKind, unknown>,
 };

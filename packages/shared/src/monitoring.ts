@@ -3,22 +3,24 @@ import type { Availability } from '@homora/device-contract';
 export type { Availability };
 
 /** Health probe status reason from monitor; absent in responses from older versions. */
-export type StatusReason =
-  | 'responding'
-  | 'redirect'
-  | 'login-required'
-  | 'unexpected-status'
-  | 'not-found'
-  | 'error-status'
-  | 'reachable'
-  | 'destination-blocked'
-  | 'no-response'
-  | 'content-mismatch'
-  | 'cert-expired'
-  | 'cert-invalid'
-  | 'cert-expiring'
-  | 'maintenance'
-  | 'unchecked';
+export const STATUS_REASONS = [
+  'responding',
+  'redirect',
+  'login-required',
+  'unexpected-status',
+  'not-found',
+  'error-status',
+  'reachable',
+  'destination-blocked',
+  'no-response',
+  'content-mismatch',
+  'cert-expired',
+  'cert-invalid',
+  'cert-expiring',
+  'maintenance',
+  'unchecked',
+] as const;
+export type StatusReason = (typeof STATUS_REASONS)[number];
 
 export type ServiceStatus = {
   status: Availability;

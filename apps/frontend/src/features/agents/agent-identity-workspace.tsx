@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Agent, Proposal } from './agent-model';
+import type { Agent, AgentScope, Proposal } from './agent-model';
 import { AgentCard } from './agent-card';
 import { AgentDialog } from './agent-dialog';
 import { AgentIdentityList } from './agent-identity-list';
@@ -27,7 +27,7 @@ type Props = {
   setTokenFor: (name: string) => void;
   setCreating: (open: boolean) => void;
   setConnecting: (open: boolean) => void;
-  onCreate: (name: string, scopes: string[]) => Promise<boolean>;
+  onCreate: (name: string, scopes: AgentScope[]) => Promise<boolean>;
   onRotate: (agent: Agent) => Promise<void>;
   onRevoke: (agent: Agent) => Promise<void>;
 };
@@ -54,7 +54,7 @@ export function AgentIdentityWorkspace({
 }: Props) {
   const [opened, setOpened] = useState<Agent | null>(null);
 
-  const create = async (name: string, scopes: string[]) => {
+  const create = async (name: string, scopes: AgentScope[]) => {
     const created = await onCreate(name, scopes);
     if (created) setCreating(false);
     return created;

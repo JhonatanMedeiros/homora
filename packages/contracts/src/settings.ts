@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { SKIPPABLE_STEPS, type Appearance, type OnboardingState } from '@homora/shared';
-import type {
-  WeatherGeocodeResponse,
-  WeatherObservation,
-  WeatherProviderSummary,
-} from '@homora/widgets';
-import { dto, listOf, okResponse } from './common.js';
+import { SKIPPABLE_STEPS, type Appearance } from '@homora/shared';
+import { okResponse, shaped } from './common.js';
+import {
+  appearanceSchema,
+  onboardingStateSchema,
+  weatherGeocodeSchema,
+  weatherObservationSchema,
+  weatherProviderSchema,
+} from './settings-responses.js';
 import { defineRoute } from './route.js';
 
 export type AppearanceView = { appearance: Appearance };
@@ -20,7 +22,10 @@ export type CustomCss = {
 /** The release feed as the project publishes it (Atom XML); `demo` in development. */
 export type ReleaseNotes = { feed: string; demo: boolean };
 
-const appearanceView = dto<AppearanceView>();
+const appearanceView = shaped<AppearanceView>()(z.object({ appearance: appearanceSchema }));
+const customCss = shaped<CustomCss>()(
+  z.object({ css: z.string(), enabled: z.boolean(), bytes: z.number(), version: z.string() }),
+);
 const skippable: readonly string[] = SKIPPABLE_STEPS;
 
 /** How Homora looks. Agents never change it: there is no MCP tool or agent scope for it. */
@@ -77,7 +82,7 @@ export const appearance = {
     method: 'GET',
     path: '/api/appearance/custom-css',
     access: 'session',
-    response: dto<CustomCss>(),
+    response: customCss,
   }),
   setCustomCss: defineRoute({
     method: 'PUT',
@@ -87,7 +92,7 @@ export const appearance = {
       .object({ css: z.string().max(200_000).optional(), enabled: z.boolean().optional() })
       .strict()
       .refine((value) => value.css !== undefined || value.enabled !== undefined),
-    response: dto<CustomCss>(),
+    response: customCss,
     errors: ['custom-css-invalid'],
   }),
   /** The stylesheet (text/css), empty while it is off. */
@@ -104,7 +109,7 @@ export const onboarding = {
     method: 'GET',
     path: '/api/onboarding',
     access: 'session',
-    response: dto<OnboardingState>(),
+    response: onboardingStateSchema,
   }),
   save: defineRoute({
     method: 'PUT',
@@ -119,7 +124,7 @@ export const onboarding = {
           .optional(),
       })
       .strict(),
-    response: dto<OnboardingState>(),
+    response: onboardingStateSchema,
   }),
 };
 
@@ -128,7 +133,7 @@ export const releaseNotes = {
     method: 'GET',
     path: '/api/release-notes',
     access: 'session',
-    response: dto<ReleaseNotes>(),
+    response: shaped<ReleaseNotes>()(z.object({ feed: z.string(), demo: z.boolean() })),
   }),
 };
 
@@ -137,7 +142,7 @@ export const weather = {
     method: 'GET',
     path: '/api/weather/providers',
     access: 'session',
-    response: listOf<WeatherProviderSummary>(),
+    response: z.array(weatherProviderSchema),
   }),
   /** Stores a provider's API key; it is never read back. */
   setKey: defineRoute({
@@ -147,7 +152,7 @@ export const weather = {
     params: z.strictObject({ provider: z.string() }),
     body: z.object({ apiKey: z.string().trim().min(1).max(256) }).strict(),
     invalid: 'invalid-weather-api-key',
-    response: dto<WeatherProviderSummary>(),
+    response: weatherProviderSchema,
     errors: ['invalid-weather-provider'],
   }),
   clearKey: defineRoute({
@@ -170,7 +175,7 @@ export const weather = {
       })
       .strict(),
     invalid: 'invalid-query',
-    response: dto<WeatherGeocodeResponse>(),
+    response: weatherGeocodeSchema,
   }),
   forecast: defineRoute({
     method: 'GET',
@@ -186,6 +191,6 @@ export const weather = {
       })
       .strict(),
     invalid: 'invalid-query',
-    response: dto<WeatherObservation>(),
+    response: weatherObservationSchema,
   }),
 };

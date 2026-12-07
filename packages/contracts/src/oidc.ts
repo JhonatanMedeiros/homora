@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dto, okResponse } from './common.js';
+import { okResponse, shaped } from './common.js';
 import { defineRoute } from './route.js';
 
 export type OidcIdentity = {
@@ -43,9 +43,38 @@ export type OidcAccount = {
 
 const password = z.string().min(1).max(1024);
 const passwordBody = z.object({ password }).strict();
-const view = dto<OidcAccount>();
+const view = shaped<OidcAccount>()(
+  z.object({
+    enabled: z.boolean(),
+    name: z.string().nullable(),
+    redirectUri: z.string().nullable(),
+    redirectOrigin: z.string(),
+    identity: z.object({ createdAt: z.string(), current: z.boolean() }).nullable(),
+    source: z.enum(['saved', 'environment', 'none']),
+    environment: z.boolean(),
+    unreadable: z.boolean(),
+    provider: z.object({ issuer: z.string(), clientId: z.string(), name: z.string() }).nullable(),
+    draft: z
+      .object({
+        issuer: z.string(),
+        clientId: z.string(),
+        name: z.string(),
+        hasSecret: z.boolean(),
+        redirectUri: z.string(),
+      })
+      .nullable(),
+    disabled: z.boolean(),
+    autoRedirect: z.boolean(),
+    longSession: z.boolean(),
+    health: z.object({
+      status: z.enum(['unknown', 'ok', 'failing']),
+      failure: z.enum(['unreachable', 'issuer', 'endpoints', 'signing']).nullable(),
+      testedAt: z.string().nullable(),
+    }),
+  }),
+);
 /** Where the browser goes to sign in at the provider. */
-const startResponse = z.looseObject({ url: z.string() });
+const startResponse = z.object({ url: z.string() });
 
 /** The sign-in provider in Account (ADR 0032). Every change asks for the current password. */
 export const oidcSettings = {

@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { AGENT_SCOPES } from '../agent-scopes.js';
+import { AGENT_SCOPES } from '@homora/contracts';
 import { integrationTools } from '@homora/integrations/backend/mcp';
 import type { McpRuntimeContext } from './tool-context.js';
 import { CONFIGURATION_TOOLS } from './configuration-proposals.mcp.js';

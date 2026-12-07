@@ -13,13 +13,7 @@ export {
   type DiscoveryRejected,
   type DiscoverySkipped,
 } from './labels.js';
-export {
-  fingerprintReview,
-  importResults,
-  overridesSchema,
-  toOverrides,
-  type ImportResult,
-} from './review.js';
+export { fingerprintReview, importResults, toOverrides, type ImportResult } from './review.js';
 export { createDockerPush, pushInventorySchema, PUSH_FRESHNESS_MS } from './push.js';
 export { createDockerState, LOCAL_STATE_CACHE_MS } from './state.js';
 export { agentChecksReportSchema } from './agent-check-report.js';

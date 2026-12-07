@@ -1,33 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
+import { smtpSettingsBody as settingsSchema } from '@homora/contracts';
 import { hasSealedValues, type createVault } from '../../core/vault.js';
 
-// Deliberately exclude display names, comments, quoted local parts and international addresses.
-export const mailbox = z
-  .string()
-  .max(254)
-  .regex(
-    /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/u,
-  );
-const settingsSchema = z
-  .object({
-    host: z
-      .string()
-      .trim()
-      .min(1)
-      .max(253)
-      .regex(/^[A-Za-z0-9.:-]+$/u),
-    port: z.number().int().min(1).max(65535),
-    tlsMode: z.enum(['starttls', 'implicit']),
-    allowPrivate: z.boolean(),
-    username: z
-      .string()
-      .max(256)
-      .regex(/^[^\r\n]*$/u),
-    password: z.string().max(1024),
-    fromAddress: mailbox,
-  })
-  .strict();
 type Vault = ReturnType<typeof createVault>;
 const smtpRow = z.object({
   host: z.string(),

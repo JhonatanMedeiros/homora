@@ -2,7 +2,8 @@ import { createTransport } from 'nodemailer';
 import { isIP } from 'node:net';
 import { checkServerIdentity as requireIdentity } from 'node:tls';
 import { authorizeHost } from '../../core/network/index.js';
-import { mailbox, type createSmtpSettings } from './smtp-settings.js';
+import { mailbox } from '@homora/contracts';
+import type { createSmtpSettings } from './smtp-settings.js';
 
 async function composeMessage(
   fromAddress: string,

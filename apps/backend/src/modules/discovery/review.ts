@@ -1,18 +1,6 @@
 import { createHash } from 'node:crypto';
-import { z } from 'zod';
 import type { ImportPlan, IssueCode, ParsedImport } from '../services/index.js';
 import type { DiscoveryEntry, DiscoveryOverride, DiscoveryRejected } from './labels.js';
-
-const field = (max: number) => z.string().max(max).optional();
-
-/** Review edits by container ID. Only these three fields can be changed, and the parser re-validates them. */
-export const overridesSchema = z
-  .record(
-    z.string().regex(/^[0-9a-f]{12}$/),
-    z.object({ name: field(200), group: field(200), url: field(2048) }).strict(),
-  )
-  .refine((value) => Object.keys(value).length <= 200)
-  .optional();
 
 export const toOverrides = (value: Record<string, DiscoveryOverride> | undefined) =>
   new Map(Object.entries(value ?? {}));
