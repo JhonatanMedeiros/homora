@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import { Progress } from '@homora/ui/progress';
 import { cn } from '@homora/ui/lib/utils';
 import { formatDuration } from '@/lib/failure-text';
-import { formatNumber, t } from '@/i18n';
-
-export const pct = (value: number) => formatNumber(value, { maximumFractionDigits: 2 });
+import { t } from '@/i18n';
+import { pct } from './availability-figures';
 
 function Stat({ label, value, note }: { label: string; value: ReactNode; note: ReactNode }) {
   return (
@@ -108,19 +107,6 @@ export function HealthFigures({
       {certs.length > 0 && <CertStat certs={certs} />}
     </dl>
   );
-}
-
-/** Mean availability of the entries that have history, to two decimals. */
-export function averageUptime(
-  entries: { id: number }[],
-  uptime: Record<number, { uptimePct: number | null }>,
-): number | null {
-  const values = entries
-    .map((entry) => uptime[entry.id]?.uptimePct)
-    .filter((value): value is number => typeof value === 'number');
-  return values.length > 0
-    ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100
-    : null;
 }
 
 /** The month against its availability target, with how much of the error budget is left. */

@@ -7,7 +7,8 @@ import { LINK_COLOR_DOT } from '@/lib/service-links';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 
-import { COLOR_KEY, TypeChip } from './type-chip';
+import { COLOR_KEY } from './link-type-labels';
+import { TypeChip } from './type-chip';
 
 import type { useLinkTypePicker } from './use-link-type-picker';
 

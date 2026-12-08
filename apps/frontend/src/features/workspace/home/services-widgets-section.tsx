@@ -1,5 +1,5 @@
 import { PageWidgetList } from '@/features/workspace/widgets/page-widgets';
-import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-host';
+import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-status-filter';
 import { WidgetsSection } from '@/features/workspace/widgets-section';
 import type { ServicesScreen } from './use-services-screen';
 

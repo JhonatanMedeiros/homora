@@ -16,7 +16,6 @@ let sandbox;
 before(async () => {
   sandbox = await mkdtemp(join(tmpdir(), 'homora-oxlint-boundaries-'));
   await cp(join(repo, 'oxlint.config.ts'), join(sandbox, 'oxlint.config.ts'));
-  await cp(join(repo, 'oxlint.ratchet.ts'), join(sandbox, 'oxlint.ratchet.ts'));
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
   const integrationRoot = join(sandbox, 'packages/integrations/src/integrations');

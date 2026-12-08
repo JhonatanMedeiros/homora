@@ -5,7 +5,8 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
-import { ErrorBudget, pct } from '@/features/monitoring/health-figures';
+import { pct } from '@/features/monitoring/availability-figures';
+import { ErrorBudget } from '@/features/monitoring/health-figures';
 import type { ServiceStatus } from '@/lib/services';
 import { formatDateTime, t } from '@/i18n';
 

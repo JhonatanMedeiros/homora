@@ -3,7 +3,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { HomeSidebar } from '@/features/workspace/home/home-sidebar';
 import { ServicePanel } from '@/features/workspace/home/service-panel';
 import { PageWidgetList } from '@/features/workspace/widgets/page-widgets';
-import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-host';
+import { WidgetStatusFilterContext } from '@/features/workspace/widgets/widget-status-filter';
 import { t } from '@/i18n';
 import type { ServicesScreen } from './use-services-screen';
 

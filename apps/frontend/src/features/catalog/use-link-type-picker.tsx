@@ -9,7 +9,7 @@ import {
 import type { LinkTypesApi } from './use-link-types';
 import { t } from '@/i18n';
 
-import { SUGGESTION_KEY } from './type-chip';
+import { SUGGESTION_KEY } from './link-type-labels';
 export type Editing = {
   id: number;
   name: string;
