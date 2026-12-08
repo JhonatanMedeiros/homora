@@ -10,6 +10,7 @@ import {
   registerMcpMonitoringReadTools,
   registerMcpOperationalTools,
 } from '../../monitoring/index.js';
+import { registerMcpCapacityTools } from '../../capacity/index.js';
 import { registerMcpProposalTools } from './proposals.mcp.js';
 import { registerMcpCapabilitiesTool } from './capabilities.mcp.js';
 import {
@@ -85,6 +86,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('hosts', registerMcpHostTools),
     defineMcpTools('discovery', registerMcpDiscoveryTools),
     defineMcpTools('monitoring-read', registerMcpMonitoringReadTools),
+    defineMcpTools('capacity', registerMcpCapacityTools),
     defineMcpTools('integration-read', registerMcpIntegrationReadTools),
     defineMcpTools('configuration-proposals', registerMcpConfigurationProposalTools),
     defineMcpTools('integration-extensions', registerIntegrationTools),

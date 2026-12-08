@@ -1,3 +1,4 @@
+import { portableCapacitySchema } from '@homora/contracts';
 import { isRecord } from '@homora/utils';
 import { isPortableWidget } from '@homora/widgets';
 import { resolveWidget } from '@homora/integrations';
@@ -236,6 +237,25 @@ export function parseTransfer(content: string): ParsedImport {
   if (!isRecord(raw) || !Array.isArray(raw.groups)) return fail('invalid-document');
   if (!READABLE_TRANSFER_VERSIONS.includes(raw.version)) return fail('unsupported-version');
   if (raw.groups.length > MAX_GROUPS) return fail('too-many-groups');
+  if (raw.capacity !== undefined) {
+    if (!Array.isArray(raw.capacity) || raw.capacity.length > 1000)
+      issues.push({ path: 'capacity', code: 'capacity-invalid', severity: 'warning' });
+    else {
+      document.capacity = [];
+      raw.capacity.forEach((value: unknown, index: number) => {
+        const parsed = portableCapacitySchema.safeParse(value);
+        if (parsed.success) {
+          document.capacity!.push(parsed.data);
+          issues.push({ path: `capacity[${index}]`, code: 'capacity-review', severity: 'warning' });
+        } else
+          issues.push({
+            path: `capacity[${index}]`,
+            code: 'capacity-invalid',
+            severity: 'warning',
+          });
+      });
+    }
+  }
   // `appearance` and `customCss` are exported for backup and moving by hand, but import only adds
   // cards and groups and never overwrites settings, so they are left unread on purpose.
   if (raw.pages !== undefined) {

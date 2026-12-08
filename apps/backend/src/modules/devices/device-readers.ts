@@ -13,6 +13,7 @@ import type { DeviceReaders } from './devices.routes.js';
 import type { createDeviceHosts } from './hosts.js';
 import { deviceIncidents } from './incidents.js';
 import { DEVICE_INCIDENT_LIMIT, deviceServiceDetail } from './service-detail.js';
+import { deviceCapacity } from '../capacity/index.js';
 import { deviceStatus } from './status.js';
 
 export type DeviceReaderSources = {
@@ -53,6 +54,7 @@ async function readStatus(
   }
   return deviceStatus({
     hosts: await deviceHosts.available(),
+    capacity: deviceCapacity(deps.sqlite),
     services: configuration.listServices(),
     groups: configuration.listGroups(),
     pages: configuration.listPages(),

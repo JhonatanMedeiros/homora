@@ -5,6 +5,12 @@ import { t } from '@/i18n';
 import type { SummaryView } from './summary-content';
 import type { Drawing } from './summary-drawing';
 import { Empty } from './summary-empty';
+import { CapacitySummary } from './capacity-summary';
+
+export const renderCapacity: (drawing: Drawing) => SummaryView = ({ navigate }) => ({
+  title: t('summaryWidgets.capacity'),
+  node: <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />,
+});
 
 /** The hosts that run services, and the way to see one of them. */
 export const renderHosts: (drawing: Drawing) => SummaryView = ({

@@ -254,6 +254,12 @@ export const en = {
   'transfer.issue.duplicate-in-file': 'Repeated in the file: only the first one is added.',
   'transfer.issue.icon-unsupported':
     'The icon is not available in Homora and was left empty. You can set one by name or URL later.',
+  'transfer.issue.capacity-invalid': 'Invalid capacity setting skipped.',
+  'transfer.issue.capacity-review':
+    'Capacity setting is imported disabled; map its source and review its alert rule.',
+  'transfer.issue.capacity-limit':
+    'Capacity setting skipped: the pending import limit was reached.',
+  'transfer.issue.capacity-duplicate': 'This capacity setting is already waiting for review.',
   'transfer.issue.widget-ignored': 'Widgets are not imported; the card itself was.',
   'transfer.issue.widget-source-unavailable':
     'Connected widget skipped: recreate it with a connection after import. Connections and credentials are not transferred.',
@@ -541,6 +547,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.issue.duplicate-in-file': 'Repetido no arquivo: só o primeiro é adicionado.',
   'transfer.issue.icon-unsupported':
     'O ícone não existe no Homora e ficou vazio. Você pode definir um por nome ou URL depois.',
+  'transfer.issue.capacity-invalid': 'Configuração de capacidade inválida ignorada.',
+  'transfer.issue.capacity-review':
+    'Configuração de capacidade importada desativada; associe a fonte e revise a regra de alerta.',
+  'transfer.issue.capacity-limit':
+    'Configuração de capacidade ignorada: limite de importações pendentes atingido.',
+  'transfer.issue.capacity-duplicate': 'Esta configuração de capacidade já aguarda revisão.',
   'transfer.issue.widget-ignored': 'Widgets não são importados; o card em si foi.',
   'transfer.issue.widget-source-unavailable':
     'Widget conectado ignorado: crie-o novamente com uma conexão após a importação. Conexões e credenciais não são transferidas.',

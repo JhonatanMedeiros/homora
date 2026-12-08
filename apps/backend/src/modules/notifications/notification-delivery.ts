@@ -5,6 +5,7 @@ import { sendEmail, type createSmtpSettings } from './smtp.js';
 import { notificationSubject, notificationText } from './notification-i18n.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
+import { createCapacitySender } from './capacity-delivery.js';
 
 import { enabledChannels, type NotificationChannel } from './notification-channels.js';
 import { noopLog, type Log } from '../../core/logger.js';
@@ -115,9 +116,14 @@ export function createNotificationDelivery(
         topic,
         title: event.service.name,
         message: `${message}${channel.include_url && serviceUrl ? `\n${serviceUrl}` : ''}`,
-        priority: event.event === 'down' || event.event === 'reported' ? 4 : 3,
+        priority:
+          event.event === 'down' ||
+          event.event === 'reported' ||
+          event.event === 'capacity-critical'
+            ? 4
+            : 3,
         tags: [
-          event.event === 'down'
+          event.event === 'down' || event.event === 'capacity-critical'
             ? 'rotating_light'
             : event.event === 'reported'
               ? 'loudspeaker'
@@ -286,5 +292,6 @@ export function createNotificationDelivery(
     queues.clear();
   }
 
-  return { publish, test, stop };
+  const sendCapacity = createCapacitySender(() => stopped, row, attempt);
+  return { publish, test, stop, sendCapacity };
 }

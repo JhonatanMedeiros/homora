@@ -19,6 +19,7 @@ import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import dev.homora.app.wear.R
+import dev.homora.app.wear.data.Capacity
 import dev.homora.app.wear.data.SectionTitle
 import dev.homora.app.wear.data.Service
 import dev.homora.app.wear.data.Snapshot
@@ -49,6 +50,12 @@ fun ServiceList(
                         if (status.total == 0) stringResource(R.string.no_services)
                         else stringResource(R.string.summary_online, status.online, status.total),
                     )
+                }
+                if (status.capacity.isNotEmpty()) {
+                    item { ListSubHeader { Text(stringResource(R.string.capacity)) } }
+                    status.capacity.take(2).forEach { entry ->
+                        item { CapacityNote(entry, snapshot.failure != null || System.currentTimeMillis() - snapshot.receivedAt >= 60_000L) }
+                    }
                 }
                 sections(status, favorites).forEach { section ->
                     section.title?.let { title ->
@@ -97,4 +104,31 @@ private fun ServiceRow(service: Service, onShow: (Service) -> Unit) {
     ) {
         Text(service.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+
+@Composable
+private fun CapacityNote(entry: Capacity, cached: Boolean) {
+    val metric = stringResource(when (entry.metric) {
+        "cpu" -> R.string.capacity_cpu
+        "memory" -> R.string.capacity_memory
+        else -> R.string.capacity_disk
+    })
+    val state = stringResource(when {
+        cached || entry.freshness == "stale" -> R.string.capacity_stale
+        entry.freshness == "unavailable" -> R.string.capacity_unavailable
+        entry.severity == "critical" -> R.string.capacity_critical
+        entry.severity == "attention" -> R.string.capacity_attention
+        entry.severity == "normal" -> R.string.capacity_normal
+        else -> R.string.capacity_no_rule
+    })
+    val value = entry.percent?.let { java.text.NumberFormat.getPercentInstance().format(it / 100) } ?: "–"
+    val last = entry.observedAt?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+    val observed = if (last == null) "" else " · " + stringResource(R.string.capacity_observed, time(last))
+    val maintenance = if (cached) "" else when (entry.maintenance) {
+        "active" -> " · " + stringResource(R.string.capacity_maintenance)
+        "missing" -> " · " + stringResource(R.string.capacity_maintenance_missing)
+        else -> ""
+    }
+    Note("${entry.name} · $metric\n$value · $state$maintenance$observed")
 }

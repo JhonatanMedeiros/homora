@@ -26,6 +26,7 @@ export type ServicesModuleDependencies = {
   developmentMocks: boolean;
   /** Instance settings other modules contribute to a configuration export. */
   exportedSettings: readonly TransferSection<ExportedSettings>[];
+  capacityTransfer: Parameters<typeof registerConfigTransferRoutes>[4];
 };
 
 /** Cards, groups, tags, links, dependencies and configuration import and export. */
@@ -49,5 +50,11 @@ export function registerServicesModule(app: FastifyInstance, deps: ServicesModul
   registerResourceLinkRoutes(app, sqlite, auth, audit);
   const transfer = createTransferRegistry<ExportedSettings>();
   for (const section of deps.exportedSettings) transfer.register(section);
-  registerConfigTransferRoutes(app, configuration, serviceMonitor, transfer.read);
+  registerConfigTransferRoutes(
+    app,
+    configuration,
+    serviceMonitor,
+    transfer.read,
+    deps.capacityTransfer,
+  );
 }

@@ -31,7 +31,15 @@ export type InboxItem = {
   id: number;
   serviceId: number | null;
   incidentId: number | null;
-  kind: 'down' | 'up' | 'measurement-down' | 'measurement-up' | 'auto-approved';
+  kind:
+    | 'down'
+    | 'up'
+    | 'measurement-down'
+    | 'measurement-up'
+    | 'auto-approved'
+    | 'capacity-normal'
+    | 'capacity-attention'
+    | 'capacity-critical';
   serviceName: string;
   confirmedAt: number;
   startedAt: number;
@@ -79,7 +87,16 @@ const inboxPage = shaped<InboxPage>()(
         id: z.number(),
         serviceId: z.number().nullable(),
         incidentId: z.number().nullable(),
-        kind: z.enum(['down', 'up', 'measurement-down', 'measurement-up', 'auto-approved']),
+        kind: z.enum([
+          'down',
+          'up',
+          'measurement-down',
+          'measurement-up',
+          'auto-approved',
+          'capacity-normal',
+          'capacity-attention',
+          'capacity-critical',
+        ]),
         serviceName: z.string(),
         confirmedAt: z.number(),
         startedAt: z.number(),

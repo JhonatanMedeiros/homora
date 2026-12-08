@@ -1,5 +1,13 @@
 /** Server notification messages. */
 export const notificationEnglish = {
+  'capacity-attention': 'Capacity needs attention',
+  'capacity-critical': 'Capacity critical',
+  'capacity-normal': 'Capacity recovered',
+  'capacity-cpu': 'CPU',
+  'capacity-memory': 'Memory',
+  'capacity-disk': 'Disk',
+  'capacity-value': 'Usage',
+  'capacity-threshold': 'Threshold',
   up: 'Service recovered',
   down: 'Service unavailable',
   detail: 'Details',
@@ -40,6 +48,14 @@ export const notificationEnglish = {
 } as const;
 
 export const notificationPortuguese: Record<keyof typeof notificationEnglish, string> = {
+  'capacity-attention': 'Capacidade requer atenção',
+  'capacity-critical': 'Capacidade crítica',
+  'capacity-normal': 'Capacidade recuperada',
+  'capacity-cpu': 'CPU',
+  'capacity-memory': 'Memória',
+  'capacity-disk': 'Disco',
+  'capacity-value': 'Uso',
+  'capacity-threshold': 'Limite',
   up: 'Serviço recuperado',
   down: 'Serviço indisponível',
   detail: 'Detalhes',

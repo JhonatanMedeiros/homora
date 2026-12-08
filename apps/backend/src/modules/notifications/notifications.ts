@@ -29,6 +29,7 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     save: channels.save,
     remove: channels.remove,
     test: delivery.test,
+    sendCapacity: delivery.sendCapacity,
     publish(services: MonitoringService[], states: Record<number, ServiceStatus>) {
       if (services.length === 0) return;
       const { saved, limits } = readTransitionState(db);

@@ -38,6 +38,23 @@ export const deviceStatusSchema = shaped<DeviceStatus>()(
       degraded: z.number(),
     }),
     groups: z.array(z.object({ id: z.number(), name: z.string() })),
+    capacity: z
+      .object({
+        items: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            metric: z.enum(['cpu', 'memory', 'disk']),
+            freshness: z.enum(['fresh', 'stale', 'unavailable']),
+            severity: z.enum(['normal', 'attention', 'critical']).nullable(),
+            maintenance: z.enum(['active', 'missing']).optional(),
+            percent: z.number().nullable(),
+            observedAt: z.string().nullable(),
+          }),
+        ),
+        truncated: z.boolean(),
+      })
+      .optional(),
     services: z.array(
       z.object({
         id: z.number(),

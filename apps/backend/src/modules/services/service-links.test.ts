@@ -253,7 +253,7 @@ describe('export and import', () => {
       version: number;
       groups: { services: { links: unknown[] }[] }[];
     };
-    expect(document.version).toBe(7);
+    expect(document.version).toBe(8);
     expect(document.groups[0].services[0].links).toHaveLength(3);
     expect(exported).toContain('"alias": "cloud"');
     expect(exported).not.toContain('typeId');

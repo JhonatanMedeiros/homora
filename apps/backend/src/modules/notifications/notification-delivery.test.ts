@@ -209,3 +209,36 @@ it('aborts pending backoff sleeps immediately on stop()', async () => {
     cleanup();
   }
 });
+
+it('sends a capacity webhook with its stable event id and no service URL', async () => {
+  const { db, channels, saveWebhook, cleanup } = setup();
+  const send = vi
+    .spyOn(network, 'getAuthorizedResponse')
+    .mockResolvedValue({ status: 200, body: '' });
+  const delivery = createNotificationDelivery(db, channels);
+  try {
+    const channel = saveWebhook('Capacity', 'https://hooks.example/capacity');
+    const result = await delivery.sendCapacity(channel.id, {
+      event: 'capacity-critical',
+      service: { id: 0, name: 'Disk' },
+      at: '2026-12-06T12:00:00.000Z',
+      capacity: {
+        eventId: 'stable-event',
+        incidentId: 'incident',
+        metric: 'disk',
+        value: 95,
+        threshold: 90,
+      },
+    });
+    expect(result).toBe('delivered');
+    const body = send.mock.calls[0]?.[2]?.jsonBody;
+    expect(JSON.parse(String(body))).toMatchObject({
+      event: 'capacity-critical',
+      capacity: { eventId: 'stable-event', value: 95, threshold: 90 },
+    });
+    expect(String(body)).not.toContain('https://hooks.example');
+  } finally {
+    await delivery.stop();
+    cleanup();
+  }
+});

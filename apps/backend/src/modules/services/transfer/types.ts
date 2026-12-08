@@ -7,6 +7,7 @@ import {
   type CheckType,
   type LinkColor,
   type OpenTarget,
+  type PortableCapacity,
 } from '@homora/shared';
 
 export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode };
@@ -15,11 +16,11 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * Homora export format version. Version 2 added pages (`pages` and a `page` on each group);
  * version 3 adds page widgets; version 4 adds the extra addresses of a service (`links`, each with
  * its type by name and color); version 5 adds service aliases; version 7 adds the customized
- * Summary of each page (`summaryLayouts`). Older versions remain readable;
+ * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings. Older versions remain readable;
  * version 1 groups go to the first page.
  */
-export const TRANSFER_VERSION = 7;
-export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7];
+export const TRANSFER_VERSION = 8;
+export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;
 /**
@@ -79,6 +80,7 @@ export type PortableSummaryLayout = {
 };
 export type ImportDocument = {
   groups: ImportedGroup[];
+  capacity?: PortableCapacity[];
   pages?: string[];
   widgets?: PortableWidget[];
   summaryLayouts?: PortableSummaryLayout[];
@@ -91,6 +93,7 @@ export type ParsedImport = { document: ImportDocument; issues: ImportIssue[] };
 
 /** Instance look and feel that travels in an export. The background picture does not. */
 export type ExportedSettings = {
+  capacity?: PortableCapacity[];
   appearance?: Appearance;
   customCss?: { enabled: boolean; css: string };
 };

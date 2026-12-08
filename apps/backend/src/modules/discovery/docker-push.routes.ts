@@ -2,7 +2,7 @@ import { discovery, dockerPush } from '@homora/contracts';
 import { errorBody, registerRoute, sendSanitizedError } from '../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
-import { AGENT_CHECKS_BODY_MAX } from '@homora/shared';
+import { AGENT_CAPACITY_BODY_MAX, AGENT_CHECKS_BODY_MAX } from '@homora/shared';
 import { fingerprintReview, importResults, toOverrides } from './review.js';
 import { parseDocker } from './labels.js';
 import type { DiscoveryRouteDependencies as Deps } from './route-dependencies.js';
@@ -17,6 +17,7 @@ export function registerDockerPushRoutes(
   auth: Deps['auth'],
   state: Deps['state'],
   agentChecks: Deps['agentChecks'],
+  agentCapacity: Deps['agentCapacity'],
 ) {
   const actor = async (request: FastifyRequest) => {
     const session = await auth.session(request.headers);
@@ -168,6 +169,7 @@ export function registerDockerPushRoutes(
       contract: (typeof dockerPush)[keyof typeof dockerPush],
       bodyLimit: number,
       accept: (token: string, body: unknown) => 'ok' | 'unauthorized' | 'invalid' | 'disabled',
+      disabledCode: 'docker-state-disabled' | 'capacity-disabled' = 'docker-state-disabled',
     ) =>
       registerRoute(
         scope,
@@ -177,8 +179,7 @@ export function registerDockerPushRoutes(
             /^Bearer ([a-f0-9]{64})$/u.exec(request.headers.authorization ?? '')?.[1] ?? '';
           const result = accept(token, body);
           if (result === 'unauthorized') return reply.code(401).send(errorBody('auth-required'));
-          if (result === 'disabled')
-            return reply.code(403).send(errorBody('docker-state-disabled'));
+          if (result === 'disabled') return reply.code(403).send(errorBody(disabledCode));
           if (result === 'invalid') return reply.code(400).send(errorBody('invalid-data'));
         },
         {
@@ -194,5 +195,6 @@ export function registerDockerPushRoutes(
     agentRoute(dockerPush.inventory, 1024 * 1024, push.ingest);
     agentRoute(dockerPush.state, 512 * 1024, state.ingest);
     agentRoute(dockerPush.checks, AGENT_CHECKS_BODY_MAX, agentChecks.ingest);
+    agentRoute(dockerPush.capacity, AGENT_CAPACITY_BODY_MAX, agentCapacity, 'capacity-disabled');
   });
 }

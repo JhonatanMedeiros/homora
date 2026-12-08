@@ -23,5 +23,6 @@ export function registerDiscoveryModule(app: FastifyInstance, deps: DiscoveryMod
     deps.auth,
     deps.state,
     deps.agentChecks,
+    deps.agentCapacity,
   );
 }

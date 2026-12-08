@@ -48,6 +48,7 @@ export const backendModules = [
   'agents',
   'appearance',
   'auth',
+  'capacity',
   'devices',
   'discovery',
   'integrations',

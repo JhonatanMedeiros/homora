@@ -1,3 +1,4 @@
+import { CapacitySettings } from './capacity-settings';
 import { MonitoringSettings } from './monitoring-settings';
 import { NotificationSettings } from './notification-settings';
 
@@ -7,6 +8,7 @@ export function AlertsSettings() {
     <div className="flex flex-col gap-8">
       <NotificationSettings />
       <MonitoringSettings />
+      <CapacitySettings />
     </div>
   );
 }

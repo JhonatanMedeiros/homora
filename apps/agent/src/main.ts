@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { AGENT_CAPACITY_VERSION } from '@homora/shared';
+import { createLocalCapacityCollector } from './capacity.js';
+import { parseCapacityFile } from './capacity-file.js';
 import { createCheckRunner } from './check-runner.js';
 import { ConfigurationError, parseChecksFile } from './checks-file.js';
 import { collect, collectState } from './docker.js';
-import { publish, publishChecks, publishState, statusOf } from './publish.js';
+import { publish, publishCapacity, publishChecks, publishState, statusOf } from './publish.js';
 
 /** How often due checks are looked for; each check keeps its own interval. */
 const CHECK_TICK_MS = 5000;
@@ -32,9 +35,16 @@ export function readConfiguration(env: Environment, read = (path: string) => rea
   const checks = env.HOMORA_AGENT_CHECKS_FILE
     ? parseChecksFile(read(env.HOMORA_AGENT_CHECKS_FILE).toString('utf8'))
     : [];
-  if (!docker && checks.length === 0)
+  const mounts = env.HOMORA_AGENT_CAPACITY_FILE
+    ? parseCapacityFile(read(env.HOMORA_AGENT_CAPACITY_FILE).toString('utf8'))
+    : undefined;
+  if (mounts && (seconds < 60 || 3600 % seconds !== 0))
     throw new ConfigurationError(
-      'With HOMORA_AGENT_DOCKER=false, HOMORA_AGENT_CHECKS_FILE must list at least one check.',
+      'Capacity requires an interval of 60–240 seconds that divides one hour.',
+    );
+  if (!docker && checks.length === 0 && !mounts)
+    throw new ConfigurationError(
+      'With HOMORA_AGENT_DOCKER=false, configure at least one check or a capacity file.',
     );
   return {
     origin,
@@ -48,6 +58,7 @@ export function readConfiguration(env: Environment, read = (path: string) => rea
       ? read(env.HOMORA_AGENT_CHECKS_CA_FILE).toString('utf8')
       : undefined,
     checks,
+    mounts,
   };
 }
 
@@ -56,6 +67,7 @@ async function publishCycle(
   config: Configuration,
   token: () => string,
   runner: ReturnType<typeof createCheckRunner> | undefined,
+  capacity: ReturnType<typeof createLocalCapacityCollector> | undefined,
 ) {
   if (config.docker) {
     try {
@@ -70,6 +82,24 @@ async function publishCycle(
         const status = statusOf(error);
         console.error(`Docker state publication failed${status ? ` (${status})` : ''}; retrying.`);
       }
+  }
+  if (capacity) {
+    try {
+      const readings = await capacity();
+      await publishCapacity(
+        config.origin,
+        token(),
+        {
+          version: AGENT_CAPACITY_VERSION,
+          observedAt: Date.now(),
+          intervalMs: config.seconds * 1000,
+          readings,
+        },
+        config.ca,
+      );
+    } catch {
+      console.error('Capacity publication failed; retrying.');
+    }
   }
   if (!runner) return;
   const report = runner.report();
@@ -95,9 +125,10 @@ async function main() {
     void runner.tick();
     process.once('SIGTERM', () => clearInterval(timer));
   }
+  const capacity = config.mounts ? createLocalCapacityCollector(config.mounts) : undefined;
   for (;;) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- the publish loop runs one cycle at a time
-    await publishCycle(config, token, runner);
+    await publishCycle(config, token, runner, capacity);
     // oxlint-disable-next-line eslint/no-await-in-loop -- the pause between cycles
     await sleep(config.seconds * 1000);
   }

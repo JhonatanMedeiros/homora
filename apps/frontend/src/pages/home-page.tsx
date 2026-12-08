@@ -6,6 +6,7 @@ import { HomeSummary } from '@/features/workspace/home/home-summary';
 import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import { summaryContent } from '@/features/workspace/summary/summary-content';
+import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import type { StatusFilter } from '@/features/workspace/status-filter-model';
 import type { useServices } from '@/features/catalog/use-services';
@@ -76,6 +77,7 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         onService={selection.open}
         onProbes={toProbes}
       />
+      {empty && <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />}
       {ready && (
         <HomeSummary
           key={activePageId}

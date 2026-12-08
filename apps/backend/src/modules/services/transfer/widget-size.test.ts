@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { defineWidget } from '@homora/widgets';
 import { parseTransfer, planImport, serializeConfiguration } from './index.js';
 
-vi.mock('@homora/integrations', async () => {
+vi.mock('@homora/integrations', async (importOriginal) => {
   const { defineWidget: defineSyntheticWidget } = await import('@homora/widgets');
   const synthetic = defineSyntheticWidget({
     type: 'synthetic',
@@ -20,6 +20,7 @@ vi.mock('@homora/integrations', async () => {
     portable: false,
   };
   return {
+    ...(await importOriginal<typeof import('@homora/integrations')>()),
     resolveWidget: (type: string) =>
       type === 'synthetic' ? synthetic : type === 'internal' ? internal : undefined,
   };

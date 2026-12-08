@@ -7,6 +7,10 @@ export const TRANSFER_SOURCES: readonly TransferSource[] = ['homora', 'homepage'
 
 /** Stable codes: the UI translates them; the server returns no language-specific text. */
 export const ISSUE_CODES = [
+  'capacity-invalid',
+  'capacity-review',
+  'capacity-limit',
+  'capacity-duplicate',
   'alias-ignored',
   'alias-conflict',
   'invalid-syntax',

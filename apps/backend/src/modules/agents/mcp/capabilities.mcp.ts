@@ -126,6 +126,11 @@ export function registerMcpCapabilitiesTool(
         { name: 'propose_connection_setup', scopes: ['connections:propose'] },
         { name: 'propose_connection_delete', scopes: ['connections:propose'] },
         { name: 'list_host_suggestions', scopes: ['hosts:read'] },
+        ...['list_capacity', 'get_capacity_history'].map((name) => ({
+          name,
+          scopes: ['hosts:read'],
+        })),
+        { name: 'list_capacity_incidents', scopes: ['hosts:read', 'incidents:read'] },
         { name: 'propose_host_link', scopes: ['hosts:propose'] },
         ...['list_docker_push_sources', 'list_docker_push_suggestions'].map((name) => ({
           name,

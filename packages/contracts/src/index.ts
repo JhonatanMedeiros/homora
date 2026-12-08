@@ -44,3 +44,4 @@ export * from './service-responses.js';
 export * from './monitoring-responses.js';
 export { monitoringSourceSchemas } from './widget-monitoring-sources.js';
 export * from './notification-schemas.js';
+export * from './capacity.js';

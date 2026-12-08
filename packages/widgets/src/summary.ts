@@ -18,6 +18,7 @@ export const summaryWidgetTypes = [
   'summary-availability',
   'summary-latency',
   'summary-maintenance',
+  'summary-capacity',
 ] as const;
 export type SummaryWidgetType = (typeof summaryWidgetTypes)[number];
 
@@ -40,6 +41,7 @@ const placements: Record<SummaryWidgetType, SummaryPlacement> = {
   'summary-availability': placement(4, 4, 3, 2),
   'summary-latency': placement(4, 4, 4, 2),
   'summary-maintenance': placement(8, 2, 4, 1),
+  'summary-capacity': placement(4, 3, 3, 2),
 };
 
 /** What a widget can be narrowed to, by name, so a configuration stays portable. */
@@ -60,6 +62,7 @@ export const summaryOptions: Record<SummaryWidgetType, readonly SummaryOption[]>
   'summary-availability': [],
   'summary-latency': scope,
   'summary-maintenance': scope,
+  'summary-capacity': [],
 };
 
 const isNames = (value: unknown): value is string[] =>

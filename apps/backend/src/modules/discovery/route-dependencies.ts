@@ -13,4 +13,5 @@ export type DiscoveryRouteDependencies = {
   auth: ReturnType<typeof createAuth>;
   state: ReturnType<typeof createDockerState>;
   agentChecks: ReturnType<typeof createAgentChecks>;
+  agentCapacity: (token: string, body: unknown) => 'ok' | 'unauthorized' | 'invalid' | 'disabled';
 };

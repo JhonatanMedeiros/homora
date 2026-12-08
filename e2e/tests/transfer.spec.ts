@@ -7,21 +7,18 @@ test('exports the configuration and imports it into an empty instance', async ({
   extraInstance,
 }, testInfo) => {
   const file = testInfo.outputPath('homora-config.yaml');
-  const [other] = await Promise.all([
-    extraInstance(),
-    (async () => {
-      await createAccount(page);
-      await addService(page, {
-        name: 'Jellyfin',
-        url: 'https://jellyfin.homora.test',
-        category: 'Media',
-      });
-      await page.goto('/manage/settings/backup');
-      const downloading = page.waitForEvent('download');
-      await page.getByRole('link', { name: 'Download YAML' }).click();
-      await (await downloading).saveAs(file);
-    })(),
-  ]);
+  // Starting a container can change host networking while Chromium is navigating.
+  const other = await extraInstance();
+  await createAccount(page);
+  await addService(page, {
+    name: 'Jellyfin',
+    url: 'https://jellyfin.homora.test',
+    category: 'Media',
+  });
+  await page.goto('/manage/settings/backup');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download YAML' }).click();
+  await (await downloading).saveAs(file);
   const context = await browser.newContext({ baseURL: other.url, locale: 'en-US' });
   try {
     const target = await context.newPage();
