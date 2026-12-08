@@ -2,6 +2,8 @@
 
 ## [0.11.0](https://github.com/JhonatanMedeiros/homora/compare/v0.10.0...v0.11.0) (2026-12-08)
 
+Version 0.11.0 adds migration 0061 for agent auto-approval settings and proposal links. Back up your Homora data before upgrading.
+
 
 ### 🚀 New features
 
