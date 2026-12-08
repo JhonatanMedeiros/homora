@@ -1,6 +1,6 @@
 import { Item } from '@homora/ui/item';
 import { t } from '@/i18n';
-import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
+import { CardWidgets, HeartbeatCardIndicator } from '@/features/workspace/service-card-content';
 import { ResourceLine } from '@/features/integrations/resource-line';
 import { ServiceUptime } from '@/features/monitoring/service-uptime';
 import { cn } from '@homora/ui/lib/utils';
@@ -64,6 +64,7 @@ export function ServiceCardTile({
           view={view}
         />
         <CardWidgets widgets={widgets} />
+        <HeartbeatCardIndicator serviceId={service.id} />
         {resourceLink && <ResourceLine info={resourceLink} onOpen={onResource} />}
         <ServiceTileNote service={service} status={status} onEdit={onEdit} view={view} />
         <ServiceUptime

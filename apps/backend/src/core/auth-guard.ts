@@ -45,7 +45,7 @@ export function unmatchedAccess(path: string): Access {
  * it throws, so a forgotten policy stops the application instead of exposing a route. Each request
  * is then checked from the policy of the route that answers it, never from its URL text.
  *
- * Token-based policies (`device`, `agent-rest`, `agent-mcp`, `machine-push`) verify their token
+ * Token-based policies (`device`, `agent-rest`, `agent-mcp`, `machine-push`, `heartbeat-push`) verify their token
  * in the route, which knows the scope or source it needs.
  */
 export function installAccessGuard(app: FastifyInstance, options: AccessGuardOptions) {

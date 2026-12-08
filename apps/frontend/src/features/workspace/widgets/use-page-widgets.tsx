@@ -21,7 +21,7 @@ export type Options = {
   /** `rail` stacks the widgets in a narrow column; `strip` spreads them; `grid` fills Summary cells. */
   layout?: 'strip' | 'rail' | 'grid';
   groups?: { name: string; pageId: number | null }[];
-  openMonitor?: (id: number, hasService: boolean) => void;
+  openMonitor?: (id: number, hasService: boolean, isHeartbeat?: boolean) => void;
   /** The Summary draws its own widgets too; other views leave them out. */
   summary?: boolean;
   /** While an editor holds a draft, additions and edits of unsaved widgets go to it. */

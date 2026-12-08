@@ -2,7 +2,7 @@ import type { BrowseState } from '@/features/workspace/use-browse-state';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { HomeDrawer } from '@/features/workspace/home/home-drawer';
 import { HomeHeader } from './home-header';
-import { HomeSummary } from '@/features/workspace/home/home-summary';
+import { HomeSummary, HeartbeatLinksProvider } from '@/features/workspace/home/home-content';
 import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import { summaryContent } from '@/features/workspace/summary/summary-content';
@@ -89,7 +89,13 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
           pages={pages}
           groups={groupRows.map((group) => ({ name: group.name, pageId: group.pageId ?? null }))}
           content={content}
-          openMonitor={(id, hasService) => (hasService ? selection.open(id) : toProbes())}
+          openMonitor={(id, hasService, isHeartbeat) =>
+            isHeartbeat
+              ? navigate('/manage/heartbeats')
+              : hasService
+                ? selection.open(id)
+                : toProbes()
+          }
         />
       )}
       <HomeDrawer
@@ -107,5 +113,14 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         onEditAccess={(id) => onEditService(id, 'access')}
       />
     </section>
+  );
+}
+
+/** The route owns a single association subscription for all cards it renders. */
+export function HomePageWithHeartbeats(props: Props) {
+  return (
+    <HeartbeatLinksProvider>
+      <HomePage {...props} />
+    </HeartbeatLinksProvider>
   );
 }

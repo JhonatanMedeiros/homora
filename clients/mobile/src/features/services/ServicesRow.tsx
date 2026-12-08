@@ -3,6 +3,7 @@ import type { DeviceServiceStatus } from '@homora/device-contract';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { ServiceCard } from './ServiceCard';
+export { HeartbeatRow } from './HeartbeatRow';
 
 /** One row of cards; the last one of an odd row keeps the width of the others. */
 export function ServicesRow({

@@ -29,8 +29,76 @@ export function ProblemsView({ config }: { config: ProblemsConfig }) {
   return <ProblemsContent reading={reading} />;
 }
 
-export function ProblemsContent({ reading }: { reading: MonitoringProblemsReading }) {
+type Problem = Extract<MonitoringProblemsReading, { status: 'ready' }>['data']['items'][number];
+function describeProblem(
+  item: Problem,
+  now: number,
+  t: ReturnType<typeof useWidgetHost>['t'],
+  locale: string,
+) {
+  const state = t(item.state === 'down' ? 'problems.offline' : 'problems.degraded');
+  const relative = relativeTime(item.since, now, locale, t('problems.now'));
+  const time =
+    item.state === 'degraded' && item.since !== null
+      ? t('problems.observed', { time: relative })
+      : relative;
+  const reason =
+    item.state === 'degraded'
+      ? t('problems.latency', {
+          latency: new Intl.NumberFormat(locale).format(item.latencyMs ?? 0),
+        })
+      : t(monitoringReasonKey(item.reason, item.httpStatus), {
+          code: item.httpStatus ?? 0,
+        });
+  return { state, time, reason };
+}
+function ProblemRow({ item, now }: { item: Problem; now: number }) {
   const { t, locale, openMonitor } = useWidgetHost();
+  const { state, time, reason } = describeProblem(item, now, t, locale);
+  return (
+    <li>
+      <Button
+        type="button"
+        variant="ghost"
+        className="h-auto min-h-11 w-full justify-start whitespace-normal px-1 py-2 text-left"
+        aria-label={t(
+          item.isHeartbeat
+            ? 'problems.openHeartbeat'
+            : item.isService
+              ? 'problems.open'
+              : 'problems.openProbe',
+          {
+            name: item.name,
+            state,
+            time,
+          },
+        )}
+        onClick={() =>
+          item.isHeartbeat
+            ? openMonitor?.(item.id, item.isService, true)
+            : openMonitor?.(item.id, item.isService)
+        }
+      >
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="break-words font-medium">{item.name}</span>
+          <span className="text-xs font-normal text-muted-foreground">
+            {state} · {reason} · {time}
+          </span>
+          {item.stale && item.lastAttempt !== null && (
+            <span className="text-xs font-normal text-muted-foreground">
+              {t('problems.lastCheck', {
+                time: relativeTime(item.lastAttempt, now, locale, t('problems.now')),
+              })}
+            </span>
+          )}
+        </span>
+      </Button>
+    </li>
+  );
+}
+
+export function ProblemsContent({ reading }: { reading: MonitoringProblemsReading }) {
+  const { t, locale } = useWidgetHost();
   if (reading.status === 'loading')
     return (
       <div role="status" aria-busy="true">
@@ -72,51 +140,9 @@ export function ProblemsContent({ reading }: { reading: MonitoringProblemsReadin
         </Empty>
       ) : (
         <ul className="flex flex-col divide-y">
-          {data.items.map((item) => {
-            const state = t(item.state === 'down' ? 'problems.offline' : 'problems.degraded');
-            const relative = relativeTime(item.since, now, locale, t('problems.now'));
-            const time =
-              item.state === 'degraded' && item.since !== null
-                ? t('problems.observed', { time: relative })
-                : relative;
-            const reason =
-              item.state === 'degraded'
-                ? t('problems.latency', {
-                    latency: new Intl.NumberFormat(locale).format(item.latencyMs ?? 0),
-                  })
-                : t(monitoringReasonKey(item.reason, item.httpStatus), {
-                    code: item.httpStatus ?? 0,
-                  });
-            return (
-              <li key={item.id}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-auto min-h-11 w-full justify-start whitespace-normal px-1 py-2 text-left"
-                  aria-label={t(item.isService ? 'problems.open' : 'problems.openProbe', {
-                    name: item.name,
-                    state,
-                    time,
-                  })}
-                  onClick={() => openMonitor?.(item.id, item.isService)}
-                >
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="break-words font-medium">{item.name}</span>
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {state} · {reason} · {time}
-                    </span>
-                    {item.stale && item.lastAttempt !== null && (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {t('problems.lastCheck', {
-                          time: relativeTime(item.lastAttempt, now, locale, t('problems.now')),
-                        })}
-                      </span>
-                    )}
-                  </span>
-                </Button>
-              </li>
-            );
-          })}
+          {data.items.map((item) => (
+            <ProblemRow key={item.id} item={item} now={now} />
+          ))}
         </ul>
       )}
       {data.total > data.items.length && (

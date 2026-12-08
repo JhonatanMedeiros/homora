@@ -3,6 +3,7 @@ import { monitoringSourceSchemas, widgetSources } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import { z } from 'zod';
 import { availabilityRanges } from '@homora/widgets';
+import { heartbeatMonitorRoster } from '../monitoring/index.js';
 import {
   createWidgetMonitoring,
   type MonitoringSourceKind,
@@ -83,6 +84,10 @@ const rules: Record<MonitoringSourceKind, SourceRule> = {
   },
 };
 
+/** Supplies the passive monitor roster to the existing monitoring widget sources. */
+export const heartbeatRosterForWidgets = (db: Dependencies['db']) => () =>
+  heartbeatMonitorRoster(db);
+
 export function registerWidgetMonitoringRoutes(
   app: FastifyInstance,
   db: Dependencies['db'],
@@ -93,6 +98,7 @@ export function registerWidgetMonitoringRoutes(
   degradedSince?: Dependencies['degradedSince'],
   caHash?: Dependencies['caHash'],
   observations?: Dependencies['observations'],
+  heartbeatRoster?: Dependencies['heartbeatRoster'],
 ) {
   const sources = createWidgetMonitoring({
     db,
@@ -103,6 +109,7 @@ export function registerWidgetMonitoringRoutes(
     degradedSince,
     caHash,
     observations,
+    heartbeatRoster,
   });
   /** Checks the query against the source's rules, then reads it as its schema declares. */
   const answer =

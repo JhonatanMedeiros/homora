@@ -21,6 +21,15 @@ data class Service(
     val pinned: Boolean = false,
 )
 
+data class Heartbeat(
+    val id: Int,
+    val name: String,
+    val availability: Availability,
+    val maintenance: Boolean,
+    val manuallyResolved: Boolean,
+    val serviceId: Int? = null,
+)
+
 data class Group(val id: Int, val name: String)
 
 data class Capacity(
@@ -44,6 +53,8 @@ data class Status(
     val groups: List<Group> = emptyList(),
     val features: Set<String> = emptySet(),
     val capacity: List<Capacity> = emptyList(),
+    val heartbeats: List<Heartbeat> = emptyList(),
+    val heartbeatsTruncated: Boolean = false,
 )
 
 data class Connection(val url: String, val token: String)
@@ -79,6 +90,12 @@ fun parseStatus(text: String): Status? =
                     pinned = item.optBoolean("pinned"),
                 )
             },
+            heartbeats = root.optJSONArray("heartbeats").let { list ->
+                (0 until (list?.length() ?: 0)).mapNotNull { index ->
+                    list?.optJSONObject(index)?.let(::readHeartbeat)
+                }
+            },
+            heartbeatsTruncated = root.optBoolean("heartbeatsTruncated"),
             groups = root.optJSONArray("groups").let { groups ->
                 (0 until (groups?.length() ?: 0)).map { index ->
                     val group = groups!!.getJSONObject(index)
@@ -113,6 +130,21 @@ private fun readCapacity(root: JSONObject): List<Capacity> = runCatching {
         else Capacity(name, metric, freshness, severity, percent, observedAt, maintenance)
     }
 }.getOrDefault(emptyList())
+private fun readHeartbeat(item: JSONObject): Heartbeat? {
+    return try {
+    val availability = when (item.getString("status")) {
+        "available" -> Availability.AVAILABLE
+        "unavailable" -> Availability.UNAVAILABLE
+        "unknown" -> Availability.UNKNOWN
+        else -> return null
+    }
+    Heartbeat(item.getInt("id"), item.getString("name"), availability,
+        item.getBoolean("maintenance"), item.optBoolean("manuallyResolved"),
+        item.optInt("serviceId").takeIf { it > 0 })
+    } catch (_: JSONException) {
+        null
+    }
+}
 
 private val LOOPBACK = setOf("localhost", "127.0.0.1", "10.0.2.2")
 

@@ -49,6 +49,7 @@ export {
   MONITOR_UPTIME_DAYS,
   type MonitorAudience,
   type MonitorView,
+  type MonitorRosterEntry,
   type MonitorViewList,
   type PublicUptimeChart,
 } from './monitor-view.js';
@@ -103,3 +104,8 @@ export {
   publicVisibilityProposal,
 } from './monitoring.proposals.js';
 export { registerMonitoringModule } from './monitoring.module.js';
+export { createHeartbeatEngine, heartbeatTokenMatches } from './heartbeat-engine.js';
+export { createHeartbeatConfig } from './heartbeat-config.js';
+export { startHeartbeatScheduler } from './heartbeat-scheduler.js';
+export { deviceHeartbeatStates, heartbeatMonitorRoster } from './heartbeat-projection.js';
+export { heartbeatTransferNames, importHeartbeats } from './heartbeat-transfer.js';

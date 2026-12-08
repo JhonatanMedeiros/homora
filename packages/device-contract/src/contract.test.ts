@@ -220,3 +220,37 @@ it('accepts optional bounded capacity while older answers remain readable', () =
     })?.capacity,
   ).toBeUndefined();
 });
+
+it('reads an optional heartbeat summary without exposing extra fields', () => {
+  const status = parseDeviceStatus({
+    ...current(),
+    features: ['heartbeats'],
+    heartbeatsTruncated: false,
+    heartbeats: [
+      {
+        id: 9,
+        serviceId: 1,
+        name: 'Backup',
+        status: 'unavailable',
+        maintenance: false,
+        lastCheckedAt: null,
+        manuallyResolved: true,
+        token: 'never-returned',
+        message: 'private',
+      },
+    ],
+  });
+  expect(status?.heartbeats).toEqual([
+    {
+      id: 9,
+      serviceId: 1,
+      name: 'Backup',
+      status: 'unavailable',
+      maintenance: false,
+      lastCheckedAt: null,
+      manuallyResolved: true,
+    },
+  ]);
+  expect(status?.features).toContain('heartbeats');
+  expect(parseDeviceStatus(fixture('status-v0.8'))?.heartbeats).toBeUndefined();
+});

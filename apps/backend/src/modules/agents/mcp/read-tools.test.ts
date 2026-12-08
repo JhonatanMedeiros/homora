@@ -63,6 +63,7 @@ it('refuses each new read without its scope', async () => {
   const calls = [
     ['search', { query: 'a' }],
     ['get_monitoring_coverage', {}],
+    ['list_heartbeats', {}],
     ['get_service_insights', { serviceId: 1 }],
     ['get_onboarding_status', {}],
     ['get_homora_version', {}],
@@ -188,4 +189,18 @@ it('points monitoring widgets to the equivalent tools and does not fetch externa
     arguments: { pageWidgetId: 999 },
   });
   expect(text(missing)).toContain('widget-not-found');
+});
+
+it('exposes only scoped heartbeat summaries, never event text or token hashes', async () => {
+  const f = fixture();
+  f.db.exec(`INSERT INTO monitors(id,name,check_type) VALUES(50,'Archive','heartbeat');
+    INSERT INTO heartbeats(monitor_id,schedule,timezone,tolerance_ms,token_hash,activated_at,evaluated_at,next_at)
+      VALUES(50,'{}','UTC',0,'secret-hash-canary',0,0,1000);
+    INSERT INTO heartbeat_events(monitor_id,event_id,fingerprint,type,message,received_at,occurred_at)
+      VALUES(50,'e','hash','signal','private-message-canary',10,10);`);
+  const reader = await f.client(['probes:read']);
+  const response = text(await reader.callTool({ name: 'list_heartbeats' }));
+  expect(response).toContain('Archive');
+  expect(response).not.toContain('secret-hash-canary');
+  expect(response).not.toContain('private-message-canary');
 });

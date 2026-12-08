@@ -93,6 +93,37 @@ describe('request logging and the error handler', () => {
     }
   });
 
+  it('keeps heartbeat credentials and event messages out of request logs', async () => {
+    const { log, app, cookie, close } = await setup();
+    try {
+      const created = await app.inject({
+        method: 'POST',
+        url: '/api/heartbeats',
+        headers: { cookie, origin: 'http://localhost:5173' },
+        payload: {
+          name: 'Backup',
+          schedule: { kind: 'interval', intervalMs: 60_000, anchor: 0 },
+          toleranceMs: 1_000,
+          maxRuntimeMs: null,
+        },
+      });
+      expect(created.statusCode).toBe(201);
+      const { heartbeat, token } = created.json() as { heartbeat: { id: number }; token: string };
+      const sent = await app.inject({
+        method: 'POST',
+        url: `/api/heartbeats/${heartbeat.id}/events?ignored=synthetic-query-canary`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: { type: 'signal', eventId: 'one', message: 'synthetic-message-canary' },
+      });
+      expect(sent.statusCode).toBe(200);
+      expect(log.text()).not.toContain(token);
+      expect(log.text()).not.toContain('synthetic-message-canary');
+      expect(log.text()).not.toContain('synthetic-query-canary');
+    } finally {
+      await close();
+    }
+  });
+
   it('never writes cookies, Authorization, tokens, passwords or secrets to the log', async () => {
     const { log, app, cookie, close } = await setup();
     app.post('/api/leaky', { config: { access: 'session' } }, async (request) => {

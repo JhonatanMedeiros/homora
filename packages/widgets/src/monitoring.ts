@@ -32,6 +32,7 @@ export type MonitoringProblem = {
   reason: string | null;
   httpStatus: number | null;
   isService: boolean;
+  isHeartbeat?: boolean;
 };
 export type MonitoringProblems = {
   generatedAt: number;
@@ -49,6 +50,7 @@ export type MonitoringIncident = {
   reason: MonitoringIncidentReason;
   httpStatus: number | null;
   hasService: boolean;
+  isHeartbeat?: boolean;
 };
 export const monitoringIncidentReasons = [
   'destination-blocked',
@@ -82,6 +84,7 @@ export type MonitoringAvailabilityTarget = {
   id: number;
   name: string;
   isService: boolean;
+  isHeartbeat?: boolean;
   state: MonitoringState;
   lastAttempt: number | null;
   stale: boolean;
@@ -149,6 +152,7 @@ export type MonitoringMaintenance = {
     startsAt: number;
     endsAt: number;
     hasService: boolean;
+    isHeartbeat?: boolean;
   }[];
   total: number;
 };

@@ -12,12 +12,14 @@ function withPreviousSchema(seed: (db: Db) => void, check: (db: Db) => void) {
     const previous = createDatabase(path);
     const db = getSqliteHandle(previous.db);
     db.exec(`DELETE FROM page_widgets WHERE type='summary-capacity';
-      DELETE FROM __drizzle_migrations WHERE created_at=(SELECT MAX(created_at) FROM __drizzle_migrations);`);
+      DROP TABLE heartbeat_event_order; DROP TABLE heartbeat_events; DROP TABLE heartbeat_conditions;
+      DROP TABLE heartbeat_episodes; DROP TABLE heartbeat_occurrences; DROP TABLE heartbeat_runs; DROP TABLE heartbeats;
+      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 1);`);
     seed(db);
     previous.close();
     const upgraded = createDatabase(path);
     try {
-      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(upgraded.migrations.appliedNow).toBe(2);
       const sqlite = getSqliteHandle(upgraded.db);
       check(sqlite);
       expect(sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);

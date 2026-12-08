@@ -17,6 +17,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'availabilityWidget.range.30d': '30 dias',
   'availabilityWidget.kind.service': 'Serviço',
   'availabilityWidget.kind.probe': 'Sonda',
+  'availabilityWidget.kind.heartbeat': 'Heartbeat',
+  'availabilityWidget.passive': 'O percentual de disponibilidade não é calculado para heartbeats.',
   'availabilityWidget.unconfigured':
     'Selecione um serviço ou sonda monitorado para ver a disponibilidade.',
   'availabilityWidget.loading': 'Carregando disponibilidade',
@@ -35,6 +37,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'availabilityWidget.reconfigured':
     'Verificações anteriores à última mudança de configuração são excluídas.',
   'availabilityWidget.openService': 'Abrir detalhes de {name}',
+  'availabilityWidget.openHeartbeat': 'Abrir heartbeats para {name}',
   'availabilityWidget.openProbe': 'Abrir sondas para {name}',
   'availabilityWidget.barLabel':
     'Disponibilidade de {name} em {range}: {pct}, {up} ok, {down} falhas',

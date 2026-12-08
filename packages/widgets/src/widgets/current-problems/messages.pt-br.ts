@@ -19,6 +19,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'problems.observed': 'Observado {time}',
   'problems.latency': 'Latência de {latency} ms acima do limite',
   'problems.open': '{name}, {state}, {time}, abrir detalhes',
+  'problems.openHeartbeat': '{name}, {state}, {time}, abrir heartbeats',
   'problems.openProbe': '{name}, {state}, {time}, abrir sondas',
   'problems.now': 'início desconhecido',
   'problems.stale': 'Leitura de {time}',

@@ -29,6 +29,7 @@ import {
   type PortableSummaryItem,
   type PortableSummaryLayout,
   type PortableWidget,
+  type PortableHeartbeat,
   summaryWidgetKey,
 } from './transfer/index.js';
 
@@ -53,6 +54,7 @@ type Group = {
 
 export function createConfigurationTransfer({
   sqlite,
+  heartbeatTransfer,
   transaction,
   selectServices,
   selectGroups,
@@ -65,6 +67,14 @@ export function createConfigurationTransfer({
   ensureType,
 }: {
   sqlite: DatabaseSync;
+  heartbeatTransfer: {
+    names: () => string[];
+    import: (
+      items: readonly PortableHeartbeat[],
+      plan: readonly { status: 'new' | 'duplicate' }[],
+      now: number,
+    ) => number;
+  };
   transaction: <T>(work: () => T) => T;
   selectServices: () => ServiceRow[];
   selectGroups: () => Group[];
@@ -277,6 +287,7 @@ export function createConfigurationTransfer({
       return {
         version: version(),
         plan: planImport(parsed, {
+          heartbeats: heartbeatTransfer.names(),
           widgetCount: widgetCount(),
           summaryWidgets: summaryState(parsed).keep,
           groups: selectGroups().map((group) => group.name),
@@ -303,7 +314,13 @@ export function createConfigurationTransfer({
       },
     ):
       | { status: 'stale' }
-      | { status: 'applied'; plan: ImportPlan; created: number; widgetsCreated: number } {
+      | {
+          status: 'applied';
+          plan: ImportPlan;
+          created: number;
+          widgetsCreated: number;
+          heartbeatsCreated: number;
+        } {
       return transaction(() => {
         const current = version();
         if (
@@ -320,6 +337,7 @@ export function createConfigurationTransfer({
         // Which pages hand their Summary over to the file is decided before anything is added.
         const summary = summaryState(parsed, options.pageId);
         const plan = planImport(parsed, {
+          heartbeats: heartbeatTransfer.names(),
           summaryWidgets: summary.keep,
           widgetCount: widgetCount(),
           groups: selectGroups().map((group) => group.name),
@@ -474,8 +492,13 @@ export function createConfigurationTransfer({
           });
           layoutsApplied += 1;
         }
-        if (created || widgetsCreated || layoutsApplied) bumpVersion();
-        return { status: 'applied' as const, plan, created, widgetsCreated };
+        const heartbeatsCreated = heartbeatTransfer.import(
+          parsed.document.heartbeats ?? [],
+          plan.heartbeats ?? [],
+          Date.now(),
+        );
+        if (created || widgetsCreated || layoutsApplied || heartbeatsCreated) bumpVersion();
+        return { status: 'applied' as const, plan, created, widgetsCreated, heartbeatsCreated };
       });
     },
   };

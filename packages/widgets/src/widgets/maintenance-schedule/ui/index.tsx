@@ -64,14 +64,24 @@ export function MaintenanceContent({ reading }: { reading: MaintenanceReading })
             );
             const start = t('maintenance.start', { time: format.format(item.startsAt) });
             const end = t('maintenance.end', { time: format.format(item.endsAt) });
-            const action = t(item.hasService ? 'maintenance.open' : 'maintenance.openProbe');
+            const action = t(
+              item.isHeartbeat
+                ? 'maintenance.openHeartbeat'
+                : item.hasService
+                  ? 'maintenance.open'
+                  : 'maintenance.openProbe',
+            );
             return (
               <li key={item.id}>
                 <Button
                   type="button"
                   variant="ghost"
                   disabled={!openMonitor}
-                  onClick={() => openMonitor?.(item.monitorId, item.hasService)}
+                  onClick={() =>
+                    item.isHeartbeat
+                      ? openMonitor?.(item.monitorId, item.hasService, true)
+                      : openMonitor?.(item.monitorId, item.hasService)
+                  }
                   aria-label={`${item.name}, ${item.hasService ? '' : `${t('maintenance.probe')}, `}${state}, ${start}, ${end}, ${action}`}
                   className="h-auto min-h-11 w-full justify-start whitespace-normal px-1 py-2 text-left"
                 >

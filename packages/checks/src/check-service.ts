@@ -34,7 +34,11 @@ export type StatusReason =
   | 'cert-expiring'
   /** Inside a scheduled maintenance window: not probed, not counted. */
   | 'maintenance'
-  | 'unchecked';
+  | 'unchecked'
+  | 'heartbeat-ok'
+  | 'heartbeat-missed'
+  | 'heartbeat-failed'
+  | 'heartbeat-runtime';
 
 export type ServiceStatus = {
   status: 'available' | 'unavailable' | 'unknown';

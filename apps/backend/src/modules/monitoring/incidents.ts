@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { and, asc, desc, eq, inArray, isNull, lt, or, gte, sql } from 'drizzle-orm';
 import {
   appSettings,
+  heartbeats,
   serviceIncidents,
   serviceMonitorSettings,
   services as serviceTable,
@@ -341,7 +342,7 @@ export function createIncidentStore(
      * Measured outages of the cards that are open or touch the period: open ones first, then the
      * newest. The device contract has no reported incidents yet.
      */
-    ofCardsSince(since: number, limit: number): Incident[] {
+    ofCardsSince(since: number, limit: number, includeHeartbeats = false): Incident[] {
       return orm
         .select()
         .from(serviceIncidents)
@@ -349,9 +350,17 @@ export function createIncidentStore(
           and(
             or(isNull(serviceIncidents.endedAt), gte(serviceIncidents.endedAt, since)),
             automatic,
-            inArray(
-              serviceIncidents.serviceId,
-              orm.select({ id: serviceTable.id }).from(serviceTable),
+            or(
+              inArray(
+                serviceIncidents.serviceId,
+                orm.select({ id: serviceTable.id }).from(serviceTable),
+              ),
+              includeHeartbeats
+                ? inArray(
+                    serviceIncidents.serviceId,
+                    orm.select({ id: heartbeats.monitorId }).from(heartbeats),
+                  )
+                : undefined,
             ),
           ),
         )

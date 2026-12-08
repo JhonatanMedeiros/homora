@@ -9,6 +9,7 @@ import { resolveWidget } from '@homora/integrations';
 import type { ImportPlan, ParsedImport } from './types.js';
 
 type Existing = {
+  heartbeats?: string[];
   groups: string[];
   services: { category: string; url: string; alias?: string | null }[];
   pages?: string[];
@@ -32,6 +33,21 @@ export const summaryWidgetKey = (
 
 export function planImport(parsed: ParsedImport, existing: Existing): ImportPlan {
   const issues = [...parsed.issues];
+  const knownHeartbeats = new Set(
+    (existing.heartbeats ?? []).map((name) => name.toLocaleLowerCase()),
+  );
+  const plannedHeartbeats = parsed.document.heartbeats?.map((heartbeat, index) => {
+    const key = heartbeat.name.toLocaleLowerCase();
+    const duplicate = knownHeartbeats.has(key);
+    if (duplicate)
+      issues.push({
+        path: `heartbeats[${index}]`,
+        code: 'heartbeat-duplicate',
+        severity: 'warning',
+      });
+    knownHeartbeats.add(key);
+    return { name: heartbeat.name, status: duplicate ? ('duplicate' as const) : ('new' as const) };
+  });
   const knownGroups = new Set(existing.groups);
   const seenGroups = new Set<string>();
   const existingKeys = new Set(existing.services.map((s) => `${s.category}\n${s.url}`));
@@ -90,6 +106,22 @@ export function planImport(parsed: ParsedImport, existing: Existing): ImportPlan
       });
     });
   });
+  parsed.document.heartbeats?.forEach((heartbeat, index) => {
+    if (!heartbeat.service || plannedHeartbeats?.[index]?.status !== 'new') return;
+    const { category, url } = heartbeat.service;
+    const matchingExisting = existing.services.filter(
+      (service) => service.category === category && service.url === url,
+    ).length;
+    const willCreate = services.some(
+      (service) => service.group === category && service.url === url && service.status === 'new',
+    );
+    if (matchingExisting + Number(willCreate) !== 1)
+      issues.push({
+        path: `heartbeats[${index}].service`,
+        code: 'heartbeat-service-missing',
+        severity: 'warning',
+      });
+  });
   let remainingWidgets = Math.max(0, MAX_PAGE_WIDGETS - (existing.widgetCount ?? 0));
   const widgets = (parsed.document.widgets ?? []).map((widget, index) => {
     const portable = isPortableWidget(resolveWidget(widget.type));
@@ -110,12 +142,19 @@ export function planImport(parsed: ParsedImport, existing: Existing): ImportPlan
     };
   });
   return {
+    ...(plannedHeartbeats ? { heartbeats: plannedHeartbeats } : {}),
     widgets,
     groups,
     pages,
     services,
     issues,
     summary: {
+      ...(plannedHeartbeats
+        ? {
+            newHeartbeats: plannedHeartbeats.filter((heartbeat) => heartbeat.status === 'new')
+              .length,
+          }
+        : {}),
       newGroups: groups.filter((g) => g.status === 'new').length,
       newPages: pages.filter((page) => page.status === 'new').length,
       newWidgets: widgets.filter((widget) => widget.status === 'new').length,

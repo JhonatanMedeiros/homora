@@ -4,6 +4,7 @@ import {
   isOpenableUrl,
   type Availability,
   type DeviceServiceStatus,
+  type DeviceHeartbeat,
   type DeviceStatus,
   type DeviceCapacity,
 } from '@homora/device-contract';
@@ -24,6 +25,7 @@ type Card = {
 };
 
 export type DeviceStatusSources = {
+  heartbeats?: { items: DeviceHeartbeat[]; truncated: boolean };
   /** Whether any source of hosts or containers is set up. */
   hosts: boolean;
   capacity?: DeviceCapacity;
@@ -70,6 +72,11 @@ function withinLimit(status: DeviceStatus): DeviceStatus {
     if (Buffer.byteLength(JSON.stringify(result)) <= DEVICE_STATUS_MAX_BYTES) break;
     for (const service of result.services) Object.assign(service, without);
   }
+  if (
+    Buffer.byteLength(JSON.stringify(result)) > DEVICE_STATUS_MAX_BYTES &&
+    result.heartbeats?.length
+  )
+    Object.assign(result, { heartbeats: [], heartbeatsTruncated: true });
   return result;
 }
 
@@ -126,9 +133,11 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
     features: DEVICE_FEATURES.filter((feature) =>
       feature === 'hosts'
         ? sources.hosts
-        : feature === 'capacity'
-          ? (sources.capacity?.items.length ?? 0) > 0
-          : true,
+        : feature === 'heartbeats'
+          ? sources.heartbeats !== undefined
+          : feature === 'capacity'
+            ? (sources.capacity?.items.length ?? 0) > 0
+            : true,
     ),
     ...(sources.capacity?.items.length ? { capacity: sources.capacity } : {}),
     summary: {
@@ -140,5 +149,8 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
     },
     groups: groups.map(({ id, name }) => ({ id, name })),
     services: rows,
+    ...(sources.heartbeats
+      ? { heartbeats: sources.heartbeats.items, heartbeatsTruncated: sources.heartbeats.truncated }
+      : {}),
   });
 }

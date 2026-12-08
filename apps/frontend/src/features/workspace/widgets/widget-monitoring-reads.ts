@@ -13,6 +13,7 @@ import type {
 } from '@homora/widgets/ui';
 import {
   groups as groupRoutes,
+  heartbeatRoutes,
   pages as pageRoutes,
   probes as probeRoutes,
   services as serviceRoutes,
@@ -123,9 +124,10 @@ export function readCertificates(
 }
 
 export async function readTargets(signal: AbortSignal): Promise<MonitoringTargetOption[]> {
-  const [services, probes] = await Promise.all([
+  const [services, probes, heartbeats] = await Promise.all([
     api.request(serviceRoutes.list, { signal }),
     api.request(probeRoutes.list, { signal }),
+    api.request(heartbeatRoutes.list, { signal }),
   ]);
   const seen = new Set<string>();
   const items: MonitoringTargetOption[] = [];
@@ -139,6 +141,12 @@ export async function readTargets(signal: AbortSignal): Promise<MonitoringTarget
     if (!seen.has(probe.name)) {
       seen.add(probe.name);
       items.push({ name: probe.name, isService: false });
+    }
+  }
+  for (const heartbeat of heartbeats) {
+    if (!seen.has(heartbeat.name)) {
+      seen.add(heartbeat.name);
+      items.push({ name: heartbeat.name, isService: false, isHeartbeat: true });
     }
   }
   return items.sort((a, b) => a.name.localeCompare(b.name));

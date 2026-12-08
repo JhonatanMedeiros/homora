@@ -65,6 +65,7 @@ export function registerMcpCapabilitiesTool(
           scopes: ['services:read'],
         })),
         { name: 'list_probes', scopes: ['probes:read'] },
+        { name: 'list_heartbeats', scopes: ['probes:read'] },
         { name: 'propose_probe', scopes: ['probes:propose'] },
         { name: 'propose_acknowledgement', scopes: ['incidents:propose'] },
         {

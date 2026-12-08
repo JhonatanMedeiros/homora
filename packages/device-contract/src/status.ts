@@ -36,6 +36,7 @@ export const DEVICE_FEATURES = [
   'incidents',
   'hosts',
   'capacity',
+  'heartbeats',
 ] as const;
 export type DeviceFeature = (typeof DEVICE_FEATURES)[number];
 
@@ -75,6 +76,17 @@ export type DeviceServiceStatus = {
   links: DeviceLink[];
 };
 
+/** Passive monitor summary; no schedule, execution message or credential is sent. */
+export type DeviceHeartbeat = {
+  id: number;
+  serviceId?: number | null;
+  name: string;
+  status: Availability;
+  maintenance: boolean;
+  lastCheckedAt: string | null;
+  manuallyResolved: boolean;
+};
+
 export type DeviceStatus = {
   version: 1;
   generatedAt: string;
@@ -87,4 +99,7 @@ export type DeviceStatus = {
   services: DeviceServiceStatus[];
   /** Omitted by older servers and when capacity is not configured. */
   capacity?: DeviceCapacity;
+  /** Absent on older servers. */
+  heartbeats?: DeviceHeartbeat[];
+  heartbeatsTruncated?: boolean;
 };

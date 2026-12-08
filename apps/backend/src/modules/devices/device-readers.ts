@@ -1,7 +1,8 @@
 import type { ServiceStatus } from '@homora/shared';
 import { DEVICE_INCIDENT_DAYS, DEVICE_TIMELINE_LIMIT } from '@homora/device-contract';
-import type {
-  createIncidentStore,
+import {
+  deviceHeartbeatStates,
+  type createIncidentStore,
   createMaintenanceStore,
   createMeasurementGuard,
   createMonitorView,
@@ -55,6 +56,7 @@ async function readStatus(
   return deviceStatus({
     hosts: await deviceHosts.available(),
     capacity: deviceCapacity(deps.sqlite),
+    heartbeats: deviceHeartbeatStates(deps.sqlite, Date.now()),
     services: configuration.listServices(),
     groups: configuration.listGroups(),
     pages: configuration.listPages(),
@@ -80,10 +82,14 @@ export function createDeviceReaders(
       const now = Date.now();
       return deviceIncidents(
         {
-          services: configuration.listServices(),
+          services: [
+            ...configuration.listServices(),
+            ...deviceHeartbeatStates(deps.sqlite, now).items,
+          ],
           incidents: incidents.ofCardsSince(
             now - DEVICE_INCIDENT_DAYS * 24 * 3_600_000,
             DEVICE_TIMELINE_LIMIT + 1,
+            true,
           ),
           maintenance: deps.maintenance.upcoming(now),
         },

@@ -1,6 +1,7 @@
 import {
   DEVICE_FEATURES,
   type DeviceGroup,
+  type DeviceHeartbeat,
   type DeviceLink,
   type DeviceServiceStatus,
   type DeviceStatus,
@@ -76,6 +77,34 @@ function readService(value: unknown): DeviceServiceStatus | null {
   };
 }
 
+function readHeartbeat(value: unknown): DeviceHeartbeat[] {
+  if (!isObject(value)) return [];
+  const { id, name, status, maintenance, lastCheckedAt } = value;
+  if (
+    typeof id !== 'number' ||
+    typeof name !== 'string' ||
+    (status !== 'available' && status !== 'unavailable' && status !== 'unknown') ||
+    typeof maintenance !== 'boolean' ||
+    !isTime(lastCheckedAt)
+  )
+    return [];
+  return [
+    {
+      id,
+      name,
+      status,
+      maintenance,
+      lastCheckedAt,
+      ...(typeof value.serviceId === 'number' &&
+      Number.isSafeInteger(value.serviceId) &&
+      value.serviceId > 0
+        ? { serviceId: value.serviceId }
+        : {}),
+      manuallyResolved: value.manuallyResolved === true,
+    },
+  ];
+}
+
 /** Returns null when the answer is not the expected contract (wrong address or newer server). */
 export function parseDeviceStatus(value: unknown): DeviceStatus | null {
   if (!isObject(value) || value.version !== 1 || typeof value.generatedAt !== 'string') return null;
@@ -101,5 +130,11 @@ export function parseDeviceStatus(value: unknown): DeviceStatus | null {
     groups: listOf(value.groups).flatMap((entry) => readGroup(entry)),
     services,
     ...(capacity ? { capacity } : {}),
+    ...(Array.isArray(value.heartbeats)
+      ? {
+          heartbeats: value.heartbeats.flatMap(readHeartbeat),
+          heartbeatsTruncated: value.heartbeatsTruncated === true,
+        }
+      : {}),
   };
 }

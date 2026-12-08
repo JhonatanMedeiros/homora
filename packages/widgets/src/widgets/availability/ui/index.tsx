@@ -153,9 +153,17 @@ export function AvailabilityContent({
           type="button"
           variant="ghost"
           disabled={!openMonitor}
-          onClick={() => openMonitor?.(target.id, target.isService)}
+          onClick={() =>
+            target.isHeartbeat
+              ? openMonitor?.(target.id, target.isService, true)
+              : openMonitor?.(target.id, target.isService)
+          }
           aria-label={t(
-            target.isService ? 'availabilityWidget.openService' : 'availabilityWidget.openProbe',
+            target.isHeartbeat
+              ? 'availabilityWidget.openHeartbeat'
+              : target.isService
+                ? 'availabilityWidget.openService'
+                : 'availabilityWidget.openProbe',
             { name: target.name },
           )}
           className="h-auto min-h-11 justify-start whitespace-normal px-1 py-1 text-left"
@@ -164,9 +172,11 @@ export function AvailabilityContent({
             <span className="break-words font-medium">{target.name}</span>
             <Badge variant="outline">
               {t(
-                target.isService
-                  ? 'availabilityWidget.kind.service'
-                  : 'availabilityWidget.kind.probe',
+                target.isHeartbeat
+                  ? 'availabilityWidget.kind.heartbeat'
+                  : target.isService
+                    ? 'availabilityWidget.kind.service'
+                    : 'availabilityWidget.kind.probe',
               )}
             </Badge>
             <Badge variant={stateBadgeVariant(target.state)}>
@@ -181,57 +191,65 @@ export function AvailabilityContent({
             wide ? 'shrink-0 text-right' : 'justify-between',
           )}
         >
-          {pctText === null ? (
+          {target.isHeartbeat ? null : pctText === null ? (
             <span className="text-sm font-medium text-muted-foreground">
               {t('availabilityWidget.insufficientData')}
             </span>
           ) : (
             <span className="text-2xl font-semibold tabular-nums tracking-tight">{pctText}</span>
           )}
-          <span className="text-xs text-muted-foreground">{rangeLabel}</span>
+          {!target.isHeartbeat && (
+            <span className="text-xs text-muted-foreground">{rangeLabel}</span>
+          )}
         </div>
       </div>
 
-      <div
-        role="img"
-        aria-label={barLabel}
-        className={cn(
-          'flex w-full items-stretch gap-px overflow-hidden rounded-sm',
-          wide ? 'h-6' : 'h-4',
-        )}
-      >
-        {target.buckets.map((bucket) => (
-          <span
-            key={bucket.start}
-            className={cn('min-w-[2px] flex-1', bucketClass(bucket.status))}
-          />
-        ))}
-      </div>
+      {target.isHeartbeat ? (
+        <p className="text-xs text-muted-foreground">{t('availabilityWidget.passive')}</p>
+      ) : (
+        <>
+          <div
+            role="img"
+            aria-label={barLabel}
+            className={cn(
+              'flex w-full items-stretch gap-px overflow-hidden rounded-sm',
+              wide ? 'h-6' : 'h-4',
+            )}
+          >
+            {target.buckets.map((bucket) => (
+              <span
+                key={bucket.start}
+                className={cn('min-w-[2px] flex-1', bucketClass(bucket.status))}
+              />
+            ))}
+          </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        {pctText === null ? (
-          <span>
-            {t('availabilityWidget.insufficientDataDetail', {
-              counted: numberFormat.format(counted),
-              min: numberFormat.format(target.minChecks),
-            })}
-          </span>
-        ) : (
-          <span>
-            {t('availabilityWidget.checksSummary', {
-              up: numberFormat.format(target.upChecks),
-              down: numberFormat.format(target.downChecks),
-            })}
-          </span>
-        )}
-        {target.unknownChecks > 0 && (
-          <span>
-            {t('availabilityWidget.excludedChecks', {
-              count: numberFormat.format(target.unknownChecks),
-            })}
-          </span>
-        )}
-      </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {pctText === null ? (
+              <span>
+                {t('availabilityWidget.insufficientDataDetail', {
+                  counted: numberFormat.format(counted),
+                  min: numberFormat.format(target.minChecks),
+                })}
+              </span>
+            ) : (
+              <span>
+                {t('availabilityWidget.checksSummary', {
+                  up: numberFormat.format(target.upChecks),
+                  down: numberFormat.format(target.downChecks),
+                })}
+              </span>
+            )}
+            {target.unknownChecks > 0 && (
+              <span>
+                {t('availabilityWidget.excludedChecks', {
+                  count: numberFormat.format(target.unknownChecks),
+                })}
+              </span>
+            )}
+          </div>
+        </>
+      )}
 
       {target.reconfigured && (
         <p className="text-xs text-muted-foreground">{t('availabilityWidget.reconfigured')}</p>

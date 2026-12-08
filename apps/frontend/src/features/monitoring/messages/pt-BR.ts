@@ -6,6 +6,7 @@ import { ptBR as status } from './status.pt-br';
 import { ptBR as serviceDetail } from './service-detail.pt-br';
 import { ptBR as incidentUpdates } from './incident-updates.pt-br';
 import { ptBR as probes } from './probes.pt-br';
+import { ptBR as heartbeats } from './heartbeats';
 
 /** The text of the monitoring domain in Brazilian Portuguese, with exactly the English keys. */
 export const ptBR: Record<keyof typeof en, string> = {
@@ -16,4 +17,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...serviceDetail,
   ...incidentUpdates,
   ...probes,
+  ...heartbeats,
 };

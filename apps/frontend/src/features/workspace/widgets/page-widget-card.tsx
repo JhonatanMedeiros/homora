@@ -52,7 +52,7 @@ export function PageWidgetCard({
   /** Whether the content has room for its wide form. */
   wide?: boolean;
   groups: { name: string; pageId: number | null }[];
-  openMonitor?: (id: number, hasService: boolean) => void;
+  openMonitor?: (id: number, hasService: boolean, isHeartbeat?: boolean) => void;
   showHidden: boolean;
   visibilityNow: Date;
   dragId: number | null;

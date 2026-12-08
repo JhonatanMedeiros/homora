@@ -97,6 +97,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
         return;
       }
       reset();
+      if (body.heartbeatsCreated)
+        toast.success(t('transfer.heartbeatsDone', { count: body.heartbeatsCreated }));
       toast.success(
         body.widgetsCreated
           ? t('pageWidgets.importDone', { cards: body.created ?? 0, widgets: body.widgetsCreated })
@@ -115,7 +117,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
   const hasChanges = preview
     ? preview.plan.summary.newServices +
         preview.plan.summary.newGroups +
-        preview.plan.summary.newWidgets >
+        preview.plan.summary.newWidgets +
+        (preview.plan.summary.newHeartbeats ?? 0) >
       0
     : false;
 

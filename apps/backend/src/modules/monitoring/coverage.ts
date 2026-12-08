@@ -4,6 +4,7 @@ import { services as serviceTable, syncDatabase } from '@homora/db';
 import { CHECK_INTERVAL_DEFAULT, periodicEvidenceFreshness } from '@homora/shared';
 import { createMonitoringSource } from './service-source.js';
 import { createObservationStore } from './observations.js';
+import { deviceHeartbeatStates } from './heartbeat-projection.js';
 
 const cardIds = (db: DatabaseSync) =>
   new Set(
@@ -56,10 +57,35 @@ export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
       },
     ];
   });
+  const heartbeats = passiveHeartbeatCoverage(db, now);
+  const all = [...items, ...heartbeats.items];
   return {
     evaluatedAt: new Date(now).toISOString(),
-    total: targets.length,
-    truncated: items.length > 100,
-    items: items.slice(0, 100),
+    total: targets.length + heartbeats.total,
+    truncated: all.length > 100 || heartbeats.truncated,
+    items: all.slice(0, 100),
   };
+}
+
+function passiveHeartbeatCoverage(db: DatabaseSync, now: number) {
+  const heartbeats = deviceHeartbeatStates(db, now);
+  const items = heartbeats.items.flatMap((heartbeat) => {
+    const reason = heartbeat.maintenance
+      ? ('maintenance' as const)
+      : heartbeat.status === 'unknown'
+        ? ('unknown' as const)
+        : null;
+    return reason
+      ? [
+          {
+            id: heartbeat.id,
+            kind: 'probe' as const,
+            reason,
+            observedAt: heartbeat.lastCheckedAt,
+            link: '/manage/heartbeats',
+          },
+        ]
+      : [];
+  });
+  return { ...heartbeats, items };
 }

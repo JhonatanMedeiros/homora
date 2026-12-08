@@ -54,7 +54,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
               </Button>
               <Button type="button" disabled={busy || !hasChanges} onClick={() => void apply()}>
                 {hasChanges
-                  ? `${t('transfer.apply')} (${preview.plan.summary.newServices + preview.plan.summary.newWidgets})`
+                  ? `${t('transfer.apply')} (${preview.plan.summary.newServices + preview.plan.summary.newWidgets + (preview.plan.summary.newHeartbeats ?? 0)})`
                   : t('transfer.nothingToImport')}
               </Button>
             </CardFooter>

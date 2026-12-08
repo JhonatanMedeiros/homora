@@ -33,6 +33,10 @@ describe('notification text', () => {
       'cert-expiring': true,
       maintenance: true,
       unchecked: true,
+      'heartbeat-ok': true,
+      'heartbeat-missed': true,
+      'heartbeat-failed': true,
+      'heartbeat-runtime': true,
     };
     for (const reason of Object.keys(reasons) as ServiceStatus['reason'][]) {
       for (const [locale, translations] of [

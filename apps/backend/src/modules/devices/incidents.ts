@@ -22,7 +22,7 @@ export function deviceIncidents(
   now: number = Date.now(),
 ): DeviceIncidents {
   const names = new Map(services.map(({ id, name }) => [id, name]));
-  /** Only cards are shown to a device, so anything else is left out. */
+  /** Only named card and heartbeat targets are shown to a device. */
   const named = <T extends { serviceId: number }>(items: readonly T[]) =>
     items.flatMap((item) => {
       const serviceName = names.get(item.serviceId);

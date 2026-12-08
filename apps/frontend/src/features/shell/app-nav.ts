@@ -4,6 +4,7 @@ import {
   Bot,
   CalendarClock,
   House,
+  HeartPulse,
   LayoutGrid,
   Radar,
   Server,
@@ -17,6 +18,7 @@ export type Tab =
   | 'services'
   | 'maintenance'
   | 'probes'
+  | 'heartbeats'
   | 'integrations'
   | 'agents'
   | 'activity'
@@ -35,6 +37,7 @@ export const navItems: NavItem[] = [
   { id: 'map', label: 'nav.map', icon: Waypoints },
   { id: 'maintenance', label: 'nav.maintenance', icon: CalendarClock },
   { id: 'probes', label: 'nav.probes', icon: Radar },
+  { id: 'heartbeats', label: 'nav.heartbeats', icon: HeartPulse },
   { id: 'integrations', label: 'nav.integrations', icon: Server },
   { id: 'agents', label: 'nav.agents', icon: Bot },
   { id: 'activity', label: 'nav.activity', icon: Activity },
@@ -49,6 +52,7 @@ export const railItems = pick([
   'services',
   'map',
   'probes',
+  'heartbeats',
   'integrations',
   'agents',
   'activity',
@@ -61,6 +65,7 @@ export const moreNavItems = pick([
   'maintenance',
   'map',
   'probes',
+  'heartbeats',
   'integrations',
   'activity',
   'settings',

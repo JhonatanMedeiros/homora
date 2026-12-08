@@ -21,4 +21,5 @@ export const en = {
   'problems.now': 'start time unavailable',
   'problems.stale': 'Reading from {time}',
   'problems.lastCheck': 'Last check {time}',
+  'problems.openHeartbeat': '{name}, {state}, {time}, open heartbeats',
 } as const;

@@ -9,6 +9,8 @@ import {
   type OpenTarget,
   type PortableCapacity,
 } from '@homora/shared';
+import type { PortableHeartbeat } from '@homora/contracts';
+export type { PortableHeartbeat } from '@homora/contracts';
 
 export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode };
 
@@ -19,8 +21,8 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings. Older versions remain readable;
  * version 1 groups go to the first page.
  */
-export const TRANSFER_VERSION = 8;
-export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8];
+export const TRANSFER_VERSION = 9;
+export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;
 /**
@@ -78,7 +80,9 @@ export type PortableSummaryLayout = {
   desktop?: PortableSummaryItem[];
   phone?: PortableSummaryItem[];
 };
+
 export type ImportDocument = {
+  heartbeats?: PortableHeartbeat[];
   groups: ImportedGroup[];
   capacity?: PortableCapacity[];
   pages?: string[];
@@ -94,6 +98,7 @@ export type ParsedImport = { document: ImportDocument; issues: ImportIssue[] };
 /** Instance look and feel that travels in an export. The background picture does not. */
 export type ExportedSettings = {
   capacity?: PortableCapacity[];
+  heartbeats?: PortableHeartbeat[];
   appearance?: Appearance;
   customCss?: { enabled: boolean; css: string };
 };

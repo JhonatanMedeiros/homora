@@ -23,6 +23,7 @@ export function MaintenanceDialog({
   services,
   onOpenChange,
   onScheduled,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   serviceId: number;
@@ -30,13 +31,14 @@ export function MaintenanceDialog({
   services?: Pick<Service, 'id' | 'name'>[];
   onOpenChange: (open: boolean) => void;
   onScheduled: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const { start, setStart, end, setEnd, note, setNote, error, saving, submit, startsAt, endsAt } =
     useMaintenanceForm({ serviceId, onScheduled, onOpenChange });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('maint.dialog.title')}</DialogTitle>
           <DialogDescription>

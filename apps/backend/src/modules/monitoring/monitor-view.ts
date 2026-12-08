@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { heartbeatStates } from './heartbeat-projection.js';
 import { z } from 'zod';
 import { isDegraded, PROBES_GROUP } from '@homora/shared';
 import type { ServiceStatus } from './monitor.js';
@@ -215,6 +216,7 @@ type PictureContext = {
   audience: MonitorAudience;
   listed: Record<number, ListedState> | null;
   observed: Map<number, ListedState>;
+  heartbeat: Map<number, ListedState>;
   limits: Map<number, { degradedLatencyMs: number | null }>;
   open: ReturnType<Incidents['open']>;
   windows: Set<number>;
@@ -422,7 +424,9 @@ function attachCheck(picture: MonitorView, row: CheckIdentity) {
 }
 
 function toPicture(row: CheckIdentity, context: PictureContext): MonitorView {
-  const state = toState(context.listed?.[row.id] ?? context.observed.get(row.id));
+  const state = toState(
+    context.heartbeat.get(row.id) ?? context.listed?.[row.id] ?? context.observed.get(row.id),
+  );
   const series = context.chart?.(row.id);
   const picture: MonitorView = {
     id: row.id,
@@ -443,6 +447,7 @@ function toPicture(row: CheckIdentity, context: PictureContext): MonitorView {
 }
 
 function listMonitors(
+  db: DatabaseSync,
   sql: Sql,
   deps: MonitorViewDeps,
   options: MonitorListOptions,
@@ -456,6 +461,10 @@ function listMonitors(
     audience,
     listed,
     observed: observedStates(listed, deps, now),
+    heartbeat:
+      options.roster && !options.roster.some((row) => row.checkType === 'heartbeat')
+        ? new Map()
+        : heartbeatStates(db, now),
     limits: limitsOf(sql, audience),
     open: deps.incidents.open(),
     windows: windowsOf(audience, deps.maintenance, now),
@@ -480,7 +489,7 @@ export function createMonitorView(db: DatabaseSync, deps: MonitorViewDeps) {
   const sql = statementCache(db);
   return {
     list(options: MonitorListOptions): MonitorViewList {
-      return listMonitors(sql, deps, options);
+      return listMonitors(db, sql, deps, options);
     },
   };
 }
