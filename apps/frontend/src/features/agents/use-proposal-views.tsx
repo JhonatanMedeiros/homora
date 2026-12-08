@@ -42,6 +42,7 @@ export function useProposalViews({
   const approveMany = async (ids: string[]) => {
     let approved = 0;
     for (const id of ids) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- approved in order, stopping at the first failure
       if (!(await review(id, true, false, true))) break;
       approved += 1;
     }

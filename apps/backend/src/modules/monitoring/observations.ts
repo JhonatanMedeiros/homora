@@ -272,6 +272,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         const result: Record<number, UptimeSummary> = {};
         for (let i = 0; i < rows.length; i += UPTIME_SLICE) {
           for (const row of rows.slice(i, i + UPTIME_SLICE)) result[row.id] = summarize(row);
+          // oxlint-disable-next-line eslint/no-await-in-loop -- yields to the event loop between slices
           await new Promise<void>((resolve) => {
             setImmediate(resolve);
           });

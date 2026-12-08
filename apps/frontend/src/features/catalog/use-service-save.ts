@@ -106,10 +106,12 @@ export function useServiceSave({
           onTagsSaved?.();
         }
         for (const id of depAdded) {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- writes in order, so a failure stops the rest
           const failure = await deps.add(savedId, id);
           if (failure) throw new Error(failure);
         }
         for (const id of depRemoved) {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- writes in order, so a failure stops the rest
           const failure = await deps.remove(savedId, id);
           if (failure) throw new Error(failure);
         }
