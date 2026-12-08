@@ -47,13 +47,16 @@ async function save(change: { dismissed?: boolean; skipped?: OnboardingStepId[] 
   );
 }
 
-/** The checklist state, fetched again each time a screen that shows it opens. */
-export function useOnboarding() {
+/**
+ * The checklist state, fetched again each time a screen that shows it opens. A part of a screen
+ * that already did so passes `reuse`.
+ */
+export function useOnboarding({ reuse = false } = {}) {
   const current = useSyncExternalStore(subscribe, () => state);
   const known = useSyncExternalStore(subscribe, () => settled);
   useEffect(() => {
-    void refreshOnboarding();
-  }, []);
+    if (!reuse || !state) void refreshOnboarding();
+  }, [reuse]);
   const skipped = current?.steps.filter((step) => step.skipped).map((step) => step.id) ?? [];
   return {
     state: current,

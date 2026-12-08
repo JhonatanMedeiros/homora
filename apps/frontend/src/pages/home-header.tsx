@@ -49,7 +49,7 @@ export function HomeHeader({
         onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
       />
       <StaleStatusAlert data={data} />
-      {ready && setupKnown && <OnboardingCard navigate={navigate} />}
+      {ready && setupKnown && <OnboardingCard navigate={navigate} alreadyRead />}
       {data.loadError && (
         <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
       )}

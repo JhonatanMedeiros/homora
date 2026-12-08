@@ -19,6 +19,7 @@ import {
   widgetSources,
 } from '@homora/contracts';
 import { api } from '@/lib/api-client';
+import { shareApi } from '@/lib/server-state';
 
 const monitoring = widgetSources.monitoring;
 /** A monitoring source that cannot be read reads as unavailable, whatever the cause. */
@@ -36,8 +37,8 @@ export function readSummary(groups: number[], pages: number[], signal: AbortSign
 }
 export async function readScopes(signal: AbortSignal) {
   const [groups, pages] = await Promise.all([
-    api.request(groupRoutes.list, { signal }),
-    api.request(pageRoutes.list, { signal }),
+    shareApi(groupRoutes.list, signal),
+    shareApi(pageRoutes.list, signal),
   ]);
   return { groups, pages };
 }

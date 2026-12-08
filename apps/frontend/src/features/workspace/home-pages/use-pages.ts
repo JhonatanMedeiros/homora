@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { pages as pageRoutes, type PageView } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api, apiErrorText } from '@/lib/api-client';
+import { setApiData } from '@/lib/server-state';
 
 export type PageRow = PageView;
 
@@ -11,7 +12,9 @@ async function mutatePages(
   onPages?: (next: PageRow[]) => void,
 ): Promise<string | null> {
   try {
-    onPages?.(await write);
+    const next = await write;
+    setApiData(pageRoutes.list, undefined, () => next);
+    onPages?.(next);
     return null;
   } catch (error) {
     return apiErrorText(error, t('pages.saveFailed'));

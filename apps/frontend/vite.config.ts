@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { BRAND_ICON_NAMES } from '@homora/icons';
-import { preloadLocale } from './vite-preload-locale';
+import { preloadStartup } from './vite-preload-startup';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const parsePort = (value: string | undefined, fallback: number) => {
   const port = value === undefined ? fallback : Number(value);
@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      preloadLocale(),
+      preloadStartup(),
       {
         name: 'homora-brand-icons',
         apply: 'build',

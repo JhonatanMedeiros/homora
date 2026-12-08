@@ -8,9 +8,53 @@
     <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Homora</title>
+    <!-- The theme is chosen before the first paint, the way `src/hooks/use-theme.ts` does. -->
+    <script>
+      try {
+        var saved = localStorage.getItem('homora-theme');
+        var theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {}
+    </script>
+    <!-- On screen until the app draws; `AuthLoading` then shows the same mark in the same place. -->
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: oklch(0.985 0.004 80);
+        color: oklch(0.2 0.01 60);
+      }
+      .boot path:last-child {
+        fill: oklch(0.72 0.16 58);
+      }
+      .dark .boot {
+        background: oklch(0.165 0.006 60);
+        color: oklch(0.95 0.006 80);
+      }
+      .dark .boot path:last-child {
+        fill: oklch(0.78 0.15 62);
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <svg width="40" height="40" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor">
+          <path d="M14 3.4 22.36 8.23 14 13.05 5.64 8.23Z" />
+          <path d="M4.82 9.65 13.18 14.48v9.65L4.82 19.3Z" />
+          <path d="M23.18 9.65v9.65l-8.36 4.83v-9.65Z" />
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
