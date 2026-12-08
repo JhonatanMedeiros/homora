@@ -14,7 +14,13 @@ export type CheckNotificationEvent = {
   // Automatic check events never carried the group, so their webhook body has no `category`.
   service: { id: number; name: string; category?: string };
   status: 'available' | 'unavailable';
-  reason: ServiceStatus['reason'] | 'agent-silent' | 'agent-reporting';
+  reason:
+    | ServiceStatus['reason']
+    | 'agent-silent'
+    | 'agent-reporting'
+    | 'heartbeat-missed'
+    | 'heartbeat-runtime'
+    | 'heartbeat-failed';
   httpStatus: number | null;
   latencyMs: number | null;
   at: string;

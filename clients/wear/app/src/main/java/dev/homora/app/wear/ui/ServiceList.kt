@@ -1,5 +1,6 @@
 package dev.homora.app.wear.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import dev.homora.app.wear.R
 import dev.homora.app.wear.data.Capacity
 import dev.homora.app.wear.data.SectionTitle
 import dev.homora.app.wear.data.Service
+import dev.homora.app.wear.data.Heartbeat
 import dev.homora.app.wear.data.Snapshot
 import dev.homora.app.wear.data.sections
 
@@ -75,6 +77,13 @@ fun ServiceList(
                     }
                     items(section.services, key = { it.id }) { ServiceRow(it, onShow) }
                 }
+                if (status.heartbeats.isNotEmpty()) {
+                    item { ListSubHeader { Text(stringResource(R.string.heartbeats)) } }
+                    items(status.heartbeats, key = { "heartbeat-${it.id}" }) { heartbeat ->
+                        HeartbeatRow(heartbeat, status.services.find { it.id == heartbeat.serviceId }?.name)
+                    }
+                }
+                if (status.heartbeatsTruncated) item { Note(stringResource(R.string.heartbeats_truncated)) }
             }
             item {
                 Button(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
@@ -131,4 +140,15 @@ private fun CapacityNote(entry: Capacity, cached: Boolean) {
         else -> ""
     }
     Note("${entry.name} · $metric\n$value · $state$maintenance$observed")
+}
+
+@Composable
+private fun HeartbeatRow(heartbeat: Heartbeat, serviceName: String?) {
+    val service = Service(heartbeat.id, heartbeat.name, heartbeat.availability, heartbeat.maintenance, null)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(heartbeat.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stateText(service), color = service.color())
+        if (serviceName != null) Text(stringResource(R.string.heartbeat_service, serviceName))
+        if (heartbeat.manuallyResolved) Text(stringResource(R.string.heartbeat_manual))
+    }
 }

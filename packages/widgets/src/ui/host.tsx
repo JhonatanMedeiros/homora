@@ -51,6 +51,7 @@ export type MonitoringAvailabilityQuery = {
 export type MonitoringTargetOption = {
   name: string;
   isService: boolean;
+  isHeartbeat?: boolean;
 };
 export type WidgetScopeOptions = {
   pages: string[];
@@ -179,7 +180,7 @@ export type WidgetHost = {
   connectionId?: number | null;
   locale: string;
   incidentReading?: MonitoringReading;
-  openMonitor?: (id: number, hasService: boolean) => void;
+  openMonitor?: (id: number, hasService: boolean, isHeartbeat?: boolean) => void;
   groups?: { name: string; pageId: number | null }[];
   pages?: { id: number; name: string }[];
   wide?: boolean;

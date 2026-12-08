@@ -24,4 +24,5 @@ export const en = {
   'maintenance.scopeHint':
     'Leave all unchecked to include all. Renamed or removed selections must be updated here.',
   'maintenance.scopeError': 'Could not load pages and groups.',
+  'maintenance.openHeartbeat': 'Open heartbeats',
 } as const;

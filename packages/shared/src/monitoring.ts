@@ -19,6 +19,10 @@ export const STATUS_REASONS = [
   'cert-expiring',
   'maintenance',
   'unchecked',
+  'heartbeat-ok',
+  'heartbeat-missed',
+  'heartbeat-failed',
+  'heartbeat-runtime',
 ] as const;
 export type StatusReason = (typeof STATUS_REASONS)[number];
 

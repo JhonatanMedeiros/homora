@@ -132,4 +132,10 @@ export const en = {
   'apiError.weather-rate-limited': 'Weather provider rate limit exceeded.',
   'apiError.weather-provider-unavailable': 'Weather provider is unavailable.',
   'apiError.vault-unavailable': 'Credential vault is unavailable.',
+  'apiError.heartbeat-invalid-schedule': 'Provide a valid heartbeat schedule.',
+  'apiError.heartbeat-conflict': 'This event conflicts with an existing event or execution.',
+  'apiError.heartbeat-disabled': 'This heartbeat is paused.',
+  'apiError.heartbeat-backlog': 'Heartbeat reconciliation is in progress. Try again.',
+  'apiError.heartbeat-rate-limit': 'Too many heartbeat requests. Try again later.',
+  'apiError.heartbeat-not-found': 'Heartbeat not found.',
 } as const;

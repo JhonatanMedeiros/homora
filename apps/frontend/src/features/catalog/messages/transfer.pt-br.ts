@@ -268,6 +268,14 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.issue.widget-ignored': 'Widgets não são importados; o card em si foi.',
   'transfer.issue.widget-source-unavailable':
     'Widget conectado ignorado: crie-o novamente com uma conexão após a importação. Conexões e credenciais não são transferidas.',
+  'transfer.heartbeatsTitle': 'Heartbeats',
+  'transfer.heartbeatsHint':
+    'Heartbeats importados começam pausados e sem token. Troque o token antes de retomar.',
+  'transfer.heartbeatsDone': '{count} heartbeats importados pausados.',
+  'transfer.issue.heartbeat-invalid': 'Heartbeat inválido ignorado.',
+  'transfer.issue.heartbeat-duplicate': 'Já existe um heartbeat com este nome.',
+  'transfer.issue.heartbeat-service-missing':
+    'O serviço associado está ausente ou é ambíguo; o heartbeat será importado sem associação.',
   'transfer.issue.widget-invalid': 'Widget de página inválido ignorado.',
   'transfer.issue.widget-limit': 'Widget ignorado: o limite de 200 widgets de página foi atingido.',
   'transfer.issue.summary-layout-invalid':

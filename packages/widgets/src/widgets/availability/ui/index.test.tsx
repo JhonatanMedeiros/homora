@@ -111,6 +111,40 @@ describe('availability widget UI', () => {
     expect(open).toHaveBeenCalledWith(7, true);
   });
 
+  it('shows a heartbeat as passive and opens its management screen', () => {
+    const now = Date.UTC(2026, 0, 1);
+    const open = renderContent({
+      status: 'ready',
+      stale: false,
+      now,
+      data: {
+        generatedAt: now,
+        range: '24h',
+        target: {
+          id: 9,
+          name: 'Archive',
+          isService: false,
+          isHeartbeat: true,
+          state: 'down',
+          lastAttempt: now,
+          stale: false,
+          uptimePct: null,
+          checks: 0,
+          upChecks: 0,
+          downChecks: 0,
+          unknownChecks: 0,
+          minChecks: 5,
+          reconfigured: false,
+          buckets: [],
+        },
+      },
+    });
+    expect(screen.getByText(en['availabilityWidget.passive'])).toBeTruthy();
+    expect(screen.queryByRole('img')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open heartbeats for Archive' }));
+    expect(open).toHaveBeenCalledWith(9, false, true);
+  });
+
   it('renders standalone probe with insufficient data and stale check notice', () => {
     const now = Date.UTC(2026, 0, 1, 12, 0, 0);
     const open = renderContent({

@@ -182,9 +182,11 @@ export function createPublicStatus(
         const { hours, days, dayStart } = series;
         const start = now - BAR_COUNT * BAR_MS;
         // Each monitor is blind only while its own measurer is (ADR 0045).
-        const blindHere = measurement?.currentFor
-          ? (measurement.currentFor(row.id)?.startedAt ?? null)
-          : blind;
+        const blindHere = row.state.reason.startsWith('heartbeat-')
+          ? null
+          : measurement?.currentFor
+            ? (measurement.currentFor(row.id)?.startedAt ?? null)
+            : blind;
         return {
           name: row.name,
           category: row.category ?? '',

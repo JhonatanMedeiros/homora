@@ -7,6 +7,9 @@ export const TRANSFER_SOURCES: readonly TransferSource[] = ['homora', 'homepage'
 
 /** Stable codes: the UI translates them; the server returns no language-specific text. */
 export const ISSUE_CODES = [
+  'heartbeat-invalid',
+  'heartbeat-duplicate',
+  'heartbeat-service-missing',
   'capacity-invalid',
   'capacity-review',
   'capacity-limit',
@@ -45,6 +48,7 @@ export type IssueCode = (typeof ISSUE_CODES)[number];
 export type ImportIssue = { path: string; code: IssueCode; severity: 'error' | 'warning' };
 
 export type ImportPlan = {
+  heartbeats?: { name: string; status: 'new' | 'duplicate' }[];
   groups: { name: string; status: 'new' | 'existing'; page?: string }[];
   /** Pages the file asks for, and whether they exist already. */
   pages: { name: string; status: 'new' | 'existing' }[];
@@ -58,6 +62,7 @@ export type ImportPlan = {
   widgets: { page: string; name: string; type: string; status: 'new' | 'skipped' }[];
   issues: ImportIssue[];
   summary: {
+    newHeartbeats?: number;
     newGroups: number;
     newPages: number;
     newServices: number;

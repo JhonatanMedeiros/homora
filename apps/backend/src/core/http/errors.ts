@@ -76,6 +76,12 @@ export const ERROR_MESSAGES = {
   'report-cannot-resolve': 'A new incident cannot start as resolved.',
   'too-many-updates': 'This incident already has 100 updates.',
   'update-not-deletable': 'The report and the update that resolved it can be edited, not deleted.',
+  'heartbeat-not-found': 'Heartbeat not found.',
+  'heartbeat-conflict': 'This event conflicts with an existing event or execution.',
+  'heartbeat-disabled': 'This heartbeat is disabled.',
+  'heartbeat-backlog': 'Heartbeat reconciliation is in progress. Try again.',
+  'heartbeat-rate-limit': 'Too many heartbeat requests. Try again later.',
+  'heartbeat-invalid-schedule': 'Provide a valid heartbeat schedule.',
   'probe-not-found': 'Probe not found.',
   'invalid-probe-name': 'Provide a name for the probe.',
   'invalid-probe-address':

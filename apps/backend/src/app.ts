@@ -200,6 +200,7 @@ export function createApp(
     exportedSettings: [
       ...appearanceTransferSections(runtime.appearance, runtime.customCss),
       { key: 'capacity', read: capacityTransfer.read },
+      { key: 'heartbeats', read: () => runtime.heartbeatConfig.export() },
     ],
   });
   registerDiscoveryModule(app, {

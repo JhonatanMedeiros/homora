@@ -3,6 +3,11 @@ import type { FetchFailure } from '../data/api.ts';
 const en = {
   appName: 'Homora',
   services: 'Services',
+  heartbeats: 'Heartbeats',
+  heartbeatLast: 'Last event: {time}',
+  heartbeatService: 'Service: {name}',
+  heartbeatManual: 'Resolved manually; a condition is still active.',
+  heartbeatTruncated: 'Only part of the heartbeats is shown. See the rest on the web.',
   settings: 'Settings',
   watch: 'Watch',
   watchHint: 'The watch receives the address and the token of this phone.',
@@ -163,6 +168,11 @@ export type MessageKey = keyof typeof en;
 const ptBR: Record<MessageKey, string> = {
   appName: 'Homora',
   services: 'Serviços',
+  heartbeats: 'Heartbeats',
+  heartbeatLast: 'Último evento: {time}',
+  heartbeatService: 'Serviço: {name}',
+  heartbeatManual: 'Resolvido manualmente; ainda há uma condição ativa.',
+  heartbeatTruncated: 'Apenas parte dos heartbeats é exibida. Veja o restante na web.',
   settings: 'Ajustes',
   watch: 'Relógio',
   watchHint: 'O relógio recebe o endereço e o token deste celular.',

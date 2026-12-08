@@ -32,7 +32,7 @@ const COLUMNS = `m.id,m.name,m.check_url AS address,m.check_type AS checkType,m.
 /** A probe is a monitor that has no card; a remote agent's monitor is one too (ADR 0045). */
 const PROBES = `FROM monitors m LEFT JOIN agent_monitors a ON a.monitor_id=m.id
   LEFT JOIN docker_push_sources d ON d.id=a.source_id
-  WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id)`;
+  WHERE m.check_type <> 'heartbeat' AND NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id)`;
 
 const toProbe = ({ agentSourceId, agentName, ...row }: Row): Probe => ({
   ...row,

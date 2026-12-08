@@ -7,6 +7,7 @@ import { hasInventoryDomain } from '@homora/integrations';
 import { createServiceLinkConfiguration } from './service-link-configuration.js';
 import { createServiceGroupConfiguration } from './service-group-configuration.js';
 import { createServiceCardConfiguration, HostLinkError } from './service-card-configuration.js';
+import { heartbeatTransferNames, importHeartbeats } from '../monitoring/index.js';
 
 export { HostLinkError } from './service-card-configuration.js';
 export { ServiceLinkError } from './service-link-configuration.js';
@@ -66,6 +67,10 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
 
   const transferOperations = createConfigurationTransfer({
     sqlite,
+    heartbeatTransfer: {
+      names: () => heartbeatTransferNames(sqlite),
+      import: (items, plan, now) => importHeartbeats(sqlite, items, plan, now),
+    },
     transaction,
     selectServices,
     selectGroups,

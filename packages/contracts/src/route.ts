@@ -11,6 +11,7 @@ import { z } from 'zod';
  * - `agent-rest`: an agent token on the read-only REST API, checked per scope.
  * - `agent-mcp`: an agent token on the MCP endpoint.
  * - `machine-push`: the remote discovery agent, with its push token.
+ * - `heartbeat-push`: the heartbeat ingestion endpoint, with its per-heartbeat token.
  */
 export const ACCESS_POLICIES = [
   'session',
@@ -20,6 +21,7 @@ export const ACCESS_POLICIES = [
   'agent-rest',
   'agent-mcp',
   'machine-push',
+  'heartbeat-push',
 ] as const;
 export type Access = (typeof ACCESS_POLICIES)[number];
 

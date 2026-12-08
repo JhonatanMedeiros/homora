@@ -22,6 +22,7 @@ import {
   type createMeasurementGuard,
   type createObservationStore,
   type MonitorView,
+  type MonitorRosterEntry,
 } from '../../monitoring/index.js';
 import { monitoringSourceSchemas } from '@homora/contracts';
 
@@ -72,6 +73,7 @@ export type WidgetMonitoringDependencies = {
   measurement: Pick<ReturnType<typeof createMeasurementGuard>, 'current'>;
   degradedSince?: Pick<ReturnType<typeof createDegradedSince>, 'since'>;
   caHash?: () => string | undefined;
+  heartbeatRoster?: () => MonitorRosterEntry[];
   observations?: Pick<ReturnType<typeof createObservationStore>, 'latency' | 'lastValidLatency'>;
 };
 
@@ -109,7 +111,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       audience: 'widget',
       now,
       states: monitor.snapshot(),
-      roster: source.list(),
+      roster: [...source.list(), ...(dependencies.heartbeatRoster?.() ?? [])],
     }).monitors;
 
   const latency = ({ target, range }: MonitoringQuery, now: number) => {
@@ -202,9 +204,42 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
     });
   };
 
+  const passiveAvailability = (
+    target: string | undefined,
+    range: MonitoringQuery['range'],
+    now: number,
+  ) => {
+    const passive = pictured(now).find(
+      (row) => row.name === target && row.check?.checkType === 'heartbeat',
+    );
+    return availabilitySchema.parse({
+      generatedAt: now,
+      range,
+      target: passive
+        ? {
+            id: passive.id,
+            name: passive.name,
+            isService: false,
+            isHeartbeat: true,
+            state: stateOf(passive),
+            lastAttempt: attemptOf(passive.state.lastAttempt),
+            stale: false,
+            uptimePct: null,
+            checks: 0,
+            upChecks: 0,
+            downChecks: 0,
+            unknownChecks: 0,
+            minChecks: UPTIME_MIN_CHECKS,
+            reconfigured: false,
+            buckets: [],
+          }
+        : null,
+    });
+  };
+
   const availability = ({ target, range }: MonitoringQuery, now: number) => {
     const match = source.list().find((item) => item.name === target);
-    if (!match) return availabilitySchema.parse({ generatedAt: now, range, target: null });
+    if (!match) return passiveAvailability(target, range, now);
     const view = pictured(now).find((row) => row.id === match.id);
     const state = view
       ? stateOf(view, store.degradedThreshold(match.id))
@@ -250,17 +285,16 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       now + query.days * 86_400_000,
       query.limit,
     );
+    const heartbeatIds = new Set(dependencies.heartbeatRoster?.().map((item) => item.id));
     return maintenanceSchema.parse({
       generatedAt: now,
       total,
-      items: rows.map((row) => {
-        const item: Omit<typeof row, 'hasService'> & { hasService: boolean } = Object.assign(
-          {},
-          row,
-          { hasService: Boolean(row.hasService) },
-        );
-        return item;
-      }),
+      items: rows.map((row) =>
+        Object.assign({}, row, {
+          hasService: Boolean(row.hasService),
+          ...(heartbeatIds.has(row.monitorId) ? { isHeartbeat: true } : {}),
+        }),
+      ),
     });
   };
 
@@ -273,6 +307,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       minimumMinutes * 60_000,
       limit + 1,
     );
+    const heartbeatIds = new Set(dependencies.heartbeatRoster?.().map((item) => item.id));
     return incidentsSchema.parse({
       generatedAt: now,
       periodDays: days,
@@ -294,7 +329,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
           httpStatus: typeof httpStatus;
           hasService: boolean;
         } = Object.assign({}, row, { reason, httpStatus, hasService: Boolean(row.hasService) });
-        return item;
+        return Object.assign(item, heartbeatIds.has(row.monitorId) ? { isHeartbeat: true } : {});
       }),
       truncated: rows.length > limit,
     });
@@ -337,7 +372,10 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       const state = stateOf(target, thresholds.get(target.id));
       counts[state]++;
       const lastAttempt = attemptOf(target.state.lastAttempt);
-      const outdated = isStale(target.check?.checkInterval ?? null, lastAttempt, now);
+      const outdated =
+        target.check?.checkType === 'heartbeat'
+          ? false
+          : isStale(target.check?.checkInterval ?? null, lastAttempt, now);
       if (outdated) stale++;
       if (kind !== 'problems') continue;
       if (state === 'unknown' || state === 'blocked') unmeasured++;
@@ -362,6 +400,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
               ? code
               : null,
           isService: cards.has(target.id),
+          ...(target.check?.checkType === 'heartbeat' ? { isHeartbeat: true } : {}),
         });
       }
     }

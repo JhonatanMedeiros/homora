@@ -38,4 +38,7 @@ export const en = {
   'availabilityWidget.state.maintenance': 'Maintenance',
   'availabilityWidget.state.blocked': 'Blocked',
   'availabilityWidget.state.unknown': 'Unknown',
+  'availabilityWidget.kind.heartbeat': 'Heartbeat',
+  'availabilityWidget.passive': 'Availability percentage is not calculated for heartbeats.',
+  'availabilityWidget.openHeartbeat': 'Open heartbeats for {name}',
 } as const;

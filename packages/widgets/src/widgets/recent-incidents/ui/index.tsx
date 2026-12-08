@@ -67,8 +67,12 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
                   type="button"
                   variant="ghost"
                   disabled={!openMonitor}
-                  onClick={() => openMonitor?.(item.monitorId, item.hasService)}
-                  aria-label={`${item.name}, ${description}, ${spokenDuration}${item.hasService ? '' : `, ${t('incWidget.openProbe')}`}`}
+                  onClick={() =>
+                    item.isHeartbeat
+                      ? openMonitor?.(item.monitorId, item.hasService, true)
+                      : openMonitor?.(item.monitorId, item.hasService)
+                  }
+                  aria-label={`${item.name}, ${description}, ${spokenDuration}${item.hasService ? '' : `, ${t(item.isHeartbeat ? 'incWidget.openHeartbeat' : 'incWidget.openProbe')}`}`}
                   className="h-auto min-h-11 w-full justify-start whitespace-normal px-2 py-2 text-left"
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-1">

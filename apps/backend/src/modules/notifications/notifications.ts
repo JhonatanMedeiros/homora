@@ -9,6 +9,7 @@ import {
 } from './notification-transitions.js';
 import { createNotificationDelivery } from './notification-delivery.js';
 import { smtpTestBody } from '@homora/contracts';
+import { createHeartbeatAnnouncement } from './notification-heartbeats.js';
 import { createSmtpSettings, sendEmail } from './smtp.js';
 import { createNotificationChannels } from './notification-channels.js';
 
@@ -55,6 +56,7 @@ export function createNotifications(db: DatabaseSync, vault?: Vault, log: Log = 
     announce(event: ReportNotificationEvent, url: string | null) {
       delivery.publish([event], [{ id: event.service.id, url }]);
     },
+    publishHeartbeat: createHeartbeatAnnouncement(db, delivery),
     /**
      * One message to every enabled channel when a remote agent stops or resumes reporting, instead
      * of one per monitor it holds (ADR 0045). Carries the agent's name and count, no check names.

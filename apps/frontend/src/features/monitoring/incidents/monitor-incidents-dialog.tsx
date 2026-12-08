@@ -63,13 +63,15 @@ function MonitorIncidentsContent({ monitorId, name }: { monitorId: number; name:
 export function MonitorIncidentsDialog({
   monitor,
   onClose,
+  onCloseAutoFocus,
 }: {
   monitor: { id: number; name: string } | null;
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <Dialog open={monitor !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus} className="max-h-[90dvh] overflow-y-auto">
         {monitor && (
           <MonitorIncidentsContent key={monitor.id} monitorId={monitor.id} name={monitor.name} />
         )}

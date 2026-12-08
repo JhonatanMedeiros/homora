@@ -55,6 +55,20 @@ export const deviceStatusSchema = shaped<DeviceStatus>()(
         truncated: z.boolean(),
       })
       .optional(),
+    heartbeats: z
+      .array(
+        z.object({
+          id: z.number(),
+          serviceId: z.number().nullable().optional(),
+          name: z.string(),
+          status: z.enum(['available', 'unavailable', 'unknown']),
+          maintenance: z.boolean(),
+          lastCheckedAt: z.string().nullable(),
+          manuallyResolved: z.boolean(),
+        }),
+      )
+      .optional(),
+    heartbeatsTruncated: z.boolean().optional(),
     services: z.array(
       z.object({
         id: z.number(),

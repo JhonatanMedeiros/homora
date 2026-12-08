@@ -35,6 +35,9 @@ export const importPlanSchema = shaped<ImportPlan>()(
           status: z.enum(['new', 'skipped']),
         }),
       ),
+      heartbeats: z
+        .array(z.object({ name: z.string(), status: z.enum(['new', 'duplicate']) }))
+        .optional(),
       issues: z.array(
         z.object({
           path: z.string(),
@@ -47,6 +50,7 @@ export const importPlanSchema = shaped<ImportPlan>()(
         newPages: z.number(),
         newServices: z.number(),
         newWidgets: z.number(),
+        newHeartbeats: z.number().optional(),
         duplicates: z.number(),
         errors: z.number(),
         warnings: z.number(),
@@ -61,6 +65,7 @@ export type ImportPreview = z.output<typeof importPreview>;
 const importResult = z.object({
   created: z.number(),
   widgetsCreated: z.number(),
+  heartbeatsCreated: z.number().optional(),
   plan: importPlanSchema,
 });
 export type ImportResult = z.output<typeof importResult>;

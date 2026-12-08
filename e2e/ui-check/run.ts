@@ -117,7 +117,7 @@ async function settled(page: Page) {
         // A spinner on a page that was only opened is a load in progress, such as the session
         // check while the development server rebuilds.
         const loading = document.querySelector(
-          '[aria-busy="true"], [data-slot="skeleton"], .animate-spin',
+          '[aria-busy="true"], [data-slot="skeleton"], .animate-spin, .auth-loading',
         );
         const count = document.querySelectorAll('main *').length;
         const state = window as unknown as { uiCheckCounts?: number[] };

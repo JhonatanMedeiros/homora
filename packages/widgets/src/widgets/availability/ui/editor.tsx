@@ -35,7 +35,7 @@ export function Editor({
           )}
           {options.targets.map((item) => (
             <FormSelectOption key={`${item.isService ? 's' : 'p'}:${item.name}`} value={item.name}>
-              {`${item.name} (${t(item.isService ? 'availabilityWidget.kind.service' : 'availabilityWidget.kind.probe')})`}
+              {`${item.name} (${t(item.isHeartbeat ? 'availabilityWidget.kind.heartbeat' : item.isService ? 'availabilityWidget.kind.service' : 'availabilityWidget.kind.probe')})`}
             </FormSelectOption>
           ))}
         </FormSelect>

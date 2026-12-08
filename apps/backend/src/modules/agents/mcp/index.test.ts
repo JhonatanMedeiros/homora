@@ -68,6 +68,7 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'search',
       'list_pins',
       'list_probes',
+      'list_heartbeats',
       'get_status_overview',
       'list_incidents',
       'get_incident',

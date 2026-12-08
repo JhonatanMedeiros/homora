@@ -72,6 +72,9 @@ export function ServicesHeader({
       {status ? (
         <>
           <StatusSummary status={status} failed={Boolean(error)} />
+          {status.heartbeatsTruncated ? (
+            <Text style={styles.muted}>{t('heartbeatTruncated')}</Text>
+          ) : null}
           {status.features.includes('cards') ? null : (
             <Text style={styles.muted}>{t('updateServer')}</Text>
           )}

@@ -31,7 +31,12 @@ export function useServicesScreen(props: ServicesScreenProps) {
     pages,
     layout: widgetsInRail ? 'rail' : 'strip',
     groups: groupRows.map((group) => ({ name: group.name, pageId: group.pageId ?? null })),
-    openMonitor: (id, hasService) => (hasService ? details.open(id) : navigate('/manage/probes')),
+    openMonitor: (id, hasService, isHeartbeat) =>
+      isHeartbeat
+        ? navigate('/manage/heartbeats')
+        : hasService
+          ? details.open(id)
+          : navigate('/manage/probes'),
   });
   const hasWidgets = widgets.current.length > 0;
   // Widgets above the groups would push the cards down, so both are drawn at once.

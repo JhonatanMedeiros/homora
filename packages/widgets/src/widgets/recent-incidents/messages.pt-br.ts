@@ -21,6 +21,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'incWidget.ongoingSince': 'em andamento desde {start}',
   'incWidget.resolved': 'de {start} até {end}',
   'incWidget.reason': 'Motivo: {reason}',
+  'incWidget.openHeartbeat': 'Abrir heartbeats',
   'incWidget.openProbe': 'Abrir sondas',
   'incWidget.reason.destination-blocked': 'Destino bloqueado',
   'incWidget.reason.no-response': 'Sem resposta',

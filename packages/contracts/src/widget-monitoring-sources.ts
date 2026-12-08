@@ -75,6 +75,7 @@ const problemsSchema: z.ZodType<MonitoringProblems> = z
             reason: z.string().max(40).nullable(),
             httpStatus: z.number().int().min(100).max(599).nullable(),
             isService: z.boolean(),
+            isHeartbeat: z.boolean().optional(),
           })
           .strict(),
       )
@@ -100,6 +101,7 @@ const incidentsSchema: z.ZodType<MonitoringIncidents> = z
             reason: z.enum(monitoringIncidentReasons),
             httpStatus: z.number().int().min(100).max(599).nullable(),
             hasService: z.boolean(),
+            isHeartbeat: z.boolean().optional(),
           })
           .strict(),
       )
@@ -121,6 +123,7 @@ const maintenanceSchema: z.ZodType<MonitoringMaintenance> = z
             startsAt: timestamp,
             endsAt: timestamp,
             hasService: z.boolean(),
+            isHeartbeat: z.boolean().optional(),
           })
           .strict(),
       )
@@ -136,6 +139,7 @@ const availabilitySchema: z.ZodType<MonitoringAvailability> = z
         id: z.number().int().positive(),
         name: z.string().max(200),
         isService: z.boolean(),
+        isHeartbeat: z.boolean().optional(),
         state: z.enum(['down', 'degraded', 'ok', 'maintenance', 'blocked', 'unknown']),
         lastAttempt: timestamp.nullable(),
         stale: z.boolean(),

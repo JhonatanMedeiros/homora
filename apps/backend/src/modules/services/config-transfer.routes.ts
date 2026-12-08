@@ -77,7 +77,12 @@ export function registerConfigTransferRoutes(
       const result = capacityTransfer ? capacityTransfer.transaction(apply) : apply();
       if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
       void monitor.invalidate();
-      return { created: result.created, widgetsCreated: result.widgetsCreated, plan: result.plan };
+      return {
+        created: result.created,
+        widgetsCreated: result.widgetsCreated,
+        ...(result.heartbeatsCreated ? { heartbeatsCreated: result.heartbeatsCreated } : {}),
+        plan: result.plan,
+      };
     },
     transferLimit,
   );

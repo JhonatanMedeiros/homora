@@ -21,3 +21,4 @@ export * from './summary-layout.js';
 export * from './transfer.js';
 export * from './uptime.js';
 export * from './resources.js';
+export * from './heartbeat-schedule.js';

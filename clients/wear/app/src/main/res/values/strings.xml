@@ -63,4 +63,8 @@
     <string name="capacity_normal">normal</string>
     <string name="capacity_no_rule">no alert rule</string>
     <string name="capacity_observed">read %1$s</string>
+    <string name="heartbeats">Heartbeats</string>
+    <string name="heartbeat_manual">Resolved manually; condition still active</string>
+    <string name="heartbeats_truncated">Only part of the list is shown</string>
+    <string name="heartbeat_service">Service: %1$s</string>
 </resources>

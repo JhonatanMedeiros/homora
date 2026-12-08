@@ -1374,7 +1374,11 @@
                           "cert-invalid",
                           "cert-expiring",
                           "maintenance",
-                          "unchecked"
+                          "unchecked",
+                          "heartbeat-ok",
+                          "heartbeat-missed",
+                          "heartbeat-failed",
+                          "heartbeat-runtime"
                         ]
                       },
                       "httpStatus": {
@@ -1515,7 +1519,11 @@
                               "cert-invalid",
                               "cert-expiring",
                               "maintenance",
-                              "unchecked"
+                              "unchecked",
+                              "heartbeat-ok",
+                              "heartbeat-missed",
+                              "heartbeat-failed",
+                              "heartbeat-runtime"
                             ]
                           },
                           "httpStatus": {
@@ -4114,6 +4122,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4125,6 +4150,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -4181,6 +4209,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -4288,6 +4319,9 @@
                     "widgetsCreated": {
                       "type": "number"
                     },
+                    "heartbeatsCreated": {
+                      "type": "number"
+                    },
                     "plan": {
                       "$ref": "#/components/schemas/ImportPlan"
                     }
@@ -4384,6 +4418,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4395,6 +4446,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -4451,6 +4505,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -10802,6 +10859,9 @@
                           },
                           "isService": {
                             "type": "boolean"
+                          },
+                          "isHeartbeat": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -10985,6 +11045,9 @@
                           },
                           "hasService": {
                             "type": "boolean"
+                          },
+                          "isHeartbeat": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -11103,6 +11166,9 @@
                               "maxLength": 200
                             },
                             "isService": {
+                              "type": "boolean"
+                            },
+                            "isHeartbeat": {
                               "type": "boolean"
                             },
                             "state": {
@@ -11754,6 +11820,9 @@
                             "maximum": 9007199254740991
                           },
                           "hasService": {
+                            "type": "boolean"
+                          },
+                          "isHeartbeat": {
                             "type": "boolean"
                           }
                         },
@@ -19334,6 +19403,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -19345,6 +19431,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -19401,6 +19490,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -19667,6 +19759,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -19678,6 +19787,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -19734,6 +19846,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -20712,6 +20827,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -20723,6 +20855,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -20779,6 +20914,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -21329,6 +21467,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "heartbeats": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate"]
+                              }
+                            },
+                            "required": ["name", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -21340,6 +21495,9 @@
                               "code": {
                                 "type": "string",
                                 "enum": [
+                                  "heartbeat-invalid",
+                                  "heartbeat-duplicate",
+                                  "heartbeat-service-missing",
                                   "capacity-invalid",
                                   "capacity-review",
                                   "capacity-limit",
@@ -21396,6 +21554,9 @@
                               "type": "number"
                             },
                             "newWidgets": {
+                              "type": "number"
+                            },
+                            "newHeartbeats": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -22029,7 +22190,14 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": ["cards", "service-detail", "incidents", "hosts", "capacity"]
+                        "enum": [
+                          "cards",
+                          "service-detail",
+                          "incidents",
+                          "hosts",
+                          "capacity",
+                          "heartbeats"
+                        ]
                       }
                     },
                     "summary": {
@@ -22132,6 +22300,48 @@
                       },
                       "required": ["items", "truncated"],
                       "additionalProperties": false
+                    },
+                    "heartbeats": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "serviceId": {
+                            "type": ["number", "null"]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["available", "unavailable", "unknown"]
+                          },
+                          "maintenance": {
+                            "type": "boolean"
+                          },
+                          "lastCheckedAt": {
+                            "type": ["string", "null"]
+                          },
+                          "manuallyResolved": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "status",
+                          "maintenance",
+                          "lastCheckedAt",
+                          "manuallyResolved"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "heartbeatsTruncated": {
+                      "type": "boolean"
                     },
                     "services": {
                       "type": "array",
@@ -25892,6 +26102,2169 @@
           }
         }
       }
+    },
+    "/api/heartbeats/preview": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "scheduledAt": {
+                        "type": "number"
+                      },
+                      "deadline": {
+                        "type": "number"
+                      }
+                    },
+                    "required": ["scheduledAt", "deadline"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/links": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "serviceId": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                      }
+                    },
+                    "required": ["id", "serviceId", "name", "status"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "serviceId": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "schedule": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "interval"
+                              },
+                              "intervalMs": {
+                                "type": "integer",
+                                "minimum": 60000,
+                                "maximum": 31622400000
+                              },
+                              "anchor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["kind", "intervalMs", "anchor"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "times"
+                              },
+                              "times": {
+                                "minItems": 1,
+                                "maxItems": 1440,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "timezone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              }
+                            },
+                            "required": ["kind", "times", "timezone"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "cron"
+                              },
+                              "expression": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "timezone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              }
+                            },
+                            "required": ["kind", "expression", "timezone"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "isPublic": {
+                        "type": "boolean"
+                      },
+                      "requiresToken": {
+                        "type": "boolean"
+                      },
+                      "toleranceMs": {
+                        "type": "number"
+                      },
+                      "maxRuntimeMs": {
+                        "type": ["number", "null"]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "nextAt": {
+                        "type": "number"
+                      },
+                      "nextDeadline": {
+                        "type": "number"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                      },
+                      "conditions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["missed", "runtime", "failure"]
+                            },
+                            "startedAt": {
+                              "type": "number"
+                            },
+                            "runId": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": ["kind", "startedAt", "runId"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "conditionsTruncated": {
+                        "type": "boolean"
+                      },
+                      "runs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "startedAt": {
+                              "type": "number"
+                            },
+                            "deadline": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["id", "startedAt", "deadline"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "runsTruncated": {
+                        "type": "boolean"
+                      },
+                      "manuallyResolved": {
+                        "type": "boolean"
+                      },
+                      "occurrences": {
+                        "type": "object",
+                        "properties": {
+                          "reported": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "missed": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "pending": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["reported", "missed", "pending"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "serviceId",
+                      "schedule",
+                      "isPublic",
+                      "requiresToken",
+                      "toleranceMs",
+                      "maxRuntimeMs",
+                      "enabled",
+                      "nextAt",
+                      "nextDeadline",
+                      "status",
+                      "conditions",
+                      "conditionsTruncated",
+                      "runs",
+                      "runsTruncated",
+                      "manuallyResolved",
+                      "occurrences"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "heartbeat": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "serviceId": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "schedule": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "interval"
+                                },
+                                "intervalMs": {
+                                  "type": "integer",
+                                  "minimum": 60000,
+                                  "maximum": 31622400000
+                                },
+                                "anchor": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": ["kind", "intervalMs", "anchor"],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "times"
+                                },
+                                "times": {
+                                  "minItems": 1,
+                                  "maxItems": 1440,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                  }
+                                },
+                                "timezone": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                }
+                              },
+                              "required": ["kind", "times", "timezone"],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "cron"
+                                },
+                                "expression": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "timezone": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                }
+                              },
+                              "required": ["kind", "expression", "timezone"],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "isPublic": {
+                          "type": "boolean"
+                        },
+                        "requiresToken": {
+                          "type": "boolean"
+                        },
+                        "toleranceMs": {
+                          "type": "number"
+                        },
+                        "maxRuntimeMs": {
+                          "type": ["number", "null"]
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "nextAt": {
+                          "type": "number"
+                        },
+                        "nextDeadline": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                        },
+                        "conditions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["missed", "runtime", "failure"]
+                              },
+                              "startedAt": {
+                                "type": "number"
+                              },
+                              "runId": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["kind", "startedAt", "runId"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "conditionsTruncated": {
+                          "type": "boolean"
+                        },
+                        "runs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "startedAt": {
+                                "type": "number"
+                              },
+                              "deadline": {
+                                "type": "number"
+                              }
+                            },
+                            "required": ["id", "startedAt", "deadline"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "runsTruncated": {
+                          "type": "boolean"
+                        },
+                        "manuallyResolved": {
+                          "type": "boolean"
+                        },
+                        "occurrences": {
+                          "type": "object",
+                          "properties": {
+                            "reported": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "missed": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "pending": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["reported", "missed", "pending"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "serviceId",
+                        "schedule",
+                        "isPublic",
+                        "requiresToken",
+                        "toleranceMs",
+                        "maxRuntimeMs",
+                        "enabled",
+                        "nextAt",
+                        "nextDeadline",
+                        "status",
+                        "conditions",
+                        "conditionsTruncated",
+                        "runs",
+                        "runsTruncated",
+                        "manuallyResolved",
+                        "occurrences"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["heartbeat", "token"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/{id}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "serviceId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "schedule": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "interval"
+                            },
+                            "intervalMs": {
+                              "type": "integer",
+                              "minimum": 60000,
+                              "maximum": 31622400000
+                            },
+                            "anchor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["kind", "intervalMs", "anchor"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "times"
+                            },
+                            "times": {
+                              "minItems": 1,
+                              "maxItems": 1440,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "times", "timezone"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "cron"
+                            },
+                            "expression": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "expression", "timezone"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "isPublic": {
+                      "type": "boolean"
+                    },
+                    "requiresToken": {
+                      "type": "boolean"
+                    },
+                    "toleranceMs": {
+                      "type": "number"
+                    },
+                    "maxRuntimeMs": {
+                      "type": ["number", "null"]
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "nextAt": {
+                      "type": "number"
+                    },
+                    "nextDeadline": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["missed", "runtime", "failure"]
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "runId": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["kind", "startedAt", "runId"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conditionsTruncated": {
+                      "type": "boolean"
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "deadline": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["id", "startedAt", "deadline"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "runsTruncated": {
+                      "type": "boolean"
+                    },
+                    "manuallyResolved": {
+                      "type": "boolean"
+                    },
+                    "occurrences": {
+                      "type": "object",
+                      "properties": {
+                        "reported": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "missed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "pending": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["reported", "missed", "pending"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "serviceId",
+                    "schedule",
+                    "isPublic",
+                    "requiresToken",
+                    "toleranceMs",
+                    "maxRuntimeMs",
+                    "enabled",
+                    "nextAt",
+                    "nextDeadline",
+                    "status",
+                    "conditions",
+                    "conditionsTruncated",
+                    "runs",
+                    "runsTruncated",
+                    "manuallyResolved",
+                    "occurrences"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "serviceId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "schedule": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "interval"
+                            },
+                            "intervalMs": {
+                              "type": "integer",
+                              "minimum": 60000,
+                              "maximum": 31622400000
+                            },
+                            "anchor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["kind", "intervalMs", "anchor"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "times"
+                            },
+                            "times": {
+                              "minItems": 1,
+                              "maxItems": 1440,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "times", "timezone"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "cron"
+                            },
+                            "expression": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "expression", "timezone"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "isPublic": {
+                      "type": "boolean"
+                    },
+                    "requiresToken": {
+                      "type": "boolean"
+                    },
+                    "toleranceMs": {
+                      "type": "number"
+                    },
+                    "maxRuntimeMs": {
+                      "type": ["number", "null"]
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "nextAt": {
+                      "type": "number"
+                    },
+                    "nextDeadline": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["missed", "runtime", "failure"]
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "runId": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["kind", "startedAt", "runId"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conditionsTruncated": {
+                      "type": "boolean"
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "deadline": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["id", "startedAt", "deadline"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "runsTruncated": {
+                      "type": "boolean"
+                    },
+                    "manuallyResolved": {
+                      "type": "boolean"
+                    },
+                    "occurrences": {
+                      "type": "object",
+                      "properties": {
+                        "reported": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "missed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "pending": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["reported", "missed", "pending"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "serviceId",
+                    "schedule",
+                    "isPublic",
+                    "requiresToken",
+                    "toleranceMs",
+                    "maxRuntimeMs",
+                    "enabled",
+                    "nextAt",
+                    "nextDeadline",
+                    "status",
+                    "conditions",
+                    "conditionsTruncated",
+                    "runs",
+                    "runsTruncated",
+                    "manuallyResolved",
+                    "occurrences"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response"
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/{id}/enabled": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "serviceId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "schedule": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "interval"
+                            },
+                            "intervalMs": {
+                              "type": "integer",
+                              "minimum": 60000,
+                              "maximum": 31622400000
+                            },
+                            "anchor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["kind", "intervalMs", "anchor"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "times"
+                            },
+                            "times": {
+                              "minItems": 1,
+                              "maxItems": 1440,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "times", "timezone"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "cron"
+                            },
+                            "expression": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": ["kind", "expression", "timezone"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "isPublic": {
+                      "type": "boolean"
+                    },
+                    "requiresToken": {
+                      "type": "boolean"
+                    },
+                    "toleranceMs": {
+                      "type": "number"
+                    },
+                    "maxRuntimeMs": {
+                      "type": ["number", "null"]
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "nextAt": {
+                      "type": "number"
+                    },
+                    "nextDeadline": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["disabled", "maintenance", "failing", "healthy", "waiting"]
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["missed", "runtime", "failure"]
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "runId": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["kind", "startedAt", "runId"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conditionsTruncated": {
+                      "type": "boolean"
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "startedAt": {
+                            "type": "number"
+                          },
+                          "deadline": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["id", "startedAt", "deadline"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "runsTruncated": {
+                      "type": "boolean"
+                    },
+                    "manuallyResolved": {
+                      "type": "boolean"
+                    },
+                    "occurrences": {
+                      "type": "object",
+                      "properties": {
+                        "reported": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "missed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "pending": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["reported", "missed", "pending"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "serviceId",
+                    "schedule",
+                    "isPublic",
+                    "requiresToken",
+                    "toleranceMs",
+                    "maxRuntimeMs",
+                    "enabled",
+                    "nextAt",
+                    "nextDeadline",
+                    "status",
+                    "conditions",
+                    "conditionsTruncated",
+                    "runs",
+                    "runsTruncated",
+                    "manuallyResolved",
+                    "occurrences"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/{id}/token": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["token"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/{id}/resolve": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heartbeats/{id}/events": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["start", "success", "failure", "signal"]
+                      },
+                      "runId": {
+                        "type": ["string", "null"]
+                      },
+                      "message": {
+                        "type": ["string", "null"]
+                      },
+                      "receivedAt": {
+                        "type": "number"
+                      },
+                      "occurredAt": {
+                        "type": "number"
+                      },
+                      "stale": {
+                        "type": "boolean"
+                      },
+                      "duringMaintenance": {
+                        "type": "boolean"
+                      },
+                      "occurrenceId": {
+                        "type": ["number", "null"]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "runId",
+                      "message",
+                      "receivedAt",
+                      "occurredAt",
+                      "stale",
+                      "duringMaintenance",
+                      "occurrenceId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -26205,6 +28578,23 @@
               "additionalProperties": false
             }
           },
+          "heartbeats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["new", "duplicate"]
+                }
+              },
+              "required": ["name", "status"],
+              "additionalProperties": false
+            }
+          },
           "issues": {
             "type": "array",
             "items": {
@@ -26216,6 +28606,9 @@
                 "code": {
                   "type": "string",
                   "enum": [
+                    "heartbeat-invalid",
+                    "heartbeat-duplicate",
+                    "heartbeat-service-missing",
                     "capacity-invalid",
                     "capacity-review",
                     "capacity-limit",
@@ -26272,6 +28665,9 @@
                 "type": "number"
               },
               "newWidgets": {
+                "type": "number"
+              },
+              "newHeartbeats": {
                 "type": "number"
               },
               "duplicates": {

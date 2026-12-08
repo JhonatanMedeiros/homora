@@ -10,6 +10,12 @@ const now = Date.parse('2026-11-11T12:00:00Z');
 function setup() {
   db = new DatabaseSync(':memory:');
   db.exec(`${CARD_SCHEMA}
+    CREATE TABLE heartbeats(monitor_id INTEGER,service_id INTEGER,enabled INTEGER,generation INTEGER);
+    CREATE TABLE heartbeat_conditions(id INTEGER,monitor_id INTEGER,kind TEXT,started_at INTEGER,cleared_at INTEGER);
+    CREATE TABLE heartbeat_occurrences(monitor_id INTEGER,generation INTEGER,satisfied_at INTEGER);
+    CREATE TABLE heartbeat_events(monitor_id INTEGER,received_at INTEGER);
+    CREATE TABLE heartbeat_episodes(monitor_id INTEGER,ended_at INTEGER,manually_resolved_at INTEGER);
+    CREATE TABLE service_maintenance(service_id INTEGER,starts_at INTEGER,ends_at INTEGER);
     CREATE TABLE service_observations(service_id INTEGER PRIMARY KEY,signature TEXT,observation TEXT);
     CREATE TABLE service_observation_history(id INTEGER PRIMARY KEY,service_id INTEGER,signature TEXT,observed_at INTEGER,observation TEXT,UNIQUE(service_id,observed_at,signature));`);
   return db;

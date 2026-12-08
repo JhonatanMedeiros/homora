@@ -2,10 +2,10 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
 import { SectionSkeleton } from '@/components/skeletons';
-import { HomePage } from '@/pages/home-page';
+import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
 import { ServiceDetailPage } from '@/pages/service-detail-page';
-import { ServicesPage } from '@/pages/services-page';
+import { ServicesPageWithHeartbeats } from '@/pages/services-page';
 import { useShell } from '@/pages/shell-context';
 import { routeId } from '@/pages/route-id';
 
@@ -22,6 +22,9 @@ const AccountPage = lazy(() =>
 const ProbesPage = lazy(() =>
   import('@/pages/probes-page').then((module) => ({ default: module.ProbesPage })),
 );
+const HeartbeatsPage = lazy(() =>
+  import('@/pages/heartbeats-page').then((module) => ({ default: module.HeartbeatsPage })),
+);
 const ActivityPage = lazy(() =>
   import('@/pages/activity-page').then((module) => ({ default: module.ActivityPage })),
 );
@@ -36,7 +39,7 @@ function Section({ children }: { children: ReactNode }) {
 export function HomeRoute() {
   const { data, browse, navigate } = useShell();
   return (
-    <HomePage
+    <HomePageWithHeartbeats
       data={data}
       browse={browse}
       navigate={navigate}
@@ -59,7 +62,7 @@ export function ServicesRoute() {
   const creating = Boolean(useMatch('/manage/services/new'));
   const editing = routeId(useParams().id);
   return (
-    <ServicesPage
+    <ServicesPageWithHeartbeats
       data={shell.data}
       browse={shell.browse}
       focusRequest={shell.focusRequest}
@@ -141,6 +144,14 @@ export function ProbesRoute() {
   return (
     <Section>
       <ProbesPage />
+    </Section>
+  );
+}
+
+export function HeartbeatsRoute() {
+  return (
+    <Section>
+      <HeartbeatsPage />
     </Section>
   );
 }

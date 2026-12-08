@@ -19,6 +19,7 @@ function withDistinctKeys<T>(items: readonly T[], label: (item: T) => string) {
 /** Import report: what is added, what already exists, and what was skipped. */
 export function ImportPreview({ plan }: { plan: Plan }) {
   const { summary } = plan;
+  const heartbeatKeys = new Map<string, number>();
   const unreadable = plan.issues.filter(
     (issue) => issue.code === 'invalid-syntax' || issue.code === 'invalid-document',
   );
@@ -47,6 +48,28 @@ export function ImportPreview({ plan }: { plan: Plan }) {
           duplicates: t('transfer.duplicatesCount', { count: summary.duplicates }),
         })}
       </p>
+      {(plan.heartbeats?.length ?? 0) > 0 && (
+        <section className="flex flex-col gap-2">
+          <h3 className="font-medium">{t('transfer.heartbeatsTitle')}</h3>
+          <p className="text-sm text-muted-foreground">{t('transfer.heartbeatsHint')}</p>
+          <ul className="flex flex-col gap-1 rounded-md border p-2 text-sm">
+            {plan.heartbeats?.map((heartbeat) => {
+              const count = heartbeatKeys.get(heartbeat.name) ?? 0;
+              heartbeatKeys.set(heartbeat.name, count + 1);
+              return (
+                <li key={`${heartbeat.name}:${count}`} className="flex justify-between gap-2">
+                  <span>{heartbeat.name}</span>
+                  <Badge variant={heartbeat.status === 'new' ? 'success' : 'secondary'}>
+                    {heartbeat.status === 'new'
+                      ? t('transfer.statusNew')
+                      : t('transfer.statusDuplicate')}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {plan.services.length > 0 && (
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto rounded-md border p-2 text-sm">
           {withDistinctKeys(plan.services, (service) =>

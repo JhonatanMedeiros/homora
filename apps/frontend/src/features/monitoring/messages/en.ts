@@ -5,6 +5,7 @@ import { en as status } from './status.en';
 import { en as serviceDetail } from './service-detail.en';
 import { en as incidentUpdates } from './incident-updates.en';
 import { en as probes } from './probes.en';
+import { en as heartbeats } from './heartbeats';
 
 /** The text of the monitoring domain in English, which defines its keys. */
 export const en = {
@@ -15,4 +16,5 @@ export const en = {
   ...serviceDetail,
   ...incidentUpdates,
   ...probes,
+  ...heartbeats,
 } as const;

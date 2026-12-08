@@ -1,3 +1,4 @@
+import type { DeviceHeartbeat, DeviceServiceStatus } from '@homora/device-contract';
 import { layout, type NativeColors } from '@homora/design-tokens';
 import { useState } from 'react';
 import { RefreshControl, SectionList, StyleSheet, Text, useWindowDimensions } from 'react-native';
@@ -7,10 +8,14 @@ import { failureKey } from '../../i18n/messages';
 import { useStyles, useTheme } from '../../ui/theme';
 import { cardGroups, favoriteIds, rows, type Filter } from './cards';
 import { ServicesHeader } from './ServicesHeader';
-import { ServicesRow } from './ServicesRow';
+import { HeartbeatRow, ServicesRow } from './ServicesRow';
 
 /** Two cards side by side only while each still has room for its text. */
 const columnsFor = (width: number, fontScale: number) => (width / fontScale < 320 ? 1 : 2);
+
+type ScreenRow =
+  | { kind: 'services'; items: DeviceServiceStatus[] }
+  | { kind: 'heartbeat'; item: DeviceHeartbeat };
 
 export function ServicesScreen() {
   const { connection, status, failure, favorites, refresh } = useServer();
@@ -30,8 +35,25 @@ export function ServicesScreen() {
     key: String(group.id),
     // A lone list of ungrouped services needs no heading.
     title: group.name ?? (groups.length > 1 ? t('otherGroup') : null),
-    data: rows(group.services, columns),
+    data: rows(group.services, columns).map((items): ScreenRow => ({ kind: 'services', items })),
   }));
+
+  const heartbeats = (status?.heartbeats ?? []).filter(
+    (heartbeat) =>
+      heartbeat.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) &&
+      (filter === 'all' ||
+        (filter === 'attention' && heartbeat.status !== 'available') ||
+        (filter === 'favorites' &&
+          heartbeat.serviceId !== undefined &&
+          heartbeat.serviceId !== null &&
+          chosen.has(heartbeat.serviceId))),
+  );
+  if (heartbeats.length > 0)
+    sections.push({
+      key: 'heartbeats',
+      title: t('heartbeats'),
+      data: heartbeats.map((item): ScreenRow => ({ kind: 'heartbeat', item })),
+    });
 
   async function pull() {
     setRefreshing(true);
@@ -42,7 +64,11 @@ export function ServicesScreen() {
   return (
     <SectionList
       sections={sections}
-      keyExtractor={(row) => row.map((service) => service.id).join('-')}
+      keyExtractor={(row) =>
+        row.kind === 'heartbeat'
+          ? `heartbeat-${row.item.id}`
+          : row.items.map((service) => service.id).join('-')
+      }
       contentContainerStyle={styles.screen}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
@@ -56,9 +82,16 @@ export function ServicesScreen() {
           onRefresh={pull}
         />
       }
-      renderItem={({ item }) => (
-        <ServicesRow row={item} columns={columns} serverUrl={connection?.url ?? ''} />
-      )}
+      renderItem={({ item }) =>
+        item.kind === 'heartbeat' ? (
+          <HeartbeatRow
+            heartbeat={item.item}
+            serviceName={services.find((service) => service.id === item.item.serviceId)?.name}
+          />
+        ) : (
+          <ServicesRow row={item.items} columns={columns} serverUrl={connection?.url ?? ''} />
+        )
+      }
       renderSectionHeader={({ section }) =>
         section.title ? (
           <Text accessibilityRole="header" style={styles.section}>
@@ -78,7 +111,9 @@ export function ServicesScreen() {
         />
       }
       ListEmptyComponent={
-        services.length > 0 ? <Text style={styles.empty}>{t('noMatch')}</Text> : undefined
+        services.length > 0 || (status?.heartbeats?.length ?? 0) > 0 ? (
+          <Text style={styles.empty}>{t('noMatch')}</Text>
+        ) : undefined
       }
     />
   );

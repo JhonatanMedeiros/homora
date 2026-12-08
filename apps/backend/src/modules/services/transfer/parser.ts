@@ -3,6 +3,7 @@ import { isRecord } from '@homora/utils';
 import { isPortableWidget } from '@homora/widgets';
 import { resolveWidget } from '@homora/integrations';
 import { parse } from 'yaml';
+import { heartbeatInputSchema } from '@homora/contracts';
 import { MAX_GROUP_COLUMNS } from '../group-limits.js';
 import {
   OPEN_TARGETS,
@@ -25,6 +26,7 @@ import {
   normalizePageName,
   samePageName,
   MAX_PAGE_WIDGETS,
+  nextHeartbeatOccurrence,
   MAX_PAGES,
   parseSummaryLayout,
   type SummaryDesktopItem,
@@ -253,6 +255,47 @@ export function parseTransfer(content: string): ParsedImport {
             code: 'capacity-invalid',
             severity: 'warning',
           });
+      });
+    }
+  }
+  if (raw.heartbeats !== undefined) {
+    if (!Array.isArray(raw.heartbeats) || raw.heartbeats.length > 1000)
+      issues.push({ path: 'heartbeats', code: 'heartbeat-invalid', severity: 'error' });
+    else {
+      document.heartbeats = [];
+      raw.heartbeats.forEach((item: unknown, index: number) => {
+        try {
+          if (!isRecord(item)) throw new Error('Invalid heartbeat');
+          const { service, ...fields } = item;
+          if ('serviceId' in fields || 'isPublic' in fields) throw new Error('Invalid heartbeat');
+          const result = heartbeatInputSchema.safeParse({ ...fields, isPublic: false });
+          if (!result.success) throw new Error('Invalid heartbeat');
+          nextHeartbeatOccurrence(result.data.schedule, Date.now());
+          const { isPublic: _isPublic, serviceId: _serviceId, ...portable } = result.data;
+          if (service === undefined) document.heartbeats!.push(portable);
+          else {
+            if (
+              !isRecord(service) ||
+              Object.keys(service).some((key) => key !== 'category' && key !== 'url') ||
+              typeof service.category !== 'string' ||
+              service.category.length === 0 ||
+              service.category.length > 40
+            )
+              throw new Error('Invalid service reference');
+            const url = normalizeLinkUrl(service.url);
+            if (!url) throw new Error('Invalid service reference');
+            document.heartbeats!.push({
+              ...portable,
+              service: { category: service.category, url },
+            });
+          }
+        } catch {
+          issues.push({
+            path: `heartbeats[${index}]`,
+            code: 'heartbeat-invalid',
+            severity: 'warning',
+          });
+        }
       });
     }
   }

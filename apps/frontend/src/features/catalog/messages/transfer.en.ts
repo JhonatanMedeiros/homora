@@ -286,4 +286,12 @@ export const en = {
     'Groups and cards are imported. Monitoring settings, widgets, Docker links and unmapped icons are not.',
   'transfer.sourceHint.dashy':
     'Sections become groups and items become cards; sub-items become cards named "Item / Sub". Widgets, other pages and unmapped icons are not imported.',
+  'transfer.heartbeatsTitle': 'Heartbeats',
+  'transfer.heartbeatsHint':
+    'Imported heartbeats start paused without a token. Rotate the token before resuming.',
+  'transfer.heartbeatsDone': '{count} heartbeats imported paused.',
+  'transfer.issue.heartbeat-invalid': 'Invalid heartbeat skipped.',
+  'transfer.issue.heartbeat-duplicate': 'A heartbeat with this name already exists.',
+  'transfer.issue.heartbeat-service-missing':
+    'The linked service is missing or ambiguous; the heartbeat will be imported without a link.',
 } as const;

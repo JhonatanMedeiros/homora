@@ -14,6 +14,7 @@ import {
   ActivityRoute,
   AgentsRoute,
   HomeRoute,
+  HeartbeatsRoute,
   IntegrationsRoute,
   MaintenanceRoute,
   ProbesRoute,
@@ -54,6 +55,7 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     element: <ProbesRoute />,
     handle: place('probes'),
   },
+  { path: 'manage/heartbeats', element: <HeartbeatsRoute />, handle: place('heartbeats') },
   { path: 'manage/integrations', element: <IntegrationsRoute />, handle: place('integrations') },
   { path: 'manage/agents', element: <AgentsRoute />, handle: place('agents') },
   {

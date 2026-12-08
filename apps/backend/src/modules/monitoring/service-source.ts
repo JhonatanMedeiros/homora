@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import { agentMonitors, monitors, services, syncDatabase } from '@homora/db';
 import { isCheckType, type Service } from '@homora/shared';
 
@@ -57,7 +57,9 @@ export function monitoringTargets(sqlite: DatabaseSync, id?: number): Monitoring
     .from(monitors)
     .leftJoin(services, eq(services.id, monitors.id))
     .leftJoin(agentMonitors, eq(agentMonitors.monitorId, monitors.id))
-    .where(id === undefined ? undefined : eq(monitors.id, id))
+    .where(
+      and(ne(monitors.checkType, 'heartbeat'), id === undefined ? undefined : eq(monitors.id, id)),
+    )
     .orderBy(asc(monitors.id))
     .all()
     .map((row) =>

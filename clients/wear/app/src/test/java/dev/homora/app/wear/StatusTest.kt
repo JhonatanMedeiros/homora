@@ -47,6 +47,17 @@ class StatusTest {
         assertEquals(92.0, status.capacity.single().percent!!, 0.0)
         assertEquals("unavailable", status.capacity.single().freshness)
         assertTrue(parseStatus(BODY)!!.capacity.isEmpty())
+}
+
+    @Test
+    fun readsHeartbeatSummariesAndIgnoresMalformedOptionalItems() {
+        val added = BODY.replace("\"services\":[", "\"heartbeatsTruncated\":true,\"heartbeats\":[{\"id\":9,\"serviceId\":1,\"name\":\"Backup\",\"status\":\"unavailable\",\"maintenance\":false,\"manuallyResolved\":true},{\"id\":\"bad\",\"name\":\"Broken\",\"status\":\"unknown\",\"maintenance\":false}],\"services\":[")
+        val status = parseStatus(added)!!
+        assertEquals(listOf("Backup"), status.heartbeats.map { it.name })
+        assertTrue(status.heartbeats[0].manuallyResolved)
+        assertEquals(1, status.heartbeats[0].serviceId)
+        assertTrue(status.heartbeatsTruncated)
+        assertTrue(parseStatus(BODY)!!.heartbeats.isEmpty())
     }
 
     @Test

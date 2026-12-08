@@ -15,6 +15,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'maintenance.end': 'Fim: {time}',
   'maintenance.timezone': 'Horários em {zone}',
   'maintenance.open': 'Abrir detalhes do serviço',
+  'maintenance.openHeartbeat': 'Abrir heartbeats',
   'maintenance.openProbe': 'Abrir sondas',
   'maintenance.showing': 'Mostrando {shown} de {total}',
   'maintenance.horizon': 'Período futuro',

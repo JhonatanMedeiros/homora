@@ -1,7 +1,7 @@
 import { HostAddress } from '@/components/host-address';
 import { Item, ItemContent, ItemTitle } from '@homora/ui/item';
 import { t } from '@/i18n';
-import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
+import { CardWidgets, HeartbeatCardIndicator } from '@/features/workspace/service-card-content';
 import { StatusLight } from '@/components/status-light';
 import { UptimeMiniBar } from '@/features/monitoring/uptime-bars';
 import { cn } from '@homora/ui/lib/utils';
@@ -74,6 +74,7 @@ export function ServiceCardCompact({
           <span className="truncate text-xs text-muted-foreground">{dependencyNote}</span>
         )}
         <CardWidgets widgets={widgets} layout="list" />
+        <HeartbeatCardIndicator serviceId={service.id} />
         {service.checkInsecure && (
           <span className="text-xs text-muted-foreground">{t('form.insecureTlsBadge')}</span>
         )}

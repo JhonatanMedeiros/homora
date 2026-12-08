@@ -1,13 +1,18 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createVault } from './core/vault.js';
-import { createMonitoringTrustStore } from './modules/monitoring/index.js';
+import {
+  createMonitoringTrustStore,
+  createHeartbeatEngine,
+  createHeartbeatConfig,
+  startHeartbeatScheduler,
+} from './modules/monitoring/index.js';
 import { createProposalService } from './modules/agents/index.js';
 import { createServiceConfiguration } from './modules/services/index.js';
 import { createAuditLog } from './core/audit.js';
 import { createAppearance, createCustomCss } from './modules/appearance/index.js';
 import { openMonitoring, startRuntime } from './runtime-monitoring.js';
-import { createEventBus } from './core/events.js';
+import { createEventBus, type EventBus } from './core/events.js';
 
 type Database = ReturnType<typeof createDatabase>['db'];
 
@@ -45,13 +50,14 @@ export function createRuntime(
   const customCss = createCustomCss(sqlite);
   // Modules created later subscribe to what proposals change, without mutable references.
   const events = createEventBus();
-  const proposals = createProposalService(
-    sqlite,
-    configuration,
-    (connectionId) => events.publish('connection.deleted', { connectionId }),
-    (write) => events.publish('incident.proposed', write),
-  );
+  const proposals = openProposals(sqlite, configuration, events);
   const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust);
+  const { engine: heartbeatEngine, config: heartbeatConfig } = openHeartbeats(
+    sqlite,
+    opened,
+    events,
+  );
+  const startMonitoring = startRuntime(opened, log);
   return {
     sqlite,
     configuration,
@@ -74,6 +80,55 @@ export function createRuntime(
     publicStatus: opened.publicStatus,
     agentChecks: opened.agentChecks,
     events,
-    start: startRuntime(opened, log),
+    heartbeatEngine,
+    heartbeatConfig,
+    start: () =>
+      startMonitoringWithHeartbeats(sqlite, heartbeatEngine, events, log, startMonitoring),
   };
+}
+
+function openHeartbeats(
+  sqlite: ReturnType<typeof getSqliteHandle>,
+  opened: ReturnType<typeof openMonitoring>,
+  events: EventBus,
+) {
+  const engine = createHeartbeatEngine(sqlite, opened.inbox.record, (transition) => {
+    opened.notifications.publishHeartbeat(transition);
+    events.publish('monitor.changed', { serviceId: transition.serviceId });
+  });
+  const config = createHeartbeatConfig(sqlite);
+  return { engine, config };
+}
+
+function startMonitoringWithHeartbeats(
+  sqlite: ReturnType<typeof getSqliteHandle>,
+  engine: ReturnType<typeof createHeartbeatEngine>,
+  events: EventBus,
+  log: FastifyBaseLogger,
+  startMonitoring: ReturnType<typeof startRuntime>,
+) {
+  const stopMonitoring = startMonitoring();
+  const stopHeartbeats = startHeartbeatScheduler(
+    sqlite,
+    engine,
+    (serviceId) => events.publish('monitor.changed', { serviceId }),
+    log,
+  );
+  return async () => {
+    stopHeartbeats();
+    await stopMonitoring();
+  };
+}
+
+function openProposals(
+  sqlite: ReturnType<typeof getSqliteHandle>,
+  configuration: ReturnType<typeof createServiceConfiguration>,
+  events: EventBus,
+) {
+  return createProposalService(
+    sqlite,
+    configuration,
+    (connectionId) => events.publish('connection.deleted', { connectionId }),
+    (write) => events.publish('incident.proposed', write),
+  );
 }

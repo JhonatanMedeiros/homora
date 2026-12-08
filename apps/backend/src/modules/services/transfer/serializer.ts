@@ -26,6 +26,7 @@ export function serializeConfiguration(
   const document = {
     version: TRANSFER_VERSION,
     ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
+    ...(settings.heartbeats?.length ? { heartbeats: settings.heartbeats } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),
     ...(settings.customCss && settings.customCss.css.trim() !== ''
       ? { customCss: settings.customCss }

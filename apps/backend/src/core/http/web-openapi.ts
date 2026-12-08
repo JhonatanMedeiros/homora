@@ -29,6 +29,7 @@ export function webOpenApiDocument() {
         'agent-mcp': BEARER,
         'agent-rest': BEARER,
         'machine-push': BEARER,
+        'heartbeat-push': BEARER,
       },
     },
   });

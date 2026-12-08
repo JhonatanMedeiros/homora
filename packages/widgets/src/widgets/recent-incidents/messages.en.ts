@@ -30,4 +30,5 @@ export const en = {
   'incWidget.reason.cert-expiring': 'Certificate expiring',
   'incWidget.reason.maintenance': 'Maintenance',
   'incWidget.reason.other': 'Other reason',
+  'incWidget.openHeartbeat': 'Open heartbeats',
 } as const;

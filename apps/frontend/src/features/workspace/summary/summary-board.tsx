@@ -15,7 +15,7 @@ type Props = {
   phone: boolean;
   /** What the Summary's own widgets show; null while there is no service to speak of. */
   content: SummaryContent | null;
-  openMonitor: (id: number, hasService: boolean) => void;
+  openMonitor: (id: number, hasService: boolean, isHeartbeat?: boolean) => void;
 };
 
 /** The widgets of a page in the arrangement saved for it, and the editor of both. */

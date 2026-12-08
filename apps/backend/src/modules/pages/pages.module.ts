@@ -6,7 +6,10 @@ import { registerPageWidgetRoutes } from './page-widgets.routes.js';
 import { createPages } from './pages.js';
 import { registerPageRoutes } from './pages.routes.js';
 import { registerSummaryLayoutRoutes } from './summary-layouts.routes.js';
-import { registerWidgetMonitoringRoutes } from './widget-monitoring.routes.js';
+import {
+  heartbeatRosterForWidgets,
+  registerWidgetMonitoringRoutes,
+} from './widget-monitoring.routes.js';
 import {
   registerWidgetSourceRoutes,
   type IntegrationWidgetQuery,
@@ -46,6 +49,7 @@ export function registerPagesModule(app: FastifyInstance, deps: PagesModuleDepen
     deps.degradedSince,
     () => deps.monitoringTrust.read().trust?.hash,
     deps.observations,
+    heartbeatRosterForWidgets(sqlite),
   );
   const widgetSourceCache = registerWidgetSourceRoutes(
     app,
