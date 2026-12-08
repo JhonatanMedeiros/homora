@@ -15,7 +15,7 @@ import { renderAttention } from './summary-attention';
 import type { Drawing } from './summary-drawing';
 import { Empty } from './summary-empty';
 import { renderFigures } from './summary-figures';
-import { renderHosts, renderProbes } from './summary-hosts-probes';
+import { renderCapacity, renderHosts, renderProbes } from './summary-hosts-probes';
 
 export type { Drawing } from './summary-drawing';
 
@@ -24,6 +24,8 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
   'summary-attention': renderAttention,
   'summary-hosts': renderHosts,
   'summary-probes': renderProbes,
+  'summary-capacity': renderCapacity,
+
   'summary-pinned': ({ data, services, scoped, openService, navigate }) => {
     const pinned = services
       .filter((service: Service) => service.pinned)

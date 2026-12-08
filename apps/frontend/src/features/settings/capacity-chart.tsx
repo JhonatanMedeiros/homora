@@ -1,0 +1,137 @@
+import type { ResponseOf } from '@homora/contracts';
+import { capacity } from '@homora/contracts';
+import { formatDateTime, getLocale, t } from '@/i18n';
+
+type Bucket = ResponseOf<typeof capacity.history>['buckets'][number];
+type Policy = ResponseOf<typeof capacity.list>['series'][number]['policy'];
+type ChartProps = {
+  buckets: Bucket[];
+  from: number;
+  span: number;
+  interval: number;
+  policy: Policy;
+  truncated: boolean;
+};
+
+function chartRuns(buckets: Bucket[], from: number, span: number, interval: number, max: number) {
+  const runs: string[][] = [];
+  for (let i = 0; i < buckets.length; i++) {
+    const b = buckets[i]!;
+    if (
+      i === 0 ||
+      b.at - buckets[i - 1]!.at > interval ||
+      b.count < b.expected ||
+      buckets[i - 1]!.count < buckets[i - 1]!.expected
+    )
+      runs.push([]);
+    const x = ((b.at - from) / span) * 100;
+    const y = 100 - (((b.usedSum / b.totalSum) * 100) / max) * 100;
+    runs.at(-1)!.push(`${x},${y}`);
+  }
+  return runs;
+}
+function CapacityPlot({ runs, policy, max }: { runs: string[][]; policy: Policy; max: number }) {
+  return (
+    <svg
+      role="img"
+      aria-label={t('capacitySettings.chartLabel')}
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="h-32 w-full overflow-visible text-accent-text"
+    >
+      {policy &&
+        [policy.attention, policy.critical].map((threshold) => (
+          <line
+            key={threshold}
+            x1="0"
+            x2="100"
+            y1={100 - (threshold / max) * 100}
+            y2={100 - (threshold / max) * 100}
+            stroke="currentColor"
+            strokeOpacity="0.5"
+            strokeDasharray="2 2"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      {runs.map((run) =>
+        run.length === 1 ? (
+          <circle
+            key={run[0]}
+            cx={run[0]!.split(',')[0]}
+            cy={run[0]!.split(',')[1]}
+            r="1"
+            fill="currentColor"
+          />
+        ) : (
+          <polyline
+            key={run[0]}
+            points={run.join(' ')}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+        ),
+      )}
+    </svg>
+  );
+}
+function CapacityTable({ buckets }: { buckets: Bucket[] }) {
+  const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
+  return (
+    <details>
+      <summary className="cursor-pointer py-3 text-sm">{t('capacitySettings.table')}</summary>
+      <div className="max-h-64 overflow-auto">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr>
+              <th>{t('capacitySettings.time')}</th>
+              <th>{t('capacitySettings.usage')}</th>
+              <th>{t('capacitySettings.coverage')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((b) => (
+              <tr key={b.at}>
+                <td>{formatDateTime(b.at)}</td>
+                <td>{number.format((b.usedSum / b.totalSum) * 100)}%</td>
+                <td>
+                  {b.count}/{b.expected}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+export function CapacityChart({ buckets, from, span, interval, policy, truncated }: ChartProps) {
+  const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
+  const max = Math.max(100, ...buckets.map((b) => b.max * 100));
+  const runs = chartRuns(buckets, from, span, interval, max);
+  return (
+    <>
+      <CapacityPlot runs={runs} policy={policy} max={max} />
+      {policy && (
+        <p className="text-xs text-muted-foreground">
+          {t('capacitySettings.thresholds', {
+            attention: number.format(policy.attention),
+            critical: number.format(policy.critical),
+          })}
+        </p>
+      )}
+      <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+        <span>{formatDateTime(buckets[0]!.at)}</span>
+        <span>{formatDateTime(buckets.at(-1)!.at)}</span>
+      </div>
+      {buckets.some(
+        (b, i) => b.count < b.expected || (i > 0 && b.at - buckets[i - 1]!.at > interval),
+      ) && <p className="text-sm text-muted-foreground">{t('capacitySettings.partial')}</p>}
+      {truncated && (
+        <p className="text-sm text-muted-foreground">{t('capacitySettings.truncated')}</p>
+      )}
+      <CapacityTable buckets={buckets} />
+    </>
+  );
+}

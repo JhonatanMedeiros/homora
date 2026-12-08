@@ -1,3 +1,4 @@
+import type { DeviceCapacity } from './capacity.js';
 import { DEVICE_HOSTS_PATH } from './hosts.js';
 import { DEVICE_INCIDENTS_PATH } from './incidents.js';
 import { DEVICE_SERVICE_PATH } from './service-detail.js';
@@ -29,7 +30,13 @@ export type Availability = (typeof AVAILABILITIES)[number];
  * availability, latency and incidents of one service. `incidents`: outages and maintenance of all.
  * `hosts`: load of hosts and containers in trouble, offered only when a source of them exists.
  */
-export const DEVICE_FEATURES = ['cards', 'service-detail', 'incidents', 'hosts'] as const;
+export const DEVICE_FEATURES = [
+  'cards',
+  'service-detail',
+  'incidents',
+  'hosts',
+  'capacity',
+] as const;
 export type DeviceFeature = (typeof DEVICE_FEATURES)[number];
 
 /** Groups come in the order of the web: by page, then by the group's place on it. */
@@ -78,4 +85,6 @@ export type DeviceStatus = {
   groups: DeviceGroup[];
   /** Offline first, then unknown, then online; by name inside each. */
   services: DeviceServiceStatus[];
+  /** Omitted by older servers and when capacity is not configured. */
+  capacity?: DeviceCapacity;
 };

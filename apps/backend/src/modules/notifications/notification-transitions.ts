@@ -35,7 +35,22 @@ export type ReportNotificationEvent = {
   message: string;
   outageDurationMs?: number;
 };
-export type NotificationEvent = CheckNotificationEvent | ReportNotificationEvent;
+export type CapacityNotificationEvent = {
+  event: 'capacity-attention' | 'capacity-critical' | 'capacity-normal';
+  service: { id: number; name: string };
+  at: string;
+  capacity: {
+    eventId: string;
+    incidentId: string;
+    metric: 'cpu' | 'memory' | 'disk';
+    value: number;
+    threshold: number;
+  };
+};
+export type NotificationEvent =
+  | CheckNotificationEvent
+  | ReportNotificationEvent
+  | CapacityNotificationEvent;
 
 export type Previous = {
   signature: string;

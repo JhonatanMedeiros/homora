@@ -22,6 +22,7 @@ const OPEN_RESPONSES = [
 ];
 const OPEN_BODIES = [
   // Agent pushes are checked by their stores after the token, so a bad token never parses a body.
+  'POST /docker-push/capacity',
   'POST /docker-push/checks',
   'POST /docker-push/inventory',
   'POST /docker-push/state',

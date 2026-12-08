@@ -239,4 +239,5 @@ export const dockerPush = {
   inventory: machinePush('/docker-push/inventory'),
   state: machinePush('/docker-push/state'),
   checks: machinePush('/docker-push/checks'),
+  capacity: machinePush('/docker-push/capacity'),
 };

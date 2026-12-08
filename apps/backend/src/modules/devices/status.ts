@@ -5,6 +5,7 @@ import {
   type Availability,
   type DeviceServiceStatus,
   type DeviceStatus,
+  type DeviceCapacity,
 } from '@homora/device-contract';
 import { isDegraded, type MonitorSettings, type ServiceStatus } from '@homora/shared';
 
@@ -25,6 +26,7 @@ type Card = {
 export type DeviceStatusSources = {
   /** Whether any source of hosts or containers is set up. */
   hosts: boolean;
+  capacity?: DeviceCapacity;
   services: readonly Card[];
   groups: readonly { id: number; name: string; position: number; pageId: number | null }[];
   /** In the order of the web. */
@@ -121,7 +123,14 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
   return withinLimit({
     version: 1,
     generatedAt: new Date(now).toISOString(),
-    features: DEVICE_FEATURES.filter((feature) => feature !== 'hosts' || sources.hosts),
+    features: DEVICE_FEATURES.filter((feature) =>
+      feature === 'hosts'
+        ? sources.hosts
+        : feature === 'capacity'
+          ? (sources.capacity?.items.length ?? 0) > 0
+          : true,
+    ),
+    ...(sources.capacity?.items.length ? { capacity: sources.capacity } : {}),
     summary: {
       total: rows.length,
       online: count('available'),

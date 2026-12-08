@@ -40,6 +40,7 @@ export const ERROR_MESSAGES = {
   'discovery-disabled': 'Docker discovery is not enabled.',
   'agent-check-unavailable': 'The agent does not report this check, or its source is revoked.',
   'agent-check-exists': 'This check is already a monitor.',
+  'capacity-disabled': 'Capacity collection is not enabled for this source.',
   'docker-state-disabled': 'Container state is not enabled for this source.',
   'docker-unavailable':
     'Could not read the Docker containers. Check HOMORA_DOCKER_HOST and the proxy.',

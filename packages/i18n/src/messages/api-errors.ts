@@ -20,6 +20,7 @@ export const en = {
     'The agent does not report this check, or its source is revoked.',
   'apiError.agent-check-exists': 'This check is already a monitor.',
   'apiError.discovery-disabled': 'Docker discovery is not enabled.',
+  'apiError.capacity-disabled': 'Capacity collection is not enabled for this source.',
   'apiError.docker-state-disabled': 'Container state is not enabled for this source.',
   'apiError.docker-unavailable':
     'Could not read the Docker containers. Check HOMORA_DOCKER_HOST and the proxy.',
@@ -154,6 +155,7 @@ export const ptBR = {
     'O agente não reporta esta verificação, ou a fonte foi revogada.',
   'apiError.agent-check-exists': 'Esta verificação já é um monitor.',
   'apiError.discovery-disabled': 'A descoberta Docker não está ativada.',
+  'apiError.capacity-disabled': 'A coleta de capacidade não está ativada nesta fonte.',
   'apiError.docker-state-disabled': 'O estado dos containers não está ativado nesta fonte.',
   'apiError.docker-unavailable':
     'Não foi possível ler os contêineres do Docker. Confira HOMORA_DOCKER_HOST e o proxy.',

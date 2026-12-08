@@ -3,6 +3,7 @@ import {
   Bot,
   ChartColumn,
   Gauge,
+  HardDrive,
   Grid3x3,
   Server,
   Star,
@@ -37,6 +38,7 @@ const icons: Record<SummaryWidgetType, LucideIcon> = {
   'summary-availability': Gauge,
   'summary-latency': Timer,
   'summary-maintenance': Wrench,
+  'summary-capacity': HardDrive,
 };
 
 type Choices = Partial<Record<SummaryOption, string[]>>;

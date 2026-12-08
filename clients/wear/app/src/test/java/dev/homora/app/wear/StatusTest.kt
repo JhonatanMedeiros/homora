@@ -41,6 +41,15 @@ class StatusTest {
     }
 
     @Test
+    fun readsOptionalCapacityAndKeepsOldAnswersWorking() {
+        val capacity = """"capacity":{"items":[{"name":"Disk","metric":"disk","freshness":"unavailable","severity":"critical","percent":92.0,"observedAt":"2026-01-01T00:00:00Z"}],"truncated":false},"""
+        val status = parseStatus(BODY.replace("\"summary\":", capacity + "\"summary\":"))!!
+        assertEquals(92.0, status.capacity.single().percent!!, 0.0)
+        assertEquals("unavailable", status.capacity.single().freshness)
+        assertTrue(parseStatus(BODY)!!.capacity.isEmpty())
+    }
+
+    @Test
     fun rejectsOtherAnswers() {
         assertNull(parseStatus("<html></html>"))
         assertNull(parseStatus(BODY.replace("\"version\":1", "\"version\":2")))

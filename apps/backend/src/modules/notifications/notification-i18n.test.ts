@@ -129,3 +129,25 @@ it('labels reported incidents accurately in email subjects without header inject
     'Homora: NAS Bcc: bad@example.test — Incidente resolvido',
   );
 });
+
+it('describes capacity events with their metric, value and threshold in both languages', () => {
+  const capacity = {
+    event: 'capacity-critical' as const,
+    service: { id: 0, name: 'Storage' },
+    at: '2026-12-06T12:00:00.000Z',
+    capacity: {
+      eventId: 'event',
+      incidentId: 'incident',
+      metric: 'disk' as const,
+      value: 92.5,
+      threshold: 90,
+    },
+  };
+  expect(notificationText('en', capacity)).toBe(
+    'Homora · Capacity critical\nStorage\nDisk\nUsage: 92.5%\nThreshold: 90.0%',
+  );
+  expect(notificationText('pt-BR', capacity)).toBe(
+    'Homora · Capacidade crítica\nStorage\nDisco\nUso: 92,5%\nLimite: 90,0%',
+  );
+  expect(notificationSubject('en', capacity)).toBe('Homora: Storage — Capacity critical');
+});

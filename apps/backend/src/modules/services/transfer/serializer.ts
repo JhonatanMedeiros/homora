@@ -25,6 +25,7 @@ export function serializeConfiguration(
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
     version: TRANSFER_VERSION,
+    ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),
     ...(settings.customCss && settings.customCss.css.trim() !== ''
       ? { customCss: settings.customCss }

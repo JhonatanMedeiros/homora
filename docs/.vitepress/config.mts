@@ -49,6 +49,7 @@ export default defineConfig({
                 text: 'Serviços e monitoramento',
                 link: '/pt-BR/user-guide/services-and-monitoring',
               },
+              { text: 'Capacidade', link: '/pt-BR/user-guide/capacity' },
               {
                 text: 'Alertas e página de status',
                 link: '/pt-BR/user-guide/notifications-and-status-page',
@@ -212,6 +213,7 @@ export default defineConfig({
         items: [
           { text: 'Dashboard', link: '/user-guide/dashboard' },
           { text: 'Services and monitoring', link: '/user-guide/services-and-monitoring' },
+          { text: 'Capacity', link: '/user-guide/capacity' },
           { text: 'Alerts and status page', link: '/user-guide/notifications-and-status-page' },
           { text: 'Integrations and widgets', link: '/user-guide/integrations-and-widgets' },
           { text: 'Widget gallery', link: '/user-guide/widget-gallery' },

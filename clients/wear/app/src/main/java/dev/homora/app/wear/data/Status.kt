@@ -23,6 +23,16 @@ data class Service(
 
 data class Group(val id: Int, val name: String)
 
+data class Capacity(
+    val name: String,
+    val metric: String,
+    val freshness: String,
+    val severity: String?,
+    val percent: Double?,
+    val observedAt: String?,
+    val maintenance: String? = null,
+)
+
 data class Status(
     val total: Int,
     val online: Int,
@@ -33,6 +43,7 @@ data class Status(
     /** In the order of the web. */
     val groups: List<Group> = emptyList(),
     val features: Set<String> = emptySet(),
+    val capacity: List<Capacity> = emptyList(),
 )
 
 data class Connection(val url: String, val token: String)
@@ -74,6 +85,7 @@ fun parseStatus(text: String): Status? =
                     Group(group.getInt("id"), group.getString("name"))
                 }
             },
+            capacity = readCapacity(root),
             features = root.optJSONArray("features").let { features ->
                 (0 until (features?.length() ?: 0)).map { features!!.getString(it) }.toSet()
             },
@@ -83,6 +95,24 @@ fun parseStatus(text: String): Status? =
     } catch (_: IllegalArgumentException) {
         null
     }
+
+/** Optional fields never invalidate the service status on an older or malformed server. */
+private fun readCapacity(root: JSONObject): List<Capacity> = runCatching {
+    val values = root.optJSONObject("capacity")?.optJSONArray("items") ?: return emptyList()
+    if (values.length() > 20) return emptyList()
+    (0 until values.length()).mapNotNull { index ->
+        val item = values.optJSONObject(index) ?: return@mapNotNull null
+        val name = item.optString("name")
+        val metric = item.optString("metric")
+        val freshness = item.optString("freshness")
+        val severity = if (item.isNull("severity")) null else item.optString("severity")
+        val percent = if (item.isNull("percent")) null else item.optDouble("percent")
+        val observedAt = if (item.isNull("observedAt")) null else item.optString("observedAt")
+        val maintenance = item.optString("maintenance").takeIf { it in setOf("active", "missing") }
+        if (name.isEmpty() || name.length > 128 || metric !in setOf("cpu", "memory", "disk") || freshness !in setOf("fresh", "stale", "unavailable") || severity !in setOf(null, "normal", "attention", "critical") || (percent != null && (!percent.isFinite() || percent < 0))) null
+        else Capacity(name, metric, freshness, severity, percent, observedAt, maintenance)
+    }
+}.getOrDefault(emptyList())
 
 private val LOOPBACK = setOf("localhost", "127.0.0.1", "10.0.2.2")
 

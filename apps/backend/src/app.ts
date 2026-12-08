@@ -20,6 +20,14 @@ import {
   type DockerSource,
   registerDiscoveryModule,
 } from './modules/discovery/index.js';
+import {
+  createCapacityCollector,
+  createCapacityTransfer,
+  createCapacityDeliveryWorker,
+  ingestAgentCapacity,
+  registerCapacityRoutes,
+  retireCapacitySource,
+} from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
 import { registerMonitoringModule } from './modules/monitoring/index.js';
 import { registerNotificationsModule } from './modules/notifications/index.js';
@@ -137,6 +145,36 @@ export function createApp(
     oidcAllowLoopbackHttp: options.oidcAllowLoopbackHttp,
   });
   const connections = registerIntegrationsModule(app, shared);
+  registerCapacityRoutes(app, sqlite, auth);
+  runtime.events.subscribe('connection.changed', ({ connectionId }) =>
+    retireCapacitySource(
+      sqlite,
+      'integration-host',
+      String(connectionId),
+      'source-changed',
+      Date.now(),
+    ),
+  );
+  runtime.events.subscribe('connection.deleted', ({ connectionId }) =>
+    retireCapacitySource(
+      sqlite,
+      'integration-host',
+      String(connectionId),
+      'source-removed',
+      Date.now(),
+    ),
+  );
+  const capacityCollector = createCapacityCollector(sqlite, (id) => connections.inventoryData(id));
+  const capacityDelivery = createCapacityDeliveryWorker(sqlite, runtime.notifications.sendCapacity);
+  app.addHook('onReady', () => {
+    capacityCollector.start(() => log.warn('Capacity collection failed.'));
+    capacityDelivery.start(() => log.warn('Capacity notification processing failed.'));
+    return Promise.resolve();
+  });
+  app.addHook('onClose', async () => {
+    capacityCollector.stop();
+    await capacityDelivery.stop();
+  });
   const dockerState = createDockerState(sqlite, dockerSource);
   registerAgentsModule(app, {
     ...shared,
@@ -154,16 +192,22 @@ export function createApp(
     readDockerState: dockerState.read,
     readIntegration: (id, operation, params) => connections.widgetQuery(id, operation, params),
   });
+  const capacityTransfer = createCapacityTransfer(sqlite);
   registerServicesModule(app, {
     ...shared,
     connections,
-    exportedSettings: appearanceTransferSections(runtime.appearance, runtime.customCss),
+    capacityTransfer,
+    exportedSettings: [
+      ...appearanceTransferSections(runtime.appearance, runtime.customCss),
+      { key: 'capacity', read: capacityTransfer.read },
+    ],
   });
   registerDiscoveryModule(app, {
     ...shared,
     monitor: serviceMonitor,
     dockerSource,
     state: dockerState,
+    agentCapacity: (token, body) => ingestAgentCapacity(sqlite, token, body, Date.now()),
   });
   registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
   registerDevicesModule(app, {

@@ -188,3 +188,35 @@ describe('device hosts contract', () => {
     expect([parsed?.attention, parsed?.problems]).toEqual([[], []]);
   });
 });
+
+it('accepts optional bounded capacity while older answers remain readable', () => {
+  const base = current();
+  const item = {
+    id: 'd7fe67be-c101-4358-9e02-8b5a30a49c0d',
+    name: 'Server',
+    metric: 'disk',
+    freshness: 'unavailable',
+    severity: 'critical',
+    percent: 93,
+    observedAt: '2026-01-01T00:00:00.000Z',
+  };
+  const parsed = parseDeviceStatus({
+    ...base,
+    features: [...base.features, 'capacity'],
+    capacity: { items: [item], truncated: false },
+  });
+  expect(parsed?.capacity).toEqual({ items: [item], truncated: false });
+  expect(
+    parseDeviceStatus({
+      ...base,
+      capacity: { items: [{ ...item, maintenance: 'active' }], truncated: false },
+    })?.capacity?.items[0]?.maintenance,
+  ).toBe('active');
+  expect(parseDeviceStatus(base)?.capacity).toBeUndefined();
+  expect(
+    parseDeviceStatus({
+      ...base,
+      capacity: { items: [{ ...item, percent: -1 }], truncated: false },
+    })?.capacity,
+  ).toBeUndefined();
+});

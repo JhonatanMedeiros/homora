@@ -23,6 +23,7 @@ export function NotificationRow({
   onRead: () => void;
 }) {
   const measurement = item.kind.startsWith('measurement');
+  const capacity = item.kind.startsWith('capacity-');
   const down = item.kind.endsWith('down');
   const unread = item.readAt === null;
   const name = measurement
@@ -31,11 +32,14 @@ export function NotificationRow({
       : t('bell.monitoring')
     : item.serviceName;
   const details = [
-    !measurement && item.serviceId === null ? t('bell.removed') : null,
+    !measurement && !capacity && item.serviceId === null ? t('bell.removed') : null,
     item.endedAt === null
       ? null
       : t('bell.duration', { duration: formatDuration(item.endedAt - item.startedAt) }),
-    item.reason && !measurement ? reasonText(item.reason, item.httpStatus) : null,
+    capacity && item.reason === 'cpu' ? t('bell.capacityCpu') : null,
+    capacity && item.reason === 'memory' ? t('bell.capacityMemory') : null,
+    capacity && item.reason === 'disk' ? t('bell.capacityDisk') : null,
+    item.reason && !measurement && !capacity ? reasonText(item.reason, item.httpStatus) : null,
   ]
     .filter((value): value is string => !!value)
     .join(' · ');
@@ -58,15 +62,33 @@ export function NotificationRow({
       </span>
       <span className="flex flex-wrap items-center gap-x-2 text-sm font-normal text-muted-foreground">
         <StatusLight
-          state={measurement && down ? 'unknown' : down ? 'unavailable' : 'available'}
+          state={
+            capacity
+              ? item.kind === 'capacity-critical'
+                ? 'unavailable'
+                : item.kind === 'capacity-attention'
+                  ? 'degraded'
+                  : 'available'
+              : measurement && down
+                ? 'unknown'
+                : down
+                  ? 'unavailable'
+                  : 'available'
+          }
           label={t(
-            measurement
-              ? down
-                ? 'bell.stateMeasurementDown'
-                : 'bell.stateMeasurementUp'
-              : down
-                ? 'bell.stateDown'
-                : 'bell.stateUp',
+            capacity
+              ? item.kind === 'capacity-critical'
+                ? 'bell.capacityCritical'
+                : item.kind === 'capacity-attention'
+                  ? 'bell.capacityAttention'
+                  : 'bell.capacityNormal'
+              : measurement
+                ? down
+                  ? 'bell.stateMeasurementDown'
+                  : 'bell.stateMeasurementUp'
+                : down
+                  ? 'bell.stateDown'
+                  : 'bell.stateUp',
           )}
         />
         {details && <span>{details}</span>}
@@ -81,7 +103,7 @@ export function NotificationRow({
   const bodyClass = 'flex min-w-0 flex-1 flex-col gap-1 px-2.5 py-2 text-left';
   return (
     <li className={cn('group flex items-center gap-1 rounded-lg pr-1', unread && 'bg-primary/10')}>
-      {!measurement && item.serviceId !== null ? (
+      {!measurement && !capacity && item.serviceId !== null ? (
         <Button
           variant="ghost"
           className={cn(

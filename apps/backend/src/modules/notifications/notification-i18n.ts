@@ -16,6 +16,21 @@ void i18n.init({
 
 export function notificationText(locale: Locale, event: NotificationEvent): string {
   const t = (key: string) => i18n.t(key, { lng: locale, defaultValue: key });
+  if (event.event.startsWith('capacity-') && 'capacity' in event) {
+    const metric = t(`capacity-${event.capacity.metric}`);
+    const number = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    return [
+      `Homora · ${t(event.event)}`,
+      event.service.name,
+      metric,
+      `${t('capacity-value')}: ${number.format(event.capacity.value)}%`,
+      `${t('capacity-threshold')}: ${number.format(event.capacity.threshold)}%`,
+    ].join('\n');
+  }
+  if ('capacity' in event) throw new Error('Invalid capacity notification');
   const icon = { down: '🔴', up: '✅', reported: '📣', 'reported-resolved': '✅' }[event.event];
   const agent = event.event === 'down' || event.event === 'up' ? event.agent : undefined;
   const title = agent ? `agent-${event.event}` : event.event;

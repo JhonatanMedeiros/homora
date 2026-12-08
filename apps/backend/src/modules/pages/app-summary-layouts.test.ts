@@ -145,7 +145,9 @@ it('saves a Summary per page, rejects stale and foreign edits and forgets delete
     // The deleted page's own widgets move; its Summary does not double the destination's.
     expect((await req('DELETE', `/api/pages/${lab}?moveTo=${home}`)).statusCode).toBeLessThan(300);
     const after = await seeded(home);
-    expect(after.filter((row) => row.type.startsWith('summary-'))).toHaveLength(11);
+    expect(after.filter((row) => row.type.startsWith('summary-'))).toHaveLength(
+      summaryWidgetTypes.length,
+    );
     expect(after.map((row) => row.id)).toContain(other);
     expect(
       (await req('GET', '/api/summary-layouts'))
@@ -209,7 +211,7 @@ it('carries each page Summary through export and import without rearranging exis
     expect(saved.statusCode).toBe(200);
     const content = (await source.req('GET', '/api/config/export?format=json')).body;
     const exported = JSON.parse(content);
-    expect(exported.widgets).toHaveLength(11);
+    expect(exported.widgets).toHaveLength(summaryWidgetTypes.length);
     const clock = exported.widgets.findIndex((widget: Row) => widget.type === 'clock');
     expect(exported.summaryLayouts[0].desktop[0]).toEqual({ widget: clock, width: 6, height: 2 });
 
@@ -292,7 +294,9 @@ it('carries each page Summary through export and import without rearranging exis
     const garage = (await target.req('GET', '/api/pages'))
       .json()
       .find((page: { name: string }) => page.name === 'Garage').id;
-    expect((await widgets(target)).filter((row) => row.pageId === garage)).toHaveLength(12);
+    expect((await widgets(target)).filter((row) => row.pageId === garage)).toHaveLength(
+      summaryWidgetTypes.length + 1,
+    );
 
     exported.summaryLayouts = [{ page: 'Home', desktop: [{ widgetId: 1 }] }];
     const invalid = await target.req('POST', '/api/config/import/preview', {

@@ -1,5 +1,10 @@
 import https from 'node:https';
-import { AGENT_CHECKS_BODY_MAX, type AgentChecksReport } from '@homora/shared';
+import {
+  AGENT_CAPACITY_BODY_MAX,
+  AGENT_CHECKS_BODY_MAX,
+  type AgentCapacityReport,
+  type AgentChecksReport,
+} from '@homora/shared';
 import { readResponse } from './response.js';
 
 async function post(
@@ -51,3 +56,12 @@ export function publishChecks(url: string, token: string, report: AgentChecksRep
 /** `HTTP 404` and the like, without anything the server sent back. */
 export const statusOf = (error: unknown) =>
   /^HTTP \d{3}$/u.exec(error instanceof Error ? error.message : '')?.[0];
+
+export function publishCapacity(
+  url: string,
+  token: string,
+  report: AgentCapacityReport,
+  ca?: Buffer,
+) {
+  return post(url, '/docker-push/capacity', token, report, ca, AGENT_CAPACITY_BODY_MAX);
+}

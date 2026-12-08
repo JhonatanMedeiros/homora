@@ -50,4 +50,17 @@
     <string name="one_slow">%1$s lento</string>
     <string name="since">desde %1$s</string>
     <string name="more_offline">+%1$d</string>
+    <string name="capacity">Capacidade</string>
+    <string name="capacity_cpu">CPU</string>
+    <string name="capacity_memory">Memória</string>
+    <string name="capacity_disk">Disco</string>
+    <string name="capacity_stale">dados antigos</string>
+    <string name="capacity_maintenance">manutenção</string>
+    <string name="capacity_maintenance_missing">vínculo de manutenção ausente; alertas suspensos</string>
+    <string name="capacity_unavailable">indisponível</string>
+    <string name="capacity_critical">crítico</string>
+    <string name="capacity_attention">atenção</string>
+    <string name="capacity_normal">normal</string>
+    <string name="capacity_no_rule">sem regra de alerta</string>
+    <string name="capacity_observed">leitura %1$s</string>
 </resources>

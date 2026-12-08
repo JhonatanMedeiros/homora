@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { summaryWidgetTypes } from '@homora/widgets/summary';
 import type { PageWidget } from '@/features/workspace/widgets/use-page-widget-data';
 import {
   addWidget,
@@ -65,10 +66,10 @@ describe('a Summary draft', () => {
     expect(draft.items).toBeNull();
     expect(draft.remove).toEqual([3]);
     const types = draft.add.map((item) => item.type);
-    expect(types).toHaveLength(9);
+    expect(types).toHaveLength(summaryWidgetTypes.length - 2);
     expect(types).not.toContain('summary-pinned');
     expect(types).not.toContain('summary-latency');
-    expect(restoreDefault(draft, stored).add).toHaveLength(9);
+    expect(restoreDefault(draft, stored).add).toHaveLength(summaryWidgetTypes.length - 2);
   });
 
   it('drops the places of widgets that will not exist, on both kinds of screen', () => {
