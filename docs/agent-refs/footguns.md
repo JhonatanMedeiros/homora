@@ -39,6 +39,11 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 - **The test worker is shared** (`isolate: false`): module state and the React Query cache outlive
   a test file. Reset caches in `vitest.setup.ts` and run a shuffled order
   (`pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<n>`) after touching shared state.
+- **A `Suspense` fallback stays for at least 300 ms.** React holds it even when the lazy code is
+  already downloaded. A page that must show at once uses `splitPage`.
+- **Chunk grouping can break module order.** `codeSplitting.groups` without
+  `strictExecutionOrder` built a blank app (`t is not a function`) while types and unit tests
+  passed. Open the built image after changing how the web is split.
 
 ## Backend
 
