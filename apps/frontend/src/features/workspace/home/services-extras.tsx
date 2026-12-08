@@ -7,7 +7,7 @@ import type { ServicesScreen } from './use-services-screen';
 export function ServicesPinned({ screen }: { screen: ServicesScreen }) {
   const { organizing, hostView, favoritesOnly, pinnedServices, statuses, blockedIds, details } =
     screen;
-  if (organizing || hostView || favoritesOnly) return null;
+  if (organizing || hostView || favoritesOnly || screen.awaitingWidgets) return null;
   return (
     <PinnedRow
       services={pinnedServices}
@@ -22,6 +22,7 @@ export function ServicesPinned({ screen }: { screen: ServicesScreen }) {
 export function ServicesFooter({ screen }: { screen: ServicesScreen }) {
   const { navigate, railed, organizing, hostView, probeViews, widgetsInRail, hasWidgets } = screen;
   const { activePageId, widgets, mobile } = screen;
+  if (screen.awaitingWidgets) return null;
   return (
     <>
       {!railed && !organizing && !hostView && (

@@ -6,8 +6,8 @@ import { HomeSummary } from '@/features/workspace/home/home-summary';
 import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import { summaryContent } from '@/features/workspace/summary/summary-content';
-import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
+import { useOnboarding } from '@/features/settings/onboarding/use-onboarding';
 import type { StatusFilter } from '@/features/workspace/status-filter-model';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
@@ -44,6 +44,8 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
   };
   const ready = data.loaded && !data.loadError;
   const empty = ready && health.entries.length === 0;
+  // The checklist sits above the widgets; drawing them first would push them down.
+  const { settled } = useOnboarding();
   const content =
     ready && !empty
       ? summaryContent({
@@ -72,13 +74,13 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         area={area}
         range={uptimeRange}
         ready={ready}
+        setupKnown={settled}
         empty={empty}
         navigate={navigate}
         onService={selection.open}
         onProbes={toProbes}
       />
-      {empty && <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />}
-      {ready && (
+      {ready && settled && (
         <HomeSummary
           key={activePageId}
           browse={browse}

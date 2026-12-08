@@ -18,6 +18,7 @@ import { useCommandPalette, Props, SORTS, itemService } from './use-command-pale
 export function CommandPalette(props: Props) {
   const {
     open,
+    listed,
     services,
     onShowMap,
     onAddService,
@@ -109,63 +110,68 @@ export function CommandPalette(props: Props) {
         </ToggleGroup>
       </div>
       <CommandList>
-        <CommandEmpty>{t('palette.empty')}</CommandEmpty>
-        {showRecent && (
-          <CommandGroup heading={t('palette.recent')}>
-            {recentServices.map((service) => renderService(service, 'recent'))}
-          </CommandGroup>
+        {listed && (
+          <>
+            <CommandEmpty>{t('palette.empty')}</CommandEmpty>
+            {showRecent && (
+              <CommandGroup heading={t('palette.recent')}>
+                {recentServices.map((service) => renderService(service, 'recent'))}
+              </CommandGroup>
+            )}
+            {visible.length > 0 && (
+              <CommandGroup heading={t('palette.services')}>
+                {visible.flatMap((service) => [
+                  renderService(service, 'service'),
+                  renderLinks(service),
+                ])}
+              </CommandGroup>
+            )}
+            <CommandPaletteCommands
+              state={{
+                showCommands,
+                shortcutsEnabled,
+                view,
+                showDescriptions,
+                searchUrl,
+                searchText: bang ? bang.text : parsed.text,
+                searchEngine:
+                  bang?.label ??
+                  (webSearch.engine === 'custom'
+                    ? t('settings.ui.webSearchCustom')
+                    : webSearch.engine === 'duckduckgo'
+                      ? 'DuckDuckGo'
+                      : webSearch.engine === 'google'
+                        ? 'Google'
+                        : webSearch.engine === 'brave'
+                          ? 'Brave'
+                          : 'Bing'),
+                aiDestinations:
+                  ai.enabled && parsed.text
+                    ? [...AI_DESTINATIONS]
+                        .sort(
+                          (a, b) =>
+                            Number(b.id === ai.destination) - Number(a.id === ai.destination),
+                        )
+                        .map((item) =>
+                          Object.assign({}, item, {
+                            url: buildSearchUrl(item.template, parsed.text),
+                          }),
+                        )
+                    : [],
+                aiText: parsed.text,
+              }}
+              actions={{
+                run,
+                onNavigate,
+                onAddService,
+                onShowMap,
+                onViewChange,
+                onShowDescriptionsChange,
+                onToggleTheme,
+              }}
+            />
+          </>
         )}
-        {visible.length > 0 && (
-          <CommandGroup heading={t('palette.services')}>
-            {visible.flatMap((service) => [
-              renderService(service, 'service'),
-              renderLinks(service),
-            ])}
-          </CommandGroup>
-        )}
-        <CommandPaletteCommands
-          state={{
-            showCommands,
-            shortcutsEnabled,
-            view,
-            showDescriptions,
-            searchUrl,
-            searchText: bang ? bang.text : parsed.text,
-            searchEngine:
-              bang?.label ??
-              (webSearch.engine === 'custom'
-                ? t('settings.ui.webSearchCustom')
-                : webSearch.engine === 'duckduckgo'
-                  ? 'DuckDuckGo'
-                  : webSearch.engine === 'google'
-                    ? 'Google'
-                    : webSearch.engine === 'brave'
-                      ? 'Brave'
-                      : 'Bing'),
-            aiDestinations:
-              ai.enabled && parsed.text
-                ? [...AI_DESTINATIONS]
-                    .sort(
-                      (a, b) => Number(b.id === ai.destination) - Number(a.id === ai.destination),
-                    )
-                    .map((item) =>
-                      Object.assign({}, item, {
-                        url: buildSearchUrl(item.template, parsed.text),
-                      }),
-                    )
-                : [],
-            aiText: parsed.text,
-          }}
-          actions={{
-            run,
-            onNavigate,
-            onAddService,
-            onShowMap,
-            onViewChange,
-            onShowDescriptionsChange,
-            onToggleTheme,
-          }}
-        />
       </CommandList>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground">
         <span className="font-mono">{t('palette.filters')}</span>

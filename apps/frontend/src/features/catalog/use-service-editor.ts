@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_MONITOR_SETTINGS,
   type HostLink,
   type MonitorSettings,
-  type Service,
   type ServiceInput,
 } from '@homora/shared';
-import { useHostInventory } from '@/features/topology/use-host-inventory';
+import type { useHostInventory } from '@/features/topology/use-host-inventory';
 import type { useDependencies } from '@/features/topology/use-dependencies';
 import { useLinkTypes } from './use-link-types';
 import type { useServices } from './use-services';
@@ -23,12 +22,12 @@ type Dependencies = ReturnType<typeof useDependencies>;
 
 type Options = {
   formRoute: 'new' | number | null;
-  hostView: boolean;
+  /** The hosts of the cards, which the view reads and the form offers. */
+  hostData: ReturnType<typeof useHostInventory>;
   data: ServicesData;
   deps: Dependencies;
   navigate: (path: string, replace?: boolean) => void;
   announce: (text: string) => void;
-  onOpenForm: () => void;
   onSaved: () => void;
   /** Alert settings and tags of every service, as the server reports them. */
   monitorSettings?: Record<number, MonitorSettings>;
@@ -42,12 +41,11 @@ type Options = {
 
 export function useServiceEditor({
   formRoute,
-  hostView,
+  hostData,
   data,
   deps,
   navigate,
   announce,
-  onOpenForm,
   onSaved,
   monitorSettings,
   tagMap = {},
@@ -79,13 +77,6 @@ export function useServiceEditor({
   /** The route whose draft is already on screen. A missing card stays unset so it can retry. */
   const [appliedRoute, setAppliedRoute] = useState<'new' | number | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const linkedConnections = useMemo(
-    () => [
-      ...new Set(services.flatMap((service) => (service.host ? [service.host.connectionId] : []))),
-    ],
-    [services],
-  );
-  const hostData = useHostInventory(hostView || formOpen, linkedConnections);
   const linkTypes = useLinkTypes(formOpen, () => void refresh());
 
   // Whether a new service may use a private address. The server answers after the page opens.
@@ -113,25 +104,6 @@ export function useServiceEditor({
     onMonitoringSaved,
     onTagsSaved,
   });
-
-  function openForm(service?: Service, at: Section = 'look') {
-    onOpenForm();
-    setSection(at);
-    navigate(service ? `/manage/services/${service.id}/edit` : '/manage/services/new');
-    setEditing(service?.id ?? null);
-    setHost(service?.host ?? null);
-    setDepAdded([]);
-    setDepRemoved([]);
-    setShared(service?.isPublic === true);
-    setMonitorDraft(null);
-    setTagDraft(null);
-    const links = linkDrafts(service?.links);
-    setLinkBase(links);
-    setLinkDraft(links);
-    startDraft(service?.id ?? null, serviceDraft(service, allowPrivateDefault));
-    setFormError('');
-    setFormOpen(true);
-  }
 
   /** Starts from what this tab had typed for the same card, such as before the session expired. */
   function startDraft(id: number | null, base: ServiceInput) {
@@ -232,7 +204,6 @@ export function useServiceEditor({
     formError,
     saving,
     nameInput,
-    openForm,
     closeForm,
     save,
     hostData,

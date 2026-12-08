@@ -1,0 +1,41 @@
+import type { en } from './devices.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'settings.section.devices': 'Dispositivos',
+  'settings.section.devicesHint': 'Apps de celular e relógio que podem ler o status dos serviços.',
+  'devices.title': 'Celular e relógio',
+  'devices.hint':
+    'Os apps do Homora para Android e Wear OS leem nomes, status e endereços dos serviços com um token de dispositivo e, das fontes que você ligar, a carga dos hosts e os nomes dos containers que precisam de atenção. O token não altera nada. Revogue-o se perder o aparelho.',
+  'devices.server': 'Endereço do servidor',
+  'devices.serverHint':
+    'Digite este endereço no app. Os apps exigem HTTPS e um endereço que seus aparelhos alcancem.',
+  'devices.name': 'Nome do dispositivo',
+  'devices.namePlaceholder': 'Meu celular',
+  'devices.create': 'Criar token',
+  'devices.created': 'Token de {name}',
+  'devices.once': 'Copie agora: ele não será mostrado novamente.',
+  'devices.token': 'Token do dispositivo',
+  'devices.copy': 'Copiar token',
+  'devices.qrHint':
+    'No app do celular, toque em Ler QR code. Quem vir este código pode usar o token.',
+  'devices.qrLabel': 'QR code para conectar o app do celular',
+  'devices.qrNeedsHttps': 'Abra o Homora por HTTPS para conectar o app do celular com um QR code.',
+  'devices.copyFailed': 'Não foi possível copiar. Selecione o token e copie manualmente.',
+  'devices.done': 'Concluir',
+  'devices.list': 'Dispositivos com acesso',
+  'devices.loading': 'Carregando dispositivos',
+  'devices.empty': 'Nenhum dispositivo tem acesso.',
+  'devices.addedAt': 'Adicionado em {date}',
+  'devices.lastUsed': 'Último uso em {date}',
+  'devices.neverUsed': 'Nunca usado',
+  'devices.revoke': 'Revogar',
+  'devices.revokeTitle': 'Revogar {name}?',
+  'devices.revokeHint': 'O app neste aparelho deixa de receber dados imediatamente.',
+  'devices.cancel': 'Cancelar',
+  'devices.loadError': 'Não foi possível carregar os dispositivos.',
+  'devices.createError': 'Não foi possível criar o token.',
+  'devices.revokeError': 'Não foi possível revogar o dispositivo.',
+  'activity.event.device-create': 'Token de dispositivo criado',
+  'activity.event.device-revoke': 'Token de dispositivo revogado',
+  'apiError.device-limit': 'Remova um dispositivo antes de adicionar outro (máximo de 20).',
+};

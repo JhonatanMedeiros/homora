@@ -76,6 +76,27 @@ export async function fetchApi<C extends Read>(contract: C, where?: Where<C>) {
   });
 }
 
+/**
+ * Reads a GET route outside a component, sharing the answer the screen has just read or is
+ * reading. For startup, where several parts ask for the same list at once.
+ */
+export function shareApi<C extends Read>(contract: C, signal?: AbortSignal) {
+  const shared = queryClient.fetchQuery<ResponseOf<C>>({
+    queryKey: queryKeyOf(contract),
+    queryFn: ({ signal: own }) => api.request(contract, { signal: own } as RequestArgs<C>),
+    staleTime: 5000,
+  });
+  // The request is everyone's: an abort only drops this caller's wait for it.
+  return signal ? Promise.race([shared, aborted(signal)]) : shared;
+}
+
+const aborted = (signal: AbortSignal) =>
+  new Promise<never>((_resolve, reject) => {
+    const fail = () => reject(signal.reason);
+    if (signal.aborted) fail();
+    else signal.addEventListener('abort', fail, { once: true });
+  });
+
 /** Marks every cached answer of these routes as stale and reads again the ones on screen. */
 export async function invalidate(...contracts: RouteContract[]): Promise<void> {
   await Promise.all(

@@ -29,7 +29,10 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # The build writes .gz copies of the static files; API answers are compressed live.
+    gzip_static on;
     gzip on;
+    gzip_comp_level 6;
     gzip_vary on;
     gzip_proxied any;
     gzip_types text/plain text/css application/json application/javascript image/svg+xml;

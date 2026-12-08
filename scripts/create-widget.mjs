@@ -17,11 +17,12 @@ export async function createWidget(root, id) {
   const modulePath = `packages/widgets/src/widgets/${id}`;
   const paths = [
     'packages/widgets/src/registry.ts',
-    'packages/widgets/src/translations.ts',
+    'packages/widgets/src/translations.en.ts',
     'packages/widgets/src/ui/registry.tsx',
+    'packages/widgets/src/translations.pt-br.ts',
   ];
   // The package exports every widget's UI through the `./*/ui` pattern, so its manifest needs no edit.
-  const [registry, translations, ui] = await Promise.all(
+  const [registry, translations, ui, portuguese] = await Promise.all(
     paths.map((path) => readFile(join(root, path), 'utf8')),
   );
   if (new RegExp(`\\b${symbol}Widget\\b`).test(registry) || new RegExp(`\\b${symbol}\\b`).test(ui))
@@ -39,7 +40,7 @@ export async function createWidget(root, id) {
       `export const widgetEnglish = { ${entries.trim().replace(/,$/, '')}, ...${symbol} } as const;`,
   );
   const nextPortuguese = replaceOnce(
-    nextTranslations,
+    portuguese,
     /export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = \{([\s\S]*?)\n\};/g,
     `export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = {$1\n  ...${symbol}Pt,\n};`,
   );
@@ -51,7 +52,8 @@ export async function createWidget(root, id) {
   );
   const files = {
     'definition.ts': `import { defineWidget } from '../../index.js';\n\nexport const ${symbol}Widget = defineWidget({\n  type: '${id}',\n  version: 1,\n  locations: ['page'],\n  source: null,\n  portable: true,\n  defaultConfig: {},\n  parseConfig(value) {\n    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length) return null;\n    return {};\n  },\n});\n`,
-    'messages.ts': `export const en = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Example widget',\n} as const;\nexport const ptBR: Record<keyof typeof en, string> = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Widget de exemplo',\n};\n`,
+    'messages.en.ts': `export const en = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Example widget',\n} as const;\n`,
+    'messages.pt-br.ts': `import type { en } from './messages.en.js';\n\nexport const ptBR: Record<keyof typeof en, string> = {\n  'pageWidgets.${symbol}': '${id}',\n  'pageWidgets.${symbol}Desc': 'Widget de exemplo',\n};\n`,
     'definition.test.ts': `import { describe, expect, it } from 'vitest';\nimport { ${symbol}Widget } from './definition.js';\n\ndescribe('${id} widget', () => {\n  it('accepts the default configuration and rejects invalid input', () => {\n    expect(${symbol}Widget.parseConfig(${symbol}Widget.defaultConfig)).toEqual({});\n    expect(${symbol}Widget.parseConfig(null)).toBeNull();\n    expect(${symbol}Widget.parseConfig({ extra: true })).toBeNull();\n  });\n});\n`,
     'ui/index.tsx': `import { ${symbol}Widget } from '../definition.js';\nimport { useWidgetHost } from '../../../ui/host.js';\nimport type { WidgetUI } from '../../../ui/types.js';\n\nexport const widgetUI: WidgetUI = {\n  name: 'pageWidgets.${symbol}',\n  description: 'pageWidgets.${symbol}Desc',\n  defaultConfig: ${symbol}Widget.defaultConfig,\n  parse: ${symbol}Widget.parseConfig,\n  View: () => {\n    const { t } = useWidgetHost();\n    return <p>{t('pageWidgets.${symbol}')}</p>;\n  },\n  Editor: () => null,\n  Gallery: () => <span aria-hidden="true">◇</span>,\n};\n`,
     'README.md': `# ${id}\n\nReplace the example definition, UI and messages with the widget's behavior. Add tests for configuration, presentation and accessibility. Keep new sources, permissions and sizes in separate approved scope. Run pnpm check and pnpm build. See docs/create-widget.md.\n`,
@@ -61,7 +63,8 @@ export async function createWidget(root, id) {
   await mkdir(target);
   await mkdir(join(target, 'ui'));
   await writeFile(join(target, 'definition.ts'), files['definition.ts'], { flag: 'wx' });
-  await writeFile(join(target, 'messages.ts'), files['messages.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'messages.en.ts'), files['messages.en.ts'], { flag: 'wx' });
+  await writeFile(join(target, 'messages.pt-br.ts'), files['messages.pt-br.ts'], { flag: 'wx' });
   await writeFile(join(target, 'definition.test.ts'), files['definition.test.ts'], { flag: 'wx' });
   await writeFile(join(target, 'ui/index.tsx'), files['ui/index.tsx'], { flag: 'wx' });
   await writeFile(join(target, 'README.md'), files['README.md'], { flag: 'wx' });
@@ -71,7 +74,11 @@ export async function createWidget(root, id) {
   );
   await writeFile(
     join(root, paths[1]),
-    `import { en as ${symbol}, ptBR as ${symbol}Pt } from './widgets/${id}/messages.js';\n${nextPortuguese}`,
+    `import { en as ${symbol} } from './widgets/${id}/messages.en.js';\n${nextTranslations}`,
+  );
+  await writeFile(
+    join(root, paths[3]),
+    `import { ptBR as ${symbol}Pt } from './widgets/${id}/messages.pt-br.js';\n${nextPortuguese}`,
   );
   await writeFile(
     join(root, paths[2]),
@@ -88,7 +95,8 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
       [
         target,
         'packages/widgets/src/registry.ts',
-        'packages/widgets/src/translations.ts',
+        'packages/widgets/src/translations.en.ts',
+        'packages/widgets/src/translations.pt-br.ts',
         'packages/widgets/src/ui/registry.tsx',
       ],
       { cwd: resolve(import.meta.dirname, '..'), stdio: 'inherit' },

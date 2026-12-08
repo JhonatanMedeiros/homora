@@ -35,7 +35,7 @@ RUN --mount=type=cache,id=homora-pnpm-store,target=/pnpm/store \
 
 FROM deps AS build
 COPY . .
-RUN pnpm build
+RUN pnpm build && node docker/precompress.mjs apps/frontend/dist
 
 # Self-contained production tree for the API: compiled code, runtime dependencies only and the
 # workspace packages (@homora/db, @homora/shared) with their `dist` and migrations.
@@ -108,7 +108,7 @@ FROM backend AS homora
 LABEL org.opencontainers.image.title="Homora" \
       org.opencontainers.image.description="Self-hosted dashboard and API"
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends nginx \
+RUN apt-get update && apt-get install -y --no-install-recommends nginx libnginx-mod-http-brotli-static \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/apps/frontend/dist /usr/share/nginx/html
 COPY --from=frontend /usr/share/doc/homora /usr/share/doc/homora

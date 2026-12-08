@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import type { MonitoringAvailability } from '../../../monitoring.js';
-import { en } from '../messages.js';
+import { en } from '../messages.en.js';
 import { AvailabilityContent, AvailabilityView, widgetUI } from './index.js';
 import type { AvailabilityReading } from './use-reading.js';
 

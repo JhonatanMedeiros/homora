@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import { widgetUI } from './index.js';
-import { en } from '../messages.js';
+import { en } from '../messages.en.js';
 
 type ReadSource = NonNullable<WidgetHost['readSource']>;
 

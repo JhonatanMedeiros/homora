@@ -1,0 +1,36 @@
+/** The Getting started checklist on the Home, and its switch in Settings. */
+export const en = {
+  'onboarding.title': 'Getting started',
+  'onboarding.progress': '{done} of {total} done',
+  'onboarding.hide': 'Hide',
+  'onboarding.hideLabel': 'Hide Getting started',
+  'onboarding.open': 'Open',
+  'onboarding.skip': 'I don’t use this',
+  'onboarding.undoSkip': 'Undo',
+  'onboarding.skipped': 'Not used',
+  'onboarding.done': 'Done',
+  'onboarding.level.essential': 'Essentials',
+  'onboarding.level.recommended': 'Recommended',
+  'onboarding.level.optional': 'Optional',
+  'onboarding.saveError': 'The checklist could not be saved. Try again.',
+  'onboarding.step.service': 'Add your first service',
+  'onboarding.step.serviceHint': 'A card with the address you open every day.',
+  'onboarding.step.checked': 'See a service checked',
+  'onboarding.step.checkedHint':
+    'Homora checks each service on its own; the first result appears here within a minute.',
+  'onboarding.step.notifications': 'Get alerts when something goes down',
+  'onboarding.step.notificationsHint': 'Add a notification channel and send a test.',
+  'onboarding.step.sign-in': 'Protect your sign-in',
+  'onboarding.step.sign-inHint': 'Add a passkey or an authenticator app.',
+  'onboarding.step.connection': 'Connect Proxmox, Docker or a service',
+  'onboarding.step.connectionHint': 'Show hosts, containers and service data beside your cards.',
+  'onboarding.step.device': 'Pair the phone app',
+  'onboarding.step.deviceHint': 'Status on your phone and watch, read-only.',
+  'onboarding.step.agent': 'Add a remote agent',
+  'onboarding.step.agentHint':
+    'Check services from another network or let an AI agent propose cards.',
+  'onboarding.settings.title': 'Getting started',
+  'onboarding.settings.show': 'Show on the Home',
+  'onboarding.settings.showHint':
+    'A checklist of first steps. It hides itself once every step is done or skipped.',
+} as const;

@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { apiError, formatNumber, getLocale, setLocale, t, tOr } from './index';
-import { en as shared } from '@homora/i18n/frontend';
-import { englishDomains, portugueseDomains } from './domain-catalogs';
+import { en as shared } from '@homora/i18n/frontend/en';
+import { englishDomains } from './domain-catalogs.en';
+import { portugueseDomains } from './domain-catalogs.pt-br';
 import { en } from './en';
 import { ptBR } from './pt-br';
 

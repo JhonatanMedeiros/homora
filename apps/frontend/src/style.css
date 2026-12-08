@@ -272,6 +272,13 @@
 /* Motion stays close to the action: a lit service responds to focus, while
    navigation and search reveal their new context without delaying use. */
 @layer components {
+  /* Tiles off screen skip style and layout work; the size is the last one drawn. Only the dense
+     tile: the other layouts draw tooltips that reach outside the card. */
+  [data-homora='service-card'][data-layout='compact'] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 5.5rem;
+  }
+
   .service-surface {
     transition:
       background-color 180ms ease,

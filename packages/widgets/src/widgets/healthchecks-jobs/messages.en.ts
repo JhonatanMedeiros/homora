@@ -1,0 +1,21 @@
+export const en = {
+  'pageWidgets.widgetHealthchecksJobs': 'Healthchecks jobs',
+  'pageWidgets.widgetHealthchecksJobsDesc': 'Job states reported by Healthchecks',
+  'healthchecksJobs.reported':
+    'Reported by Healthchecks. A successful check does not verify a backup can be restored.',
+  'healthchecksJobs.limit': 'Maximum rows',
+  'healthchecksJobs.loading': 'Loading checks…',
+  'healthchecksJobs.error': 'Could not read the Healthchecks connection.',
+  'healthchecksJobs.connection': 'Choose a Healthchecks connection.',
+  'healthchecksJobs.empty': 'No checks in this project.',
+  'healthchecksJobs.stale': 'Showing the last successful reading.',
+  'healthchecksJobs.updated': 'Read {time}',
+  'healthchecksJobs.lastPing': 'Last ping: {time}',
+  'healthchecksJobs.more': 'Showing {shown} of {total} checks',
+  'healthchecksJobs.up': 'Up',
+  'healthchecksJobs.down': 'Down',
+  'healthchecksJobs.grace': 'Late',
+  'healthchecksJobs.new': 'New',
+  'healthchecksJobs.paused': 'Paused',
+  'healthchecksJobs.unknown': 'Unknown',
+} as const;

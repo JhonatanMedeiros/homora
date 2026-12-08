@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatDuration, reasonText } from '@/lib/failure-text';
-import { barState, sparklinePaths } from '@/features/monitoring/uptime-view';
+import { barState, miniBarPaths, sparklinePaths } from '@/features/monitoring/uptime-view';
 import { describeStatus } from '@/lib/status-text';
 
 const MIN = 60_000;
@@ -87,4 +87,12 @@ describe('describeStatus with alert settings', () => {
     expect(view.note).toMatch(/502.* · fora do ar desde .* \(27 min\)/);
     expect(view.failing).toBe(true);
   });
+});
+
+it('joins the mini bar into one path per color', () => {
+  expect(miniBarPaths(['up', 'up', 'partial', 'unknown'])).toEqual([
+    { fill: 'fill-success/85', d: 'M0 0h3v2h-3zM4 0h3v2h-3zM8 1h3v1h-3z' },
+    { fill: 'fill-destructive', d: 'M8 0h3v1h-3z' },
+    { fill: 'fill-border', d: 'M12 0h3v2h-3z' },
+  ]);
 });

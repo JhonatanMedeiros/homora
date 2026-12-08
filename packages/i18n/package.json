@@ -9,10 +9,15 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./frontend": {
-      "@homora/source": "./src/frontend.ts",
-      "types": "./dist/frontend.d.ts",
-      "default": "./dist/frontend.js"
+    "./frontend/en": {
+      "@homora/source": "./src/frontend-en.ts",
+      "types": "./dist/frontend-en.d.ts",
+      "default": "./dist/frontend-en.js"
+    },
+    "./frontend/pt-br": {
+      "@homora/source": "./src/frontend-pt-br.ts",
+      "types": "./dist/frontend-pt-br.d.ts",
+      "default": "./dist/frontend-pt-br.js"
     },
     "./notifications": {
       "@homora/source": "./src/notifications.ts",

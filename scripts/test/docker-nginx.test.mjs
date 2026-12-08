@@ -26,6 +26,8 @@ function withoutLocations(config) {
 function assertCompression(config, label) {
   assert.match(config, /\bserver_tokens\s+off;/u, `${label}: server_tokens off`);
   assert.match(config, /\bgzip\s+on;/u, `${label}: gzip on`);
+  assert.match(config, /\bgzip_static\s+on;/u, `${label}: gzip_static on`);
+  assert.match(config, /\bgzip_comp_level\s+6;/u, `${label}: gzip_comp_level 6`);
   assert.match(config, /\bgzip_vary\s+on;/u, `${label}: gzip_vary on`);
   assert.match(config, /\bgzip_proxied\s+any;/u, `${label}: gzip_proxied any`);
 
@@ -105,6 +107,9 @@ test('default.conf.template and start.mjs share hardened nginx security, gzip, c
     'docker/start.mjs: worker_shutdown_timeout',
   );
   assert.equal(CONTENT_SECURITY_POLICY, "frame-ancestors 'none'");
+  // Only the single image has the brotli module; the nginx image of the split setup does not.
+  assert.match(rendered, /\bbrotli_static\s+on;/u, 'docker/start.mjs: brotli_static on');
+  assert.doesNotMatch(template, /^\s*brotli/mu, 'docker/default.conf.template: no brotli');
 });
 
 test('isValidTrustedProxy accepts IPs and CIDRs and rejects config injection', () => {

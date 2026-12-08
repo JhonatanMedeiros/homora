@@ -301,9 +301,13 @@ it('creates and edits a countdown with localized fields', async () => {
   const date = await screen.findByLabelText('Data e hora do evento');
   fireEvent.click(date);
   expect(screen.getByLabelText('Hora').hasAttribute('disabled')).toBe(true);
-  const day = document.querySelector<HTMLButtonElement>('button[data-day]:not([disabled])');
-  expect(day).toBeTruthy();
-  fireEvent.click(day!);
+  // The calendar is downloaded the first time the picker opens.
+  const day = await waitFor(() => {
+    const button = document.querySelector<HTMLButtonElement>('button[data-day]:not([disabled])');
+    expect(button).toBeTruthy();
+    return button!;
+  });
+  fireEvent.click(day);
   expect(screen.getByLabelText('Hora').hasAttribute('disabled')).toBe(false);
   expect(screen.getByLabelText('Minuto').hasAttribute('disabled')).toBe(false);
   expect(date.textContent).toContain('00:00');

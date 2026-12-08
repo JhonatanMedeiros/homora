@@ -1,0 +1,15 @@
+export const en = {
+  'pageWidgets.countdown': 'Countdown',
+  'pageWidgets.countdownDesc': 'Time until a named event',
+  'pageWidgets.eventName': 'Event name',
+  'pageWidgets.eventDate': 'Event date and time',
+  'pageWidgets.dateTimeDone': 'Done',
+  'pageWidgets.chooseDate': 'Choose a date',
+  'pageWidgets.eventHour': 'Hour',
+  'pageWidgets.eventMinute': 'Minute',
+  'pageWidgets.pastBehavior': 'After the event',
+  'pageWidgets.keepPast': 'Keep visible',
+  'pageWidgets.hidePast': 'Hide automatically',
+  'pageWidgets.showExpired': 'Manage hidden countdowns ({count})',
+  'pageWidgets.hideExpired': 'Hide expired countdowns',
+} as const;

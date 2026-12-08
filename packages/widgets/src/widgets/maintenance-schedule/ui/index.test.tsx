@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WidgetHostProvider } from '../../../ui/host.js';
 import { MaintenanceContent, maintenanceFormatter } from './index.js';
-import { en, ptBR } from '../messages.js';
+import { en } from '../messages.en.js';
+import { ptBR } from '../messages.pt-br.js';
 import type { MaintenanceReading } from './use-reading.js';
 
 afterEach(cleanup);

@@ -24,14 +24,14 @@ presentation contracts from `@homora/integrations/frontend`. It does not load pl
 
 ### Files to touch for a manifest
 
-| Purpose                 | File                                                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Manifest                | Define the manifest (see `packages/integrations/src/integrations/jellyfin/definition.ts`) and add an integration descriptor      |
-| Brand icon              | must already be in `packages/icons/src/index.ts` (`BRAND_ICON_NAMES`); add the logo there first if not                           |
-| Fixtures                | `packages/integrations/src/integrations/<type>/fixtures/*.json`                                                                  |
-| Contract and unit tests | a `runAdapterContract` call in `<type>/contract.test.ts` with a sourced fixture and response assertions                          |
-| Translations (optional) | Add `messages.ts` exporting `en` and `ptBR` and set `translations: true` in the descriptor; otherwise the English fallback shows |
-| Docs                    | the integration entry in `docs/integrations.md` with required permissions                                                        |
+| Purpose                 | File                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Manifest                | Define the manifest (see `packages/integrations/src/integrations/jellyfin/definition.ts`) and add an integration descriptor                                        |
+| Brand icon              | must already be in `packages/icons/src/index.ts` (`BRAND_ICON_NAMES`); add the logo there first if not                                                             |
+| Fixtures                | `packages/integrations/src/integrations/<type>/fixtures/*.json`                                                                                                    |
+| Contract and unit tests | a `runAdapterContract` call in `<type>/contract.test.ts` with a sourced fixture and response assertions                                                            |
+| Translations (optional) | Add `messages.en.ts` exporting `en` and `messages.pt-br.ts` exporting `ptBR`, and set `translations: true` in the descriptor; otherwise the English fallback shows |
+| Docs                    | the integration entry in `docs/integrations.md` with required permissions                                                                                          |
 
 Type enums, stored fields, the connection form, widget text, the picker and the catalog endpoint derive
 from the manifest. You do not edit `integrations/http-schemas.ts`, `proposals/managed-proposals.ts`,
@@ -81,7 +81,7 @@ request shape or header still requires a separate design and review.
 
 For frontend displays, `definePresentation` returns bounded text and statistics, with translation
 injected by the host. Declarative displays use `renderManifestDisplay` automatically. A descriptor
-can opt into `messages.ts` with `translations: true`; export `en` and `ptBR` with matching keys.
+can opt into `messages.en.ts` and `messages.pt-br.ts` with `translations: true`; export `en` and `ptBR` with matching keys.
 Optional `mcp` factories and their namespaced `scopes` are generated into the catalog. Tools are
 read-only, checked against their declared scopes by the host, and can access only connections of
 their own integration type. Optional `development: true` loads the integration's local demo fixture.

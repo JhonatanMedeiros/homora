@@ -12,7 +12,8 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
     await Promise.all(
       [
         'packages/widgets/src/registry.ts',
-        'packages/widgets/src/translations.ts',
+        'packages/widgets/src/translations.en.ts',
+        'packages/widgets/src/translations.pt-br.ts',
         'packages/widgets/src/ui/registry.tsx',
         'packages/widgets/package.json',
       ].map(async (path) => {
@@ -25,7 +26,8 @@ test('creates and registers a widget once, rejecting invalid names', async () =>
     assert.match(await readFile(join(target, 'definition.ts'), 'utf8'), /test-generated-widget/);
     const registered = [
       'packages/widgets/src/registry.ts',
-      'packages/widgets/src/translations.ts',
+      'packages/widgets/src/translations.en.ts',
+      'packages/widgets/src/translations.pt-br.ts',
       'packages/widgets/src/ui/registry.tsx',
     ];
     const contents = await Promise.all(

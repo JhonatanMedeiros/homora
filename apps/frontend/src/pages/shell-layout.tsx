@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Outlet } from 'react-router';
 import type { ShellContext, ShellPlace } from './shell-context';
 import type { FocusRequest } from './services-page';
@@ -8,7 +8,7 @@ import { ShellHealth } from '@/features/workspace/shell-health';
 import { t } from '@/i18n';
 import { ShellAlerts, ShellNotFound, ShellPageTabs, ShellSafeMode } from './shell-layout-parts';
 import { useShellNavigation } from './use-shell-navigation';
-import { useShellOverlays } from './use-shell-overlays';
+import { ShellOverlays, type ShellOverlaysHandle } from './shell-overlays';
 import { useShellState } from './use-shell-state';
 
 type Session = {
@@ -37,19 +37,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
     navigate(navPath(id));
   };
   const addService = () => navigate('/manage/services/new');
-  const { openPalette, overlays } = useShellOverlays({
-    data,
-    browse,
-    viewPrefs,
-    tab,
-    detail,
-    valid,
-    paged,
-    go,
-    navigate,
-    addService,
-    setFocusRequest,
-  });
+  const overlays = useRef<ShellOverlaysHandle>(null);
 
   const context: ShellContext = {
     data,
@@ -80,10 +68,10 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       onNavigate={go}
       onNewService={addService}
       onLogout={onLogout}
-      onOpenPalette={openPalette}
+      onOpenPalette={() => overlays.current?.openPalette()}
       profile={profile.profile}
       pagesNav={
-        paged && data.pages.length > 0 ? (
+        paged && (data.pages.length > 0 || (!data.loaded && !data.loadError)) ? (
           <ShellPageTabs data={data} viewPrefs={viewPrefs} />
         ) : undefined
       }
@@ -93,7 +81,20 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       {data.loaded && (!isHomeSection(tab) || detail) && (
         <ShellHealth data={data} navigate={navigate} />
       )}
-      {overlays}
+      <ShellOverlays
+        ref={overlays}
+        data={data}
+        browse={browse}
+        viewPrefs={viewPrefs}
+        tab={tab}
+        detail={detail}
+        valid={valid}
+        paged={paged}
+        go={go}
+        navigate={navigate}
+        addService={addService}
+        setFocusRequest={setFocusRequest}
+      />
       {valid ? <Outlet context={context} /> : <ShellNotFound onHome={() => navigate('/')} />}
     </AppShell>
   );

@@ -632,7 +632,8 @@ describe('presentation', () => {
       expect(present.stats(value)).toBeNull();
   });
   it('has a translation for every key it uses, in both languages', async () => {
-    const { en, ptBR } = await import('./messages.js');
+    const { en } = await import('./messages.en.js');
+    const { ptBR } = await import('./messages.pt-br.js');
     expect(Object.keys(ptBR).sort()).toEqual(Object.keys(en).sort());
     for (const value of Object.values(ptBR)) expect(value.length).toBeGreaterThan(0);
     const used = new Set<string>();

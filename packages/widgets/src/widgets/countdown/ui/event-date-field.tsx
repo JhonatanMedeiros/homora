@@ -1,14 +1,30 @@
 import { useWidgetHost } from '../../../ui/host.js';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Field, FieldLabel } from '@homora/ui/field';
-import { useState } from 'react';
-import { enUS, ptBR } from 'date-fns/locale';
-import { Calendar } from '@homora/ui/calendar';
+import { createElement, useEffect, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
 import { Button } from '@homora/ui/button';
 import { FieldGroup } from '@homora/ui/field';
 import { CalendarDays } from 'lucide-react';
 import { type CountdownConfig } from '../../../countdown.js';
+import type { EventCalendar } from './event-calendar.js';
+/**
+ * The calendar and its date library are downloaded when the editor opens, so they are usually
+ * there when the picker does. No `Suspense`: a late calendar would leave keyboard focus below it.
+ */
+function useEventCalendar() {
+  const [calendar, setCalendar] = useState<{ Component?: typeof EventCalendar }>({});
+  useEffect(() => {
+    let mounted = true;
+    void import('./event-calendar.js').then(
+      (module) => mounted && setCalendar({ Component: module.EventCalendar }),
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return calendar.Component;
+}
 /** The date and time of the event, picked from a calendar with hour and minute selects. */
 export function EventDateField({
   config,
@@ -19,6 +35,7 @@ export function EventDateField({
 }) {
   const { t, locale } = useWidgetHost();
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendar = useEventCalendar();
   return (
     <Field>
       <FieldLabel htmlFor="pw-target">{t('pageWidgets.eventDate')}</FieldLabel>
@@ -34,27 +51,13 @@ export function EventDateField({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-0">
-          <Calendar
-            mode="single"
-            locale={locale === 'pt-BR' ? ptBR : enUS}
-            selected={
-              config.localDateTime
-                ? new Date(`${config.localDateTime.slice(0, 10)}T12:00:00`)
-                : undefined
-            }
-            defaultMonth={
-              config.localDateTime
-                ? new Date(`${config.localDateTime.slice(0, 10)}T12:00:00`)
-                : undefined
-            }
-            onSelect={(date) => {
-              if (!date) return;
-              const day = `${date.getFullYear().toString().padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-              setConfig({
-                localDateTime: `${day}T${config.localDateTime.slice(11) || '00:00'}`,
-              });
-            }}
-          />
+          {calendar ? (
+            createElement(calendar, { config, setConfig })
+          ) : (
+            <p role="status" className="p-3 text-sm text-muted-foreground">
+              {t('common.loading')}
+            </p>
+          )}
           <FieldGroup className="gap-3 border-t p-3">
             <Field>
               <FieldLabel htmlFor="pw-hour">{t('pageWidgets.eventHour')}</FieldLabel>

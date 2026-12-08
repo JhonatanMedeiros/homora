@@ -51,8 +51,15 @@ function OnboardingHeader({
 }
 
 /** The Getting started checklist on the Home. Each step links to where it is done. */
-export function OnboardingCard({ navigate }: { navigate: (path: string) => void }) {
-  const { state, setDismissed, setSkipped } = useOnboarding();
+export function OnboardingCard({
+  navigate,
+  alreadyRead = false,
+}: {
+  navigate: (path: string) => void;
+  /** The screen around the card has just read the state. */
+  alreadyRead?: boolean;
+}) {
+  const { state, setDismissed, setSkipped } = useOnboarding({ reuse: alreadyRead });
   if (!shouldShowOnboarding(state)) return null;
   const finished = state.steps.filter((step) => step.done || step.skipped).length;
 

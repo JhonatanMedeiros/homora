@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { BRAND_ICON_NAMES } from '@homora/icons';
+import { preloadStartup } from './vite-preload-startup';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const parsePort = (value: string | undefined, fallback: number) => {
   const port = value === undefined ? fallback : Number(value);
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      preloadStartup(),
       {
         name: 'homora-brand-icons',
         apply: 'build',
@@ -49,6 +51,26 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Code shared between the split pages is merged by who needs it: dozens of tiny files
+          // cost more on HTTP/1.1, the usual case on a local network, than the bytes they save.
+          // Merged chunks must still run modules in import order.
+          strictExecutionOrder: true,
+          codeSplitting: {
+            groups: [
+              {
+                name: 'shared',
+                minShareCount: 2,
+                entriesAware: true,
+                entriesAwareMergeThreshold: 30_000,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
       // Workspace packages are bundled from source, so `pnpm dev` reflects edits without a rebuild.

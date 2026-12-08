@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { locales, supportedLocales } from './index.js';
-import { en, ptBR } from './frontend.js';
+import { en } from './frontend-en.js';
+import { ptBR } from './frontend-pt-br.js';
 import { notificationEnglish, notificationPortuguese } from './notifications.js';
 
 it('keeps supported locales and their labels in sync', () => {

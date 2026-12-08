@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WidgetHostProvider, type MonitoringProblemsReading } from '../../../ui/host.js';
 import { ProblemsContent } from './index.js';
-import { en } from '../messages.js';
+import { en } from '../messages.en.js';
 
 const now = 1_700_000_000_000;
 const translate = (key: string, params?: Record<string, string | number>) =>

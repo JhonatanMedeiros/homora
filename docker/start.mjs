@@ -68,6 +68,8 @@ ${locationHeaders}
 export function buildNginxConfig(proxy) {
   const serverHeaders = formatSecurityHeaders('    ');
   return `
+# Debian ships brotli as a dynamic module (package libnginx-mod-http-brotli-static).
+load_module /usr/lib/nginx/modules/ngx_http_brotli_static_module.so;
 pid /tmp/homora-nginx.pid;
 error_log /dev/stderr warn;
 worker_processes 1;
@@ -105,7 +107,11 @@ http {
     server_tokens off;
     root /usr/share/nginx/html;
     index index.html;
+    # The build writes .br and .gz copies of the static files; API answers are compressed live.
+    brotli_static on;
+    gzip_static on;
     gzip on;
+    gzip_comp_level 6;
     gzip_vary on;
     gzip_proxied any;
     gzip_types text/plain text/css application/json application/javascript image/svg+xml;

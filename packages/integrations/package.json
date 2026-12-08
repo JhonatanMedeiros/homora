@@ -104,10 +104,15 @@
       "types": "./dist/integrations/*/definition.d.ts",
       "default": "./dist/integrations/*/definition.js"
     },
-    "./translations": {
-      "@homora/source": "./src/generated/translations.ts",
-      "types": "./dist/generated/translations.d.ts",
-      "default": "./dist/generated/translations.js"
+    "./translations/en": {
+      "@homora/source": "./src/generated/translations.en.ts",
+      "types": "./dist/generated/translations.en.d.ts",
+      "default": "./dist/generated/translations.en.js"
+    },
+    "./translations/pt-br": {
+      "@homora/source": "./src/generated/translations.pt-br.ts",
+      "types": "./dist/generated/translations.pt-br.d.ts",
+      "default": "./dist/generated/translations.pt-br.js"
     },
     "./backend/development": {
       "@homora/source": "./src/backend-development.ts",

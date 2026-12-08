@@ -1,5 +1,4 @@
-import { en, type MessageKey } from './en';
-import { t } from './index';
+import { hasMessage, t } from './index';
 
 /**
  * API error message in the active locale. The response provides `code` (stable, translated here) and
@@ -9,6 +8,6 @@ export function apiError(body: unknown, fallback: string): string {
   if (!body || typeof body !== 'object') return fallback;
   const { code, error } = body as { code?: unknown; error?: unknown };
   const key = `apiError.${String(code)}`;
-  if (typeof code === 'string' && key in en) return t(key as MessageKey);
+  if (typeof code === 'string' && hasMessage(key)) return t(key);
   return typeof error === 'string' && error ? error : fallback;
 }

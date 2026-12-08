@@ -12,7 +12,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { readDockerContainers, summarizeDockerState } from '../../../docker-state.js';
 import type { DockerSourceStatus, DockerStateReading } from '../../../docker-state.js';
 import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
-import { en, ptBR } from '../messages.js';
+import { en } from '../messages.en.js';
+import { ptBR } from '../messages.pt-br.js';
 import { DockerContainersContent, widgetUI } from './index.js';
 import { DOCKER_REFRESH_MS, useDockerReading, type DockerReading } from './use-reading.js';
 

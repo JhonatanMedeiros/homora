@@ -1,5 +1,7 @@
 import { afterAll, afterEach, beforeEach, vi } from 'vitest';
-import { setLocale } from '@/i18n';
+import { registerCatalog, setLocale } from '@/i18n';
+import { en } from '@/i18n/en';
+import { ptBR } from '@/i18n/pt-br';
 import { configure } from '@testing-library/react';
 
 configure({ asyncUtilTimeout: 4000 });
@@ -8,6 +10,9 @@ configure({ asyncUtilTimeout: 4000 });
 // each file must leave the worker as it found it. Everything a test file can change and that
 // outlives it is reset in `afterAll`; AGENTS.md lists the rules for new tests.
 
+// The app downloads one language at a time; tests switch between them without waiting.
+registerCatalog('en', en);
+registerCatalog('pt-BR', ptBR);
 // UI tests assert Portuguese strings; the app's default is detected from the browser.
 setLocale('pt-BR');
 const environment = { ...process.env };

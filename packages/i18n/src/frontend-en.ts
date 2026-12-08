@@ -1,5 +1,5 @@
-import { en as core } from './messages/core.js';
-import { en as apiErrors } from './messages/api-errors.js';
+import { en as core } from './messages/core.en.js';
+import { en as apiErrors } from './messages/api-errors.en.js';
 
 /**
  * The text every screen shares: common words and API errors. Each feature domain of the web keeps

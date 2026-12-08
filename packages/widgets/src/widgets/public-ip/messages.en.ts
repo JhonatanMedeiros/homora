@@ -1,0 +1,33 @@
+export const en = {
+  'pageWidgets.widgetPublicIp': 'Public IP',
+  'pageWidgets.widgetPublicIpDesc':
+    'Show the server public IPv4 or IPv6 address from a built-in provider',
+  'publicIpWidget.provider': 'Provider',
+  'publicIpWidget.provider.ipify': 'ipify (api.ipify.org)',
+  'publicIpWidget.provider.icanhazip': 'icanhazip (icanhazip.com)',
+  'publicIpWidget.addressFamily': 'Address family',
+  'publicIpWidget.family.ipv4': 'IPv4',
+  'publicIpWidget.family.ipv6': 'IPv6',
+  'publicIpWidget.family.both': 'Both',
+  'publicIpWidget.optIn': 'Allow external lookup requests',
+  'publicIpWidget.optInHint':
+    'The Homora server will send HTTPS requests to the selected provider to detect its public IP.',
+  'publicIpWidget.maskByDefault': 'Mask IP address by default',
+  'publicIpWidget.maskByDefaultHint': 'Hide the address until you click Reveal.',
+  'publicIpWidget.optInPending':
+    'External lookup is paused until you confirm opt-in in widget settings.',
+  'publicIpWidget.loading': 'Checking public IP address',
+  'publicIpWidget.policyBlocked': 'Blocked by server network policy.',
+  'publicIpWidget.error': 'Could not load public IP address.',
+  'publicIpWidget.stale': 'Showing cached result',
+  'publicIpWidget.lastChecked': 'Checked {time}',
+  'publicIpWidget.unavailable': 'Unavailable',
+  'publicIpWidget.reveal': 'Reveal IP address',
+  'publicIpWidget.hide': 'Hide IP address',
+  'publicIpWidget.copyIpv4': 'Copy IPv4 address',
+  'publicIpWidget.copyIpv6': 'Copy IPv6 address',
+  'publicIpWidget.copied': 'Copied',
+  'publicIpWidget.refresh': 'Refresh public IP',
+  'publicIpWidget.hiddenIpv4': 'Hidden IPv4 address',
+  'publicIpWidget.hiddenIpv6': 'Hidden IPv6 address',
+} as const;

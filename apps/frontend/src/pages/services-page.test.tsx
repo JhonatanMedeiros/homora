@@ -228,3 +228,25 @@ it('folds the widgets away above the groups where there is no column, and rememb
   expect(localStorage.getItem('homora-widgets-open')).toBe('off');
   localStorage.clear();
 });
+
+it('draws the cards only once it knows which widgets go above them', async () => {
+  const widgets: { answer?: (response: Response) => void } = {};
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      url === '/api/page-widgets'
+        ? new Promise<Response>((resolve) => {
+            widgets.answer = resolve;
+          })
+        : Promise.resolve(new Response('[]')),
+    ),
+  );
+  render(
+    <MemoryRouter>
+      <ServicesPage data={data} formRoute={null} navigate={() => {}} onAddService={() => {}} />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole('link', { name: /^NAS/ })).toBeNull();
+  widgets.answer?.(new Response('[]'));
+  expect(await screen.findByRole('link', { name: /^NAS/ })).toBeTruthy();
+});

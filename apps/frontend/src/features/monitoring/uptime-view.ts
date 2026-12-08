@@ -13,6 +13,28 @@ export function barState(
     : bucket.status;
 }
 
+/** The color of each state; a partly failed bucket is failure over success. */
+const MINI_BAR_FILLS: Record<BarState, [fill: string, y: number, height: number][]> = {
+  up: [['fill-success/85', 0, 2]],
+  slow: [['fill-warning', 0, 2]],
+  down: [['fill-destructive', 0, 2]],
+  partial: [
+    ['fill-destructive', 0, 1],
+    ['fill-success/85', 1, 1],
+  ],
+  unknown: [['fill-border', 0, 2]],
+};
+
+/** Bars 3 units wide with 1 unit between them, joined into one path per color. */
+export function miniBarPaths(states: BarState[]) {
+  const paths = new Map<string, string>();
+  states.forEach((state, index) => {
+    for (const [fill, y, height] of MINI_BAR_FILLS[state])
+      paths.set(fill, `${paths.get(fill) ?? ''}M${index * 4} ${y}h3v${height}h-3z`);
+  });
+  return [...paths].map(([fill, d]) => ({ fill, d }));
+}
+
 /** Points for a latency sparkline in a `width` x `height` box; gaps (no data) split the line. */
 export function sparklinePaths(
   values: (number | null | undefined)[],

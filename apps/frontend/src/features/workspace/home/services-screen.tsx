@@ -8,6 +8,7 @@ import { ServicesOverlays } from './services-overlays';
 import { ServicesRail } from './services-rail';
 import { ServicesTop } from './services-top';
 import { ServicesWidgetsSection } from './services-widgets-section';
+import { ServicesEditor } from './services-editor';
 
 export type { FocusRequest } from '@/features/workspace/use-service-page-focus';
 
@@ -32,12 +33,17 @@ export function ServicesPage(props: ServicesScreenProps) {
     </section>
   );
   // The dialogs stay mounted wherever the cards are drawn.
-  if (!railed)
-    return (
-      <>
-        {body}
-        {widgets.dialogs}
-      </>
-    );
-  return <ServicesRail screen={screen} body={body} />;
+  return (
+    <>
+      {railed ? (
+        <ServicesRail screen={screen} body={body} />
+      ) : (
+        <>
+          {body}
+          {widgets.dialogs}
+        </>
+      )}
+      <ServicesEditor screen={screen} />
+    </>
+  );
 }
