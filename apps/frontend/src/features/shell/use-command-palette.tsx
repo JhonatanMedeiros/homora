@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { linkOpenTarget, type Service, type ServiceLink } from '@homora/shared';
 import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
@@ -72,6 +72,9 @@ export function useCommandPalette({
   const { recent, remember } = useRecentServices();
   const webSearch = useWebSearchPreferences();
   const ai = useAiSearchPreferences();
+  // The dialog paints before its rows: with hundreds of services, drawing both at once keeps the
+  // key press waiting. All rows arrive together, so the first one is still the highlighted one.
+  const listed = useDeferredValue(open, false);
 
   const parsed = useMemo(() => parseQuery(search), [search]);
   const visible = useMemo(
@@ -147,6 +150,7 @@ export function useCommandPalette({
 
   return {
     open,
+    listed,
     onOpenChange,
     services,
     onShowMap,

@@ -1,4 +1,3 @@
-import { ServicePageEditor } from '@/features/catalog/service-page-editor';
 import { cn } from '@homora/ui/lib/utils';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
@@ -61,11 +60,9 @@ export function ServicesHeader({ screen }: { screen: ServicesScreen }) {
   );
 }
 
-/** A missing card in the form route, the card form, load and action errors, and the screen reader note. */
+/** A missing card in the form route, load and action errors, and the screen reader note. */
 export function ServicesNotices({ screen }: { screen: ServicesScreen }) {
-  const { data, formRoute, navigate, services, srNote, message, editor, allCategories, deps } =
-    screen;
-  const { focusEditTrigger } = screen;
+  const { data, formRoute, navigate, services, srNote, message } = screen;
   return (
     <>
       {typeof formRoute === 'number' &&
@@ -80,13 +77,6 @@ export function ServicesNotices({ screen }: { screen: ServicesScreen }) {
             </AlertDescription>
           </Alert>
         )}
-      <ServicePageEditor
-        editor={editor}
-        categories={allCategories}
-        services={services}
-        dependencies={deps.dependencies}
-        onFocusEditTrigger={focusEditTrigger}
-      />
       <div role="status" id="message" className="empty:hidden">
         {(message || data.loadError) && (
           <Alert variant="destructive">

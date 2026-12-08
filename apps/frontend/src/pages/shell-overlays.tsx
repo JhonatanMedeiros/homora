@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useImperativeHandle, useState, type Dispatch, type Ref, type SetStateAction } from 'react';
 import { CommandPalette } from '@/features/shell/command-palette';
 import { ShortcutsDialog } from '@/features/shell/shortcuts-dialog';
 import { useShortcuts } from '@/features/shell/use-shortcuts';
@@ -10,8 +10,14 @@ import type { useShellState } from './use-shell-state';
 
 type Shell = ReturnType<typeof useShellState>;
 
-/** The command palette, the shortcut help and the keys that drive them. */
-export function useShellOverlays({
+export type ShellOverlaysHandle = { openPalette: () => void };
+
+/**
+ * The command palette, the shortcut help and the keys that drive them. A component, so opening
+ * one redraws it and not the page behind.
+ */
+export function ShellOverlays({
+  ref,
   data,
   browse,
   viewPrefs,
@@ -24,6 +30,7 @@ export function useShellOverlays({
   addService,
   setFocusRequest,
 }: Pick<Shell, 'data' | 'browse' | 'viewPrefs'> & {
+  ref: Ref<ShellOverlaysHandle>;
   tab: string;
   detail: boolean;
   valid: boolean;
@@ -37,6 +44,7 @@ export function useShellOverlays({
   const [helpOpen, setHelpOpen] = useState(false);
   const [shortcutsEnabled] = useShortcutsPreference();
   const { toggleTheme } = useTheme();
+  useImperativeHandle(ref, () => ({ openPalette: () => setPaletteOpen(true) }), []);
   useShortcuts({
     enabled: shortcutsEnabled,
     // Where services are shown; the form is a dialog and blocks the keys itself.
@@ -58,7 +66,7 @@ export function useShellOverlays({
       return true;
     },
   });
-  const overlays = (
+  return (
     <>
       <ShortcutsDialog
         open={helpOpen}
@@ -97,5 +105,4 @@ export function useShellOverlays({
       />
     </>
   );
-  return { openPalette: () => setPaletteOpen(true), overlays };
 }

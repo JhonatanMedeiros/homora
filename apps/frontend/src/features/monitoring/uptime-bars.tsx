@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
-import { barState } from '@/features/monitoring/uptime-view';
+import { barState, miniBarPaths } from '@/features/monitoring/uptime-view';
 
 import { BAR_COLOR, formatPct, rangeLabel, summaryText, describeBucket } from './uptime-format';
 
@@ -24,7 +24,8 @@ export function UptimePercent({ summary }: { summary?: UptimeSummary }) {
 
 /**
  * A quiet, non-interactive version of the bucket bar for dense tiles: no tooltip and no focus stop,
- * because the percentage and the status next to it already say the same in words.
+ * because the percentage and the status next to it already say the same in words. One path per
+ * color, because a page of these with an element per bucket makes every restyle slow.
  */
 export function UptimeMiniBar({
   summary,
@@ -35,14 +36,18 @@ export function UptimeMiniBar({
 }) {
   if (!summary) return <span className="min-w-0 flex-1" aria-hidden="true" />;
   return (
-    <span aria-hidden="true" className="flex h-1.5 min-w-0 flex-1 items-stretch gap-px">
-      {summary.buckets.map((bucket) => (
-        <span
-          key={bucket.start}
-          className={cn('min-w-px flex-1 rounded-[1px]', BAR_COLOR[barState(bucket, monitor)])}
-        />
-      ))}
-    </span>
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${summary.buckets.length * 4 - 1} 2`}
+      preserveAspectRatio="none"
+      className="h-1.5 min-w-0 flex-1"
+    >
+      {miniBarPaths(summary.buckets.map((bucket) => barState(bucket, monitor))).map(
+        ({ fill, d }) => (
+          <path key={fill} className={fill} d={d} />
+        ),
+      )}
+    </svg>
   );
 }
 

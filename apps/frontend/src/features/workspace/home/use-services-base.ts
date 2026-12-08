@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useDependencies } from '@/features/topology/use-dependencies';
 import { useHealthSources } from '@/features/workspace/use-health-sources';
 import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
-import { useServiceEditor } from '@/features/catalog/use-service-editor';
 import { useServiceGroups } from '@/features/workspace/use-service-groups';
 import { useServicePageModel } from '@/features/workspace/use-service-page-model';
 import {
@@ -12,6 +11,8 @@ import {
 } from '@/features/workspace/use-service-page-focus';
 import type { useServices } from '@/features/catalog/use-services';
 import { useServicesPreferences } from './use-services-preferences';
+import { useServiceHosts } from './use-service-hosts';
+import type { Service } from '@homora/shared';
 
 /** What the Services view is given by its route. */
 export type ServicesScreenProps = {
@@ -91,22 +92,15 @@ export function useServicesBase({
   const mapView = arrange === 'map';
   const hostList = arrange === 'host';
   const hostView = hostList || mapView;
-  const editor = useServiceEditor({
-    formRoute,
-    hostView,
-    data,
-    deps,
-    navigate,
-    announce,
-    onOpenForm: () => setConfirming(null),
-    onSaved: () => setSelected(null),
-    monitorSettings: overview?.settings,
-    tagMap,
-    onMonitoringSaved: sources.reloadOverview,
-    onTagsSaved: reloadTags,
-    initialSection: formSection,
-  });
-  const { openForm, hostData } = editor;
+  const hostData = useServiceHosts(services, hostView || formRoute !== null);
+  // The card form follows the route; opening it from the page only says which section to show.
+  const [asked, setAsked] = useState<{ route: 'new' | number; section?: 'access' }>();
+  const openForm = (service?: Service, section?: 'access') => {
+    setConfirming(null);
+    setAsked({ route: service?.id ?? 'new', section });
+    navigate(service ? `/manage/services/${service.id}/edit` : '/manage/services/new');
+  };
+  const askedSection = asked?.route === formRoute ? asked?.section : undefined;
   const groupActions = useServiceGroups({
     data,
     activePageId,
@@ -198,9 +192,10 @@ export function useServicesBase({
     mapView,
     hostList,
     hostView,
-    editor,
+    formSection: askedSection ?? formSection,
     openForm,
     hostData,
+    reloadTags,
     cancelRename,
     suggestOpen,
     setSuggestOpen,
