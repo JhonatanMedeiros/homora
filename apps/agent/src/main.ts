@@ -96,7 +96,9 @@ async function main() {
     process.once('SIGTERM', () => clearInterval(timer));
   }
   for (;;) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- the publish loop runs one cycle at a time
     await publishCycle(config, token, runner);
+    // oxlint-disable-next-line eslint/no-await-in-loop -- the pause between cycles
     await sleep(config.seconds * 1000);
   }
 }

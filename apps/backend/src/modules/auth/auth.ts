@@ -513,6 +513,7 @@ export function createAuth({
       /** Removes every linked identity and forgets unfinished attempts, which could relink. */
       async removeAll(headers: IncomingHttpHeaders) {
         for (const { id } of oidcLinks())
+          // oxlint-disable-next-line eslint/no-await-in-loop -- unlinks one account at a time; there are very few
           await instance.api.unlinkAccount({
             headers: fromNodeHeaders(headers),
             body: { accountId: id },

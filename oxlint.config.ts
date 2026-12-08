@@ -129,6 +129,8 @@ export default defineConfig({
     // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
     // roots, tests, test support, benchmarks and generated files are exempt below.
     'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
+    // A new await in a loop says why it must run in turn, in a disable comment.
+    'eslint/no-await-in-loop': 'error',
     // The JSX runtime is automatic, so React does not need to be in scope.
     'react/react-in-jsx-scope': 'off',
     // These stay off. A frozen warning budget would not make them rules, and several of the
@@ -201,6 +203,11 @@ export default defineConfig({
         'packages/integrations/src/generated/**',
       ],
       rules: { 'import/max-dependencies': 'off' },
+    },
+    {
+      // Tests, benchmarks and build scripts step through their work in order on purpose.
+      files: ['**/*.test.{ts,tsx,mjs}', '**/test-support/**', '**/bench/**', '**/scripts/**'],
+      rules: { 'eslint/no-await-in-loop': 'off' },
     },
     {
       // Playwright fixtures are functions that take a `use` callback and an object pattern, which

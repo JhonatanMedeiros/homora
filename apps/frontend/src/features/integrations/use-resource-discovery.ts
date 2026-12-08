@@ -93,6 +93,7 @@ export function useResourceDiscovery({
         } else {
           serviceId =
             row.createdId ??
+            // oxlint-disable-next-line eslint/no-await-in-loop -- one row at a time, each with its own outcome
             (await createCard({
               name: row.name.trim(),
               url: addressOf(row),
@@ -108,6 +109,7 @@ export function useResourceDiscovery({
           any = true;
         }
         try {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- the link needs the card created just above
           await putLink(serviceId, {
             integrationId: connectionId,
             resourceUuid: uuid,

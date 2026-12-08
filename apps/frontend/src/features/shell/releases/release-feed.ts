@@ -154,6 +154,7 @@ export async function fetchReleases(
     text = '';
   try {
     while (true) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- a stream is read one chunk at a time
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;

@@ -166,6 +166,7 @@ export function createOmadaAdapter(
     const key = `${config.omadacId}/${config.siteId}`;
     if (known.has(key)) return;
     for (let page = 1; page <= SITE_MAX_PAGES; page++) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- paging stops at the page that has the site
       const { totalRows, ids } = await read(
         config,
         `${base}/sites?page=${page}&pageSize=${SITE_PAGE_SIZE}`,
@@ -193,6 +194,7 @@ export function createOmadaAdapter(
         { length: Math.min(CONCURRENCY, pages - from + 1) },
         (_, index) => from + index,
       );
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one bounded batch of pages at a time
       const results = await Promise.all(
         numbers.map((page) =>
           read(config, path(page), MAX_BODY, (body) => parseDevicePage(body, page)),

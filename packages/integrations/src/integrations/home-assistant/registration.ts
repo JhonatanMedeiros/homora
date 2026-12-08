@@ -84,6 +84,7 @@ export function createHomeAssistantRegistration(inputError: InputErrorFactory) {
             const index = next++;
             const entityId = entityIds[index]!;
             try {
+              // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
               const response = await transport({
                 origin,
                 path: `/api/states/${encodeURIComponent(entityId)}`,

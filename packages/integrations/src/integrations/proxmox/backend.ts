@@ -94,10 +94,12 @@ export function createProxmoxConnectionAdapter(
       const worker = async () => {
         for (let guest = queue.shift(); guest; guest = queue.shift()) {
           const base = `/api2/json/nodes/${guest.node}/${guest.type}/${guest.vmid}`;
+          // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
           const configData = await read(`${base}/config`);
           const agentData =
             guest.type === 'qemu' && guest.status === 'running'
-              ? await read(`${base}/agent/network-get-interfaces`)
+              ? // oxlint-disable-next-line eslint/no-await-in-loop -- kept in turn so that the workers bound the requests to Proxmox
+                await read(`${base}/agent/network-get-interfaces`)
               : null;
           results.push({
             node: guest.node,

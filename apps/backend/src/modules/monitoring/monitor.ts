@@ -315,8 +315,10 @@ export function createServiceMonitor(
               };
               const result =
                 Object.keys(options).length > 0
-                  ? await check(...args, undefined, options)
-                  : await check(...args);
+                  ? // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
+                    await check(...args, undefined, options)
+                  : // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
+                    await check(...args);
               if (runGeneration === generation)
                 settle(service, {
                   ...(result.outcome ??

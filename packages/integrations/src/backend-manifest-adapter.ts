@@ -126,6 +126,7 @@ export function createManifestAdapter(
           .join('&');
         let response: { status: number; body: unknown };
         try {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- stops at the first refusal, so bad credentials are sent once
           response = await transport({
             origin: url.origin,
             path: `${basePath}${buildPath(request.path, config)}${query ? `?${query}` : ''}`,
