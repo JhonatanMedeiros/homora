@@ -1,5 +1,4 @@
 import { type Service } from '@homora/shared';
-import { MaintenancePanel } from '@/features/monitoring/maintenance-panel';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
 import { type ServiceStatus } from '@/lib/services';
@@ -7,12 +6,8 @@ import { Skeletons } from '@/features/monitoring/detail-parts';
 
 import { serviceDetailModel, useServiceDetailState } from './service-detail-model';
 import { DetailHeading, LiveIncident } from './service-detail-sections';
+import { DetailBody } from './service-detail-body';
 import { DetailDialogs } from './service-detail-dialogs';
-import { DetailFigures } from '@/features/monitoring/service-detail-figures';
-import { DetailLatency } from '@/features/monitoring/service-detail-latency';
-import { DetailChecks } from '@/features/monitoring/service-detail-checks';
-import { DetailIncidents } from '@/features/monitoring/service-detail-incidents';
-import { DetailPatterns } from '@/features/monitoring/service-detail-patterns';
 type Props = {
   id: number;
   services: Service[];
@@ -36,7 +31,7 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
     );
 
   const screen = serviceDetailModel({ ...state, id, service, statuses, blockedIds, navigate });
-  const { detail, kpis, setMaintenanceVersion, now } = screen;
+  const { detail, kpis } = screen;
 
   return (
     <div className="flex flex-col gap-5">
@@ -50,22 +45,7 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
         </p>
       )}
 
-      <DetailFigures screen={screen} />
-
-      <DetailLatency screen={screen} />
-
-      <DetailPatterns screen={screen} />
-
-      <DetailIncidents screen={screen} />
-
-      <MaintenancePanel
-        windows={detail.maintenance}
-        failed={detail.maintenanceFailed}
-        now={now}
-        onChanged={() => setMaintenanceVersion((value) => value + 1)}
-      />
-
-      <DetailChecks screen={screen} />
+      <DetailBody screen={screen} />
     </div>
   );
 }

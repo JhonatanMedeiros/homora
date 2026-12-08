@@ -5,12 +5,9 @@ import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { describe, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import {
-  AccountExistsError,
-  createAuth,
-  createRateLimitStorage,
-  loadSessionSecret,
-} from './auth.js';
+import { AccountExistsError, createAuth } from './auth.js';
+import { createRateLimitStorage } from './auth-rate-limit.js';
+import { loadSessionSecret } from './auth-session-secret.js';
 import { createTestAuth, TEST_EMAIL, TEST_PASSWORD } from '../../test-support/test-auth.js';
 
 describe('loadSessionSecret', () => {

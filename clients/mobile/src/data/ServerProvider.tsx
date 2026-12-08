@@ -9,15 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
-import { wearSync } from '../../modules/wear-sync';
-import {
-  clearWidgets,
-  refreshWidgets,
-  showOnWidgets,
-  startBackgroundRefresh,
-  stopBackgroundRefresh,
-} from '../features/widgets/background';
-import { clearAlerts, recordSeen } from '../features/notifications/alerts';
+import { clearWidgets, showOnWidgets } from '../features/widgets/draw-widgets';
+import { recordSeen } from '../features/notifications/alerts';
 import type { Connection, FetchFailure } from './api';
 import { clearAnswer, loadAnswer } from './cache';
 import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
@@ -28,15 +21,11 @@ import {
   sameConnection,
   selectConnection,
 } from './connections';
-import { loadPreferences, savePreferences } from './preferences';
+import { beginBackgroundRefresh, leaveServer, redrawWidgets } from './server-effects';
 import { loadConnections, saveConnections } from './storage';
 import { syncStatus } from './sync';
 
 const POLL_MS = 30_000;
-
-/** Optional steps must not keep the person from connecting or disconnecting. */
-const attempt = (step: Promise<unknown> | undefined) =>
-  step?.catch((error: unknown) => console.warn(error));
 
 type Server = {
   /** `undefined` while the stored connection is being read. */
@@ -82,7 +71,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
       setStatus(active ? loadAnswer(active.url) : null);
       setChosenFavorites(active ? loadFavorites(active.url) : null);
       setServers(stored);
-      if (active) void attempt(startBackgroundRefresh());
+      if (active) beginBackgroundRefresh();
       else {
         // Nothing read with an earlier connection stays behind.
         clearAnswer();
@@ -133,21 +122,10 @@ export function ServerProvider({ children }: { children: ReactNode }) {
       if (changed) {
         // After the list, so that an answer still arriving cannot write it again.
         clearAnswer();
-        // A group belongs to the server being left.
-        if (loadPreferences().widgets.kind === 'group')
-          savePreferences({ widgets: { kind: 'all' } });
         setStatus(null);
         setFailure(null);
         setChosenFavorites(active ? loadFavorites(active.url) : null);
-        clearWidgets();
-        await attempt(clearAlerts());
-        if (active) {
-          void attempt(startBackgroundRefresh());
-          void attempt(wearSync?.send(active.url, active.token));
-        } else {
-          void attempt(stopBackgroundRefresh());
-          void attempt(wearSync?.clear());
-        }
+        await leaveServer(active);
       }
       setServers(next);
     },
@@ -182,7 +160,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
       if (!connection) return;
       saveFavorites(connection.url, ids);
       setChosenFavorites(ids);
-      void attempt(refreshWidgets());
+      redrawWidgets();
     },
     [connection],
   );

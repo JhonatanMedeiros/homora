@@ -6,7 +6,8 @@ import {
   STATUS_FILTERS,
   type StatusFilter,
 } from '@/features/workspace/status-filter-model';
-import { deriveHealth, type Health, type HealthSources } from '@/features/workspace/health';
+import { deriveHealth, type Health } from '@/features/workspace/health';
+import type { HealthSources } from '@/features/workspace/use-health-sources';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
 

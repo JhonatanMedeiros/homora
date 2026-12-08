@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ServiceInput } from '@homora/shared';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@homora/ui/accordion';
-import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
-import { DependencyPicker } from '@/features/topology/dependency-picker';
-import { HostPicker } from '@/features/topology/host-picker';
+import { AccessPanel } from './service-access-panel';
+import { LinksPanel } from './service-links-panel';
 import { LookPanel } from './service-form-look';
 import { MonitoringPanel, type FormMonitoring } from './service-form-monitoring';
 import { sectionSummary, type Section } from './service-form-summary';
@@ -64,55 +62,14 @@ export function ServiceFormSections(props: SectionsProps) {
       {section === 'monitoring' && (
         <MonitoringPanel value={value} onChange={onChange} monitoring={monitoring} />
       )}
-      {section === 'links' && (
-        <FieldGroup className="gap-4">
-          {hosts && <HostPicker {...hosts} />}
-          {dependencies && <DependencyPicker {...dependencies} />}
-        </FieldGroup>
-      )}
+      {section === 'links' && <LinksPanel hosts={hosts} dependencies={dependencies} />}
       {section === 'access' && (
-        <FieldGroup className="gap-3">
-          <Field orientation="horizontal" className="items-start rounded-lg border p-3">
-            <Checkbox
-              id="service-private"
-              checked={value.allowPrivate === true}
-              onCheckedChange={(checked) =>
-                onChange({
-                  ...value,
-                  allowPrivate: checked === true,
-                  ...(checked === true ? {} : { checkInsecure: false }),
-                })
-              }
-            />
-            <div className="flex flex-col gap-1">
-              <FieldLabel htmlFor="service-private">{t('form.allowPrivate')}</FieldLabel>
-              <FieldDescription>{t('form.allowPrivateHint')}</FieldDescription>
-            </div>
-          </Field>
-          <Field orientation="horizontal" className="items-start rounded-lg border p-3">
-            <Checkbox
-              id="service-insecure-tls"
-              disabled={!value.allowPrivate}
-              checked={value.checkInsecure === true}
-              onCheckedChange={(checked) => onChange({ ...value, checkInsecure: checked === true })}
-            />
-            <div className="flex flex-col gap-1">
-              <FieldLabel htmlFor="service-insecure-tls">{t('form.insecureTls')}</FieldLabel>
-              <FieldDescription>{t('form.insecureTlsHint')}</FieldDescription>
-            </div>
-          </Field>
-          <Field orientation="horizontal" className="items-start rounded-lg border p-3">
-            <Checkbox
-              id="service-public"
-              checked={isPublic}
-              onCheckedChange={(checked) => onPublicChange(checked === true)}
-            />
-            <div className="flex flex-col gap-1">
-              <FieldLabel htmlFor="service-public">{t('form.public')}</FieldLabel>
-              <FieldDescription>{t('form.publicHint')}</FieldDescription>
-            </div>
-          </Field>
-        </FieldGroup>
+        <AccessPanel
+          value={value}
+          onChange={onChange}
+          isPublic={isPublic}
+          onPublicChange={onPublicChange}
+        />
       )}
     </div>
   );

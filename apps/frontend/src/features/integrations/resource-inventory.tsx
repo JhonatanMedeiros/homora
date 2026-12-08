@@ -1,26 +1,14 @@
-import { toast } from 'sonner';
-import { useMemo, useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@homora/ui/empty';
-import { Input } from '@homora/ui/input';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
-import { Spinner } from '@homora/ui/spinner';
-import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { RowListSkeleton } from '@/components/skeletons';
-import { useResourceInventory } from './use-resource-inventory';
-import { deleteLink } from './resource-api';
-import { filterResources } from '@homora/integrations/resources/client';
 import { formatDateTime, t } from '@/i18n';
+import type { Connection } from './connection-model';
 import { ResourceDiscovery } from './resource-discovery';
+import { ResourceFilters } from './resource-filters';
+import { ResourceInventoryState } from './resource-inventory-state';
 import { ResourceLinkDialog } from './resource-link-dialog';
 import { ResourceTable } from './resource-table';
-import type { Connection } from './connection-model';
-import type { IntegrationResource, ResourceState, ResourceType } from '@homora/integrations';
-
-const STATES: ResourceState[] = ['running', 'degraded', 'stopped', 'unknown'];
-const TYPES: ResourceType[] = ['application', 'service'];
+import { useResourceInventoryView } from './use-resource-inventory-view';
 
 type Props = { connection: Connection | null; onClose: () => void };
 
@@ -39,42 +27,11 @@ export function ResourceInventoryPanel({ connection, onClose }: Props) {
 }
 
 function ResourcesBody({ connection }: { connection: Connection }) {
-  const { inventory, links, cards, groups, refreshing, refresh, reloadSide } = useResourceInventory(
-    connection.id,
-  );
-  const [query, setQuery] = useState('');
-  const [type, setType] = useState('all');
-  const [state, setState] = useState('all');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [linking, setLinking] = useState<IntegrationResource | null>(null);
-  const [creating, setCreating] = useState<IntegrationResource[] | null>(null);
-  const [error, setError] = useState('');
-  const resources = useMemo(
-    () => (inventory.status === 'ready' ? inventory.resources : []),
-    [inventory],
-  );
-  const visible = useMemo(
-    () => filterResources(resources, query, type, state),
-    [resources, query, type, state],
-  );
-  const chosen = visible.filter((resource) => selected.has(resource.uuid));
-
-  async function unlink(resource: IntegrationResource) {
-    const link = links.find(
-      (item) => item.integrationId === connection.id && item.resourceUuid === resource.uuid,
-    );
-    if (!link) return;
-    setError('');
-    try {
-      await deleteLink(link.serviceId);
-      await reloadSide();
-      toast.success(t('resources.changeSaved'));
-    } catch (failure) {
-      const message = failure instanceof Error ? failure.message : t('resources.actionFailed');
-      setError(message);
-      toast.error(message);
-    }
-  }
+  const view = useResourceInventoryView(connection);
+  const { inventory, links, cards, groups, refreshing, refresh, reloadSide, query, type, state } =
+    view;
+  const { selected, setSelected, linking, setLinking, creating, setCreating, error } = view;
+  const { resources, visible, chosen, unlink } = view;
 
   return (
     <>
@@ -83,62 +40,16 @@ function ResourcesBody({ connection }: { connection: Connection }) {
         <SheetDescription>{t('resources.resourcesBody')}</SheetDescription>
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4">
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-48 flex-1">
-            <Input
-              type="search"
-              aria-label={t('resources.search')}
-              placeholder={t('resources.search')}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-          <div className="w-40">
-            <FormSelect
-              aria-label={t('resources.filterType')}
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-            >
-              <FormSelectOption value="all">{t('resources.allTypes')}</FormSelectOption>
-              {TYPES.map((item) => (
-                <FormSelectOption key={item} value={item}>
-                  {t(
-                    item === 'application'
-                      ? 'resources.type.application'
-                      : 'resources.type.service',
-                  )}
-                </FormSelectOption>
-              ))}
-            </FormSelect>
-          </div>
-          <div className="w-44">
-            <FormSelect
-              aria-label={t('resources.filterState')}
-              value={state}
-              onChange={(e) => setState(e.target.value)}
-            >
-              <FormSelectOption value="all">{t('resources.allStates')}</FormSelectOption>
-              {STATES.map((item) => (
-                <FormSelectOption key={item} value={item}>
-                  {t(`resources.state.${item}`)}
-                </FormSelectOption>
-              ))}
-            </FormSelect>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={refreshing}
-            onClick={() => void refresh()}
-          >
-            {refreshing ? (
-              <Spinner data-icon="inline-start" />
-            ) : (
-              <RotateCw data-icon="inline-start" />
-            )}
-            {t('resources.refresh')}
-          </Button>
-        </div>
+        <ResourceFilters
+          query={query}
+          type={type}
+          state={state}
+          refreshing={refreshing}
+          onQuery={view.setQuery}
+          onType={view.setType}
+          onState={view.setState}
+          onRefresh={() => void refresh()}
+        />
         {inventory.status === 'ready' && (
           <p className="text-xs text-muted-foreground">
             {t('resources.lastUpdate', {
@@ -154,31 +65,13 @@ function ResourcesBody({ connection }: { connection: Connection }) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        {inventory.status === 'loading' ? (
-          <RowListSkeleton label={t('resources.loading')} />
-        ) : inventory.status === 'error' ? (
-          <Alert variant="destructive">
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{inventory.message}</span>
-              <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
-                {t('resources.retry')}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : resources.length === 0 ? (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyTitle className="font-label text-lg">{t('resources.empty')}</EmptyTitle>
-              <EmptyDescription>{t('resources.emptyHint')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : visible.length === 0 ? (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyTitle className="font-label text-lg">{t('resources.noMatch')}</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
+        <ResourceInventoryState
+          inventory={inventory}
+          total={resources.length}
+          shown={visible.length}
+          onRetry={() => void refresh()}
+        />
+        {inventory.status === 'ready' && visible.length > 0 && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-muted-foreground">

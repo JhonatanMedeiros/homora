@@ -1,13 +1,11 @@
 import { HostAddress } from '@/components/host-address';
-import { Item, ItemContent, ItemMedia, ItemTitle } from '@homora/ui/item';
+import { Item, ItemContent, ItemTitle } from '@homora/ui/item';
 import { t } from '@/i18n';
-import { ServiceIcon } from '@/components/service-icon';
-import { StatusLight } from '@/components/status-light';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
 import { ResourceLine } from '@/features/integrations/resource-line';
-import { UptimePercent } from '@/features/monitoring/uptime-bars';
 import { cn } from '@homora/ui/lib/utils';
-import { HostLine, StatusMeta } from '@/features/workspace/service-card-common';
+import { HostLine, ServiceCardIcon } from '@/features/workspace/service-card-common';
+import { ListStatus } from '@/features/workspace/service-card-list-status';
 import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
@@ -42,16 +40,11 @@ export function ServiceCardList({
           view.degraded && !isBlocked && 'border-warning/60',
         )}
       >
-        <ItemMedia
-          variant="icon"
-          aria-hidden="true"
-          className={cn(
-            'size-8 rounded-md bg-secondary text-sm font-semibold',
-            view.state === 'available' && !isBlocked && 'bg-primary/15 text-accent-text',
-          )}
-        >
-          <ServiceIcon icon={service.icon} name={service.name} />
-        </ItemMedia>
+        <ServiceCardIcon
+          service={service}
+          available={view.state === 'available' && !isBlocked}
+          className="size-8 text-sm"
+        />
         <ItemContent className="min-w-0 gap-0">
           <ItemTitle className="w-full text-sm">
             <a
@@ -76,14 +69,7 @@ export function ServiceCardList({
             <span className="text-xs text-muted-foreground">{t('form.insecureTlsBadge')}</span>
           )}
         </ItemContent>
-        <StatusLight
-          state={view.state}
-          blocked={isBlocked}
-          label={view.label}
-          className="shrink-0 max-sm:[&>span:last-child]:sr-only"
-        />
-        <StatusMeta tag={view.tag} meta={view.meta} title={view.title} />
-        <UptimePercent summary={uptime} />
+        <ListStatus view={view} uptime={uptime} />
         <span className="relative z-10 shrink-0 empty:hidden">
           <ServiceLinksMenu service={service} variant="icon" />
         </span>

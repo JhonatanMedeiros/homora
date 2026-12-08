@@ -1,23 +1,16 @@
-import { pageWidgets } from '@homora/contracts';
-import { api } from '@/lib/api-client';
-import { isSummaryWidgetType, summaryOptions } from '@homora/widgets/summary';
 import { useEffect, useState } from 'react';
-import { resolveWidget } from '@homora/integrations';
-import { MAX_WIDGETS_PER_PAGE } from '@homora/shared';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@homora/ui/alert-dialog';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { PageWidgetDialog, type WidgetDraft } from './page-widget-dialog';
-import { t, tOr } from '@/i18n';
 import { PageWidgetCard } from './page-widget-card';
+import {
+  hasSummaryOptions,
+  isExpiredWidget,
+  isPageFull,
+  visibleWidgets,
+  widgetName,
+} from './page-widget-model';
+import { removePageWidget, savePageWidget } from './page-widget-requests';
+import { RemoveWidgetDialog } from './remove-widget-dialog';
 import { getWidgetUI } from '@/lib/widget-ui';
 import { usePageWidgetData, type PageWidget, type PendingWidgets } from './use-page-widget-data';
 
@@ -38,11 +31,6 @@ export type Options = {
     /** Forgets an unsaved widget, here because it was created on another page. */
     onDiscard: (id: number) => void;
   };
-};
-
-const nameOf = (item: PageWidget) => {
-  const ui = getWidgetUI(item.type);
-  return item.name || (ui ? tOr(ui.name, ui.name) : item.type);
 };
 
 /**
@@ -97,20 +85,12 @@ export function usePageWidgets({
     };
   }, [widgets]);
   const onPage = widgets.filter((item) => item.pageId === pageId);
-  const current = summary
-    ? onPage
-    : onPage.filter((item) => !resolveWidget(item.type)?.summaryOnly);
-  const hiddenCount = current.filter(
-    (item) =>
-      item.version === 1 &&
-      (getWidgetUI(item.type)?.isHidden?.(item.config, visibilityNow) ?? false),
-  ).length;
-  const full = onPage.length >= MAX_WIDGETS_PER_PAGE;
+  const current = visibleWidgets(onPage, summary);
+  const hiddenCount = current.filter((item) => isExpiredWidget(item, visibilityNow)).length;
+  const full = isPageFull(onPage.length);
   const fullPages = new Set(
     pages
-      .filter(
-        (page) => widgets.filter((item) => item.pageId === page.id).length >= MAX_WIDGETS_PER_PAGE,
-      )
+      .filter((page) => isPageFull(widgets.filter((item) => item.pageId === page.id).length))
       .map((page) => page.id),
   );
   const openAdd = () => {
@@ -135,8 +115,7 @@ export function usePageWidgets({
     }
     endDrag();
   };
-  const isExpired = (item: PageWidget) =>
-    item.version === 1 && (getWidgetUI(item.type)?.isHidden?.(item.config, visibilityNow) ?? false);
+  const isExpired = (item: PageWidget) => isExpiredWidget(item, visibilityNow);
   const edit = (item: PageWidget) => {
     const ui = getWidgetUI(item.type);
     setChosen(true);
@@ -188,37 +167,10 @@ export function usePageWidgets({
       current={layout === 'grid' ? [item] : current}
     />
   );
-  const remove = (item: PageWidget) =>
-    void change(() => api.request(pageWidgets.remove, { params: { id: String(item.id) } }));
+  const remove = (item: PageWidget) => void change(() => removePageWidget(item.id));
   const dialogs = (
     <>
-      <AlertDialog
-        open={removing !== null}
-        onOpenChange={(open) => {
-          if (!open) setRemoving(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('pageWidgets.removeConfirm')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {removing && nameOf(removing)}. {t('pageWidgets.removeNote')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('pages.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (removing) remove(removing);
-                setRemoving(null);
-              }}
-            >
-              {t('common.remove')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RemoveWidgetDialog widget={removing} onCancel={() => setRemoving(null)} onConfirm={remove} />
       <PageWidgetDialog
         groups={groups}
         summary={summary}
@@ -256,11 +208,7 @@ export function usePageWidgets({
             return;
           }
           const stored = id !== null && !unsaved;
-          void change(() =>
-            stored
-              ? api.request(pageWidgets.update, { params: { id: String(id) }, body })
-              : api.request(pageWidgets.create, { body }),
-          ).then((ok) => {
+          void change(() => savePageWidget(stored ? id : null, body)).then((ok) => {
             if (ok && unsaved) edits?.onDiscard(unsaved.id);
             if (ok) setDraft(null);
             return null;
@@ -281,11 +229,10 @@ export function usePageWidgets({
     card,
     dialogs,
     isExpired,
-    nameOf,
+    nameOf: widgetName,
     edit,
     /** Whether one of the Summary's own widgets has anything to choose. */
-    hasOptions: (item: PageWidget) =>
-      isSummaryWidgetType(item.type) && summaryOptions[item.type].length > 0,
+    hasOptions: hasSummaryOptions,
     askRemove: setRemoving,
     hiddenCount,
     showHidden,

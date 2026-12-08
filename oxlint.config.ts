@@ -126,6 +126,9 @@ export default defineConfig({
   env: { node: true, es2022: true },
   rules: {
     ...ratchet,
+    // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
+    // roots, tests, test support, benchmarks and generated files are exempt below.
+    'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
     // The JSX runtime is automatic, so React does not need to be in scope.
     'react/react-in-jsx-scope': 'off',
     // These stay off. A frozen warning budget would not make them rules, and several of the
@@ -178,6 +181,27 @@ export default defineConfig({
     'react/only-export-components': ['warn', { allowConstantExport: true }],
   },
   overrides: [
+    {
+      // These files exist to wire many modules together: tests drive several layers at once,
+      // and the roots and registries list every piece they compose. Splitting them only moves
+      // the imports to a file that does the same job.
+      files: [
+        '**/*.test.{ts,tsx}',
+        '**/test-support/**',
+        'apps/backend/bench/**',
+        'apps/backend/src/app.ts',
+        'apps/backend/src/server.ts',
+        'apps/backend/src/modules/agents/mcp/index.ts',
+        'apps/backend/src/modules/agents/proposals/index.ts',
+        'apps/frontend/src/App.tsx',
+        'packages/widgets/src/registry.ts',
+        'packages/widgets/src/translations.ts',
+        'packages/widgets/src/ui/registry.tsx',
+        'apps/frontend/src/i18n/domain-catalogs.ts',
+        'packages/integrations/src/generated/**',
+      ],
+      rules: { 'import/max-dependencies': 'off' },
+    },
     {
       // Playwright fixtures are functions that take a `use` callback and an object pattern, which
       // these rules read as a React hook and an empty destructuring.

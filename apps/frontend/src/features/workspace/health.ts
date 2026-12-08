@@ -1,12 +1,6 @@
-import { useState } from 'react';
-import type { MonitorSettings, Service, UptimeRange } from '@homora/shared';
-import { useAcknowledgements } from '@/features/workspace/use-acknowledgements';
-import { useNow } from '@/hooks/use-now';
-import { useProbeList } from '@/features/monitoring/probes/use-probes';
-import { useStatusOverview } from '@/hooks/use-status-overview';
+import type { MonitorSettings, Service } from '@homora/shared';
+import type { HealthSources } from './use-health-sources';
 import type { useServices } from '@/features/catalog/use-services';
-import { activeWindows, useMaintenance } from '@/features/monitoring/use-maintenance';
-import { useUptime } from '@/features/monitoring/use-uptime';
 import { summarizeStatus } from '@/features/monitoring/status-summary';
 import { deriveHomeProbes } from '@/features/workspace/home-probes-model';
 import type { StatusFilter } from '@/features/workspace/status-filter-model';
@@ -15,30 +9,6 @@ import type { useHostInventory } from '@/features/topology/use-host-inventory';
 import { isQuiet } from '@/features/workspace/acknowledgements';
 
 type ServicesData = ReturnType<typeof useServices>;
-
-/** Everything the server says about health, beyond the services and their statuses. */
-export function useHealthSources(range: UptimeRange) {
-  const uptime = useUptime(range);
-  const probeList = useProbeList();
-  const [overviewVersion, setOverviewVersion] = useState(0);
-  const overview = useStatusOverview(overviewVersion);
-  const maintenance = useMaintenance();
-  const clock = useNow();
-  const attention = useAcknowledgements();
-  return {
-    uptime,
-    probeList,
-    overview,
-    /** Reloads the overview after alert settings change. */
-    reloadOverview: () => setOverviewVersion((version) => version + 1),
-    maintenance,
-    clock,
-    attention,
-    inMaintenance: activeWindows(maintenance.windows, clock),
-  };
-}
-
-export type HealthSources = ReturnType<typeof useHealthSources>;
 
 type Input = {
   data: ServicesData;

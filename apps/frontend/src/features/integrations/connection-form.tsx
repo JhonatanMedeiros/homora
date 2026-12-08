@@ -3,11 +3,8 @@ import { PasswordInput } from '@/components/password-input';
 import type { FormEvent } from 'react';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
-import { FileField } from '@homora/ui/file-field';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
 import {
   extraFields,
   labels,
@@ -16,6 +13,7 @@ import {
   type ConnectionFormState,
 } from './connection-model';
 import { t, tOr } from '@/i18n';
+import { ConnectionAdvancedFields } from './connection-advanced-fields';
 import { NodePicker } from './node-picker';
 
 type Props = {
@@ -150,64 +148,15 @@ export function ConnectionForm({
               {editing && <FieldDescription>{t('connections.keepSecret')}</FieldDescription>}
             </Field>
           )}
-          <Collapsible defaultOpen={editing && hasCa} className="group/advanced border-t pt-4">
-            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold">{t('connections.advanced')}</span>
-                <span className="text-sm text-muted-foreground">
-                  {t('connections.advancedHint')}
-                </span>
-              </span>
-              <ChevronDown
-                aria-hidden
-                className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/advanced:rotate-180"
-              />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="pt-4">
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="connection-ca">{t('connections.ca')}</FieldLabel>
-                  <FileField
-                    chooseLabel={t('common.chooseFile')}
-                    removeLabel={(name) => t('common.removeFile', { name })}
-                    id="connection-ca"
-                    accept=".pem,.crt,.cer"
-                    disabled={busy}
-                    value={
-                      form.ca
-                        ? { name: form.caName }
-                        : editing && hasCa && !form.removeCa
-                          ? {
-                              name: t('connections.caSaved'),
-                              description: t('connections.caSavedHint'),
-                            }
-                          : null
-                    }
-                    onClear={() =>
-                      set({ ca: '', caName: '', removeCa: editing && hasCa && !form.ca })
-                    }
-                    onSelect={(file) => {
-                      if (file.size > 65536) {
-                        onCaError(t('connections.caTooLarge'));
-                        return;
-                      }
-                      void file
-                        .text()
-                        .then((ca) =>
-                          onUpdate((current) => ({
-                            ...current,
-                            ca,
-                            caName: file.name,
-                            removeCa: false,
-                          })),
-                        )
-                        .catch(() => onCaError(t('connections.caReadFailed')));
-                    }}
-                  />
-                </Field>
-              </FieldGroup>
-            </CollapsibleContent>
-          </Collapsible>
+          <ConnectionAdvancedFields
+            form={form}
+            editing={editing}
+            hasCa={hasCa}
+            busy={busy}
+            onChange={set}
+            onUpdate={onUpdate}
+            onCaError={onCaError}
+          />
           <Field orientation="horizontal" className="items-start">
             <Checkbox
               id="connection-private"

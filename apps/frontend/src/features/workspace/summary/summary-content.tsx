@@ -5,7 +5,8 @@ import type { StatusFilter } from '@/features/workspace/status-filter-model';
 import { scopedHealth, type Scoped, type ScopeSources } from '@/features/workspace/summary/scope';
 import { t, type MessageKey } from '@/i18n';
 
-import { Empty, summaryRenderers, Labelled } from './summary-renderers';
+import { Empty, Labelled } from './summary-empty';
+import { summaryRenderers } from './summary-renderers';
 /** What one of the Summary's own widgets shows. */
 export type SummaryView = {
   title: string;

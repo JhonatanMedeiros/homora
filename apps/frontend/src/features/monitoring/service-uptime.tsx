@@ -1,57 +1,18 @@
 import { useId, useState } from 'react';
-import {
-  type MonitorSettings,
-  type Service,
-  type UptimeRange,
-  type UptimeSummary,
-} from '@homora/shared';
+import type { MonitorSettings, Service, UptimeRange, UptimeSummary } from '@homora/shared';
 import { ChevronDown } from 'lucide-react';
 import { Link, useInRouterContext } from 'react-router';
-import { deltaPoints } from './detail-view';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
-import { deltaText, sparklinePaths } from '@/features/monitoring/uptime-view';
 
-import { formatPct, rangeLabel } from './uptime-format';
 import { UptimeBars } from './uptime-bars';
+import { UptimeHeadline } from './uptime-headline';
 import { UptimeDetails } from './uptime-details';
 
 // The card and the details panel read the uptime parts from here, as one module.
 export { UptimeBars, UptimePercent } from './uptime-bars';
 export { UptimeDetails } from './uptime-details';
-/** Latency of the period as a line; gaps without checks break it. */
-function Sparkline({ summary }: { summary: UptimeSummary }) {
-  const paths = sparklinePaths(
-    summary.buckets.map((bucket) => bucket.avgLatencyMs),
-    100,
-    24,
-  );
-  if (paths.length === 0) return <span className="min-w-0 flex-1" aria-hidden="true" />;
-  return (
-    <svg
-      role="img"
-      aria-label={t('uptime.sparkline', { range: rangeLabel(summary.range) })}
-      viewBox="0 0 100 24"
-      preserveAspectRatio="none"
-      className="h-6 min-w-0 flex-1 text-accent-text"
-    >
-      {paths.map((points) => (
-        <polyline
-          key={points}
-          points={points}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
-  );
-}
-
 /** Percentage, latency line and bucket bar on the card; the toggle opens latency and the period selector. */
 export function ServiceUptime({
   service,
@@ -74,31 +35,11 @@ export function ServiceUptime({
   const panelId = useId();
   const inRouter = useInRouterContext();
   if (!summary) return null;
-  const delta = deltaText(deltaPoints(summary.uptimePct, summary.previousUptimePct));
   const detailPath = `/services/${service.id}`;
   return (
     <div className="relative z-10 flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex shrink-0 items-baseline gap-2 text-sm">
-          <span className="text-muted-foreground">
-            {t('uptime.label', { range: rangeLabel(range) })}
-          </span>
-          <span className="font-mono tabular-nums">{formatPct(summary.uptimePct)}</span>
-          {delta && (
-            <span
-              title={t('detail.deltaHint')}
-              className={cn(
-                'font-mono text-xs tabular-nums',
-                delta.tone === 'up' && 'text-success',
-                delta.tone === 'down' && 'text-destructive',
-                delta.tone === 'same' && 'text-muted-foreground',
-              )}
-            >
-              {delta.text}
-            </span>
-          )}
-        </span>
-        <Sparkline summary={summary} />
+        <UptimeHeadline summary={summary} range={range} />
         {!onDetails && (
           <Button
             type="button"

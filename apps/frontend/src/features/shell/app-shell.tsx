@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react';
-import { Plus, Search } from 'lucide-react';
-import { Kbd } from '@homora/ui/kbd';
-import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { SkipLink } from './skip-link';
-import { HeaderStatusSlot } from '@/components/header-status-slot';
-import { BrandMark } from '@/components/brand-mark';
+import { AppHeader } from './app-header';
 import { AccountMenu } from './account-menu';
 import { NavRail } from './nav-rail';
 import { MobileTabs } from './mobile-tabs';
-import { SectionTabs } from './section-tabs';
 import { isHomeSection, navItems, type NavId, type Tab } from './app-nav';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -79,72 +74,18 @@ export function AppShell({
         account={mobile ? null : account('rail')}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header data-homora="app-header" className="border-b bg-sidebar text-sidebar-foreground">
-          <div className="flex min-h-16 items-center gap-1 px-3 sm:gap-2 sm:px-4 md:px-6">
-            {mobile && (
-              <BrandMark
-                iconOnly
-                onNavigate={() => onNavigate('home')}
-                className="size-11 justify-center"
-              />
-            )}
-            <div className="flex min-w-0 flex-1 items-center gap-4 max-md:hidden">
-              {sections ? (
-                <SectionTabs active={tab} onNavigate={onNavigate} />
-              ) : (
-                <nav aria-label={t('nav.location')} className="min-w-0">
-                  <ol className="m-0 flex list-none items-center gap-2 p-0 text-sm">
-                    <li className="text-sidebar-foreground/60 max-lg:hidden">Homora</li>
-                    <li aria-hidden="true" className="text-sidebar-foreground/40 max-lg:hidden">
-                      /
-                    </li>
-                    <li aria-current="page" className="truncate font-medium">
-                      {current}
-                    </li>
-                  </ol>
-                </nav>
-              )}
-            </div>
-            <span className="mr-auto md:hidden" />
-            <Button
-              type="button"
-              variant="outline"
-              aria-label={t('palette.button')}
-              aria-keyshortcuts="Control+K Meta+K"
-              onClick={onOpenPalette}
-              className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-64 lg:px-3 xl:w-72"
-            >
-              <Search aria-hidden="true" className="size-4 shrink-0 max-lg:size-5" />
-              <span className="truncate text-sm max-lg:sr-only">{t('palette.placeholder')}</span>
-              <Kbd className="ml-auto bg-sidebar-accent text-sidebar-foreground max-lg:hidden">
-                Ctrl K
-              </Kbd>
-            </Button>
-            <HeaderStatusSlot />
-            {alerts}
-            {mobile ? (
-              account('header')
-            ) : (
-              <Button type="button" onClick={onNewService} className="max-lg:size-11 max-lg:p-0">
-                <Plus aria-hidden="true" />
-                <span className="max-lg:sr-only">{t('nav.newService')}</span>
-              </Button>
-            )}
-          </div>
-          {sections && mobile && (
-            <div className="border-t border-sidebar-border/60 px-3 py-1">
-              <SectionTabs active={tab} onNavigate={onNavigate} fill />
-            </div>
-          )}
-          {pagesNav && (
-            <div
-              data-homora="pages-bar"
-              className="border-t border-sidebar-border/60 bg-sidebar-accent/20"
-            >
-              <div className="flex min-h-12 items-center px-3 py-1 sm:px-4 md:px-6">{pagesNav}</div>
-            </div>
-          )}
-        </header>
+        <AppHeader
+          tab={tab}
+          mobile={mobile}
+          sections={sections}
+          current={current}
+          alerts={alerts}
+          pagesNav={pagesNav}
+          account={account('header')}
+          onNavigate={onNavigate}
+          onNewService={onNewService}
+          onOpenPalette={onOpenPalette}
+        />
         <main
           id="content"
           tabIndex={-1}

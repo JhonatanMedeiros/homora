@@ -1,61 +1,15 @@
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { layout, type NativeColors } from '@homora/design-tokens';
-import { isTokenShaped } from '@homora/device-contract';
 import { qrScanner } from '../../../modules/qr-scanner';
-import { fetchStatus, normalizeServerUrl, type Connection } from '../../data/api';
-import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
-import { failureKey } from '../../i18n/messages';
 import { Button, Input } from '../../ui/components';
 import { useStyles } from '../../ui/theme';
-import { parsePairing } from './pairing';
+import { useConnectForm } from './useConnectForm';
 
 /** `onDone` is given when another server is being added: it leaves the screen, also on cancel. */
 export function ConnectScreen({ onDone }: { onDone?: () => void }) {
-  const { connect: onConnected } = useServer();
   const styles = useStyles(makeStyles);
-  const [server, setServer] = useState('');
-  const [token, setToken] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  // Saved only after the server accepts it, so a typo never becomes the stored connection.
-  async function verify(connection: Connection) {
-    setError('');
-    setBusy(true);
-    const result = await fetchStatus(connection);
-    setBusy(false);
-    if (!result.ok) return setError(t(failureKey[result.failure]));
-    await onConnected(connection);
-    onDone?.();
-  }
-
-  function connect() {
-    const url = normalizeServerUrl(server, __DEV__);
-    if (!url) return setError(t('invalidServer'));
-    if (!isTokenShaped(token.trim())) return setError(t('invalidToken'));
-    void verify({ url, token: token.trim() });
-  }
-
-  async function scan() {
-    setError('');
-    let text: string | null | undefined;
-    try {
-      text = await qrScanner?.scan();
-    } catch (cause) {
-      console.warn(cause);
-      return setError(t('scannerFailed'));
-    }
-    // The person closed the scanner.
-    if (!text) return;
-    const connection = parsePairing(text, __DEV__);
-    if (!connection) return setError(t('invalidQr'));
-    // Fills the fields too, so the address can be seen and corrected if the server refuses it.
-    setServer(connection.url);
-    setToken(connection.token);
-    await verify(connection);
-  }
+  const { server, setServer, token, setToken, error, busy, connect, scan } = useConnectForm(onDone);
 
   return (
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">

@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
 import type { Agent, AgentScope, Proposal } from './agent-model';
 import { AgentCard } from './agent-card';
 import { AgentDialog } from './agent-dialog';
+import { AgentIdentityList } from './agent-identity-list';
 import { agentEvents } from './agent-activity';
 import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
 import { ConnectDialog } from './connect-dialog';
 import { NewAgentDialog } from './new-agent-dialog';
 import { TokenDialog } from './token-dialog';
-import { Button } from '@homora/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@homora/ui/empty';
-import { CardGridSkeleton } from '@/components/skeletons';
 import { TabsContent } from '@homora/ui/tabs';
 import { t } from '@/i18n';
 
@@ -85,65 +81,13 @@ export function AgentIdentityWorkspace({
   return (
     <>
       <TabsContent value="agents" className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">{t('agents.identitiesHint')}</p>
-        <p className="text-sm text-muted-foreground">{t('agents.restHint')}</p>
-        <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
-          <code>{`curl -H 'Authorization: Bearer $TOKEN' ${window.location.origin}/api/v1/status`}</code>
-        </pre>
-        {agentsLoaded ? (
-          activeAgents.length === 0 ? (
-            <Empty className="border border-dashed py-8">
-              <EmptyHeader>
-                <EmptyTitle>
-                  {t(revokedAgents.length > 0 ? 'agents.noActive' : 'agents.noIdentities')}
-                </EmptyTitle>
-                <EmptyDescription>{t('agents.noIdentitiesHint')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button type="button" onClick={() => setCreating(true)}>
-                  {t('agents.createFirst')}
-                </Button>
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {activeAgents.map((agent) => cardFor(agent))}
-              <li className="flex">
-                <button
-                  type="button"
-                  onClick={() => setCreating(true)}
-                  className="flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground"
-                >
-                  <span className="flex items-center gap-2 font-medium">
-                    <Plus className="size-4" />
-                    {t('agents.newAgent')}
-                  </span>
-                  <span className="text-sm">{t('agents.addCardHint')}</span>
-                </button>
-              </li>
-            </ul>
-          )
-        ) : (
-          <CardGridSkeleton label={t('common.loading')} />
-        )}
-        {revokedAgents.length > 0 && (
-          <Collapsible className="flex flex-col gap-3">
-            <CollapsibleTrigger asChild>
-              <Button type="button" variant="ghost" className="group w-fit">
-                {t('agents.revokedList', { count: revokedAgents.length })}
-                <ChevronDown
-                  data-icon="inline-end"
-                  className="transition-transform group-data-[state=open]:rotate-180"
-                />
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {revokedAgents.map((agent) => cardFor(agent))}
-              </ul>
-            </CollapsibleContent>
-          </Collapsible>
-        )}
+        <AgentIdentityList
+          agentsLoaded={agentsLoaded}
+          activeAgents={activeAgents}
+          revokedAgents={revokedAgents}
+          renderCard={cardFor}
+          onCreate={() => setCreating(true)}
+        />
       </TabsContent>
       <NewAgentDialog open={creating} onOpenChange={setCreating} onCreate={create} />
       <ConnectDialog open={connecting} onOpenChange={setConnecting} />

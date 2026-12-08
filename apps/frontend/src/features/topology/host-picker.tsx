@@ -3,15 +3,11 @@ import type { HostLink } from '@homora/shared';
 import { Server } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
-import { Input } from '@homora/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
-import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { EmptyNote } from '@/components/empty-note';
-import { FormError } from '@/components/form-error';
-import { Spinner } from '@homora/ui/spinner';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { findGuest, type HostConnection, type HostInventories } from '@/features/topology/hosts';
 import { t } from '@/i18n';
+import { HostPickerChoices } from './host-picker-choices';
 import { cn } from '@homora/ui/lib/utils';
 
 type Props = {
@@ -133,120 +129,24 @@ export function HostPicker({
             <SheetTitle>{t('hosts.sheetTitle')}</SheetTitle>
             <SheetDescription>{t('hosts.sheetDescription')}</SheetDescription>
           </SheetHeader>
-          <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4">
-            {connections.length > 1 && (
-              <Field>
-                <FieldLabel htmlFor="host-connection">{t('hosts.connection')}</FieldLabel>
-                <FormSelect
-                  id="host-connection"
-                  aria-label={t('hosts.connection')}
-                  value={activeId ?? ''}
-                  onChange={(event) => {
-                    const id = Number(event.target.value);
-                    setConnectionId(id);
-                    setNode('');
-                    if (!inventories[id]) onReload(id);
-                  }}
-                >
-                  {connections.map((connection) => (
-                    <FormSelectOption key={connection.id} value={connection.id}>
-                      {connection.name}
-                    </FormSelectOption>
-                  ))}
-                </FormSelect>
-              </Field>
-            )}
-            {inventory?.status === 'ready' && (
-              <Field>
-                <FieldLabel htmlFor="host-node">{t('hosts.node')}</FieldLabel>
-                <FormSelect
-                  id="host-node"
-                  aria-label={t('hosts.node')}
-                  value={node}
-                  onChange={(event) => setNode(event.target.value)}
-                >
-                  <FormSelectOption value="">{t('hosts.allNodes')}</FormSelectOption>
-                  {inventory.nodes.map((item) => (
-                    <FormSelectOption key={item.name} value={item.name}>
-                      {item.name}
-                    </FormSelectOption>
-                  ))}
-                </FormSelect>
-              </Field>
-            )}
-            <Field>
-              <FieldLabel htmlFor="host-search">{t('hosts.search')}</FieldLabel>
-              <Input
-                id="host-search"
-                type="search"
-                autoComplete="off"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('hosts.searchPlaceholder')}
-              />
-            </Field>
-            <div role="status" className="empty:hidden">
-              {inventory?.status === 'loading' && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Spinner /> {t('hosts.loading')}
-                </p>
-              )}
-            </div>
-            {inventory?.status === 'error' && (
-              <div className="flex flex-col items-start gap-2">
-                <FormError>{t('hosts.loadError')}</FormError>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => activeId !== null && onReload(activeId, true)}
-                >
-                  {t('hosts.retry')}
-                </Button>
-              </div>
-            )}
-            {inventory?.status === 'ready' &&
-              (guests.length === 0 ? (
-                <EmptyNote>{t('hosts.noGuests')}</EmptyNote>
-              ) : (
-                <ul
-                  aria-label={t('hosts.guests')}
-                  className="flex min-h-0 flex-col gap-1 overflow-y-auto"
-                >
-                  {guests.map((guest) => {
-                    const selected =
-                      value?.connectionId === activeId &&
-                      value.node === guest.node &&
-                      value.vmid === guest.vmid &&
-                      value.type === guest.type;
-                    return (
-                      <li key={`${guest.node}:${guest.type}:${guest.vmid}`}>
-                        <Button
-                          type="button"
-                          variant={selected ? 'secondary' : 'ghost'}
-                          aria-pressed={selected}
-                          className="h-auto min-h-11 w-full justify-between gap-3 py-2 text-left"
-                          onClick={() => pick(guest)}
-                        >
-                          <span className="min-w-0 truncate">
-                            {guest.name || t(`hosts.type.${guest.type}`)}
-                            <small className="block font-mono text-xs font-normal text-muted-foreground">
-                              {guest.vmid} · {t(`hosts.type.${guest.type}`)} · {guest.node}
-                            </small>
-                          </span>
-                          <small className="shrink-0 text-muted-foreground">
-                            {guest.status === 'running'
-                              ? t('hosts.state.running')
-                              : guest.status === 'stopped'
-                                ? t('hosts.state.stopped')
-                                : t('hosts.state.other')}
-                          </small>
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ))}
-          </div>
+          <HostPickerChoices
+            value={value}
+            connections={connections}
+            inventories={inventories}
+            activeId={activeId}
+            inventory={inventory}
+            node={node}
+            query={query}
+            guests={guests}
+            onConnection={(id) => {
+              setConnectionId(id);
+              setNode('');
+            }}
+            onNode={setNode}
+            onQuery={setQuery}
+            onReload={onReload}
+            onPick={pick}
+          />
         </SheetContent>
       </Sheet>
     </Field>

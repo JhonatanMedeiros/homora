@@ -1,15 +1,3 @@
-import { Check } from 'lucide-react';
-import { Spinner } from '@homora/ui/spinner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@homora/ui/alert-dialog';
 import {
   Dialog,
   DialogContent,
@@ -18,17 +6,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@homora/ui/dialog';
-import { Field, FieldLabel } from '@homora/ui/field';
-import { Input } from '@homora/ui/input';
 import { Button } from '@homora/ui/button';
-import { CopyButton } from '@/components/copy-button';
 import { t } from '@/i18n';
 import { ImportPreview } from '@/features/catalog/transfer/import-preview';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';
 import { AgentChecksDialog } from './agent-checks-dialog';
-import { usePushSources } from './use-push-sources';
+import { PushSourceAddDialogs } from './push-source-add-dialogs';
+import { PushSourceConfirmDialog } from './push-source-confirm-dialog';
+import type { usePushSources } from './use-push-sources';
 
 type DialogState = Pick<
   ReturnType<typeof usePushSources>,
@@ -56,12 +43,6 @@ type DialogState = Pick<
   | 'load'
 >;
 
-const confirmText = {
-  revoke: ['push.confirmRevoke', 'push.revokeBody'],
-  rotate: ['push.confirmRotate', 'push.rotateBody'],
-  remove: ['push.confirmRemove', 'push.removeBody'],
-} as const;
-
 export function PushSourceDialogs({ state }: { state: DialogState }) {
   const {
     adding,
@@ -87,74 +68,16 @@ export function PushSourceDialogs({ state }: { state: DialogState }) {
 
   return (
     <>
-      <Dialog
-        open={adding}
-        onOpenChange={(open) => {
-          setAdding(open);
-          if (!open) setName('');
-        }}
-      >
-        <DialogContent>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void createSource();
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>{t('push.addTitle')}</DialogTitle>
-              <DialogDescription>{t('push.addHint')}</DialogDescription>
-            </DialogHeader>
-            <Field>
-              <FieldLabel htmlFor="push-name">{t('push.name')}</FieldLabel>
-              <Input
-                id="push-name"
-                value={name}
-                maxLength={80}
-                required
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setAdding(false)}>
-                {t('push.cancel')}
-              </Button>
-              <Button disabled={busy || !name.trim()} type="submit">
-                {busy && <Spinner data-icon="inline-start" />}
-                {t('push.create')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={token !== null} onOpenChange={() => {}}>
-        <DialogContent
-          showCloseButton={false}
-          onEscapeKeyDown={(event) => event.preventDefault()}
-          onInteractOutside={(event) => event.preventDefault()}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('push.tokenTitle', { name: token?.name ?? '' })}</DialogTitle>
-            <DialogDescription>{t('push.token')}</DialogDescription>
-          </DialogHeader>
-          <code className="rounded-md border bg-background p-3 font-mono text-sm break-all select-all">
-            {token?.value}
-          </code>
-          <DialogFooter>
-            <CopyButton
-              text={token?.value ?? ''}
-              label={t('push.tokenCopy')}
-              doneLabel={t('push.tokenCopied')}
-            />
-            <Button type="button" onClick={() => setToken(null)}>
-              <Check data-icon="inline-start" />
-              {t('push.dismiss')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PushSourceAddDialogs
+        adding={adding}
+        setAdding={setAdding}
+        name={name}
+        setName={setName}
+        busy={busy}
+        createSource={createSource}
+        token={token}
+        setToken={setToken}
+      />
 
       <Dialog
         open={preview !== null}
@@ -201,37 +124,7 @@ export function PushSourceDialogs({ state }: { state: DialogState }) {
 
       <DiscoveryReviewDialog review={reviewing} />
 
-      <AlertDialog
-        open={confirm !== null}
-        onOpenChange={(open) => {
-          if (!open) setConfirm(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {confirm && t(confirmText[confirm.action][0])} · {confirm?.source.name}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirm && t(confirmText[confirm.action][1])}
-              {confirm?.action === 'remove' && (confirm.source.agentMonitors ?? 0) > 0
-                ? ` ${t('push.removeMonitors', { count: confirm.source.agentMonitors ?? 0 })}`
-                : ''}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('push.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (confirm) void change(confirm.source, confirm.action);
-              }}
-            >
-              {confirm && t(confirmText[confirm.action][0])}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PushSourceConfirmDialog confirm={confirm} setConfirm={setConfirm} change={change} />
       <AgentChecksDialog
         source={state.checking}
         onOpenChange={(open) => !open && state.setChecking(null)}

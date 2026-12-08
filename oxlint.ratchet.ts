@@ -3,5 +3,4 @@
 // once the code is clean.
 export const ratchet = {
   'eslint/no-await-in-loop': 'warn',
-  'import/max-dependencies': 'warn',
 };

@@ -1,25 +1,14 @@
 import { useMemo, useState } from 'react';
-import { linkLabel, linkOpenTarget, type Service, type ServiceLink } from '@homora/shared';
-import { ArrowRight } from 'lucide-react';
-import { Button } from '@homora/ui/button';
-import { CommandItem } from '@homora/ui/command';
-import { StatusLight } from '@/components/status-light';
+import { linkOpenTarget, type Service, type ServiceLink } from '@homora/shared';
 import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
 import { buildSearchUrl, parseBang } from '@/lib/web-search';
-import { t } from '@/i18n';
+import { PaletteLinkItems, PaletteServiceItem } from './palette-service-items';
 import { useRecentServices } from './use-recent-services';
 import type { View } from '@/hooks/use-view-preferences';
-import {
-  filterServices,
-  parseQuery,
-  searchFields,
-  sortServices,
-  type PaletteSort,
-} from './palette-search';
-import { hostOf, type ServiceStatus } from '@/lib/services';
-import { LINK_COLOR_CLASS, openAddress } from '@/lib/service-links';
-import { cn } from '@homora/ui/lib/utils';
+import { filterServices, parseQuery, sortServices, type PaletteSort } from './palette-search';
+import type { ServiceStatus } from '@/lib/services';
+import { openAddress } from '@/lib/service-links';
 
 export type Props = {
   open: boolean;
@@ -53,11 +42,6 @@ export const SORTS: {
   { id: 'name', label: 'palette.sortName' },
   { id: 'status', label: 'palette.sortStatus' },
 ];
-
-/** At most this many extra addresses of one service show in the palette; the card has them all. */
-export const PALETTE_LINKS_MAX = 4;
-export const linkText = (link: ServiceLink) =>
-  `${linkLabel(link)} ${link.type?.name ?? ''} ${link.url}`;
 
 export const itemService = (value: string) => /^(?:service|recent)-(\d+)$/.exec(value)?.[1];
 
@@ -141,73 +125,23 @@ export function useCommandPalette({
       onGoToCard(service);
     });
 
-  /** Extra addresses sit right under their service while searching; the empty palette stays short. */
-  const renderLinks = (service: Service) =>
-    parsed.text
-      ? (service.links ?? []).slice(0, PALETTE_LINKS_MAX).map((link) => (
-          <CommandItem
-            key={`extra-${service.id}-${link.id}`}
-            value={`extra-${service.id}-${link.id}`}
-            keywords={[searchFields(service), linkText(link)]}
-            onSelect={() => openLink(service, link)}
-            className="pl-7"
-          >
-            {link.type ? (
-              <span
-                className={cn(
-                  'w-14 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center text-[0.625rem] font-semibold tracking-wider uppercase',
-                  LINK_COLOR_CLASS[link.type.color],
-                )}
-              >
-                {link.type.name}
-              </span>
-            ) : (
-              <span aria-hidden="true" className="w-14 shrink-0" />
-            )}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate">
-                {service.name} · {linkLabel(link)}
-              </span>
-              <span className="block truncate font-mono text-xs text-muted-foreground">
-                {link.url.replace(/^https?:\/\//, '')}
-              </span>
-            </span>
-          </CommandItem>
-        ))
-      : null;
+  const renderLinks = (service: Service) => (
+    <PaletteLinkItems service={service} searching={Boolean(parsed.text)} onOpen={openLink} />
+  );
 
   const renderService = (service: Service, prefix: 'service' | 'recent') => {
     const state = statuses[service.id]?.status ?? 'unknown';
     return (
-      <CommandItem
+      <PaletteServiceItem
         key={`${prefix}-${service.id}`}
-        value={`${prefix}-${service.id}`}
-        keywords={[searchFields(service)]}
-        onSelect={() => openService(service)}
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{service.name}</span>
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {pageName?.(service) ? `${pageName(service)} · ` : ''}
-            {service.category} · {hostOf(service.url)}
-          </span>
-        </span>
-        <StatusLight state={state} blocked={blockedIds.has(service.id) && state !== 'available'} />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          tabIndex={-1}
-          aria-label={t('palette.goToCard', { name: service.name })}
-          title={t('palette.goToCard', { name: service.name })}
-          onClick={(event) => {
-            event.stopPropagation();
-            goToCard(service);
-          }}
-        >
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </CommandItem>
+        service={service}
+        prefix={prefix}
+        state={state}
+        blocked={blockedIds.has(service.id) && state !== 'available'}
+        where={pageName?.(service)}
+        onOpen={openService}
+        onGoToCard={goToCard}
+      />
     );
   };
 
