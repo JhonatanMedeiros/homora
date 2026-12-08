@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.11.0](https://github.com/JhonatanMedeiros/homora/compare/v0.10.0...v0.11.0) (2026-12-08)
+
+
+### 🚀 New features
+
+* add linear interface style ([#475](https://github.com/JhonatanMedeiros/homora/issues/475)) ([f3ad773](https://github.com/JhonatanMedeiros/homora/commit/f3ad77360134c411492933687215b7c64d5b0771))
+* improve notification channel management ([#476](https://github.com/JhonatanMedeiros/homora/issues/476)) ([6535ab3](https://github.com/JhonatanMedeiros/homora/commit/6535ab3e3620ba78cfe6c0c9c04c4e76e70505be))
+* **mcp:** give agents parity with the web UI ([#472](https://github.com/JhonatanMedeiros/homora/issues/472)) ([0ea4d95](https://github.com/JhonatanMedeiros/homora/commit/0ea4d95afd59c12fa1e2afaaaf65f14603eda3a5))
+
+
+### 🩹 Bug fixes
+
+* **e2e:** reuse one Docker network per run to avoid ERR_NETWORK_CHANGED ([#473](https://github.com/JhonatanMedeiros/homora/issues/473)) ([f9c4040](https://github.com/JhonatanMedeiros/homora/commit/f9c404029e5a535b2e3219b235a1821d22515ceb))
+
+
+### 🧩 Dependencies
+
+* bump actions/setup-node from 7.1.0 to 7.2.0 ([#479](https://github.com/JhonatanMedeiros/homora/issues/479)) ([81a2365](https://github.com/JhonatanMedeiros/homora/commit/81a2365009bfcd8530df576ab71343532c248331))
+* bump androidx.compose:compose-bom in /clients/wear ([#484](https://github.com/JhonatanMedeiros/homora/issues/484)) ([0d4031a](https://github.com/JhonatanMedeiros/homora/commit/0d4031a297965c883e13bbc66688bf2cfa51df9b))
+* bump node from `01d566e` to `f3690d9` ([#478](https://github.com/JhonatanMedeiros/homora/issues/478)) ([de2cfd6](https://github.com/JhonatanMedeiros/homora/commit/de2cfd6b3d33180cfbeb96d14a3fe8218cd52cbe))
+* bump org.jetbrains.kotlin.plugin.compose in /clients/wear ([#485](https://github.com/JhonatanMedeiros/homora/issues/485)) ([986ff62](https://github.com/JhonatanMedeiros/homora/commit/986ff62ae31a7fa296e1377fda516cb9f78f8aa0))
+* bump the minor-and-patch group across 1 directory with 15 updates ([#486](https://github.com/JhonatanMedeiros/homora/issues/486)) ([6eb5f03](https://github.com/JhonatanMedeiros/homora/commit/6eb5f0325739953e1fd3ed16259119e0f1b1ba41))
+
+
+### 🧰 Improvements
+
+* enforce cleared lint rules and count warnings per file ([#482](https://github.com/JhonatanMedeiros/homora/issues/482)) ([207b05e](https://github.com/JhonatanMedeiros/homora/commit/207b05ee32b1cd48fda62061c5b1c31bdf895768))
+* enforce the ten-import limit per file ([#487](https://github.com/JhonatanMedeiros/homora/issues/487)) ([d7ae2e4](https://github.com/JhonatanMedeiros/homora/commit/d7ae2e48f88d71da64090a9913c476818282276b))
+* fail lint on any warning and drop the warning ratchet ([#489](https://github.com/JhonatanMedeiros/homora/issues/489)) ([e7a78f9](https://github.com/JhonatanMedeiros/homora/commit/e7a78f926fae14867e80b0da3d9e6f73ff54db69))
+* replace brand mark with isometric homelab node ([#471](https://github.com/JhonatanMedeiros/homora/issues/471)) ([1e9907c](https://github.com/JhonatanMedeiros/homora/commit/1e9907cd2c7e0dde423181a40f3007c4f0f791d1))
+* require a reason for each await in a loop ([#488](https://github.com/JhonatanMedeiros/homora/issues/488)) ([79393bd](https://github.com/JhonatanMedeiros/homora/commit/79393bd9c69f598501ab6a890913d58b2f3d3300))
+* split the app into vertical modules with typed contracts, React Query and Drizzle ([#477](https://github.com/JhonatanMedeiros/homora/issues/477)) ([364718e](https://github.com/JhonatanMedeiros/homora/commit/364718e780bc6edc372ef1fda74ba4b7983c1e8b))
+* validate every API answer by its contract and guard prepared SQL ([#483](https://github.com/JhonatanMedeiros/homora/issues/483)) ([1a355e8](https://github.com/JhonatanMedeiros/homora/commit/1a355e8240b6bdc72da993a6d85cc170a69d0dea))
+
 ## [0.10.0](https://github.com/JhonatanMedeiros/homora/compare/v0.9.0...v0.10.0) (2026-12-04)
 
 
