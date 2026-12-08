@@ -5,11 +5,24 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, matchRoutes } from
 import { t, useI18n } from '@/i18n';
 import { settingsPath, settingsSections } from '@/features/settings/sections';
 import { useAuth } from '@/features/shell/auth/use-auth';
-import { AuthPage } from '@/pages/auth-page';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
-import { StatusPage } from '@/pages/status-page';
 import { Toaster } from '@homora/ui/sonner';
-import { AppRoutes } from '@/app-routes';
+import { splitPage } from '@/components/split-page';
+
+// The public status page, the sign-in page and the signed-in app are separate downloads, so a
+// visitor of one does not wait for the others.
+const AuthPage = splitPage(
+  async () => (await import('@/pages/auth-page')).AuthPage,
+  <AuthLoading />,
+);
+const StatusPage = splitPage(
+  async () => (await import('@/pages/status-page')).StatusPage,
+  <AuthLoading />,
+);
+const AppRoutes = splitPage(async () => (await import('@/app-routes')).AppRoutes, <AuthLoading />);
+// Ask for the page this address will show alongside the session check; most visits are signed in.
+const firstPage = { '/login': AuthPage, '/status': StatusPage }[window.location.pathname];
+(firstPage ?? AppRoutes).warm();
 
 const validPaths = [
   '/',

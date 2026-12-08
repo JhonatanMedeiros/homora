@@ -1,14 +1,16 @@
 import { useWidgetHost } from '../../../ui/host.js';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Field, FieldLabel } from '@homora/ui/field';
-import { useState } from 'react';
-import { enUS, ptBR } from 'date-fns/locale';
-import { Calendar } from '@homora/ui/calendar';
+import { lazy, Suspense, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
 import { Button } from '@homora/ui/button';
 import { FieldGroup } from '@homora/ui/field';
 import { CalendarDays } from 'lucide-react';
 import { type CountdownConfig } from '../../../countdown.js';
+// The calendar and its date library are only needed once the picker is open.
+const EventCalendar = lazy(() =>
+  import('./event-calendar.js').then((module) => ({ default: module.EventCalendar })),
+);
 /** The date and time of the event, picked from a calendar with hour and minute selects. */
 export function EventDateField({
   config,
@@ -34,27 +36,15 @@ export function EventDateField({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-0">
-          <Calendar
-            mode="single"
-            locale={locale === 'pt-BR' ? ptBR : enUS}
-            selected={
-              config.localDateTime
-                ? new Date(`${config.localDateTime.slice(0, 10)}T12:00:00`)
-                : undefined
+          <Suspense
+            fallback={
+              <p role="status" className="p-3 text-sm text-muted-foreground">
+                {t('common.loading')}
+              </p>
             }
-            defaultMonth={
-              config.localDateTime
-                ? new Date(`${config.localDateTime.slice(0, 10)}T12:00:00`)
-                : undefined
-            }
-            onSelect={(date) => {
-              if (!date) return;
-              const day = `${date.getFullYear().toString().padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-              setConfig({
-                localDateTime: `${day}T${config.localDateTime.slice(11) || '00:00'}`,
-              });
-            }}
-          />
+          >
+            <EventCalendar config={config} setConfig={setConfig} />
+          </Suspense>
           <FieldGroup className="gap-3 border-t p-3">
             <Field>
               <FieldLabel htmlFor="pw-hour">{t('pageWidgets.eventHour')}</FieldLabel>
