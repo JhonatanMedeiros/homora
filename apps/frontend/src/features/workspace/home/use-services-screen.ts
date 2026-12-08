@@ -34,6 +34,9 @@ export function useServicesScreen(props: ServicesScreenProps) {
     openMonitor: (id, hasService) => (hasService ? details.open(id) : navigate('/manage/probes')),
   });
   const hasWidgets = widgets.current.length > 0;
+  // Widgets above the groups would push the cards down, so both are drawn at once.
+  const awaitingWidgets =
+    !hostView && !widgetsInRail && !data.loadError && (!data.loaded || widgets.loading);
   // With widgets in the column, a chosen service takes their place until the person goes back.
   const widgetsFirst = widgetsInRail && hasWidgets;
   // 'Problems first' only reorders what is shown; it never changes the saved order of groups.
@@ -137,6 +140,7 @@ export function useServicesScreen(props: ServicesScreenProps) {
     sheetService,
     widgets,
     hasWidgets,
+    awaitingWidgets,
     widgetsFirst,
     pinnedServices,
     shownGroups,

@@ -83,7 +83,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       onOpenPalette={openPalette}
       profile={profile.profile}
       pagesNav={
-        paged && data.pages.length > 0 ? (
+        paged && (data.pages.length > 0 || (!data.loaded && !data.loadError)) ? (
           <ShellPageTabs data={data} viewPrefs={viewPrefs} />
         ) : undefined
       }

@@ -12,6 +12,9 @@ type Shell = ReturnType<typeof useShellState>;
 
 /** The page tabs, with how many cards each holds and how many are down. */
 export function ShellPageTabs({ data, viewPrefs }: Pick<Shell, 'data' | 'viewPrefs'>) {
+  // Holds the height of the tabs while they load, so the page does not jump when they arrive.
+  if (data.pages.length === 0)
+    return <div aria-hidden="true" className="h-10 pointer-coarse:h-12" />;
   return (
     <PageTabs
       pages={data.pages}

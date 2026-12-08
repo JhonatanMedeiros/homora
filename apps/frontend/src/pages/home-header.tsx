@@ -5,6 +5,7 @@ import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
 import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
 import { t } from '@/i18n';
 import { HealthPill } from '@/features/workspace/health-pill';
+import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
 
@@ -16,6 +17,7 @@ export function HomeHeader({
   area,
   range,
   ready,
+  setupKnown,
   empty,
   navigate,
   onService,
@@ -25,6 +27,8 @@ export function HomeHeader({
   area: Area;
   range: Parameters<typeof HealthPill>[0]['range'];
   ready: boolean;
+  /** Whether the Getting started checklist has answered, shown or not. */
+  setupKnown: boolean;
   empty: boolean;
   navigate: (path: string, replace?: boolean) => void;
   onService: (id: number) => void;
@@ -45,14 +49,17 @@ export function HomeHeader({
         onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
       />
       <StaleStatusAlert data={data} />
-      {ready && <OnboardingCard navigate={navigate} />}
+      {ready && setupKnown && <OnboardingCard navigate={navigate} />}
       {data.loadError && (
         <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
       )}
-      {!data.loaded && !data.loadError && <SectionSkeleton label={t('common.loading')} />}
+      {(!data.loaded || !setupKnown) && !data.loadError && (
+        <SectionSkeleton label={t('common.loading')} />
+      )}
       {empty && (
         <ServicesEmpty hasServices={false} onAdd={() => navigate('/manage/services/new')} />
       )}
+      {empty && <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />}
     </>
   );
 }

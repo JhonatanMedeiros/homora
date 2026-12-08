@@ -7,8 +7,8 @@ import type { ServicesScreen } from './use-services-screen';
 export function ServicesWidgetsSection({ screen }: { screen: ServicesScreen }) {
   const { hostView, widgetsInRail, hasWidgets, setStatusFilter, widgetsOpen, setWidgetsOpen } =
     screen;
-  const { widgets, mobile, organizing } = screen;
-  if (hostView || widgetsInRail || !hasWidgets) return null;
+  const { widgets, mobile, organizing, awaitingWidgets } = screen;
+  if (hostView || widgetsInRail || !hasWidgets || awaitingWidgets) return null;
   return (
     <WidgetStatusFilterContext.Provider value={setStatusFilter}>
       <WidgetsSection

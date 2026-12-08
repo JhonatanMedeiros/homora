@@ -6,22 +6,39 @@ import { api, explained } from '@/lib/api-client';
 
 // Shared by the Home card and the Settings switch, so hiding in one shows at once in the other.
 let state: OnboardingState | null = null;
+/** True once the first read answered or failed. */
+let settled = false;
+let reading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
-const publish = (next: OnboardingState) => {
-  state = next;
+const notify = () => {
   for (const listener of listeners) listener();
 };
+const publish = (next: OnboardingState) => {
+  state = next;
+  settled = true;
+  notify();
+};
 
-export async function refreshOnboarding() {
+async function read() {
   try {
     publish(await api.request(onboarding.read));
   } catch {
     // The checklist is a convenience: when it cannot load, the Home simply goes without it.
+    settled = true;
+    notify();
+  } finally {
+    reading = null;
   }
+}
+
+/** Screens that open together share one request. */
+export function refreshOnboarding() {
+  reading ??= read();
+  return reading;
 }
 
 async function save(change: { dismissed?: boolean; skipped?: OnboardingStepId[] }) {
@@ -33,12 +50,14 @@ async function save(change: { dismissed?: boolean; skipped?: OnboardingStepId[] 
 /** The checklist state, fetched again each time a screen that shows it opens. */
 export function useOnboarding() {
   const current = useSyncExternalStore(subscribe, () => state);
+  const known = useSyncExternalStore(subscribe, () => settled);
   useEffect(() => {
     void refreshOnboarding();
   }, []);
   const skipped = current?.steps.filter((step) => step.skipped).map((step) => step.id) ?? [];
   return {
     state: current,
+    settled: known,
     setDismissed: (dismissed: boolean) => save({ dismissed }),
     setSkipped: (id: OnboardingStepId, value: boolean) =>
       save({ skipped: value ? [...skipped, id] : skipped.filter((item) => item !== id) }),

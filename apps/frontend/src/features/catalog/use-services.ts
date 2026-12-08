@@ -70,7 +70,8 @@ export function useServices() {
   const chosenPage =
     pageNumber(new URLSearchParams(location.search).get(PAGE_PARAM)) ?? storedPage();
   const [cleared, setCleared] = useState(0);
-  const loaded = serviceQuery.data !== undefined;
+  // Groups and pages decide where each card goes: drawing before they answer would move the cards.
+  const loaded = serviceQuery.data !== undefined && !groupQuery.isPending && !pageQuery.isPending;
   // A failed reload keeps the cards on screen with the error; a later success clears it.
   const failedAt = serviceQuery.isError ? serviceQuery.errorUpdatedAt : 0;
   const loadError = failedAt > cleared ? t('error.loadServices') : '';

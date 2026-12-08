@@ -69,8 +69,8 @@ function groupActions(screen: ServicesScreen): GroupsProps['actions'] {
 /** The cards, by group, with everything a card shows and can do. */
 export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
   const { showDescriptions, collapseHealthy, list, organizing, focusService, focusNonce } = screen;
-  const { hostView, compact, isDown, confirming } = screen;
-  if (hostView) return null;
+  const { hostView, compact, isDown, confirming, awaitingWidgets } = screen;
+  if (hostView || awaitingWidgets) return null;
   return (
     <ServiceGroups
       data={groupData(screen)}
@@ -114,18 +114,17 @@ function OrganizeBar({ screen }: { screen: ServicesScreen }) {
 export function ServicesStates({ screen }: { screen: ServicesScreen }) {
   const { data, onAddService, services, paged, tagFilter, setTagFilter, statusFilter } = screen;
   const { setStatusFilter, selected, setSelected, favoritesOnly, setFavoritesOnly, list } = screen;
-  const { organizing, hostView, categories, groups, probeViews } = screen;
+  const { organizing, hostView, categories, groups, probeViews, awaitingWidgets } = screen;
+  const loading = !data.loadError && (!data.loaded || awaitingWidgets);
+  const ready = !data.loadError && data.loaded && !awaitingWidgets;
   return (
     <>
       {organizing && <OrganizeBar screen={screen} />}
-      {!data.loaded && !data.loadError && (
-        <ServicesSkeleton label={t('common.loading')} list={list} />
-      )}
-      {data.loaded && !data.loadError && paged && !hostView && categories.length === 0 && (
+      {loading && <ServicesSkeleton label={t('common.loading')} list={list} />}
+      {ready && paged && !hostView && categories.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('pages.empty')}</p>
       )}
-      {data.loaded &&
-        !data.loadError &&
+      {ready &&
         groups.length === 0 &&
         !hostView &&
         !(paged && categories.length === 0) &&
