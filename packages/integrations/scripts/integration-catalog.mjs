@@ -86,7 +86,10 @@ export async function generateCatalog(root, write = false) {
     if (entry.backend) await access(join(directory, item.name, 'registration.ts'));
     if (entry.frontend) await access(join(directory, item.name, 'frontend.ts'));
     if (entry.mcp) await access(join(directory, item.name, 'mcp.ts'));
-    if (entry.translations) await access(join(directory, item.name, 'messages.ts'));
+    if (entry.translations)
+      await Promise.all(
+        ['en', 'pt-br'].map((file) => access(join(directory, item.name, `messages.${file}.ts`))),
+      );
     if (entry.development) await access(join(directory, item.name, 'development.ts'));
     entries.push(entry);
   }
@@ -115,11 +118,16 @@ export async function generateCatalog(root, write = false) {
     return `${header}${lines.join('\n')}\nexport const ${kind}Factories = [\n${selected.map((entry, index) => `  { type: ${JSON.stringify(entry.type)}, definition: definition${index}, create: factory${index} },`).join('\n')}\n];\n`;
   }
   const translated = entries.filter((entry) => entry.translations);
-  const translationImports = translated.map(
-    (entry, index) =>
-      `import { en as en${index}, ptBR as pt${index} } from '../integrations/${entry.type}/messages.js';`,
-  );
-  const translations = `${header}${translationImports.join('\n')}\nexport const integrationEnglish = { ${translated.map((_, index) => `...en${index}`).join(', ')} } as const;\nexport const integrationPortuguese: Record<keyof typeof integrationEnglish, string> = { ${translated.map((_, index) => `...pt${index}`).join(', ')} };\n`;
+  const catalogImports = (name, alias, file) =>
+    translated
+      .map(
+        (entry, index) =>
+          `import { ${name} as ${alias}${index} } from '../integrations/${entry.type}/messages.${file}.js';`,
+      )
+      .join('\n');
+  const spread = (alias) => translated.map((_, index) => `...${alias}${index}`).join(', ');
+  const translationsEn = `${header}${catalogImports('en', 'en', 'en')}\nexport const integrationEnglish = { ${spread('en')} } as const;\n`;
+  const translationsPtBr = `${header}import type { integrationEnglish } from './translations.en.js';\n${catalogImports('ptBR', 'pt', 'pt-br')}\nexport const integrationPortuguese: Record<keyof typeof integrationEnglish, string> = { ${spread('pt')} };\n`;
   const developmentEntries = entries.filter((entry) => entry.development);
   const development = `${header}${developmentEntries.map((entry, index) => `import * as plugin${index} from '../integrations/${entry.type}/development.js';`).join('\n')}\nexport const developmentPlugins = [${developmentEntries.map((_, index) => `plugin${index}`).join(', ')}];\n`;
   const outputs = {
@@ -127,7 +135,8 @@ export async function generateCatalog(root, write = false) {
     'backend.ts': factories('backend'),
     'frontend.ts': factories('frontend'),
     'mcp.ts': factories('mcp'),
-    'translations.ts': translations,
+    'translations.en.ts': translationsEn,
+    'translations.pt-br.ts': translationsPtBr,
     'development.ts': development,
   };
   for (const [name, text] of Object.entries(outputs)) {

@@ -1,0 +1,61 @@
+import type { en } from './summary-grid.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'summarygrid.customize': 'Personalizar',
+  'summarygrid.done': 'Concluir',
+  'summarygrid.cancel': 'Cancelar',
+  'summarygrid.reset': 'Restaurar padrão',
+  'summarygrid.addWidget': 'Adicionar widget',
+  'summarygrid.toolbar': 'Personalizar o Resumo',
+  'summarygrid.menu': 'Organizar {name}',
+  'summarygrid.earlier': 'Mover para antes',
+  'summarygrid.later': 'Mover para depois',
+  'summarygrid.wider': 'Mais largo',
+  'summarygrid.narrower': 'Mais estreito',
+  'summarygrid.taller': 'Mais alto',
+  'summarygrid.shorter': 'Mais baixo',
+  'summarygrid.editNamed': 'Editar {name}',
+  'summarygrid.up': 'Subir {name}',
+  'summarygrid.down': 'Descer {name}',
+  'summarygrid.resize': 'Redimensionar {name} arrastando',
+  'summarygrid.size': '{width} de 12 colunas, altura {height}',
+  'summarygrid.moved': '{name} movido para a posição {position} de {total}',
+  'summarygrid.resized': '{name}: {width} de 12 colunas, altura {height}',
+  'summarygrid.saved': 'Resumo salvo.',
+  'summarygrid.saveFailed': 'Não foi possível salvar o Resumo.',
+  'summarygrid.conflict':
+    'O Resumo foi alterado em outro lugar. Clique em Concluir novamente para substituir pelo seu, ou em Cancelar para ver o outro.',
+  'summarygrid.loadFailed': 'Não foi possível carregar sua organização. A padrão é exibida.',
+  'summarygrid.retry': 'Tentar novamente',
+  'summarygrid.pinned.empty': 'Fixe um serviço para abri-lo daqui com um clique.',
+  'summarygrid.pinned.go': 'Escolher em Serviços',
+  'summarygrid.hosts.empty': 'Vincule serviços a um host Proxmox para acompanhá-los aqui.',
+  'summarygrid.probes.empty': 'Ainda não há sondas. Uma sonda observa um endereço sem cartão.',
+  'summarygrid.probes.add': 'Abrir sondas',
+  'summarygrid.proposals.empty': 'Nenhuma proposta aguarda revisão.',
+  'summarygrid.hosts.state.online': 'Online',
+  'summarygrid.hosts.state.unknown': 'Desconhecido',
+  'summarygrid.services.widgets.show': 'Mostrar widgets',
+  'summarygrid.services.widgets.hide': 'Ocultar widgets',
+  'summarygrid.services.back': 'Voltar aos widgets',
+  'summarygrid.removeNamed': 'Remover {name}',
+  'summarygrid.hint.wide':
+    'Arraste um widget para movê-lo, ou o canto para redimensionar. Cada um também tem um menu.',
+  'summarygrid.hint.phone':
+    'Reordene, edite ou remova widgets. Os tamanhos são ajustados em uma tela maior.',
+  'summarygrid.empty': 'O Resumo está vazio. Personalize e use Adicionar widget para preenchê-lo.',
+  'summarygrid.removed': '{name} removido. Cancelar traz de volta.',
+  'summarygrid.pendingRemoval': 'Os widgets removidos são excluídos ao clicar em Concluir.',
+  'summarygrid.deleteTitle': 'Excluir widgets?',
+  'summarygrid.deleteNote':
+    '{names}. As configurações são excluídas junto e não podem ser recuperadas.',
+  'summarygrid.deleteAction': 'Excluir e salvar',
+  'summarygrid.pinned.noneHere': 'Nenhum serviço fixado nesta seleção.',
+  'summarygrid.probes.noneChosen':
+    'Nenhuma das sondas escolhidas existe mais. Edite o widget para escolher outras.',
+  'summarygrid.emptyScope':
+    'Nenhum serviço nos grupos ou páginas escolhidos. Edite o widget para escolher outros.',
+  'summarygrid.unsupported': 'Esta versão do Homora não consegue mostrar este widget.',
+  'summarygrid.unreadableSettings':
+    'As configurações deste widget não puderam ser lidas. Edite-o, ou remova e adicione de novo.',
+};

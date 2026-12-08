@@ -1,0 +1,45 @@
+import type { en } from './messages.en.js';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'pageWidgets.widgetDockerContainers': 'Containers Docker',
+  'pageWidgets.widgetDockerContainersDesc': 'Containers que precisam de atenção, somente leitura',
+  'dockerContainers.local': 'Este host',
+  'dockerContainers.loading': 'Carregando containers',
+  'dockerContainers.error': 'Não foi possível carregar o estado dos containers.',
+  'dockerContainers.outdated': 'Falha na atualização. Exibindo a última leitura de {time}.',
+  'dockerContainers.stale': 'Sem dados recentes. Última leitura recebida em {time}.',
+  'dockerContainers.readAt': 'Lido em {time}',
+  'dockerContainers.unavailable':
+    'A fonte está indisponível. O estado dos containers é desconhecido.',
+  'dockerContainers.neverReceived':
+    'Nenhum estado recebido ainda. Atualize o agente e inicie-o com HOMORA_AGENT_SHARE_STATE=true.',
+  'dockerContainers.disabled':
+    'O estado dos containers está desligado nesta fonte. Ligue em Integrações, na descoberta Docker.',
+  'dockerContainers.missing': 'Esta fonte foi removida ou renomeada. Escolha outra.',
+  'dockerContainers.empty': 'Nenhum container informado',
+  'dockerContainers.total': 'Containers: {count}',
+  'dockerContainers.attention': 'Precisam de atenção ({count})',
+  'dockerContainers.noAttention': 'Nenhum com falha no healthcheck, reiniciando ou morto',
+  'dockerContainers.inactive': 'Parados e pausados ({count})',
+  'dockerContainers.showing': 'Mostrando {shown} de {total}',
+  'dockerContainers.truncated': 'Apenas os primeiros 1000 containers são incluídos.',
+  'dockerContainers.incomplete': 'Algumas entradas não puderam ser lidas; podem faltar containers.',
+  'dockerContainers.state.running': 'Em execução',
+  'dockerContainers.state.restarting': 'Reiniciando',
+  'dockerContainers.state.paused': 'Pausado',
+  'dockerContainers.state.stopped': 'Parado',
+  'dockerContainers.state.created': 'Criado',
+  'dockerContainers.state.removing': 'Sendo removido',
+  'dockerContainers.state.dead': 'Morto',
+  'dockerContainers.state.unknown': 'Estado desconhecido',
+  'dockerContainers.health.healthy': 'Healthcheck passando',
+  'dockerContainers.health.unhealthy': 'Healthcheck falhando',
+  'dockerContainers.health.starting': 'Healthcheck iniciando',
+  'dockerContainers.health.none': 'Sem healthcheck',
+  'dockerContainers.health.unreported': 'Healthcheck não informado',
+  'dockerContainers.source': 'Fonte Docker',
+  'dockerContainers.sourceHint':
+    'Só aparecem fontes com o estado dos containers ligado. A fonte é salva pelo nome.',
+  'dockerContainers.sourceError': 'Não foi possível carregar as fontes.',
+  'dockerContainers.limit': 'Máximo de containers por lista',
+};

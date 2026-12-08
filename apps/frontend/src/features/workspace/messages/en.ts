@@ -1,8 +1,8 @@
-import { en as home } from './home';
-import { en as summaryGrid } from './summary-grid';
-import { en as pageWidgets } from './page-widgets';
-import { en as serviceGroups } from './service-groups';
-import { en as capacity } from './capacity';
+import { en as home } from './home.en';
+import { en as summaryGrid } from './summary-grid.en';
+import { en as pageWidgets } from './page-widgets.en';
+import { en as serviceGroups } from './service-groups.en';
+import { en as capacity } from './capacity.en';
 
 /** The text of the workspace domain in English, which defines its keys. */
 export const en = {

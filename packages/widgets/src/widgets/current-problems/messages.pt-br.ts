@@ -1,0 +1,26 @@
+import type { en } from './messages.en.js';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'pageWidgets.widgetProblems': 'Problemas atuais',
+  'pageWidgets.widgetProblemsDesc': 'Serviços que precisam de atenção agora',
+  'problems.limit': 'Máximo de itens',
+  'problems.pages': 'Páginas',
+  'problems.groups': 'Grupos',
+  'problems.scopeHint': 'Deixe todas desmarcadas para incluir tudo.',
+  'problems.scopeError': 'Não foi possível carregar páginas e grupos.',
+  'problems.includeDegraded': 'Incluir degradação por latência',
+  'problems.empty': 'Nenhum problema agora',
+  'problems.loading': 'Carregando problemas',
+  'problems.error': 'Não foi possível carregar os problemas.',
+  'problems.showing': 'Mostrando {shown} de {total}',
+  'problems.unmeasured': '{count} sem medição',
+  'problems.offline': 'Fora do ar',
+  'problems.degraded': 'Degradado',
+  'problems.observed': 'Observado {time}',
+  'problems.latency': 'Latência de {latency} ms acima do limite',
+  'problems.open': '{name}, {state}, {time}, abrir detalhes',
+  'problems.openProbe': '{name}, {state}, {time}, abrir sondas',
+  'problems.now': 'início desconhecido',
+  'problems.stale': 'Leitura de {time}',
+  'problems.lastCheck': 'Última verificação {time}',
+};

@@ -1,0 +1,48 @@
+/** Text for probes: things Homora monitors that have no dashboard card. */
+export const en = {
+  'nav.probes': 'Probes',
+  'rail.probes': 'Probes',
+  'rail.probes.summary': '{ok}/{total} up',
+  'home.probes.manage': 'Manage probes',
+  'probes.title': 'Probes',
+  'probes.description':
+    'Addresses Homora checks that have no card in Services: your internet connection, a DNS name, a port.',
+  'probes.add': 'Add probe',
+  'probes.loadFailed': 'The probes could not be loaded.',
+  'probes.empty.title': 'Nothing is monitored without a card yet',
+  'probes.empty.description':
+    'A probe is checked, charted and alerted on like a card, but it does not need one. Start from an example or add your own.',
+  'probes.template.wan': 'Internet (ping 1.1.1.1)',
+  'probes.template.wan.name': 'Internet',
+  'probes.template.dns': 'DNS name',
+  'probes.template.dns.name': 'Internal DNS',
+  'probes.template.tcp': 'TCP port',
+  'probes.template.tcp.name': 'SSH on the NAS',
+  'probes.dialog.addTitle': 'Add probe',
+  'probes.dialog.editTitle': 'Edit probe',
+  'probes.dialog.description': 'Homora checks this address and keeps its history.',
+  'probes.field.name': 'Name',
+  'probes.field.namePlaceholder': 'Internet',
+  'probes.field.address': 'Address',
+  'probes.field.addressHint':
+    'Always written as an HTTP address: use http://host for ping and DNS, and http://host:8080 for a TCP port.',
+  'probes.field.public': 'Show on the public status page',
+  'probes.field.publicHint': 'Listed under Connectivity, without its address.',
+  'probes.save': 'Save probe',
+  'probes.saving': 'Saving…',
+  'probes.saved': 'Probe saved.',
+  'probes.deleted': 'Probe deleted.',
+  'probes.deleteFailed': 'The probe could not be deleted.',
+  'probes.saveFailed': 'The probe could not be saved.',
+  'probes.delete.title': 'Delete {name}?',
+  'probes.delete.description':
+    'Homora stops checking this address and deletes its history and incidents. This cannot be undone.',
+  'probes.edit': 'Edit {name}',
+  'probes.incidents': 'Incidents of {name}',
+  'probes.remove': 'Delete {name}',
+  'probes.uptime24h': '{value} in 24 hours',
+  'probes.shared': 'Public',
+  'probes.viaAgent': 'Checked by the agent {name}',
+  'probes.agentHint':
+    'The agent {name} runs this check from its own network. Its type, address and interval are set on that host.',
+} as const;

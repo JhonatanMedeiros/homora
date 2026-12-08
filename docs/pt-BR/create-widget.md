@@ -6,7 +6,7 @@ Execute `pnpm widget:create meu-widget` com um tipo único, minúsculo e separad
 
 - Em `definition.ts`, implemente padrões versionados e validação estrita em `parseConfig`; mantenha a lógica pura junto da definição. Arquivos compilados não podem importar React nem `@homora/ui`.
 - Em `ui/`, implemente visualização, editor e galeria usando o contexto do host e os componentes compartilhados. Defina `category` (`'time' | 'monitoring' | 'feeds' | 'utilities'`; se omitido, o widget vai para `other`) e `keywords` opcionais em `WidgetUI` para os filtros e busca da galeria. O diálogo de criação/edição renderiza uma prévia ao vivo automaticamente usando `View` + `parse` (`Preview` é opcional para prévias customizadas). Não importe o aplicativo, integrações ou outros módulos de widget. Mova utilitários puros reutilizáveis para fora dos módulos individuais.
-- Substitua as mensagens em inglês e português em `messages.ts`. O registro gerado as reúne nos recursos do host.
+- Substitua as mensagens em inglês e português em `messages.en.ts` e `messages.pt-br.ts`. O registro gerado as reúne nos recursos do host.
 - Amplie o teste de definição e adicione testes de UI para comportamento, configuração inválida, acessibilidade e casos relevantes. Preserve configurações armazenadas e exportações portáveis ao alterar um widget.
 
 Execute os testes específicos, `pnpm check` e `pnpm build`; valide a galeria e os layouts relevantes no navegador e registre o que não foi verificado. O scaffold é interno e não é uma API de plugins nem uma autorização para acesso à rede.

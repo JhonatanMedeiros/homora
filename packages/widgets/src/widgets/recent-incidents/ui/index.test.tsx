@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WidgetHostProvider, type MonitoringReading } from '../../../ui/host.js';
 import { defaultRecentIncidentsConfig } from '../definition.js';
 import { RecentIncidentsView } from './index.js';
-import { en } from '../messages.js';
+import { en } from '../messages.en.js';
 
 afterEach(() => {
   cleanup();

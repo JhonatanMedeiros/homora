@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WidgetHostProvider, type WidgetHost } from '../../../ui/host.js';
 import { defaultCertificateConfig } from '../definition.js';
-import { en, ptBR } from '../messages.js';
+import { en } from '../messages.en.js';
+import { ptBR } from '../messages.pt-br.js';
 import { CertificateView } from './index.js';
 
 type MonitoringApi = NonNullable<WidgetHost['monitoring']>;

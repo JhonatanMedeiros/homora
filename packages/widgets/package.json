@@ -47,10 +47,15 @@
     },
     "./ui": "./src/ui/host.tsx",
     "./ui-registry": "./src/ui/registry.tsx",
-    "./translations": {
-      "@homora/source": "./src/translations.ts",
-      "types": "./dist/translations.d.ts",
-      "default": "./dist/translations.js"
+    "./translations/en": {
+      "@homora/source": "./src/translations.en.ts",
+      "types": "./dist/translations.en.d.ts",
+      "default": "./dist/translations.en.js"
+    },
+    "./translations/pt-br": {
+      "@homora/source": "./src/translations.pt-br.ts",
+      "types": "./dist/translations.pt-br.d.ts",
+      "default": "./dist/translations.pt-br.js"
     },
     "./note/ui/view": "./src/widgets/note/ui/view.tsx",
     "./*/ui": "./src/widgets/*/ui/index.tsx"

@@ -1,0 +1,18 @@
+export const en = {
+  'omada.omadacId': 'Omada ID',
+  'omada.siteId': 'Site ID',
+  'omada.clientId': 'Client ID',
+  'omada.clientSecret': 'Client secret',
+  'omada.clients': 'Clients',
+  'omada.wirelessWired': 'Wi-Fi / wired',
+  'omada.ap': 'Access points',
+  'omada.switch': 'Switches',
+  'omada.gateway': 'Gateways',
+  'omada.otherDevices': 'Other devices',
+  'omada.alerts': 'Unresolved alerts (24 h)',
+  'omada.clientHistory': 'Client history',
+  'omada.collectionDisabled': 'off in Controller',
+  'omada.collectionUnknown': 'status unknown',
+  'omada.incomplete': 'incomplete',
+  'omada.unknownState': 'Unknown state',
+} as const;

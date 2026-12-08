@@ -1,0 +1,25 @@
+import type { en } from './capacity.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'capacity.loading': 'Carregando capacidade…',
+  'capacity.error': 'Não foi possível carregar a capacidade.',
+  'capacity.refreshError': 'Não foi possível atualizar; a última consulta é exibida.',
+  'capacity.empty': 'Nenhuma fonte de capacidade selecionada.',
+  'capacity.manage': 'Gerenciar capacidade',
+  'capacity.stale': 'Dados antigos',
+  'capacity.unavailable': 'Dados indisponíveis',
+  'capacity.critical': 'Crítico',
+  'capacity.attention': 'Atenção',
+  'capacity.normal': 'Normal',
+  'capacity.noRule': 'Sem regra de alerta',
+  'capacity.cpu': 'CPU',
+  'capacity.memory': 'Memória',
+  'capacity.disk': 'Disco',
+  'capacity.observed': 'Observado em {time}',
+  'bell.capacityNormal': 'Capacidade recuperada',
+  'bell.capacityAttention': 'Capacidade requer atenção',
+  'bell.capacityCritical': 'Capacidade crítica',
+  'bell.capacityCpu': 'CPU',
+  'bell.capacityMemory': 'Memória',
+  'bell.capacityDisk': 'Disco',
+};

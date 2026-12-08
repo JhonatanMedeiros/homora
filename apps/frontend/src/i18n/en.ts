@@ -1,7 +1,7 @@
-import { en as shared } from '@homora/i18n/frontend';
-import { widgetEnglish } from '@homora/widgets/translations';
-import { englishDomains } from './domain-catalogs';
-import { integrationEnglish } from '@homora/integrations/translations';
+import { en as shared } from '@homora/i18n/frontend/en';
+import { widgetEnglish } from '@homora/widgets/translations/en';
+import { englishDomains } from './domain-catalogs.en';
+import { integrationEnglish } from '@homora/integrations/translations/en';
 
 /** Every domain's text joined with the shared, integration and widget catalogs; English sets the keys. */
 export const en = {

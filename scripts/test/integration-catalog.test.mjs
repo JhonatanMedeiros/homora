@@ -20,7 +20,8 @@ test('generates deterministic opt-in catalogs and rejects malformed descriptors'
         await writeFile(join(folder, 'definition.ts'), '');
         await writeFile(join(folder, 'registration.ts'), '');
         await writeFile(join(folder, 'frontend.ts'), '');
-        await writeFile(join(folder, 'messages.ts'), '');
+        await writeFile(join(folder, 'messages.en.ts'), '');
+        await writeFile(join(folder, 'messages.pt-br.ts'), '');
         await writeFile(join(folder, 'development.ts'), '');
         await writeFile(join(folder, 'mcp.ts'), '');
         await writeFile(
@@ -58,8 +59,12 @@ test('generates deterministic opt-in catalogs and rejects malformed descriptors'
     assert.match(await readFile(join(source, 'generated/backend.ts'), 'utf8'), /registration\.js/);
     assert.match(await readFile(join(source, 'generated/frontend.ts'), 'utf8'), /frontend\.js/);
     assert.match(
-      await readFile(join(source, 'generated/translations.ts'), 'utf8'),
-      /alpha\/messages\.js/,
+      await readFile(join(source, 'generated/translations.en.ts'), 'utf8'),
+      /alpha\/messages\.en\.js/,
+    );
+    assert.match(
+      await readFile(join(source, 'generated/translations.pt-br.ts'), 'utf8'),
+      /alpha\/messages\.pt-br\.js/,
     );
     assert.match(
       await readFile(join(source, 'generated/development.ts'), 'utf8'),

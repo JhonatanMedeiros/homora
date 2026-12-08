@@ -44,7 +44,7 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   several domains in `src/hooks` and `src/lib`. Shared folders must not import `features`
   or `pages`, and features must not import `pages`; oxlint enforces all three
   ([ADR 0051](decisions/0051-frontend-server-state-and-routing.md)). A screen's text lives in
-  its domain's `messages/` folder, both languages in one file per capability; only shared
+  its domain's `messages/` folder, one file per language and capability; only shared
   words and API errors stay in `@homora/i18n`. Server state goes through `useApiQuery` and
   `invalidate`. Keep a source file under 300 lines: split a large screen into a state hook,
   a view model and named sections rather than raising the limit.

@@ -2,20 +2,25 @@ import { createInstance } from 'i18next';
 import { locales, supportedLocales, type Locale } from '@homora/i18n';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, useTranslation } from 'react-i18next';
-import { en, type MessageKey } from './en';
-import { ptBR } from './pt-br';
+import type { MessageKey } from './en';
 
 export { apiError } from './api-errors';
 export { locales };
 export type { Locale };
 export type { MessageKey };
 
+/** Each language is a file of its own, downloaded only when it is on screen. */
+const catalogs: Record<Locale, () => Promise<Record<string, string>>> = {
+  en: async () => (await import('./en')).en,
+  'pt-BR': async () => (await import('./pt-br')).ptBR,
+};
+
 const i18n = createInstance();
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en }, 'pt-BR': { translation: ptBR } },
+    resources: {},
     fallbackLng: 'en',
     supportedLngs: [...supportedLocales],
     initAsync: false,
@@ -41,14 +46,45 @@ export function getLocale(): Locale {
   return i18n.language === 'pt-BR' ? 'pt-BR' : 'en';
 }
 
+/** Adds a language that is already in hand, as tests do. */
+export function registerCatalog(locale: Locale, messages: Record<string, string>) {
+  i18n.addResourceBundle(locale, 'translation', messages);
+}
+
+const isLoaded = (locale: Locale) => i18n.hasResourceBundle(locale, 'translation');
+
+/** Downloads a language if needed. The app awaits the active one before its first render. */
+export async function loadLocale(locale: Locale = getLocale()) {
+  if (!isLoaded(locale)) registerCatalog(locale, await catalogs[locale]());
+}
+
+/** The language last asked for while it downloads, so a later choice wins. */
+let wanted: Locale | null = null;
+
 export function setLocale(next: Locale) {
-  if (next === getLocale()) return;
+  if (next === (wanted ?? getLocale())) return;
   try {
     localStorage.setItem('homora-locale', next);
   } catch {
     // The choice remains active for this page when storage is unavailable.
   }
-  void i18n.changeLanguage(next);
+  wanted = next;
+  const apply = () => {
+    if (wanted !== next) return;
+    wanted = null;
+    void i18n.changeLanguage(next);
+  };
+  if (isLoaded(next)) apply();
+  else
+    void loadLocale(next).then(apply, () => {
+      // The download failed: the page stays in the language it has.
+      if (wanted === next) wanted = null;
+    });
+}
+
+/** Whether a message exists, for keys built from data such as API error codes. */
+export function hasMessage(key: string): key is MessageKey {
+  return i18n.exists(key);
 }
 
 export type Params = Record<string, string | number>;

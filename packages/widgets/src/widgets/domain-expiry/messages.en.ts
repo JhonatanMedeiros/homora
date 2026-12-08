@@ -1,0 +1,36 @@
+export const en = {
+  'pageWidgets.widgetDomainExpiry': 'Domain expiration (RDAP)',
+  'pageWidgets.widgetDomainExpiryDesc':
+    'Track public domain registration expiration via RDAP (not TLS certificates)',
+  'domainExpiryWidget.title': 'Display title (optional)',
+  'domainExpiryWidget.titlePlaceholder': 'Domains',
+  'domainExpiryWidget.domains': 'Public domains (up to {max})',
+  'domainExpiryWidget.domainsHint':
+    'Enter public hostnames only (e.g. example.com). IPs, ports, paths, and local domains are rejected.',
+  'domainExpiryWidget.domainPlaceholder': 'example.com',
+  'domainExpiryWidget.addDomain': 'Add domain',
+  'domainExpiryWidget.removeDomain': 'Remove domain {domain}',
+  'domainExpiryWidget.invalidDomain': 'Enter a valid public domain name.',
+  'domainExpiryWidget.warnDays': 'Warning threshold (days)',
+  'domainExpiryWidget.warnDaysHint':
+    'Highlight domains expiring within this many days (1–365). Default is 30.',
+  'domainExpiryWidget.sourceLabel': 'Domain registration (RDAP) — not TLS expiry',
+  'domainExpiryWidget.unconfigured':
+    'Add at least one public domain to track RDAP registration expiration.',
+  'domainExpiryWidget.loading': 'Checking domain registration expiration…',
+  'domainExpiryWidget.policyBlocked': 'RDAP lookup blocked by network policy.',
+  'domainExpiryWidget.error': 'Could not load domain registration expiration data.',
+  'domainExpiryWidget.stale': 'Showing cached RDAP data; refresh failed.',
+  'domainExpiryWidget.statusOk': 'Active',
+  'domainExpiryWidget.statusSoon': 'Expiring soon',
+  'domainExpiryWidget.statusExpired': 'Expired',
+  'domainExpiryWidget.statusUnknown': 'Unknown / unavailable',
+  'domainExpiryWidget.statusNotFound': 'Not found (unknown)',
+  'domainExpiryWidget.statusError': 'Lookup failed',
+  'domainExpiryWidget.statusPolicyBlocked': 'Blocked by policy',
+  'domainExpiryWidget.daysRemaining': '{days}d left',
+  'domainExpiryWidget.expiredAgo': 'Expired {days}d ago',
+  'domainExpiryWidget.expiredToday': 'Expired today',
+  'domainExpiryWidget.expiresToday': 'Expires today',
+  'domainExpiryWidget.noExpiryDate': 'No RDAP expiration date',
+} as const;
