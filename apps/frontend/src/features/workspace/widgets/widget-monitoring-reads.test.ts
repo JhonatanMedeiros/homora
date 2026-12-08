@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { readAvailability, readProblems } from './widget-host';
+import { readAvailability, readProblems } from './widget-monitoring-reads';
 afterEach(() => vi.unstubAllGlobals());
 it('resolves portable scope names through the shared host reader before requesting problems', async () => {
   const urls: string[] = [];

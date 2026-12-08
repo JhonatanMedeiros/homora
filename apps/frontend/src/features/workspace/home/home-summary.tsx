@@ -1,6 +1,6 @@
 import { useCallback, type ComponentProps } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { WidgetStatusFilterContext } from '../widgets/widget-host';
+import { WidgetStatusFilterContext } from '../widgets/widget-status-filter';
 import type { StatusFilter } from '../status-filter-model';
 import type { BrowseState } from '../use-browse-state';
 import { SummaryBoard } from '../summary/summary-board';

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { MonitoringIncidents } from '@homora/widgets';
 import type { MonitoringQuery, MonitoringReading } from '@homora/widgets/ui';
-import { readIncidents } from './widget-host';
+import { readIncidents } from './widget-monitoring-reads';
 import { usePolling } from '@/hooks/use-polling';
 
 /** Each mounted widget owns its request and last good result. */

@@ -10,12 +10,8 @@ import { Button } from '@homora/ui/button';
 import { Badge } from '@homora/ui/badge';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, formatShortDateTime, formatTime, t } from '@/i18n';
-import {
-  averageUptime,
-  ErrorBudget,
-  HealthFigures,
-  pct,
-} from '@/features/monitoring/health-figures';
+import { averageUptime, pct } from '@/features/monitoring/availability-figures';
+import { ErrorBudget, HealthFigures } from '@/features/monitoring/health-figures';
 import type { ServiceStatus } from '@/lib/services';
 import { summarizeStatus, type WindowState } from '@/features/monitoring/status-summary';
 import { cn } from '@homora/ui/lib/utils';

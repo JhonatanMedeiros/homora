@@ -9,12 +9,12 @@ import {
   UpcomingMaintenance,
 } from '@/features/workspace/summary-cards';
 import { StateStrip } from '@/features/workspace/state-strip';
-import { averageUptime, HealthFigures } from '@/features/monitoring/health-figures';
 import { t } from '@/i18n';
 import type { SummaryView } from './summary-content';
 import { renderAttention } from './summary-attention';
 import type { Drawing } from './summary-drawing';
 import { Empty } from './summary-empty';
+import { renderFigures } from './summary-figures';
 import { renderHosts, renderProbes } from './summary-hosts-probes';
 
 export type { Drawing } from './summary-drawing';
@@ -52,21 +52,7 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
     title: t('summaryWidgets.services'),
     node: <ServiceWindows windows={health.summary.windows} onSelect={openEntry} />,
   }),
-  'summary-figures': ({ sources, health, range }) => ({
-    fit: true,
-    title: t('summaryWidgets.figures'),
-    node: (
-      <section aria-label={t('homeview.figures')}>
-        <HealthFigures
-          average={averageUptime(health.entries, sources.uptime)}
-          monitored={health.entries.length - health.summary.blocked}
-          range={range}
-          overview={sources.overview}
-          certs={health.summary.certs}
-        />
-      </section>
-    ),
-  }),
+  'summary-figures': renderFigures,
   'summary-proposals': ({ pending, navigate }) => ({
     title: t('summaryWidgets.proposals'),
     absent: pending === 0,

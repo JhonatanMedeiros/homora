@@ -22,17 +22,14 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 - **The pre-commit `oxlint --fix` turns `return undefined` into `return;`,** and a bare return at
   the end of a function then counts against `no-useless-return`. A test double that answers
   nothing returns `null`.
-- **`pnpm lint` reports a rule over its allowed count.** Warnings are counted per file and
-  rule in `scripts/ci/lint-baseline.json`. Moving a warning from one file to another still fails.
-  `pnpm exec oxlint <files>` shows yours; fix them instead of raising the number.
 - **`unicorn/prefer-query-selector` is off.** Its `--fix` rewrites `getElementById` to
   `querySelector` and drops the element type. Do not turn that rule back on while pre-commit
   runs `oxlint --fix`.
-- **Splitting a component can add warnings.** Each new piece over 50 lines counts against
-  `max-lines-per-function`, constants exported from a `.tsx` file count against
-  `only-export-components`, and an inline render prop that returns JSX is an error
-  (`no-unstable-nested-components`). Move the constants to a `.ts` module, build the element
-  before the prop, and give the pieces their own names.
+- **Splitting a component can break lint.** A constant or function exported from a `.tsx` file
+  fails `only-export-components`, an inline render prop that returns JSX fails
+  `no-unstable-nested-components`, and an eleventh runtime import fails `import/max-dependencies`.
+  Move the values to a `.ts` module, build the element before the prop, and group the pieces by
+  responsibility.
 
 ## Frontend
 
