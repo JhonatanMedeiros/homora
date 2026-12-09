@@ -26,6 +26,49 @@ test('backup preserves data and does not overwrite existing target', async () =>
   }
 });
 
+test('records backup time in the copy and preserves it when copying for restore', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-date-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const restoredPath = join(dir, 'restored.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec('CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    const start = Date.now();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    assert.equal(
+      db.prepare("SELECT value FROM app_settings WHERE key='alert_backup_created_at'").get(),
+      undefined,
+    );
+    db.close();
+    const copy = new DatabaseSync(target, { readOnly: true });
+    const timestamp = Number(
+      copy.prepare("SELECT value FROM app_settings WHERE key='alert_backup_created_at'").get()
+        .value,
+    );
+    copy.close();
+    assert.ok(timestamp >= start && timestamp <= Date.now());
+    const restore = spawnSync(process.execPath, ['scripts/backup.mjs', target, restoredPath], {
+      encoding: 'utf8',
+    });
+    assert.equal(restore.status, 0, restore.stderr);
+    const restored = new DatabaseSync(restoredPath, { readOnly: true });
+    assert.equal(
+      Number(
+        restored.prepare("SELECT value FROM app_settings WHERE key='alert_backup_created_at'").get()
+          .value,
+      ),
+      timestamp,
+    );
+    restored.close();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('backup includes changes still in WAL and allows restoring them', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-backup-wal-'));
   let db;

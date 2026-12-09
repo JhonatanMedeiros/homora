@@ -110,8 +110,16 @@ it('applies each approval to the card that was on screen, as the list changes', 
   expect(titles()).toEqual(['Adicionar “Um”', 'Adicionar “Dois”', 'Adicionar “Tres”']);
   fireEvent.click(approveButtons()[0]);
   await waitFor(() => expect(screen.queryAllByText('Adicionar “Um”')).toHaveLength(0));
+  await waitFor(() => {
+    expect(approveButtons()[0]).toBeDefined();
+    expect(approveButtons()[0]).not.toHaveProperty('disabled', true);
+  });
   fireEvent.click(approveButtons()[0]);
   await waitFor(() => expect(screen.queryAllByText('Adicionar “Dois”')).toHaveLength(0));
+  await waitFor(() => {
+    expect(approveButtons()[0]).toBeDefined();
+    expect(approveButtons()[0]).not.toHaveProperty('disabled', true);
+  });
   fireEvent.click(approveButtons()[0]);
   await waitFor(() => expect(screen.queryAllByText('Adicionar “Tres”')).toHaveLength(0));
   expect(calls).toEqual([

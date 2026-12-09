@@ -5,3 +5,4 @@ export * from './operations-schema.js';
 export * from './auth-schema.js';
 export * from './capacity-schema.js';
 export * from './heartbeat-schema.js';
+export * from './alert-schema.js';

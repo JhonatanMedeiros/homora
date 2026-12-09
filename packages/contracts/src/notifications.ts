@@ -176,7 +176,7 @@ export const notifications = {
     params: idParams,
     ...notFound,
     response: okResponse,
-    errors: ['notification-delivery-failed'],
+    errors: ['notification-delivery-failed', 'too-many-attempts'],
   }),
 };
 

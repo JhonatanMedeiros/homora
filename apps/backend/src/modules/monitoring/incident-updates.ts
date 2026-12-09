@@ -28,6 +28,11 @@ export {
 } from './incident-update-rows.js';
 
 type Edit = { message?: string; isPublic?: boolean };
+type OnReported = (
+  kind: 'reported' | 'reported-resolved',
+  incident: Incident,
+  update: IncidentUpdate,
+) => void;
 
 function requireIncident(db: DatabaseSync, serviceId: number, incidentId: number) {
   const incident = findIncident(db, serviceId, incidentId);
@@ -49,6 +54,7 @@ function report(
   author: IncidentAuthor,
   audit: IncidentAudit,
   now: number,
+  onReported?: OnReported,
 ): { incident: Incident; update: IncidentUpdate } {
   if (input.phase === 'resolved') throw new IncidentUpdateError('report-cannot-resolve');
   return inTransaction(db, () => {
@@ -70,7 +76,9 @@ function report(
     const updateId = insertUpdate(db, incidentId, input, author, now);
     audit({ action: 'incident-report', detail: `${serviceId}:${incidentId}:${input.phase}` });
     const incident = requireIncident(db, serviceId, incidentId);
-    return { incident, update: requireUpdate(db, incident, updateId) };
+    const update = requireUpdate(db, incident, updateId);
+    onReported?.('reported', incident, update);
+    return { incident, update };
   });
 }
 
@@ -84,7 +92,12 @@ function add(
   input: UpdateInput,
   author: IncidentAuthor,
   audit: IncidentAudit,
-  options: { now: number; proposalId?: string },
+  options: {
+    now: number;
+    proposalId?: string;
+    onResolved?: (id: number, at: number) => void;
+    onReported?: OnReported;
+  },
 ): { incident: Incident; update: IncidentUpdate; resolved: boolean } {
   const { serviceId, incidentId } = target;
   return inTransaction(db, () => {
@@ -96,15 +109,19 @@ function add(
     const updateId = insertUpdate(db, incidentId, input, author, at);
     const resolved =
       incident.origin === 'manual' && incident.endedAt === null && input.phase === 'resolved';
-    if (resolved)
+    if (resolved) {
       db.prepare('UPDATE service_incidents SET ended_at=? WHERE id=?').run(at, incidentId);
+      options.onResolved?.(incidentId, at);
+    }
     const proposal = options.proposalId ? `:${options.proposalId}` : '';
     audit({
       action: 'incident-update',
       detail: `${serviceId}:${incidentId}:${input.phase}${proposal}`,
     });
     const after = requireIncident(db, serviceId, incidentId);
-    return { incident: after, update: requireUpdate(db, after, updateId), resolved };
+    const update = requireUpdate(db, after, updateId);
+    if (resolved) options.onReported?.('reported-resolved', after, update);
+    return { incident: after, update, resolved };
   });
 }
 
@@ -154,12 +171,29 @@ function remove(
   });
 }
 
+/** What an agent reads: authors are kinds, never names. */
+function updatesForAgents(db: DatabaseSync, serviceId: number, incidentId: number) {
+  const incident = findIncident(db, serviceId, incidentId);
+  return (incident ? listUpdates(db, incident) : []).map((update) => ({
+    phase: update.phase,
+    message: update.message,
+    isPublic: update.isPublic,
+    author: update.author.kind,
+    createdAt: update.createdAt,
+    editedAt: update.editedAt,
+  }));
+}
+
 /**
  * What people write about incidents, and incidents they report by hand (ADR 0044). The monitor
  * never reads these: a reported incident opens with its first update and closes only with a
  * `resolved` one, and updates on a measured incident are notes that never close it.
  */
-export function createIncidentUpdateStore(db: DatabaseSync) {
+export function createIncidentUpdateStore(
+  db: DatabaseSync,
+  onResolved?: (id: number, at: number) => void,
+  onReported?: OnReported,
+) {
   return {
     findIncident: (serviceId: number, incidentId: number) =>
       findIncident(db, serviceId, incidentId),
@@ -169,25 +203,15 @@ export function createIncidentUpdateStore(db: DatabaseSync) {
       const incident = findIncident(db, serviceId, incidentId);
       return incident ? listUpdates(db, incident) : null;
     },
-    /** What an agent reads: who wrote an update is only `user` or `agent`, never a name. */
-    forAgents(serviceId: number, incidentId: number) {
-      const incident = findIncident(db, serviceId, incidentId);
-      return (incident ? listUpdates(db, incident) : []).map((update) => ({
-        phase: update.phase,
-        message: update.message,
-        isPublic: update.isPublic,
-        author: update.author.kind,
-        createdAt: update.createdAt,
-        editedAt: update.editedAt,
-      }));
-    },
+    forAgents: (serviceId: number, incidentId: number) =>
+      updatesForAgents(db, serviceId, incidentId),
     report: (
       serviceId: number,
       input: UpdateInput,
       author: IncidentAuthor,
       audit: IncidentAudit,
       now = Date.now(),
-    ) => report(db, serviceId, input, author, audit, now),
+    ) => report(db, serviceId, input, author, audit, now, onReported),
     add: (
       serviceId: number,
       incidentId: number,
@@ -196,7 +220,13 @@ export function createIncidentUpdateStore(db: DatabaseSync) {
       audit: IncidentAudit,
       now = Date.now(),
       proposalId?: string,
-    ) => add(db, { serviceId, incidentId }, input, author, audit, { now, proposalId }),
+    ) =>
+      add(db, { serviceId, incidentId }, input, author, audit, {
+        now,
+        proposalId,
+        onResolved,
+        onReported,
+      }),
     edit: (
       serviceId: number,
       incidentId: number,

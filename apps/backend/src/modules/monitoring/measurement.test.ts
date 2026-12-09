@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Service } from '@homora/shared';
 import type { ServiceStatus } from './monitor.js';
 import { createMeasurementGuard, type MeasurementTransition } from './measurement.js';
@@ -47,6 +47,27 @@ const feed = (
 };
 
 describe('measurement guard', () => {
+  it('rolls back the incident and downstream writes when recording a transition fails, then retries the same cycle', () => {
+    const { db } = setup();
+    db.exec('CREATE TABLE recorded_transitions(kind TEXT NOT NULL)');
+    const fail = vi.fn<() => void>().mockImplementationOnce(() => {
+      throw new Error('queue unavailable');
+    });
+    const guard = createMeasurementGuard(db, ({ kind }) => {
+      db.prepare('INSERT INTO recorded_transitions VALUES(?)').run(kind);
+      fail();
+    });
+    const bad = Array.from({ length: 5 }, () => 'no-response' as const);
+    feed(guard, bad, 0);
+    expect(() => feed(guard, bad, 1)).toThrow('queue unavailable');
+    expect(guard.current()).toBeNull();
+    expect(db.prepare('SELECT COUNT(*) AS n FROM measurement_incidents').get()).toEqual({ n: 0 });
+    expect(db.prepare('SELECT COUNT(*) AS n FROM recorded_transitions').get()).toEqual({ n: 0 });
+    feed(guard, bad, 1);
+    expect(guard.current()).not.toBeNull();
+    expect(db.prepare('SELECT kind FROM recorded_transitions').all()).toEqual([{ kind: 'down' }]);
+  });
+
   it('holds back the first widespread cycle and declares one global incident on the second', () => {
     const { guard, transitions, db } = setup();
     const all = Array.from({ length: 8 }, () => 'destination-blocked' as const);

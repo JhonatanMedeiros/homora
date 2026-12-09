@@ -12,6 +12,7 @@ import { GoAlias } from '@/pages/go-alias';
 import {
   AccountRoute,
   ActivityRoute,
+  AlertCenterRoute,
   AgentsRoute,
   HomeRoute,
   HeartbeatsRoute,
@@ -63,6 +64,7 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     element: <ActivityRoute />,
     handle: place('activity'),
   },
+  { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {

@@ -69,6 +69,8 @@ const app = createApp(
   config.dockerHost ? createDockerSource(config.dockerHost) : undefined,
   {
     trustProxy: config.trustProxy,
+    alertRestoreMode: config.alertRestoreMode,
+    alertRetention: config.alertRetention,
     oidc: config.oidc,
     oidcRedirectOrigin: config.oidcRedirectOrigin,
     developmentMocks: config.developmentMocks,

@@ -34,7 +34,6 @@
   "apps/backend/src/modules/integrations/integrations.proposals.ts": 8,
   "apps/backend/src/modules/notifications/inbox.ts": 8,
   "apps/backend/src/modules/notifications/notification-channels.ts": 5,
-  "apps/backend/src/modules/notifications/notification-delivery.ts": 3,
   "apps/backend/src/modules/notifications/notifications.ts": 2,
   "apps/backend/src/modules/notifications/smtp-settings.ts": 2,
   "apps/backend/src/modules/onboarding/onboarding.ts": 2,

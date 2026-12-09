@@ -16,6 +16,14 @@ import { deviceIncidents } from './incidents.js';
 import { DEVICE_INCIDENT_LIMIT, deviceServiceDetail } from './service-detail.js';
 import { deviceCapacity } from '../capacity/index.js';
 import { deviceStatus } from './status.js';
+import { and, count, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
+import {
+  alertIncidentAcknowledgements,
+  heartbeats,
+  serviceIncidents,
+  services,
+  syncDatabase,
+} from '@homora/db';
 
 export type DeviceReaderSources = {
   sqlite: Parameters<typeof createServiceAttention>[0];
@@ -68,6 +76,61 @@ async function readStatus(
   });
 }
 
+function readIncidents(deps: DeviceReaderSources) {
+  const { configuration, incidents } = deps;
+  const now = Date.now();
+  const timeline = incidents.ofCardsSince(
+    now - DEVICE_INCIDENT_DAYS * 24 * 3_600_000,
+    DEVICE_TIMELINE_LIMIT + 1,
+    true,
+  );
+  const database = syncDatabase(deps.sqlite);
+  const acknowledgedIds = new Set(
+    timeline.length > 0
+      ? database
+          .select({ id: alertIncidentAcknowledgements.incidentId })
+          .from(alertIncidentAcknowledgements)
+          .where(
+            inArray(
+              alertIncidentAcknowledgements.incidentId,
+              timeline.map((incident) => incident.id),
+            ),
+          )
+          .all()
+          .map(({ id }) => id)
+      : [],
+  );
+  const alertSummary = database
+    .select({
+      open: count(serviceIncidents.id),
+      acknowledged: count(alertIncidentAcknowledgements.incidentId),
+    })
+    .from(serviceIncidents)
+    .leftJoin(services, eq(services.id, serviceIncidents.serviceId))
+    .leftJoin(heartbeats, eq(heartbeats.monitorId, serviceIncidents.serviceId))
+    .leftJoin(
+      alertIncidentAcknowledgements,
+      eq(alertIncidentAcknowledgements.incidentId, serviceIncidents.id),
+    )
+    .where(
+      and(
+        isNull(serviceIncidents.endedAt),
+        or(isNotNull(services.id), isNotNull(heartbeats.monitorId)),
+      ),
+    )
+    .get()!;
+  return deviceIncidents(
+    {
+      services: [...configuration.listServices(), ...deviceHeartbeatStates(deps.sqlite, now).items],
+      incidents: timeline,
+      maintenance: deps.maintenance.upcoming(now),
+      acknowledgedIds,
+      alertSummary,
+    },
+    now,
+  );
+}
+
 /** Builds the documents the phone and watch apps read from the application's own stores. */
 export function createDeviceReaders(
   deps: DeviceReaderSources,
@@ -78,24 +141,7 @@ export function createDeviceReaders(
   return {
     hosts: () => deviceHosts.read(),
     status: () => readStatus(deps, attention, deviceHosts),
-    incidents: () => {
-      const now = Date.now();
-      return deviceIncidents(
-        {
-          services: [
-            ...configuration.listServices(),
-            ...deviceHeartbeatStates(deps.sqlite, now).items,
-          ],
-          incidents: incidents.ofCardsSince(
-            now - DEVICE_INCIDENT_DAYS * 24 * 3_600_000,
-            DEVICE_TIMELINE_LIMIT + 1,
-            true,
-          ),
-          maintenance: deps.maintenance.upcoming(now),
-        },
-        now,
-      );
-    },
+    incidents: () => readIncidents(deps),
     service: (id, range) => {
       if (!configuration.listServices().some((service) => service.id === id)) return null;
       const now = Date.now();

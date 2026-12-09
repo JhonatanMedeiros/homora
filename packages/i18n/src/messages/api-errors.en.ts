@@ -49,6 +49,8 @@ export const en = {
   'apiError.secret-required': 'Enter the secret again when changing the address or its identity.',
   'apiError.service-not-found': 'Service not found.',
   'apiError.incident-not-found': 'Incident not found.',
+  'apiError.incident-not-open': 'The incident is no longer open.',
+  'apiError.alert-rule-conflict': 'The alert rule changed. Reload and review it.',
   'apiError.update-not-found': 'Update not found.',
   'apiError.manual-incident-open':
     'This monitor already has an open reported incident. Add an update to it instead.',

@@ -130,8 +130,14 @@ export const deviceIncidentsSchema = shaped<DeviceIncidents>()(
     days: z.number(),
     truncated: z.boolean(),
     incidents: z.array(
-      z.object({ ...incidentFields, serviceId: z.number(), serviceName: z.string() }),
+      z.object({
+        ...incidentFields,
+        serviceId: z.number(),
+        serviceName: z.string(),
+        acknowledged: z.boolean().optional(),
+      }),
     ),
+    alertSummary: z.object({ open: z.number(), acknowledged: z.number() }).optional(),
     maintenance: z.array(
       z.object({
         id: z.number(),

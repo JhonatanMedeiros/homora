@@ -73,6 +73,8 @@ export const ERROR_MESSAGES = {
   'update-not-found': 'Update not found.',
   'manual-incident-open':
     'This monitor already has an open reported incident. Add an update to it instead.',
+  'incident-not-open': 'The incident is no longer open.',
+  'alert-rule-conflict': 'The alert rule changed. Reload and review it.',
   'report-cannot-resolve': 'A new incident cannot start as resolved.',
   'too-many-updates': 'This incident already has 100 updates.',
   'update-not-deletable': 'The report and the update that resolved it can be edited, not deleted.',

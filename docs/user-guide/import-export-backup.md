@@ -66,9 +66,19 @@ A `.auth` file from earlier versions is no longer read and can be deleted. Keep 
 
 ### Restore
 
-Stop Homora, keep the current database and use the backup as the source of a new file, for example
-`pnpm backup backups/homora.sqlite data/restored.sqlite`. Point `HOMORA_DATABASE_PATH` at it and restart. Do a test
-restore before relying on a backup.
+Stop every Homora process using the database, keep the current database and use the backup as the source of a new
+file, for example `pnpm backup backups/homora.sqlite data/restored.sqlite`. Restore the matching keys beside the
+new database. Point `HOMORA_DATABASE_PATH` at it and start Homora with `HOMORA_ALERT_RESTORE_MODE=true` so that
+external alert delivery is paused before workers start. Homora cannot detect an old backup reliably: this mode must
+be enabled explicitly on the first start of the restored database.
+
+The pause survives restarts. Remove `HOMORA_ALERT_RESTORE_MODE` (or set it to `false`) and restart before making your
+choice, so a later restart does not create another pause. In **Settings → Alerts**, review the pending delivery and
+follow-up counts and choose whether to resume or discard the restored work. Resuming may repeat notifications sent
+after the backup; discarding cancels pending work from that snapshot. New alerts are preserved. During the pause,
+channel tests and external alert delivery do not run. Backup files produced by the current `pnpm backup` record their
+creation time; older or externally produced backups may have an unknown date. Use your own backup records in that case.
+Do a test restore before relying on a backup.
 
 ### With Docker Compose
 
@@ -84,3 +94,8 @@ docker compose cp backend:/app/data/homora.sqlite.proxmox backups/backup-2026-11
 ```
 
 Skip a copy if the file does not exist. Copy `homora.sqlite.background` the same way if you use a background image.
+
+After restoring the database and its matching keys into the volume with the service stopped, start the restored
+service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to
+`false`, then make the choice in **Settings → Alerts**. Apply the same setting to `compose.release.yml` if that is
+the file used by your installation.

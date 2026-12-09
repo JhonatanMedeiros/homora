@@ -124,6 +124,20 @@ describe('service detail contract', () => {
 const incidents = () => fixture('incidents') as DeviceIncidents;
 
 describe('incidents contract', () => {
+  it('accepts an additive acknowledgement projection and ignores malformed aggregates', () => {
+    const value = {
+      ...incidents(),
+      alertSummary: { open: 2, acknowledged: 1 },
+      incidents: incidents().incidents.map((incident) =>
+        Object.assign({}, incident, { acknowledged: true }),
+      ),
+    };
+    expect(parseDeviceIncidents(value)).toEqual(value);
+    const invalid = parseDeviceIncidents({ ...value, alertSummary: { open: 1, acknowledged: 2 } });
+    expect(invalid?.alertSummary).toBeUndefined();
+    expect(parseDeviceIncidents(incidents())?.alertSummary).toBeUndefined();
+  });
+
   it('reads the answer of the current server unchanged', () => {
     expect(parseDeviceIncidents(incidents())).toEqual(incidents());
   });

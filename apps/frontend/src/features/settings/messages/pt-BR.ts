@@ -1,3 +1,4 @@
+import { ptBR as alertRestore } from './alert-restore.pt-br';
 import type { en } from './en';
 import { ptBR as settings } from './settings.pt-br';
 import { ptBR as appearance } from './appearance.pt-br';
@@ -14,4 +15,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...onboarding,
   ...devices,
   ...capacity,
+  ...alertRestore,
 };

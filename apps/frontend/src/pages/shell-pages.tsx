@@ -28,6 +28,9 @@ const HeartbeatsPage = lazy(() =>
 const ActivityPage = lazy(() =>
   import('@/pages/activity-page').then((module) => ({ default: module.ActivityPage })),
 );
+const AlertCenterPage = lazy(() =>
+  import('@/pages/alert-center-page').then((module) => ({ default: module.AlertCenterPage })),
+);
 const IntegrationsPage = lazy(() =>
   import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
 );
@@ -160,6 +163,14 @@ export function ActivityRoute() {
   return (
     <Section>
       <ActivityPage />
+    </Section>
+  );
+}
+
+export function AlertCenterRoute() {
+  return (
+    <Section>
+      <AlertCenterPage />
     </Section>
   );
 }

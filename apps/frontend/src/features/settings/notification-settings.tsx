@@ -15,7 +15,7 @@ export function NotificationSettings() {
   return (
     <section aria-labelledby="notifications-title" className="flex flex-col gap-8">
       <div>
-        <h2 id="notifications-title" className="text-xl">
+        <h2 id="notifications-title" tabIndex={-1} className="text-xl">
           {t('notifications.title')}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('notifications.hint')}</p>

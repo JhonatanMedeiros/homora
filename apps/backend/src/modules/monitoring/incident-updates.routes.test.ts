@@ -3,22 +3,6 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../../app.js';
 import { createTestSession } from '../../test-support/test-auth.js';
 
-const announced = vi.hoisted(() => [] as { event: string; message: string; url: string | null }[]);
-// Delivery is covered elsewhere; this records what reaches the channels.
-vi.mock('../notifications/index.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../notifications/index.js')>();
-  return {
-    ...original,
-    createNotifications: (...args: Parameters<typeof original.createNotifications>) => {
-      const real = original.createNotifications(...args);
-      return {
-        ...real,
-        announce: (event: { event: string; message: string }, url: string | null) =>
-          void announced.push({ event: event.event, message: event.message, url }),
-      };
-    },
-  };
-});
 vi.mock('./monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},
@@ -29,7 +13,6 @@ vi.mock('./monitor.js', () => ({
 }));
 
 async function setup() {
-  announced.length = 0;
   const database = createDatabase(':memory:');
   const { auth, cookie } = await createTestSession();
   const app = createApp(database.db, 5173, auth);
@@ -90,16 +73,22 @@ it('requires a session for every read and write', async () => {
 });
 
 it('reports and resolves by hand, notifying only the opening and the resolution', async () => {
-  const { app, send } = await setup();
+  const { app, sqlite, send } = await setup();
   const { reported, incident, update, note, resolved } = await reportAndResolve(send);
   expect(reported.statusCode).toBe(201);
   expect(incident).toMatchObject({ origin: 'manual', reason: 'manual', endedAt: null });
   expect(update).toMatchObject({ message: 'Power cut', author: { kind: 'user' } });
   expect(note.statusCode).toBe(201);
   expect(resolved.json().incident.endedAt).toEqual(expect.any(Number));
-  expect(announced).toEqual([
-    { event: 'reported', message: 'Power cut', url: 'https://nas.example.test/' },
-    { event: 'reported-resolved', message: 'All good', url: 'https://nas.example.test/' },
+  expect(
+    sqlite
+      .prepare(
+        "SELECT event_type AS event,json_extract(event,'$.message') AS message FROM alert_decisions ORDER BY id",
+      )
+      .all(),
+  ).toEqual([
+    { event: 'reported', message: 'Power cut' },
+    { event: 'reported-resolved', message: 'All good' },
   ]);
   const again = await send('POST', '', { phase: 'identified', message: 'again', isPublic: false });
   expect(again.statusCode).toBe(201);
@@ -139,7 +128,7 @@ it('edits and deletes updates, keeping the report, and audits every write', asyn
       'incident-update-delete',
     ].map((action) => ({ action, byUser: 1 })),
   );
-  expect(announced).toHaveLength(2);
+  expect(sqlite.prepare('SELECT COUNT(*) AS n FROM alert_decisions').get()).toEqual({ n: 2 });
   await app.close();
 });
 

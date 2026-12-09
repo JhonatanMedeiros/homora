@@ -85,6 +85,7 @@ export default defineConfig({
               { text: 'Capacidades dos agentes', link: '/agent-capabilities' },
               { text: 'Arquitetura e segurança', link: '/architecture' },
               { text: 'Plano de evolução', link: '/evolution' },
+              { text: 'Plano da central de alertas', link: '/alert-center-plan' },
               { text: 'Padrões de engenharia', link: '/standards' },
               { text: 'Criar uma integração', link: '/adapters' },
             ],
@@ -261,6 +262,7 @@ export default defineConfig({
         items: [
           { text: 'Strategy', link: '/strategy' },
           { text: 'Delivery plan', link: '/plan' },
+          { text: 'Alert center plan (Portuguese)', link: '/alert-center-plan' },
           { text: 'Product evaluation (archived)', link: '/archive/product-evaluation' },
           { text: 'Evolution log (archived)', link: '/archive/evolution-log' },
         ],
