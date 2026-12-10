@@ -1,3 +1,5 @@
+import { en as alertCenter } from './alert-center.en';
+import { en as alertRules } from './alert-rules.en';
 import { en as serviceCards } from './service-cards.en';
 import { en as checks } from './checks.en';
 import { en as uptimeStatus } from './uptime-status.en';
@@ -17,4 +19,6 @@ export const en = {
   ...incidentUpdates,
   ...probes,
   ...heartbeats,
+  ...alertCenter,
+  ...alertRules,
 } as const;

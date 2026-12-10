@@ -122,6 +122,7 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_capacity',
       'get_capacity_history',
       'list_capacity_incidents',
+      'list_alert_decisions',
       'get_widget_data',
       'list_integration_catalog',
       'get_onboarding_status',

@@ -210,6 +210,7 @@ changed.
 - The web monitor shares its last observations with MCP through SQLite. Changed service settings invalidate old results,
   reported as unknown with `stale: true`.
 - `investigate_incident` requires both `incidents:read` and `services:read`. It returns bounded, historical evidence and missing-data flags without raw errors or service names; overlap is a hypothesis, not a diagnosis.
+- `list_alert_decisions` requires `incidents:read`. It returns bounded routing outcomes without event messages, silence reasons, channel details or credentials. A routing outcome does not establish delivery.
 - At most five overlap hypotheses are returned, newest windows first. Incidents on the same monitor with identical recorded windows share a hypothesis and count; each retained overlap remains a separate fact. Missing-data flags identify omitted hypotheses or overlap facts. Structured related IDs and counts do not include names.
 
 - A missing incident returns a tool error containing `{ "code": "not-found", "id": <requested id> }`; unexpected failures remain generic.

@@ -55,12 +55,13 @@ export function publishMonitorCycle(
   }
   // What the monitor measured is kept as it is, but a failure that is the measurer's must not
   // become alerts or incidents of the services: those two see the masked states.
-  let judged = states;
+  let judged: Record<number, ServiceStatus>;
   try {
     deps.measurement.observe(rows, states);
     judged = deps.measurement.mask(states);
   } catch (error) {
     deps.log.error({ err: error }, 'could not evaluate whether monitoring can measure');
+    return;
   }
   try {
     deps.degradedSince.observe(rows, judged);
@@ -81,8 +82,14 @@ export function publishMonitorCycle(
 
 type Sqlite = ReturnType<typeof getSqliteHandle>;
 
-function recordIncident(log: FastifyBaseLogger, inbox: ReturnType<typeof createInbox>) {
+function recordIncident(
+  log: FastifyBaseLogger,
+  inbox: ReturnType<typeof createInbox>,
+  notifications: Pick<ReturnType<typeof createNotifications>, 'cancelForIncident'>,
+) {
   return (transition: IncidentTransition) => {
+    if (transition.kind === 'up')
+      notifications.cancelForIncident(transition.incidentId, transition.confirmedAt);
     log.info(
       {
         incident: transition.incidentId,
@@ -219,13 +226,14 @@ export function openMonitoring(
   log: FastifyBaseLogger,
   audit: ReturnType<typeof createAuditLog>,
   monitoringTrust: ReturnType<typeof createMonitoringTrustStore>,
+  retention?: import('./modules/notifications/index.js').AlertRetentionPolicy,
 ) {
   const rollup = createRollupStore(sqlite);
   const observations = createObservationStore(sqlite, rollup);
-  const notifications = createNotifications(sqlite, vault, log);
+  const notifications = createNotifications(sqlite, vault, log, { retention });
   const inbox = createInbox(sqlite);
   inbox.prune();
-  const incidents = createIncidentStore(sqlite, recordIncident(log, inbox));
+  const incidents = createIncidentStore(sqlite, recordIncident(log, inbox, notifications));
   const agentChecks = createAgentChecks(sqlite);
   const measurement = createMeasurers(
     sqlite,

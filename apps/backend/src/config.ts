@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 import { parseDockerHost } from './modules/discovery/index.js';
 import { parseLogLevel } from './core/logger.js';
+import { DEFAULT_ALERT_RETENTION } from './modules/notifications/index.js';
 import {
   parseOidcConfig,
   resolveOidcRedirectOrigin,
@@ -11,6 +12,37 @@ import {
   resolvePasskeyConfig,
 } from './modules/auth/index.js';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
+function positiveSetting(
+  value: string | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+  name: string,
+) {
+  if (value === undefined || value === '') return fallback;
+  if (!/^\d+$/u.test(value)) throw new Error(`Invalid ${name}.`);
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max)
+    throw new Error(`Invalid ${name}.`);
+  return parsed;
+}
+function alertRetention(env: NodeJS.ProcessEnv) {
+  const days = positiveSetting(
+    env.HOMORA_ALERT_HISTORY_DAYS,
+    DEFAULT_ALERT_RETENTION.maxAgeMs / 86400000,
+    1,
+    3650,
+    'HOMORA_ALERT_HISTORY_DAYS',
+  );
+  const maxEntries = positiveSetting(
+    env.HOMORA_ALERT_HISTORY_ENTRIES,
+    DEFAULT_ALERT_RETENTION.maxEntries,
+    100,
+    1000000,
+    'HOMORA_ALERT_HISTORY_ENTRIES',
+  );
+  return { maxAgeMs: days * 86400000, maxEntries };
+}
 export function parseAllowedOrigins(value?: string): string[] {
   if (value === undefined || value.trim() === '') return [];
   const origins = value.split(',').map((part) => part.trim());
@@ -59,6 +91,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   const oidcRedirectOrigin = resolveOidcRedirectOrigin(env, { webPort, allowedOrigins });
   if (!['true', 'false', undefined, ''].includes(env.HOMORA_TRUST_PROXY))
     throw new Error('HOMORA_TRUST_PROXY must be true or false.');
+  if (!['true', 'false', undefined, ''].includes(env.HOMORA_ALERT_RESTORE_MODE))
+    throw new Error('HOMORA_ALERT_RESTORE_MODE must be true or false.');
   const sessionSecret = env.HOMORA_SESSION_SECRET || undefined;
   if (sessionSecret !== undefined && sessionSecret.length < 32)
     throw new Error('HOMORA_SESSION_SECRET must have at least 32 characters.');
@@ -73,6 +107,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     oidcRedirectOrigin,
     sessionSecret,
     trustProxy: env.HOMORA_TRUST_PROXY === 'true',
+    alertRestoreMode: env.HOMORA_ALERT_RESTORE_MODE === 'true',
+    alertRetention: alertRetention(env),
     developmentMocks: env.HOMORA_DEV_MOCKS === 'true',
     dockerHost: parseDockerHost(env.HOMORA_DOCKER_HOST),
     databasePath: resolve(root, env.HOMORA_DATABASE_PATH || 'data/homora.sqlite'),

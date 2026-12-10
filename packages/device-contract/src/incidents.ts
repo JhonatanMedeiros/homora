@@ -9,7 +9,11 @@ export const DEVICE_INCIDENT_DAYS = 30;
 export const DEVICE_TIMELINE_LIMIT = 100;
 export const DEVICE_MAINTENANCE_LIMIT = 50;
 
-export type DeviceTimelineIncident = DeviceIncident & { serviceId: number; serviceName: string };
+export type DeviceTimelineIncident = DeviceIncident & {
+  serviceId: number;
+  serviceName: string;
+  acknowledged?: boolean;
+};
 
 /** A maintenance window open now or still ahead. */
 export type DeviceMaintenance = {
@@ -30,6 +34,8 @@ export type DeviceIncidents = {
   incidents: DeviceTimelineIncident[];
   /** Soonest first. */
   maintenance: DeviceMaintenance[];
+  /** Optional aggregate of open card incidents, independent of the bounded timeline. */
+  alertSummary?: { open: number; acknowledged: number };
 };
 
 const readTimelineIncident = (value: unknown): DeviceTimelineIncident[] => {
@@ -38,7 +44,14 @@ const readTimelineIncident = (value: unknown): DeviceTimelineIncident[] => {
     isObject(value) &&
     typeof value.serviceId === 'number' &&
     typeof value.serviceName === 'string'
-    ? [{ ...incident, serviceId: value.serviceId, serviceName: value.serviceName }]
+    ? [
+        {
+          ...incident,
+          serviceId: value.serviceId,
+          serviceName: value.serviceName,
+          ...(typeof value.acknowledged === 'boolean' ? { acknowledged: value.acknowledged } : {}),
+        },
+      ]
     : [];
 };
 
@@ -66,6 +79,16 @@ export function parseDeviceIncidents(value: unknown): DeviceIncidents | null {
     !Array.isArray(value.maintenance)
   )
     return null;
+  const summary = isObject(value.alertSummary) ? value.alertSummary : null;
+  const validSummary =
+    summary &&
+    Number.isSafeInteger(summary.open) &&
+    Number.isSafeInteger(summary.acknowledged) &&
+    typeof summary.open === 'number' &&
+    typeof summary.acknowledged === 'number' &&
+    summary.open >= 0 &&
+    summary.acknowledged >= 0 &&
+    summary.acknowledged <= summary.open;
   return {
     version: 1,
     generatedAt: value.generatedAt,
@@ -73,5 +96,13 @@ export function parseDeviceIncidents(value: unknown): DeviceIncidents | null {
     truncated: value.truncated === true,
     incidents: listOf(value.incidents).flatMap((entry) => readTimelineIncident(entry)),
     maintenance: listOf(value.maintenance).flatMap((entry) => readMaintenance(entry)),
+    ...(validSummary
+      ? {
+          alertSummary: {
+            open: summary.open as number,
+            acknowledged: summary.acknowledged as number,
+          },
+        }
+      : {}),
   };
 }

@@ -1,5 +1,8 @@
 import type { NotificationChannel } from './notification-channels.js';
-import type { CapacityNotificationEvent, NotificationEvent } from './notification-transitions.js';
+import type {
+  CapacityNotificationEvent,
+  TransportNotificationEvent,
+} from './notification-transitions.js';
 
 /** Capacity uses its own persistent outbox; this makes one channel attempt. */
 export function createCapacitySender(
@@ -7,7 +10,7 @@ export function createCapacitySender(
   row: (id: number) => NotificationChannel | undefined,
   attempt: (
     channel: NotificationChannel,
-    event: NotificationEvent,
+    event: TransportNotificationEvent,
     url: string,
   ) => Promise<string | null>,
 ) {

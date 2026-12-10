@@ -81,6 +81,7 @@ export function registerMcpCapabilitiesTool(
           'get_incident',
           'get_operational_summary',
           'list_acknowledgements',
+          'list_alert_decisions',
         ].map((name) => ({ name, scopes: ['incidents:read'] })),
         { name: 'investigate_incident', scopes: ['incidents:read', 'services:read'] },
         { name: 'list_notification_channels', scopes: ['notifications:read'] },

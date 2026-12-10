@@ -11,15 +11,16 @@ function withPreviousSchema(seed: (db: Db) => void, check: (db: Db) => void) {
   try {
     const previous = createDatabase(path);
     const db = getSqliteHandle(previous.db);
-    db.exec(`DELETE FROM page_widgets WHERE type='summary-capacity';
+    db.exec(`DROP TABLE alert_source_events; DROP TABLE alert_measurement_acknowledgements; DROP TABLE alert_incident_acknowledgements; DROP TABLE alert_silences; DROP TABLE alert_delivery_attempts; DROP TABLE alert_delivery_jobs; DROP TABLE alert_follow_ups; DROP TABLE alert_group_members; DROP TABLE alert_groups; DROP TABLE alert_decisions; DROP TABLE alert_routing_rules;
+      DELETE FROM page_widgets WHERE type='summary-capacity';
       DROP TABLE heartbeat_event_order; DROP TABLE heartbeat_events; DROP TABLE heartbeat_conditions;
       DROP TABLE heartbeat_episodes; DROP TABLE heartbeat_occurrences; DROP TABLE heartbeat_runs; DROP TABLE heartbeats;
-      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 1);`);
+      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 2);`);
     seed(db);
     previous.close();
     const upgraded = createDatabase(path);
     try {
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
       const sqlite = getSqliteHandle(upgraded.db);
       check(sqlite);
       expect(sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);

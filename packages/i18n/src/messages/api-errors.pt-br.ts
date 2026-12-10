@@ -54,6 +54,8 @@ export const ptBR = {
   'apiError.secret-required': 'Informe novamente o segredo ao alterar o endereço ou a identidade.',
   'apiError.service-not-found': 'Serviço não encontrado.',
   'apiError.incident-not-found': 'Incidente não encontrado.',
+  'apiError.incident-not-open': 'O incidente não está mais aberto.',
+  'apiError.alert-rule-conflict': 'A regra de alerta mudou. Recarregue e revise.',
   'apiError.update-not-found': 'Atualização não encontrada.',
   'apiError.manual-incident-open':
     'Este monitor já tem um incidente relatado em aberto. Adicione uma atualização a ele.',

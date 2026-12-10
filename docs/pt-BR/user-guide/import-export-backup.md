@@ -20,7 +20,23 @@ O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 pnpm backup data/homora.sqlite backups/homora.sqlite
 ```
 
-Para restaurar, pare o Homora, preserve o banco atual e restaure para um novo arquivo; aponte `HOMORA_DATABASE_PATH` para ele. Teste a restauração antes de depender do backup. O [guia completo em inglês](/user-guide/import-export-backup) contém os comandos para copiar o banco e as chaves de uma instalação Docker Compose.
+Para restaurar, pare todos os processos do Homora que usam o banco, preserve o banco atual e restaure para um novo
+arquivo junto com as chaves correspondentes. Aponte `HOMORA_DATABASE_PATH` para ele e inicie com
+`HOMORA_ALERT_RESTORE_MODE=true` para pausar as entregas externas antes de iniciar os trabalhadores. O Homora não
+identifica automaticamente um backup antigo; é necessário ativar esse modo na primeira inicialização.
+
+A pausa persiste entre reinícios. Remova `HOMORA_ALERT_RESTORE_MODE` (ou defina `false`) e reinicie antes de escolher,
+para evitar uma nova pausa em uma inicialização posterior. Em **Configurações → Alertas**, revise as quantidades de
+entregas e acompanhamentos pendentes e escolha retomar ou descartar o trabalho restaurado. Retomar pode repetir
+notificações enviadas depois do backup; descartar cancela o trabalho pendente do backup. Novos alertas são preservados.
+Durante a pausa, testes de canal e entregas externas não são executados. O `pnpm backup` atual registra a data de
+criação; em backups antigos ou externos, a data pode ser desconhecida e deve ser consultada nos seus registros.
+
+No Docker Compose, depois de restaurar o banco e suas chaves com o serviço parado, inicie uma vez com
+`HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`, recrie o serviço sem a variável ou com `false` e faça a escolha
+na interface. Use a mesma configuração com `compose.release.yml` se esse for o arquivo da instalação. Teste a
+restauração antes de depender do backup. O [guia completo em inglês](/user-guide/import-export-backup) contém os
+comandos para copiar o banco e as chaves de uma instalação Docker Compose.
 
 Desde a versão 7 do arquivo, os widgets de cada página incluem os do Resumo, e os Resumos personalizados vão por
 página no campo opcional `summaryLayouts`. Uma página que só tem os widgets do Resumo sem alterações recebe os widgets e

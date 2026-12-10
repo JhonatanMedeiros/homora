@@ -31,6 +31,7 @@ import { registerMcpRevertTool } from './revert.mcp.js';
 import { reviewUrlOf, withProposalOptions } from './proposal-tool-options.js';
 import { registerMcpResources } from './resources.js';
 import { registerMcpPrompts } from './prompts.js';
+import { registerMcpAlertTools } from '../../notifications/index.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -87,6 +88,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('discovery', registerMcpDiscoveryTools),
     defineMcpTools('monitoring-read', registerMcpMonitoringReadTools),
     defineMcpTools('capacity', registerMcpCapacityTools),
+    defineMcpTools('alerts-read', registerMcpAlertTools),
     defineMcpTools('integration-read', registerMcpIntegrationReadTools),
     defineMcpTools('configuration-proposals', registerMcpConfigurationProposalTools),
     defineMcpTools('integration-extensions', registerIntegrationTools),

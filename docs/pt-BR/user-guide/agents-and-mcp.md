@@ -69,6 +69,8 @@ Três escopos de proposta cobrem o que antes só uma pessoa alterava, sempre com
 
 `investigate_incident` exige `incidents:read` e `services:read` e retorna evidências históricas limitadas e lacunas, sem erros brutos ou nomes dos serviços. Incidentes simultâneos são uma hipótese de relação, não um diagnóstico.
 
+`list_alert_decisions` exige `incidents:read` e retorna decisões de encaminhamento limitadas, sem mensagens dos eventos, motivos de silêncio, detalhes de canais ou credenciais. Uma decisão de encaminhamento não comprova a entrega.
+
 São retornadas até cinco hipóteses de sobreposição, com as janelas mais recentes primeiro. Incidentes do mesmo monitor com janelas registradas idênticas compartilham uma hipótese e uma contagem; cada sobreposição preservada continua sendo um fato separado. Indicadores de dados ausentes informam quando hipóteses ou fatos de sobreposição foram omitidos. IDs relacionados e contagens não incluem nomes.
 
 Um incidente inexistente retorna um erro da ferramenta com `{ "code": "not-found", "id": <id solicitado> }`; falhas inesperadas continuam genéricas.

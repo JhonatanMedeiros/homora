@@ -24,6 +24,23 @@ if (!sourceArg || !targetArg) {
     const result = db.prepare('PRAGMA integrity_check').get();
     if (result?.integrity_check !== 'ok') throw new Error('Database integrity check failed.');
     await backup(db, target);
+    // Preserve the original snapshot time when this script copies a backup during restore.
+    // Old or non-Homora SQLite databases without app_settings remain valid backup sources.
+    const snapshot = new DatabaseSync(target);
+    try {
+      if (
+        snapshot
+          .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='app_settings'")
+          .get()
+      )
+        snapshot
+          .prepare(
+            "INSERT OR IGNORE INTO app_settings(key,value) VALUES('alert_backup_created_at',?)",
+          )
+          .run(String(Date.now()));
+    } finally {
+      snapshot.close();
+    }
     await chmod(target, 0o600);
     // The background image lives in a file next to the database: take it along when it exists,
     // so a restored copy keeps its picture. Never overwrites an existing one.

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { notifications as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createNotifications } from './notifications.js';
+import { ChannelTestRateLimitError } from './alert-delivery-store.js';
 
 type Notifications = ReturnType<typeof createNotifications>;
 
@@ -60,10 +61,9 @@ export function registerNotificationRoutes(app: FastifyInstance, notifications: 
         .code(502)
         .send({ ...errorBody('notification-delivery-failed'), ok: false, error: result });
     } catch (error) {
-      request.log.warn(
-        { err: error, channel: params.id },
-        'notification test could not be delivered',
-      );
+      if (error instanceof ChannelTestRateLimitError)
+        return reply.code(429).send(errorBody('too-many-attempts'));
+      request.log.warn({ channel: params.id }, 'notification test could not be delivered');
       return reply.code(502).send({ ...errorBody('notification-delivery-failed'), ok: false });
     }
   });

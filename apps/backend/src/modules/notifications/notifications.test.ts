@@ -85,12 +85,12 @@ it('retries failures independently and exposes only a sanitized HTTP error', asy
     .spyOn(network, 'getAuthorizedResponse')
     .mockResolvedValue({ status: 503, body: 'private-token' });
   try {
-    const notifier = createNotifications(db, createVault(path));
+    const notifier = createNotifications(db, createVault(path), undefined, { retryBaseDelayMs: 1 });
     const channel = notifier.save(input)!;
     notifier.publish([service], { 1: status('unavailable', 0) });
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3));
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(5));
     await vi.waitFor(() =>
-      expect(notifier.list()[0]).toMatchObject({ failures: 3, lastError: 'HTTP 503' }),
+      expect(notifier.list()[0]).toMatchObject({ failures: 5, lastError: 'HTTP 503' }),
     );
     expect(await notifier.test(channel.id)).toBe('HTTP 503');
     expect(JSON.stringify(notifier.list())).not.toContain('private-token');

@@ -106,7 +106,27 @@ export function createMeasurementGuard(
   // After a restart the confirmed incident is still real, but the evidence has to come back.
   if (open && open.reason !== AGENT_SILENT) masking = open.reason;
 
-  return {
+  function transaction<T>(action: () => T): T {
+    const before = { pending, masking, lastCycle, open, floors: new Map(floors) };
+    db.exec('SAVEPOINT measurement_transition');
+    try {
+      const result = action();
+      db.exec('RELEASE measurement_transition');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK TO measurement_transition');
+      db.exec('RELEASE measurement_transition');
+      pending = before.pending;
+      masking = before.masking;
+      lastCycle = before.lastCycle;
+      open = before.open;
+      floors.clear();
+      for (const [id, floor] of before.floors) floors.set(id, floor);
+      throw error;
+    }
+  }
+
+  const guard = {
     /** The confirmed measurement incident in progress, if any. */
     current(): MeasurementIncident | null {
       return open;
@@ -261,5 +281,12 @@ export function createMeasurementGuard(
       }
       return result;
     },
+  };
+  return {
+    ...guard,
+    observe: (...args: Parameters<typeof guard.observe>) =>
+      transaction(() => guard.observe(...args)),
+    silence: (...args: Parameters<typeof guard.silence>) =>
+      transaction(() => guard.silence(...args)),
   };
 }

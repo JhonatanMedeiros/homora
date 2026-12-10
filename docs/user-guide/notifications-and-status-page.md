@@ -101,10 +101,63 @@ Pass the unmodified body as a `Buffer` and the two header values as strings. Kee
   message. Other updates send nothing, and reported incidents add nothing to the in-app inbox.
 - Repeated outages within five minutes are suppressed, and so are their recoveries.
 - Changing a service's monitoring configuration starts a new baseline.
-- Each delivery gets up to three attempts with a five-second timeout; a retry can duplicate a message if the response was
-  lost.
-- Transition state survives restarts, but the in-memory delivery queue does not, so queued messages may be lost on
-  shutdown.
+- Automatic deliveries with retryable failures get up to five attempts within 24 hours of the first attempt; a retry
+  can duplicate a message if the response was lost. Queued work and attempts are stored in the database and recovered
+  after restart.
+
+### Alert center
+
+Open **Alert center** from the navigation to review delivery history and individual attempts, routing decisions,
+related notification groups, and scheduled reminders or escalations. Use the page controls to move through older
+records. The displayed time zone follows your browser. An accepted delivery means the provider accepted the request;
+it does not prove the final recipient received it. An unknown outcome means Homora cannot establish whether that
+attempt reached the provider. Grouping reflects shared selection and timing, not a demonstrated cause.
+
+The **Incidents** view distinguishes open, acknowledged and resolved incidents, including probes. Acknowledging an
+open incident records who acknowledged it and stops future reminders and escalations; it does not resolve the
+incident. A notification already being sent can still arrive. Automatic recovery remains subject to the monitoring
+threshold, and a manually reported incident is resolved through its existing update workflow.
+Measurement incidents are listed separately for Homora and remote sources. Their acknowledgement also stops future
+follow-ups without closing the incident; monitoring determines recovery. The affected-check count does not establish
+the cause of the measurement failure.
+
+Delivery, follow-up, group and paired-decision history defaults to 90 days and 10,000 records per category. Set `HOMORA_ALERT_HISTORY_DAYS` (1–3650) and
+`HOMORA_ALERT_HISTORY_ENTRIES` (100–1,000,000) before starting Homora to change these limits. Cleanup runs in bounded
+batches and keeps pending work and evidence still needed for recovery, so the limits are targets rather than hard
+caps. The deliveries view shows the effective limits and the number of removed delivery records.
+For a failed delivery, **Retry delivery** asks for confirmation and creates a separate audited delivery. The channel
+must still be enabled and every event in a group must still be current; an acknowledged or resolved follow-up cannot
+be retried. Tests can be run again from channel settings. An uncertain outcome is not offered for retry because the
+provider may already have accepted it.
+
+Under **Silences**, create a temporary suppression with a reason and a duration from one minute to 30 days. Choose up
+to 100 values in each category to restrict it by service or probe, group, event type or severity. Values within a
+category are alternatives; every selected category must match. An empty category matches all values, and leaving
+every category empty silences every alert, so review the confirmation before creating it. A silence affects external
+notifications only: monitoring, incidents and the in-app inbox continue. Maintenance remains separate. Cancel an
+active silence to allow matching notifications again; an incident still open may generate a current-state notice.
+The history shows the scope, author, expiration and cancellation details.
+
+Under **Routing rules**, set a unique non-negative priority, optional match conditions and an explicit action. Enabled
+rules are considered in increasing priority order and the first match wins. If no rule matches, the alert goes to all
+enabled channels, except measurement failures and recoveries, which require a matching rule. These events report that
+monitoring could not reliably measure checks; they do not establish why. With no eligible channels the decision is still recorded. A discard action suppresses external
+delivery and asks for confirmation. Use **Simulate routing** to evaluate the saved rules without sending a message;
+the chosen service and group are a hypothetical combination, so check that they belong together.
+
+A delivery rule can group events by service or probe, or by service group, for a window of one to 900 seconds. Weekly
+notification hours use an IANA time zone and may cross midnight; `24:00` means the end of the selected day. When
+clocks repeat a local minute, both occurrences match; a skipped local minute never occurs. Outside a window, delivery
+is deferred. Silences take precedence and maintenance remains independent. Add up to ten reminder or escalation steps,
+each with a deadline, channels and optional bounded repetitions. Acknowledgement or resolution stops future steps; a
+discard rule does not execute them. If someone changes a rule while you edit or delete it, Homora reports a conflict
+and keeps the newer version so you can reload and review.
+
+Use **Transfer alert rules** to download a separate JSON file or paste one for import. The file includes monitor,
+group and channel names, so share it carefully; it does not contain channel destinations or secrets. Map every referenced
+monitor, group and channel explicitly, then preview and confirm. Rules with missing mappings or occupied priorities
+are skipped, and existing rules and channels are not overwritten. If configuration changes after preview, generate
+a new preview before importing. Active silences, delivery history and acknowledgements are not transferred.
 
 ### In-app notifications
 

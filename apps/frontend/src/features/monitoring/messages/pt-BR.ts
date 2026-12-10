@@ -1,3 +1,5 @@
+import { ptBR as alertCenter } from './alert-center.pt-br';
+import { ptBR as alertRules } from './alert-rules.pt-br';
 import type { en } from './en';
 import { ptBR as serviceCards } from './service-cards.pt-br';
 import { ptBR as checks } from './checks.pt-br';
@@ -18,4 +20,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...incidentUpdates,
   ...probes,
   ...heartbeats,
+  ...alertCenter,
+  ...alertRules,
 };

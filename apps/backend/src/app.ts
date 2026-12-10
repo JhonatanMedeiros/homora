@@ -1,6 +1,6 @@
 import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
 import { z } from 'zod';
-import { createDatabase } from '@homora/db';
+import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createVault } from './core/vault.js';
 import { health } from '@homora/contracts';
 import { errorBody, registerRoute, sendSanitizedError } from './core/http/index.js';
@@ -30,7 +30,7 @@ import {
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
 import { registerMonitoringModule } from './modules/monitoring/index.js';
-import { registerNotificationsModule } from './modules/notifications/index.js';
+import { pauseRestoredAlerts, registerNotificationsModule } from './modules/notifications/index.js';
 import { createOnboarding, registerOnboardingRoutes } from './modules/onboarding/index.js';
 import { registerPagesModule } from './modules/pages/index.js';
 import { registerReleaseNoteRoutes } from './modules/releases/index.js';
@@ -56,6 +56,8 @@ export function createApp(
    */
   options: {
     trustProxy?: boolean;
+    alertRestoreMode?: boolean;
+    alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
     backgroundPath?: string;
     developmentMocks?: boolean;
@@ -82,7 +84,8 @@ export function createApp(
   const app = Fastify(serverOptions);
   const log = app.log;
   const startedAt = Date.now();
-  const runtime = createRuntime(db, vault, log);
+  if (options.alertRestoreMode) pauseRestoredAlerts(getSqliteHandle(db), startedAt);
+  const runtime = createRuntime(db, vault, log, options.alertRetention);
   const { sqlite, audit, serviceMonitor } = runtime;
   const allowedOrigins = new Set([
     `http://127.0.0.1:${webPort}`,

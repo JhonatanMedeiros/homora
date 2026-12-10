@@ -24,28 +24,31 @@ export function recordMeasurement(
         ? 'monitoring cannot measure: service failures are held back'
         : 'monitoring measures again',
     );
-    try {
-      inbox.recordMeasurement(transition);
-    } catch (error) {
-      log.error({ err: error }, 'could not record the measurement failure in the inbox');
-    }
+    inbox.recordMeasurement(transition);
+    if (transition.kind === 'up') notifications.cancelForMeasurement(incident.id, transition.at);
     audit.record({
       actor: SYSTEM_ACTOR,
       action: 'monitoring-measurement',
       result: transition.kind === 'down' ? 'failed' : 'ok',
       detail: `${incident.sourceId ? `${incident.sourceId}:` : ''}${incident.reason}:${incident.failing}/${incident.measured}`,
     });
-    if (incident.reason !== AGENT_SILENT) return;
-    // An agent's silence is the one measurement event sent to the channels (ADR 0045).
-    try {
-      notifications.publishAgentSilence(
+    if (incident.reason !== AGENT_SILENT) {
+      notifications.enqueueMeasurement(
         transition.kind,
-        transition.agentName ?? '',
+        transition.agentName || 'Homora',
         incident.measured,
         transition.at,
+        incident.id,
       );
-    } catch (error) {
-      log.error({ err: error }, 'could not queue the agent silence notification');
+      return;
     }
+    // An agent's silence is the one measurement event sent to the channels (ADR 0045).
+    notifications.enqueueAgentSilence(
+      transition.kind,
+      transition.agentName ?? '',
+      incident.measured,
+      transition.at,
+      incident.id,
+    );
   };
 }

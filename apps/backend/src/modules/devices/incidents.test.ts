@@ -62,3 +62,19 @@ describe('device incidents', () => {
     expect(answer.truncated).toBe(true);
   });
 });
+
+it('exposes acknowledgement state and aggregate counts without the actor or notes', () => {
+  const answer = deviceIncidents(
+    {
+      services,
+      incidents: [outage(2, 2, start, null)],
+      maintenance: [],
+      acknowledgedIds: new Set([2]),
+      alertSummary: { open: 2, acknowledged: 1 },
+    },
+    start,
+  );
+  expect(answer.incidents[0].acknowledged).toBe(true);
+  expect(answer.alertSummary).toEqual({ open: 2, acknowledged: 1 });
+  expect(JSON.stringify(answer)).not.toMatch(/actor|reason|note|secret/u);
+});

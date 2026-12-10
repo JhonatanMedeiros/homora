@@ -2,6 +2,7 @@ import type { MessageKey } from '@/i18n';
 import {
   Activity,
   Bot,
+  BellRing,
   CalendarClock,
   House,
   HeartPulse,
@@ -22,6 +23,7 @@ export type Tab =
   | 'integrations'
   | 'agents'
   | 'activity'
+  | 'alerts'
   | 'settings'
   | 'account';
 
@@ -41,6 +43,7 @@ export const navItems: NavItem[] = [
   { id: 'integrations', label: 'nav.integrations', icon: Server },
   { id: 'agents', label: 'nav.agents', icon: Bot },
   { id: 'activity', label: 'nav.activity', icon: Activity },
+  { id: 'alerts', label: 'nav.alertCenter', icon: BellRing },
   { id: 'settings', label: 'nav.settings', icon: Settings },
 ];
 
@@ -56,6 +59,7 @@ export const railItems = pick([
   'integrations',
   'agents',
   'activity',
+  'alerts',
   'settings',
 ]);
 
@@ -68,6 +72,7 @@ export const moreNavItems = pick([
   'heartbeats',
   'integrations',
   'activity',
+  'alerts',
   'settings',
 ]);
 

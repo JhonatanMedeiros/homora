@@ -64,7 +64,7 @@ describe('raw monitor publish', () => {
 });
 
 describe('isolated monitor publish', () => {
-  it('keeps going when one step throws', () => {
+  it('does not create service incidents when the measurement guard fails', () => {
     const incidents = {
       observe: vi.fn<(rows: unknown, states: Record<number, ServiceStatus>) => void>(),
     };
@@ -89,7 +89,7 @@ describe('isolated monitor publish', () => {
       rows,
       raw,
     );
-    expect(incidents.observe).toHaveBeenCalledWith(rows, raw);
+    expect(incidents.observe).not.toHaveBeenCalled();
   });
 });
 

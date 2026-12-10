@@ -1,54 +1,15 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createDatabase, getSqliteHandle } from '@homora/db';
 import { afterEach, expect, it, vi } from 'vitest';
 import * as network from '../../core/network/network-request.js';
-import { createVault } from '../../core/vault.js';
-import { createNotificationChannels } from './notification-channels.js';
 import { createNotificationDelivery } from './notification-delivery.js';
-import type { NotificationEvent } from './notification-transitions.js';
-
-const service = {
-  id: 1,
-  name: 'Example',
-  category: 'Home',
-  url: 'https://service.example',
-  description: '',
-};
-
-const downEvent = (at = '2026-01-01T00:00:00.000Z'): NotificationEvent => ({
-  event: 'down',
-  service: { id: service.id, name: service.name, category: service.category },
-  status: 'unavailable',
-  reason: 'no-response',
-  httpStatus: null,
-  latencyMs: null,
-  at,
-});
+import {
+  service,
+  downEvent,
+  setup,
+  makeAbortAwareSleep,
+  noopSleep,
+} from './notification-delivery-fixtures.js';
 
 afterEach(() => vi.restoreAllMocks());
-
-function setup() {
-  const dir = mkdtempSync(join(tmpdir(), 'homora-notif-delivery-'));
-  const database = createDatabase(':memory:');
-  const db = getSqliteHandle(database.db);
-  const channels = createNotificationChannels(db, createVault(join(dir, 'db.sqlite')));
-  const saveWebhook = (name: string, destination: string) =>
-    channels.save({
-      name,
-      type: 'webhook',
-      enabled: true,
-      allowPrivate: false,
-      includeUrl: false,
-      destination,
-    })!;
-  const cleanup = () => {
-    database.close();
-    rmSync(dir, { recursive: true, force: true });
-  };
-  return { db, channels, saveWebhook, cleanup };
-}
 
 function mockSlowFast(gate: Promise<void>, onFast: () => void, onSlow?: () => void) {
   return vi.spyOn(network, 'getAuthorizedResponse').mockImplementation(async (destination) => {
@@ -62,28 +23,6 @@ function mockSlowFast(gate: Promise<void>, onFast: () => void, onSlow?: () => vo
   });
 }
 
-function makeAbortAwareSleep(onEnter: () => void, onAbort: () => void) {
-  return (_ms: number, signal: AbortSignal) =>
-    new Promise<void>((resolve) => {
-      onEnter();
-      if (signal.aborted) {
-        onAbort();
-        resolve();
-        return;
-      }
-      signal.addEventListener(
-        'abort',
-        () => {
-          onAbort();
-          resolve();
-        },
-        { once: true },
-      );
-    });
-}
-
-const noopSleep = () => Promise.resolve();
-
 it('retries failing deliveries with exponential backoff and stops retrying once a retry succeeds', async () => {
   const { db, channels, saveWebhook, cleanup } = setup();
   const delays: number[] = [];
@@ -96,23 +35,26 @@ it('retries failing deliveries with exponential backoff and stops retrying once 
     .mockResolvedValueOnce({ status: 503, body: '' })
     .mockResolvedValueOnce({ status: 503, body: '' })
     .mockResolvedValueOnce({ status: 503, body: '' })
+    .mockResolvedValueOnce({ status: 503, body: '' })
+    .mockResolvedValueOnce({ status: 200, body: '' })
     .mockResolvedValueOnce({ status: 502, body: '' })
     .mockResolvedValueOnce({ status: 200, body: '' });
   const delivery = createNotificationDelivery(db, channels, undefined, undefined, {
-    retryBaseDelayMs: 250,
+    retryBaseDelayMs: 5,
+    random: () => 0.5,
     sleep,
   });
   try {
     const channel = saveWebhook('Hook', 'https://hooks.example/a');
     delivery.publish([downEvent()], [service]);
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3));
-    expect(delays).toEqual([250, 500]);
-    expect(channels.row(channel.id)).toMatchObject({ failures: 3, last_error: 'HTTP 503' });
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(5));
+    expect(delays).toEqual([5, 10, 20, 40]);
+    expect(channels.row(channel.id)).toMatchObject({ failures: 0, last_error: null });
 
     delays.length = 0;
     delivery.publish([downEvent('2026-01-01T00:05:00.000Z')], [service]);
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(5));
-    expect(delays).toEqual([250]);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(7));
+    expect(delays).toEqual([5]);
     expect(channels.row(channel.id)).toMatchObject({ failures: 0, last_error: null });
   } finally {
     await delivery.stop();
@@ -149,7 +91,7 @@ it('isolates per-channel queues so a blocked channel does not head-of-line block
   }
 });
 
-it('enforces max queue bounds per channel without dropping events for other channels', async () => {
+it('persists a blocked channel backlog while another channel continues', async () => {
   const { db, channels, saveWebhook, cleanup } = setup();
   let releaseSlow!: () => void;
   const slowGate = new Promise<void>((resolve) => {
@@ -169,9 +111,12 @@ it('enforces max queue bounds per channel without dropping events for other chan
       downEvent(new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString()),
     );
     delivery.publish(events, [service]);
-    expect(channels.row(slow.id)).toMatchObject({ last_error: 'Queue full' });
-    expect(channels.row(slow.id)!.failures).toBeGreaterThanOrEqual(4);
-    await vi.waitFor(() => expect(fastCount).toBe(100));
+    expect(
+      db
+        .prepare('SELECT COUNT(*) AS count FROM alert_delivery_jobs WHERE channel_id=?')
+        .get(slow.id),
+    ).toEqual({ count: 105 });
+    await vi.waitFor(() => expect(fastCount).toBe(105));
     expect(channels.row(fast.id)).toMatchObject({ failures: 0, last_error: null });
   } finally {
     releaseSlow();
@@ -206,6 +151,32 @@ it('aborts pending backoff sleeps immediately on stop()', async () => {
     expect(sawAbort).toBe(true);
     expect(send).toHaveBeenCalledTimes(1);
   } finally {
+    cleanup();
+  }
+});
+
+it('routes a service event only to the enabled channels in the first matching group rule', async () => {
+  const { db, channels, saveWebhook, cleanup } = setup();
+  db.exec(`
+    INSERT INTO service_groups(id,name,position) VALUES(3,'Home',0);
+    INSERT INTO monitors(id,name) VALUES(1,'Example');
+    INSERT INTO services(id,url,category,description) VALUES(1,'https://service.example','Home','');
+    INSERT INTO alert_routing_rules(priority,enabled,selector,action)
+      VALUES(1,1,'{"groupIds":[3],"eventTypes":["down"],"severities":["critical"]}',
+        '{"kind":"deliver","channelIds":[2]}');
+  `);
+  saveWebhook('First', 'https://hooks.example/first');
+  saveWebhook('Second', 'https://hooks.example/second');
+  const send = vi
+    .spyOn(network, 'getAuthorizedResponse')
+    .mockResolvedValue({ status: 200, body: '' });
+  const delivery = createNotificationDelivery(db, channels);
+  try {
+    delivery.publish([downEvent()], [service]);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    expect(send.mock.calls[0][0]).toBe('https://hooks.example/second');
+  } finally {
+    await delivery.stop();
     cleanup();
   }
 });

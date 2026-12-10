@@ -102,6 +102,18 @@ it('lets an agent read the updates of an incident, private ones included', async
   });
 });
 
+it('lists alert decisions without the private report message or delivery details', async () => {
+  const { call } = await setup();
+  const response = await call('list_alert_decisions', {});
+  expect(response.isError).toBe(false);
+  expect(response.body.decisions).toMatchObject([
+    { eventType: 'reported', outcome: 'no-channels' },
+  ]);
+  expect(JSON.stringify(response.body)).not.toMatch(
+    /Private triage note|channelId|secret|reason/iu,
+  );
+});
+
 it('keeps an agent note pending until review, and never lets an agent publish', async () => {
   const { propose, sqlite } = await setup();
   const proposal = await propose({ phase: 'resolved', message: 'Power restored' });
@@ -151,4 +163,69 @@ it('writes an approved note as private, by the agent, audited, closing a reporte
     headers,
   });
   expect(list.json().updates[1]).toMatchObject({ author: { kind: 'agent', name: 'bot' } });
+});
+
+it('rolls back an approved resolution when its alert decision cannot be recorded', async () => {
+  const { post, propose, sqlite, incidentId } = await setup();
+  const proposal = await propose({ phase: 'resolved', message: 'Power restored' });
+  sqlite.exec(`CREATE TRIGGER fail_reported_alert BEFORE INSERT ON alert_decisions
+    BEGIN SELECT RAISE(ABORT, 'synthetic storage failure'); END`);
+  const review = await post(`/api/proposals/${String(proposal.body.id)}/review`, { approve: true });
+  expect(review.statusCode).toBeGreaterThanOrEqual(400);
+  expect(
+    sqlite.prepare('SELECT ended_at FROM service_incidents WHERE id=?').get(incidentId),
+  ).toEqual({ ended_at: null });
+  expect(
+    sqlite
+      .prepare('SELECT COUNT(*) AS n FROM incident_updates WHERE incident_id=?')
+      .get(incidentId),
+  ).toEqual({ n: 1 });
+  expect(
+    sqlite
+      .prepare('SELECT COUNT(*) AS n FROM alert_decisions WHERE event_type=?')
+      .get('reported-resolved'),
+  ).toEqual({ n: 0 });
+});
+
+it('rolls back a manual report when its alert decision cannot be recorded', async () => {
+  const { post, sqlite } = await openStack();
+  const card = (
+    await post('/api/services', {
+      name: 'Router',
+      url: 'http://router.example.test',
+      category: 'Network',
+    })
+  ).json<{ id: number }>();
+  sqlite.exec(`CREATE TRIGGER fail_reported_alert BEFORE INSERT ON alert_decisions
+    BEGIN SELECT RAISE(ABORT, 'synthetic storage failure'); END`);
+  const response = await post(`/api/services/${card.id}/incidents`, {
+    phase: 'investigating',
+    message: 'Investigating',
+    isPublic: false,
+  });
+  expect(response.statusCode).toBeGreaterThanOrEqual(400);
+  expect(sqlite.prepare('SELECT COUNT(*) AS n FROM service_incidents').get()).toEqual({ n: 0 });
+  expect(sqlite.prepare('SELECT COUNT(*) AS n FROM incident_updates').get()).toEqual({ n: 0 });
+});
+
+it('cancels pending alert follow-ups when an approved proposal resolves an incident', async () => {
+  const { post, propose, sqlite, serviceId, incidentId } = await setup();
+  const decision = sqlite
+    .prepare(
+      "SELECT id FROM alert_decisions WHERE monitor_id=? AND event_type='reported' ORDER BY id DESC LIMIT 1",
+    )
+    .get(serviceId) as { id: number };
+  sqlite
+    .prepare(
+      "INSERT INTO alert_follow_ups(decision_id,incident_id,channel_id,step,occurrence,kind,deadline_at,next_attempt_at) VALUES(?,?,1,0,0,'reminder',?,?)",
+    )
+    .run(decision.id, incidentId, Date.now() + 60_000, Date.now() + 60_000);
+  const proposal = await propose({ phase: 'resolved', message: 'Power restored' });
+  expect(sqlite.prepare('SELECT state FROM alert_follow_ups').get()).toEqual({ state: 'pending' });
+  const review = await post(`/api/proposals/${String(proposal.body.id)}/review`, { approve: true });
+  expect(review.statusCode).toBe(200);
+  expect(sqlite.prepare('SELECT state,reason FROM alert_follow_ups').get()).toEqual({
+    state: 'cancelled',
+    reason: 'Incident closed or acknowledged',
+  });
 });

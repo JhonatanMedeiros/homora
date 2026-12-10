@@ -3,31 +3,16 @@ import { tmpdir } from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { createTestSession } from '../../../test-support/test-auth.js';
 import { createVault } from '../../../core/vault.js';
 import { createApp } from '../../../app.js';
 import { createMcp } from './index.js';
 
-const announced = vi.hoisted(() => [] as { event: string; message: string }[]);
-// Delivery is covered elsewhere; this records what reaches the channels.
-vi.mock('../../notifications/index.js', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../../notifications/index.js')>();
-  return {
-    ...original,
-    createNotifications: (...args: Parameters<typeof original.createNotifications>) => ({
-      ...original.createNotifications(...args),
-      announce: (event: { event: string; message: string }) =>
-        void announced.push({ event: event.event, message: event.message }),
-    }),
-  };
-});
-
 let cleanup: (() => Promise<void>) | undefined;
 afterEach(async () => {
   await cleanup?.();
   cleanup = undefined;
-  announced.length = 0;
   delete process.env.HOMORA_AGENT_TOKEN;
 });
 
@@ -90,7 +75,13 @@ it('opens a reported incident only after approval, notifying like a person', asy
       )
       .all(f.serviceId),
   ).toEqual([{ origin: 'manual', message: 'Provider outage', isPublic: 0 }]);
-  expect(announced).toEqual([{ event: 'reported', message: 'Provider outage' }]);
+  expect(
+    f.sqlite
+      .prepare(
+        "SELECT event_type AS event,json_extract(event,'$.message') AS message FROM alert_decisions WHERE event_type IN ('reported','reported-resolved') ORDER BY id",
+      )
+      .all(),
+  ).toEqual([{ event: 'reported', message: 'Provider outage' }]);
   expect(
     f.sqlite
       .prepare(
@@ -164,5 +155,11 @@ it('publishes an approved public note when the agent may propose public status',
     { message: 'Looking into it', isPublic: 1 },
     { message: 'Back to normal', isPublic: 1 },
   ]);
-  expect(announced.map((entry) => entry.event)).toEqual(['reported', 'reported-resolved']);
+  expect(
+    f.sqlite
+      .prepare(
+        "SELECT event_type AS event FROM alert_decisions WHERE event_type IN ('reported','reported-resolved') ORDER BY id",
+      )
+      .all(),
+  ).toEqual([{ event: 'reported' }, { event: 'reported-resolved' }]);
 });

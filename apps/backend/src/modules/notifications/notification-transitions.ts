@@ -20,13 +20,30 @@ export type CheckNotificationEvent = {
     | 'agent-reporting'
     | 'heartbeat-missed'
     | 'heartbeat-runtime'
-    | 'heartbeat-failed';
+    | 'heartbeat-failed'
+    | 'measurement-unavailable'
+    | 'measurement-restored';
   httpStatus: number | null;
   latencyMs: number | null;
   at: string;
   outageDurationMs?: number;
+  openingUncertain?: boolean;
+  followUp?: {
+    kind: 'reminder' | 'escalation';
+    step: number;
+    occurrence: number;
+    incidentId: number;
+  };
   /** Set when a remote agent stops or resumes reporting (ADR 0045); `service` then names the agent. */
-  agent?: { monitors: number };
+  agent?: { monitors: number; incidentId?: number };
+  measurement?: { incidentId: number; monitors: number };
+  producer?: {
+    name: string;
+    sourceId: string;
+    incidentKey: string;
+    sequence: number;
+    severity: 'info' | 'warning' | 'critical';
+  };
 };
 /** A person opened or resolved a manual incident (ADR 0044); nothing was measured. */
 export type ReportNotificationEvent = {
@@ -39,7 +56,15 @@ export type ReportNotificationEvent = {
   at: string;
   phase: IncidentPhase;
   message: string;
+  incidentId?: number;
   outageDurationMs?: number;
+  openingUncertain?: boolean;
+  followUp?: {
+    kind: 'reminder' | 'escalation';
+    step: number;
+    occurrence: number;
+    incidentId: number;
+  };
 };
 export type CapacityNotificationEvent = {
   event: 'capacity-attention' | 'capacity-critical' | 'capacity-normal';
@@ -53,10 +78,8 @@ export type CapacityNotificationEvent = {
     threshold: number;
   };
 };
-export type NotificationEvent =
-  | CheckNotificationEvent
-  | ReportNotificationEvent
-  | CapacityNotificationEvent;
+export type NotificationEvent = CheckNotificationEvent | ReportNotificationEvent;
+export type TransportNotificationEvent = NotificationEvent | CapacityNotificationEvent;
 
 export type Previous = {
   signature: string;

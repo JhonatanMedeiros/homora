@@ -41,6 +41,7 @@ export function createRuntime(
   db: Database,
   vault: ReturnType<typeof createVault> | undefined,
   log: FastifyBaseLogger,
+  retention?: import('./modules/notifications/index.js').AlertRetentionPolicy,
 ) {
   const sqlite = getSqliteHandle(db);
   const configuration = createServiceConfiguration(sqlite);
@@ -51,7 +52,7 @@ export function createRuntime(
   // Modules created later subscribe to what proposals change, without mutable references.
   const events = createEventBus();
   const proposals = openProposals(sqlite, configuration, events);
-  const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust);
+  const opened = openMonitoring(sqlite, vault, log, audit, monitoringTrust, retention);
   const { engine: heartbeatEngine, config: heartbeatConfig } = openHeartbeats(
     sqlite,
     opened,

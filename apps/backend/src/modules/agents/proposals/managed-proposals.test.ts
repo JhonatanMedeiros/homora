@@ -74,7 +74,7 @@ describe('managed proposals', () => {
       const change = {
         op: 'create',
         serviceId: 1,
-        startsAt: now,
+        startsAt: now - 1000,
         endsAt: now + 3600000,
         note: 'Planned work',
       };

@@ -1,3 +1,4 @@
+import { en as alertRestore } from './alert-restore.en';
 import { en as settings } from './settings.en';
 import { en as appearance } from './appearance.en';
 import { en as account } from './account.en';
@@ -13,4 +14,5 @@ export const en = {
   ...onboarding,
   ...devices,
   ...capacity,
+  ...alertRestore,
 } as const;
