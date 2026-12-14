@@ -10,15 +10,34 @@ const RUNBOOK = 'Recover media 502';
 const STEP = 'Check the media mount';
 
 /**
- * Changes what the target answers and restarts Homora, which checks every monitor at once: the
- * incident opens or closes without waiting for the check interval.
+ * Changes what the target answers, has Homora check it at once and waits for the new status. An
+ * edited monitor is checked immediately, so saving the card with another path does that without
+ * waiting for the interval. Restarting would too, but each restart changes the host's network and
+ * makes Chromium abort requests of the tests running beside this one.
  */
 async function answer(page: Page, homora: Instance, status: number) {
   await homora.setTargetStatus(status);
-  await homora.restart();
+  const [service] = (await (await page.request.get('/api/services')).json()) as [
+    { id: number; checkPath: string | null },
+  ];
+  const saved = await page.request.put(`/api/services/${service.id}`, {
+    headers: { origin: homora.url },
+    data: {
+      name: 'Media',
+      url: `http://${homora.targetHost}:8000`,
+      category: 'E2E',
+      allowPrivate: true,
+      checkPath: service.checkPath === '/a' ? '/b' : '/a',
+    },
+  });
+  expect(saved.ok()).toBe(true);
+  await expectOutcome(page, status);
+}
+
+const expectOutcome = async (page: Page, status: number) => {
   await page.goto('/services');
   await expectStatusCount(page, status === 200 ? 'Online' : 'Offline', 1);
-}
+};
 
 /** Opens Knowledge from the incident that is still open, as an operator would from Alerts. */
 async function openIncidentKnowledge(page: Page) {
@@ -74,8 +93,8 @@ test('recalls a documented 502 and resumes its runbook when it happens again', a
   page,
   homora,
 }) => {
-  // Four restarts of the container, each a few seconds, plus the journey itself.
-  test.setTimeout(150_000);
+  // A long journey: two incidents, a restart and two recoveries, each awaited on the page.
+  test.setTimeout(90_000);
   await createAccount(page);
   await addService(page, {
     name: 'Media',
@@ -95,7 +114,10 @@ test('recalls a documented 502 and resumes its runbook when it happens again', a
   await answer(page, homora, 200);
   await recordSolutionAndRunbook(page);
 
-  await answer(page, homora, 502);
+  // The second occurrence arrives after Homora restarts, which checks every monitor as it starts.
+  await homora.setTargetStatus(502);
+  await homora.restart();
+  await expectOutcome(page, 502);
   await openIncidentKnowledge(page);
   const similar = page.getByRole('list', { name: 'Shared facts' });
   await expect(similar.getByText('Same monitor')).toBeVisible();
@@ -110,7 +132,7 @@ test('recalls a documented 502 and resumes its runbook when it happens again', a
   await expect(page.getByRole('checkbox', { name: STEP })).toBeChecked();
   const run = page.url();
 
-  // The run survives the restart and the recovery, and only a person says how it went.
+  // The run survives the recovery, and only a person says how it went.
   await answer(page, homora, 200);
   await page.goto(run);
   await expect(page.getByRole('checkbox', { name: STEP })).toBeChecked();
