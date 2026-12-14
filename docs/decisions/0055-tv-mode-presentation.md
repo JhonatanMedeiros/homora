@@ -1,4 +1,4 @@
-# ADR 0054: TV Mode is a browser presentation of a signed-in session
+# ADR 0055: TV Mode is a browser presentation of a signed-in session
 
 Status: accepted.
 

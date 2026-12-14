@@ -193,7 +193,7 @@ TV Mode (`/tv`, `features/workspace/tv/` and `features/settings/tv/`) is drawn o
 reads the existing routes on its own timer, projects them through the profile's privacy settings
 before anything is drawn, and keeps profiles in the browser under the installation and account
 returned by `GET /api/account/identity`
-([ADR 0054](decisions/0054-tv-mode-presentation.md)).
+([ADR 0055](decisions/0055-tv-mode-presentation.md)).
 
 ## Widgets
 
