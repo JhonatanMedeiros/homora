@@ -68,6 +68,10 @@ headers on every kind of response, and TV Mode: a saved profile that paginates a
 incident and its recovery, a lost connection, privacy exclusions and an expired session. That test
 drives the display's clock, so it waits for no real 30-second refresh.
 
+The inventory has one long journey: a NAS placed in a rack with its disks, address, monitors,
+electricity rate and diagram, its label decoded and opened while signed out, a disk replaced, and the
+same relationships read in a second instance restored from a database backup.
+
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not
 all at once.
