@@ -1,5 +1,6 @@
 import type { en } from './toolbox.en';
 import { ptBR as cidr } from './cidr.pt-br';
+import { ptBR as storage } from './storage.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.tools': 'Ferramentas',
@@ -49,4 +50,5 @@ export const ptBR: Record<keyof typeof en, string> = {
     'O cálculo demorou demais e foi interrompido. Reduza a entrada e tente de novo.',
   'tools.workerCancelled': 'Cálculo cancelado. A entrada não mudou.',
   ...cidr,
+  ...storage,
 };

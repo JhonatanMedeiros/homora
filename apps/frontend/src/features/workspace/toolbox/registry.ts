@@ -35,6 +35,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.cidr.keywords',
     load: () => import('./cidr/cidr-tool'),
   },
+  {
+    id: 'storage',
+    slug: 'storage',
+    category: 'storage',
+    titleKey: 'tools.storage.title',
+    descriptionKey: 'tools.storage.description',
+    keywordsKey: 'tools.storage.keywords',
+    load: () => import('./storage/storage-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));

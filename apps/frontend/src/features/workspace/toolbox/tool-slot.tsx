@@ -4,6 +4,7 @@ import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
 
 const CidrTool = lazy(() => import('./cidr/cidr-tool'));
+const StorageTool = lazy(() => import('./storage/storage-tool'));
 
 /**
  * One static branch per tool. A component chosen from a map during render is rejected by the
@@ -15,6 +16,13 @@ export function ToolSlot({ slug, services }: { slug: string; services: readonly 
     return (
       <Suspense fallback={fallback}>
         <CidrTool services={services} />
+      </Suspense>
+    );
+  }
+  if (slug === 'storage') {
+    return (
+      <Suspense fallback={fallback}>
+        <StorageTool services={services} />
       </Suspense>
     );
   }
