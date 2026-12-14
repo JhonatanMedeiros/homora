@@ -9,3 +9,4 @@ export const racksPath = '/inventory/racks';
 export const rackPath = (uid: string) => `${racksPath}/${uid}`;
 export const networkPath = '/inventory/network';
 export const subnetPath = (uid: string) => `${networkPath}/subnets/${uid}`;
+export const energyPath = '/inventory/energy';

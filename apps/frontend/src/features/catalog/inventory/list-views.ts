@@ -1,4 +1,5 @@
 import { CategoriesView } from './categories';
+import { EnergyView } from './energy-view';
 import { InventoryHome } from './home';
 import { LocationsView } from './locations-view';
 import { NetworkView } from './network-view';
@@ -12,6 +13,7 @@ export const LISTS = {
   locations: LocationsView,
   racks: RacksView,
   network: NetworkView,
+  energy: EnergyView,
   suggestions: SuggestionsView,
 };
 export type ListName = keyof typeof LISTS;

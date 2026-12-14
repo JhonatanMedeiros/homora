@@ -65,3 +65,4 @@ export * from './inventory-history.js';
 export * from './inventory-places.js';
 export * from './inventory-monitoring.js';
 export * from './inventory-ipam.js';
+export * from './inventory-energy.js';

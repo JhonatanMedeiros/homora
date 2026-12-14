@@ -1,9 +1,7 @@
 import { inventoryLifecycle, type Asset } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
-import { AddressesSection } from './addresses-section';
+import { ConnectionSections } from './connection-sections';
 import { MaintenanceSection } from './maintenance-section';
-import { MonitoringSection } from './monitoring-section';
-import { SourcesSection } from './sources-section';
 import { HostSection, PartsSection } from './parts-section';
 import { PlacementSection } from './placement-section';
 import { Loaded } from './section';
@@ -22,9 +20,7 @@ export function AssetRelations({ asset }: { asset: Asset }) {
             <PlacementSection asset={asset} />
           )}
           <PartsSection asset={asset} installations={data.installations} />
-          {asset.kind === 'equipment' ? <AddressesSection asset={asset} /> : null}
-          <MonitoringSection asset={asset} />
-          <SourcesSection asset={asset} />
+          <ConnectionSections asset={asset} />
           <MaintenanceSection asset={asset} history={data} />
           <TimelineSection asset={asset} history={data} />
         </>

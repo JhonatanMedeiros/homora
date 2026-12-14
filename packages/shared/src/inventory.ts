@@ -34,6 +34,8 @@ export const INVENTORY_LIMITS = {
   vlans: 500,
   subnets: 500,
   addresses: 20_000,
+  energyEntries: 500,
+  energyPeriodDays: 3660,
   name: 120,
   text: 120,
   identifier: 120,
