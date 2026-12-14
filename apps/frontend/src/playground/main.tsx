@@ -21,6 +21,7 @@ registerPlaygroundRuntime({
 
 const controller = new PlaygroundController();
 configureApiClient({ fetch: createPlaygroundTransport(controller.store) });
+controller.startClockLoop();
 
 initTheme();
 initInterfaceStyle();
@@ -30,7 +31,10 @@ await loadLocale(initialLocale).catch(() => {});
 createRoot(document.querySelector<HTMLElement>('#root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <PlaygroundApp onStorageWriteFailed={controller.markStorageWriteFailed} />
+      <PlaygroundApp
+        controller={controller}
+        onStorageWriteFailed={controller.markStorageWriteFailed}
+      />
     </ErrorBoundary>
   </StrictMode>,
 );
