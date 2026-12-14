@@ -1,10 +1,8 @@
 import { SimulationClock } from '../clock';
-import { buildHomeStarter } from '../fixtures/home-starter';
+import { SCENARIO_BUILDERS } from '../fixtures/registry';
 import type { ScenarioBuilder, ScenarioId, ScenarioState } from '../types';
 
-const defaultBuilders: Partial<Record<ScenarioId, ScenarioBuilder>> = {
-  'home-starter': buildHomeStarter,
-};
+const defaultBuilders: Record<ScenarioId, ScenarioBuilder> = SCENARIO_BUILDERS;
 
 function cloneState<T>(value: T): T {
   return structuredClone(value);
@@ -43,7 +41,7 @@ export class PlaygroundStore {
   private ensureScenario(id: ScenarioId): ScenarioState {
     const existing = this.states.get(id);
     if (existing) return existing;
-    const builder = this.builders[id] ?? buildHomeStarter;
+    const builder = this.builders[id] ?? defaultBuilders['home-starter'];
     const created = builder(this.clock.now());
     this.states.set(id, created);
     return created;
@@ -57,7 +55,7 @@ export class PlaygroundStore {
   }
 
   resetScenario(id: ScenarioId = this.activeScenario): ScenarioState {
-    const builder = this.builders[id] ?? buildHomeStarter;
+    const builder = this.builders[id] ?? defaultBuilders['home-starter'];
     const fresh = builder(this.clock.now());
     this.states.set(id, fresh);
     this.emit();
