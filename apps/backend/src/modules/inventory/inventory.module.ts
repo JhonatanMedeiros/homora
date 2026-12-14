@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { AuditLog } from '../../core/audit.js';
 import { createPersonWriter } from '../../core/person-writer.js';
 import type { createAuth } from '../auth/index.js';
+import { registerLifecycleRoutes } from './lifecycle.routes.js';
 import { registerRecordRoutes } from './records.routes.js';
 
 export type InventoryModuleDependencies = {
@@ -16,4 +17,5 @@ export function registerInventoryModule(app: FastifyInstance, deps: InventoryMod
   const { sqlite, auth, audit } = deps;
   const writer = createPersonWriter(auth, audit);
   registerRecordRoutes(app, sqlite, writer);
+  registerLifecycleRoutes(app, sqlite, writer);
 }

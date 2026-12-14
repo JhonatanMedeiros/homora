@@ -56,7 +56,7 @@ export function CategoryRow({ category }: { category: InventoryCategory }) {
           confirm={t('inventory.delete')}
           destructive
           disabled={category.assetCount > 0}
-          action={{ ...remove, mutate: () => remove.mutate(null) }}
+          action={{ ...remove, mutate: (done) => remove.mutate(null, { onSuccess: done }) }}
         />
       </div>
     </li>

@@ -5,7 +5,13 @@ import { FormError } from '@/components/form-error';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
 
-type Action = { mutate: () => void; isPending: boolean; error: Error | null; reset: () => void };
+type Action = {
+  /** Calls `done` once the change is stored, which closes the dialog. */
+  mutate: (done: () => void) => void;
+  isPending: boolean;
+  error: Error | null;
+  reset: () => void;
+};
 
 /** Asks before a change that cannot be taken back, showing what it affects. */
 export function ConfirmDialog({
@@ -28,7 +34,7 @@ export function ConfirmDialog({
   disabled?: boolean;
   action: Action;
   /** Rendered only while open, so a preview is read when someone asks. */
-  children?: (close: () => void) => ReactNode;
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -49,7 +55,7 @@ export function ConfirmDialog({
       <ResponsiveDialog open={open} onOpenChange={setOpen} title={title} description={description}>
         {open ? (
           <div className="flex flex-col gap-4">
-            {children?.(close)}
+            {children}
             {action.error ? <FormError>{action.error.message}</FormError> : null}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={close}>
@@ -59,7 +65,7 @@ export function ConfirmDialog({
                 type="button"
                 variant={destructive ? 'destructive' : 'default'}
                 disabled={disabled || action.isPending}
-                onClick={() => action.mutate()}
+                onClick={() => action.mutate(close)}
               >
                 {action.isPending ? <Spinner data-icon="inline-start" /> : null}
                 {confirm}

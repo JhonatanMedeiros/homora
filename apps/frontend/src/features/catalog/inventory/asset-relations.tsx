@@ -1,0 +1,23 @@
+import { inventoryLifecycle, type Asset } from '@homora/contracts';
+import { useApiQuery } from '@/lib/server-state';
+import { MaintenanceSection } from './maintenance-section';
+import { HostSection, PartsSection } from './parts-section';
+import { Loaded } from './section';
+import { TimelineSection } from './timeline-section';
+
+/** Everything connected to a record, below its own fields. */
+export function AssetRelations({ asset }: { asset: Asset }) {
+  const history = useApiQuery(inventoryLifecycle.history, { params: { uid: asset.uid } });
+  return (
+    <Loaded query={history}>
+      {(data) => (
+        <>
+          {asset.kind === 'component' ? <HostSection asset={asset} /> : null}
+          <PartsSection asset={asset} installations={data.installations} />
+          <MaintenanceSection asset={asset} history={data} />
+          <TimelineSection asset={asset} history={data} />
+        </>
+      )}
+    </Loaded>
+  );
+}
