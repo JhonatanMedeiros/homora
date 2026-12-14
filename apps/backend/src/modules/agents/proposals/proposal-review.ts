@@ -1,3 +1,4 @@
+import { assetUidOf } from '../../inventory/index.js';
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { proposalById, proposalsOfBatch, recentlyRejected } from './proposal-rows.js';
@@ -23,6 +24,12 @@ const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(valu
 export const UNDO_WINDOW_MS = 60_000;
 
 type AgentChangeSchema = typeof agentChangeSchema;
+
+const INVENTORY_ACTIONS = {
+  create: 'inventory-create',
+  update: 'inventory-update',
+  'link-monitor': 'inventory-link',
+} as const;
 
 export function createProposalReviewService({
   sqlite,
@@ -97,6 +104,21 @@ export function createProposalReviewService({
           result: 'ok',
           createdAt: now,
           detail: `runbook:${affectedId}`,
+        })
+        .run();
+      return;
+    }
+    if (change.kind === 'inventory') {
+      // The record's opaque id only, never its values.
+      syncDatabase(sqlite)
+        .insert(auditEvents)
+        .values({
+          actor: human,
+          action: INVENTORY_ACTIONS[change.change.op],
+          proposalId,
+          result: 'ok',
+          createdAt: now,
+          detail: assetUidOf(sqlite, affectedId),
         })
         .run();
       return;

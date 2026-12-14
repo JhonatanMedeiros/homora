@@ -122,3 +122,38 @@ export function duplicateAsset(db: DatabaseSync, uid: string, name: string) {
     return getAsset(db, copy);
   });
 }
+
+/** The few fields a reviewed agent proposal may change; everything else is left as it is. */
+export function reviseAsset(
+  db: DatabaseSync,
+  uid: string,
+  changes: {
+    name?: string;
+    categoryUid?: string;
+    manufacturer?: string;
+    model?: string;
+    lifecycle?: 'planned' | 'active' | 'repair';
+  },
+) {
+  return atomically(db, () => {
+    const row = assetRow(db, uid);
+    // An archived record is answered like one that does not exist.
+    if (row.archivedAt !== null) throw new InventoryError('inventory-not-found');
+    if (changes.lifecycle && row.lifecycle === 'retired')
+      throw new InventoryError('inventory-invalid');
+    const { categoryUid, ...fields } = changes;
+    const category = categoryUid ? categoryRow(db, categoryUid) : null;
+    if (category && category.kind !== row.kind) throw new InventoryError('inventory-category-kind');
+    syncDatabase(db)
+      .update(assets)
+      .set({
+        ...fields,
+        ...(category ? { categoryId: category.id } : {}),
+        version: row.version + 1,
+        updatedAt: Date.now(),
+      })
+      .where(eq(assets.id, row.id))
+      .run();
+    return row.id;
+  });
+}

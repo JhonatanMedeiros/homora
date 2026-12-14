@@ -12,6 +12,7 @@ import {
   services,
   syncDatabase,
 } from '@homora/db';
+import { INVENTORY_LIMITS } from '@homora/shared';
 import { atomically } from '../../core/atomically.js';
 import { InventoryError } from './errors.js';
 import { assetRow, requireVersion } from './lookups.js';
@@ -116,4 +117,26 @@ export function assetAvailability(db: DatabaseSync, states: MonitorStates): Asse
       const { status, stale, checkedAt } = stateOf(current, row.id);
       return { assetUid: row.assetUid, monitorName: row.monitorName, status, stale, checkedAt };
     });
+}
+
+/** Associates one more monitor, or changes whether it stands for the record's availability. */
+export function linkMonitor(
+  db: DatabaseSync,
+  uid: string,
+  input: { monitorId: number; primary: boolean },
+) {
+  return atomically(db, () => {
+    const asset = assetRow(db, uid);
+    if (asset.archivedAt !== null) throw new InventoryError('inventory-not-found');
+    const held = syncDatabase(db).select().from(links).where(eq(links.assetId, asset.id)).all();
+    const others = held
+      .filter((link) => link.monitorId !== input.monitorId)
+      .map((link) => ({
+        monitorId: link.monitorId,
+        primary: link.isPrimary && !input.primary,
+      }));
+    if (others.length >= INVENTORY_LIMITS.monitorLinks) throw new InventoryError('inventory-limit');
+    setAssetMonitors(db, uid, { version: asset.version, links: [...others, input] });
+    return asset.id;
+  });
 }

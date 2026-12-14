@@ -233,4 +233,19 @@ export const ptBR: Record<keyof typeof en, string> = {
   'scope.knowledge:propose': 'Propor procedimentos',
   'scope.knowledge:propose.hint':
     'Sugere novos procedimentos e revisões; uma pessoa aprova cada um. Revisar exige também “ler todo o conhecimento”.',
+  'proposal.managed.inventory': 'Inventário',
+  'proposal.inventory.create': 'Um novo registro no inventário.',
+  'proposal.inventory.update': 'Alterações no registro “{name}”.',
+  'proposal.inventory.link': 'Vincular o monitor “{monitor}” ao registro “{name}”.',
+  'proposal.inventory.primary':
+    'Ele passa a ser o monitor principal, que define a disponibilidade do registro.',
+  'proposal.inventory.proposed': 'Proposto',
+  'proposal.inventory.note':
+    'Só muda o que está listado aqui. Nada é arquivado, excluído ou feito em equipamentos reais.',
+  'scope.inventory:read': 'Ler um resumo do inventário',
+  'scope.inventory:read.hint':
+    'Vê nomes, categorias, fabricantes, modelos, ciclo de vida e peças instaladas. Nunca locais, endereços, números de série, etiquetas, compras ou anotações.',
+  'scope.inventory:propose': 'Propor registros de inventário',
+  'scope.inventory:propose.hint':
+    'Sugere registros novos, mudanças básicas e vínculos com monitores; uma pessoa aprova cada um. Alterar e vincular também exigem “ler um resumo do inventário”.',
 };

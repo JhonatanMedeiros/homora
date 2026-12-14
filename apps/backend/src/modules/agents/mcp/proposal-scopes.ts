@@ -18,6 +18,7 @@ const SCOPES = {
   'incident-update': 'incidents:propose',
   'incident-report': 'incidents:report',
   runbook: 'knowledge:propose',
+  inventory: 'inventory:propose',
   ...CONFIGURATION_SCOPES,
 } as const;
 
@@ -37,5 +38,7 @@ export function extraScopeOf(kind: string, change: unknown): string | undefined 
   if (publishes(change)) return 'public-status:propose';
   if (kind === 'runbook' && (change as { op?: unknown } | null | undefined)?.op === 'revise')
     return 'knowledge:read';
+  if (kind === 'inventory' && (change as { op?: unknown } | null | undefined)?.op !== 'create')
+    return 'inventory:read';
   return undefined;
 }

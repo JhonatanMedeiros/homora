@@ -4,3 +4,6 @@
  */
 export { registerInventoryModule } from './inventory.module.js';
 export { createInventoryTransfer, type InventoryImport } from './transfer.js';
+export { registerMcpInventoryTools } from './inventory.mcp.js';
+export { inventoryBaseState, inventoryBefore, inventoryProposal } from './inventory.proposals.js';
+export { assetUidOf } from './lookups.js';

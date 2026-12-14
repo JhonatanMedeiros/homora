@@ -2,6 +2,7 @@ import { formatDateTime, t, type MessageKey } from '@/i18n';
 import { managedTitle, type Diff } from './agent-model';
 import { MaintenanceReview } from '@/features/monitoring/maintenance-review';
 import { RunbookProposalReview } from './runbook-proposal-review';
+import { InventoryProposalReview } from './inventory-proposal-review';
 
 const labels: Record<string, MessageKey> = {
   op: 'managed.op',
@@ -162,14 +163,18 @@ function PublicVisibilityNote({ diff }: { diff: Diff }) {
     </div>
   );
 }
+/** Kinds whose text or records are spelled out by their own review. */
+const OWN_REVIEWS = { runbook: RunbookProposalReview, inventory: InventoryProposalReview };
+
 export function ManagedProposalChange({ diff }: { diff: Diff }) {
-  return diff.change?.kind === 'runbook' ? (
+  const kind = diff.change?.kind;
+  if (kind !== 'runbook' && kind !== 'inventory') return <SettingsChange diff={diff} />;
+  const Review = OWN_REVIEWS[kind];
+  return (
     <div className="flex flex-col gap-3">
-      <p className="font-label text-lg font-semibold">{t(managedTitle('runbook'))}</p>
-      <RunbookProposalReview diff={diff} />
+      <p className="font-label text-lg font-semibold">{t(managedTitle(kind))}</p>
+      <Review diff={diff} />
     </div>
-  ) : (
-    <SettingsChange diff={diff} />
   );
 }
 function SettingsChange({ diff }: { diff: Diff }) {

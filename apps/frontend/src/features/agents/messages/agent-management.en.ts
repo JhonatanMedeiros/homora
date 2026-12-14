@@ -234,4 +234,19 @@ export const en = {
   'scope.knowledge:propose': 'Propose runbooks',
   'scope.knowledge:propose.hint':
     'Suggests new runbooks and revisions; a person approves each one. Revising also needs “read all knowledge”.',
+  'proposal.managed.inventory': 'Inventory',
+  'proposal.inventory.create': 'A new inventory record.',
+  'proposal.inventory.update': 'Changes to the record “{name}”.',
+  'proposal.inventory.link': 'Link the monitor “{monitor}” to the record “{name}”.',
+  'proposal.inventory.primary':
+    'It becomes the primary monitor, which decides the record’s availability.',
+  'proposal.inventory.proposed': 'Proposed',
+  'proposal.inventory.note':
+    'Only what is listed here changes. Nothing is archived, deleted or done to real equipment.',
+  'scope.inventory:read': 'Read a summary of the inventory',
+  'scope.inventory:read.hint':
+    'Sees names, categories, manufacturers, models, lifecycle and installed parts. Never locations, addresses, serial numbers, tags, purchases or notes.',
+  'scope.inventory:propose': 'Propose inventory records',
+  'scope.inventory:propose.hint':
+    'Suggests new records, basic changes and monitor links; a person approves each one. Changing and linking also need “read a summary of the inventory”.',
 } as const;

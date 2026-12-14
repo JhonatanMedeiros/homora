@@ -33,6 +33,7 @@ import { registerMcpResources } from './resources.js';
 import { registerMcpPrompts } from './prompts.js';
 import { registerMcpAlertTools } from '../../notifications/index.js';
 import { registerMcpKnowledgeTools } from '../../knowledge/index.js';
+import { registerMcpInventoryTools } from '../../inventory/index.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -96,6 +97,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('incident-report', registerMcpIncidentReportTool),
     defineMcpTools('revert', registerMcpRevertTool),
     defineMcpTools('knowledge', registerMcpKnowledgeTools),
+    defineMcpTools('inventory', registerMcpInventoryTools),
   ]);
   registerMcpResources(server, context);
   registerMcpPrompts(server);

@@ -27,6 +27,8 @@ export const CORE_AGENT_SCOPES = [
   'incidents:report',
   'knowledge:read',
   'knowledge:propose',
+  'inventory:read',
+  'inventory:propose',
 ] as const;
 
 export type CoreAgentScope = (typeof CORE_AGENT_SCOPES)[number];

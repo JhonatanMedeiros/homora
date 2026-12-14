@@ -48,3 +48,10 @@ export function requireRoom(db: DatabaseSync, table: SQLiteTable, limit: number,
 export function requireVersion(current: number, expected: number) {
   if (current !== expected) throw new InventoryError('inventory-conflict');
 }
+
+export const assetUidOf = (db: DatabaseSync, id: number | undefined) =>
+  syncDatabase(db)
+    .select({ uid: inventoryAssets.uid })
+    .from(inventoryAssets)
+    .where(eq(inventoryAssets.id, id ?? 0))
+    .get()?.uid ?? '';

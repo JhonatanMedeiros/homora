@@ -105,6 +105,7 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `public-status:propose`                    | Also needed for `isPublic: true` on incident notes and reports; the review says **Makes this public**                                  |
 | `knowledge:read`                           | All private knowledge: see [Knowledge and runbooks](#knowledge-and-runbooks)                                                           |
 | `knowledge:propose`                        | `propose_runbook`: a new runbook or revision, always reviewed by you                                                                   |
+| `inventory:read`, `inventory:propose`      | See [Physical inventory](#physical-inventory)                                                                                          |
 | `organization:propose`                     | Propose pages, card tags, favorites and resource links                                                                                 |
 | `notifications:read`                       | Read notification channel metadata without credentials                                                                                 |
 | `agents:read`, `audit:read`                | Agent identities and paginated audit events, respectively                                                                              |
@@ -141,6 +142,24 @@ profile includes the scope, and an agent cannot grant it through a proposal.
 each changed text beside the current one as plain source, and the linked monitors. Approval is always manual, even with
 **Apply without review** on; a proposal based on an outdated runbook, or whose agent was revoked or lost the scope, is not
 applied. Agents cannot write solutions, run checklists or execute anything.
+
+### Physical inventory
+
+`inventory:read` and `inventory:propose` are opt-in: existing tokens gain neither, no ready-made profile includes reading,
+and an agent cannot grant them through a proposal.
+
+`list_inventory` and `get_inventory_item` return an opaque reference, the kind, display name, category, manufacturer,
+model, lifecycle and which parts are installed in what. `availability` appears only when the record has a primary monitor
+and the token may also read it (`services:read` for a service card, `probes:read` for a standalone probe). Locations, rack
+positions, IP and MAC addresses, serial numbers, asset tags, suppliers, purchase and energy values, notes, specifications
+and source identifiers are never returned, and searching only matches name, manufacturer and model, so a filter cannot
+reveal them either. Archived records are left out.
+
+`propose_inventory_change` suggests a new record, new basic fields (`planned`, `active` or `repair` lifecycles only) or a
+link to an existing monitor. Nothing changes until you approve it; the review shows each field before and after. Approval
+is refused if the record changed in the meantime, the agent was revoked or lost a scope, or the proposal was already
+decided. Agents cannot archive, delete, import, place equipment in racks, manage addresses or touch real infrastructure.
+The audit log records who acted, the action, the record reference and the outcome, without field values.
 
 - `get_homora_capabilities` reports the token's scopes and available tools.
 - Any proposal scope permits `list_proposals` and `get_proposal` for the identity's own proposals, and `withdraw_proposal`
