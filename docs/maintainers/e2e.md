@@ -17,7 +17,7 @@ pnpm test:e2e
 
 Rebuild the image after changing application code: the tests exercise the image, not the working
 tree. To test another image, set `HOMORA_E2E_IMAGE`. `HOMORA_E2E_WORKERS` changes the number of
-parallel workers (default 2). The suite runs in about 40 seconds.
+parallel workers (default 2; CI uses 3).
 
 These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
 pull requests, in the `docker (homora)` job, against the image that job has just built.
