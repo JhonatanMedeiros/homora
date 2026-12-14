@@ -20,7 +20,7 @@ export function ServicesPage(props: ServicesScreenProps) {
   const body = (
     <section
       aria-label={t('nav.services')}
-      className={cn('flex flex-col gap-4 md:gap-6', organizing && 'pb-20 md:pb-0')}
+      className={cn('flex min-w-0 flex-col gap-3 md:gap-4', organizing && 'pb-20 md:pb-0')}
     >
       <ServicesTop screen={screen} />
       <ServicesWidgetsSection screen={screen} />

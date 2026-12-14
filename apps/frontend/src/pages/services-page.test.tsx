@@ -220,7 +220,10 @@ it('puts the widgets in the column and gives their place to a chosen service, wi
 
 it('folds the widgets away above the groups where there is no column, and remembers it', async () => {
   showWithWidget(false);
-  const toggle = await screen.findByRole('button', { name: /Hide widgets/ });
+  const expand = await screen.findByRole('button', { name: /Show widgets/ });
+  expect(screen.queryByText('Kitchen')).toBeNull();
+  fireEvent.click(expand);
+  const toggle = screen.getByRole('button', { name: /Hide widgets/ });
   expect(screen.getByText('Kitchen')).toBeTruthy();
   fireEvent.click(toggle);
   expect(screen.queryByText('Kitchen')).toBeNull();

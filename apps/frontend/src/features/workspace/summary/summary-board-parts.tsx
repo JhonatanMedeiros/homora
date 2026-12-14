@@ -17,7 +17,8 @@ export function CustomizeButton({
   onClick: () => void;
 }) {
   return (
-    <div className="-my-2 flex justify-end md:-mt-3 md:mb-[-0.75rem]">
+    <div className="-my-2 flex items-center justify-between gap-2">
+      <h1 className="text-xl">{t('nav.summary')}</h1>
       <Button
         ref={buttonRef}
         type="button"

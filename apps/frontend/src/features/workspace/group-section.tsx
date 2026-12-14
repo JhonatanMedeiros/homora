@@ -108,11 +108,15 @@ export function GroupSection({
     : rowLayout
       ? 'grid grid-cols-1 gap-1.5 lg:grid-cols-2'
       : compact
-        ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3'
+        ? 'grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3'
         : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3';
   const { collapsed, toggleCollapsed } = useGroupCollapse(category, revealSignal, autoCollapse);
   return (
-    <section aria-labelledby={titleId} data-group={category} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={titleId}
+      data-group={category}
+      className="@container flex flex-col gap-3"
+    >
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <h2
           id={titleId}

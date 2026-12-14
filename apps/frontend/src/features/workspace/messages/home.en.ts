@@ -6,6 +6,9 @@ export const en = {
   'homeview.attention.uncertain': 'Nothing is reported offline',
   'homeview.attention.slow': 'Slow right now',
   'homeview.figures': 'Health figures',
+  'homeview.allGroups': 'All groups',
+  'homeview.clearState': 'Clear status filter',
+  'homeview.withProbes': 'Services and probes',
   'homeview.states': 'Services by state',
   'homeview.states.show': 'Show {state}: {count}',
   'homeview.availability': 'Availability target',
@@ -28,7 +31,7 @@ export const en = {
   'panel.proposals.review': 'Review proposals',
   'maintview.title': 'Maintenance',
   'maintview.description':
-    'While a window is open, checks keep running but the service opens no incident and sends no alert.',
+    'During maintenance, Homora keeps checking the service without opening new incidents or sending alerts.',
   'maintview.choose': 'Service',
   'maintview.choosePlaceholder': 'Choose a service',
   'maintview.schedule': 'Schedule maintenance',

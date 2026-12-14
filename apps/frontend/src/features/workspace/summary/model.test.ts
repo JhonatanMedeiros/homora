@@ -29,7 +29,11 @@ describe('default arrangements', () => {
   it('reads the Summary in its order, with added widgets beside latency and maintenance', () => {
     const items = resolveDesktop(null, [...added, ...reversed(own)]);
     const order = ids(items);
-    expect(order[0]).toBe(idOf('summary-pinned'));
+    expect(order.slice(0, 3)).toEqual([
+      idOf('summary-pinned'),
+      idOf('summary-status'),
+      idOf('summary-attention'),
+    ]);
     expect(order.indexOf(100)).toBe(order.indexOf(idOf('summary-latency')) + 1);
     expect(order.indexOf(101)).toBe(order.indexOf(idOf('summary-maintenance')) + 1);
     expect(order.at(-1)).toBe(102);
@@ -39,8 +43,13 @@ describe('default arrangements', () => {
 
   it('puts what needs attention first on phones, then the added widgets', () => {
     const order = ids(resolvePhone(null, [...added, ...own]));
-    expect(order.slice(0, 2)).toEqual([idOf('summary-pinned'), idOf('summary-attention')]);
-    expect(order.indexOf(100)).toBe(order.indexOf(idOf('summary-status')) + 1);
+    expect(order.slice(0, 3)).toEqual([
+      idOf('summary-pinned'),
+      idOf('summary-status'),
+      idOf('summary-attention'),
+    ]);
+    expect(order.indexOf(100)).toBe(order.indexOf(idOf('summary-proposals')) + 1);
+    expect(order).toHaveLength(own.length + added.length);
     expect(order.at(-1)).toBe(idOf('summary-probes'));
   });
 
@@ -69,8 +78,13 @@ describe('editing', () => {
   it('moves to another place and one step, skipping widgets not on screen', () => {
     expect(ids(moveTo(items, 3, 1))[0]).toBe(3);
     expect(moveTo(items, 3, 999)).toBe(items);
-    const skipped = step(items, 3, -1, (item) => item.widgetId !== 2);
-    expect(ids(skipped).slice(0, 2)).toEqual([3, 1]);
+    const skipped = step(
+      items,
+      idOf('summary-attention'),
+      -1,
+      (item) => item.widgetId !== idOf('summary-status'),
+    );
+    expect(ids(skipped).slice(0, 2)).toEqual([2, 1]);
     expect(step(items, 1, -1)).toBe(items);
   });
 

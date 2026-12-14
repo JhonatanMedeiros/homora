@@ -53,6 +53,16 @@ it('shows progress and opens the screen where a step is done', async () => {
   expect(navigate).toHaveBeenCalledWith('/manage/settings/alerts');
 });
 
+it('keeps the checklist accessible after the essentials are complete', async () => {
+  serve(stateWith({}, ['service', 'checked']));
+  render(<OnboardingCard navigate={vi.fn<(path: string) => void>()} />);
+  await screen.findByText('2 of 7 done');
+  const toggle = await screen.findByRole('button', { name: /^Getting started/ });
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(toggle);
+  expect(screen.getAllByRole('button', { name: 'I don’t use this' })).toHaveLength(3);
+});
+
 it('lets only optional steps be skipped, and undone', async () => {
   serve(stateWith());
   render(<OnboardingCard navigate={vi.fn<(path: string) => void>()} />);

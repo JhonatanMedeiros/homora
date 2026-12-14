@@ -17,9 +17,9 @@ type Slot = SummaryWidgetType | typeof ADDED;
 
 const PHONE_ORDER: readonly Slot[] = [
   'summary-pinned',
+  'summary-status',
   'summary-attention',
   'summary-proposals',
-  'summary-status',
   ADDED,
   'summary-figures',
   'summary-availability',
@@ -27,6 +27,7 @@ const PHONE_ORDER: readonly Slot[] = [
   'summary-maintenance',
   'summary-services',
   'summary-hosts',
+  'summary-capacity',
   'summary-probes',
 ];
 
@@ -42,7 +43,12 @@ const ofType = (widgets: LayoutWidget[], type: string) =>
  */
 function desktopOrder(widgets: LayoutWidget[]): LayoutWidget[] {
   const waiting = widgets.filter((widget) => !isOwn(widget));
-  const order = summaryWidgetTypes.flatMap((type) =>
+  const types = [
+    'summary-pinned',
+    'summary-status',
+    ...summaryWidgetTypes.filter((type) => type !== 'summary-pinned' && type !== 'summary-status'),
+  ];
+  const order = types.flatMap((type) =>
     ofType(widgets, type).concat(
       type === 'summary-latency' || type === 'summary-maintenance' ? waiting.splice(0, 1) : [],
     ),
@@ -82,7 +88,11 @@ export function resolveDesktop(
 ): SummaryDesktopItem[] {
   const make = (widget: LayoutWidget): SummaryDesktopItem => {
     const { width, height } = limitsOf(widget);
-    return { widgetId: widget.id, width, height };
+    return {
+      widgetId: widget.id,
+      width: widget.type === 'summary-status' ? SUMMARY_COLUMNS : width,
+      height,
+    };
   };
   const ordered = desktopOrder(widgets);
   return saved ? merge(saved, ordered, make) : ordered.map((widget) => make(widget));

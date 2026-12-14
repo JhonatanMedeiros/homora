@@ -93,6 +93,8 @@ editing, Homora says so: press **Done** again to replace it, or **Cancel** to se
 moves widgets up and down, edits, removes and adds them; sizes are set on a larger screen. Between 768 and 1023 px a widget takes half or
 all of the width.
 
+By default, the Summary starts with pins, state counts and what needs attention. Choose a count to open Services on the current page with only that filter. **All** clears the filters. On a phone, tap the state with the × to clear it. Services hides the pinned row while you filter.
+
 ## Maintenance
 
 Choose a service and press **Schedule maintenance**. Windows are listed under **Open now** and **Scheduled**, where you
@@ -140,7 +142,7 @@ recorded in the audit log.
 
 ## Status filters
 
-On wide screens, the left column of Services and Maintenance has **Views** (**All**, **Offline**,
+On wide screens, the left column of Services has **Views** (**All**, **Offline**,
 **Degraded**, **Maintenance**, **Online** and **Not measured**), **Groups** with each group's health, **Probes**, and,
 when a connected Proxmox runs some of your cards, **Hosts** with each node's state and card count. Choosing a view or a
 group opens Services with that filter. The view counts also include probes, and the column says how many. On smaller
@@ -279,7 +281,7 @@ every page. **Favorites** in the left column shows only pinned services. Pins ar
 
 From 1280 px, a page's widgets are at the top of the right column of Services. Selecting a service shows its details in
 their place, and **Back to widgets** returns. **Hide widget panel** in the left column moves them above your groups, which
-is also where they are on narrower screens, in a section you can fold; the choice is saved in your browser. A widget that
+is also where they are on narrower screens, in a section that starts collapsed. Your choice is saved in your browser. A widget that
 cannot refresh keeps its last reading and says how old it is.
 
 ## Search: the command palette

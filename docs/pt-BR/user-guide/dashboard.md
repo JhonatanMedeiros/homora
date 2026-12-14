@@ -85,6 +85,8 @@ vê-la.
 sobe, desce, edita, remove e adiciona widgets; os tamanhos são ajustados em uma tela maior. Entre 768 e 1023 px, um widget ocupa metade ou
 toda a largura.
 
+Por padrão, o Resumo começa com os fixados, as contagens por estado e o que precisa de atenção. Selecione uma contagem para abrir Serviços na página atual com apenas esse filtro. **Todos** limpa os filtros. No celular, toque no estado com o × para limpar a seleção. Em Serviços, os fixados saem do topo enquanto você filtra.
+
 ## Manutenção
 
 Escolha um serviço e **Agendar manutenção**. As janelas aparecem como abertas agora ou agendadas, onde podem ser
@@ -146,6 +148,6 @@ conta fica no cabeçalho. Pressione `?` para consultar os atalhos disponíveis.
 
 A partir de 1280 px, os widgets da página (menos os próprios do Resumo) ficam no topo da coluna direita de Serviços. Selecionar um serviço mostra os
 detalhes no lugar deles, e **Voltar aos widgets** retorna. Ocultar o painel de widgets na lateral os leva para cima dos
-grupos, que é onde ficam nas telas menores, em uma seção que pode ser recolhida (a escolha fica neste navegador). No
+grupos, que é onde ficam nas telas menores, em uma seção inicialmente recolhida (a escolha fica neste navegador). No
 celular, o bloco **Adicionar widget** aparece em **Organizar**. No Resumo, o tamanho é ajustado em **Personalizar**; em
 Serviços, um widget largo ocupa duas colunas acima dos grupos quando há espaço.

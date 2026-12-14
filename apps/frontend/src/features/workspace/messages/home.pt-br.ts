@@ -7,6 +7,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'homeview.attention.uncertain': 'Nada aparece como fora do ar',
   'homeview.attention.slow': 'Lentos agora',
   'homeview.figures': 'Números de saúde',
+  'homeview.allGroups': 'Todos os grupos',
+  'homeview.clearState': 'Limpar filtro de estado',
+  'homeview.withProbes': 'Serviços e sondas',
   'homeview.states': 'Serviços por estado',
   'homeview.states.show': 'Ver {state}: {count}',
   'homeview.availability': 'Meta de disponibilidade',
@@ -29,7 +32,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'panel.proposals.review': 'Revisar propostas',
   'maintview.title': 'Manutenção',
   'maintview.description':
-    'Com uma janela aberta, as verificações continuam, mas o serviço não abre incidente nem envia alerta.',
+    'Durante a manutenção, o Homora continua verificando o serviço sem abrir novos incidentes nem enviar alertas.',
   'maintview.choose': 'Serviço',
   'maintview.choosePlaceholder': 'Escolha um serviço',
   'maintview.schedule': 'Agendar manutenção',

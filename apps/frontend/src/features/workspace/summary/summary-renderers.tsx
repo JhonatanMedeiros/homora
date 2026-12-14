@@ -63,7 +63,14 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
   'summary-status': ({ health, showState }) => ({
     fit: true,
     title: t('summaryWidgets.status'),
-    node: <StateStrip counts={health.countsWithProbes} onSelect={showState} />,
+    node: (
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs font-medium text-muted-foreground">
+          {t(health.allProbes.length > 0 ? 'homeview.withProbes' : 'homeview.states')}
+        </h2>
+        <StateStrip counts={health.countsWithProbes} onSelect={showState} />
+      </section>
+    ),
   }),
   'summary-availability': ({ sources }) => ({
     title: t('homeview.availability'),

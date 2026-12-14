@@ -1,3 +1,6 @@
+import { X } from 'lucide-react';
+import { Button } from '@homora/ui/button';
+import { t } from '@/i18n';
 import { FormError } from '@/components/form-error';
 import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
 import { HealthPill } from '@/features/workspace/health-pill';
@@ -59,6 +62,18 @@ export function ServicesTop({ screen }: { screen: ServicesScreen }) {
         <OrganizeToggle organizing={organizing} onToggle={toolbar.onToggleOrganizing} />
       )}
       {!(mobile && !organizing) && categoryFilter}
+      {mobile && !organizing && !hostView && statusFilter !== 'all' && (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="self-start"
+          onClick={() => setStatusFilter('all')}
+        >
+          {t(`filter.status.${statusFilter}`)}
+          <span className="sr-only">{t('homeview.clearState')}</span>
+          <X />
+        </Button>
+      )}
       <ServicesArrangements screen={screen} />
     </>
   );

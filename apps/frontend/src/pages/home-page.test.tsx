@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router';
-import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
+import { useBrowseState } from '@/features/workspace/use-browse-state';
 import { HomePage } from './home-page';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import { setLocale } from '@/i18n';
@@ -84,28 +83,18 @@ function stubApi(replies: Record<string, unknown> = {}) {
   );
 }
 
-function Harness({
-  data,
-  navigate,
-  onBrowse,
-}: {
-  data: Data;
-  navigate: (path: string) => void;
-  onBrowse: (browse: BrowseState) => void;
-}) {
+function Harness({ data, navigate }: { data: Data; navigate: (path: string) => void }) {
   const browse = useBrowseState(0);
-  useEffect(() => onBrowse(browse));
   return <HomePage data={data} browse={browse} navigate={navigate} onEditService={() => {}} />;
 }
 function show(data: Data = dataWith()) {
   const navigate = vi.fn<(path: string) => void>();
-  const onBrowse = vi.fn<(browse: BrowseState) => void>();
   render(
     <MemoryRouter>
-      <Harness data={data} navigate={navigate} onBrowse={onBrowse} />
+      <Harness data={data} navigate={navigate} />
     </MemoryRouter>,
   );
-  return { navigate, data, browse: () => onBrowse.mock.lastCall![0] };
+  return { navigate, data };
 }
 
 beforeEach(() => {
@@ -142,10 +131,11 @@ it('opens with pinned services, what needs attention and the health numbers', as
 });
 
 it('opens Services filtered by the state chosen in the strip', async () => {
-  const { navigate, browse } = show();
+  const { navigate } = show();
   fireEvent.click(await screen.findByRole('button', { name: 'Show Offline: 1' }));
-  expect(browse().statusFilter).toBe('down');
-  expect(navigate).toHaveBeenCalledWith('/services');
+  expect(navigate).toHaveBeenCalledWith('/services?page=1&status=down');
+  fireEvent.click(screen.getByRole('button', { name: 'Show All: 3' }));
+  expect(navigate).toHaveBeenLastCalledWith('/services?page=1');
 });
 
 it('says calmly that nothing needs attention when everything answers', async () => {

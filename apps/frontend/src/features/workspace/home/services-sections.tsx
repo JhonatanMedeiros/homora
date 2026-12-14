@@ -137,6 +137,7 @@ export function ServicesCategoryFilter({ screen }: { screen: ServicesScreen }) {
     screen;
   return !organizing && !hostView && !railed && services.length > 0 && categories.length > 2 ? (
     <CategoryFilter
+      mobile={screen.mobile}
       categories={categories}
       selected={selected}
       onSelect={setSelected}

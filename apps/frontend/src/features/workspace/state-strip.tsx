@@ -2,7 +2,8 @@ import { cn } from '@homora/ui/lib/utils';
 import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/status-filter-model';
 import { t } from '@/i18n';
 
-const FILTER_DOT: Record<Exclude<StatusFilter, 'all'>, string> = {
+const FILTER_DOT: Record<StatusFilter, string> = {
+  all: 'bg-primary',
   down: 'bg-destructive',
   degraded: 'bg-warning',
   maintenance: 'bg-info',
@@ -10,7 +11,8 @@ const FILTER_DOT: Record<Exclude<StatusFilter, 'all'>, string> = {
   unmeasured: 'bg-muted-foreground',
 };
 
-const RING: Record<Exclude<StatusFilter, 'all'>, string> = {
+const RING: Record<StatusFilter, string> = {
+  all: 'text-accent-text',
   down: 'text-destructive',
   degraded: 'text-warning',
   maintenance: 'text-info',
@@ -21,7 +23,7 @@ const RING: Record<Exclude<StatusFilter, 'all'>, string> = {
 /** The share of all services in one state; decoration beside the number that says it. */
 export function Ring({ share, className }: { share: number; className: string }) {
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true" className="size-8 shrink-0 -rotate-90">
+    <svg viewBox="0 0 36 36" aria-hidden="true" className="size-7 shrink-0 -rotate-90">
       <circle cx="18" cy="18" r="15" fill="none" strokeWidth="4" className="stroke-muted" />
       {share > 0 && (
         <circle
@@ -52,9 +54,9 @@ export function StateStrip({
     <ul
       aria-label={t('homeview.states')}
       data-homora="state-strip"
-      className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2 p-0"
+      className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 p-0"
     >
-      {STATUS_FILTERS.filter((filter) => filter !== 'all').map((filter) => (
+      {STATUS_FILTERS.map((filter) => (
         <li key={filter} className="flex">
           <button
             type="button"
@@ -63,7 +65,7 @@ export function StateStrip({
               state: t(`filter.status.${filter}`),
               count: counts[filter],
             })}
-            className="flex min-h-14 w-full items-center gap-3 rounded-lg border bg-card px-3 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-14 w-full items-center gap-2 rounded-lg border bg-card px-2 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Ring
               share={counts.all > 0 ? counts[filter] / counts.all : 0}
