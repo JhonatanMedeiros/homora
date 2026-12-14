@@ -7,7 +7,7 @@ import { isHomeSection, navPath, type NavId } from '@/features/shell/app-nav';
 import { ShellHealth } from '@/features/workspace/shell-health';
 import { t } from '@/i18n';
 import { ShellAlerts, ShellNotFound, ShellPageTabs, ShellSafeMode } from './shell-layout-parts';
-import { useShellNavigation } from './use-shell-navigation';
+import { requestToolLogout, useShellNavigation } from './use-shell-navigation';
 import { ShellOverlays, type ShellOverlaysHandle } from './shell-overlays';
 import { useShellState } from './use-shell-state';
 
@@ -68,7 +68,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       onNavigate={go}
       onTvMode={openTv}
       onNewService={addService}
-      onLogout={onLogout}
+      onLogout={() => requestToolLogout(onLogout)}
       onOpenPalette={() => overlays.current?.openPalette()}
       profile={profile.profile}
       pagesNav={

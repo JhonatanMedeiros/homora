@@ -9,7 +9,7 @@ Este guia reúne orientações em português para instalar, usar e administrar o
 
 ## Usando o Homora
 
-- [Dashboard](dashboard.md), [serviços e monitoramento](services-and-monitoring.md).
+- [Dashboard](dashboard.md), [serviços e monitoramento](services-and-monitoring.md), [ferramentas](tools.md).
 - [Alertas e página de status](notifications-and-status-page.md).
 - [Conhecimento e procedimentos](knowledge.md).
 - [Integrações e widgets](integrations-and-widgets.md), [galeria de widgets](widget-gallery.md), [descoberta Docker](docker-discovery.md).

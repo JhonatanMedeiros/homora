@@ -13,7 +13,8 @@ O Homora tem três visões do seu homelab:
 ## Navegação
 
 No computador e no tablet, uma **barra de ícones** à esquerda abre **Início**, **Serviços**, **Mapa**, **Sondas**,
-**Integrações**, **Agentes**, **Atividade** e **Configurações**, com o botão de tema e o menu da conta no final. O nome
+**Integrações**, **Agentes**, **Atividade**, **Ferramentas** e **Configurações**, com o botão de tema e o menu da conta no final.
+No celular, **Ferramentas** fica em **Mais**. O nome
 de cada ícone aparece ao apontar ou focar. O cabeçalho traz **Resumo**, **Serviços** e **Manutenção** nessas visões
 (nas outras, o caminho de volta), a paleta de comandos, a pílula de saúde, o sino e **Novo serviço**.
 

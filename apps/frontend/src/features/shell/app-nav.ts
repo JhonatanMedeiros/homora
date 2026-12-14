@@ -12,6 +12,7 @@ import {
   Server,
   Settings,
   Waypoints,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -26,6 +27,7 @@ export type Tab =
   | 'activity'
   | 'alerts'
   | 'knowledge'
+  | 'tools'
   | 'settings'
   | 'account';
 
@@ -47,6 +49,7 @@ export const navItems: NavItem[] = [
   { id: 'activity', label: 'nav.activity', icon: Activity },
   { id: 'alerts', label: 'nav.alertCenter', icon: BellRing },
   { id: 'knowledge', label: 'nav.knowledge', icon: BookOpen },
+  { id: 'tools', label: 'nav.tools', icon: Wrench },
   { id: 'settings', label: 'nav.settings', icon: Settings },
 ];
 
@@ -64,6 +67,7 @@ export const railItems = pick([
   'activity',
   'alerts',
   'knowledge',
+  'tools',
   'settings',
 ]);
 
@@ -78,6 +82,7 @@ export const moreNavItems = pick([
   'activity',
   'alerts',
   'knowledge',
+  'tools',
   'settings',
 ]);
 
@@ -90,6 +95,7 @@ export const isHomeSection = (tab: Tab) =>
 export function navPath(id: NavId): string {
   if (id === 'home') return '/';
   if (id === 'map') return '/services';
-  if (id === 'services' || id === 'maintenance' || id === 'account') return `/${id}`;
+  if (id === 'tools' || id === 'services' || id === 'maintenance' || id === 'account')
+    return `/${id}`;
   return `/manage/${id}`;
 }

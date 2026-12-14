@@ -12,6 +12,8 @@ import { isSettingsSection, settingsPath } from '@/features/settings/sections';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { TV_PATH } from '@/lib/tv-route';
 import { GoAlias } from '@/pages/go-alias';
+import { ToolsRoute } from '@/pages/tools-page';
+import { isToolSlug } from '@/features/workspace/toolbox/registry';
 import {
   AccountRoute,
   ActivityRoute,
@@ -74,6 +76,12 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('activity'),
   },
   { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
+  { path: 'tools', element: <ToolsRoute />, handle: place('tools') },
+  {
+    path: 'tools/:slug',
+    element: <ToolsRoute />,
+    handle: place('tools', { valid: (params) => isToolSlug(params.slug) }),
+  },
   { path: 'manage/knowledge', element: <KnowledgeRoute view="library" />, handle: knowledge },
   {
     path: 'manage/knowledge/memory',

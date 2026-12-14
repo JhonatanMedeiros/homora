@@ -251,6 +251,7 @@ O site inclui guias em português e referências detalhadas em inglês.
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | [Getting started](docs/user-guide/getting-started.md)                             | Instalação, primeiro acesso, seu primeiro card e onde fica cada coisa.                          |
 | [Dashboard](docs/user-guide/dashboard.md)                                         | Navegação, Início, Serviços, Manutenção, busca, atalhos e detalhes de serviço.                  |
+| [Ferramentas](docs/pt-BR/user-guide/tools.md)                                     | Calculadoras e formatadores locais. O que você digita não é enviado nem salvo.                  |
 | [Services and monitoring](docs/user-guide/services-and-monitoring.md)             | Campos do card, tipos de verificação, limites, incidentes, disponibilidade, manutenção e hosts. |
 | [Notifications and status page](docs/user-guide/notifications-and-status-page.md) | Telegram, ntfy, Discord, webhooks e a página pública de status.                                 |
 | [Integrations and widgets](docs/user-guide/integrations-and-widgets.md)           | Conexões, widgets de card, widgets de página e a barra superior.                                |

@@ -63,8 +63,9 @@ An invalid level stops the backend at startup with a clear message. Restart afte
 ## What is never logged
 
 Request and response bodies, passwords, `Authorization` headers, cookies, tokens, API keys, the
-session secret and vault key, integration credentials, notification addresses, query strings, and
-service or integration URLs. If you find one of these in a log, treat it as a bug and report it
+session secret and vault key, integration credentials, notification addresses, query strings,
+service or integration URLs, and anything typed into Tools. Tools run in the browser and do not
+send that text to Homora. If you find one of these in a log, treat it as a bug and report it
 without pasting the value.
 
 ## Health check
