@@ -6,7 +6,7 @@ O Homora escreve logs estruturados em JSON na saída do contêiner. Em uma insta
 docker compose logs backend
 ```
 
-`HOMORA_LOG_LEVEL` controla o nível de detalhe. Os logs ajudam a investigar inicialização, monitoramento, autenticação e integrações; não devem conter tokens, senhas ou credenciais. Antes de compartilhar um relato, revise a saída e remova informações do seu ambiente.
+`HOMORA_LOG_LEVEL` controla o nível de detalhe. Os logs ajudam a investigar inicialização, monitoramento, autenticação e integrações; não devem conter tokens, senhas ou credenciais. O texto digitado em Ferramentas também não entra no log: o cálculo roda no navegador e não envia esse texto ao Homora. Antes de compartilhar um relato, revise a saída e remova informações do seu ambiente.
 
 O endpoint `/api/health` é usado pela verificação de saúde do contêiner. Uma resposta de saúde da aplicação não garante que todos os serviços monitorados estejam disponíveis.
 

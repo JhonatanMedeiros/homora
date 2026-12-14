@@ -17,7 +17,8 @@ Homora has three views of your homelab:
 ## Getting around
 
 On a computer or tablet, an icon **rail** on the left opens **Home**, **Services**, **Map**, **Probes**,
-**Integrations**, **Agents**, **Activity** and **Settings**, with the theme button and your account menu at its end.
+**Integrations**, **Agents**, **Activity**, **Tools** and **Settings**, with the theme button and your account menu at its end.
+On a phone, **Tools** is in the **More** sheet.
 Rest the pointer on an icon, or focus it, to read its name. The header shows **Summary**, **Services** and
 **Maintenance** on those views (a path back on the others), the command palette, the health pill, the notification bell
 and **New service**.
