@@ -1,5 +1,7 @@
 import {
   FileDown,
+  Grid3x3,
+  Table2,
   LayoutGrid,
   LayoutList,
   Moon,
@@ -21,13 +23,14 @@ import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { openThemeStudio } from '@/features/settings/studio/studio-store';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
+import type { View } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n';
 
 type Props = {
   state: {
     showCommands: boolean;
     shortcutsEnabled: boolean;
-    view: 'tiles' | 'list' | 'cards';
+    view: View;
     showDescriptions: boolean;
     searchUrl: string | null;
     searchText: string;
@@ -41,7 +44,7 @@ type Props = {
     onNavigate: (path: string) => void;
     onAddService: () => void;
     onShowMap: () => void;
-    onViewChange: (view: 'tiles' | 'list' | 'cards') => void;
+    onViewChange: (view: View) => void;
     onShowDescriptionsChange: (show: boolean) => void;
     onToggleTheme: () => void;
   };
@@ -143,6 +146,16 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               <LayoutGrid />
               {t('palette.viewCards')}
               {view === 'cards' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => onViewChange('grid'))}>
+              <Grid3x3 />
+              {t('palette.viewGrid')}
+              {view === 'grid' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => onViewChange('table'))}>
+              <Table2 />
+              {t('palette.viewTable')}
+              {view === 'table' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
             </CommandItem>
             {view === 'cards' && (
               <CommandItem onSelect={() => run(() => onShowDescriptionsChange(!showDescriptions))}>

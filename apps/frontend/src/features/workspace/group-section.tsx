@@ -23,6 +23,10 @@ type Props = {
   list?: boolean;
   /** Dense tiles: more columns than cards, tighter gaps. */
   compact?: boolean;
+  /** Status grid: as many small cells as fit, whatever the saved column count. */
+  grid?: boolean;
+  /** Down or slow services in the group, named in the heading so a collapsed group still says so. */
+  attention?: number;
   /** Collapses the group on its own (no saved preference); the person can still open it. */
   autoCollapse?: boolean;
   /** Changes each time something inside the group must be shown; expands the group without saving. */
@@ -81,6 +85,8 @@ export function GroupSection({
   organizing,
   list = false,
   compact = false,
+  grid = false,
+  attention = 0,
   autoCollapse = false,
   revealSignal,
   canEdit,
@@ -103,13 +109,16 @@ export function GroupSection({
   // Organize mode shows rows even when the saved view is cards; management lists one row per line.
   const rowLayout = list || organizing;
   const cols = effectiveColumns(columns);
-  const gridClass = cols
-    ? (rowLayout ? ROW_COLUMN_CLASSES : compact ? TILE_COLUMN_CLASSES : COLUMN_CLASSES)[cols]
-    : rowLayout
-      ? 'grid grid-cols-1 gap-1.5 lg:grid-cols-2'
-      : compact
-        ? 'grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3'
-        : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3';
+  const statusGrid = grid && !rowLayout;
+  const gridClass = statusGrid
+    ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-1.5'
+    : cols
+      ? (rowLayout ? ROW_COLUMN_CLASSES : compact ? TILE_COLUMN_CLASSES : COLUMN_CLASSES)[cols]
+      : rowLayout
+        ? 'grid grid-cols-1 gap-1.5 lg:grid-cols-2'
+        : compact
+          ? 'grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3'
+          : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3';
   const { collapsed, toggleCollapsed } = useGroupCollapse(category, revealSignal, autoCollapse);
   return (
     <section
@@ -128,6 +137,11 @@ export function GroupSection({
             <span className="sr-only">{t('group.services')}</span>
             {count}
           </span>
+          {attention > 0 && (
+            <span className="text-xs font-normal text-destructive">
+              {t('group.attention', { count: attention })}
+            </span>
+          )}
         </h2>
         <Separator className="min-w-8 flex-1" />
         {!organizing && (

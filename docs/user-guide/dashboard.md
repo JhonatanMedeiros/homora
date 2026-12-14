@@ -175,14 +175,31 @@ history and mark items as read; reading is independent of acknowledging or mutin
 
 Open **Display** to choose how cards look. The choice is saved in your browser; **Compact** is the default.
 
-| Choice      | What you get                                                                                                                                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Compact** | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Settings → Home and pages**). The `i` button opens the drawer. |
-| **List**    | A dense row per service. Best for many services.                                                                                                                                                                     |
-| **Cards**   | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                      |
-| **Group**   | Cards organized by your groups (the default).                                                                                                                                                                        |
-| **Host**    | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                                  |
-| **Map**     | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                           |
+| Choice          | What you get                                                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compact**     | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Settings → Home and pages**). The `i` button opens the drawer. |
+| **List**        | A dense row per service. Best for many services.                                                                                                                                                                     |
+| **Cards**       | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                      |
+| **Status grid** | The densest view by group: icon, name and the state in words. See [High-density layouts](#high-density-layouts).                                                                                                     |
+| **Table**       | One table of every service shown, sortable, with the columns you choose.                                                                                                                                             |
+| **Group**       | Cards organized by your groups (the default).                                                                                                                                                                        |
+| **Host**        | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                                  |
+| **Map**         | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                           |
+
+### High-density layouts
+
+Both are choices of this browser, like the others, and do not change TV mode or the phone and watch apps. Filters, tags,
+favorites and search apply to them; **Organize** shows its usual rows.
+
+- **Status grid** keeps your groups and their order and fits as many cells per line as the screen allows, whatever the
+  group's column setting. A group heading says how many services are down or slow. Those cells have a border besides the
+  word, and maintenance has a dashed one; the state is always written, never only colored.
+- **Table** shows the current page's services in one list with a **Group** column, in the order of groups and cards until
+  you sort it. Click a column heading to sort ascending, then descending, then go back to your order; services without a
+  value stay at the end and ties go by name. **Columns** hides or reorders group, latency, uptime and last check, and
+  restores the defaults. Name and state are always shown, and the name stays in place when the table scrolls sideways.
+- A service's `i` button opens the same details as elsewhere; closing them returns focus to it. When states cannot be
+  refreshed, the last known ones are marked **stale**.
 
 ![Cards layout with descriptions and uptime bars](../screenshots/dashboard-cards.png)
 

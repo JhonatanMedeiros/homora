@@ -1,4 +1,4 @@
-import { LayoutGrid, LayoutList, Rows3 } from 'lucide-react';
+import { Grid3x3, LayoutGrid, LayoutList, Rows3, Table2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Label } from '@homora/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
@@ -6,7 +6,22 @@ import { Switch } from '@homora/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { UPTIME_RANGES, type UptimeRange } from '@homora/shared';
 import { t } from '@/i18n';
-import type { View } from '@/hooks/use-view-preferences';
+import { VIEWS, type View } from '@/hooks/use-view-preferences';
+
+const VIEW_ICON = {
+  tiles: Rows3,
+  list: LayoutList,
+  cards: LayoutGrid,
+  grid: Grid3x3,
+  table: Table2,
+};
+const VIEW_LABEL = {
+  tiles: 'view.compact',
+  list: 'view.list',
+  cards: 'view.cards',
+  grid: 'view.grid',
+  table: 'view.table',
+} as const;
 
 type Props = {
   view: View;
@@ -27,7 +42,7 @@ export function ViewOptions({
   uptimeRange,
   onUptimeRangeChange,
 }: Props) {
-  const Icon = view === 'cards' ? LayoutGrid : view === 'list' ? LayoutList : Rows3;
+  const Icon = VIEW_ICON[view];
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -66,22 +81,20 @@ export function ViewLayoutFields({
         type="single"
         variant="outline"
         size="sm"
+        spacing={1}
         value={view}
         onValueChange={(value) => {
-          if (value === 'tiles' || value === 'list' || value === 'cards') onViewChange(value);
+          const next = VIEWS.find((item) => item === value);
+          if (next) onViewChange(next);
         }}
         aria-label={t('view.layout')}
-        className="w-full"
+        className="grid w-full grid-cols-2"
       >
-        <ToggleGroupItem value="tiles" className="flex-1 pointer-coarse:h-11">
-          {t('view.compact')}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="list" className="flex-1 pointer-coarse:h-11">
-          {t('view.list')}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="cards" className="flex-1 pointer-coarse:h-11">
-          {t('view.cards')}
-        </ToggleGroupItem>
+        {VIEWS.map((item) => (
+          <ToggleGroupItem key={item} value={item} className="last:col-span-2 pointer-coarse:h-11">
+            {t(VIEW_LABEL[item])}
+          </ToggleGroupItem>
+        ))}
       </ToggleGroup>
       {view === 'cards' ? (
         <div className="flex items-center justify-between gap-3">

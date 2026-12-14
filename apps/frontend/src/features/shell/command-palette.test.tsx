@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { setLocale } from '@/i18n';
 import { CommandPalette } from './command-palette';
+import type { View } from '@/hooks/use-view-preferences';
 
 beforeAll(() => {
   // cmdk measures and scrolls items; happy-dom has neither.
@@ -43,7 +44,7 @@ function setup(extra: Partial<React.ComponentProps<typeof CommandPalette>> = {})
     onNavigate: vi.fn<(path: string) => void>(),
     onGoToCard: vi.fn<(service: Service) => void>(),
     view: 'list' as const,
-    onViewChange: vi.fn<(view: 'tiles' | 'list' | 'cards') => void>(),
+    onViewChange: vi.fn<(view: View) => void>(),
     showDescriptions: true,
     onShowDescriptionsChange: vi.fn<(show: boolean) => void>(),
     ...extra,

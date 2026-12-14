@@ -1,0 +1,25 @@
+import type { en } from './layouts.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'view.grid': 'Grade de status',
+  'view.table': 'Tabela',
+  'palette.viewGrid': 'Visão: grade de status',
+  'palette.viewTable': 'Visão: tabela',
+  'group.attention': '{count} para verificar',
+  'layout.stale': 'desatualizado',
+  'table.label': 'Serviços',
+  'table.column.name': 'Nome',
+  'table.column.state': 'Estado',
+  'table.column.group': 'Grupo',
+  'table.column.latency': 'Latência',
+  'table.column.uptime': 'Disponibilidade ({range})',
+  'table.column.lastCheck': 'Última verificação',
+  'table.sortBy': 'Ordenar por {column}',
+  'table.noData': 'Sem dados',
+  'table.columns': 'Colunas',
+  'table.columnsHint': 'Nome e estado sempre aparecem.',
+  'table.show': 'Mostrar {column}',
+  'table.moveLeft': 'Mover {column} para a esquerda',
+  'table.moveRight': 'Mover {column} para a direita',
+  'table.reset': 'Restaurar tabela padrão',
+};

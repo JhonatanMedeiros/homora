@@ -2,8 +2,12 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { UPTIME_RANGES, type UptimeRange } from '@homora/shared';
 import { readStorage, writeStorage } from '@/lib/app-storage';
 
-/** Compact tiles (default), dense rows, or full cards. Compact is saved as `tiles`: `compact` is a legacy name for list. */
-export type View = 'tiles' | 'list' | 'cards';
+/**
+ * Compact tiles (default), dense rows, full cards, the status grid or the table. Compact is saved
+ * as `tiles`: `compact` is a legacy name for list.
+ */
+export type View = 'tiles' | 'list' | 'cards' | 'grid' | 'table';
+export const VIEWS: readonly View[] = ['tiles', 'list', 'cards', 'grid', 'table'];
 /** How Home arranges services: by group (default) or by the infrastructure host they run on. */
 export type Arrange = 'group' | 'host' | 'map';
 const VIEW_KEY = 'homora-density';
@@ -31,8 +35,10 @@ const write = (key: string, value: string) => {
 /** Reads the saved view; 'comfortable' (older value) maps to cards, an old 'compact' to list, nothing saved to tiles. */
 function currentView(): View {
   const saved = read(VIEW_KEY);
-  if (saved === null || saved === 'tiles') return 'tiles';
-  return saved === 'cards' || saved === 'comfortable' ? 'cards' : 'list';
+  if (saved === null) return 'tiles';
+  if (saved === 'comfortable') return 'cards';
+  // Anything unknown, such as the old 'compact', reads as the list it used to mean.
+  return VIEWS.find((view) => view === saved) ?? 'list';
 }
 const currentRange = (): UptimeRange =>
   UPTIME_RANGES.find((range) => range === read(UPTIME_RANGE_KEY)) ?? '24h';

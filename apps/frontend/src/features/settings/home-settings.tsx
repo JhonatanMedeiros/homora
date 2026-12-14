@@ -37,6 +37,8 @@ export function HomeSettings({ onChanged }: { onChanged?: () => void | Promise<v
               { value: 'tiles', label: t('view.compact') },
               { value: 'list', label: t('view.list') },
               { value: 'cards', label: t('view.cards') },
+              { value: 'grid', label: t('view.grid') },
+              { value: 'table', label: t('view.table') },
             ]}
           />
         </SettingRow>
