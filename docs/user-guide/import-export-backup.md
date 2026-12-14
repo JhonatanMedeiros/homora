@@ -41,6 +41,13 @@ skipped. A file that cannot be saved completely changes nothing. Imported text i
 
 Files with runbooks use format version 10, which older releases refuse; files without them are unchanged.
 
+### Uploaded icons
+
+A card with an icon from your [library](appearance.md#icon-library) is exported as `upload-sha256:` followed by the
+fingerprint of the picture, never by its id. Importing links it to an icon with that very picture; without one the card
+shows its initial and the preview warns. Such files use format version 11, which older releases refuse. The pictures
+themselves travel only in the database backup.
+
 ## Import
 
 Pick the format (Homora, Homepage or Dashy) and a file. Homora previews what will be added, what already exists and what
@@ -75,7 +82,7 @@ Copy these files next to it into a protected backup, and restore them under the 
 | `<database>.session-secret` | Needed to restore two-step verification. Absent if you set `HOMORA_SESSION_SECRET`; keep that value instead. |
 | `<database>.proxmox`        | Used by the original Proxmox integration. May not exist.                                                     |
 | `<database>.background`     | The background image. May not exist. `pnpm backup` already copies it next to the database copy.              |
-| `<database>.assets/`        | The wallpaper library (a directory). May not exist. `pnpm backup` copies it too.                             |
+| `<database>.assets/`        | The wallpaper and icon libraries (a directory). May not exist. `pnpm backup` copies it too.                  |
 
 A `.auth` file from earlier versions is no longer read and can be deleted. Keep the key as protected as the database.
 
@@ -109,7 +116,7 @@ docker compose cp backend:/app/data/homora.sqlite.proxmox backups/backup-2026-11
 ```
 
 Skip a copy if the file does not exist. Copy `homora.sqlite.background` and the `homora.sqlite.assets` directory the
-same way if you use a background image or the wallpaper library.
+same way if you use a background image, the wallpaper library or uploaded icons.
 
 After restoring the database and its matching keys into the volume with the service stopped, start the restored
 service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to

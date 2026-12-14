@@ -1,6 +1,7 @@
 import { stringify } from 'yaml';
-import type { Service } from '@homora/shared';
+import { PORTABLE_ICON, type Service } from '@homora/shared';
 import {
+  ICONS_TRANSFER_VERSION,
   RUNBOOKS_TRANSFER_VERSION,
   TRANSFER_VERSION,
   type PortableSummaryLayout,
@@ -25,7 +26,11 @@ export function serializeConfiguration(
 ): string {
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
-    version: settings.runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION,
+    version: services.some((service) => PORTABLE_ICON.test(service.icon ?? ''))
+      ? ICONS_TRANSFER_VERSION
+      : settings.runbooks?.length
+        ? RUNBOOKS_TRANSFER_VERSION
+        : TRANSFER_VERSION,
     ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
     ...(settings.heartbeats?.length ? { heartbeats: settings.heartbeats } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),

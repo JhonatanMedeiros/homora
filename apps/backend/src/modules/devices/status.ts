@@ -8,7 +8,12 @@ import {
   type DeviceStatus,
   type DeviceCapacity,
 } from '@homora/device-contract';
-import { isDegraded, type MonitorSettings, type ServiceStatus } from '@homora/shared';
+import {
+  isDegraded,
+  type MonitorSettings,
+  type ServiceStatus,
+  uploadedIconId,
+} from '@homora/shared';
 
 const ORDER: Record<Availability, number> = { unavailable: 0, unknown: 1, available: 2 };
 const ICON_MAX = 2048;
@@ -57,8 +62,11 @@ export function deviceAddress(value: string): string | null {
   return isOpenableUrl(url.href) ? url.href : null;
 }
 
-const deviceIcon = (icon = '') =>
-  icon.length > ICON_MAX ? '' : icon.includes('://') ? (deviceAddress(icon) ?? '') : icon;
+/** Devices cannot fetch the icon library, so they fall back to the initial for uploaded icons. */
+const deviceIcon = (icon = '') => {
+  if (icon.length > ICON_MAX || uploadedIconId(icon) !== null) return '';
+  return icon.includes('://') ? (deviceAddress(icon) ?? '') : icon;
+};
 
 /** Left out in this order when the answer is too large for the watch. */
 const OPTIONAL: Partial<DeviceServiceStatus>[] = [{ links: [] }, { icon: '' }, { url: null }];

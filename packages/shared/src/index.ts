@@ -10,6 +10,7 @@ export * from './appearance-state.js';
 export * from './appearance-wallpaper-plan.js';
 export * from './appearance-wallpaper-schedule.js';
 export * from './appearance-wallpaper-library.js';
+export * from './icons.js';
 export * from './audit.js';
 export * from './check-addresses.js';
 export * from './capacity.js';

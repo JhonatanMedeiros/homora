@@ -256,6 +256,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.issue.invalid-name': 'Card ignorado: o nome falta ou passa de 80 caracteres.',
   'transfer.issue.invalid-url': 'Card ignorado: a URL deve ser http ou https, sem credenciais.',
   'transfer.issue.icon-ignored': 'O ícone não é válido e ficou vazio.',
+  'transfer.issue.icon-missing':
+    'Este ícone enviado não está na sua biblioteca. O cartão mostrará a inicial.',
   'transfer.issue.duplicate-in-file': 'Repetido no arquivo: só o primeiro é adicionado.',
   'transfer.issue.icon-unsupported':
     'O ícone não existe no Homora e ficou vazio. Você pode definir um por nome ou URL depois.',

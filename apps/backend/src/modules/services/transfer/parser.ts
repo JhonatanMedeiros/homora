@@ -24,6 +24,8 @@ import {
   normalizeLinkUrl,
   SERVICE_LINKS_MAX,
   normalizeIcon,
+  PORTABLE_ICON,
+  uploadedIconId,
   normalizePageName,
   samePageName,
   MAX_PAGE_WIDGETS,
@@ -101,6 +103,14 @@ function parseLinks(raw: unknown, path: string, issues: ImportIssue[]): Imported
   return links;
 }
 
+/** An uploaded icon travels by content; an id of another installation is never taken as ours. */
+function fileIcon(raw: unknown) {
+  const value = typeof raw === 'string' ? raw.trim() : raw;
+  if (typeof value === 'string' && PORTABLE_ICON.test(value)) return value;
+  const icon = normalizeIcon(value);
+  return uploadedIconId(icon) === null ? icon : '';
+}
+
 export function parseService(
   raw: unknown,
   path: string,
@@ -118,7 +128,7 @@ export function parseService(
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
     return (error('invalid-url'), null);
-  const icon = normalizeIcon(raw.icon);
+  const icon = fileIcon(raw.icon);
   if (typeof raw.icon === 'string' && raw.icon.trim() && !icon)
     issues.push({ path, code: 'icon-ignored', severity: 'warning' });
   const openTarget = OPEN_TARGETS.find((target) => target === raw.openTarget);

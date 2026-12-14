@@ -1,4 +1,5 @@
 import { BRAND_ICON_NAMES } from '@homora/icons';
+import { uploadedIconId } from '@homora/shared';
 import { remoteImagesAllowed } from './runtime-mode';
 import {
   Server,
@@ -234,8 +235,11 @@ export function suggestBrandIcon(serviceName: string): string | null {
 }
 
 /** How an icon value will be rendered. */
-export function iconKind(value: string): 'empty' | 'lucide' | 'brand' | 'image' | 'text' {
+export function iconKind(
+  value: string,
+): 'empty' | 'lucide' | 'brand' | 'image' | 'upload' | 'text' {
   if (!value) return 'empty';
+  if (value.startsWith('upload:')) return uploadedIconId(value) === null ? 'empty' : 'upload';
   if (value.startsWith('lucide:')) return 'lucide';
   if (value.startsWith('brand:'))
     return brandNames.has(value.slice('brand:'.length)) ? 'brand' : 'empty';

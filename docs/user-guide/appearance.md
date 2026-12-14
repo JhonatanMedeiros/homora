@@ -122,6 +122,25 @@ why and when the next change is expected.
 
 Schedules and pictures are part of the database backup, not of configuration export or theme files.
 
+## Icon library
+
+**Settings → Appearance → Icon library** keeps your own icons on the server. Upload PNG, JPEG, WebP or SVG files, one or
+many, or a ZIP pack. The same library opens from the icon search of a card (**Upload and manage icons**), and uploaded
+icons appear there under **Your icons**.
+
+- Before anything is added you see each file: new, the same picture as an icon you have (kept once), a name already in
+  use (rename it to add it) or refused, with the reason. Only what you choose is added, all at once or not at all.
+- Limits: 100 icons and 6 MB per upload, 512 KB per file (200 KB for SVG), 500 icons in the library.
+- Every picture is stored as a static image of at most 256 pixels without metadata. An SVG is drawn once into an image
+  and the file is discarded; one with scripts, animation, embedded content or references to anything outside itself is
+  refused. Animated images, encrypted entries, links, paths that leave the pack and archives inside a ZIP are refused.
+- **Replace** shows which cards use the icon. A new picture changes all of them; to change only one, pick it and save a
+  copy. **Remove** asks what those cards show instead: another icon of yours or their initial.
+
+Uploaded icons are not sent to the phone or watch, which show the card's initial. Configuration export names them by
+the content of the picture: importing where the same picture is in the library links it again, and otherwise the import
+warns and the card shows its initial. Upload the icons first when moving between installations.
+
 ## The look shared by all devices
 
 Under **Look for all devices**:

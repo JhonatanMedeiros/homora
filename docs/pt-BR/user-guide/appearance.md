@@ -73,3 +73,24 @@ Agendas e imagens fazem parte do backup do banco, não da exportação de config
 Se o CSS personalizado dificultar o acesso à interface, use o modo seguro descrito no guia completo. Antes de alterar a aparência de uma instalação compartilhada, lembre-se de que configurações do servidor podem afetar outros dispositivos.
 
 [Leia o guia completo de aparência em inglês](/user-guide/appearance).
+
+## Biblioteca de ícones
+
+**Configurações → Aparência → Biblioteca de ícones** guarda seus próprios ícones no servidor. Envie arquivos PNG, JPEG,
+WebP ou SVG, um ou vários, ou um pacote ZIP. A mesma biblioteca abre pela busca de ícones de um cartão (**Enviar e
+gerenciar ícones**), e os ícones enviados aparecem ali em **Seus ícones**.
+
+- Antes de qualquer coisa ser adicionada você vê cada arquivo: novo, a mesma imagem de um ícone que já existe (fica uma
+  só), nome já em uso (renomeie para adicionar) ou recusado, com o motivo. Só o que você escolher é adicionado, tudo de
+  uma vez ou nada.
+- Limites: 100 ícones e 6 MB por envio, 512 KB por arquivo (200 KB para SVG), 500 ícones na biblioteca.
+- Cada imagem é guardada como imagem estática de no máximo 256 pixels, sem metadados. Um SVG é desenhado uma vez como
+  imagem e o arquivo é descartado; um SVG com scripts, animação, conteúdo embutido ou referência a algo fora dele é
+  recusado. Imagens animadas, entradas criptografadas, links, caminhos que saem do pacote e compactados dentro do ZIP
+  são recusados.
+- **Trocar** mostra quais cartões usam o ícone. Uma nova imagem muda todos; para mudar só um, escolha-o e salve uma
+  cópia. **Remover** pergunta o que esses cartões passam a mostrar: outro ícone seu ou a inicial.
+
+Ícones enviados não vão para o celular nem para o relógio, que mostram a inicial do cartão. A exportação de
+configuração os identifica pelo conteúdo da imagem: ao importar onde a mesma imagem está na biblioteca, a ligação é
+refeita; senão a importação avisa e o cartão mostra a inicial. Ao migrar entre instalações, envie os ícones primeiro.

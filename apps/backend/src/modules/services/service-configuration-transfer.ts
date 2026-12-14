@@ -2,6 +2,7 @@ import { isPortableWidget } from '@homora/widgets';
 import { isSummaryWidgetType, summaryWidgetTypes } from '@homora/widgets/summary';
 import { resolveWidget } from '@homora/integrations';
 import { createServiceAttention } from './service-attention.js';
+import { createPortableIcons } from '../icons/index.js';
 import { createSummaryLayouts, createPageWidgetStore } from '../pages/index.js';
 import { count, eq, ne, notInArray, or } from 'drizzle-orm';
 import {
@@ -87,6 +88,7 @@ export function createConfigurationTransfer({
   ensureType: (name: unknown, color: unknown) => number | null;
 }) {
   const db = syncDatabase(sqlite);
+  const icons = createPortableIcons(sqlite);
   const widgetStore = createPageWidgetStore(sqlite);
   /** The Summary widgets a page holds, as `summaryWidgetKey`s. */
   const summaryKeysOf = (pageId: number, page: string) =>
@@ -274,6 +276,7 @@ export function createConfigurationTransfer({
             void checkInsecure;
             return Object.assign({}, row, {
               pinned: pins.has(row.id),
+              icon: icons.toFile(row.icon ?? ''),
               allowPrivate: Boolean(row.allowPrivate),
               links: links.get(row.id) ?? [],
             });
@@ -293,6 +296,7 @@ export function createConfigurationTransfer({
           groups: selectGroups().map((group) => group.name),
           services: rows.map((row) => ({ category: row.category, url: row.url, alias: row.alias })),
           pages: orderedPages().map((page) => page.name),
+          hasIcon: (icon) => icons.fromFile(icon) !== null,
         }),
       };
     },
@@ -347,6 +351,7 @@ export function createConfigurationTransfer({
             alias: row.alias,
           })),
           pages: existingPages.map((page) => page.name),
+          hasIcon: (icon) => icons.fromFile(icon) !== null,
         });
         // Pages the file asks for are created while there is room; the rest fall back to the first page.
         const pageIds = new Map(
@@ -401,6 +406,7 @@ export function createConfigurationTransfer({
           if (plan.services[index].status !== 'new') return;
           const valid = validateService({
             ...service,
+            icon: icons.fromFile(service.icon) ?? '',
             category: group,
             allowPrivate:
               options.grantPrivate === true || (options.keepPrivate && service.allowPrivate),

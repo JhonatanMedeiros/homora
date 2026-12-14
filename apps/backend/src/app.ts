@@ -29,6 +29,7 @@ import {
   retireCapacitySource,
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
+import { registerIconsModule } from './modules/icons/index.js';
 import {
   registerKnowledgeModule,
   createKnowledgeWriter,
@@ -204,6 +205,10 @@ export function createApp(
     backgroundPath: options.backgroundPath,
     assetsPath: options.assetsPath,
     weather: createWidgetReading(weather, createPageWidgetStore(sqlite).get),
+  });
+  registerIconsModule(app, {
+    ...shared,
+    directory: options.assetsPath ?? (options.backgroundPath && `${options.backgroundPath}.assets`),
   });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);

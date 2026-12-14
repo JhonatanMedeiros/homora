@@ -96,7 +96,7 @@ The **Services** section shows a summary and a card for each service, in the sam
   pinned in the web. They stay on this phone and change nothing on the server.
 - **Icons:** logos and built-in icons come with the app, and emoji and text are drawn as they are. An image address
   is loaded only when it is on your Homora server; otherwise the first letter is shown, so that no other site learns
-  what you run.
+  what you run. Icons [uploaded to Homora](appearance.md#icon-library) are not sent; their first letter is shown.
 
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.

@@ -17,7 +17,7 @@ export function assetFacts(sqlite: DatabaseSync, id: string): AssetFacts | undef
   const stored = syncDatabase(sqlite)
     .select()
     .from(appearanceAssets)
-    .where(eq(appearanceAssets.id, id))
+    .where(and(eq(appearanceAssets.id, id), eq(appearanceAssets.kind, 'wallpaper')))
     .get();
   if (!stored) return undefined;
   const { average, width, height, bytes, originalBytes } = stored;
@@ -46,8 +46,14 @@ export function createAssetStore(sqlite: DatabaseSync, directory: string, now = 
     if (!ASSET_ID.test(id)) throw new Error('Invalid asset id.');
     return join(directory, `${id}.webp`);
   };
+  // Icons live in the same table and directory; this store sees only the wallpapers.
+  const wallpaper = eq(appearanceAssets.kind, 'wallpaper');
   const row = (id: string) =>
-    db.select().from(appearanceAssets).where(eq(appearanceAssets.id, id)).get();
+    db
+      .select()
+      .from(appearanceAssets)
+      .where(and(eq(appearanceAssets.id, id), wallpaper))
+      .get();
   const forget = async (id: string) => {
     db.delete(appearanceAssets).where(eq(appearanceAssets.id, id)).run();
     await rm(file(id), { force: true });
@@ -55,7 +61,7 @@ export function createAssetStore(sqlite: DatabaseSync, directory: string, now = 
 
   /** Removes abandoned uploads, and the oldest ones beyond the limit. */
   const purgeStaged = async (keep = STAGED_MAX) => {
-    const staged = eq(appearanceAssets.staged, true);
+    const staged = and(eq(appearanceAssets.staged, true), wallpaper);
     const expired = db
       .select({ id: appearanceAssets.id })
       .from(appearanceAssets)

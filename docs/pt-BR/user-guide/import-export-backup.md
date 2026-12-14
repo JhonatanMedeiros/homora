@@ -25,9 +25,16 @@ ignoradas. Um arquivo que não pode ser salvo por inteiro não altera nada. Vale
 
 Arquivos com procedimentos usam a versão 10 do formato, recusada por versões anteriores; os demais não mudam.
 
+## Ícones enviados
+
+Um cartão com ícone da sua [biblioteca](appearance.md#biblioteca-de-ícones) é exportado como `upload-sha256:` seguido da
+impressão digital da imagem, nunca pelo id. A importação o liga a um ícone com essa mesma imagem; sem ele, o cartão
+mostra a inicial e a prévia avisa. Esses arquivos usam a versão 11 do formato, recusada por versões anteriores. As
+imagens em si vão apenas no backup do banco.
+
 ## Backup e restauração
 
-O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (a biblioteca de papéis de parede; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
+O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (as bibliotecas de papéis de parede e de ícones; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 
