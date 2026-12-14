@@ -65,7 +65,7 @@ Uma regra pode alternar até 10 imagens, no máximo a cada 5 minutos. Quando nen
 
 - **Horário:** as regras seguem o relógio do aparelho que as mostra ou um fuso fixo, com horário de verão. Faixas de horário duram pelo menos 5 minutos.
 - **Clima:** o Homora não faz nenhuma requisição nova nem pede localização. Ele usa o que um widget de clima já consultou na última hora; mantenha esse widget numa página aberta. Sem leitura recente, as regras de clima são ignoradas. As leituras não sobrevivem a um reinício do servidor.
-- **Leitura:** cada imagem, inclusive a reserva, é verificada sobre a aparência ao salvar. Se uma mudança posterior de cores tornar uma imagem ilegível, ou se ela não carregar, aparece a próxima que funcionar.
+- **Leitura:** cada imagem, inclusive a reserva, é verificada sobre a aparência ao salvar. Se uma mudança posterior de cores tornar uma imagem ilegível, ou se ela não carregar, aparece a próxima que funcionar. Imagens muito escuras ou muito claras podem continuar ilegíveis mesmo com o escurecimento máximo: o editor diz qual é antes de salvar.
 - As regras são avaliadas no navegador enquanto a tela está visível e retomadas logo após a suspensão. Não há animação entre imagens. O escurecimento do Modo TV continua independente.
 
 Agendas e imagens fazem parte do backup do banco, não da exportação de configuração nem dos arquivos de tema.

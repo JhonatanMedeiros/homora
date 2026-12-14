@@ -116,7 +116,8 @@ why and when the next change is expected.
   in the last hour, so keep that widget on a page you have open. Without a fresh reading, weather rules are skipped.
   Readings are not kept across a server restart.
 - **Readability:** each picture, including the fallback, is checked over the look when you save. If a later color
-  change makes a picture unreadable, or it fails to load, the next one that works is shown.
+  change makes a picture unreadable, or it fails to load, the next one that works is shown. Very dark or very light
+  pictures can stay unreadable even at the strongest dimming: the editor says which one before you save.
 - Rules are evaluated in the browser while the screen is visible, and caught up at once after sleep. There is no
   animation between pictures. TV mode dimming stays separate.
 

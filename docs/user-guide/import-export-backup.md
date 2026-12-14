@@ -122,3 +122,10 @@ After restoring the database and its matching keys into the volume with the serv
 service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to
 `false`, then make the choice in **Settings → Alerts**. Apply the same setting to `compose.release.yml` if that is
 the file used by your installation.
+
+### Returning to an earlier version
+
+Database migrations only go forward: an earlier release cannot open a database that a newer one has migrated. Before
+upgrading, take a backup with the commands above. To go back, stop the service, restore that database **together with**
+its keys, `<database>.background` and `<database>.assets/` from the same moment, and start the earlier image. Changes
+made after the backup are lost, including themes, page looks, schedules and uploaded icons.

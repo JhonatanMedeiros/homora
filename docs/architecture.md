@@ -46,7 +46,8 @@ enforces both, and `core/` never imports `modules/`.
 | `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts. |
 | `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                      |
 | `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                          |
-| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                                        |
+| `modules/appearance/`    | The shared look, themes, page looks, wallpapers, their schedules and custom CSS.                                        |
+| `modules/icons/`         | The uploaded icon library, pack inspection and its portable references.                                                 |
 | `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                              |
 | `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                                          |
 | `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`).             |
@@ -194,6 +195,10 @@ reads the existing routes on its own timer, projects them through the profile's 
 before anything is drawn, and keeps profiles in the browser under the installation and account
 returned by `GET /api/account/identity`
 ([ADR 0055](decisions/0055-tv-mode-presentation.md)).
+
+The shared look is data the screen applies as CSS properties; wallpaper schedules are evaluated by
+the screen that shows them, and pictures and icons are local files beside the database
+([ADR 0056](decisions/0056-personalization.md)).
 
 ## Widgets
 

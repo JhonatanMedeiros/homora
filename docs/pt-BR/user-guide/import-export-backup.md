@@ -60,6 +60,13 @@ na interface. Use a mesma configuração com `compose.release.yml` se esse for o
 restauração antes de depender do backup. O [guia completo em inglês](/user-guide/import-export-backup) contém os
 comandos para copiar o banco e as chaves de uma instalação Docker Compose.
 
+### Voltar para uma versão anterior
+
+As migrações do banco só avançam: uma versão anterior não abre um banco migrado por uma mais nova. Antes de atualizar,
+faça um backup. Para voltar, pare o serviço, restaure esse banco **junto com** as chaves, o `<database>.background` e o
+diretório `<database>.assets/` do mesmo momento, e inicie a imagem anterior. O que foi alterado depois do backup se
+perde, incluindo temas, aparências de página, agendas e ícones enviados.
+
 Desde a versão 7 do arquivo, os widgets de cada página incluem os do Resumo, e os Resumos personalizados vão por
 página no campo opcional `summaryLayouts`. Uma página que só tem os widgets do Resumo sem alterações recebe os widgets e
 a organização do arquivo. Uma página já alterada mantém a organização e não ganha uma segunda cópia de um widget do

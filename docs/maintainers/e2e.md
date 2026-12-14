@@ -66,7 +66,9 @@ empty instance, a service going online and then offline, a documented failure be
 runbook resumed when it happens again (with nothing of it on the public status page), the security
 headers on every kind of response, and TV Mode: a saved profile that paginates and rotates, a manual
 incident and its recovery, a lost connection, privacy exclusions and an expired session. That test
-drives the display's clock, so it waits for no real 30-second refresh.
+drives the display's clock, so it waits for no real 30-second refresh. Personalization is covered too:
+editing, discarding, saving and resetting the look, a theme, a page look, a rotating wallpaper (with the
+browser clock), safe mode, a shared uploaded icon, and a large group in the table and status grid.
 
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not
