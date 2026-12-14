@@ -30,6 +30,7 @@ it('adds the appearance tables without touching the stored look or the pages', (
       );
       expect(sqlite.prepare('SELECT name FROM pages WHERE id=9').get()).toEqual({ name: 'Lab' });
       expect(sqlite.prepare('SELECT COUNT(*) AS n FROM appearance_assets').get()).toEqual({ n: 0 });
+      expect(sqlite.prepare('SELECT COUNT(*) AS n FROM themes').get()).toEqual({ n: 0 });
       expect(sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     } finally {
       upgraded.close();

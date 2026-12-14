@@ -32,6 +32,8 @@ const OPEN_BODIES = [
   'PUT /api/appearance',
   // Parsed by the shared appearance rules, which accept only canonical operations.
   'POST /api/appearance/changes',
+  // A theme file, checked by the shared file rules.
+  'POST /api/appearance/themes/inspect',
   'PUT /api/page-widgets/:id',
 ];
 

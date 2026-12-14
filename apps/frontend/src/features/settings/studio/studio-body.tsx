@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import { Segmented } from '../segmented';
 import { StudioControls } from './studio-controls';
 import { StudioPreview } from './studio-preview';
+import { StudioTarget } from './studio-target';
 import type { Studio } from './use-studio';
 
 /** Controls beside the preview on a wide screen; one at a time, both kept alive, on a narrow one. */
@@ -24,6 +25,7 @@ export function StudioBody({ studio, page }: { studio: Studio; page: ReactNode }
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
         <div className={cn('min-h-0 overflow-y-auto p-4', panel !== 'controls' && 'max-lg:hidden')}>
+          <StudioTarget studio={studio} />
           <StudioControls studio={studio} />
         </div>
         <div

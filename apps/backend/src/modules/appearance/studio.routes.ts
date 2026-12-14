@@ -11,6 +11,14 @@ import type { Studio } from './studio.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
+const REFUSALS = {
+  stale: [409, 'appearance-stale'],
+  asset: [422, 'appearance-asset-missing'],
+  'theme-missing': [404, 'theme-missing'],
+  'theme-name': [409, 'theme-name'],
+  'theme-limit': [409, 'theme-limit'],
+} as const;
+
 /** The Theme Studio API. Like the rest of the appearance it has no MCP tool or agent scope. */
 export function registerStudioRoutes(
   app: FastifyInstance,
@@ -33,8 +41,8 @@ export function registerStudioRoutes(
           error: ERROR_MESSAGES['appearance-contrast'],
           issues: result.issues,
         });
-      const code = result.reason === 'stale' ? 'appearance-stale' : 'appearance-asset-missing';
-      return reply.code(result.reason === 'stale' ? 409 : 422).send(errorBody(code));
+      const [status, code] = REFUSALS[result.reason];
+      return reply.code(status).send(errorBody(code));
     }
     audit.record({
       actor: session ? `user:${session.userId}` : 'user:unknown',

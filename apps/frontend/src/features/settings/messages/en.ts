@@ -7,6 +7,7 @@ import { en as capacity } from './capacity.en';
 import { en as devices } from './devices.en';
 import { en as tvSetup } from './tv-setup.en';
 import { en as studio } from './studio.en';
+import { en as themes } from './themes.en';
 
 /** The text of the settings domain in English, which defines its keys. */
 export const en = {
@@ -19,4 +20,5 @@ export const en = {
   ...alertRestore,
   ...tvSetup,
   ...studio,
+  ...themes,
 } as const;

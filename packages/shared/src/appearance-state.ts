@@ -1,24 +1,26 @@
 /**
- * What is saved about the look of the installation and the changes that can be made to it. The
- * Theme Studio previews a draft with these functions and the server saves with the very same
- * ones, so a draft that previews as valid is accepted.
+ * What is saved about the look of the installation and how a set of changes resolves. The Theme
+ * Studio previews a draft with these functions and the server saves with the very same ones, so a
+ * draft that previews as valid is accepted.
  */
 import { contrastProblems, type ContrastProblem } from './appearance-contrast.js';
 import { isRecordObject, type Appearance } from './appearance.js';
+import { OFFICIAL_THEMES } from './appearance-catalog.js';
+import {
+  applyOperation,
+  parseOperation,
+  type AppearanceOperation,
+  type AppearanceState,
+  type OperationRefusal,
+} from './appearance-operations.js';
 import {
   appearanceOf,
-  parseThemeSettings,
   type AssetFacts,
   type AssetLookup,
   type ThemeSettings,
 } from './appearance-theme.js';
 
-export type AppearanceState = {
-  /** The look of the installation when no page or theme says otherwise. */
-  own: ThemeSettings;
-};
-
-export type AppearanceOperation = { type: 'set-own'; settings: ThemeSettings };
+export * from './appearance-operations.js';
 
 /** The most operations one save may carry. */
 export const APPEARANCE_OPERATIONS_MAX = 50;
@@ -29,19 +31,14 @@ export type AppearanceStudio = {
   state: AppearanceState;
   /** The measured facts of every picture the state refers to. */
   assets: AssetFacts[];
+  /** The themes that carry a stylesheet of their own. */
+  themesWithCss: string[];
 };
 
 export type AppearanceChanges = { revision: number; operations: AppearanceOperation[] };
 
-/** Unreadable combinations, and where they are. */
-export type AppearanceIssue = { target: 'default'; problems: ContrastProblem[] };
-
-function parseOperation(input: unknown): AppearanceOperation | null {
-  if (!isRecordObject(input) || input.type !== 'set-own' || Object.keys(input).length !== 2)
-    return null;
-  const settings = parseThemeSettings(input.settings);
-  return settings ? { type: 'set-own', settings } : null;
-}
+/** Unreadable combinations, and where they are: a theme, or (null) the installation's look. */
+export type AppearanceIssue = { themeId: string | null; problems: ContrastProblem[] };
 
 /** Parses an untrusted save request. */
 export function parseAppearanceChanges(input: unknown): AppearanceChanges | null {
@@ -54,22 +51,47 @@ export function parseAppearanceChanges(input: unknown): AppearanceChanges | null
   return parsed.every((operation) => operation !== null) ? { revision, operations: parsed } : null;
 }
 
+/** All the operations or none: the first one that cannot be done refuses the whole set. */
 export function applyOperations(
   state: AppearanceState,
   operations: readonly AppearanceOperation[],
-): AppearanceState {
-  const next = { ...state };
-  for (const operation of operations) next.own = operation.settings;
+): AppearanceState | OperationRefusal {
+  let next = state;
+  for (const operation of operations) {
+    const result = applyOperation(next, operation);
+    if (typeof result === 'string') return result;
+    next = result;
+  }
   return next;
 }
 
+export const themeSettingsById = (
+  state: AppearanceState,
+  id: string | null,
+): ThemeSettings | undefined =>
+  id === null
+    ? undefined
+    : (
+        OFFICIAL_THEMES.find((theme) => theme.id === id) ??
+        state.themes.find((theme) => theme.id === id)
+      )?.settings;
+
+/** The settings in use: the chosen theme, or the own look. */
+export const activeSettings = (state: AppearanceState): ThemeSettings =>
+  themeSettingsById(state, state.activeThemeId) ?? state.own;
+
 /** The look a screen shows for a state. */
 export const resolveAppearance = (state: AppearanceState, assets: AssetLookup): Appearance =>
-  appearanceOf(state.own, assets);
+  appearanceOf(activeSettings(state), assets);
 
 /** The pictures a state refers to. */
-export const referencedAssets = (state: AppearanceState): string[] =>
-  state.own.wallpaper ? [state.own.wallpaper.asset] : [];
+export const referencedAssets = (state: AppearanceState): string[] => [
+  ...new Set(
+    [state.own, ...state.themes.map((theme) => theme.settings)].flatMap((settings) =>
+      settings.wallpaper ? [settings.wallpaper.asset] : [],
+    ),
+  ),
+];
 
 /**
  * What a change would leave unreadable. Only what the change touches is checked, so a look saved
@@ -80,8 +102,26 @@ export function stateProblems(
   after: AppearanceState,
   assets: AssetLookup,
 ): AppearanceIssue[] {
-  const next = resolveAppearance(after, assets);
-  if (JSON.stringify(next) === JSON.stringify(resolveAppearance(before, assets))) return [];
-  const problems = contrastProblems(next);
-  return problems.length > 0 ? [{ target: 'default', problems }] : [];
+  const issues: AppearanceIssue[] = [];
+  const check = (themeId: string | null, appearance: Appearance, previous?: Appearance) => {
+    if (previous && JSON.stringify(appearance) === JSON.stringify(previous)) return;
+    const problems = contrastProblems(appearance);
+    if (problems.length > 0) issues.push({ themeId, problems });
+  };
+  check(null, resolveAppearance(after, assets), resolveAppearance(before, assets));
+  for (const theme of after.themes) {
+    const previous = themeSettingsById(before, theme.id);
+    check(
+      theme.id,
+      appearanceOf(theme.settings, assets),
+      previous && appearanceOf(previous, assets),
+    );
+  }
+  return issues;
 }
+
+/** What a screen needs besides the look itself; absent while nothing was personalized. */
+export type Personalization = {
+  /** The theme in use. Only local themes have a stored name; official ones are translated. */
+  activeTheme?: { id: string; name?: string };
+};

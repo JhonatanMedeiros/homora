@@ -4,16 +4,17 @@ import { Button } from '@homora/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@homora/ui/dialog';
 import { Spinner } from '@homora/ui/spinner';
 import { t } from '@/i18n';
-import { StudioBody } from './studio-body';
 import { ConflictNotice, DiscardDialog } from './studio-dialogs';
-import { StudioFooter } from './studio-footer';
+import { StudioSections } from './studio-sections';
 import { useStudio } from './use-studio';
 
 /** The wide appearance editor. `page` is the preview of the dashboard page in use. */
 export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () => void }) {
   const studio = useStudio();
-  const [confirming, setConfirming] = useState(false);
-  const close = () => (studio.dirty ? setConfirming(true) : onClose());
+  /** What to do once the person agrees to leave the draft behind. */
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const guard = (action: () => void) => (studio.dirty ? setLeaving(() => action) : action());
+  const close = () => guard(onClose);
 
   // Closing or reloading the tab would lose the draft as well.
   useEffect(() => {
@@ -52,10 +53,7 @@ export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () =>
           </p>
         )}
         {studio.loaded ? (
-          <>
-            <StudioBody studio={studio} page={page} />
-            <StudioFooter studio={studio} />
-          </>
+          <StudioSections studio={studio} page={page} guard={guard} />
         ) : (
           <p role="status" className="flex items-center gap-2 p-4 text-sm">
             {!studio.loadFailed && <Spinner />}
@@ -63,7 +61,11 @@ export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () =>
           </p>
         )}
       </DialogContent>
-      <DiscardDialog open={confirming} onOpenChange={setConfirming} onDiscard={onClose} />
+      <DiscardDialog
+        open={leaving !== null}
+        onOpenChange={(open) => !open && setLeaving(null)}
+        onDiscard={() => leaving?.()}
+      />
     </Dialog>
   );
 }

@@ -1,16 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  appearanceOf,
   applyOperations,
   referencedAssets,
-  resolveAppearance,
-  settingsOf,
   stateProblems,
-  type Appearance,
   type AppearanceChanges,
   type AppearanceIssue,
+  type AppearanceOperation,
   type AppearanceState,
   type AppearanceStudio,
-  type AssetFacts,
+  type OperationRefusal,
 } from '@homora/shared';
 import type { AppearanceStore } from './appearance.js';
 import type { AssetStore } from './asset-store.js';
@@ -25,32 +24,68 @@ type StudioDependencies = {
 };
 
 export type StudioRefusal =
-  | { ok: false; reason: 'stale' | 'asset' }
+  | { ok: false; reason: 'stale' | 'asset' | OperationRefusal }
   | { ok: false; reason: 'contrast'; issues: AppearanceIssue[] };
+
+/** The stylesheet each new theme of a save starts with: imported, or copied from another theme. */
+function newStylesheets(operations: AppearanceOperation[], stored: AppearanceStore['themes']) {
+  const stylesheets = new Map<string, string>();
+  for (const operation of operations)
+    if (operation.type === 'create-theme')
+      stylesheets.set(
+        operation.id,
+        operation.css ??
+          (operation.cssFrom === undefined
+            ? ''
+            : (stylesheets.get(operation.cssFrom) ?? stored.css(operation.cssFrom) ?? '')),
+      );
+  return stylesheets;
+}
+
+function writeThemes(
+  appearance: AppearanceStore,
+  before: AppearanceState,
+  after: AppearanceState,
+  stylesheets: Map<string, string>,
+) {
+  const kept = new Set(after.themes.map((theme) => theme.id));
+  const known = new Map(before.themes.map((theme) => [theme.id, theme]));
+  for (const { id } of before.themes) if (!kept.has(id)) appearance.themes.remove(id);
+  for (const theme of after.themes) {
+    const previous = known.get(theme.id);
+    if (!previous) appearance.themes.insert(theme, stylesheets.get(theme.id) ?? '');
+    else if (previous !== theme) appearance.themes.update(theme);
+  }
+}
 
 /** The saved appearance as the Theme Studio edits it, and the one way to change several parts. */
 export function createStudio({ sqlite, appearance, assets, background }: StudioDependencies) {
-  const lookup = (id: string): AssetFacts | undefined => {
-    const stored = assets?.facts(id);
-    if (stored) return stored;
-    // The background of an older release has no row; its facts are in the look itself.
-    const image = appearance.get().image;
-    if (image?.name !== `${id}.webp`) return undefined;
-    const { average, width, height, bytes, originalBytes } = image;
-    return { id, average, width, height, bytes, originalBytes };
-  };
-  const state = (): AppearanceState => ({ own: settingsOf(appearance.get()) });
   const view = (): AppearanceStudio => {
-    const current = state();
+    const state = appearance.state();
     return {
       revision: appearance.revision(),
-      state: current,
-      assets: referencedAssets(current).flatMap((id) => lookup(id) ?? []),
+      state,
+      assets: referencedAssets(state).flatMap((id) => appearance.lookup(id) ?? []),
+      themesWithCss: appearance.themes.idsWithCss(),
     };
   };
-  /** True when the background in use is the file of an older release. */
-  const usesLegacyFile = (look: Appearance) =>
-    look.image !== null && !assets?.row(look.image.name.slice(0, -'.webp'.length));
+
+  /** A theme about to refer to the old background file gets a copy of it in the library. */
+  async function adopt(operations: AppearanceOperation[]) {
+    const image = appearance.get().image;
+    if (!image || !assets || !background) return;
+    const id = image.name.slice(0, -'.webp'.length);
+    const wanted = operations.some(
+      (operation) =>
+        (operation.type === 'create-theme' || operation.type === 'update-theme') &&
+        operation.settings.wallpaper?.asset === id,
+    );
+    if (!wanted || assets.row(id)) return;
+    const facts = appearance.lookup(id);
+    const data = await background.read();
+    if (facts && data) await assets.adopt(facts, data);
+  }
+
   const inTransaction = (work: () => void) => {
     sqlite.exec('BEGIN IMMEDIATE');
     try {
@@ -64,23 +99,29 @@ export function createStudio({ sqlite, appearance, assets, background }: StudioD
 
   return {
     view,
-    /** Nothing here awaits between reading the revision and writing, so saves cannot interleave. */
     async apply(changes: AppearanceChanges): Promise<{ ok: true } | StudioRefusal> {
+      await adopt(changes.operations);
+      // Nothing below awaits before the write, so two saves cannot interleave.
       if (changes.revision !== appearance.revision()) return { ok: false, reason: 'stale' };
-      const before = state();
+      const before = appearance.state();
       const after = applyOperations(before, changes.operations);
+      if (typeof after === 'string') return { ok: false, reason: after };
       const used = referencedAssets(after);
-      if (used.some((id) => !lookup(id))) return { ok: false, reason: 'asset' };
-      const issues = stateProblems(before, after, lookup);
+      if (used.some((id) => !appearance.lookup(id))) return { ok: false, reason: 'asset' };
+      const issues = stateProblems(before, after, appearance.lookup);
       if (issues.length > 0) return { ok: false, reason: 'contrast', issues };
       const previous = appearance.get();
-      const next = resolveAppearance(after, lookup);
-      const dropsLegacyFile = usesLegacyFile(previous) && previous.image?.name !== next.image?.name;
+      const own = appearanceOf(after.own, appearance.lookup);
+      const stylesheets = newStylesheets(changes.operations, appearance.themes);
       inTransaction(() => {
-        appearance.set(next);
+        const { activeThemeId } = after;
+        appearance.save(after.own === before.own ? { activeThemeId } : { own, activeThemeId });
+        writeThemes(appearance, before, after, stylesheets);
         assets?.keep(used);
       });
-      if (dropsLegacyFile) await background?.remove();
+      // Only the own look ever used that file; themes refer to their library copy.
+      if (previous.image && previous.image.name !== appearance.get().image?.name)
+        await background?.remove();
       return { ok: true };
     },
   };

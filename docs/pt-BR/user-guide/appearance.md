@@ -24,6 +24,23 @@ Abra em **Configurações → Aparência** ou pela paleta de comandos (`Ctrl/⌘
 
 Nada muda antes de **Salvar para todos os dispositivos**. **Desfazer** e **Refazer** agem no rascunho, **Voltar o rascunho ao padrão** recupera a aparência original (ainda só como rascunho) e fechar com alterações pendentes pede confirmação. Se outro dispositivo salvar durante a edição, o Homora mantém o seu rascunho e pergunta se você quer mantê-lo ou carregar a versão nova. Uma combinação difícil de ler não é salva; **Aplicar um ajuste legível** propõe a menor correção. O texto precisa de contraste 4,5:1 nos cartões e na página, o destaque 3:1 nos cartões, e as cores de status 4,5:1 nos cartões e 3:1 na página.
 
+## Catálogo de temas
+
+A seção **Temas** do Estúdio guarda as aparências desta instalação: a própria, os temas oficiais que vêm com o Homora e os que você criar ou importar. Nada é buscado na internet.
+
+- Busque pelo nome, marque favoritos (guardados neste navegador), **Aplicar** um tema a todos os dispositivos ou **Editar** um deles. Um tema fora de uso pode ser editado sem mudar nenhuma tela.
+- Temas oficiais não mudam: duplique um deles, ou edite-o enquanto está aplicado e use **Salvar como novo tema**.
+- **Excluir** pergunta o que entra no lugar de um tema em uso. As imagens são mantidas.
+- Com um tema em uso, salvar o formulário de aparência nas configurações substitui o tema pela aparência própria da instalação. O tema continua no catálogo.
+
+### Arquivos de tema
+
+**Exportar** mostra o conteúdo exato antes do download: só aparência, nunca serviços, endereços, credenciais, localização ou preferências do navegador. A imagem de fundo e o CSS personalizado entram apenas se você marcar. Um arquivo de tema não é um backup.
+
+**Importar** lê um arquivo `.json` de até 4 MB e mostra a prévia nos dois temas. Nada é aplicado: você ganha uma cópia separada no catálogo, com outro nome se preciso. A imagem é decodificada e recodificada como qualquer envio.
+
+O CSS de um arquivo de tema é tratado como não confiável. Ele aparece como texto, fica guardado com o tema e **nunca é executado** ao importar, pré-visualizar ou aplicar. Para usá-lo, abra **Revisar CSS**, compare com o CSS personalizado atual, marque o consentimento e ative. Isso substitui o CSS personalizado de toda a instalação; o modo seguro (`?safe=1`) continua funcionando. CSS que viola as regras fica de fora.
+
 Se o CSS personalizado dificultar o acesso à interface, use o modo seguro descrito no guia completo. Antes de alterar a aparência de uma instalação compartilhada, lembre-se de que configurações do servidor podem afetar outros dispositivos.
 
 [Leia o guia completo de aparência em inglês](/user-guide/appearance).

@@ -48,6 +48,32 @@ default** brings back the original look (still only as a draft), and closing wit
 another device saved while you were editing, Homora keeps your draft and asks whether to keep it or load the newer
 look. An unreadable combination cannot be saved; **Apply a readable adjustment** proposes the smallest fix.
 
+## Theme catalog
+
+The **Themes** section of the Theme Studio keeps the looks of this installation: its own look, the official themes
+that ship with Homora and the themes you create or import. Nothing is fetched from the internet.
+
+- Search by name, mark favorites (kept in this browser), **Apply** a theme to every device, or **Edit** one in the
+  editor. A theme that is not in use can be edited without changing any screen.
+- Official themes never change: duplicate one, or edit it while it is applied and **Save as new theme**.
+- **Delete** asks what takes the place of a theme that is in use. Pictures are kept.
+- While a theme is in use, saving the form under **Look for all devices** replaces it with the installation's own
+  look. The theme stays in the catalog.
+
+### Theme files
+
+**Export** shows the exact contents of the file before you download it: appearance only, never services, addresses,
+credentials, location or browser preferences. The wallpaper picture and custom CSS are included only if you tick
+them. A theme file is not a backup.
+
+**Import** reads a `.json` theme file of up to 4 MB and previews it in both themes. Nothing is applied: you get a
+separate copy in the catalog, under another name if needed. A picture is decoded and re-encoded like any upload.
+
+CSS from a theme file is treated as untrusted. It is shown as text, stored with the theme and **never runs** by
+importing, previewing or applying. To use it, open **Review CSS**, compare it with your current custom CSS, tick the
+consent box and activate it. This replaces the custom CSS of the whole installation; [safe mode](#safe-mode) still
+works. CSS that breaks the [custom CSS rules](#custom-css) is left out.
+
 ## The look shared by all devices
 
 Under **Look for all devices**:

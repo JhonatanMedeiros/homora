@@ -15,9 +15,20 @@ import { ThemeStudio } from './theme-studio';
 let stored: AppearanceStudio;
 let saves: AppearanceChanges[];
 
+function applied({ operations }: AppearanceChanges) {
+  const next = applyOperations(stored.state, operations);
+  if (typeof next === 'string') throw new TypeError(next);
+  return next;
+}
+
 /** A server that keeps a revision and refuses changes made on an older one. */
 function mockServer() {
-  stored = { revision: 1, state: { own: DEFAULT_THEME_SETTINGS }, assets: [] };
+  stored = {
+    revision: 1,
+    state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [] },
+    assets: [],
+    themesWithCss: [],
+  };
   saves = [];
   vi.stubGlobal(
     'fetch',
@@ -30,7 +41,7 @@ function mockServer() {
         stored = {
           ...stored,
           revision: stored.revision + 1,
-          state: applyOperations(stored.state, body.operations),
+          state: applied(body),
         };
       }
       return new Response(JSON.stringify(stored));

@@ -79,6 +79,7 @@ export function FileField({
           <AttachmentActions>
             <AttachmentAction
               type="button"
+              className="pointer-coarse:size-11"
               aria-label={removeLabel(value.name)}
               disabled={disabled}
               onClick={onClear}

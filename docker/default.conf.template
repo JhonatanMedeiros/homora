@@ -58,7 +58,7 @@ server {
     }
 
     # Theme Studio and library uploads, with the same room as the background picture.
-    location ~ ^/api/appearance/assets/ {
+    location ~ ^/api/appearance/(assets|themes)/ {
         resolver 127.0.0.11 valid=10s ipv6=off;
         set $homora_api http://backend:3000;
         client_max_body_size 3m;

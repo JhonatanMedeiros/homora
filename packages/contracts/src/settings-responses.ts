@@ -5,15 +5,21 @@ import {
   BACKGROUND_CHOICES,
   BLUR_STRENGTHS,
   BORDER_STRENGTHS,
+  CUSTOM_CSS_PROBLEMS,
   CORNER_RADII,
   IMAGE_POSITIONS,
   ONBOARDING_STEPS,
   SPACINGS,
   SURFACE_TONES,
+  THEME_FILE_FORMAT,
+  THEME_FILE_VERSION,
   type Appearance,
   type AppearanceStudio,
   type AssetFacts,
   type OnboardingState,
+  type Personalization,
+  type ThemeFile,
+  type ThemeImport,
 } from '@homora/shared';
 import {
   WEATHER_CONDITION_CODES,
@@ -79,8 +85,47 @@ const themeSettings = z.object({
 export const appearanceStudioSchema = shaped<AppearanceStudio>()(
   z.object({
     revision: z.number(),
-    state: z.object({ own: themeSettings }),
+    state: z.object({
+      own: themeSettings,
+      activeThemeId: z.string().nullable(),
+      themes: z.array(z.object({ id: z.string(), name: z.string(), settings: themeSettings })),
+    }),
     assets: z.array(assetFactsSchema),
+    themesWithCss: z.array(z.string()),
+  }),
+);
+
+export const personalizationSchema = shaped<Personalization>()(
+  z.object({
+    activeTheme: z.object({ id: z.string(), name: z.string().optional() }).optional(),
+  }),
+);
+
+export const themeFileSchema = shaped<ThemeFile>()(
+  z.object({
+    format: z.literal(THEME_FILE_FORMAT),
+    version: z.literal(THEME_FILE_VERSION),
+    name: z.string(),
+    settings: z.object({
+      ...visualShape,
+      wallpaper: z
+        .object({ sha256: z.string(), position: z.enum(IMAGE_POSITIONS), dim: z.number() })
+        .nullable(),
+    }),
+    wallpapers: z.array(z.object({ sha256: z.string(), data: z.string() })).optional(),
+    css: z.string().optional(),
+  }),
+);
+
+export const themeImportSchema = shaped<ThemeImport>()(
+  z.object({
+    name: z.string(),
+    settings: themeSettings,
+    assets: z.array(assetFactsSchema),
+    css: z.string().nullable(),
+    cssProblem: z.enum(CUSTOM_CSS_PROBLEMS).nullable(),
+    missingWallpaper: z.boolean(),
+    nameTaken: z.boolean(),
   }),
 );
 

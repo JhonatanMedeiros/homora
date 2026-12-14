@@ -10,7 +10,14 @@ import { appearance as appearanceRoutes, type AppearanceView } from '@homora/con
 import { isRecord } from '@homora/utils';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
 
-type State = { appearance: Appearance; loaded: boolean; failed: boolean };
+type State = {
+  appearance: Appearance;
+  /** The theme in use, which the Settings editor replaces when it saves. */
+  activeTheme?: ActiveTheme;
+  loaded: boolean;
+  failed: boolean;
+};
+type ActiveTheme = NonNullable<AppearanceView['personalization']>['activeTheme'];
 let state: State = { appearance: DEFAULT_APPEARANCE, loaded: false, failed: false };
 let loading = false;
 /** When the look was last read or written, to notice what another device saved. */
@@ -38,7 +45,8 @@ async function load() {
     const body = await api.request(appearanceRoutes.read);
     const parsed = parseAppearance(body.appearance);
     if (!parsed) throw new Error();
-    publish({ appearance: parsed, loaded: true, failed: false });
+    const { activeTheme } = body.personalization ?? {};
+    publish({ appearance: parsed, activeTheme, loaded: true, failed: false });
   } catch {
     // Keep the default look; the page stays usable.
     publish({ loaded: true, failed: true });
@@ -54,11 +62,17 @@ async function refresh() {
   loading = true;
   const before = readAt;
   try {
-    const parsed = parseAppearance((await api.request(appearanceRoutes.read)).appearance);
+    const body = await api.request(appearanceRoutes.read);
+    const parsed = parseAppearance(body.appearance);
     // A save finished while this read was on its way: what it published is newer.
     if (parsed && readAt === before) {
-      if (sameAppearance(parsed, state.appearance)) readAt = Date.now();
-      else publish({ appearance: parsed, failed: false });
+      const { activeTheme } = body.personalization ?? {};
+      const same =
+        sameAppearance(parsed, state.appearance) &&
+        activeTheme?.id === state.activeTheme?.id &&
+        activeTheme?.name === state.activeTheme?.name;
+      if (same) readAt = Date.now();
+      else publish({ appearance: parsed, activeTheme, failed: false });
     }
   } catch {
     // The look on screen stays; the next occasion tries again.
@@ -73,9 +87,11 @@ export type SaveResult =
 
 async function send(write: Promise<AppearanceView>): Promise<SaveResult> {
   try {
-    const parsed = parseAppearance((await write).appearance);
+    const body = await write;
+    const parsed = parseAppearance(body.appearance);
     if (!parsed) return { ok: false, message: '' };
-    publish({ appearance: parsed, failed: false });
+    const { activeTheme } = body.personalization ?? {};
+    publish({ appearance: parsed, activeTheme, failed: false });
     return { ok: true };
   } catch (error) {
     // A contrast refusal lists what would be unreadable next to its code.
@@ -92,8 +108,8 @@ async function send(write: Promise<AppearanceView>): Promise<SaveResult> {
 }
 
 /** Takes over a look another editor just saved, so the page repaints at once. */
-export function adoptAppearance(appearance: Appearance) {
-  publish({ appearance, loaded: true, failed: false });
+export function adoptAppearance(appearance: Appearance, activeTheme?: ActiveTheme) {
+  publish({ appearance, activeTheme, loaded: true, failed: false });
 }
 
 /** Test helper: forgets everything so each test starts from the default look. */

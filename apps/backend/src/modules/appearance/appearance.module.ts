@@ -9,6 +9,8 @@ import { createBackgroundStore } from './background-image.js';
 import { registerCustomCssRoutes } from './custom-css.routes.js';
 import { createStudio } from './studio.js';
 import { registerStudioRoutes } from './studio.routes.js';
+import { createThemeFiles } from './theme-files.js';
+import { registerThemeRoutes } from './theme.routes.js';
 
 type AppearanceRoutes = Parameters<typeof registerAppearanceRoutes>;
 
@@ -33,15 +35,17 @@ export function registerAppearanceModule(app: FastifyInstance, deps: AppearanceM
   registerAppearanceRoutes(app, appearance, auth, audit, background, assets);
   const studio = createStudio({ sqlite, appearance, assets, background });
   registerStudioRoutes(app, studio, auth, audit, assets);
+  const files = createThemeFiles({ appearance, customCss: deps.customCss, assets, background });
+  registerThemeRoutes(app, files, appearance);
 }
 
 /** The appearance and custom CSS sections of a configuration export. */
 export function appearanceTransferSections(
-  appearance: Pick<AppearanceModuleDependencies['appearance'], 'get'>,
+  appearance: Pick<AppearanceModuleDependencies['appearance'], 'effective'>,
   customCss: Pick<AppearanceModuleDependencies['customCss'], 'get'>,
 ): TransferSection<ExportedSettings>[] {
   return [
-    defineTransferSection('appearance', () => appearance.get()),
+    defineTransferSection('appearance', () => appearance.effective()),
     defineTransferSection('customCss', () => {
       const { enabled, css } = customCss.get();
       return { enabled, css };

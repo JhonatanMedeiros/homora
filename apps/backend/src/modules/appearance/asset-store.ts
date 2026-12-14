@@ -12,6 +12,18 @@ const STAGED_LIFETIME_MS = 24 * 60 * 60 * 1000;
 /** Uploads waiting for a save; beyond this the oldest one gives way. */
 const STAGED_MAX = 20;
 
+/** What was measured about a stored picture; reading it needs no access to the files. */
+export function assetFacts(sqlite: DatabaseSync, id: string): AssetFacts | undefined {
+  const stored = syncDatabase(sqlite)
+    .select()
+    .from(appearanceAssets)
+    .where(eq(appearanceAssets.id, id))
+    .get();
+  if (!stored) return undefined;
+  const { average, width, height, bytes, originalBytes } = stored;
+  return { id, average, width, height, bytes, originalBytes };
+}
+
 /**
  * The pictures next to the database, in `<database>.assets/`, one file per id. The rows hold what
  * was measured. An id is the only thing that ever becomes a path, and only when it has the shape
@@ -50,39 +62,45 @@ export function createAssetStore(sqlite: DatabaseSync, directory: string, now = 
     );
   };
 
+  const write = async (id: string, data: Buffer) => {
+    await mkdir(directory, { recursive: true });
+    const temporary = `${file(id)}.${randomBytes(6).toString('hex')}.tmp`;
+    await writeFile(temporary, data, { mode: 0o600 });
+    await rename(temporary, file(id));
+  };
+  const insert = (facts: AssetFacts, data: Buffer) => {
+    db.insert(appearanceAssets)
+      .values({
+        ...facts,
+        kind: 'wallpaper',
+        sha256: createHash('sha256').update(data).digest('hex'),
+        staged: true,
+        createdAt: now(),
+      })
+      .run();
+  };
+
   return {
     purgeStaged,
     row,
-    facts(id: string): AssetFacts | undefined {
-      const stored = row(id);
-      if (!stored) return undefined;
-      const { average, width, height, bytes, originalBytes } = stored;
-      return { id, average, width, height, bytes, originalBytes };
+    facts: (id: string) => assetFacts(sqlite, id),
+    /**
+     * Copies the background of an earlier release into the library, under its own id, so that a
+     * theme can refer to it after the installation's own look has moved on.
+     */
+    async adopt(facts: AssetFacts, data: Buffer) {
+      await write(facts.id, data);
+      if (!row(facts.id)) insert(facts, data);
     },
     /** Writes the file first, then the row: an interruption leaves at most an unused file. */
     async stage(image: ProcessedImage): Promise<AssetFacts> {
       await purgeStaged(STAGED_MAX - 1);
+      const { data, average, width, height, bytes, originalBytes } = image;
       const id = image.name.slice(0, -'.webp'.length);
-      await mkdir(directory, { recursive: true });
-      const temporary = `${file(id)}.${randomBytes(6).toString('hex')}.tmp`;
-      await writeFile(temporary, image.data, { mode: 0o600 });
-      await rename(temporary, file(id));
-      const { average, width, height, bytes, originalBytes } = image;
-      db.insert(appearanceAssets)
-        .values({
-          id,
-          kind: 'wallpaper',
-          sha256: createHash('sha256').update(image.data).digest('hex'),
-          average,
-          width,
-          height,
-          bytes,
-          originalBytes,
-          staged: true,
-          createdAt: now(),
-        })
-        .run();
-      return { id, average, width, height, bytes, originalBytes };
+      const facts = { id, average, width, height, bytes, originalBytes };
+      await write(id, data);
+      insert(facts, data);
+      return facts;
     },
     /** Marks uploads as used by saved content. Call it inside the transaction of that save. */
     keep(ids: readonly string[]) {

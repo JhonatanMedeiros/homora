@@ -1,13 +1,14 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
-import { Spinner } from '@homora/ui/spinner';
 import { t, type MessageKey } from '@/i18n';
+import { StudioSave } from './studio-save';
 import type { Studio } from './use-studio';
 
 function status(studio: Studio): MessageKey {
   if (studio.problems.length > 0) return 'studio.blocked';
   if (studio.dirty) return 'studio.unsaved';
-  return studio.savedOnce ? 'studio.saved' : 'studio.unchanged';
+  if (!studio.savedOnce) return 'studio.unchanged';
+  return studio.inUse ? 'studio.saved' : 'themes.savedUnused';
 }
 
 /** Undo, redo, reset and the explicit save, with the state of the draft in words. */
@@ -46,15 +47,7 @@ export function StudioFooter({ studio }: { studio: Studio }) {
       >
         {t(status(studio))}
       </p>
-      <Button
-        type="button"
-        className="pointer-coarse:h-11"
-        disabled={!studio.dirty || studio.busy !== null || studio.problems.length > 0}
-        onClick={() => void studio.save()}
-      >
-        {studio.busy === 'save' && <Spinner data-icon="inline-start" />}
-        {t('studio.save')}
-      </Button>
+      <StudioSave studio={studio} />
     </div>
   );
 }

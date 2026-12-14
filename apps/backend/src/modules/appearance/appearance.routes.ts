@@ -45,12 +45,31 @@ export function registerAppearanceRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  registerRoute(app, routes.read, () => ({ appearance: appearance.get() }));
+  /** The look every screen shows, and which theme it comes from. */
+  const view = () => {
+    const { activeThemeId, themes } = appearance.state();
+    const current = { appearance: appearance.effective() };
+    if (activeThemeId === null) return current;
+    const name = themes.find((theme) => theme.id === activeThemeId)?.name;
+    const activeTheme = name === undefined ? { id: activeThemeId } : { id: activeThemeId, name };
+    return { ...current, personalization: { activeTheme } };
+  };
+  /**
+   * Writing from the editor in Settings replaces what is on screen with the own look, and leaves
+   * whatever theme was in use. The old picture file goes with the look that referred to it.
+   */
+  const adoptOwn = async (next: Appearance) => {
+    const previous = appearance.get().image?.name;
+    appearance.save({ own: next, activeThemeId: null });
+    if (previous && previous !== next.image?.name) await background?.remove();
+  };
+
+  registerRoute(app, routes.read, view);
 
   registerRoute(app, routes.save, async ({ body, request, reply }) => {
     const parsed = parseAppearance(body);
     if (!parsed) return reply.code(400).send(errorBody('invalid-data'));
-    const stored = appearance.get();
+    const stored = appearance.effective();
     let next = parsed;
     if (parsed.image) {
       // The file facts are measured by the server; a client may only change how it is shown.
@@ -64,7 +83,7 @@ export function registerAppearanceRoutes(
       return reply.code(400).send(errorBody('invalid-data'));
     }
     if (contrastProblems(next).length > 0) return reply.code(422).send(contrastBody(next));
-    appearance.set(next);
+    await adoptOwn(next);
     audit.record({
       actor: await actor(request.headers),
       action: 'appearance-update',
@@ -72,7 +91,7 @@ export function registerAppearanceRoutes(
       detail: summary(next),
       ipAddress: request.ip,
     });
-    return { appearance: appearance.get() };
+    return view();
   });
 
   registerRoute(app, routes.reset, async ({ request }) => {
@@ -84,7 +103,7 @@ export function registerAppearanceRoutes(
       result: 'ok',
       ipAddress: request.ip,
     });
-    return { appearance: appearance.get() };
+    return view();
   });
 
   // Encapsulated: the raw-bytes parser and the size limit apply to the picture routes only.
@@ -108,7 +127,7 @@ export function registerAppearanceRoutes(
               .send(errorBody(error.code));
           throw error;
         }
-        const current = appearance.get();
+        const current = appearance.effective();
         const image = {
           name: processed.name,
           dim: current.image?.dim ?? 40,
@@ -125,7 +144,7 @@ export function registerAppearanceRoutes(
           next.image = { ...next.image!, dim: next.image!.dim + IMAGE_DIM_STEP };
         if (contrastProblems(next).length > 0) return reply.code(422).send(contrastBody(next));
         await background.write(processed.data);
-        appearance.set(next);
+        appearance.save({ own: next, activeThemeId: null });
         audit.record({
           actor: await actor(request.headers),
           action: 'appearance-update',
@@ -133,15 +152,15 @@ export function registerAppearanceRoutes(
           detail: `image:set ${Math.round(processed.bytes / 1024)}KB`,
           ipAddress: request.ip,
         });
-        return { appearance: appearance.get() };
+        return view();
       },
       { bodyLimit: IMAGE_MAX_BYTES },
     );
 
     registerRoute(scope, routes.removeBackground, async ({ request }) => {
-      const current = appearance.get();
+      const current = appearance.effective();
       if (current.image) {
-        appearance.set({ ...current, image: null });
+        await adoptOwn({ ...current, image: null });
         audit.record({
           actor: await actor(request.headers),
           action: 'appearance-update',
@@ -149,9 +168,8 @@ export function registerAppearanceRoutes(
           detail: 'image:removed',
           ipAddress: request.ip,
         });
-      }
-      await background?.remove();
-      return { appearance: appearance.get() };
+      } else await background?.remove();
+      return view();
     });
 
     registerRoute(scope, routes.background, async ({ params, reply }) => {

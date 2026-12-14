@@ -3,6 +3,8 @@ export * from './agent-checks.js';
 export * from './agent-capacity.js';
 export * from './appearance.js';
 export * from './appearance-theme.js';
+export * from './appearance-catalog.js';
+export * from './appearance-file.js';
 export * from './appearance-state.js';
 export * from './audit.js';
 export * from './check-addresses.js';

@@ -477,6 +477,13 @@
       "when": 1797254751881,
       "tag": "0067_ordinary_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1797254774688,
+      "tag": "0068_tan_iron_fist",
+      "breakpoints": true
     }
   ]
 }

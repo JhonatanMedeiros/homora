@@ -1,93 +1,12 @@
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import sharp from 'sharp';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import {
-  DEFAULT_APPEARANCE,
-  DEFAULT_THEME_SETTINGS,
-  type AppearanceStudio,
-  type AssetFacts,
-  type ThemeSettings,
-} from '@homora/shared';
-import { createApp } from '../../app.js';
-import { createTestSession } from '../../test-support/test-auth.js';
+import { DEFAULT_APPEARANCE, DEFAULT_THEME_SETTINGS, type AppearanceStudio } from '@homora/shared';
 import { createAssetStore } from './asset-store.js';
 import { processBackgroundImage } from './background-image.js';
-
-const dirs: string[] = [];
-afterEach(async () => {
-  vi.useRealTimers();
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
-const picture = (color: string) =>
-  sharp({ create: { width: 64, height: 48, channels: 3, background: color } })
-    .png()
-    .toBuffer();
-
-async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), 'homora-studio-'));
-  dirs.push(dir);
-  const backgroundPath = join(dir, 'homora.sqlite.background');
-  const assetsPath = join(dir, 'homora.sqlite.assets');
-  const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
-  const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
-    backgroundPath,
-    assetsPath,
-  });
-  const headers = { origin: 'http://localhost:5173', cookie };
-  const studio = async () =>
-    (
-      await app.inject({ method: 'GET', url: '/api/appearance/studio', headers })
-    ).json<AppearanceStudio>();
-  const change = (revision: number, settings: ThemeSettings) =>
-    app.inject({
-      method: 'POST',
-      url: '/api/appearance/changes',
-      headers,
-      payload: { revision, operations: [{ type: 'set-own', settings }] },
-    });
-  const stage = async (color: string) =>
-    app.inject({
-      method: 'POST',
-      url: '/api/appearance/assets/wallpapers',
-      headers: { ...headers, 'content-type': 'image/png' },
-      payload: await picture(color),
-    });
-  const stagedId = async (color: string) =>
-    (await stage(color)).json<{ asset: AssetFacts }>().asset.id;
-  const served = async (id: string) =>
-    (await app.inject({ method: 'GET', url: `/api/appearance/background/${id}.webp`, headers }))
-      .statusCode;
-  const legacyUpload = async (color: string) =>
-    app.inject({
-      method: 'PUT',
-      url: '/api/appearance/background',
-      headers: { ...headers, 'content-type': 'image/png' },
-      payload: await picture(color),
-    });
-  return {
-    app,
-    headers,
-    database,
-    backgroundPath,
-    assetsPath,
-    studio,
-    change,
-    stage,
-    stagedId,
-    served,
-    legacyUpload,
-  };
-}
-
-const withWallpaper = (asset: string, dim = 80): ThemeSettings => ({
-  ...DEFAULT_THEME_SETTINGS,
-  wallpaper: { asset, position: 'fill', dim },
-});
+import { dirs, picture, setup, withWallpaper } from './studio.test-support.js';
 
 describe('theme studio API', () => {
   it('requires a session', async () => {
@@ -113,7 +32,12 @@ describe('theme studio API', () => {
   it('saves a change and refuses one made on an older revision', async () => {
     const { studio, change } = await setup();
     const before = await studio();
-    expect(before).toEqual({ revision: 0, state: { own: DEFAULT_THEME_SETTINGS }, assets: [] });
+    expect(before).toEqual({
+      revision: 0,
+      state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [] },
+      assets: [],
+      themesWithCss: [],
+    });
     const next = { ...DEFAULT_THEME_SETTINGS, surface: 'cool' as const, radius: 'round' as const };
     const saved = await change(before.revision, next);
     expect(saved.statusCode).toBe(200);
@@ -142,7 +66,7 @@ describe('theme studio API', () => {
     expect(unreadable.statusCode).toBe(422);
     expect(unreadable.json()).toMatchObject({
       code: 'appearance-contrast',
-      issues: [{ target: 'default' }],
+      issues: [{ themeId: null }],
     });
     const missing = await change(0, withWallpaper('c'.repeat(32)));
     expect(missing.statusCode).toBe(422);
