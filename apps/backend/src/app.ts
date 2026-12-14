@@ -197,7 +197,7 @@ export function createApp(
   registerAppearanceModule(app, { ...shared, backgroundPath: options.backgroundPath });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
-  registerInventoryModule(app, shared);
+  registerInventoryModule(app, { ...shared, connections, events: runtime.events });
   registerPagesModule(app, {
     ...shared,
     readDockerState: dockerState.read,

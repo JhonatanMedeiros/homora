@@ -5,8 +5,11 @@ import { categoryName } from './labels';
 import { assetPath } from './paths';
 import { whereabouts } from './where';
 import { AssetBadges } from './asset-badges';
+import { AvailabilityLine } from './availability';
+import { useAvailability } from './use-availability';
 
 export function AssetList({ items }: { items: readonly AssetSummary[] }) {
+  const availability = useAvailability();
   return (
     <ul aria-label={t('inventory.view.items')} className="flex flex-col gap-2">
       {items.map((item) => (
@@ -30,6 +33,7 @@ export function AssetList({ items }: { items: readonly AssetSummary[] }) {
               .filter(Boolean)
               .join(' · ')}
           </p>
+          <AvailabilityLine item={availability.get(item.uid)} />
         </li>
       ))}
     </ul>

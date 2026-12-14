@@ -204,7 +204,8 @@ export const inventorySourceLinks = sqliteTable(
     assetId: integer('asset_id')
       .notNull()
       .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
-    provider: text('provider', { enum: ['proxmox', 'beszel'] }).notNull(),
+    /** The integration type of the connection, kept to explain where the data came from. */
+    provider: text('provider').notNull(),
     connectionId: integer('connection_id')
       .notNull()
       .references(() => integrationInstances.id, { onDelete: 'cascade' }),

@@ -2,20 +2,11 @@ import { Button } from '@homora/ui/button';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n';
-import { CategoriesView } from './categories';
-import { InventoryHome } from './home';
-import { LocationsView } from './locations-view';
+import { LISTS, type ListName } from './list-views';
 import { newAssetPath } from './paths';
-import { RacksView } from './racks-view';
 import { InventoryTabs } from './tabs';
 
-const LISTS = {
-  items: InventoryHome,
-  categories: CategoriesView,
-  locations: LocationsView,
-  racks: RacksView,
-};
-export type ListName = keyof typeof LISTS;
+export type { ListName };
 
 /** The views behind the inventory tabs. */
 export function ListScreen({ view }: { view: ListName }) {

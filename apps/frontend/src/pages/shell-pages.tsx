@@ -12,6 +12,11 @@ import { useShell } from '@/pages/shell-context';
 import { isPlaygroundMode, routeId } from '@/pages/route-id';
 
 /** What each shell route shows; the rarely used pages load when first opened. */
+const LinkedInventory = lazy(() =>
+  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+    default: module.LinkedInventory,
+  })),
+);
 const InventoryPage = lazy(() =>
   import('@/pages/inventory-page').then((module) => ({ default: module.InventoryPage })),
 );
@@ -91,15 +96,22 @@ export function ServiceDetailRoute() {
   const { data, navigate } = useShell();
   const id = routeId(useParams().id) ?? 0;
   return (
-    <ServiceDetailPage
-      key={id}
-      id={id}
-      services={data.services}
-      loaded={data.loaded}
-      statuses={data.statuses}
-      blockedIds={data.blockedIds}
-      navigate={navigate}
-    />
+    <div className="flex flex-col gap-5">
+      <ServiceDetailPage
+        key={id}
+        id={id}
+        services={data.services}
+        loaded={data.loaded}
+        statuses={data.statuses}
+        blockedIds={data.blockedIds}
+        navigate={navigate}
+      />
+      {data.loaded && id > 0 ? (
+        <Suspense fallback={null}>
+          <LinkedInventory serviceId={id} />
+        </Suspense>
+      ) : null}
+    </div>
   );
 }
 

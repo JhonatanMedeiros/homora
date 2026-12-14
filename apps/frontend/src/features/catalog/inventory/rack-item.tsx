@@ -3,6 +3,8 @@ import { GripVertical } from 'lucide-react';
 import { Link } from 'react-router';
 import type { RackDetail, RackItem } from '@homora/contracts';
 import { t } from '@/i18n';
+import { AvailabilityLine } from './availability';
+import { useAvailability } from './use-availability';
 import { PlaceDialog } from './place-dialog';
 import { unitsLabel } from './placement';
 import { assetPath } from './paths';
@@ -16,6 +18,7 @@ type Props = {
 };
 
 export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
+  const availability = useAvailability().get(item.assetUid);
   const units = unitsLabel(item.startU, item.heightU);
   return (
     <div className="flex h-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-secondary px-2 py-1 text-secondary-foreground">
@@ -45,6 +48,7 @@ export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
         <span className="block text-sm text-muted-foreground">
           {[units, item.manufacturer, item.model].filter(Boolean).join(' · ')}
         </span>
+        <AvailabilityLine item={availability} />
       </div>
       <div className="flex flex-wrap gap-2">
         <PlaceDialog
