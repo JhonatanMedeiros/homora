@@ -6,7 +6,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/* A preview box (`data-preview`) shows its own theme, whatever the page around it uses. */
+@custom-variant dark (&:is(.dark *, [data-preview='dark'] *):not(:where([data-preview='light'] *)));
 
 /*
  * Lamplight: a house at night. Warm neutral surfaces separated by 1px lines,
@@ -15,17 +16,18 @@
  * ring, always with text. `--primary` is a fill; `--accent-text` is the ember
  * variant that holds contrast as text or icon on the page background.
  */
-:root {
-  --radius: var(--homora-radius-md);
+:root,
+[data-preview] {
+  --radius: var(--ap-radius, var(--homora-radius-md));
   /* Corner radius of service cards: a hook for custom CSS (same as the default `rounded-md`). */
   --radius-card: var(--radius);
-  --background: var(--homora-background);
+  --background: var(--ap-background-light, var(--homora-background));
   --foreground: var(--homora-ink);
-  --card-base: var(--homora-card);
+  --card-base: var(--ap-card-light, var(--homora-card));
   --card: color-mix(in srgb, var(--card-base) calc(var(--ap-card-opacity, 1) * 100%), transparent);
   --page-background: var(--ap-page-background-light, none);
   --card-foreground: oklch(0.2 0.01 60);
-  --popover: var(--homora-card);
+  --popover: var(--ap-card-light, var(--homora-card));
   --popover-foreground: oklch(0.2 0.01 60);
   --primary: var(--ap-primary-light, var(--homora-ember));
   --primary-foreground: var(--ap-primary-foreground-light, var(--homora-on-ember));
@@ -48,7 +50,7 @@
   --link-violet: oklch(0.5 0.15 300);
   --link-pink: oklch(0.5 0.17 355);
   --link-teal: oklch(0.45 0.09 190);
-  --border: var(--homora-border);
+  --border: var(--ap-border-light, var(--homora-border));
   --input: oklch(0.78 0.01 75);
   --ring: var(--ap-ring-light, oklch(0.62 0.16 55));
   --sidebar: oklch(0.97 0.005 80);
@@ -57,18 +59,19 @@
   --sidebar-primary-foreground: var(--ap-primary-foreground-light, var(--homora-on-ember));
   --sidebar-accent: oklch(0.935 0.01 75);
   --sidebar-accent-foreground: oklch(0.2 0.01 60);
-  --sidebar-border: var(--homora-border);
+  --sidebar-border: var(--ap-border-light, var(--homora-border));
   --sidebar-ring: var(--ap-ring-light, oklch(0.62 0.16 55));
   color-scheme: light;
 }
 
-.dark {
-  --background: var(--homora-background);
+.dark,
+[data-preview='dark'] {
+  --background: var(--ap-background-dark, var(--homora-background));
   --foreground: var(--homora-ink);
-  --card-base: var(--homora-card);
+  --card-base: var(--ap-card-dark, var(--homora-card));
   --page-background: var(--ap-page-background-dark, none);
   --card-foreground: oklch(0.95 0.006 80);
-  --popover: oklch(0.22 0.007 60);
+  --popover: var(--ap-card-dark, oklch(0.22 0.007 60));
   --popover-foreground: oklch(0.95 0.006 80);
   --primary: var(--ap-primary-dark, var(--homora-ember));
   --primary-foreground: var(--ap-primary-foreground-dark, var(--homora-on-ember));
@@ -90,7 +93,7 @@
   --link-violet: oklch(0.76 0.12 300);
   --link-pink: oklch(0.78 0.12 355);
   --link-teal: oklch(0.78 0.1 190);
-  --border: var(--homora-border);
+  --border: var(--ap-border-dark, var(--homora-border));
   --input: oklch(0.4 0.008 60);
   --ring: var(--ap-ring-dark, var(--homora-ember));
   --sidebar: oklch(0.185 0.006 60);
@@ -99,13 +102,14 @@
   --sidebar-primary-foreground: var(--ap-primary-foreground-dark, var(--homora-on-ember));
   --sidebar-accent: oklch(0.255 0.008 60);
   --sidebar-accent-foreground: oklch(0.97 0.006 80);
-  --sidebar-border: oklch(0.27 0.006 60);
+  --sidebar-border: var(--ap-border-dark, oklch(0.27 0.006 60));
   --sidebar-ring: var(--ap-ring-dark, var(--homora-ember));
   color-scheme: dark;
 }
 
 /* The optional linear style changes web geometry without changing shared color roles. */
-:root[data-interface-style='linear'] {
+:root[data-interface-style='linear'],
+:root[data-interface-style='linear'] [data-preview] {
   --radius: 5px;
   --radius-card: 0px;
   --interface-radius: 0px;
@@ -186,6 +190,39 @@
 [data-appearance-background] [data-slot='sidebar-inset'] {
   background-color: transparent;
 }
+/* Spacing inside and between cards. Unlayered so it wins over the utility classes; controls
+   keep their size, so touch targets do not change. */
+[data-appearance-spacing='compact'] [data-homora='service-card'] {
+  gap: 0.375rem;
+  padding: 0.625rem;
+}
+[data-appearance-spacing='compact'] [data-homora='service-card'][data-layout='list'] {
+  padding-block: 0.25rem;
+}
+[data-appearance-spacing='compact'] [data-homora='service-grid'] {
+  gap: 0.375rem;
+}
+[data-appearance-spacing='relaxed'] [data-homora='service-card'] {
+  gap: 1rem;
+  padding: 1.25rem;
+}
+[data-appearance-spacing='relaxed'] [data-homora='service-card'][data-layout='list'] {
+  padding: 0.75rem 1rem;
+}
+[data-appearance-spacing='relaxed'] [data-homora='service-grid'] {
+  gap: 1rem;
+}
+
+/* The page background of a preview box, as `body` paints it for the whole page. */
+[data-preview] {
+  background-color: var(--background);
+  background-image: var(--page-background, none);
+  background-size: var(--ap-page-size, auto);
+  background-repeat: var(--ap-page-repeat, repeat);
+  background-position: center;
+  color: var(--foreground);
+}
+
 /* Unlayered on purpose: it must win over the utility class on the card. */
 .service-surface {
   border-radius: var(--radius-card);

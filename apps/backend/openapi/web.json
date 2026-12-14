@@ -17268,13 +17268,76 @@
                         },
                         "background": {
                           "type": "string",
-                          "enum": ["flat", "dusk", "ember-glow", "forest", "ocean", "sand-light"]
+                          "enum": [
+                            "flat",
+                            "dusk",
+                            "ember-glow",
+                            "forest",
+                            "ocean",
+                            "sand-light",
+                            "custom"
+                          ]
                         },
                         "cardOpacity": {
                           "type": "number"
                         },
                         "blur": {
                           "type": "boolean"
+                        },
+                        "customBackground": {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "dark": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        },
+                        "surface": {
+                          "type": "string",
+                          "enum": ["cool", "warm", "moss", "plum", "black"]
+                        },
+                        "border": {
+                          "type": "string",
+                          "enum": ["subtle", "strong"]
+                        },
+                        "radius": {
+                          "type": "string",
+                          "enum": ["none", "small", "large", "round"]
+                        },
+                        "spacing": {
+                          "type": "string",
+                          "enum": ["compact", "relaxed"]
+                        },
+                        "blurStrength": {
+                          "type": "string",
+                          "enum": ["soft", "strong"]
                         },
                         "image": {
                           "anyOf": [
@@ -17426,13 +17489,76 @@
                         },
                         "background": {
                           "type": "string",
-                          "enum": ["flat", "dusk", "ember-glow", "forest", "ocean", "sand-light"]
+                          "enum": [
+                            "flat",
+                            "dusk",
+                            "ember-glow",
+                            "forest",
+                            "ocean",
+                            "sand-light",
+                            "custom"
+                          ]
                         },
                         "cardOpacity": {
                           "type": "number"
                         },
                         "blur": {
                           "type": "boolean"
+                        },
+                        "customBackground": {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "dark": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        },
+                        "surface": {
+                          "type": "string",
+                          "enum": ["cool", "warm", "moss", "plum", "black"]
+                        },
+                        "border": {
+                          "type": "string",
+                          "enum": ["subtle", "strong"]
+                        },
+                        "radius": {
+                          "type": "string",
+                          "enum": ["none", "small", "large", "round"]
+                        },
+                        "spacing": {
+                          "type": "string",
+                          "enum": ["compact", "relaxed"]
+                        },
+                        "blurStrength": {
+                          "type": "string",
+                          "enum": ["soft", "strong"]
                         },
                         "image": {
                           "anyOf": [
@@ -17584,13 +17710,76 @@
                         },
                         "background": {
                           "type": "string",
-                          "enum": ["flat", "dusk", "ember-glow", "forest", "ocean", "sand-light"]
+                          "enum": [
+                            "flat",
+                            "dusk",
+                            "ember-glow",
+                            "forest",
+                            "ocean",
+                            "sand-light",
+                            "custom"
+                          ]
                         },
                         "cardOpacity": {
                           "type": "number"
                         },
                         "blur": {
                           "type": "boolean"
+                        },
+                        "customBackground": {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "dark": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        },
+                        "surface": {
+                          "type": "string",
+                          "enum": ["cool", "warm", "moss", "plum", "black"]
+                        },
+                        "border": {
+                          "type": "string",
+                          "enum": ["subtle", "strong"]
+                        },
+                        "radius": {
+                          "type": "string",
+                          "enum": ["none", "small", "large", "round"]
+                        },
+                        "spacing": {
+                          "type": "string",
+                          "enum": ["compact", "relaxed"]
+                        },
+                        "blurStrength": {
+                          "type": "string",
+                          "enum": ["soft", "strong"]
                         },
                         "image": {
                           "anyOf": [
@@ -17744,13 +17933,76 @@
                         },
                         "background": {
                           "type": "string",
-                          "enum": ["flat", "dusk", "ember-glow", "forest", "ocean", "sand-light"]
+                          "enum": [
+                            "flat",
+                            "dusk",
+                            "ember-glow",
+                            "forest",
+                            "ocean",
+                            "sand-light",
+                            "custom"
+                          ]
                         },
                         "cardOpacity": {
                           "type": "number"
                         },
                         "blur": {
                           "type": "boolean"
+                        },
+                        "customBackground": {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "dark": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        },
+                        "surface": {
+                          "type": "string",
+                          "enum": ["cool", "warm", "moss", "plum", "black"]
+                        },
+                        "border": {
+                          "type": "string",
+                          "enum": ["subtle", "strong"]
+                        },
+                        "radius": {
+                          "type": "string",
+                          "enum": ["none", "small", "large", "round"]
+                        },
+                        "spacing": {
+                          "type": "string",
+                          "enum": ["compact", "relaxed"]
+                        },
+                        "blurStrength": {
+                          "type": "string",
+                          "enum": ["soft", "strong"]
                         },
                         "image": {
                           "anyOf": [
@@ -17902,13 +18154,76 @@
                         },
                         "background": {
                           "type": "string",
-                          "enum": ["flat", "dusk", "ember-glow", "forest", "ocean", "sand-light"]
+                          "enum": [
+                            "flat",
+                            "dusk",
+                            "ember-glow",
+                            "forest",
+                            "ocean",
+                            "sand-light",
+                            "custom"
+                          ]
                         },
                         "cardOpacity": {
                           "type": "number"
                         },
                         "blur": {
                           "type": "boolean"
+                        },
+                        "customBackground": {
+                          "type": "object",
+                          "properties": {
+                            "light": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "dark": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": ["light", "dark"],
+                          "additionalProperties": false
+                        },
+                        "surface": {
+                          "type": "string",
+                          "enum": ["cool", "warm", "moss", "plum", "black"]
+                        },
+                        "border": {
+                          "type": "string",
+                          "enum": ["subtle", "strong"]
+                        },
+                        "radius": {
+                          "type": "string",
+                          "enum": ["none", "small", "large", "round"]
+                        },
+                        "spacing": {
+                          "type": "string",
+                          "enum": ["compact", "relaxed"]
+                        },
+                        "blurStrength": {
+                          "type": "string",
+                          "enum": ["soft", "strong"]
                         },
                         "image": {
                           "anyOf": [
@@ -17972,6 +18287,571 @@
                     }
                   },
                   "required": ["appearance"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appearance/studio": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "number"
+                    },
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "own": {
+                          "type": "object",
+                          "properties": {
+                            "accent": {
+                              "type": "string",
+                              "enum": ["ember", "moss", "sky", "rose", "violet", "slate", "custom"]
+                            },
+                            "customAccent": {
+                              "type": ["string", "null"]
+                            },
+                            "background": {
+                              "type": "string",
+                              "enum": [
+                                "flat",
+                                "dusk",
+                                "ember-glow",
+                                "forest",
+                                "ocean",
+                                "sand-light",
+                                "custom"
+                              ]
+                            },
+                            "cardOpacity": {
+                              "type": "number"
+                            },
+                            "blur": {
+                              "type": "boolean"
+                            },
+                            "customBackground": {
+                              "type": "object",
+                              "properties": {
+                                "light": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "dark": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "required": ["light", "dark"],
+                              "additionalProperties": false
+                            },
+                            "surface": {
+                              "type": "string",
+                              "enum": ["cool", "warm", "moss", "plum", "black"]
+                            },
+                            "border": {
+                              "type": "string",
+                              "enum": ["subtle", "strong"]
+                            },
+                            "radius": {
+                              "type": "string",
+                              "enum": ["none", "small", "large", "round"]
+                            },
+                            "spacing": {
+                              "type": "string",
+                              "enum": ["compact", "relaxed"]
+                            },
+                            "blurStrength": {
+                              "type": "string",
+                              "enum": ["soft", "strong"]
+                            },
+                            "wallpaper": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "asset": {
+                                      "type": "string"
+                                    },
+                                    "position": {
+                                      "type": "string",
+                                      "enum": ["fill", "fit", "tile"]
+                                    },
+                                    "dim": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": ["asset", "position", "dim"],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "accent",
+                            "customAccent",
+                            "background",
+                            "cardOpacity",
+                            "blur",
+                            "wallpaper"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["own"],
+                      "additionalProperties": false
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "average": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "bytes": {
+                            "type": "number"
+                          },
+                          "originalBytes": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["id", "average", "width", "height", "bytes", "originalBytes"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["revision", "state", "assets"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appearance/changes": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "number"
+                    },
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "own": {
+                          "type": "object",
+                          "properties": {
+                            "accent": {
+                              "type": "string",
+                              "enum": ["ember", "moss", "sky", "rose", "violet", "slate", "custom"]
+                            },
+                            "customAccent": {
+                              "type": ["string", "null"]
+                            },
+                            "background": {
+                              "type": "string",
+                              "enum": [
+                                "flat",
+                                "dusk",
+                                "ember-glow",
+                                "forest",
+                                "ocean",
+                                "sand-light",
+                                "custom"
+                              ]
+                            },
+                            "cardOpacity": {
+                              "type": "number"
+                            },
+                            "blur": {
+                              "type": "boolean"
+                            },
+                            "customBackground": {
+                              "type": "object",
+                              "properties": {
+                                "light": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "dark": {
+                                  "type": "array",
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ],
+                                  "items": false,
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "required": ["light", "dark"],
+                              "additionalProperties": false
+                            },
+                            "surface": {
+                              "type": "string",
+                              "enum": ["cool", "warm", "moss", "plum", "black"]
+                            },
+                            "border": {
+                              "type": "string",
+                              "enum": ["subtle", "strong"]
+                            },
+                            "radius": {
+                              "type": "string",
+                              "enum": ["none", "small", "large", "round"]
+                            },
+                            "spacing": {
+                              "type": "string",
+                              "enum": ["compact", "relaxed"]
+                            },
+                            "blurStrength": {
+                              "type": "string",
+                              "enum": ["soft", "strong"]
+                            },
+                            "wallpaper": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "asset": {
+                                      "type": "string"
+                                    },
+                                    "position": {
+                                      "type": "string",
+                                      "enum": ["fill", "fit", "tile"]
+                                    },
+                                    "dim": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": ["asset", "position", "dim"],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "accent",
+                            "customAccent",
+                            "background",
+                            "cardOpacity",
+                            "blur",
+                            "wallpaper"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["own"],
+                      "additionalProperties": false
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "average": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "bytes": {
+                            "type": "number"
+                          },
+                          "originalBytes": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["id", "average", "width", "height", "bytes", "originalBytes"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["revision", "state", "assets"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appearance/assets/wallpapers": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "asset": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "average": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "originalBytes": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["id", "average", "width", "height", "bytes", "originalBytes"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["asset"],
                   "additionalProperties": false
                 }
               }

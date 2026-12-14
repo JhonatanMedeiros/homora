@@ -2,10 +2,17 @@ import { z } from 'zod';
 import {
   ACCENT_IDS,
   APPEARANCE_VERSION,
-  BACKGROUND_IDS,
+  BACKGROUND_CHOICES,
+  BLUR_STRENGTHS,
+  BORDER_STRENGTHS,
+  CORNER_RADII,
   IMAGE_POSITIONS,
   ONBOARDING_STEPS,
+  SPACINGS,
+  SURFACE_TONES,
   type Appearance,
+  type AppearanceStudio,
+  type AssetFacts,
   type OnboardingState,
 } from '@homora/shared';
 import {
@@ -18,26 +25,62 @@ import {
 } from '@homora/widgets';
 import { shaped } from './common.js';
 
+const stops = z.tuple([z.string(), z.string()]);
+
+/** The visual choices an appearance and a theme have in common. */
+const visualShape = {
+  accent: z.enum([...ACCENT_IDS, 'custom']),
+  customAccent: z.string().nullable(),
+  background: z.enum(BACKGROUND_CHOICES),
+  cardOpacity: z.number(),
+  blur: z.boolean(),
+  customBackground: z.object({ light: stops, dark: stops }).optional(),
+  surface: z.enum(SURFACE_TONES).exclude(['default']).optional(),
+  border: z.enum(BORDER_STRENGTHS).exclude(['default']).optional(),
+  radius: z.enum(CORNER_RADII).exclude(['default']).optional(),
+  spacing: z.enum(SPACINGS).exclude(['default']).optional(),
+  blurStrength: z.enum(BLUR_STRENGTHS).exclude(['default']).optional(),
+};
+
+const assetFactsShape = {
+  average: z.string(),
+  width: z.number(),
+  height: z.number(),
+  bytes: z.number(),
+  originalBytes: z.number(),
+};
+
 export const appearanceSchema = shaped<Appearance>()(
   z.object({
     version: z.literal(APPEARANCE_VERSION),
-    accent: z.enum([...ACCENT_IDS, 'custom']),
-    customAccent: z.string().nullable(),
-    background: z.enum(BACKGROUND_IDS),
-    cardOpacity: z.number(),
-    blur: z.boolean(),
+    ...visualShape,
     image: z
       .object({
         name: z.string(),
         dim: z.number(),
         position: z.enum(IMAGE_POSITIONS),
-        average: z.string(),
-        width: z.number(),
-        height: z.number(),
-        bytes: z.number(),
-        originalBytes: z.number(),
+        ...assetFactsShape,
       })
       .nullable(),
+  }),
+);
+
+export const assetFactsSchema = shaped<AssetFacts>()(
+  z.object({ id: z.string(), ...assetFactsShape }),
+);
+
+const themeSettings = z.object({
+  ...visualShape,
+  wallpaper: z
+    .object({ asset: z.string(), position: z.enum(IMAGE_POSITIONS), dim: z.number() })
+    .nullable(),
+});
+
+export const appearanceStudioSchema = shaped<AppearanceStudio>()(
+  z.object({
+    revision: z.number(),
+    state: z.object({ own: themeSettings }),
+    assets: z.array(assetFactsSchema),
   }),
 );
 

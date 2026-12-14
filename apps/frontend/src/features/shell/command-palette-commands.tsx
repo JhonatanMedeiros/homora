@@ -3,6 +3,7 @@ import {
   LayoutGrid,
   LayoutList,
   Moon,
+  Palette,
   Plus,
   Rows3,
   Search,
@@ -17,6 +18,7 @@ import { navItems, navPath } from './app-nav';
 import { chordFor } from './shortcuts';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
+import { openThemeStudio } from '@/features/settings/studio/studio-store';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
 import { t } from '@/i18n';
@@ -152,6 +154,12 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               <Moon />
               {t('palette.theme')}
             </CommandItem>
+            {!isPlaygroundMode() && (
+              <CommandItem onSelect={() => run(openThemeStudio)}>
+                <Palette />
+                {t('studio.open')}
+              </CommandItem>
+            )}
           </CommandGroup>
         </>
       )}

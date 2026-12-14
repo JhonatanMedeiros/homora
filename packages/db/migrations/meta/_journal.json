@@ -470,6 +470,13 @@
       "when": 1797209412504,
       "tag": "0066_vengeful_madelyne_pryor",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1797254751881,
+      "tag": "0067_ordinary_nova",
+      "breakpoints": true
     }
   ]
 }

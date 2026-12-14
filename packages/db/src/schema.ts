@@ -7,3 +7,4 @@ export * from './capacity-schema.js';
 export * from './heartbeat-schema.js';
 export * from './alert-schema.js';
 export * from './knowledge-schema.js';
+export * from './appearance-schema.js';

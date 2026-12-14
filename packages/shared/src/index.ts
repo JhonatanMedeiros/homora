@@ -2,6 +2,8 @@ export * from './agents.js';
 export * from './agent-checks.js';
 export * from './agent-capacity.js';
 export * from './appearance.js';
+export * from './appearance-theme.js';
+export * from './appearance-state.js';
 export * from './audit.js';
 export * from './check-addresses.js';
 export * from './capacity.js';

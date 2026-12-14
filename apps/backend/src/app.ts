@@ -65,6 +65,7 @@ export function createApp(
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
     backgroundPath?: string;
+    assetsPath?: string;
     developmentMocks?: boolean;
     /** The OIDC provider defined by the environment, if any (ADR 0032). */
     oidc?: OidcConfig;
@@ -193,7 +194,11 @@ export function createApp(
   });
   registerNotificationsModule(app, shared);
   registerOnboardingRoutes(app, createOnboarding(sqlite));
-  registerAppearanceModule(app, { ...shared, backgroundPath: options.backgroundPath });
+  registerAppearanceModule(app, {
+    ...shared,
+    backgroundPath: options.backgroundPath,
+    assetsPath: options.assetsPath,
+  });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
   registerPagesModule(app, {

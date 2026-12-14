@@ -1,8 +1,10 @@
 import { z } from 'zod';
-import { SKIPPABLE_STEPS, type Appearance } from '@homora/shared';
+import { SKIPPABLE_STEPS, type Appearance, type AssetFacts } from '@homora/shared';
 import { okResponse, shaped } from './common.js';
 import {
   appearanceSchema,
+  appearanceStudioSchema,
+  assetFactsSchema,
   onboardingStateSchema,
   weatherGeocodeSchema,
   weatherObservationSchema,
@@ -23,6 +25,7 @@ export type CustomCss = {
 export type ReleaseNotes = { feed: string; demo: boolean };
 
 const appearanceView = shaped<AppearanceView>()(z.object({ appearance: appearanceSchema }));
+const stagedAsset = shaped<{ asset: AssetFacts }>()(z.object({ asset: assetFactsSchema }));
 const customCss = shaped<CustomCss>()(
   z.object({ css: z.string(), enabled: z.boolean(), bytes: z.number(), version: z.string() }),
 );
@@ -69,6 +72,36 @@ export const appearance = {
     path: '/api/appearance/background',
     access: 'session',
     response: appearanceView,
+  }),
+  /** Everything the Theme Studio edits, with the revision a save has to name. */
+  studio: defineRoute({
+    method: 'GET',
+    path: '/api/appearance/studio',
+    access: 'session',
+    response: appearanceStudioSchema,
+  }),
+  /** All the changes of one save, applied together or not at all. */
+  changes: defineRoute({
+    method: 'POST',
+    path: '/api/appearance/changes',
+    access: 'session',
+    body: z.unknown(),
+    response: appearanceStudioSchema,
+    errors: ['appearance-contrast', 'appearance-stale', 'appearance-asset-missing'],
+  }),
+  /** The raw bytes of a picture, kept aside until a save refers to it. */
+  stageWallpaper: defineRoute({
+    method: 'POST',
+    path: '/api/appearance/assets/wallpapers',
+    access: 'session',
+    response: stagedAsset,
+    errors: [
+      'image-too-large',
+      'image-unsupported',
+      'image-animated',
+      'image-invalid',
+      'image-storage-unavailable',
+    ],
   }),
   /** The picture itself (image/webp); its name changes with every upload. */
   background: defineRoute({

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -173,6 +173,34 @@ test('an existing picture next to the target is never overwritten or deleted', a
     });
     assert.notEqual(result.status, 0);
     assert.equal(await readFile(`${target}.background`, 'utf8'), 'previous');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+const runBackup = (from, to) =>
+  spawnSync(process.execPath, ['scripts/backup.mjs', from, to], { encoding: 'utf8' });
+
+test('copies every uploaded asset, and restores them into a fresh installation', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-assets-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    new DatabaseSync(source).close();
+    const name = `${'a'.repeat(32)}.webp`;
+    await mkdir(`${source}.assets`);
+    await writeFile(join(`${source}.assets`, name), 'picture');
+    await writeFile(join(`${source}.assets`, `${name}.0a1b.tmp`), 'partial upload');
+    const target = join(dir, 'backup.sqlite');
+    const restored = join(dir, 'fresh', 'homora.sqlite');
+    assert.equal(runBackup(source, target).status, 0);
+    assert.equal(runBackup(target, restored).status, 0);
+    assert.deepEqual(await readdir(`${restored}.assets`), [name]);
+    assert.equal(await readFile(join(`${restored}.assets`, name), 'utf8'), 'picture');
+    // A directory left from something else is never written into, and nothing is left half done.
+    const occupied = join(dir, 'occupied.sqlite');
+    await mkdir(`${occupied}.assets`);
+    assert.notEqual(runBackup(source, occupied).status, 0);
+    await assert.rejects(stat(occupied));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

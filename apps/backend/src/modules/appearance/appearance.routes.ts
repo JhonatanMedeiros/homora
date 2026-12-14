@@ -13,7 +13,9 @@ import {
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import type { AppearanceStore } from './appearance.js';
+import type { AssetStore } from './asset-store.js';
 import { ImageRejected, processBackgroundImage, type BackgroundStore } from './background-image.js';
+import { acceptImageBytes } from './image-upload.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
@@ -36,6 +38,7 @@ export function registerAppearanceRoutes(
   auth: Auth,
   audit: AuditLog,
   background?: BackgroundStore,
+  assets?: AssetStore,
 ) {
   const actor = async (headers: Parameters<Auth['session']>[0]) => {
     const session = await auth.session(headers);
@@ -86,17 +89,7 @@ export function registerAppearanceRoutes(
 
   // Encapsulated: the raw-bytes parser and the size limit apply to the picture routes only.
   void app.register(async (scope) => {
-    scope.addContentTypeParser(
-      ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream'],
-      { parseAs: 'buffer', bodyLimit: IMAGE_MAX_BYTES },
-      (_request, body, done) => done(null, body),
-    );
-    scope.setErrorHandler((error, _request, reply) => {
-      const status = (error as { statusCode?: number }).statusCode;
-      if (status === 413) return reply.code(413).send(errorBody('image-too-large'));
-      if (status === 415) return reply.code(415).send(errorBody('image-unsupported'));
-      return reply.send(error);
-    });
+    acceptImageBytes(scope);
 
     registerRoute(
       scope,
@@ -163,10 +156,14 @@ export function registerAppearanceRoutes(
 
     registerRoute(scope, routes.background, async ({ params, reply }) => {
       const { name } = params;
-      const current = appearance.get();
-      if (!IMAGE_NAME.test(name) || current.image?.name !== name || !background)
-        return reply.code(404).send(errorBody('not-found'));
-      const data = await background.read();
+      if (!IMAGE_NAME.test(name)) return reply.code(404).send(errorBody('not-found'));
+      const id = name.slice(0, -'.webp'.length);
+      // A library picture has its own file; otherwise only the background in use is served.
+      const data = assets?.row(id)
+        ? await assets.read(id)
+        : appearance.get().image?.name === name
+          ? await background?.read()
+          : null;
       if (!data) return reply.code(404).send(errorBody('not-found'));
       // The name changes with every upload, so the browser may keep this one for good.
       return reply

@@ -1,5 +1,5 @@
 ---
-description: 'Theme, language, accent color, backgrounds, custom CSS and safe mode.'
+description: 'Theme Studio, light and dark modes, colors, backgrounds, custom CSS and safe mode.'
 ---
 
 # Appearance and personalization
@@ -8,22 +8,45 @@ description: 'Theme, language, accent color, backgrounds, custom CSS and safe mo
 
 ## Two kinds of settings
 
-| Kind                      | Where it is saved | What it covers                                                                                                   |
-| ------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Per browser**           | The browser       | Theme (light or dark), language, list or cards layout, descriptions, uptime period, top bar, keyboard shortcuts. |
-| **Shared by all devices** | The Homora server | Accent color, page background, card translucency, background image and custom CSS.                               |
+| Kind                      | Where it is saved | What it covers                                                                                                  |
+| ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Per browser**           | The browser       | Light or dark mode, interface style, language, service layout, descriptions, uptime period, keyboard shortcuts. |
+| **Shared by all devices** | The Homora server | Accent, page background, surfaces, borders, corners, spacing, cards, background image and custom CSS.           |
 
 Open **Settings → Appearance** for both. The first card, **Theme and language**, is per browser; **Look for
 all devices** is shared.
 
 ## Theme and language
 
-- **Theme:** dark (default) or light; the contrast button at the end of the rail (in the account menu on a phone) also switches it.
+- **Theme:** **Light**, **Dark**, **System** (follow the device; the default) or **Scheduled**, with the times at
+  which light and dark start. Scheduled switching uses the clock and time zone of the browser, follows daylight
+  saving, and catches up after the computer sleeps. The contrast button at the end of the rail (in the account menu
+  on a phone) switches by hand: in System mode until the device changes, in Scheduled mode until the next scheduled
+  switch.
 - **Interface style:** Classic or Linear. Linear uses straighter corners and flatter surfaces in either theme; the choice is saved in this browser.
 - **Language:** English or Portuguese (Brazil), following your browser by default.
   Notifications use the language chosen for each channel.
 
 ![The dashboard in the light theme](../screenshots/dashboard-light.png)
+
+## Theme Studio
+
+Open it from **Settings → Appearance** or from the command palette (`Ctrl/⌘ K`, **Open Theme Studio**). It edits
+the look shared by all devices, with a live preview of your current page and of made-up examples (a busy grid,
+widgets, an incident and an empty state), in light or dark, next to what is saved.
+
+- **Colors:** accent (preset or HEX) and page background (preset or a two-color gradient for each theme).
+- **Surfaces and shape:** surface tone, border strength, corner radius and spacing. Status colors, focus rings and
+  the size of controls do not change. The Linear interface style keeps its own square corners.
+- **Cards:** translucency, blur and blur strength.
+- **Wallpaper:** upload, dimming and position. An upload stays aside until you save; if you never save it, it is
+  removed after a day.
+- **This browser only:** the light or dark mode, which applies at once and is not part of the draft.
+
+Nothing is changed until **Save for every device**. **Undo** and **Redo** work on the draft, **Reset draft to
+default** brings back the original look (still only as a draft), and closing with unsaved changes asks first. If
+another device saved while you were editing, Homora keeps your draft and asks whether to keep it or load the newer
+look. An unreadable combination cannot be saved; **Apply a readable adjustment** proposes the smallest fix.
 
 ## The look shared by all devices
 
@@ -37,7 +60,8 @@ Under **Look for all devices**:
 - A preview shows a card before you save, and **Reset to default** restores the original look.
 
 **Readability is enforced.** Homora refuses to save a combination that would be hard to read: in both themes, text must
-reach 4.5:1 contrast on the card and the page (every gradient stop) and the accent 3:1 on the card.
+reach 4.5:1 contrast on the card and the page (every gradient stop) and the accent 3:1 on the card. The status
+colors (online, degraded, offline, maintenance) must reach 4.5:1 on cards and 3:1 on the page.
 
 ### Background image
 

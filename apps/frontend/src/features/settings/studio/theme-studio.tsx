@@ -1,0 +1,69 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Button } from '@homora/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@homora/ui/dialog';
+import { Spinner } from '@homora/ui/spinner';
+import { t } from '@/i18n';
+import { StudioBody } from './studio-body';
+import { ConflictNotice, DiscardDialog } from './studio-dialogs';
+import { StudioFooter } from './studio-footer';
+import { useStudio } from './use-studio';
+
+/** The wide appearance editor. `page` is the preview of the dashboard page in use. */
+export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () => void }) {
+  const studio = useStudio();
+  const [confirming, setConfirming] = useState(false);
+  const close = () => (studio.dirty ? setConfirming(true) : onClose());
+
+  // Closing or reloading the tab would lose the draft as well.
+  useEffect(() => {
+    if (!studio.dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [studio.dirty]);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent
+        showCloseButton={false}
+        className="flex h-dvh w-screen max-w-none flex-col gap-0 rounded-none border-0 p-0 sm:max-w-none"
+      >
+        <div className="flex items-start gap-3 border-b p-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <DialogTitle>{t('studio.title')}</DialogTitle>
+            <DialogDescription>{t('studio.description')}</DialogDescription>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="pointer-coarse:size-11"
+            aria-label={t('studio.close')}
+            onClick={close}
+          >
+            <X />
+          </Button>
+        </div>
+        {studio.conflict && <ConflictNotice studio={studio} />}
+        {studio.error && (
+          <p role="alert" className="border-b p-3 text-sm text-destructive">
+            {studio.error}
+          </p>
+        )}
+        {studio.loaded ? (
+          <>
+            <StudioBody studio={studio} page={page} />
+            <StudioFooter studio={studio} />
+          </>
+        ) : (
+          <p role="status" className="flex items-center gap-2 p-4 text-sm">
+            {!studio.loadFailed && <Spinner />}
+            {t(studio.loadFailed ? 'studio.loadFailed' : 'studio.loading')}
+          </p>
+        )}
+      </DialogContent>
+      <DiscardDialog open={confirming} onOpenChange={setConfirming} onDiscard={onClose} />
+    </Dialog>
+  );
+}

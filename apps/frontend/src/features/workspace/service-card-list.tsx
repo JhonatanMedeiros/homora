@@ -29,6 +29,7 @@ export function ServiceCardList({
     <li id={`service-${service.id}`} className={SERVICE_CARD_LI}>
       <Item
         data-homora="service-card"
+        data-layout="list"
         variant="outline"
         size="sm"
         className={cn(

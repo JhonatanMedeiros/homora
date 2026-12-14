@@ -19,7 +19,7 @@ export function CardAppearanceRows({
   draft,
   onChange,
 }: {
-  draft: Appearance;
+  draft: Pick<Appearance, 'cardOpacity' | 'blur'>;
   onChange: (change: Partial<Appearance>) => void;
 }) {
   return (
@@ -48,11 +48,14 @@ export function CardAppearanceRows({
         label={t('appearance.blur')}
         description={t('appearance.blurHint')}
       >
-        <Switch
-          id="appearance-blur"
-          checked={draft.blur}
-          onCheckedChange={(blur) => onChange({ blur })}
-        />
+        {/* The label makes the whole 44 px box toggle on touch screens. */}
+        <label className="flex items-center justify-end pointer-coarse:size-11">
+          <Switch
+            id="appearance-blur"
+            checked={draft.blur}
+            onCheckedChange={(blur) => onChange({ blur })}
+          />
+        </label>
       </SettingRow>
     </>
   );

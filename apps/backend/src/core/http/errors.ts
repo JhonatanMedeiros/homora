@@ -28,6 +28,8 @@ export const ERROR_MESSAGES = {
   'page-move-required': 'Choose the page that receives this page’s groups.',
   'invalid-page-order': 'Invalid page order.',
   'appearance-contrast': 'This appearance would make text or controls hard to read.',
+  'appearance-stale': 'The appearance was changed somewhere else. Reload it before saving.',
+  'appearance-asset-missing': 'A picture this appearance uses is no longer available.',
   'invalid-decision': 'Invalid decision.',
   'invalid-card-order': 'Invalid card order.',
   'invalid-group-order': 'Invalid group order.',

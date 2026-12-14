@@ -274,7 +274,9 @@ export function GroupSection({
               {emptyDrop?.active ? t('group.dropHere') : t('group.empty')}
             </p>
           )}
-          <ul className={gridClass}>{children}</ul>
+          <ul data-homora="service-grid" className={gridClass}>
+            {children}
+          </ul>
         </div>
       )}
     </section>
