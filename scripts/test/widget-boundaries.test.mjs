@@ -93,7 +93,7 @@ test('widget modules and host respect boundaries', async () => {
   const widgetSources = await Promise.all(widgetFiles.map((file) => readFile(file, 'utf8')));
   for (const [index, file] of widgetFiles.entries())
     assert.deepEqual(violations(widgetSources[index], file, types), [], file);
-  const folders = ['apps/frontend/src', 'apps/backend/src'];
+  const folders = ['apps/frontend/src', 'apps/playground/src', 'apps/backend/src'];
   const groups = await Promise.all(
     folders.map(async (folder) => {
       const paths = (await files(join(root, folder))).filter(

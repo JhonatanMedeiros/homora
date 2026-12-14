@@ -196,7 +196,7 @@ export default defineConfig({
         'apps/backend/src/modules/agents/mcp/index.ts',
         'apps/backend/src/modules/agents/proposals/index.ts',
         'apps/frontend/src/App.tsx',
-        'apps/frontend/src/playground/main.tsx',
+        'apps/playground/src/main.tsx',
         'packages/widgets/src/registry.ts',
         'packages/widgets/src/translations.en.ts',
         'packages/widgets/src/translations.pt-br.ts',
@@ -280,7 +280,7 @@ export default defineConfig({
       ]),
     },
     {
-      files: ['apps/frontend/src/**/*.{ts,tsx}'],
+      files: ['apps/frontend/src/**/*.{ts,tsx}', 'apps/playground/src/**/*.{ts,tsx}'],
       excludeFiles: ['**/*.test.*', '**/*.spec.*'],
       rules: restrict(integrationImports),
     },
@@ -330,7 +330,7 @@ export default defineConfig({
       rules: restrict(testModuleImports),
     },
     {
-      files: ['apps/frontend/src/main.tsx', 'apps/frontend/src/playground/main.tsx'],
+      files: ['apps/frontend/src/main.tsx', 'apps/playground/src/main.tsx'],
       rules: { 'react/only-export-components': 'off' },
     },
     {

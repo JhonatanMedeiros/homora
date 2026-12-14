@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Playwright configuration for Homora Playground static-artifact E2E tests.
- * Runs directly against the built static files (`apps/frontend/dist-playground`) with zero
+ * Runs directly against the built static files (`apps/playground/dist`) with zero
  * Homora backend, zero database, and zero Docker dependency.
  */
 export default defineConfig({

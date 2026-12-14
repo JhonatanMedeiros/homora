@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Simple static preview server for Homora Playground (`apps/frontend/dist-playground`).
+ * Simple static preview server for Homora Playground (`apps/playground/dist`).
  * Requires no backend, database, or runtime API. Supports root (`/`) or a configured subpath
  * via `--base /subpath/` (or `PLAYGROUND_BASE`).
  */
@@ -30,7 +30,7 @@ function normalizeBase(raw) {
 function parseArgs(argv) {
   let port = Number(process.env.HOMORA_PLAYGROUND_PREVIEW_PORT ?? 4175);
   let base = normalizeBase(process.env.PLAYGROUND_BASE);
-  let dir = resolve(import.meta.dirname, '../apps/frontend/dist-playground');
+  let dir = resolve(import.meta.dirname, '../apps/playground/dist');
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--port' && argv[i + 1]) {

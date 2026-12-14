@@ -22,10 +22,10 @@ From a repository checkout (using the Node and pnpm versions in `.nvmrc` and `pa
 # Interactive development server
 pnpm playground:dev
 
-# Reproducible static build (outputs apps/frontend/dist-playground/)
+# Reproducible static build (outputs apps/playground/dist/)
 pnpm playground:build
 
-# Preview the built static files locally at http://127.0.0.1:4174/
+# Preview the built static files locally at http://127.0.0.1:4175/
 pnpm playground:preview
 ```
 

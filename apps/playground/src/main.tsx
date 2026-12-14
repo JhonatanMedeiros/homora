@@ -7,7 +7,7 @@ import { loadLocale, syncStoredLocale } from '@/i18n';
 import { configureApiClient } from '@/lib/api-client';
 import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
 // oxlint-disable-next-line import/no-unassigned-import -- global stylesheet
-import '@/style.css';
+import './style.css';
 import { createPlaygroundTransport } from './engine/router';
 import { PlaygroundController } from './engine/controller';
 import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from './playground-app';

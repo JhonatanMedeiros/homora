@@ -12,9 +12,9 @@ function normalizeBase(raw: string | undefined): string {
 }
 
 /**
- * Standalone static Vite build for Homora Playground.
- * Produces `dist-playground/` completely isolated from the regular production `dist/` and Docker
- * image, with zero backend proxy, zero auth preload, and configurable subpath `PLAYGROUND_BASE`.
+ * Standalone static Vite build for Homora Playground (`apps/playground/dist/`).
+ * Completely isolated from the production Homora frontend and Docker image, with zero backend
+ * proxy, zero auth preload, and configurable subpath via `PLAYGROUND_BASE`.
  */
 export default defineConfig(() => {
   const base = normalizeBase(process.env.PLAYGROUND_BASE);
@@ -24,17 +24,6 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      {
-        name: 'homora-playground-index-rename',
-        enforce: 'post',
-        generateBundle(_options, bundle) {
-          const entry = bundle['playground.html'];
-          if (entry && entry.type === 'asset') {
-            this.emitFile({ type: 'asset', fileName: 'index.html', source: entry.source });
-            delete bundle['playground.html'];
-          }
-        },
-      },
       {
         name: 'homora-brand-icons',
         apply: 'build',
@@ -53,10 +42,6 @@ export default defineConfig(() => {
         configureServer(server) {
           const names = new Set<string>(BRAND_ICON_NAMES);
           server.middlewares.use((req, res, next) => {
-            if (req.url === '/' || req.url === '/index.html') {
-              req.url = '/playground.html';
-              return next();
-            }
             const match = /\/brand-icons\/([a-z0-9-]+)\.svg(?:\?.*)?$/.exec(req.url ?? '');
             if (!match || !names.has(match[1]!)) return next();
             const source = readFileSync(
@@ -69,17 +54,16 @@ export default defineConfig(() => {
       },
     ],
     build: {
-      outDir: 'dist-playground',
+      outDir: 'dist',
       emptyOutDir: true,
       rolldownOptions: {
-        input: fileURLToPath(new URL('./playground.html', import.meta.url)),
         output: {
           strictExecutionOrder: true,
         },
       },
     },
     resolve: {
-      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      alias: { '@': fileURLToPath(new URL('../frontend/src', import.meta.url)) },
       conditions: ['@homora/source', ...defaultClientConditions],
     },
     server: {

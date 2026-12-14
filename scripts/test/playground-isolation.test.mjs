@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '../..');
 const frontendDir = join(root, 'apps/frontend');
+const playgroundDir = join(root, 'apps/playground');
 
 function readAllTextFiles(dir) {
   if (!existsSync(dir)) return [];
@@ -40,15 +41,25 @@ test('production frontend entry and Vite config do not reference playground code
       `${label} must not override API client transport`,
     );
   }
+  assert.equal(
+    existsSync(join(frontendDir, 'src/playground')),
+    false,
+    'apps/frontend must not contain playground sources',
+  );
+  assert.equal(
+    existsSync(join(frontendDir, 'playground.html')),
+    false,
+    'apps/frontend must not contain playground.html',
+  );
 });
 
-test('playground.html uses shared design tokens and never reads installed Homora theme key', () => {
-  const html = readFileSync(join(frontendDir, 'playground.html'), 'utf8');
+test('apps/playground/index.html uses shared design tokens and never reads installed Homora theme key', () => {
+  const html = readFileSync(join(playgroundDir, 'index.html'), 'utf8');
   const tokens = JSON.parse(readFileSync(join(root, 'packages/design-tokens/tokens.json'), 'utf8'));
 
   for (const theme of [tokens.light, tokens.dark]) {
     for (const role of ['background', 'ink', 'ember']) {
-      assert.ok(html.includes(theme[role]), `playground.html must include shared token ${role}`);
+      assert.ok(html.includes(theme[role]), `index.html must include shared token ${role}`);
     }
   }
   assert.ok(html.includes('homora-playground:v1:homora-theme'));
@@ -74,8 +85,8 @@ test('built production dist (when present) never includes playground simulation 
   }
 });
 
-test('built playground dist-playground (when present) contains no backend libraries or auth preload', () => {
-  const pgDist = join(frontendDir, 'dist-playground');
+test('built playground dist (when present) contains no backend libraries or auth preload', () => {
+  const pgDist = join(playgroundDir, 'dist');
   if (!existsSync(pgDist)) return;
   const indexHtml = readFileSync(join(pgDist, 'index.html'), 'utf8');
   assert.equal(
@@ -84,7 +95,7 @@ test('built playground dist-playground (when present) contains no backend librar
     'playground index.html must not preload /api/auth/status',
   );
   const files = readAllTextFiles(pgDist);
-  assert.ok(files.length > 0, 'dist-playground should contain built assets');
+  assert.ok(files.length > 0, 'apps/playground/dist should contain built assets');
   for (const file of files) {
     assert.equal(file.text.includes('node:sqlite'), false, `${file.path} must not bundle sqlite`);
     assert.equal(file.text.includes('drizzle-orm'), false, `${file.path} must not bundle drizzle`);

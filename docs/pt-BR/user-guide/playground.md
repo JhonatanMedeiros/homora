@@ -23,10 +23,10 @@ A partir de um clone do repositório (usando as versões de Node e pnpm definida
 # Servidor interativo de desenvolvimento
 pnpm playground:dev
 
-# Build estático reproduzível (gera apps/frontend/dist-playground/)
+# Build estático reproduzível (gera apps/playground/dist/)
 pnpm playground:build
 
-# Prévia local dos arquivos estáticos em http://127.0.0.1:4174/
+# Prévia local dos arquivos estáticos em http://127.0.0.1:4175/
 pnpm playground:preview
 ```
 

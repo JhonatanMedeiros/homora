@@ -4,12 +4,14 @@ description: 'Provider-neutral instructions for building, hosting, verifying and
 
 # Publishing Homora Playground
 
-Homora Playground builds into a self-contained static directory (`apps/frontend/dist-playground/`)
+Homora Playground is an isolated workspace application (`apps/playground`, package
+`@homora/playground`) that builds into a self-contained static directory (`apps/playground/dist/`)
 with no backend, no database, no server-side secrets, and no dependency on the shipped Homora Docker
 image.
 
-This guide is intentionally **provider-neutral**: it does not pick a hosting provider, store
-deployment credentials, or advertise an unverified live URL.
+The static artifact works on **any static host or CDN**; `apps/playground/vercel.json` is also
+included so deploying directly on Vercel requires no extra build configuration. No deployment
+credentials or unverified live URL are stored in this repository.
 
 ## 1. Build the static artifact
 
@@ -23,7 +25,7 @@ pnpm playground:build
 PLAYGROUND_BASE=/homora-demo/ pnpm playground:build
 ```
 
-The output directory `apps/frontend/dist-playground/` contains:
+The output directory `apps/playground/dist/` contains:
 
 - `index.html` — static HTML entry (no `/api/auth/status` preload)
 - `assets/*` — content-hashed JS, CSS and font bundles
@@ -64,6 +66,21 @@ pnpm playground:preview --base /homora-demo/
 node --test scripts/test/playground-isolation.test.mjs
 pnpm test:playground:e2e
 ```
+
+### Deploying on Vercel
+
+`apps/playground/vercel.json` preconfigures the build command, output directory, cache headers, and
+strict CSP (`connect-src 'none'`). To publish the standalone app on Vercel:
+
+1. Create a new Vercel project connected to this repository on a dedicated domain or subdomain
+   (never the same origin as a real Homora instance).
+2. Set **Root Directory** to `apps/playground`.
+3. Keep Node.js pinned to `24.x` (matching `.nvmrc`). Vercel reads `apps/playground/vercel.json`
+   automatically (`buildCommand: "cd ../.. && pnpm playground:build"`, `outputDirectory: "dist"`,
+   and the security/cache headers).
+4. Optional: set `PLAYGROUND_BASE` as an environment variable only if serving under a non-root
+   subpath.
+5. Deploy and run the post-publication smoke checklist below before linking the URL anywhere.
 
 ## 3. Post-publication smoke checklist
 

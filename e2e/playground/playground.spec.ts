@@ -7,7 +7,7 @@ import type { Server } from 'node:http';
 import { createPlaygroundStaticServer } from '../../scripts/playground-preview.mjs';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../..');
-const DIST_PLAYGROUND = join(REPO_ROOT, 'apps/frontend/dist-playground');
+const DIST_PLAYGROUND = join(REPO_ROOT, 'apps/playground/dist');
 const SCREENSHOT_DIR = join(REPO_ROOT, 'e2e/ui-check/output/playground');
 
 async function startStatic(dir: string, base = '/'): Promise<{ server: Server; url: string }> {
@@ -337,42 +337,18 @@ test.describe('Homora Playground static artifact E2E', () => {
   }) => {
     const subpathDir = join(tmpdir(), `homora-playground-subpath-${Date.now()}`);
     try {
-      execFileSync(
-        'pnpm',
-        [
-          '--filter',
-          '@homora/frontend',
-          'exec',
-          'vite',
-          'build',
-          '--config',
-          'vite.playground.config.ts',
-        ],
-        {
-          cwd: REPO_ROOT,
-          env: { ...process.env, PLAYGROUND_BASE: '/homora-demo/' },
-          stdio: 'pipe',
-        },
-      );
+      execFileSync('pnpm', ['--filter', '@homora/playground', 'exec', 'vite', 'build'], {
+        cwd: REPO_ROOT,
+        env: { ...process.env, PLAYGROUND_BASE: '/homora-demo/' },
+        stdio: 'pipe',
+      });
       cpSync(DIST_PLAYGROUND, subpathDir, { recursive: true });
-      // Restore root build right after copying subpath snapshot so dist-playground stays root-configured.
-      execFileSync(
-        'pnpm',
-        [
-          '--filter',
-          '@homora/frontend',
-          'exec',
-          'vite',
-          'build',
-          '--config',
-          'vite.playground.config.ts',
-        ],
-        {
-          cwd: REPO_ROOT,
-          env: { ...process.env, PLAYGROUND_BASE: '/' },
-          stdio: 'pipe',
-        },
-      );
+      // Restore root build right after copying subpath snapshot so apps/playground/dist stays root-configured.
+      execFileSync('pnpm', ['--filter', '@homora/playground', 'exec', 'vite', 'build'], {
+        cwd: REPO_ROOT,
+        env: { ...process.env, PLAYGROUND_BASE: '/' },
+        stdio: 'pipe',
+      });
 
       const { server, url } = await startStatic(subpathDir, '/homora-demo/');
       const origin = new URL(url).origin;

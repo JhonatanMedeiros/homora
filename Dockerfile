@@ -16,6 +16,7 @@ COPY patches ./patches
 COPY apps/agent/package.json ./apps/agent/package.json
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
+COPY apps/playground/package.json ./apps/playground/package.json
 COPY packages/checks/package.json ./packages/checks/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 COPY packages/db/package.json ./packages/db/package.json
