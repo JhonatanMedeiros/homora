@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Field, FieldError, FieldLabel } from '@homora/ui/field';
+import { Input } from '@homora/ui/input';
 import { Textarea } from '@homora/ui/textarea';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
@@ -21,6 +22,26 @@ type EditorProps = {
   describedBy?: string;
   error?: string;
 };
+
+/** A single-line field the browser is asked not to store, correct or spellcheck. */
+export function ToolTextField({ id, label, value, onChange, describedBy, error }: EditorProps) {
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={error ? true : undefined}
+        className="font-mono"
+        {...sensitive}
+      />
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+    </Field>
+  );
+}
 
 /** A plain-text editor. The browser is asked not to store, correct or spellcheck it. */
 export function ToolEditor({ id, label, value, onChange, describedBy, error }: EditorProps) {

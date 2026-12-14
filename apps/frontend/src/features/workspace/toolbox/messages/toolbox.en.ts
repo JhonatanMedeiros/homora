@@ -1,3 +1,5 @@
+import { en as cidr } from './cidr.en';
+
 /** Local toolbox chrome. Each tool adds its own message file. */
 export const en = {
   'nav.tools': 'Tools',
@@ -45,4 +47,5 @@ export const en = {
   'tools.workerTimeout':
     'The calculation took too long and was stopped. Narrow the input and try again.',
   'tools.workerCancelled': 'Calculation cancelled. Your input is unchanged.',
+  ...cidr,
 } as const;

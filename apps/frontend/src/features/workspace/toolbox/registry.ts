@@ -25,7 +25,17 @@ export type ToolEntry = ToolMeta & { load: () => Promise<ToolModule> };
  * Tools register here, one entry each. Keep loaders as dynamic imports so optional parsers stay
  * out of the first signed-in download.
  */
-export const toolbox: readonly ToolEntry[] = [];
+export const toolbox: readonly ToolEntry[] = [
+  {
+    id: 'cidr',
+    slug: 'cidr',
+    category: 'network',
+    titleKey: 'tools.cidr.title',
+    descriptionKey: 'tools.cidr.description',
+    keywordsKey: 'tools.cidr.keywords',
+    load: () => import('./cidr/cidr-tool'),
+  },
+];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));
 

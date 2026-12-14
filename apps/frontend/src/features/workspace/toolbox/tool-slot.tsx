@@ -1,0 +1,22 @@
+import { lazy, Suspense } from 'react';
+import type { Service } from '@homora/shared';
+import { SectionSkeleton } from '@/components/skeletons';
+import { t } from '@/i18n';
+
+const CidrTool = lazy(() => import('./cidr/cidr-tool'));
+
+/**
+ * One static branch per tool. A component chosen from a map during render is rejected by the
+ * compiler lint, and each branch still loads its module only when the route opens.
+ */
+export function ToolSlot({ slug, services }: { slug: string; services: readonly Service[] }) {
+  const fallback = <SectionSkeleton label={t('common.loading')} />;
+  if (slug === 'cidr') {
+    return (
+      <Suspense fallback={fallback}>
+        <CidrTool services={services} />
+      </Suspense>
+    );
+  }
+  return null;
+}
