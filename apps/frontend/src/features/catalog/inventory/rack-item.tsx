@@ -1,0 +1,72 @@
+import { Button } from '@homora/ui/button';
+import { GripVertical } from 'lucide-react';
+import { Link } from 'react-router';
+import type { RackDetail, RackItem } from '@homora/contracts';
+import { t } from '@/i18n';
+import { PlaceDialog } from './place-dialog';
+import { unitsLabel } from './placement';
+import { assetPath } from './paths';
+
+type Props = {
+  rack: RackDetail;
+  item: RackItem;
+  busy: boolean;
+  onStep: (item: RackItem, by: number) => void;
+  onRemove: (item: RackItem) => void;
+};
+
+export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
+  const units = unitsLabel(item.startU, item.heightU);
+  return (
+    <div className="flex h-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-secondary px-2 py-1 text-secondary-foreground">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="cursor-grab"
+        aria-label={t('inventory.racks.moveHandle', { name: item.name, units })}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        disabled={busy}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          onStep(item, event.key === 'ArrowUp' ? 1 : -1);
+        }}
+      >
+        <GripVertical />
+      </Button>
+      <div className="min-w-0 flex-1">
+        <Link
+          className="font-medium break-words underline-offset-4 hover:underline"
+          to={assetPath(item.assetUid)}
+        >
+          {item.name}
+        </Link>
+        <span className="block text-sm text-muted-foreground">
+          {[units, item.manufacturer, item.model].filter(Boolean).join(' · ')}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <PlaceDialog
+          trigger={t('inventory.racks.position')}
+          triggerLabel={t('inventory.racks.positionNamed', { name: item.name })}
+          title={t('inventory.racks.positionNamed', { name: item.name })}
+          assetUid={item.assetUid}
+          rackUid={rack.uid}
+          startU={item.startU}
+          heightU={item.heightU}
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          aria-label={t('inventory.racks.takeOutNamed', { name: item.name })}
+          onClick={() => onRemove(item)}
+        >
+          {t('inventory.racks.takeOut')}
+        </Button>
+      </div>
+    </div>
+  );
+}

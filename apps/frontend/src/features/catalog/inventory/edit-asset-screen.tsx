@@ -8,6 +8,7 @@ import { BackLink } from './back-link';
 import { localToday } from './labels';
 import { assetPath, inventoryPath } from './paths';
 import { Loaded } from './section';
+import { useLocationOptions } from './use-locations';
 
 /** The new-item and edit forms. */
 export function EditAssetScreen({
@@ -23,6 +24,7 @@ export function EditAssetScreen({
     { enabled: uid !== null },
   );
   const categories = useApiQuery(inventoryCategories.list);
+  const locations = useLocationOptions();
   const done = (path: string) => void navigate(path, { replace: true });
   const form = (current: Asset | null) => (
     <Loaded query={categories}>
@@ -30,7 +32,7 @@ export function EditAssetScreen({
         <AssetForm
           asset={current}
           categories={data.categories}
-          locations={[]}
+          locations={locations}
           onSaved={(saved) => done(assetPath(saved.uid))}
           onCancel={() => done(current ? assetPath(current.uid) : inventoryPath)}
         />

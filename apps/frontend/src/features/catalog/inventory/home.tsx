@@ -6,11 +6,10 @@ import { localToday } from './labels';
 import { Overview } from './overview';
 import { Loaded } from './section';
 import { useFilters } from './use-filters';
+import { useLocationOptions } from './use-locations';
 
-type Choice = { value: string; label: string };
-const NO_LOCATIONS: readonly Choice[] = [];
-
-export function InventoryHome({ locations = NO_LOCATIONS }: { locations?: readonly Choice[] }) {
+export function InventoryHome() {
+  const locations = useLocationOptions();
   const { filters, page, set, setPage, clear } = useFilters();
   const categories = useApiQuery(inventoryCategories.list);
   const list = useApiQuery(inventoryAssetRoutes.list, {

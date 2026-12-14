@@ -1,10 +1,12 @@
 import { NavLink } from 'react-router';
 import { buttonVariants } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { categoriesPath, inventoryPath } from './paths';
+import { categoriesPath, inventoryPath, locationsPath, racksPath } from './paths';
 
 const VIEWS = [
   { to: inventoryPath, label: 'inventory.view.items' },
+  { to: racksPath, label: 'inventory.view.racks' },
+  { to: locationsPath, label: 'inventory.view.locations' },
   { to: categoriesPath, label: 'inventory.view.categories' },
 ] as const;
 

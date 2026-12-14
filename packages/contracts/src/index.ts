@@ -62,3 +62,4 @@ export * from './knowledge-insights.js';
 export * from './inventory-common.js';
 export * from './inventory.js';
 export * from './inventory-history.js';
+export * from './inventory-places.js';
