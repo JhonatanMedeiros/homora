@@ -7,7 +7,7 @@ import { MaintenancePage } from '@/pages/maintenance-page';
 import { ServiceDetailPage } from '@/pages/service-detail-page';
 import { ServicesPageWithHeartbeats } from '@/pages/services-page';
 import { useShell } from '@/pages/shell-context';
-import { routeId } from '@/pages/route-id';
+import { isPlaygroundMode, routeId } from '@/pages/route-id';
 
 /** What each shell route shows; the rarely used pages load when first opened. */
 const SettingsPage = lazy(() =>
@@ -114,6 +114,18 @@ export function SettingsRoute() {
 
 export function AccountRoute() {
   const { profile } = useShell();
+  if (isPlaygroundMode()) {
+    return (
+      <section aria-label={t('account.title')} className="flex flex-col gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('account.title')}</h1>
+        <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+          {profile.profile
+            ? `${profile.profile.name} (${profile.profile.email})`
+            : t('account.description')}
+        </p>
+      </section>
+    );
+  }
   return (
     <Section>
       <AccountPage

@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { PageHeader } from '@/components/page-header';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 import { AgentsSummary } from './agents-summary';
 import { TtlDialog } from './ttl-dialog';
@@ -16,20 +17,23 @@ export function AgentsHeader({
   onConnect: () => void;
   onCreate: () => void;
 }) {
+  const playground = isPlaygroundMode();
   return (
     <PageHeader
       title={t('agents.title')}
       description={t('agents.description')}
       actions={
-        <>
-          <Button type="button" variant="outline" onClick={() => onConnect()}>
-            {t('agents.connect')}
-          </Button>
-          <Button type="button" onClick={() => onCreate()}>
-            <Plus />
-            {t('agents.newAgent')}
-          </Button>
-        </>
+        playground ? undefined : (
+          <>
+            <Button type="button" variant="outline" onClick={() => onConnect()}>
+              {t('agents.connect')}
+            </Button>
+            <Button type="button" onClick={() => onCreate()}>
+              <Plus />
+              {t('agents.newAgent')}
+            </Button>
+          </>
+        )
       }
     />
   );
@@ -100,16 +104,19 @@ export function AgentsNotices({
 
 /** The two views of the page, with how many proposals wait and how many agents are active. */
 export function AgentsTabList({ pending, active }: { pending: number; active: number }) {
+  const playground = isPlaygroundMode();
   return (
     <TabsList className="w-full sm:w-fit">
       <TabsTrigger value="proposals" className="min-h-10">
         {t('agents.proposals')}
         {pending > 0 && <span className="font-mono text-xs tabular-nums">{pending}</span>}
       </TabsTrigger>
-      <TabsTrigger value="agents" className="min-h-10">
-        {t('agents.identities')}
-        {active > 0 && <span className="font-mono text-xs tabular-nums">{active}</span>}
-      </TabsTrigger>
+      {!playground && (
+        <TabsTrigger value="agents" className="min-h-10">
+          {t('agents.identities')}
+          {active > 0 && <span className="font-mono text-xs tabular-nums">{active}</span>}
+        </TabsTrigger>
+      )}
     </TabsList>
   );
 }

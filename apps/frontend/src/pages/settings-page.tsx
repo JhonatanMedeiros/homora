@@ -5,7 +5,10 @@ import { isSettingsSection, type SettingsSection } from '@/features/settings/sec
 import { SettingsBackLink, SettingsHeader, SettingsNav } from '@/features/settings/settings-nav';
 import { SettingsPanel } from '@/features/settings/settings-panel';
 import { ConfigTransfer } from '@/features/catalog/transfer/config-transfer';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
+
+const PLAYGROUND_SAFE_SECTIONS = new Set<SettingsSection>(['appearance', 'home', 'topbar']);
 
 /**
  * Settings has a few short tabs. On phones the list and each subpage take turns on screen; from `md`
@@ -14,7 +17,10 @@ import { t } from '@/i18n';
  */
 export function SettingsPage({ onImported }: { onImported: () => void | Promise<void> }) {
   const param = useParams().section;
-  const open: SettingsSection | null = isSettingsSection(param) ? param : null;
+  const playground = isPlaygroundMode();
+  const rawOpen: SettingsSection | null = isSettingsSection(param) ? param : null;
+  const open: SettingsSection | null =
+    rawOpen && (!playground || PLAYGROUND_SAFE_SECTIONS.has(rawOpen)) ? rawOpen : null;
   // Wide screens always show a subpage; phones show the list until one is chosen.
   const current = open ?? 'appearance';
   return (
@@ -24,8 +30,8 @@ export function SettingsPage({ onImported }: { onImported: () => void | Promise<
       <div className={cn('flex min-w-0 flex-col gap-6', !open && 'hidden md:flex')}>
         <SettingsBackLink />
         <SettingsPanel section={current} onHomeChanged={onImported} />
-        {current === 'public' && <PublicStatusSettings />}
-        {current === 'backup' && <ConfigTransfer onImported={onImported} />}
+        {!playground && current === 'public' && <PublicStatusSettings />}
+        {!playground && current === 'backup' && <ConfigTransfer onImported={onImported} />}
       </div>
     </section>
   );

@@ -1,3 +1,5 @@
+export { isPlaygroundMode } from '@/lib/runtime-mode';
+
 /** A positive whole number from the URL, or null. */
 export function routeId(value: string | undefined): number | null {
   const number = Number(value);
