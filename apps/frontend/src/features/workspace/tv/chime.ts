@@ -7,7 +7,7 @@ let context: AudioContext | null = null;
 
 /** False when the browser has no audio or refuses to play without a gesture. */
 export async function chime(kind: ChimeKind, volume: number): Promise<boolean> {
-  if (typeof AudioContext === 'undefined') return false;
+  if (!window.AudioContext) return false;
   try {
     context ??= new AudioContext();
     // Without a gesture, resuming never settles in some browsers.

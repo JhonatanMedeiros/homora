@@ -351,3 +351,35 @@ it('shows only totals in Discreet, with no name left anywhere in the page', asyn
   for (const hidden of ['Media', 'Backup', 'Router', 'service.example'])
     expect(document.body.innerHTML).not.toContain(hidden);
 });
+
+it('presents an empty installation, with no integration', async () => {
+  stubApi(undefined, {
+    '/api/service-status': {},
+    '/api/alerts/incidents': { items: [], nextBefore: null },
+    '/api/maintenance': { windows: [] },
+  });
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  fireEvent.click(screen.getByRole('button', { name: /^Operações/ }));
+  expect(await screen.findByText('Nada é monitorado ainda')).toBeTruthy();
+});
+
+it('keeps working where the browser has no full screen or audio', async () => {
+  vi.stubGlobal('AudioContext', null);
+  const request = document.documentElement.requestFullscreen;
+  Object.defineProperty(document.documentElement, 'requestFullscreen', {
+    configurable: true,
+    value: undefined,
+  });
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  expect(screen.queryByRole('button', { name: 'Tela cheia' })).toBeNull();
+  fireEvent.keyDown(window, { key: 'f' });
+  fireEvent.keyDown(window, { key: 's' });
+  fireEvent.click(await screen.findByRole('tab', { name: 'Incidentes' }), { button: 0 });
+  Object.defineProperty(document.documentElement, 'requestFullscreen', {
+    configurable: true,
+    value: request,
+  });
+});
