@@ -1,3 +1,5 @@
+export { handleServiceLaunch } from '@/lib/runtime-mode';
+
 /** A description that only repeats the name ("Proxmox" / "Proxmox Phobos") adds nothing. */
 export function repeatsName(name: string, description: string) {
   const n = name.trim().toLowerCase();

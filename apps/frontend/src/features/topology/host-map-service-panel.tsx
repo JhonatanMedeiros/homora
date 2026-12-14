@@ -7,7 +7,11 @@ import { t } from '@/i18n';
 import { HostMapServiceHeading } from './host-map-service-heading';
 import { HostMapSuggestionCard } from './host-map-suggestion-card';
 
-import { useHostMapServicePanel, HostMapServicePanelProps } from './use-host-map-service-panel';
+import {
+  handleServiceLaunch,
+  useHostMapServicePanel,
+  HostMapServicePanelProps,
+} from './use-host-map-service-panel';
 
 import { HostMapDependenciesTab } from './host-map-dependencies-tab';
 export function HostMapServicePanel(props: HostMapServicePanelProps) {
@@ -117,6 +121,7 @@ export function HostMapServicePanel(props: HostMapServicePanelProps) {
                 href={service.url}
                 target={service.openTarget === 'same-tab' ? undefined : '_blank'}
                 rel="noopener noreferrer"
+                onClick={(event) => handleServiceLaunch(event, service.id, service.url)}
               >
                 {t('map.panel.openService')}
               </a>

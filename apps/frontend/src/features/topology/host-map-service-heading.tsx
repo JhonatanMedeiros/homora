@@ -2,6 +2,7 @@ import { ServiceIcon } from '@/components/service-icon';
 import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { StatusLight } from '@/components/status-light';
 import { t } from '@/i18n';
+import { handleServiceLaunch } from '@/lib/runtime-mode';
 import { hostOf } from '@/lib/services';
 import type { useHostMapServicePanel } from './use-host-map-service-panel';
 
@@ -33,6 +34,7 @@ export function HostMapServiceHeading({
         href={service.url}
         target={service.openTarget === 'same-tab' ? undefined : '_blank'}
         rel="noopener noreferrer"
+        onClick={(event) => handleServiceLaunch(event, service.id, service.url)}
         className="w-fit rounded-sm font-mono text-xs break-all text-muted-foreground underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {hostOf(service.url)}

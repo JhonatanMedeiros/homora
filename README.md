@@ -56,7 +56,9 @@ docker run -d --name homora --restart unless-stopped \
 > reach the port can create it, so do the first setup from the machine itself. Read
 > [Deployment and upgrades](docs/user-guide/deployment.md) before putting a reverse proxy in front of it.
 
-New here? Follow [Getting started](docs/user-guide/getting-started.md), a ten-minute tour.
+New here? Follow [Getting started](docs/user-guide/getting-started.md), a ten-minute tour, or build
+and preview the browser-only [Homora Playground](docs/user-guide/playground.md) locally with six
+simulated scenarios (`pnpm playground:build && pnpm playground:preview`).
 
 ## Features
 

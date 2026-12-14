@@ -1,4 +1,5 @@
 import { BRAND_ICON_NAMES } from '@homora/icons';
+import { remoteImagesAllowed } from './runtime-mode';
 import {
   Server,
   HardDrive,
@@ -206,10 +207,14 @@ export const iconNames = Object.keys(iconRegistry);
 
 const brandNames: ReadonlySet<string> = new Set(BRAND_ICON_NAMES);
 export const brandIconNames: readonly string[] = BRAND_ICON_NAMES;
-export const brandIconUrl = (name: string) => `/brand-icons/${name}.svg`;
+export const brandIconUrl = (name: string) => {
+  const base = (import.meta.env?.BASE_URL || '/').replace(/\/?$/, '/');
+  return `${base}brand-icons/${name}.svg`;
+};
 
 /** Use the service origin only; never include credentials, paths, or query parameters. */
 export function faviconUrl(serviceUrl: string): string | null {
+  if (!remoteImagesAllowed()) return null;
   try {
     const url = new URL(serviceUrl);
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;

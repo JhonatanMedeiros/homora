@@ -5,7 +5,12 @@ import { test } from 'node:test';
 
 const repo = resolve(import.meta.dirname, '../..');
 // packages/ui mirrors upstream shadcn and is not product code.
-const roots = ['apps/frontend/src', 'packages/widgets/src', 'packages/integrations/src'];
+const roots = [
+  'apps/frontend/src',
+  'apps/playground/src',
+  'packages/widgets/src',
+  'packages/integrations/src',
+];
 const utilities =
   'bg|text|border|ring|fill|stroke|from|via|to|outline|shadow|accent|decoration|divide';
 const palette =

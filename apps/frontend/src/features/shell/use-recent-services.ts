@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 const KEY = 'homora-recent-services';
 export const MAX_RECENT = 5;
@@ -9,13 +10,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-function read(): string {
-  try {
-    return localStorage.getItem(KEY) ?? '[]';
-  } catch {
-    return '[]';
-  }
-}
+const read = (): string => readStorage(KEY) ?? '[]';
 
 /** Parses the saved list defensively: only positive integers, no duplicates, at most MAX_RECENT. */
 export function parseRecent(raw: string): number[] {
@@ -45,11 +40,7 @@ export function useRecentServices() {
   const recent = useSyncExternalStore(subscribe, snapshot, () => empty);
   const remember = useCallback((id: number) => {
     const next = [id, ...parseRecent(read()).filter((item) => item !== id)].slice(0, MAX_RECENT);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // Recents only last for this page session.
-    }
+    writeStorage(KEY, JSON.stringify(next));
     listeners.forEach((listener) => listener());
   }, []);
   return { recent, remember };

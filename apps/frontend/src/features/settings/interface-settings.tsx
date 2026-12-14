@@ -1,6 +1,7 @@
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { locales, t, useI18n } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { AdvancedSettings } from './advanced-settings';
 import { AppearanceSettings } from './appearance-settings';
 import { InterfaceStyleSettings } from './interface-style-settings';
@@ -42,7 +43,7 @@ export function InterfaceSettings() {
 
       <AppearanceSettings />
 
-      <AdvancedSettings />
+      {!isPlaygroundMode() && <AdvancedSettings />}
     </div>
   );
 }

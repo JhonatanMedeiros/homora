@@ -8,6 +8,7 @@ import {
   ContextMenuTrigger,
 } from '@homora/ui/context-menu';
 import { copyAddress } from '@/lib/copy-address';
+import { handleServiceLaunch } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 
 type Props = {
@@ -38,6 +39,7 @@ export function HostMapTileMenu({
             href={service.url}
             target={service.openTarget === 'same-tab' ? undefined : '_blank'}
             rel="noopener noreferrer"
+            onClick={(event) => handleServiceLaunch(event, service.id, service.url)}
           >
             <ExternalLink aria-hidden="true" />
             {t('map.panel.openService')}

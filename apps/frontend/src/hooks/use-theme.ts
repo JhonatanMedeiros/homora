@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 export type Theme = 'light' | 'dark';
 const STORAGE_KEY = 'homora-theme';
@@ -21,32 +22,24 @@ function apply(theme: Theme) {
   root.style.colorScheme = theme;
 }
 
-/** Applies the saved theme (or system theme) before initial rendering. */
-export function initTheme() {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch {
-    // No storage available: follow system theme.
-  }
-  apply(saved === 'light' || saved === 'dark' ? saved : systemTheme());
-}
-
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 
+/** Applies the saved theme (or system theme) before initial rendering. */
+export function initTheme() {
+  const saved = readStorage(STORAGE_KEY);
+  apply(saved === 'light' || saved === 'dark' ? saved : systemTheme());
+  listeners.forEach((listener) => listener());
+}
+
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => 'dark' as Theme);
   const setTheme = useCallback((next: Theme) => {
     apply(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Choice only applies to this page session.
-    }
+    writeStorage(STORAGE_KEY, next);
     listeners.forEach((listener) => listener());
   }, []);
   const toggleTheme = useCallback(

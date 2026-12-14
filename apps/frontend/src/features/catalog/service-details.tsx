@@ -11,6 +11,7 @@ import { Button } from '@homora/ui/button';
 import { StatusLight } from '@/components/status-light';
 import { UptimeBars, UptimeDetails, UptimePercent } from '@/features/monitoring/service-uptime';
 import { copyAddress } from '@/lib/copy-address';
+import { handleServiceLaunch } from '@/lib/runtime-mode';
 import { describeStatus } from '@/lib/status-text';
 import { isLoopback, type ServiceStatus } from '@/lib/services';
 import { t } from '@/i18n';
@@ -85,6 +86,9 @@ export function ServiceDetails({
             href={service.url}
             target={service.openTarget === 'same-tab' ? undefined : '_blank'}
             rel="noopener noreferrer"
+            onClick={(event) => {
+              if (handleServiceLaunch(event, service.id, service.url)) onFullPage?.();
+            }}
           >
             <ExternalLink />
             {t('drawer.open')}

@@ -6,6 +6,7 @@ import { ImpactConsultation } from '@/features/topology/impact-consultation';
 import { maintenance, services as serviceRoutes } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n';
 import { api } from '@/lib/api-client';
+import { launchSimulatedService } from '@/lib/runtime-mode';
 import { useNow } from '@/hooks/use-now';
 
 /** Non-persistent, human-reviewed preparation. It never creates or applies a proposal. */
@@ -161,7 +162,7 @@ export function MaintenanceReview({
             ]}
             services={names}
             onSelect={(id) => {
-              window.location.href = `/services/${id}`;
+              if (!launchSimulatedService(id)) window.location.href = `/services/${id}`;
             }}
           />
         </>

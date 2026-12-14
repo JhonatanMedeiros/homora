@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { defaultClockConfig, isTimeZone, type ClockConfig } from '@homora/widgets/clock';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 const KEYS = {
   hourFormat: 'homora-clock-hours',
@@ -14,20 +15,10 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+const read = (key: string): string | null => readStorage(key);
 
 function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Preference only applies to this page session.
-  }
+  writeStorage(key, value);
   listeners.forEach((listener) => listener());
 }
 

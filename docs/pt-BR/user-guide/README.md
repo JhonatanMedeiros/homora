@@ -5,6 +5,7 @@ Este guia reúne orientações em português para instalar, usar e administrar o
 ## Comece aqui
 
 - [Primeiros passos](getting-started.md): instalação e primeiro serviço.
+- [Playground](playground.md): simulação estática no navegador com seis cenários prontos.
 - [Casos de uso](use-cases.md): ideias para organizar e monitorar seu ambiente.
 
 ## Usando o Homora

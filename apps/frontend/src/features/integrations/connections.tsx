@@ -1,5 +1,6 @@
 import { Tabs, TabsContent } from '@homora/ui/tabs';
 import { t } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ConnectionDialog } from './connection-dialog';
 import type { ConnectionFormState } from './connection-model';
 import { ConnectionsList, ConnectionsTabBar, RemoveWidgetDialog } from './connections-parts';
@@ -10,6 +11,7 @@ import { WidgetDialog } from './widget-dialog';
 import { WidgetsSection } from './widgets-section';
 
 export function Connections({ initialDraft }: { initialDraft?: ConnectionFormState | null } = {}) {
+  const playground = isPlaygroundMode();
   const state = useConnectionsPage(initialDraft);
   const { items, widgets, tab, setTab, removingWidget, setRemovingWidget } = state;
   return (
@@ -34,7 +36,7 @@ export function Connections({ initialDraft }: { initialDraft?: ConnectionFormSta
                 state.setMessage(t('connections.loadFailed'));
               });
             }}
-            onOpen={state.select}
+            onOpen={playground ? () => {} : state.select}
           />
         </TabsContent>
         <TabsContent value="widgets">
@@ -56,7 +58,7 @@ export function Connections({ initialDraft }: { initialDraft?: ConnectionFormSta
           {state.message}
         </p>
       )}
-      <ConnectionDialog state={state} />
+      {!playground && <ConnectionDialog state={state} />}
       <WidgetDialog
         form={state.widgetForm}
         items={items ?? []}
