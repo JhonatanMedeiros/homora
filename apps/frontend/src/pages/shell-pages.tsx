@@ -106,7 +106,7 @@ export function ServiceDetailRoute() {
         blockedIds={data.blockedIds}
         navigate={navigate}
       />
-      {data.loaded && id > 0 ? (
+      {data.loaded && id > 0 && !isPlaygroundMode() ? (
         <Suspense fallback={null}>
           <LinkedInventory serviceId={id} />
         </Suspense>

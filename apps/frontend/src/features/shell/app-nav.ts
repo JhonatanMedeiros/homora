@@ -1,4 +1,5 @@
 import type { MessageKey } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import {
   Activity,
   Boxes,
@@ -90,6 +91,10 @@ export const moreNavItems = pick([
   'tools',
   'settings',
 ]);
+
+/** The static Playground simulates no inventory API, so it offers no way in. */
+export const offered = (items: NavItem[]) =>
+  isPlaygroundMode() ? items.filter((item) => item.id !== 'inventory') : items;
 
 /** The sections that share the Home sidebar and its tabs. */
 export const homeSections = pick(['home', 'services', 'maintenance']);

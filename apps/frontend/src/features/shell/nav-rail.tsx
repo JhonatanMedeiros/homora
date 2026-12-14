@@ -3,7 +3,7 @@ import { Button } from '@homora/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@homora/ui/tooltip';
 import { cn } from '@homora/ui/lib/utils';
 import { BrandMark } from '@/components/brand-mark';
-import { railItems, type NavId } from './app-nav';
+import { offered, railItems, type NavId } from './app-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { t } from '@/i18n';
 
@@ -34,7 +34,7 @@ export function NavRail({ active, onNavigate, pending, account }: Props) {
             aria-label={t('nav.main')}
             className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto px-2 py-1"
           >
-            {railItems.map((item) => {
+            {offered(railItems).map((item) => {
               const waiting = item.id === 'agents' ? pending : 0;
               const label = t(item.label);
               return (
