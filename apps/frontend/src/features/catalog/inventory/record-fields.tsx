@@ -57,14 +57,14 @@ function RecordField({ field, value, onChange }: Props) {
   const id = useId();
   if (field.type === 'checkbox')
     return (
-      <Field orientation="horizontal">
+      // The box sits inside its label, so the whole row is the target.
+      <FieldLabel className="items-center gap-2 pointer-coarse:min-h-11">
         <Checkbox
-          id={id}
           checked={value === 'true'}
           onCheckedChange={(checked) => onChange(checked === true ? 'true' : '')}
         />
-        <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-      </Field>
+        {field.label}
+      </FieldLabel>
     );
   return (
     <Field>

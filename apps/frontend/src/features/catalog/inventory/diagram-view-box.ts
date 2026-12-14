@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { DiagramNode } from '@homora/contracts';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /** The part of the plane that fits in the frame at full size, in diagram units. */
 export const FRAME = { width: 960, height: 600 };
@@ -9,7 +10,9 @@ export type ViewBox = ReturnType<typeof useViewBox>;
 
 /** Where the person is looking: pan and zoom, never stored with the drawing. */
 export function useViewBox() {
-  const [view, setView] = useState({ x: -40, y: -40, zoom: 1 });
+  const mobile = useIsMobile();
+  // A narrow frame starts closer, so that elements are large enough to touch.
+  const [view, setView] = useState(() => ({ x: -40, y: -40, zoom: mobile ? 2 : 1 }));
   return {
     ...view,
     pan: (dx: number, dy: number) =>

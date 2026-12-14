@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import { StatusLine } from './availability';
 import { FormDialog } from './form-dialog';
 import { Loaded, Section } from './section';
+import { TOUCH_LINK } from './link-class';
 
 function EditLinks({ asset, linked }: { asset: Asset; linked: readonly AssetMonitor[] }) {
   const all = useApiQuery(inventoryMonitorRoutes.choices).data?.monitors ?? [];
@@ -77,10 +78,10 @@ export function MonitoringSection({ asset }: { asset: Asset }) {
           <ul className="flex flex-col divide-y">
             {monitors.map((item) => (
               <li key={item.monitorId} className="flex flex-col gap-1 py-2">
-                <span className="flex flex-wrap gap-x-2">
+                <span className="flex flex-wrap items-center gap-x-2">
                   {item.kind === 'service' ? (
                     <Link
-                      className="underline underline-offset-4"
+                      className={`underline underline-offset-4 ${TOUCH_LINK}`}
                       to={`/services/${item.monitorId}`}
                     >
                       {item.name}

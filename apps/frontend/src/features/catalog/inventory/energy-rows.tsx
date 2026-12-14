@@ -5,6 +5,7 @@ import { costText, kWhText } from './energy-format';
 import { formatDay } from './labels';
 import { assetPath } from './paths';
 import { SavingsDialog } from './savings-dialog';
+import { TOUCH_LINK } from './link-class';
 
 /** Why a number is smaller than it might be: unknown, unpriced or counted elsewhere. */
 function caveats(row: EnergyRow) {
@@ -16,6 +17,13 @@ function caveats(row: EnergyRow) {
   ].filter(Boolean);
 }
 
+/** No estimate for what does not count, and no zero for what nobody typed. */
+function estimate(row: EnergyRow) {
+  if (row.countedDays === 0 || row.includedIn) return null;
+  if (row.missingDays === row.countedDays) return t('inventory.energy.noData');
+  return `${t('inventory.energy.estimated')}: ${kWhText(row.kWh)} · ${costText(row.costs)}`;
+}
+
 export function EnergyRows({ report }: { report: EnergyReport }) {
   return (
     <ul className="flex flex-col divide-y">
@@ -23,14 +31,12 @@ export function EnergyRows({ report }: { report: EnergyReport }) {
         <li key={row.assetUid} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <div className="min-w-0">
             <Link
-              className="font-medium break-words underline-offset-4 hover:underline"
+              className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
               to={assetPath(row.assetUid)}
             >
               {row.name}
             </Link>
-            <span className="block text-sm">
-              {t('inventory.energy.estimated')}: {kWhText(row.kWh)} · {costText(row.costs)}
-            </span>
+            <span className="block text-sm">{estimate(row)}</span>
             {row.measured ? (
               <span className="block text-sm">
                 {t('inventory.energy.measuredOn', {

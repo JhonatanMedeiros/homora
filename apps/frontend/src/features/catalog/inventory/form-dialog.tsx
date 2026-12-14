@@ -1,5 +1,6 @@
 import { Button } from '@homora/ui/button';
 import { useState, type ReactNode } from 'react';
+import { useReturnFocus } from './use-return-focus';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
 import { FormFooter } from './form-footer';
@@ -57,9 +58,11 @@ function DialogForm({ onDone, ...props }: Props & { onDone: () => void }) {
 /** A button that opens a short form; the form starts from `initial` each time it opens. */
 export function FormDialog(props: Props) {
   const [open, setOpen] = useState(false);
+  const opener = useReturnFocus();
   return (
     <>
       <Button
+        ref={opener.ref}
         type="button"
         variant={props.variant ?? 'outline'}
         size={props.size ?? 'sm'}
@@ -69,6 +72,7 @@ export function FormDialog(props: Props) {
         {props.trigger}
       </Button>
       <ResponsiveDialog
+        onCloseAutoFocus={opener.restore}
         open={open}
         onOpenChange={setOpen}
         title={props.title}

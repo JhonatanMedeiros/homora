@@ -43,7 +43,10 @@ function Source({ source }: { source: SuggestionSource }) {
           {source.missing.map((item) => (
             <li key={item.externalId}>
               {t('inventory.suggestions.gone', { label: item.label })}{' '}
-              <Link className="underline underline-offset-4" to={assetPath(item.asset.uid)}>
+              <Link
+                className="underline underline-offset-4 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                to={assetPath(item.asset.uid)}
+              >
                 {item.asset.name}
               </Link>
             </li>

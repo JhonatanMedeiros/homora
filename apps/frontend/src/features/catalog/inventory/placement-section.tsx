@@ -8,6 +8,7 @@ import { unitsLabel, unplace } from './placement';
 import { rackPath } from './paths';
 import { Section } from './section';
 import { useInventoryAction } from './use-inventory';
+import { TOUCH_LINK } from './link-class';
 
 export function PlacementSection({ asset }: { asset: Asset }) {
   const remove = useInventoryAction(() => unplace(asset.uid), { success: t('inventory.saved') });
@@ -44,7 +45,7 @@ export function PlacementSection({ asset }: { asset: Asset }) {
     >
       {rack ? (
         <p>
-          <Link className="underline underline-offset-4" to={rackPath(rack.uid)}>
+          <Link className={`underline underline-offset-4 ${TOUCH_LINK}`} to={rackPath(rack.uid)}>
             {rack.name}
           </Link>{' '}
           {unitsLabel(rack.startU, rack.heightU)}

@@ -10,6 +10,7 @@ import { PlanForm, PlanRemove } from './network-actions';
 import { subnetBody, subnetFields, subnetValues } from './network-forms';
 import { subnetPath } from './paths';
 import { subnetUsage } from './subnet-usage';
+import { TOUCH_LINK } from './link-class';
 
 export function SubnetRow({
   network,
@@ -23,7 +24,7 @@ export function SubnetRow({
     <li className="flex flex-wrap items-center justify-between gap-2 py-2">
       <div className="min-w-0">
         <Link
-          className="font-medium underline-offset-4 hover:underline"
+          className={`font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
           to={subnetPath(subnet.uid)}
         >
           {subnet.name}

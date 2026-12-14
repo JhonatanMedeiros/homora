@@ -8,6 +8,7 @@ import { useAvailability } from './use-availability';
 import { PlaceDialog } from './place-dialog';
 import { unitsLabel } from './placement';
 import { assetPath } from './paths';
+import { TOUCH_LINK } from './link-class';
 
 type Props = {
   rack: RackDetail;
@@ -26,21 +27,22 @@ export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="cursor-grab"
+        className="cursor-grab aria-disabled:opacity-50"
         aria-label={t('inventory.racks.moveHandle', { name: item.name, units })}
         aria-keyshortcuts="ArrowUp ArrowDown"
-        disabled={busy}
+        // Not `disabled`: that would drop the focus between two presses of an arrow.
+        aria-disabled={busy}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
           event.preventDefault();
-          onStep(item, event.key === 'ArrowUp' ? 1 : -1);
+          if (!busy) onStep(item, event.key === 'ArrowUp' ? 1 : -1);
         }}
       >
         <GripVertical />
       </Button>
       <div className="min-w-0 flex-1">
         <Link
-          className="font-medium break-words underline-offset-4 hover:underline"
+          className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
           to={assetPath(item.assetUid)}
         >
           {item.name}

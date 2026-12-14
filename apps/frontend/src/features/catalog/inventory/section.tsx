@@ -40,15 +40,21 @@ type Query<T> = {
 /** The loading and failure states of a read, then its content. */
 export function Loaded<T>({
   query,
+  failure,
   children,
 }: {
   query: Query<T>;
+  /** Names what failed, where one screen reads more than one thing. */
+  failure?: string;
   children: (data: T) => ReactNode;
 }) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isError)
     return (
-      <LoadErrorAlert message={t('inventory.loadError')} onRetry={() => void query.refetch()} />
+      <LoadErrorAlert
+        message={failure ?? t('inventory.loadError')}
+        onRetry={() => void query.refetch()}
+      />
     );
   return <SectionSkeleton label={t('common.loading')} />;
 }

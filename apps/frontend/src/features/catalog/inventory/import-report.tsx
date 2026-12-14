@@ -4,6 +4,7 @@ import type { ImportRow, InventoryImportPreview } from '@homora/contracts';
 import { t } from '@/i18n';
 import { fieldName } from './import-file';
 import { assetPath } from './paths';
+import { TOUCH_LINK } from './link-class';
 
 function Outcome({ result }: { result: InventoryImportPreview['rows'][number] }) {
   if (result.status === 'invalid')
@@ -16,7 +17,7 @@ function Outcome({ result }: { result: InventoryImportPreview['rows'][number] })
     );
   if (result.status !== 'duplicate') return null;
   return result.duplicateOf ? (
-    <Link className="text-sm underline" to={assetPath(result.duplicateOf.uid)}>
+    <Link className={`text-sm underline ${TOUCH_LINK}`} to={assetPath(result.duplicateOf.uid)}>
       {t('inventory.import.matches', { name: result.duplicateOf.name })}
     </Link>
   ) : (

@@ -6,11 +6,12 @@ import { formatDay } from './labels';
 import { InstallPart, MovePart, RemovePart, ReplacePart } from './part-actions';
 import { assetPath } from './paths';
 import { Section } from './section';
+import { TOUCH_LINK } from './link-class';
 
 export function PartyName({ party }: { party: Installation['host'] }) {
   if (!party.uid) return <span>{t('inventory.parts.deleted', { name: party.name })}</span>;
   return (
-    <Link className="underline underline-offset-4" to={assetPath(party.uid)}>
+    <Link className={`underline underline-offset-4 ${TOUCH_LINK}`} to={assetPath(party.uid)}>
       {party.name}
     </Link>
   );

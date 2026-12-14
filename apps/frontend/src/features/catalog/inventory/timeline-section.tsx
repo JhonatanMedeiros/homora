@@ -23,7 +23,7 @@ export function TimelineSection({ asset, history }: { asset: Asset; history: Ass
             ? t(asPart ? 'inventory.timeline.removedFrom' : 'inventory.timeline.removed')
             : t(asPart ? 'inventory.timeline.installedIn' : 'inventory.timeline.installed');
           return (
-            <li key={key} className="flex flex-wrap gap-x-2">
+            <li key={key} className="flex flex-wrap items-center gap-x-2">
               <span className="text-muted-foreground">{formatDay(on)}</span>
               <span>{verb}</span>
               <PartyName party={asPart ? stay.host : stay.component} />

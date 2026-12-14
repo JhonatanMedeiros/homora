@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import { assetPath } from './paths';
 import { CreateFromSuggestion, LinkSuggestion, UpdateFromSuggestion } from './suggestion-actions';
 import { useInventoryAction } from './use-inventory';
+import { TOUCH_LINK } from './link-class';
 
 type Props = { connectionId: number; item: Suggestion; onSkip: () => void };
 
@@ -75,7 +76,10 @@ export function SuggestionRow(props: Props) {
       {item.asset ? (
         <span className="text-sm">
           {t('inventory.suggestions.linkedTo')}{' '}
-          <Link className="underline underline-offset-4" to={assetPath(item.asset.uid)}>
+          <Link
+            className={`underline underline-offset-4 ${TOUCH_LINK}`}
+            to={assetPath(item.asset.uid)}
+          >
             {item.asset.name}
           </Link>
         </span>

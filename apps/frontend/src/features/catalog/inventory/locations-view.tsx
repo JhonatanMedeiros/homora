@@ -5,6 +5,7 @@ import { AddLocation, EditLocation, RemoveLocation } from './location-actions';
 import { inventoryPath } from './paths';
 import { Loaded, Section } from './section';
 import { useLocations } from './use-locations';
+import { TOUCH_LINK } from './link-class';
 
 export function LocationsView() {
   const query = useLocations();
@@ -24,7 +25,7 @@ export function LocationsView() {
                   <span className="break-words">{place.name}</span>
                   <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
                     <Link
-                      className="underline underline-offset-4"
+                      className={`underline underline-offset-4 ${TOUCH_LINK}`}
                       to={`${inventoryPath}?location=${place.uid}`}
                     >
                       {t('inventory.places.itemsHere', { name: place.name })}

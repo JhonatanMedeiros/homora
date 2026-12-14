@@ -1,7 +1,6 @@
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldLabel } from '@homora/ui/field';
-import { useId } from 'react';
+import { FieldLabel } from '@homora/ui/field';
 import { t } from '@/i18n';
 
 function Choice({
@@ -13,12 +12,12 @@ function Choice({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const id = useId();
   return (
-    <Field orientation="horizontal">
-      <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
-      <FieldLabel htmlFor={id}>{name}</FieldLabel>
-    </Field>
+    // The box sits inside its label, so the whole row is the target.
+    <FieldLabel className="items-center gap-2 break-words pointer-coarse:min-h-11">
+      <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} />
+      {name}
+    </FieldLabel>
   );
 }
 

@@ -1,6 +1,7 @@
 import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { useState, type ReactNode } from 'react';
+import { useReturnFocus } from './use-return-focus';
 import { FormError } from '@/components/form-error';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
@@ -37,10 +38,12 @@ export function ConfirmDialog({
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const opener = useReturnFocus();
   const close = () => setOpen(false);
   return (
     <>
       <Button
+        ref={opener.ref}
         type="button"
         variant="outline"
         size="sm"
@@ -52,7 +55,13 @@ export function ConfirmDialog({
       >
         {trigger}
       </Button>
-      <ResponsiveDialog open={open} onOpenChange={setOpen} title={title} description={description}>
+      <ResponsiveDialog
+        onCloseAutoFocus={opener.restore}
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={description}
+      >
         {open ? (
           <div className="flex flex-col gap-4">
             {children}

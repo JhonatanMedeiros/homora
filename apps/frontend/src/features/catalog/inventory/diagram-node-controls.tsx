@@ -6,6 +6,7 @@ import { t } from '@/i18n';
 import { addEdge, removeNode, resizeNode, type Change, type Drawing } from './diagram-model';
 import { nodeTitle } from './diagram-text';
 import { assetPath } from './paths';
+import { TOUCH_LINK } from './link-class';
 
 export function NodeControls({
   drawing,
@@ -44,7 +45,10 @@ export function NodeControls({
         {action(t('inventory.diagrams.removeNode'), removeNode(node.id))}
       </div>
       {node.assetUid ? (
-        <Link className="text-sm underline underline-offset-4" to={assetPath(node.assetUid)}>
+        <Link
+          className={`text-sm underline underline-offset-4 ${TOUCH_LINK}`}
+          to={assetPath(node.assetUid)}
+        >
           {t('inventory.diagrams.openRecord')}
         </Link>
       ) : null}

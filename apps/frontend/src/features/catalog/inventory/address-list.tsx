@@ -7,6 +7,7 @@ import { AddressDialog } from './address-dialog';
 import { ConfirmDialog } from './confirm-dialog';
 import { assetPath, subnetPath } from './paths';
 import { useInventoryAction } from './use-inventory';
+import { TOUCH_LINK } from './link-class';
 
 function Release({ entry }: { entry: InventoryAddress }) {
   const release = useInventoryAction(
@@ -47,11 +48,17 @@ export function AddressList({ entries }: { entries: readonly InventoryAddress[] 
               </Badge>
             </span>
             <span className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-              <Link className="underline underline-offset-4" to={subnetPath(entry.subnet.uid)}>
+              <Link
+                className={`underline underline-offset-4 ${TOUCH_LINK}`}
+                to={subnetPath(entry.subnet.uid)}
+              >
                 {entry.network.name} · {entry.subnet.name}
               </Link>
               {entry.asset ? (
-                <Link className="underline underline-offset-4" to={assetPath(entry.asset.uid)}>
+                <Link
+                  className={`underline underline-offset-4 ${TOUCH_LINK}`}
+                  to={assetPath(entry.asset.uid)}
+                >
                   {entry.asset.name}
                 </Link>
               ) : null}

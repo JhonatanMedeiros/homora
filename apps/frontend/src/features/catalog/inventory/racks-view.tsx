@@ -7,6 +7,7 @@ import { rackPath } from './paths';
 import { AddRack } from './rack-actions';
 import { Loaded, Section } from './section';
 import { placeName } from './use-locations';
+import { TOUCH_LINK } from './link-class';
 
 export function RacksView() {
   const query = useApiQuery(inventoryRackRoutes.list);
@@ -19,7 +20,7 @@ export function RacksView() {
             {racks.map((rack) => (
               <li key={rack.uid} className="flex flex-col py-2">
                 <Link
-                  className="font-medium underline-offset-4 hover:underline"
+                  className={`font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
                   to={rackPath(rack.uid)}
                 >
                   {rack.name}

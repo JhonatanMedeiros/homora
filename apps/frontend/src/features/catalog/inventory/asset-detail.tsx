@@ -9,6 +9,7 @@ import { AssetBadges } from './asset-badges';
 import { AssetSummaryCard } from './asset-summary';
 import { DuplicateButton } from './duplicate-button';
 import { assetPath, editAssetPath, labelPath } from './paths';
+import { TOUCH_LINK } from './link-class';
 
 function Duplicates({ items }: { items: Asset['duplicates'] }) {
   if (items.length === 0) return null;
@@ -19,7 +20,7 @@ function Duplicates({ items }: { items: Asset['duplicates'] }) {
         <ul className="list-disc pl-5">
           {items.map((item) => (
             <li key={item.uid}>
-              <Link className="underline" to={assetPath(item.uid)}>
+              <Link className={`underline ${TOUCH_LINK}`} to={assetPath(item.uid)}>
                 {item.name}
               </Link>{' '}
               ({t(`inventory.duplicate.${item.reason}`)})
