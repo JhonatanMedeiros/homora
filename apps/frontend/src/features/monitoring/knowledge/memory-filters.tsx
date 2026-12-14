@@ -1,11 +1,14 @@
-import { knowledge, type KnowledgeMonitor } from '@homora/contracts';
+import { knowledge, type KnowledgeMonitor, type ResolutionQuery } from '@homora/contracts';
 import { INSIGHT_WINDOWS, KNOWLEDGE_CAUSES, KNOWLEDGE_LIMITS } from '@homora/shared';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
-import type { MemoryFilters } from './use-memory-search';
+export type MemoryFilters = Pick<
+  ResolutionQuery,
+  'q' | 'monitorId' | 'monitorUid' | 'cause' | 'days'
+>;
 
 type Change = (part: MemoryFilters) => void;
 

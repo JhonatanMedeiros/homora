@@ -59,10 +59,18 @@ const show = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/manage/knowledge" element={<KnowledgePage />} />
-        <Route path="/manage/knowledge/memory" element={<KnowledgePage />} />
-        <Route path="/manage/knowledge/memory/:id" element={<KnowledgePage />} />
-        <Route path="/manage/knowledge/incidents/:incidentId" element={<KnowledgePage />} />
+        <Route path="/manage/knowledge" element={<KnowledgePage view="library" />} />
+        <Route path="/manage/knowledge/memory" element={<KnowledgePage view="memory" />} />
+        <Route path="/manage/knowledge/memory/:id" element={<KnowledgePage view="resolution" />} />
+        <Route
+          path="/manage/knowledge/incidents/:incidentId"
+          element={<KnowledgePage view="incident" />}
+        />
+        <Route
+          path="/manage/knowledge/runbooks/new"
+          element={<KnowledgePage view="new-runbook" />}
+        />
+        <Route path="/manage/knowledge/runbooks/:id" element={<KnowledgePage view="runbook" />} />
         <Route path="/services/1" element={<p>service screen</p>} />
       </Routes>
     </MemoryRouter>,
@@ -82,7 +90,7 @@ it('lists recorded solutions and filters them', async () => {
     'GET /api/knowledge/resolutions': { resolutions: [resolution], nextCursor: null },
     'GET /api/knowledge/resolutions?cause=network': { resolutions: [], nextCursor: null },
   });
-  show('/manage/knowledge');
+  show('/manage/knowledge/memory');
   expect(await screen.findByText('Remounted the media volume')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Open the solution for Media/ })).toBeTruthy();
   await chooseSelectOption('Cause', 'Network');
@@ -186,4 +194,86 @@ it('shows a failed load with a way to try again', async () => {
   serve({});
   show('/manage/knowledge/memory/7');
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+});
+
+const runbook = {
+  id: 5,
+  uid: 'book-5',
+  title: 'Restart the proxy',
+  purpose: 'Recover from 502',
+  revision: 1,
+  archivedAt: null,
+  updatedAt: 2_000_000,
+  stepCount: 1,
+  monitors: [{ id: 1, name: 'Media' }],
+  version: 1,
+  createdAt: 2_000_000,
+  content: {
+    title: 'Restart the proxy',
+    purpose: 'Recover from 502',
+    applicability: '',
+    instructions: [
+      'Read the [guide](https://docs.example) and [this](javascript:alert(1)).',
+      '![tracker](https://tracker.example/pixel.png)',
+      '<img src="https://tracker.example/raw.png">',
+      '```',
+      'systemctl restart proxy',
+      '```',
+    ].join('\n\n'),
+    steps: [{ id: 's1', title: 'Read the log', detail: '' }],
+  },
+  author: { kind: 'user', name: 'Operator' },
+  references: [],
+  referencedBy: [],
+  runCount: 0,
+};
+
+it('shows runbook Markdown without scripts, embeds or raw HTML', async () => {
+  setLocale('en');
+  serve({
+    'GET /api/knowledge/runbooks/5': runbook,
+    'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+  });
+  const { container } = show('/manage/knowledge/runbooks/5');
+  expect(await screen.findByRole('link', { name: 'guide' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'this' })).toBeNull();
+  expect(container.querySelector('img')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Copy code' })).toBeTruthy();
+  expect(screen.getByText('systemctl restart proxy')).toBeTruthy();
+});
+
+it('creates a runbook with ordered steps and bound monitors', async () => {
+  setLocale('en');
+  const sent = serve({
+    ...lists,
+    'POST /api/knowledge/runbooks': runbook,
+    'GET /api/knowledge/runbooks/5': runbook,
+    'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+  });
+  show('/manage/knowledge/runbooks/new');
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Restart the proxy' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
+  fireEvent.change(screen.getByLabelText('Step 1'), { target: { value: 'Second' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
+  fireEvent.change(screen.getByLabelText('Step 2'), { target: { value: 'First' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Move step 2 up' }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Media' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save runbook' }));
+  await waitFor(() =>
+    expect(sent[0]?.body).toMatchObject({
+      monitorIds: [1],
+      content: { title: 'Restart the proxy', steps: [{ title: 'First' }, { title: 'Second' }] },
+    }),
+  );
+});
+
+it('explains why a runbook with runs cannot be deleted', async () => {
+  setLocale('en');
+  serve({
+    'GET /api/knowledge/runbooks/5': { ...runbook, runCount: 2 },
+    'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+  });
+  show('/manage/knowledge/runbooks/5');
+  expect(await screen.findByText(/It has 2 checklist runs/)).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement).disabled).toBe(true);
 });

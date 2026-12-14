@@ -43,6 +43,44 @@ export const SIMILARITY_MATCHES = [
 ] as const;
 export type SimilarityMatch = (typeof SIMILARITY_MATCHES)[number];
 
+export type RunbookStep = { id: string; title: string; detail: string };
+
+/** What a runbook says; each saved change of it is a revision. */
+export type RunbookContent = {
+  title: string;
+  purpose: string;
+  applicability: string;
+  /** Markdown, shown without raw HTML or remote embeds and never executed. */
+  instructions: string;
+  steps: RunbookStep[];
+};
+
+/** Every piece of free text in a runbook, for the checks applied to all of it. */
+export const runbookTexts = (content: {
+  title: string;
+  purpose: string;
+  applicability: string;
+  instructions: string;
+  steps: readonly { title: string; detail: string }[];
+}) => [
+  content.title,
+  content.purpose,
+  content.applicability,
+  content.instructions,
+  ...content.steps.flatMap((step) => [step.title, step.detail]),
+];
+
+const REFERENCE = /runbook:([A-Za-z0-9-]{1,64})/gu;
+
+/** The other runbooks a runbook points at with `runbook:<uid>` links. */
+export const runbookReferences = (content: Parameters<typeof runbookTexts>[0]) => [
+  ...new Set(
+    runbookTexts(content).flatMap((text) =>
+      [...text.matchAll(REFERENCE)].map((found) => found[1]!),
+    ),
+  ),
+];
+
 /** Procedures nobody revised for this long are listed for review. */
 export const RUNBOOK_REVIEW_DAYS = 180;
 export const INSIGHT_WINDOWS = [7, 30, 90] as const;

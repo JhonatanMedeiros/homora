@@ -4,6 +4,10 @@ export const KNOWLEDGE_PATH = '/manage/knowledge';
 export const incidentPath = (incidentId: number) => `${KNOWLEDGE_PATH}/incidents/${incidentId}`;
 export const resolutionPath = (id: number) => `${KNOWLEDGE_PATH}/memory/${id}`;
 export const memoryPath = `${KNOWLEDGE_PATH}/memory`;
+export const libraryPath = KNOWLEDGE_PATH;
+export const newRunbookPath = `${KNOWLEDGE_PATH}/runbooks/new`;
+export const runbookPath = (id: number) => `${KNOWLEDGE_PATH}/runbooks/${id}`;
+export const editRunbookPath = (id: number) => `${runbookPath(id)}/edit`;
 
 export const withReturn = (path: string, from: string) =>
   `${path}${path.includes('?') ? '&' : '?'}from=${encodeURIComponent(from)}`;

@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
+import type { KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
 import { SectionSkeleton } from '@/components/skeletons';
 import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
@@ -179,10 +180,10 @@ export function AlertCenterRoute() {
   );
 }
 
-export function KnowledgeRoute() {
+export function KnowledgeRoute({ view }: { view: KnowledgeViewName }) {
   return (
     <Section>
-      <KnowledgePage />
+      <KnowledgePage view={view} />
     </Section>
   );
 }
