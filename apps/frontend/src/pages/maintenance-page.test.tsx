@@ -125,7 +125,9 @@ it('keeps the window and explains when ending it fails', async () => {
 
 it('asks for a service first when there is none', () => {
   stubApi(() => new Response(JSON.stringify({ windows: [] })));
-  show({ ...data, services: [] } as Data);
+  const navigate = show({ ...data, services: [] } as Data);
+  fireEvent.click(screen.getByRole('button', { name: 'New service' }));
+  expect(navigate).toHaveBeenCalledWith('/manage/services/new');
   expect(screen.getByText('Add a service before scheduling maintenance.')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Schedule maintenance' })).toBeNull();
 });

@@ -16,13 +16,11 @@ type Props = {
   /** Hosts are shown by the Services view, arranged by host. */
   onShowHosts: () => void;
   onProbes: () => void;
-  /** Runs after a view, group or favorites choice: the other views then open Services. */
-  onChosen?: () => void;
   widgets?: { shown: boolean; onToggle: () => void };
   organizing?: boolean;
 };
 
-/** The left column shared by the Home views on wide screens. */
+/** The left column of Services on wide screens. */
 export function HomeSidebar({
   data,
   hostData,
@@ -31,7 +29,6 @@ export function HomeSidebar({
   categories,
   onShowHosts,
   onProbes,
-  onChosen,
   widgets,
   organizing,
 }: Props) {
@@ -43,10 +40,7 @@ export function HomeSidebar({
         organizing={organizing}
         statusFilter={browse.statusFilter}
         counts={health.countsWithProbes}
-        onStatusFilter={(filter) => {
-          browse.setStatusFilter(filter);
-          onChosen?.();
-        }}
+        onStatusFilter={browse.setStatusFilter}
         groups={categories.map((name) => {
           const members = services.filter((service) => service.category === name);
           return {
@@ -56,16 +50,12 @@ export function HomeSidebar({
           };
         })}
         selectedGroup={browse.selected}
-        onSelectGroup={(name) => {
-          browse.setSelected(name);
-          onChosen?.();
-        }}
+        onSelectGroup={browse.setSelected}
         favorites={{
           count: pinned,
           active: browse.favoritesOnly,
           onToggle: () => {
             browse.setFavoritesOnly(!browse.favoritesOnly);
-            onChosen?.();
           },
         }}
         hosts={{

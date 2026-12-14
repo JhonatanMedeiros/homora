@@ -146,12 +146,12 @@ it('saves moves and removals only on Done', async () => {
   const sent = stubApi();
   show();
   await customize();
-  openMenu('attention');
+  openMenu('status');
   await choose('Move earlier');
   openMenu('hosts');
   await choose('Remove');
   expect(sent).toHaveLength(0);
-  expect(order().slice(0, 2)).toEqual(['attention', 'pinned']);
+  expect(order().slice(0, 2)).toEqual(['status', 'pinned']);
   expect(order()).not.toContain('hosts');
   expect(screen.getByText(/deleted when you press Done/)).toBeTruthy();
   done();
@@ -244,11 +244,11 @@ it('keeps the work when someone else saved, and replaces it on a second Done', a
   const sent = stubApi({ saves: [409] });
   show();
   await customize();
-  openMenu('attention');
+  openMenu('status');
   await choose('Move earlier');
   done();
   expect((await screen.findByRole('alert')).textContent).toMatch(/changed somewhere else/);
-  expect(order()[0]).toBe('attention');
+  expect(order()[0]).toBe('status');
   done();
   await saved();
   expect(sent.map((body) => body.revision)).toEqual([0, 9]);
@@ -258,8 +258,8 @@ it('reorders and removes on phones without touching the wide arrangement', async
   const sent = stubApi();
   show(true);
   await customize();
-  fireEvent.click(screen.getByRole('button', { name: 'Move attention up' }));
   fireEvent.click(screen.getByRole('button', { name: 'Remove status' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Move attention up' }));
   expect(screen.queryByRole('button', { name: /^Arrange/ })).toBeNull();
   done();
   await saved();
@@ -302,7 +302,7 @@ it('saves after a widget is gone, dropping its place on both kinds of screen', a
   });
   show();
   await customize();
-  openMenu('attention');
+  openMenu('status');
   await choose('Move earlier');
   done();
   await saved();

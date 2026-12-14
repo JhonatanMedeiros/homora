@@ -54,7 +54,7 @@ const currentProblemsFirst = () => read(PROBLEMS_FIRST_KEY) === 'on';
 /** The widgets sit in a side rail unless the person moved them back above the services. */
 const currentWidgetRail = () => read(WIDGET_RAIL_KEY) !== 'off';
 
-const currentWidgetsOpen = () => read(WIDGETS_OPEN_KEY) !== 'off';
+const currentWidgetsOpen = () => read(WIDGETS_OPEN_KEY) === 'on';
 
 /** Home view preferences (tiles, list or cards, descriptions, uptime period, group handling), saved in this browser. */
 export function useViewPreferences() {
@@ -93,7 +93,7 @@ export function useViewPreferences() {
     write(WIDGET_RAIL_KEY, next ? 'on' : 'off');
     notify();
   }, []);
-  const widgetsOpen = useSyncExternalStore(subscribe, currentWidgetsOpen, () => true);
+  const widgetsOpen = useSyncExternalStore(subscribe, currentWidgetsOpen, () => false);
   const setWidgetsOpen = useCallback((next: boolean) => {
     write(WIDGETS_OPEN_KEY, next ? 'on' : 'off');
     notify();

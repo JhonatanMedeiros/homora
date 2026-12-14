@@ -7,7 +7,16 @@ import type { ServicesScreen } from './use-services-screen';
 export function ServicesPinned({ screen }: { screen: ServicesScreen }) {
   const { organizing, hostView, favoritesOnly, pinnedServices, statuses, blockedIds, details } =
     screen;
-  if (organizing || hostView || favoritesOnly || screen.awaitingWidgets) return null;
+  if (
+    organizing ||
+    hostView ||
+    favoritesOnly ||
+    screen.awaitingWidgets ||
+    screen.statusFilter !== 'all' ||
+    screen.selected !== null ||
+    screen.tagFilter
+  )
+    return null;
   return (
     <PinnedRow
       services={pinnedServices}

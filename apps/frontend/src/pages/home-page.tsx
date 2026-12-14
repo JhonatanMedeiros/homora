@@ -31,16 +31,17 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
   const pending = usePendingProposals('summary', true);
   const selection = useDetailsSelection(false);
   const sheetService = services.find((service) => service.id === selection.sheetId) ?? null;
-  const toServices = () => navigate('/services');
   const toProbes = () => navigate('/manage/probes');
   const openEntry = (id: number) => {
     if (health.probeIds.has(id)) toProbes();
     else selection.open(id);
   };
   const showState = (filter: StatusFilter) => {
-    browse.setStatusFilter(filter);
+    browse.setSelected(null);
+    const query = new URLSearchParams({ page: String(activePageId) });
+    if (filter !== 'all') query.set('status', filter);
     setArrange('group');
-    toServices();
+    navigate(`/services?${query}`);
   };
   const ready = data.loaded && !data.loadError;
   const empty = ready && health.entries.length === 0;
@@ -60,9 +61,13 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
           navigate,
           showState,
           showHost: (item) => {
-            browse.setNodeFilter({ connectionId: item.connectionId, node: item.node });
+            browse.setSelected(null);
+            const query = new URLSearchParams({
+              page: String(activePageId),
+              node: `${item.connectionId}:${item.node}`,
+            });
             setArrange('host');
-            toServices();
+            navigate(`/services?${query}`);
           },
         })
       : null;
@@ -83,8 +88,7 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
       {ready && settled && (
         <HomeSummary
           key={activePageId}
-          browse={browse}
-          navigate={navigate}
+          filterByStatus={showState}
           pageId={activePageId}
           pages={pages}
           groups={groupRows.map((group) => ({ name: group.name, pageId: group.pageId ?? null }))}
@@ -108,7 +112,7 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         onShowMap={() => {
           selection.close();
           setArrange('map');
-          toServices();
+          navigate('/services');
         }}
         onEditAccess={(id) => onEditService(id, 'access')}
       />

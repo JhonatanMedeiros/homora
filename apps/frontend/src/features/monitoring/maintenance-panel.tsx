@@ -50,25 +50,27 @@ export function MaintenanceList({
           return (
             <li
               key={item.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3.5 py-3"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3.5 py-3"
             >
               <CalendarClock aria-hidden="true" className="size-4 shrink-0 text-info" />
               {nameOf && <span className="min-w-0 font-medium">{nameOf(item.serviceId)}</span>}
-              <Badge
-                variant="outline"
-                className={cn(
-                  'shrink whitespace-normal',
-                  open && 'border-info/50 bg-info/10 text-info',
-                  finished && 'text-muted-foreground',
-                )}
-              >
-                {open
-                  ? t('maint.active', { time: formatDateTime(item.endsAt) })
-                  : finished
-                    ? t('maint.past')
-                    : t('maint.upcoming')}
-              </Badge>
-              <span className="font-mono text-sm">
+              {!nameOf && (
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'shrink whitespace-normal',
+                    open && 'border-info/50 bg-info/10 text-info',
+                    finished && 'text-muted-foreground',
+                  )}
+                >
+                  {open
+                    ? t('maint.active', { time: formatDateTime(item.endsAt) })
+                    : finished
+                      ? t('maint.past')
+                      : t('maint.upcoming')}
+                </Badge>
+              )}
+              <span className="font-mono text-sm tabular-nums">
                 {t('maint.range', {
                   start: formatDateTime(item.startsAt),
                   end: formatDateTime(item.endsAt),

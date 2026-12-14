@@ -123,11 +123,10 @@ menu. **Ctrl or Cmd K** opens the command palette (`CommandPalette`). A skip lin
 ### Home: Summary, Services and Maintenance
 
 **The Home opens with health; the cards are one click away.** The Summary (`/`) is a grid of widgets (`SummaryBoard`).
-Eleven are its own (`summaryOnly` definitions, drawn by the application from the services and their health in
+Twelve are its own (`summaryOnly` definitions, drawn by the application from the services and their health in
 `summaryRenderers`): pinned services, Needs attention (`ProbableCauses alwaysOpen`, where every cause says "likely", or a
 calm or "cannot measure" card), service windows, hosts, probes, health figures, agent proposals, the state strip (a
-ring, a number and a name per state, each a button that filters Services), availability target, latency and upcoming
-maintenance. The rest are drawn as widget cards. A narrowed or named
+ring, a number and a name per state, each a button that filters Services), availability target, latency, upcoming maintenance and capacity. The default order starts with pinned services, the state strip and attention. The rest are drawn as widget cards. A narrowed or named
 widget writes its name and selection above its content, an empty selection says so and shrinks, and a widget that
 cannot be drawn says why. "Nothing needs attention" is said only when nothing is unknown or
 stale. It has no side columns; choosing a service opens the details sheet (`ServiceDrawer`).
@@ -142,7 +141,7 @@ content is inert. Every move and resize is in the menu and announced politely. O
 column in its own order, with 44px edit (where there are options), up, down and remove buttons and no sizes. **Everything arranged is one draft**:
 removals and additions happen on Done, the toolbar says removed widgets will be deleted, and deleting one with its own
 settings asks first. Restore default also brings back the Summary's own widgets. The Add widget gallery lists them first,
-marked "On this page" when present. Services and Maintenance keep the left column (`HomeSidebar`).
+marked "On this page" when present. Only Services shows the left column (`HomeSidebar`).
 Maintenance (`/maintenance`) schedules a window and lists the open and the scheduled ones.
 
 Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host in mono, the state in words, a 6px bar of the period (`UptimeMiniBar`) and the latency, with an `i` button that opens the details drawer. **List** is one dense row per service, two columns from `lg`. **Cards** shows the three-column cards with descriptions. One "Display" button in the toolbar (`ViewOptions`, a popover) switches the layout and sets descriptions and the uptime period; the descriptions switch exists only in Cards. The same actions are in the command palette. The choice is stored in `homora-density` (`tiles`, `list` or `cards`; nothing stored means tiles, the older `comfortable` maps to cards and `compact` to list).
@@ -150,7 +149,7 @@ Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host i
 On Services, from 1280px the page widgets other than the Summary's own (`PageWidgetList layout="rail"`) are at the top of the right column
 (`ServicePanel`), above the service windows; choosing a service shows its details in their place with **Back to widgets**.
 A page without widgets shows the details of one service there, the first problem first. Without the column, widgets sit
-above the groups in a collapsible section (`WidgetsSection`), open until folded. On phones the Add widget tile shows only
+above the groups in a collapsible section (`WidgetsSection`), folded until opened. On phones the Add widget tile shows only
 in Organize. The **status pill** (`HealthPill`, `HomeStatusPill`) is in the header of every page: an 8px status light and
 a few words ("All up", "2 problems", "Partly monitored", "Cannot measure"), a ghost button with no border and no colored
 text, so the color is the dot alone. On phones it shrinks to the dot plus the problem count, a check when all is well or a
@@ -167,7 +166,7 @@ an error. Service addresses truncate in the middle and keep the port (`HostAddre
 three or more groups.
 
 On phones (under 768px) the status filter, the arrangement (Group, Host, Map), the layout, Organize and Suggested hosts
-live in one **Options** button on Services that opens a bottom sheet (`ServiceOptionsSheet`), next to the category chips.
+live in one **Options** button on Services that opens a bottom sheet (`ServiceOptionsSheet`), next to the group selector.
 
 ### Organize mode
 

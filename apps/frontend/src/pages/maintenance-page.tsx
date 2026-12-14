@@ -1,13 +1,11 @@
+import { Button } from '@homora/ui/button';
 import type { BrowseState } from '@/features/workspace/use-browse-state';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { HealthPill } from '@/features/workspace/health-pill';
-import { HomeSidebar } from '@/features/workspace/home/home-sidebar';
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import { MaintenanceScheduler } from '@/features/monitoring/maintenance-scheduler';
 import { MaintenanceWindows } from '@/features/monitoring/maintenance-windows';
-import { useMinWidth } from '@/hooks/use-min-width';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
 
@@ -20,23 +18,15 @@ type Props = {
 /** Every maintenance window that is open or ahead, and the way to schedule one. */
 export function MaintenancePage({ data, browse, navigate }: Props) {
   const { services } = data;
-  const { uptimeRange, setArrange } = useViewPreferences();
-  const { sources, hostData, model, health, actions, categories } = useHomeArea(
-    data,
-    browse,
-    uptimeRange,
-  );
-  const mobile = useIsMobile();
-  const wide = useMinWidth(1280) && !mobile && services.length > 0;
+  const { uptimeRange } = useViewPreferences();
+  const { sources, model, health, actions } = useHomeArea(data, browse, uptimeRange);
   const { windows, loaded, failed, reload } = sources.maintenance;
   const { clock } = sources;
-  const toServices = () => {
-    setArrange('group');
-    navigate('/services');
-  };
-
-  const body = (
-    <section aria-labelledby="maintenance-title" className="flex min-w-0 flex-col gap-5">
+  return (
+    <section
+      aria-labelledby="maintenance-title"
+      className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6"
+    >
       <HealthPill
         data={data}
         sources={sources}
@@ -54,13 +44,18 @@ export function MaintenancePage({ data, browse, navigate }: Props) {
         </h1>
         <p className="max-w-prose text-sm text-muted-foreground">{t('maintview.description')}</p>
       </header>
-      {data.loadError ? (
-        <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
-      ) : data.loaded && services.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('maintview.noServices')}</p>
-      ) : (
-        <MaintenanceScheduler services={services} onScheduled={reload} />
-      )}
+      <div className="rounded-xl border bg-card p-4">
+        {data.loadError ? (
+          <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
+        ) : data.loaded && services.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-muted-foreground">{t('maintview.noServices')}</p>
+            <Button onClick={() => navigate('/manage/services/new')}>{t('nav.newService')}</Button>
+          </div>
+        ) : (
+          <MaintenanceScheduler services={services} onScheduled={reload} />
+        )}
+      </div>
       <MaintenanceWindows
         windows={windows}
         loaded={loaded}
@@ -71,24 +66,5 @@ export function MaintenancePage({ data, browse, navigate }: Props) {
         navigate={navigate}
       />
     </section>
-  );
-  if (!wide) return body;
-  return (
-    <div className="grid grid-cols-[13rem_minmax(0,1fr)] gap-6">
-      <HomeSidebar
-        data={data}
-        hostData={hostData}
-        health={health}
-        browse={browse}
-        categories={categories}
-        onShowHosts={() => {
-          setArrange('host');
-          navigate('/services');
-        }}
-        onProbes={() => navigate('/manage/probes')}
-        onChosen={toServices}
-      />
-      {body}
-    </div>
   );
 }

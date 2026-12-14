@@ -34,7 +34,7 @@ export function MaintenanceWindows({
       <Button
         type="button"
         variant="link"
-        className="h-auto p-0 text-foreground pointer-coarse:min-h-11"
+        className="h-auto max-w-full p-0 whitespace-normal break-all text-foreground pointer-coarse:min-h-11"
         onClick={() => navigate(`/services/${id}`)}
       >
         {found.name}
@@ -74,7 +74,10 @@ export function MaintenanceWindows({
         ([title, items]) =>
           items.length > 0 && (
             <section key={title} aria-label={t(title)} className="flex flex-col gap-2">
-              <h2 className="text-base">{t(title)}</h2>
+              <h2 className="flex items-center gap-2 text-base">
+                {t(title)}
+                <span className="font-mono text-sm text-muted-foreground">{items.length}</span>
+              </h2>
               <MaintenanceList windows={items} now={clock} onChanged={reload} nameOf={nameOf} />
             </section>
           ),
