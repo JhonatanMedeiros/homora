@@ -4,7 +4,15 @@ import { resetAppearanceStore } from '@/features/settings/use-appearance';
 import { initInterfaceStyle } from '@/hooks/use-interface-style';
 import { initTheme } from '@/hooks/use-theme';
 import { notifyViewPreferences } from '@/hooks/use-view-preferences';
+import { MINUTE_MS } from '../clock';
 import type { ScenarioId } from '../types';
+import {
+  invalidateMonitoringQueries,
+  simulateServiceEvent,
+  tickSimulatedMetrics,
+  type SimulatedEventKind,
+  type SimulatedEventResult,
+} from './monitoring-sim';
 import {
   clearAllPlaygroundPersistence,
   loadPlaygroundPersistence,
@@ -21,6 +29,8 @@ export type ControllerSnapshot = {
   storageHealth: StorageHealth;
   storageWarning: 'corrupted' | 'memory-only' | 'reset-other-tab' | null;
   tourDismissed: boolean;
+  clockPaused: boolean;
+  clockNow: number;
   revision: number;
 };
 
@@ -34,12 +44,15 @@ export class PlaygroundController {
   private storageHealth: StorageHealth = 'persisted';
   private storageWarning: ControllerSnapshot['storageWarning'] = null;
   private tourDismissed = false;
+  private clockPaused = false;
   private revision = 0;
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
+  private tickTimer: ReturnType<typeof setInterval> | null = null;
   private readonly listeners = new Set<() => void>();
   private snapshotCache: ControllerSnapshot;
   private unsubscribeStore: () => void;
   private storageListener: ((event: StorageEvent) => void) | null = null;
+  private visibilityListener: (() => void) | null = null;
 
   constructor(store?: PlaygroundStore, options?: { enablePersistence?: boolean }) {
     this.store = store ?? new PlaygroundStore();
@@ -94,6 +107,8 @@ export class PlaygroundController {
       storageHealth: this.storageHealth,
       storageWarning: this.storageWarning,
       tourDismissed: this.tourDismissed,
+      clockPaused: this.clockPaused,
+      clockNow: this.store.clock.now(),
       revision: this.revision,
     };
   }
@@ -206,7 +221,73 @@ export class PlaygroundController {
     this.emit();
   }
 
+  async invalidateMonitoring(): Promise<void> {
+    await invalidateMonitoringQueries();
+  }
+
+  async simulateEvent(
+    serviceId: number,
+    kind: SimulatedEventKind,
+  ): Promise<SimulatedEventResult | null> {
+    const result = simulateServiceEvent(this.store, serviceId, kind);
+    if (result) {
+      this.persistNow();
+      await this.invalidateMonitoring();
+    }
+    return result;
+  }
+
+  async advanceClock(stepMs: number = 5 * MINUTE_MS): Promise<number> {
+    const next = tickSimulatedMetrics(this.store, stepMs);
+    this.revision += 1;
+    this.emit();
+    await this.invalidateMonitoring();
+    return next;
+  }
+
+  setClockPaused(paused: boolean): void {
+    this.clockPaused = paused;
+    this.emit();
+  }
+
+  /**
+   * Starts periodic browser-only metric ticks. Automatically pauses when the browser tab is hidden
+   * and avoids persisting ephemeral ticks to localStorage.
+   */
+  startClockLoop(intervalMs = 20_000, stepMs: number = MINUTE_MS): void {
+    this.stopClockLoop();
+    const runTick = () => {
+      if (this.clockPaused) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      tickSimulatedMetrics(this.store, stepMs);
+      this.revision += 1;
+      this.emit();
+      void this.invalidateMonitoring();
+    };
+    this.tickTimer = setInterval(runTick, intervalMs);
+    if (typeof document !== 'undefined') {
+      this.visibilityListener = () => {
+        if (document.visibilityState === 'visible' && !this.clockPaused) {
+          void this.invalidateMonitoring();
+        }
+      };
+      document.addEventListener('visibilitychange', this.visibilityListener);
+    }
+  }
+
+  stopClockLoop(): void {
+    if (this.tickTimer !== null) {
+      clearInterval(this.tickTimer);
+      this.tickTimer = null;
+    }
+    if (this.visibilityListener && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityListener);
+      this.visibilityListener = null;
+    }
+  }
+
   dispose(): void {
+    this.stopClockLoop();
     this.cancelPendingPersist();
     this.unsubscribeStore();
     if (this.storageListener && typeof window !== 'undefined') {
