@@ -1,8 +1,13 @@
 // @vitest-environment happy-dom
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render as renderBare, screen } from '@testing-library/react';
 import { PageListDialog } from './page-list-dialog';
 import { setLocale } from '@/i18n';
+
+/** The page menu can navigate to TV Mode, so it needs a router. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: MemoryRouter });
 
 function makePages(count: number) {
   return Array.from({ length: count }, (_, index) => ({

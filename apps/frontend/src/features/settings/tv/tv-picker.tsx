@@ -1,5 +1,5 @@
 import { Button } from '@homora/ui/button';
-import { PRESET_IDS, type PresetId } from '@/features/workspace/tv/presets';
+import { PRESET_IDS, type PresetId } from '@/features/workspace/tv/profile';
 import { t } from '@/i18n';
 import { TrustedWarning } from './trusted-warning';
 

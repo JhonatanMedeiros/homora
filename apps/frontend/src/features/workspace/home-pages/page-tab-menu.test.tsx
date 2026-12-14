@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react';
 import { PageTabMenu } from './page-tab-menu';
+import { presentedPage } from '@/lib/tv-route';
+
+/** The page menu can navigate to TV Mode, so it needs a router. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: MemoryRouter });
 
 afterEach(() => {
   cleanup();
@@ -56,4 +62,14 @@ it('cannot move the first page earlier', async () => {
       screen.getByRole('menuitem', { name: /Mover para antes/ }).getAttribute('aria-disabled'),
     ).toBe('true'),
   );
+});
+
+it('asks to present the page on TV', async () => {
+  stub([]);
+  render(<PageTabMenu page={rows[1]!} onChanged={() => {}} />);
+  fireEvent.keyDown(screen.getByRole('button', { name: /Menu da página: Network/ }), {
+    key: 'Enter',
+  });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Apresentar na TV' }));
+  expect(presentedPage()).toBe(2);
 });

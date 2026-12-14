@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
-import { authStatus } from '@/test-api-responses';
+import { presentPage } from '@/lib/tv-route';
+import { authStatus, service, serviceGroup } from '@/test-api-responses';
 
 afterEach(() => {
   cleanup();
@@ -14,14 +15,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stubApi(authenticated = () => true) {
+function stubApi(authenticated = () => true, reads: Record<string, unknown> = {}) {
   vi.stubGlobal(
     'fetch',
     vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
       if (url === '/api/auth/status')
         return { ok: true, json: async () => authStatus({ authenticated: authenticated() }) };
       if (url === '/api/auth/sign-in/email') return { ok: true, json: async () => ({}) };
-      return { ok: true, json: async () => [] };
+      return { ok: true, json: async () => reads[url.split('?')[0]!] ?? [] };
     }),
   );
 }
@@ -67,4 +68,68 @@ it('leaves to the dashboard with Escape', async () => {
   fireEvent.click(screen.getByRole('button', { name: /^Ambiente/ }));
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(window.location.pathname).toBe('/');
+});
+
+const services = ['Media', 'Backup', 'Router'].map((name, index) =>
+  service({ id: index + 1, name }),
+);
+const installation: Record<string, unknown> = {
+  '/api/services': services,
+  '/api/groups': [serviceGroup({ id: 10, name: 'Apps', pageId: 1 })],
+  '/api/pages': [{ id: 1, name: 'Casa', position: 0, groups: 1, widgets: 0 }],
+  '/api/service-status': {},
+  '/api/alerts/incidents': { items: [], nextBefore: null },
+  '/api/maintenance': { windows: [] },
+};
+
+async function present(preset: RegExp) {
+  stubApi(undefined, installation);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  fireEvent.click(screen.getByRole('button', { name: preset }));
+}
+
+const title = (name: string) => screen.findByRole('heading', { level: 1, name });
+
+it('rotates with the arrows and jumps by number', async () => {
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  await title('Serviços');
+  expect(screen.getByText('Media')).toBeTruthy();
+  fireEvent.keyDown(window, { key: '1' });
+  expect(await title('Visão geral')).toBeTruthy();
+});
+
+it('edits the playlist while presenting, without a reload', async () => {
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 's' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Remover Visão geral' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+  expect(await title('Serviços')).toBeTruthy();
+});
+
+it('explains why nothing can be shown instead of looping', async () => {
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 's' });
+  for (const name of ['Visão geral', 'Serviços'])
+    fireEvent.click(await screen.findByRole('switch', { name: `Mostrar ${name}` }));
+  fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+  expect(await screen.findByText('A sequência não tem nenhuma tela ativada.')).toBeTruthy();
+});
+
+it('presents a page asked for without the picker, in Shared, and only once', async () => {
+  presentPage(1);
+  stubApi(undefined, installation);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await title('Casa');
+  expect(screen.getByText('Media')).toBeTruthy();
+  expect(document.body.textContent).not.toContain('service.example');
+  cleanup();
+  render(<App />);
+  expect(await picker()).toBeTruthy();
 });

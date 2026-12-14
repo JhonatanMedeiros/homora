@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MoreHorizontal, Pencil, Trash2, Tv } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { Button } from '@homora/ui/button';
 import {
   DropdownMenu,
@@ -12,6 +13,7 @@ import {
 import { DeletePageConfirm, RenamePageDialog } from './page-tab-dialogs';
 import { removePage, renamePage, reorderPages, usePages, type PageRow } from './use-pages';
 import { t } from '@/i18n';
+import { presentPage, TV_PATH } from '@/lib/tv-route';
 
 type Props = {
   /** The page whose tab is selected; the menu acts on it. */
@@ -30,6 +32,7 @@ type Props = {
  * that holds groups or widgets asks where they go; nothing is lost silently.
  */
 export function PageTabMenu({ page, pages: providedPages, onChanged, triggerClassName }: Props) {
+  const navigate = useNavigate();
   const loaded = usePages(providedPages === undefined);
   const pages = providedPages ?? loaded.pages;
   const [renaming, setRenaming] = useState(false);
@@ -85,6 +88,15 @@ export function PageTabMenu({ page, pages: providedPages, onChanged, triggerClas
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onSelect={() => {
+              presentPage(page.id);
+              void navigate(TV_PATH);
+            }}
+          >
+            <Tv /> {t('pages.present')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => {
               setDraft(page.name);
