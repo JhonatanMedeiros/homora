@@ -9,10 +9,8 @@ import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
 // oxlint-disable-next-line import/no-unassigned-import -- global stylesheet
 import '@/style.css';
 import { createPlaygroundTransport } from './engine/router';
-import { PlaygroundStore } from './engine/store';
+import { PlaygroundController } from './engine/controller';
 import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from './playground-app';
-
-const store = new PlaygroundStore();
 
 // Register storage namespace before reading theme/style/locale preferences so Playground never
 // reads or mutates preferences belonging to an installed Homora instance.
@@ -21,7 +19,8 @@ registerPlaygroundRuntime({
   openService: () => {},
 });
 
-configureApiClient({ fetch: createPlaygroundTransport(store) });
+const controller = new PlaygroundController();
+configureApiClient({ fetch: createPlaygroundTransport(controller.store) });
 
 initTheme();
 initInterfaceStyle();
@@ -31,7 +30,7 @@ await loadLocale(initialLocale).catch(() => {});
 createRoot(document.querySelector<HTMLElement>('#root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <PlaygroundApp />
+      <PlaygroundApp onStorageWriteFailed={controller.markStorageWriteFailed} />
     </ErrorBoundary>
   </StrictMode>,
 );

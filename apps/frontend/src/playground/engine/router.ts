@@ -1,5 +1,6 @@
 import { parseJsonBody, unsupportedResponse } from './http';
 import { handleGetRoute } from './routes-read';
+import { handleWriteRoute } from './routes-write';
 import type { PlaygroundStore } from './store';
 
 export type WriteHandler = (
@@ -49,12 +50,11 @@ export function createPlaygroundTransport(
       return response ?? unsupportedResponse(method, pathname);
     }
 
-    if (options?.handleWrite) {
-      const body = parseJsonBody(init);
-      const response = options.handleWrite(store, method, pathname, searchParams, body);
-      if (init?.signal?.aborted) throw abortError();
-      if (response) return response;
-    }
+    const writeHandler = options?.handleWrite ?? handleWriteRoute;
+    const body = parseJsonBody(init);
+    const response = writeHandler(store, method, pathname, searchParams, body);
+    if (init?.signal?.aborted) throw abortError();
+    if (response) return response;
 
     return unsupportedResponse(method, pathname);
   };
