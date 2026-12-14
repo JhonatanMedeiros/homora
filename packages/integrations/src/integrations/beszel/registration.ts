@@ -60,7 +60,10 @@ export function createBeszelRegistration(inputError: InputErrorFactory) {
         )
           throw new Error('Invalid Beszel widget query.');
         const summary = await adapter.collect(config);
-        return { ...summary, fetchedAt: Date.now() };
+        // The widget source validates the host payload and requires this flag, as the
+        // healthchecks and Home Assistant queries already do. Staleness is decided by the
+        // source cache host, never here, so it is always false.
+        return { ...summary, fetchedAt: Date.now(), stale: false };
       };
     },
   });
