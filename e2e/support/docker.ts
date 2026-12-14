@@ -28,6 +28,8 @@ export type Instance = {
   /** Name of the Homora container. */
   name: string;
   stopTarget(): Promise<void>;
+  /** The HTTP status the target answers from now on. */
+  setTargetStatus(status: number): Promise<void>;
   restart(): Promise<void>;
   logs(): Promise<string>;
   stop(): Promise<void>;
@@ -54,6 +56,15 @@ async function waitUntilReady(url: string, deadline = Date.now() + 30_000): Prom
   return waitUntilReady(url, deadline);
 }
 
+/** Answers 200 until `/__status/<code>` changes what every other path returns. */
+const TARGET = `let status = 200;
+require('node:http').createServer((request, response) => {
+  const change = /^\\/__status\\/(\\d{3})$/.exec(request.url);
+  if (change) status = Number(change[1]);
+  response.writeHead(change ? 200 : status);
+  response.end('ok');
+}).listen(8000)`;
+
 type Names = { name: string; targetHost: string; port: number; url: string };
 
 /** The target answers HTTP on port 8000; Homora reaches it by container name on the network. */
@@ -72,7 +83,7 @@ async function startContainers({ name, targetHost, port, url }: Names, monitorin
       IMAGE,
       'node',
       '-e',
-      "require('node:http').createServer((_, response) => response.end('ok')).listen(8000)",
+      TARGET,
     );
   await docker(
     'run',
@@ -121,6 +132,14 @@ export async function startInstance(monitoringTarget = false): Promise<Instance>
     targetHost,
     name,
     stopTarget: async () => void (await docker('stop', targetHost)),
+    setTargetStatus: async (status) =>
+      void (await docker(
+        'exec',
+        targetHost,
+        'node',
+        '-e',
+        `fetch('http://localhost:8000/__status/${Number(status)}').then((r) => process.exit(r.ok ? 0 : 1))`,
+      )),
     restart: async () => {
       await docker('restart', name);
       await waitUntilReady(url);

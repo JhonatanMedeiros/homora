@@ -9,11 +9,16 @@ import { KnowledgeLink } from './knowledge-link';
 import { runbookPath } from './paths';
 import { StartChecklist } from './start-checklist';
 
-/** Any active runbook can be chosen by hand, whatever is suggested. */
+/**
+ * Any active runbook can be chosen by hand. The suggested ones are offered above already, so they
+ * are listed here only when searched for.
+ */
 export function RunbookPicker({ incidentId }: { incidentId: number }) {
   const [q, setQ] = useState('');
   const { data } = useApiQuery(runbooks.list, { query: { q: q || undefined } });
-  const items = data?.runbooks.slice(0, 5) ?? [];
+  const suggested = useApiQuery(runbooks.suggestions, { params: { incidentId } }).data?.items;
+  const offered = new Set(q ? [] : suggested?.map((item) => item.runbook.id));
+  const items = data?.runbooks.filter((runbook) => !offered.has(runbook.id)).slice(0, 5) ?? [];
   return (
     <div className="flex flex-col gap-2">
       <Field>
