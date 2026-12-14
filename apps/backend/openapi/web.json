@@ -39608,6 +39608,2365 @@
           }
         }
       }
+    },
+    "/api/inventory/categories": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": ["string", "null"]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["equipment", "component"]
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "maxLength": 20
+                                }
+                              },
+                              "required": ["key", "label", "unit"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "assetCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "version": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "uid",
+                          "key",
+                          "name",
+                          "kind",
+                          "fields",
+                          "assetCount",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["categories"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": ["string", "null"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          }
+                        },
+                        "required": ["key", "label", "unit"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "assetCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["uid", "key", "name", "kind", "fields", "assetCount", "version"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/categories/{uid}": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": ["string", "null"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          }
+                        },
+                        "required": ["key", "label", "unit"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "assetCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["uid", "key", "name", "kind", "fields", "assetCount", "version"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/overview": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "equipment": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "components": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "spares": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "archived": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "expiringWarranties": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["uid", "name", "date"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["count", "items"],
+                      "additionalProperties": false
+                    },
+                    "expiredWarranties": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["uid", "name", "date"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["count", "items"],
+                      "additionalProperties": false
+                    },
+                    "dueReviews": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["uid", "name", "date"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["count", "items"],
+                      "additionalProperties": false
+                    },
+                    "overdueReviews": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["uid", "name", "date"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["count", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "equipment",
+                    "components",
+                    "spares",
+                    "archived",
+                    "expiringWarranties",
+                    "expiredWarranties",
+                    "dueReviews",
+                    "overdueReviews"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/assets": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["equipment", "component"]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "lifecycle",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["planned", "active", "repair", "retired"]
+            }
+          },
+          {
+            "name": "installation",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["installed", "spare", "racked", "unracked"]
+            }
+          },
+          {
+            "name": "warranty",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["valid", "expiring", "expired", "unknown"]
+            }
+          },
+          {
+            "name": "maintenance",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["none", "scheduled", "due", "overdue"]
+            }
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["linked", "unlinked"]
+            }
+          },
+          {
+            "name": "monitorId",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                }
+              ]
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,5}$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["equipment", "component"]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "manufacturer": {
+                            "type": "string"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "serial": {
+                            "type": "string"
+                          },
+                          "assetTag": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string"
+                              },
+                              "key": {
+                                "type": ["string", "null"]
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["uid", "key", "name"],
+                            "additionalProperties": false
+                          },
+                          "lifecycle": {
+                            "type": "string",
+                            "enum": ["planned", "active", "repair", "retired"]
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "location": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["uid", "name"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "installedIn": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["uid", "name"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rack": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "startU": {
+                                    "type": "number"
+                                  },
+                                  "heightU": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["uid", "name", "startU", "heightU"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "warrantyUntil": {
+                            "type": ["string", "null"]
+                          },
+                          "warranty": {
+                            "type": "string",
+                            "enum": ["valid", "expiring", "expired", "unknown"]
+                          },
+                          "nextReview": {
+                            "type": ["string", "null"]
+                          },
+                          "review": {
+                            "type": "string",
+                            "enum": ["none", "scheduled", "due", "overdue"]
+                          },
+                          "linkCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "uid",
+                          "kind",
+                          "name",
+                          "manufacturer",
+                          "model",
+                          "serial",
+                          "assetTag",
+                          "category",
+                          "lifecycle",
+                          "archived",
+                          "location",
+                          "installedIn",
+                          "rack",
+                          "warrantyUntil",
+                          "warranty",
+                          "nextReview",
+                          "review",
+                          "linkCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "page": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["items", "total", "page", "pageSize"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "assetTag": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "uid": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["uid", "key", "name"],
+                      "additionalProperties": false
+                    },
+                    "lifecycle": {
+                      "type": "string",
+                      "enum": ["planned", "active", "repair", "retired"]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "installedIn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rack": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "startU": {
+                              "type": "number"
+                            },
+                            "heightU": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["uid", "name", "startU", "heightU"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "warrantyUntil": {
+                      "type": ["string", "null"]
+                    },
+                    "warranty": {
+                      "type": "string",
+                      "enum": ["valid", "expiring", "expired", "unknown"]
+                    },
+                    "nextReview": {
+                      "type": ["string", "null"]
+                    },
+                    "review": {
+                      "type": "string",
+                      "enum": ["none", "scheduled", "due", "overdue"]
+                    },
+                    "linkCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "purchaseDate": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": ["string", "null"]
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "locationNote": {
+                      "type": "string"
+                    },
+                    "specs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": ["key", "label", "unit", "value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": ["serial", "tag", "model"]
+                          }
+                        },
+                        "required": ["uid", "name", "reason"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "uid",
+                    "kind",
+                    "name",
+                    "manufacturer",
+                    "model",
+                    "serial",
+                    "assetTag",
+                    "category",
+                    "lifecycle",
+                    "archived",
+                    "location",
+                    "installedIn",
+                    "rack",
+                    "warrantyUntil",
+                    "warranty",
+                    "nextReview",
+                    "review",
+                    "linkCount",
+                    "supplier",
+                    "purchaseDate",
+                    "amount",
+                    "currency",
+                    "notes",
+                    "locationNote",
+                    "specs",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "duplicates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/assets/{uid}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "assetTag": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "uid": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["uid", "key", "name"],
+                      "additionalProperties": false
+                    },
+                    "lifecycle": {
+                      "type": "string",
+                      "enum": ["planned", "active", "repair", "retired"]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "installedIn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rack": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "startU": {
+                              "type": "number"
+                            },
+                            "heightU": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["uid", "name", "startU", "heightU"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "warrantyUntil": {
+                      "type": ["string", "null"]
+                    },
+                    "warranty": {
+                      "type": "string",
+                      "enum": ["valid", "expiring", "expired", "unknown"]
+                    },
+                    "nextReview": {
+                      "type": ["string", "null"]
+                    },
+                    "review": {
+                      "type": "string",
+                      "enum": ["none", "scheduled", "due", "overdue"]
+                    },
+                    "linkCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "purchaseDate": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": ["string", "null"]
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "locationNote": {
+                      "type": "string"
+                    },
+                    "specs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": ["key", "label", "unit", "value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": ["serial", "tag", "model"]
+                          }
+                        },
+                        "required": ["uid", "name", "reason"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "uid",
+                    "kind",
+                    "name",
+                    "manufacturer",
+                    "model",
+                    "serial",
+                    "assetTag",
+                    "category",
+                    "lifecycle",
+                    "archived",
+                    "location",
+                    "installedIn",
+                    "rack",
+                    "warrantyUntil",
+                    "warranty",
+                    "nextReview",
+                    "review",
+                    "linkCount",
+                    "supplier",
+                    "purchaseDate",
+                    "amount",
+                    "currency",
+                    "notes",
+                    "locationNote",
+                    "specs",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "duplicates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "assetTag": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "uid": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["uid", "key", "name"],
+                      "additionalProperties": false
+                    },
+                    "lifecycle": {
+                      "type": "string",
+                      "enum": ["planned", "active", "repair", "retired"]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "installedIn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rack": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "startU": {
+                              "type": "number"
+                            },
+                            "heightU": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["uid", "name", "startU", "heightU"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "warrantyUntil": {
+                      "type": ["string", "null"]
+                    },
+                    "warranty": {
+                      "type": "string",
+                      "enum": ["valid", "expiring", "expired", "unknown"]
+                    },
+                    "nextReview": {
+                      "type": ["string", "null"]
+                    },
+                    "review": {
+                      "type": "string",
+                      "enum": ["none", "scheduled", "due", "overdue"]
+                    },
+                    "linkCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "purchaseDate": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": ["string", "null"]
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "locationNote": {
+                      "type": "string"
+                    },
+                    "specs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": ["key", "label", "unit", "value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": ["serial", "tag", "model"]
+                          }
+                        },
+                        "required": ["uid", "name", "reason"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "uid",
+                    "kind",
+                    "name",
+                    "manufacturer",
+                    "model",
+                    "serial",
+                    "assetTag",
+                    "category",
+                    "lifecycle",
+                    "archived",
+                    "location",
+                    "installedIn",
+                    "rack",
+                    "warrantyUntil",
+                    "warranty",
+                    "nextReview",
+                    "review",
+                    "linkCount",
+                    "supplier",
+                    "purchaseDate",
+                    "amount",
+                    "currency",
+                    "notes",
+                    "locationNote",
+                    "specs",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "duplicates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/assets/{uid}/duplicate": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["equipment", "component"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "serial": {
+                      "type": "string"
+                    },
+                    "assetTag": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "uid": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["uid", "key", "name"],
+                      "additionalProperties": false
+                    },
+                    "lifecycle": {
+                      "type": "string",
+                      "enum": ["planned", "active", "repair", "retired"]
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "installedIn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["uid", "name"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rack": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "startU": {
+                              "type": "number"
+                            },
+                            "heightU": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["uid", "name", "startU", "heightU"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "warrantyUntil": {
+                      "type": ["string", "null"]
+                    },
+                    "warranty": {
+                      "type": "string",
+                      "enum": ["valid", "expiring", "expired", "unknown"]
+                    },
+                    "nextReview": {
+                      "type": ["string", "null"]
+                    },
+                    "review": {
+                      "type": "string",
+                      "enum": ["none", "scheduled", "due", "overdue"]
+                    },
+                    "linkCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "supplier": {
+                      "type": "string"
+                    },
+                    "purchaseDate": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": ["string", "null"]
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "locationNote": {
+                      "type": "string"
+                    },
+                    "specs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 60
+                          },
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": ["key", "label", "unit", "value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": ["serial", "tag", "model"]
+                          }
+                        },
+                        "required": ["uid", "name", "reason"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "uid",
+                    "kind",
+                    "name",
+                    "manufacturer",
+                    "model",
+                    "serial",
+                    "assetTag",
+                    "category",
+                    "lifecycle",
+                    "archived",
+                    "location",
+                    "installedIn",
+                    "rack",
+                    "warrantyUntil",
+                    "warranty",
+                    "nextReview",
+                    "review",
+                    "linkCount",
+                    "supplier",
+                    "purchaseDate",
+                    "amount",
+                    "currency",
+                    "notes",
+                    "locationNote",
+                    "specs",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "duplicates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

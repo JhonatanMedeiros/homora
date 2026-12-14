@@ -1,0 +1,5 @@
+/**
+ * Public interface of the physical inventory. Paired phones and watches are another capability,
+ * the devices module; nothing here is exposed to them or to the public status page.
+ */
+export { registerInventoryModule } from './inventory.module.js';

@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
 import type { KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
+import type { InventoryViewName } from '@/features/catalog/inventory/screen';
 import { SectionSkeleton } from '@/components/skeletons';
 import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
@@ -11,6 +12,9 @@ import { useShell } from '@/pages/shell-context';
 import { isPlaygroundMode, routeId } from '@/pages/route-id';
 
 /** What each shell route shows; the rarely used pages load when first opened. */
+const InventoryPage = lazy(() =>
+  import('@/pages/inventory-page').then((module) => ({ default: module.InventoryPage })),
+);
 const SettingsPage = lazy(() =>
   import('@/pages/settings-page').then((module) => ({ default: module.SettingsPage })),
 );
@@ -196,6 +200,14 @@ export function KnowledgeRoute({ view }: { view: KnowledgeViewName }) {
   return (
     <Section>
       <KnowledgePage view={view} />
+    </Section>
+  );
+}
+
+export function InventoryRoute({ view }: { view: InventoryViewName }) {
+  return (
+    <Section>
+      <InventoryPage view={view} />
     </Section>
   );
 }

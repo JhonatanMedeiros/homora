@@ -1,6 +1,7 @@
 import type { MessageKey } from '@/i18n';
 import {
   Activity,
+  Boxes,
   Bot,
   BellRing,
   BookOpen,
@@ -27,6 +28,7 @@ export type Tab =
   | 'activity'
   | 'alerts'
   | 'knowledge'
+  | 'inventory'
   | 'tools'
   | 'settings'
   | 'account';
@@ -42,6 +44,7 @@ export const navItems: NavItem[] = [
   { id: 'services', label: 'nav.services', icon: LayoutGrid },
   { id: 'map', label: 'nav.map', icon: Waypoints },
   { id: 'maintenance', label: 'nav.maintenance', icon: CalendarClock },
+  { id: 'inventory', label: 'nav.inventory', icon: Boxes },
   { id: 'probes', label: 'nav.probes', icon: Radar },
   { id: 'heartbeats', label: 'nav.heartbeats', icon: HeartPulse },
   { id: 'integrations', label: 'nav.integrations', icon: Server },
@@ -60,6 +63,7 @@ export const railItems = pick([
   'home',
   'services',
   'map',
+  'inventory',
   'probes',
   'heartbeats',
   'integrations',
@@ -76,6 +80,7 @@ export const primaryNavItems = pick(['home', 'services', 'agents']);
 export const moreNavItems = pick([
   'maintenance',
   'map',
+  'inventory',
   'probes',
   'heartbeats',
   'integrations',
@@ -95,7 +100,13 @@ export const isHomeSection = (tab: Tab) =>
 export function navPath(id: NavId): string {
   if (id === 'home') return '/';
   if (id === 'map') return '/services';
-  if (id === 'tools' || id === 'services' || id === 'maintenance' || id === 'account')
+  if (
+    id === 'tools' ||
+    id === 'services' ||
+    id === 'maintenance' ||
+    id === 'account' ||
+    id === 'inventory'
+  )
     return `/${id}`;
   return `/manage/${id}`;
 }

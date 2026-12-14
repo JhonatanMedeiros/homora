@@ -59,3 +59,5 @@ export * from './knowledge.js';
 export * from './runbooks.js';
 export * from './knowledge-runs.js';
 export * from './knowledge-insights.js';
+export * from './inventory-common.js';
+export * from './inventory.js';

@@ -22,6 +22,7 @@ import {
   HomeRoute,
   HeartbeatsRoute,
   IntegrationsRoute,
+  InventoryRoute,
   KnowledgeRoute,
   MaintenanceRoute,
   ProbesRoute,
@@ -42,6 +43,10 @@ const place = (tab: Tab, more: Omit<Place, 'tab'> = {}): Place => ({ tab, ...mor
 const hasId = (params: Params) => routeId(params.id) !== null;
 const knowledge = place('knowledge');
 const knowledgeRecord = place('knowledge', { valid: hasId });
+const inventory = place('inventory');
+const inventoryRecord = place('inventory', {
+  valid: (params) => /^[A-Za-z0-9_-]{1,64}$/u.test(params.uid ?? ''),
+});
 
 /**
  * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
@@ -62,6 +67,23 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('services', { detail: true, valid: hasId }),
   },
   { path: 'maintenance', element: <MaintenanceRoute />, handle: place('maintenance') },
+  { path: 'inventory', element: <InventoryRoute view="items" />, handle: inventory },
+  {
+    path: 'inventory/categories',
+    element: <InventoryRoute view="categories" />,
+    handle: inventory,
+  },
+  { path: 'inventory/assets/new', element: <InventoryRoute view="new-asset" />, handle: inventory },
+  {
+    path: 'inventory/assets/:uid',
+    element: <InventoryRoute view="asset" />,
+    handle: inventoryRecord,
+  },
+  {
+    path: 'inventory/assets/:uid/edit',
+    element: <InventoryRoute view="edit-asset" />,
+    handle: inventoryRecord,
+  },
   {
     path: 'manage/probes',
     element: <ProbesRoute />,

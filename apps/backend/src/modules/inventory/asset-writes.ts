@@ -1,0 +1,124 @@
+import type { DatabaseSync } from 'node:sqlite';
+import { eq } from 'drizzle-orm';
+import type { AssetInput } from '@homora/contracts';
+import { inventoryAssets, syncDatabase } from '@homora/db';
+import { currencyDigits, INVENTORY_LIMITS, isCurrencyCode, toMinorUnits } from '@homora/shared';
+import { atomically } from '../../core/atomically.js';
+import { getAsset } from './asset-queries.js';
+import { serverToday } from './asset-views.js';
+import { InventoryError } from './errors.js';
+import {
+  assetRow,
+  categoryRow,
+  locationRow,
+  newUid,
+  requireRoom,
+  requireVersion,
+} from './lookups.js';
+
+const assets = inventoryAssets;
+
+function money(input: Pick<AssetInput, 'amount' | 'currency'>) {
+  const { amount, currency } = input;
+  if (currency !== null && !isCurrencyCode(currency)) throw new InventoryError('inventory-invalid');
+  if (amount === null) return { amountMinor: null, currency };
+  const minor = currency ? toMinorUnits(amount, currencyDigits(currency)) : null;
+  if (minor === null) throw new InventoryError('inventory-invalid');
+  return { amountMinor: minor, currency };
+}
+
+/** The columns a record's own fields fill; relations are changed by their own operations. */
+function columns(db: DatabaseSync, input: AssetInput) {
+  const category = categoryRow(db, input.categoryUid);
+  if (new Set(input.specs.map((spec) => spec.key)).size !== input.specs.length)
+    throw new InventoryError('inventory-invalid');
+  const { categoryUid: _, amount: __, currency: ___, locationUid, specs, ...plain } = input;
+  return {
+    category,
+    values: {
+      ...plain,
+      ...money(input),
+      categoryId: category.id,
+      locationId: locationUid ? locationRow(db, locationUid).id : null,
+      specs: JSON.stringify(specs),
+    },
+  };
+}
+
+export function insertAsset(
+  db: DatabaseSync,
+  input: AssetInput,
+  options: { uid?: string; now?: number } = {},
+) {
+  return atomically(db, () => {
+    requireRoom(db, assets, INVENTORY_LIMITS.assets);
+    const { category, values } = columns(db, input);
+    const uid = options.uid ?? newUid();
+    const now = options.now ?? Date.now();
+    const row = syncDatabase(db)
+      .insert(assets)
+      .values({
+        ...values,
+        uid,
+        kind: category.kind,
+        endedOn: input.lifecycle === 'retired' ? serverToday() : null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning({ id: assets.id })
+      .get();
+    return { id: row.id, uid };
+  });
+}
+
+export function createAsset(db: DatabaseSync, input: AssetInput) {
+  return getAsset(db, insertAsset(db, input).uid);
+}
+
+export function updateAsset(
+  db: DatabaseSync,
+  uid: string,
+  input: AssetInput & { version: number },
+) {
+  return atomically(db, () => {
+    const row = assetRow(db, uid);
+    requireVersion(row.version, input.version);
+    if (row.archivedAt !== null) throw new InventoryError('inventory-archived');
+    const { version: _, ...fields } = input;
+    const { category, values } = columns(db, fields);
+    if (category.kind !== row.kind) throw new InventoryError('inventory-category-kind');
+    // Retiring releases rack units and addresses, so it has a preview of its own.
+    if ((row.lifecycle === 'retired') !== (input.lifecycle === 'retired'))
+      throw new InventoryError('inventory-invalid');
+    syncDatabase(db)
+      .update(assets)
+      .set({ ...values, version: row.version + 1, updatedAt: Date.now() })
+      .where(eq(assets.id, row.id))
+      .run();
+    return getAsset(db, uid);
+  });
+}
+
+export function duplicateAsset(db: DatabaseSync, uid: string, name: string) {
+  return atomically(db, () => {
+    const source = assetRow(db, uid);
+    requireRoom(db, assets, INVENTORY_LIMITS.assets);
+    const copy = newUid();
+    const now = Date.now();
+    syncDatabase(db)
+      .insert(assets)
+      .values({
+        uid: copy,
+        name,
+        kind: source.kind,
+        categoryId: source.categoryId,
+        manufacturer: source.manufacturer,
+        model: source.model,
+        specs: source.specs,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+    return getAsset(db, copy);
+  });
+}
