@@ -17,6 +17,7 @@ export type TvMonitor = {
   /** Null when the profile shows no names. */
   name: string | null;
   group: string | null;
+  groupId: number | null;
   pageId: number | null;
   state: TvState;
   latencyMs: number | null;
@@ -178,6 +179,7 @@ export function projectView(
         kind: 'service',
         name: nameOf('service', service.id, service.name),
         group: groupName(service.category),
+        groupId: source.groups.find((group) => group.name === service.category)?.id ?? null,
         pageId: rules.pageOf(service.category),
         pinned: service.pinned === true,
         address: allows(privacy, 'addresses') ? bareAddress(service.url) || null : null,
@@ -194,6 +196,7 @@ export function projectView(
       kind: 'probe',
       name: nameOf('service', probe.id, probe.name),
       group: null,
+      groupId: null,
       pageId: null,
       pinned: false,
       address: allows(privacy, 'addresses') ? probe.address || null : null,

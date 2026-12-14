@@ -24,7 +24,8 @@ const incidentsIn = (state: 'open' | 'acknowledged') =>
 /** Open incidents include the acknowledged ones: someone having seen one does not end it. */
 async function readIncidents() {
   const [open, seen] = await Promise.all([incidentsIn('open'), incidentsIn('acknowledged')]);
-  return [...open.items, ...seen.items];
+  // One incident can change state between the two reads.
+  return [...new Map([...open.items, ...seen.items].map((item) => [item.id, item])).values()];
 }
 
 /**

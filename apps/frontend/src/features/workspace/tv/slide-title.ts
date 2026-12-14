@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import { formatCycle } from './playback';
 import type { TvEntry } from './profile';
 import type { Skipped, Slide } from './slides';
 
@@ -12,3 +13,25 @@ export const entryTitle = (entry: TvEntry) =>
 
 export const skippedReason = ({ entry, reason }: Skipped) =>
   t('tv.skipped.entry', { screen: entryTitle(entry), reason: t(`tv.skipped.${reason}`) });
+
+type Where = {
+  slide: Slide | null;
+  index: number;
+  page: number;
+  pages: number;
+  rotates: boolean;
+  cycle: number;
+};
+
+/** "Services · 2/4 · Page 1/3 · cycle 2:10" */
+export function positionText(where: Where, count: number): string | null {
+  if (!where.slide) return null;
+  return [
+    slideTitle(where.slide.target),
+    `${where.index + 1}/${count}`,
+    where.pages > 1 && t('tv.page', { page: where.page + 1, pages: where.pages }),
+    where.rotates && t('tv.cycle', { time: formatCycle(where.cycle) }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}

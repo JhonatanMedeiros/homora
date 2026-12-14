@@ -31,10 +31,10 @@ describe('profiles kept in the browser', () => {
     const { store } = saved();
     const dirty = {
       ...store,
-      profiles: [{ ...store.profiles[0]!, token: 'synthetic-secret', incidents: [1] }],
+      profiles: [{ ...store.profiles[0]!, token: 'synthetic-secret', payload: [1] }],
     };
     saveStore(localStorage, key, dirty);
-    expect(localStorage.getItem(key)).not.toMatch(/synthetic-secret|incidents":/);
+    expect(localStorage.getItem(key)).not.toMatch(/synthetic-secret|payload/);
   });
 
   it('puts unreadable data aside and starts empty', () => {

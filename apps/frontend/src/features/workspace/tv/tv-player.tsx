@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { t } from '@/i18n';
 import { NothingToShow, Waiting } from './player-states';
-import { formatCycle } from './playback';
 import type { TvProfile } from './profile';
 import { TvScreen } from './screens/tv-screen';
-import { slideTitle } from './slide-title';
+import { IncidentBanner, IncidentTakeover } from './incident-views';
+import { positionText, slideTitle } from './slide-title';
 import { TvShell } from './tv-shell';
 import { TvSlide } from './tv-slide';
+import { useIncidents } from './use-incidents';
 import { usePlayback } from './use-playback';
 import { useTvView, type TvPresentation } from './use-tv-view';
 
@@ -24,11 +24,15 @@ const NONE: TvPresentation['slides'] = [];
 
 export function TvPlayer({ profile, held, onSettings, onExit, children }: Props) {
   const { presentation, failed } = useTvView(profile);
-  const playback = usePlayback(presentation?.slides ?? NONE, held);
+  const incidents = useIncidents(profile, presentation);
+  // An interruption holds the rotation and leaves the person's own pause as it was.
+  const playback = usePlayback(presentation?.slides ?? NONE, held || incidents.takeover);
   const { slide } = playback;
 
   const stage = () => {
     if (!presentation) return <Waiting failed={failed} />;
+    if (incidents.takeover)
+      return <IncidentTakeover incidents={incidents} presentation={presentation} />;
     if (!slide)
       return (
         <NothingToShow skipped={presentation.skipped} onSettings={onSettings} onExit={onExit} />
@@ -49,6 +53,7 @@ export function TvPlayer({ profile, held, onSettings, onExit, children }: Props)
   return (
     <>
       <TvShell
+        banner={presentation && <IncidentBanner incidents={incidents} now={presentation.now} />}
         onSettings={onSettings}
         onExit={onExit}
         rotation={
@@ -62,17 +67,7 @@ export function TvPlayer({ profile, held, onSettings, onExit, children }: Props)
               }
             : undefined
         }
-        position={
-          slide &&
-          [
-            slideTitle(slide.target),
-            `${playback.index + 1}/${presentation!.slides.length}`,
-            playback.pages > 1 && t('tv.page', { page: playback.page + 1, pages: playback.pages }),
-            playback.rotates && t('tv.cycle', { time: formatCycle(playback.cycle) }),
-          ]
-            .filter(Boolean)
-            .join(' · ')
-        }
+        position={positionText(playback, presentation?.slides.length ?? 0)}
       >
         {stage()}
       </TvShell>

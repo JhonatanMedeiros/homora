@@ -72,6 +72,42 @@ export const privacySchema = z.object({
 export type TvPrivacy = z.infer<typeof privacySchema>;
 export const defaultPrivacy = (): TvPrivacy => privacySchema.parse({});
 
+export const INCIDENT_MODES = ['banner', 'off', 'timed', 'persistent', 'adaptive'] as const;
+export type IncidentMode = (typeof INCIDENT_MODES)[number];
+export const INCIDENT_SCOPES = ['all', 'favorites', 'selected'] as const;
+
+/** A time of day as "HH:MM", on the wall clock of the display. */
+export const clockTime = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+
+export const incidentSchema = z.object({
+  mode: z.enum(INCIDENT_MODES).default('banner'),
+  scope: z.enum(INCIDENT_SCOPES).default('all'),
+  /** The services of the "selected" scope; they also come first among several. */
+  selected: z.array(refSchema).max(REFS_MAX).default([]),
+  /** Empty means every group. */
+  groups: z.array(refSchema).max(REFS_MAX).default([]),
+  offline: z.boolean().default(true),
+  degraded: z.boolean().default(false),
+  automatic: z.boolean().default(true),
+  manual: z.boolean().default(true),
+  /** How long something has to be wrong before it is announced. */
+  minMinutes: z.number().int().min(0).max(1440).default(0),
+  /** Only announce between these times of day; null is always. */
+  hours: z.object({ from: clockTime, to: clockTime }).nullable().default(null),
+  duringMaintenance: z.boolean().default(false),
+  qr: z.boolean().default(false),
+  sound: z
+    .object({
+      enabled: z.boolean().default(false),
+      volume: z.number().min(0).max(1).default(0.5),
+      recovery: z.boolean().default(true),
+      cooldownSeconds: z.number().int().min(0).max(3600).default(60),
+    })
+    .prefault({}),
+});
+export type TvIncidentSettings = z.infer<typeof incidentSchema>;
+export const defaultIncidents = (): TvIncidentSettings => incidentSchema.parse({});
+
 export const profileSchema = z.object({
   id: key,
   name: z.string().trim().min(1).max(NAME_MAX),
@@ -84,6 +120,7 @@ export const profileSchema = z.object({
   transition: z.enum(TRANSITIONS).default('fade'),
   overflow: z.enum(OVERFLOWS).default('paginate'),
   privacy: privacySchema.default(defaultPrivacy),
+  incidents: incidentSchema.default(defaultIncidents),
 });
 export type TvProfile = z.infer<typeof profileSchema>;
 export type ProfileChange = (change: (profile: TvProfile) => TvProfile) => void;

@@ -10,8 +10,7 @@ import { formatCycle } from '@/features/workspace/tv/playback';
 import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profile';
 import type { TvPresentation } from '@/features/workspace/tv/use-tv-view';
 import { t } from '@/i18n';
-import { PlaybackOptions } from './playback-options';
-import { PlaylistEditor } from './playlist-editor';
+import { SettingsTabs } from './settings-tabs';
 
 type Props = {
   open: boolean;
@@ -50,8 +49,7 @@ export function TvSettingsDialog(props: Props) {
             </Button>
           )}
         </div>
-        <PlaybackOptions profile={profile} onChange={onChange} />
-        <PlaylistEditor profile={profile} presentation={presentation} onChange={onChange} />
+        <SettingsTabs profile={profile} presentation={presentation} onChange={onChange} />
         <div className="flex flex-wrap justify-between gap-2">
           <Button type="button" variant="outline" onClick={props.onChooseProfile}>
             {t('tvSetup.editor.profiles')}

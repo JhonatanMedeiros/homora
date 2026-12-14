@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { App } from './App';
 import { presentPage } from '@/lib/tv-route';
 import { presetProfile } from '@/features/workspace/tv/presets';
+import { saveStore, storeKey } from '@/features/workspace/tv/store';
 import { exportProfiles } from '@/features/workspace/tv/transfer';
 import { authStatus, service, serviceGroup } from '@/test-api-responses';
 
@@ -166,4 +167,81 @@ it('previews an imported file and writes it only on confirmation', async () => {
   expect(screen.queryByRole('button', { name: 'Iniciar Recepção' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
   expect(await screen.findByRole('button', { name: 'Iniciar Recepção' })).toBeTruthy();
+});
+
+it('announces a new failure in a banner without stopping, then confirms recovery', async () => {
+  const down: Record<string, unknown> = { ...installation };
+  stubApi(undefined, down);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fireEvent.click(screen.getByRole('button', { name: /^Personalizado/ }));
+  await title('Visão geral');
+  down['/api/alerts/incidents'] = {
+    items: [
+      {
+        id: 1,
+        monitorId: 2,
+        monitorName: 'Backup',
+        origin: 'manual',
+        startedAt: Date.now(),
+        endedAt: null,
+        acknowledgement: null,
+      },
+    ],
+    nextBefore: null,
+  };
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  expect(await screen.findByText('1 incidente ativo')).toBeTruthy();
+  expect(screen.getByRole('toolbar', { name: 'Controles da apresentação' })).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByRole('img', { name: /QR/ })).toBeNull();
+  down['/api/alerts/incidents'] = { items: [], nextBefore: null };
+  down['/api/service-status'] = { 2: { status: 'available', latencyMs: 5, lastAttempt: null } };
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  expect(await screen.findByText(/Recuperado: Backup/)).toBeTruthy();
+  expect(screen.queryByText('1 incidente ativo')).toBeNull();
+});
+
+it('interrupts until recovery when asked, holding the rotation and the manual pause', async () => {
+  const base = presetProfile('custom', 'Sala');
+  saveStore(window.localStorage, storeKey('here', 'me'), {
+    preferred: null,
+    profiles: [{ ...base, incidents: { ...base.incidents, mode: 'persistent' } }],
+  });
+  const down: Record<string, unknown> = { ...installation };
+  stubApi(undefined, down);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  const start = await screen.findByRole('button', { name: 'Iniciar Sala' });
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fireEvent.click(start);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: ' ' });
+  down['/api/alerts/incidents'] = {
+    items: [
+      {
+        id: 1,
+        monitorId: 2,
+        monitorName: 'Backup',
+        origin: 'manual',
+        startedAt: Date.now(),
+        endedAt: null,
+        acknowledgement: null,
+      },
+    ],
+    nextBefore: null,
+  };
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  expect((await screen.findByRole('alert')).textContent).toContain('Backup');
+  expect(screen.queryByRole('heading', { name: 'Visão geral' })).toBeNull();
+  down['/api/alerts/incidents'] = { items: [], nextBefore: null };
+  down['/api/service-status'] = {
+    2: { status: 'available', latencyMs: 5, lastAttempt: null },
+  };
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  expect(await title('Visão geral')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Retomar rotação' })).toBeTruthy();
 });
