@@ -423,18 +423,46 @@ during sustained use; the items not covered there remain unvalidated.
 
 ### Skipped (follow-up issues)
 
-Both were evaluated against the declarative format and the shared transport; neither fits without
-widening the transport, so they were not implemented (decision recorded in
+TrueNAS was evaluated against the declarative format and the shared transport. It does not fit
+without widening the transport, so it was not implemented (decision recorded in
 [ADR 0009](decisions/0009-declarative-integration-adapters.md)).
 
-- **Beszel:** the hub API is PocketBase's. A client logs in with `POST /api/collections/users/auth-with-password`
-  and then sends the returned token. The later session capability in ADR 0018 supports some additional JSON login shapes, but
-  Beszel has not been assessed or implemented against that capability. Its login and permissions
-  require integration-specific design, tests and review.
-  Source: [Beszel REST API guide](https://beszel.dev/guide/rest-api), read 2026-11-12.
 - **TrueNAS:** the current API (25.04 and later) is JSON-RPC 2.0 over WebSocket, and the vendor
   deprecated the REST `/api/v2.0` API. WebSocket-only. Source: [TrueNAS API 25.04](https://api.truenas.com/v25.04/),
   read 2026-11-12.
+
+### Beszel
+
+**Implemented, unvalidated.** Code adapter (`packages/integrations/src/integrations/beszel`). The
+current view comes from the systems list, not from `system_stats`. Login uses the host session
+profile in [ADR 0018](decisions/0018-integration-session-auth.md); the adapter does not send the
+password itself and does not retry a login. Issue
+[#541](https://github.com/JhonatanMedeiros/homora/issues/541).
+
+- **Reads:** `GET /api/collections/systems/records` with `fields=id,name,status,updated,info`, so host, port and the users relation are not requested. The envelope is PocketBase's (`page`, `perPage`, `totalItems`, `totalPages`, `items`). The requested page size is 200. Pages are followed until every system is read. A hub that answers with a smaller `perPage` is followed the same way. The read fails closed, with no partial counts, above 500 systems or 25 pages, or when the page counters disagree. Source: [Beszel REST API guide](https://beszel.dev/guide/rest-api) and the Beszel v0.21.2 source (`internal/site/src/lib/enums.ts`, `internal/entities/system/system.go`), read 2026-12-13. Beszel 0.21.0 embeds PocketBase 0.40.4; 0.21.2 embeds PocketBase 0.42.2.
+- **Status:** `up`, `down`, `paused` and `pending`. `paused` stays paused and is never shown as up or down. Only `up` becomes **stale** when `updated` is missing or older than five minutes (`STALE_AFTER_MS`). Down, paused and pending keep their status regardless of age. Any other status string is **unknown**.
+- **Metrics:** `info.cpu`, `info.mp` (memory percent) and `info.dp` (disk percent). When `mp` is absent, memory percent is `mem` used/total in bytes. `swap` and the deprecated gigabyte fields (`m`, `mu`, `mb`, `s`, `su`) are not used. Load average (`la`) is ignored.
+- **Login:** `POST /api/collections/users/auth-with-password` with `{ identity, password }`. The account email is a public text field named `identity`. It is not a secret and it is not stored as `tokenId` (the issue draft reused `tokenId` for an email). The password is the only secret. Changing the email requires the password again. The host reads `token`, treats it as printable text (a JWT contains dots that a base64 token format would reject) and sends `Authorization: Bearer`. The default lifetime is 3600 seconds and a successful read refreshes it. PocketBase also accepts the raw token; Homora sends Bearer. This Bearer call has not been tried on a real hub.
+- **Least privilege:** a dedicated user with the `readonly` role. Share each system with that user (`systems.users`). Leave `SHARE_ALL_SYSTEMS`, `MFA_OTP` and `DISABLE_PASSWORD_AUTH` off. Do not use an administrator: that role can expose agent tokens. An MFA login returns no `token`, so Homora reports the generic authentication failure. MFA is not a separate adapter state.
+- **Rate limit:** Beszel 0.21.2 writes a PocketBase rule of 10 authentication attempts per 60 seconds per address. A maintainer's hub used a different rule (2 attempts per 3 seconds) and had rate limits disabled. That difference is recorded here and is not an acceptance criterion. The adapter adds no retry of its own. After rejected credentials Homora pauses that connection for 60 seconds. After HTTP 429 it pauses for at least 60 seconds, honors `Retry-After`, and caps the pause at 15 minutes. Session reuse and backoff are the host's ([ADR 0018](decisions/0018-integration-session-auth.md)).
+- **Network and TLS:** the hub address must be HTTPS. Plain HTTP is rejected, including on a private network; this integration does not add an exception that would allow HTTP there. Reaching a LAN address still uses the connection's existing private-network opt-in. For a private or self-signed certificate, attach its public CA. TLS validation stays on. Redirects are not followed. Live TLS setup has not been checked.
+- **What it shows:** the card shows counts for up, down, paused, pending and stale, and unknown when it is not zero. The page widget **Beszel systems** (`beszel-summary` in `@homora/widgets`; widget modules cannot import integrations, so its copy lives with the widget) shows the same counts and a compact list of systems that need attention: down, then stale, unknown and pending, at most 8, default 5. Up and paused systems are counted and left off that list. It is not one row per host.
+- **Fixtures:** hand-written from the Beszel v0.21.2 source cited above. They are not a recording of a live hub. Names, ids and numbers are placeholders. No address, account or credential is included.
+- **Live validation:** not done. No real hub was contacted.
+
+```text
+Integration: Beszel     Service version: (not checked)     Date: —
+Validated by: —          Homora commit: —
+- [ ] Connection saved with a least-privilege, read-only credential
+- [ ] Widget shows the expected values
+- [ ] Wrong credential gives a generic error
+- [ ] Unreachable host gives a generic error
+- [ ] Private or public destination policy behaved as documented
+- [ ] No credential visible in the UI, logs or API responses
+- [ ] Bearer token from auth-with-password is accepted on a real hub
+- [ ] TLS validation with the hub certificate (or an attached CA) behaved as documented
+Notes / deviations: contract tests and hand-written fixtures only.
+```
 
 ## Integration status
 
@@ -454,7 +482,8 @@ widening the transport, so they were not implemented (decision recorded in
 | Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)     | Token with `read` only, HTTPS         |
 | Pi-hole v6        | code     | Partially validated (user reports it works)                            | Application password, HTTPS           |
 | TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
-| Beszel, TrueNAS   | —        | Skipped (see above)                                                    | —                                     |
+| Beszel            | code     | Implemented, unvalidated                                               | Readonly user, HTTPS                  |
+| TrueNAS           | —        | Skipped (see above)                                                    | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
 [adapters](adapters.md); the manifest vocabulary and its limits are in

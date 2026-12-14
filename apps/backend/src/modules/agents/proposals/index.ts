@@ -12,6 +12,7 @@ import {
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
 import { managedHash } from './managed-proposals.js';
+import { runbookBaseState } from '../../knowledge/index.js';
 import { configurationBaseState, isConfigurationChange } from './configuration-proposals.js';
 import { createProposalRefresh } from './proposal-refresh.js';
 import { createProposalQueries } from './proposal-queries.js';
@@ -32,6 +33,23 @@ const effect = (value: unknown) => {
   const d = value as { kind?: unknown; change?: unknown } | null;
   return JSON.stringify(d && typeof d === 'object' && 'kind' in d ? [d.kind, d.change] : value);
 };
+
+/** Access to Knowledge is private text, so only a person hands it out; never a proposal. */
+function requireGrantedByPerson(sqlite: DatabaseSync, change: z.output<typeof agentChangeSchema>) {
+  if (!('scopes' in change)) return;
+  const asked = change.scopes.filter((scope) => scope.startsWith('knowledge:'));
+  if (asked.length === 0) return;
+  const held =
+    'id' in change
+      ? syncDatabase(sqlite)
+          .select({ scopes: agentIdentities.scopes })
+          .from(agentIdentities)
+          .where(eq(agentIdentities.id, change.id))
+          .get()?.scopes
+      : undefined;
+  const kept = z.array(z.string()).parse(JSON.parse(held ?? '[]'));
+  if (asked.some((scope) => !kept.includes(scope))) throw new Error('Scope denied');
+}
 
 export function createProposalService(
   sqlite: DatabaseSync,
@@ -108,69 +126,72 @@ export function createProposalService(
   // The trailing `null` keeps the hashes of pending proposals created before this change. An
   // incident note goes stale only if its incident goes away or changes state.
   const managedBaseHash = (change?: import('./managed-proposals.js').ManagedChange) =>
-    hash([
-      managedHash(sqlite),
-      change && isConfigurationChange(change)
-        ? configurationBaseState(sqlite, change)
-        : change?.kind === 'pin'
-          ? change.change.op === 'reorder'
-            ? {
-                pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
-                order:
-                  sqlite
-                    .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
-                    .get() ?? null,
-              }
-            : (sqlite
-                .prepare('SELECT * FROM service_pins WHERE service_id=?')
-                .get(change.change.serviceId) ?? null)
-          : change?.kind === 'link'
-            ? sqlite
-                .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
-                .all(change.change.serviceId)
-            : change?.kind === 'acknowledgement'
-              ? {
-                  acknowledgements: sqlite
-                    .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
-                    .all(change.change.serviceId),
-                  incidents: sqlite
-                    .prepare(
-                      'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
-                    )
-                    .all(change.change.serviceId),
-                }
-              : change?.kind === 'public-visibility'
-                ? (sqlite
-                    .prepare('SELECT id,is_public FROM monitors WHERE id=?')
+    // A runbook depends on nothing in the configuration, only on itself.
+    change?.kind === 'runbook'
+      ? hash(['runbook', runbookBaseState(sqlite, change.change)])
+      : hash([
+          managedHash(sqlite),
+          change && isConfigurationChange(change)
+            ? configurationBaseState(sqlite, change)
+            : change?.kind === 'pin'
+              ? change.change.op === 'reorder'
+                ? {
+                    pins: sqlite.prepare('SELECT * FROM service_pins ORDER BY service_id').all(),
+                    order:
+                      sqlite
+                        .prepare("SELECT value FROM app_settings WHERE key='service_pin_order'")
+                        .get() ?? null,
+                  }
+                : (sqlite
+                    .prepare('SELECT * FROM service_pins WHERE service_id=?')
                     .get(change.change.serviceId) ?? null)
-                : change?.kind === 'tag'
-                  ? sqlite
-                      .prepare(
-                        'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
-                      )
-                      .all(change.change.serviceId)
-                  : change?.kind === 'probe'
-                    ? change.change.op === 'create'
-                      ? existingProbe(change.change.probe.name, change.change.probe.address)
-                      : sqlite
+              : change?.kind === 'link'
+                ? sqlite
+                    .prepare('SELECT * FROM integration_resource_links WHERE service_id=?')
+                    .all(change.change.serviceId)
+                : change?.kind === 'acknowledgement'
+                  ? {
+                      acknowledgements: sqlite
+                        .prepare('SELECT * FROM service_acknowledgements WHERE service_id=?')
+                        .all(change.change.serviceId),
+                      incidents: sqlite
+                        .prepare(
+                          'SELECT id,service_id,ended_at FROM service_incidents WHERE service_id=? ORDER BY id',
+                        )
+                        .all(change.change.serviceId),
+                    }
+                  : change?.kind === 'public-visibility'
+                    ? (sqlite
+                        .prepare('SELECT id,is_public FROM monitors WHERE id=?')
+                        .get(change.change.serviceId) ?? null)
+                    : change?.kind === 'tag'
+                      ? sqlite
                           .prepare(
-                            'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
+                            'SELECT service_id,tag FROM service_tags WHERE service_id=? ORDER BY tag',
                           )
-                          .all(change.change.id)
-                    : change?.kind === 'incident-update'
-                      ? (sqlite
-                          .prepare(
-                            'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
-                          )
-                          .get(change.change.incidentId) ?? null)
-                      : change?.kind === 'incident-report'
-                        ? sqlite
-                            .prepare(
-                              "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
-                            )
-                            .all(change.change.serviceId)
-                        : null,
-    ]);
+                          .all(change.change.serviceId)
+                      : change?.kind === 'probe'
+                        ? change.change.op === 'create'
+                          ? existingProbe(change.change.probe.name, change.change.probe.address)
+                          : sqlite
+                              .prepare(
+                                'SELECT m.* FROM monitors m WHERE NOT EXISTS (SELECT 1 FROM services s WHERE s.id=m.id) AND m.id=?',
+                              )
+                              .all(change.change.id)
+                        : change?.kind === 'incident-update'
+                          ? (sqlite
+                              .prepare(
+                                'SELECT id,service_id,ended_at,origin FROM service_incidents WHERE id=?',
+                              )
+                              .get(change.change.incidentId) ?? null)
+                          : change?.kind === 'incident-report'
+                            ? sqlite
+                                .prepare(
+                                  "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
+                                )
+                                .all(change.change.serviceId)
+                            : null,
+        ]);
   /**
    * A pending proposal that already asks for exactly this (same kind, same change, same base), so
    * a repeated suggestion returns it instead of queueing a second creation. Batch items never match.
@@ -320,6 +341,7 @@ export function createProposalService(
         ('scopes' in change && change.scopes.some((scope) => !allowed.includes(scope)))
       )
         throw new Error('Scope denied');
+      requireGrantedByPerson(sqlite, change);
       const target =
         'id' in change
           ? sqlite

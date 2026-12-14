@@ -1,0 +1,70 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://beszel.dev/guide/rest-api",
+    "note": "Hand-written from the Beszel v0.21.2 source, not recorded from a live hub. The list envelope is PocketBase's records list (page, perPage, totalItems, totalPages, items), which the REST guide reaches through collection('systems').getList. Status values are the SystemStatus enum in internal/site/src/lib/enums.ts (up, down, pending, paused). info.cpu, info.mp, info.dp and info.la are the Info struct in internal/entities/system/system.go. mem and swap are the byte fields on Stats in that file; m, mu, mb, s and su are the deprecated gigabyte fields kept in 0.21.2. The numbers, names and ids are placeholders; the ids keep the two shapes seen on a hub (15-character PocketBase ids and legacy `sys…` records). No address, account or credential is included."
+  },
+  "body": {
+    "page": 1,
+    "perPage": 200,
+    "totalItems": 5,
+    "totalPages": 1,
+    "items": [
+      {
+        "id": "aaaaaaaaaaaaaaa",
+        "name": "system-a",
+        "status": "up",
+        "updated": "2026-06-01 11:58:00.000Z",
+        "info": {
+          "cpu": 12.5,
+          "mp": 40,
+          "dp": 55,
+          "la": [0.2, 0.3, 0.4],
+          "mem": [1000, 100, 50, 0],
+          "swap": [200, 10],
+          "m": 8,
+          "mu": 7,
+          "mb": 1,
+          "s": 2,
+          "su": 1
+        }
+      },
+      {
+        "id": "bbbbbbbbbbbbbbb",
+        "name": "system-b",
+        "status": "down",
+        "updated": "2026-06-01 11:00:00.000Z",
+        "info": null
+      },
+      {
+        "id": "ccccccccccccccc",
+        "name": "system-c",
+        "status": "paused",
+        "updated": "2020-01-01 00:00:00.000Z",
+        "info": { "cpu": 1, "mp": 2, "dp": 3 }
+      },
+      {
+        "id": "sys00000000001",
+        "name": "system-d",
+        "status": "pending",
+        "updated": "2026-06-01 11:59:00.000Z",
+        "info": {
+          "cpu": 0,
+          "dp": 10,
+          "mem": [2000, 500, 0, 0],
+          "m": 16,
+          "mu": 16,
+          "s": 4,
+          "su": 4
+        }
+      },
+      {
+        "id": "sys3357a29d23fe77",
+        "name": "system-e",
+        "status": "up",
+        "updated": "2026-06-01 11:00:00.000Z",
+        "info": { "cpu": 80, "mp": 90, "dp": 70, "la": [1, 1, 1] }
+      }
+    ]
+  }
+}

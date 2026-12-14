@@ -140,4 +140,15 @@ export const ptBR = {
   'apiError.weather-rate-limited': 'Limite de requisições do provedor de clima excedido.',
   'apiError.weather-provider-unavailable': 'O provedor de clima está indisponível.',
   'apiError.vault-unavailable': 'O cofre de credenciais está indisponível.',
+  'apiError.knowledge-not-found': 'Registro não encontrado.',
+  'apiError.knowledge-conflict': 'Isto foi alterado em outro lugar. Recarregue e tente de novo.',
+  'apiError.knowledge-secret':
+    'O texto parece conter uma senha, token ou chave. Remova e tente de novo.',
+  'apiError.resolution-exists': 'Este incidente já tem uma solução registrada.',
+  'apiError.incident-not-resolved': 'Registre a solução depois que o incidente for resolvido.',
+  'apiError.runbook-archived': 'Este procedimento está arquivado.',
+  'apiError.runbook-referenced':
+    'Este procedimento ainda é referenciado. Arquive-o ou remova as referências.',
+  'apiError.run-finished': 'Esta execução já foi encerrada.',
+  'apiError.run-active': 'Encerre a execução antes de excluí-la.',
 } as const;

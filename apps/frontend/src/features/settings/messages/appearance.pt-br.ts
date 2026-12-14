@@ -146,6 +146,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'pages.menu': 'Menu da página: {name}',
   'pages.moveEarlier': 'Mover para antes',
   'pages.moveLater': 'Mover para depois',
+  'pages.present': 'Apresentar na TV',
   'pages.save': 'Salvar',
   'pages.cancel': 'Cancelar',
   'pages.delete': 'Excluir',

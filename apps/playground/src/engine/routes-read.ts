@@ -251,6 +251,38 @@ export function handleGetRoute(
       return jsonResponse([]);
     case '/api/widget-sources/monitoring/certificates':
       return jsonResponse({ generatedAt: now, items: [], total: 0, missingFilter: false });
+    case '/api/knowledge/monitors':
+      return jsonResponse({ monitors: [] });
+    case '/api/knowledge/resolutions':
+      return jsonResponse({ resolutions: [], nextCursor: null });
+    case '/api/knowledge/undocumented':
+      return jsonResponse({ incidents: [] });
+    case '/api/knowledge/documented':
+      return jsonResponse({ incidentIds: [] });
+    case '/api/knowledge/runbooks':
+      return jsonResponse({ runbooks: [], nextCursor: null });
+    case '/api/knowledge/runs':
+      return jsonResponse({ runs: [], nextCursor: null });
+    case '/api/knowledge/changes':
+      return jsonResponse({ changes: [] });
+    case '/api/knowledge/insights': {
+      const days = Number(searchParams.get('days') ?? 30) || 30;
+      return jsonResponse({
+        days,
+        from: Math.max(0, now - days * 86_400_000),
+        to: now,
+        automatic: { resolved: 0, documented: 0 },
+        manual: { resolved: 0, documented: 0 },
+        recurring: [],
+        runs: { total: 0, active: 0, outcomes: {} },
+        runbookUsage: [],
+        staleRunbooks: [],
+        duration: {
+          withRun: { count: 0, meanMs: null },
+          withoutRun: { count: 0, meanMs: null },
+        },
+      });
+    }
     default:
       break;
   }
@@ -368,6 +400,16 @@ function handleParameterizedGet(
     const id = parsePositiveId(match.id);
     if (!id) return errorResponse(404, 'not-found');
     return jsonResponse(state.heartbeatHistory[id] ?? []);
+  }
+
+  match = matchPath('/api/knowledge/incidents/:incidentId/similar', pathname);
+  if (match) {
+    return jsonResponse({ items: [] });
+  }
+
+  match = matchPath('/api/knowledge/incidents/:incidentId/runbooks', pathname);
+  if (match) {
+    return jsonResponse({ items: [] });
   }
 
   match = matchPath('/api/widget-sources/:contract', pathname);

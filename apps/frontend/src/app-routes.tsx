@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
   matchRoutes,
   Navigate,
@@ -8,7 +9,11 @@ import {
 } from 'react-router';
 import type { Tab } from '@/features/shell/app-nav';
 import { isSettingsSection, settingsPath } from '@/features/settings/sections';
+import { AuthLoading } from '@/features/shell/auth/auth-loading';
+import { TV_PATH } from '@/lib/tv-route';
 import { GoAlias } from '@/pages/go-alias';
+import { ToolsRoute } from '@/pages/tools-page';
+import { isToolSlug } from '@/features/workspace/toolbox/registry';
 import {
   AccountRoute,
   ActivityRoute,
@@ -17,6 +22,7 @@ import {
   HomeRoute,
   HeartbeatsRoute,
   IntegrationsRoute,
+  KnowledgeRoute,
   MaintenanceRoute,
   ProbesRoute,
   ServiceDetailRoute,
@@ -27,10 +33,15 @@ import { routeId } from '@/pages/route-id';
 import { ShellLayout } from '@/pages/shell-layout';
 import { type ShellPlace } from '@/pages/shell-context';
 
+/** TV Mode replaces the whole shell, so it is a page of its own. */
+const TvPage = lazy(() => import('@/pages/tv-page').then((module) => ({ default: module.TvPage })));
+
 /** What the shell shows for a route; `valid` rejects parameters that name nothing. */
 type Place = { tab: Tab; detail?: boolean; valid?: (params: Params) => boolean };
 const place = (tab: Tab, more: Omit<Place, 'tab'> = {}): Place => ({ tab, ...more });
 const hasId = (params: Params) => routeId(params.id) !== null;
+const knowledge = place('knowledge');
+const knowledgeRecord = place('knowledge', { valid: hasId });
 
 /**
  * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
@@ -65,6 +76,63 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('activity'),
   },
   { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
+  { path: 'tools', element: <ToolsRoute />, handle: place('tools') },
+  {
+    path: 'tools/:slug',
+    element: <ToolsRoute />,
+    handle: place('tools', { valid: (params) => isToolSlug(params.slug) }),
+  },
+  { path: 'manage/knowledge', element: <KnowledgeRoute view="library" />, handle: knowledge },
+  {
+    path: 'manage/knowledge/memory',
+    element: <KnowledgeRoute view="memory" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/insights',
+    element: <KnowledgeRoute view="insights" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/activity',
+    element: <KnowledgeRoute view="activity" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/memory/:id',
+    element: <KnowledgeRoute view="resolution" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/memory/:id/runbook',
+    element: <KnowledgeRoute view="solution-runbook" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/incidents/:incidentId',
+    element: <KnowledgeRoute view="incident" />,
+    handle: place('knowledge', { valid: (params) => routeId(params.incidentId) !== null }),
+  },
+  {
+    path: 'manage/knowledge/runs/:id',
+    element: <KnowledgeRoute view="run" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/runbooks/new',
+    element: <KnowledgeRoute view="new-runbook" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/runbooks/:id',
+    element: <KnowledgeRoute view="runbook" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/runbooks/:id/edit',
+    element: <KnowledgeRoute view="edit-runbook" />,
+    handle: knowledgeRecord,
+  },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {
@@ -113,6 +181,14 @@ function Shell(session: Session) {
 export function AppRoutes(session: Session) {
   return useRoutes([
     { path: '/go/*', element: <GoAlias /> },
+    {
+      path: TV_PATH,
+      element: (
+        <Suspense fallback={<AuthLoading />}>
+          <TvPage />
+        </Suspense>
+      ),
+    },
     ...legacyRedirects,
     { path: '/', element: <Shell {...session} />, children: shellRoutes },
   ]);

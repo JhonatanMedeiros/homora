@@ -15,7 +15,7 @@ import {
   probeProposal,
   publicVisibilityProposal,
 } from '../../monitoring/index.js';
-import { pageProposal } from '../../pages/index.js';
+import { contentProposals } from './content-proposals.js';
 import { cancelIncidentFollowUps, enqueueReportedIncident } from '../../notifications/index.js';
 import { createIncidentUpdateStore } from '../../monitoring/index.js';
 import { configurationProposals } from './configuration-proposals.js';
@@ -44,7 +44,7 @@ export {
   probeChangeSchema,
   publicVisibilityChangeSchema,
 } from '../../monitoring/index.js';
-export { pageChangeSchema } from '../../pages/index.js';
+export { pageChangeSchema } from './content-proposals.js';
 export { connectionSetupSchema, widgetChangeSchema } from '../../integrations/index.js';
 
 /** Every kind an agent may propose. Each module owns the kinds of the rows it writes. */
@@ -54,7 +54,7 @@ const handlers = [
   acknowledgementProposal,
   linkProposal,
   pinProposal,
-  pageProposal,
+  ...contentProposals,
   groupProposal,
   cardOrderProposal,
   widgetProposal,

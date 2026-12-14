@@ -46,6 +46,7 @@ describe('account and activity API', () => {
       (
         [
           ['GET', '/api/account'],
+          ['GET', '/api/account/identity'],
           ['GET', '/api/account/sessions'],
           ['GET', '/api/activity'],
         ] as const
@@ -53,6 +54,22 @@ describe('account and activity API', () => {
         expect((await app.call(method, url, undefined, {})).statusCode).toBe(401);
       }),
     );
+  });
+
+  it('names the installation and account for what a browser keeps locally', async () => {
+    open = await setup();
+    const identity = (await open.call('GET', '/api/account/identity')).json();
+    expect(identity).toEqual({
+      installationId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      accountId: expect.any(String),
+    });
+    expect((await open.call('GET', '/api/account/identity')).json()).toEqual(identity);
+    const other = await setup();
+    const elsewhere = (await other.call('GET', '/api/account/identity')).json();
+    await other.app.close();
+    other.database.close();
+    expect(elsewhere.installationId).not.toBe(identity.installationId);
+    expect(JSON.stringify(identity)).not.toContain(TEST_EMAIL);
   });
 
   it('shows and renames the profile', async () => {

@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react';
 import { MAX_PAGES } from '@homora/shared';
 import { PageTabs } from './page-tabs';
 import { setLocale } from '@/i18n';
+
+/** The page menu can navigate to TV Mode, so it needs a router. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: MemoryRouter });
 
 const pages = [
   { id: 1, name: 'Home', position: 0, groups: 1, widgets: 0 },

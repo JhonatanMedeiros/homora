@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Contrast, ExternalLink, LogOut, Sparkles, UserRound } from 'lucide-react';
+import { Contrast, ExternalLink, LogOut, Sparkles, Tv, UserRound } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import {
   DropdownMenu,
@@ -20,13 +20,14 @@ import { t } from '@/i18n';
 type Props = {
   profile: Profile | null;
   onAccount: () => void;
+  onTvMode: () => void;
   onLogout: () => void;
   /** Where the menu opens from: the bottom of the rail, or the right of the top bar. */
   placement: 'rail' | 'header';
 };
 
 /** The person's menu: account, theme, what is new and signing out. */
-export function AccountMenu({ profile, onAccount, onLogout, placement }: Props) {
+export function AccountMenu({ profile, onAccount, onTvMode, onLogout, placement }: Props) {
   const [releasesOpen, setReleasesOpen] = useState(false);
   const { toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
   const playground = isPlaygroundMode();
@@ -55,6 +56,9 @@ export function AccountMenu({ profile, onAccount, onLogout, placement }: Props) 
               <UserRound /> {t('nav.account')}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={onTvMode}>
+            <Tv /> {t('tv.title')}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleTheme}>
             <Contrast /> {t('theme.toggle')}
           </DropdownMenuItem>

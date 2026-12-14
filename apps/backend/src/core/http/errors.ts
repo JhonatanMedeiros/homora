@@ -166,6 +166,16 @@ export const ERROR_MESSAGES = {
   'weather-rate-limited': 'Weather provider rate limit exceeded.',
   'weather-provider-unavailable': 'Weather provider is unavailable.',
   'vault-unavailable': 'Credential vault is unavailable.',
+  'knowledge-not-found': 'Record not found.',
+  'knowledge-conflict': 'This was changed somewhere else. Reload and try again.',
+  'knowledge-secret':
+    'The text looks like it contains a password, token or key. Remove it and try again.',
+  'resolution-exists': 'This incident already has a recorded solution.',
+  'incident-not-resolved': 'Record a solution after the incident is resolved.',
+  'runbook-archived': 'This runbook is archived.',
+  'runbook-referenced': 'This runbook is still referenced. Archive it, or remove the references.',
+  'run-finished': 'This run is already finished.',
+  'run-active': 'Finish the run before deleting it.',
   ...legacyApiErrorMessages,
 } as const;
 

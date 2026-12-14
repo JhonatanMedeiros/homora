@@ -9,6 +9,7 @@ import {
   Sparkles,
   ExternalLink,
   Settings2,
+  Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
 import { Kbd } from '@homora/ui/kbd';
@@ -16,6 +17,8 @@ import { navItems, navPath } from './app-nav';
 import { chordFor } from './shortcuts';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
+import { ToolboxCommands } from './toolbox-commands';
+import { TV_PATH } from '@/lib/tv-route';
 import { t } from '@/i18n';
 
 type Props = {
@@ -113,7 +116,12 @@ export function CommandPaletteCommands({ state, actions }: Props) {
                 </CommandItem>
               </>
             )}
+            <CommandItem value={t('tv.title')} onSelect={() => run(() => onNavigate(TV_PATH))}>
+              <Tv />
+              {t('tv.title')}
+            </CommandItem>
           </CommandGroup>
+          <ToolboxCommands run={run} onNavigate={onNavigate} />
           <CommandGroup heading={t('palette.actions')}>
             <CommandItem onSelect={() => run(onAddService)}>
               <Plus />

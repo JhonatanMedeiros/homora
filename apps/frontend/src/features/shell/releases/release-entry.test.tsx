@@ -36,6 +36,7 @@ it('announces an available update and opens its notes from the profile menu', ()
       tab="services"
       active="services"
       onNavigate={() => {}}
+      onTvMode={() => {}}
       onNewService={() => {}}
       onLogout={() => {}}
       onOpenPalette={() => {}}
@@ -60,6 +61,7 @@ it('never advertises example versions as available updates', () => {
       tab="services"
       active="services"
       onNavigate={() => {}}
+      onTvMode={() => {}}
       onNewService={() => {}}
       onLogout={() => {}}
       onOpenPalette={() => {}}

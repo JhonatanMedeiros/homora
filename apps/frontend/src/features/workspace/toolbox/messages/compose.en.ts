@@ -1,0 +1,46 @@
+/** Compose viewer copy. English defines the keys. */
+export const en = {
+  'tools.compose.title': 'Compose viewer',
+  'tools.compose.description':
+    'Show how services in a Compose file depend on each other. Nothing is deployed or started.',
+  'tools.compose.keywords': 'docker compose services networks volumes dependencies diagram',
+  'tools.compose.source': 'Compose file',
+  'tools.compose.example':
+    'web depends on db. Both use the front network and the pages volume. The original file stays on the left.',
+  'tools.compose.limits':
+    'Up to 80 services, 80 networks and 80 volumes. Parsing stops at the same limits as the YAML formatter.',
+  'tools.compose.omitted':
+    'Environment values, commands, secrets, host paths and included files are left out. ${VAR} is not expanded. The diagram describes the file, not a running project.',
+  'tools.compose.zoomIn': 'Zoom in',
+  'tools.compose.zoomOut': 'Zoom out',
+  'tools.compose.zoom': 'Zoom {percent}%',
+  'tools.compose.reset': 'Reset view',
+  'tools.compose.diagram': 'Relationship diagram',
+  'tools.compose.list': 'Services',
+  'tools.compose.services': 'Services',
+  'tools.compose.depends': 'Depends on',
+  'tools.compose.networks': 'Networks',
+  'tools.compose.volumes': 'Volumes',
+  'tools.compose.shared': 'Shared resources',
+  'tools.compose.unresolved': 'Unresolved references',
+  'tools.compose.cycles': 'Cycles',
+  'tools.compose.none': 'None',
+  'tools.compose.summary': 'Relationship summary',
+  'tools.compose.downloadName': 'relationships.txt',
+  'tools.compose.kind.service': 'service',
+  'tools.compose.kind.network': 'network',
+  'tools.compose.kind.volume': 'volume',
+  'tools.compose.note.alias': 'Aliases were not expanded.',
+  'tools.compose.note.include': 'Included files were not opened.',
+  'tools.compose.note.secrets': 'Environment values, commands and secrets were not read.',
+  'tools.compose.note.bind': 'Host paths from bind mounts were omitted.',
+  'tools.compose.note.extra-documents': 'Only the first document was read.',
+  'tools.compose.error.empty': 'Paste or open a Compose file.',
+  'tools.compose.error.shape': 'That file does not contain a Compose mapping.',
+  'tools.compose.error.graph':
+    'That file declares more than {limit} services, networks or volumes.',
+  'tools.compose.error.syntax': 'That YAML is invalid at line {line}, column {column}.',
+  'tools.compose.error.aliases': 'That file has too many aliases. They were not expanded.',
+  'tools.compose.error.limits': 'That file exceeds the YAML limits.',
+  'tools.compose.error.size': 'That text is longer than {limit} characters.',
+} as const;

@@ -64,7 +64,7 @@ are tracked in [strategy](strategy.md) and [evolution plan](evolution.md), not r
       (Declarative adapters, the contract harness, five reference integrations and Proxmox node
       selection are done; Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada
       are validated live (2026-12-03) and the remaining reference integrations still need live
-      validation. Beszel and TrueNAS were skipped for transport reasons, see `integrations.md`.)
+      validation. Beszel is implemented and unvalidated; TrueNAS remains skipped for transport reasons, see `integrations.md`.)
 
 ## Risks and Open Decisions
 

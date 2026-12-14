@@ -9,7 +9,7 @@ import {
   type OpenTarget,
   type PortableCapacity,
 } from '@homora/shared';
-import type { PortableHeartbeat } from '@homora/contracts';
+import type { PortableHeartbeat, PortableRunbook } from '@homora/contracts';
 export type { PortableHeartbeat } from '@homora/contracts';
 
 export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode };
@@ -18,11 +18,13 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * Homora export format version. Version 2 added pages (`pages` and a `page` on each group);
  * version 3 adds page widgets; version 4 adds the extra addresses of a service (`links`, each with
  * its type by name and color); version 5 adds service aliases; version 7 adds the customized
- * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings. Older versions remain readable;
- * version 1 groups go to the first page.
+ * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings; version 10 adds runbooks
+ * (`runbooks`). Older versions remain readable; version 1 groups go to the first page.
  */
 export const TRANSFER_VERSION = 9;
-export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** Only files that carry runbooks need it, so other exports stay readable by older releases. */
+export const RUNBOOKS_TRANSFER_VERSION = 10;
+export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;
 /**
@@ -82,6 +84,7 @@ export type PortableSummaryLayout = {
 };
 
 export type ImportDocument = {
+  runbooks?: PortableRunbook[];
   heartbeats?: PortableHeartbeat[];
   groups: ImportedGroup[];
   capacity?: PortableCapacity[];
@@ -97,6 +100,7 @@ export type ParsedImport = { document: ImportDocument; issues: ImportIssue[] };
 
 /** Instance look and feel that travels in an export. The background picture does not. */
 export type ExportedSettings = {
+  runbooks?: PortableRunbook[];
   capacity?: PortableCapacity[];
   heartbeats?: PortableHeartbeat[];
   appearance?: Appearance;

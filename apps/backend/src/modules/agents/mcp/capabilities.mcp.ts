@@ -127,6 +127,14 @@ export function registerMcpCapabilitiesTool(
         })),
         { name: 'propose_connection_setup', scopes: ['connections:propose'] },
         { name: 'propose_connection_delete', scopes: ['connections:propose'] },
+        ...['search_knowledge', 'get_knowledge_resolution', 'get_runbook', 'list_runbook_runs'].map(
+          (name) => ({ name, scopes: ['knowledge:read'] }),
+        ),
+        ...['get_similar_incidents', 'get_knowledge_insights'].map((name) => ({
+          name,
+          scopes: ['knowledge:read', 'incidents:read'],
+        })),
+        { name: 'propose_runbook', scopes: ['knowledge:propose'] },
         { name: 'list_host_suggestions', scopes: ['hosts:read'] },
         ...['list_capacity', 'get_capacity_history'].map((name) => ({
           name,

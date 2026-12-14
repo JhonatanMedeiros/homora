@@ -10,9 +10,24 @@ Nas configurações, exporte grupos, cartões e ordem em YAML ou JSON. Senhas, t
 
 A importação aceita formatos do Homora, Homepage e Dashy. Selecione o formato e o arquivo, revise o que será adicionado ou ignorado e confirme. Um arquivo que não seja YAML/JSON válido, ou que não seja uma configuração, mostra um erro no lugar da prévia. Não há substituição ou remoção de itens existentes. Widgets, opções de monitoramento e links Docker desses formatos externos não são importados. O monitoramento em rede privada exige autorização explícita.
 
+## Procedimentos
+
+Os [procedimentos](knowledge.md) ficam de fora, a menos que você ative **Incluir procedimentos** (`?runbooks=true`). O
+arquivo leva o texto atual de cada um, se está arquivado, e os nomes e endereços dos monitores. Não leva soluções,
+incidentes, execuções, anotações, autores nem histórico. Leia antes de compartilhar: procedimentos costumam descrever
+sua rede.
+
+A prévia mostra cada procedimento como novo, já existente ou em conflito. Os monitores são associados por endereço e
+nome, incluindo os que o próprio arquivo adiciona; o que faltar ou for ambíguo é informado e fica sem vínculo. Um
+procedimento cujo id ou título diz outra coisa nunca é sobrescrito: é ignorado, ou entra como cópia numerada se você
+escolher **Importar procedimentos em conflito como cópias**. Entradas inválidas ou que parecem conter credenciais são
+ignoradas. Um arquivo que não pode ser salvo por inteiro não altera nada. Vale o limite de 1 MB por arquivo.
+
+Arquivos com procedimentos usam a versão 10 do formato, recusada por versões anteriores; os demais não mudam.
+
 ## Backup e restauração
 
-O banco contém cartões, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background`. O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
+O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background`. O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 

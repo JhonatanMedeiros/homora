@@ -1,3 +1,4 @@
+import { en as widgetBeszelSummary } from './widgets/beszel-summary/messages.en.js';
 import { en as widgetDockerContainers } from './widgets/docker-containers/messages.en.js';
 import { en as summaryWidgetMessages } from './summary-messages.en.js';
 import { en as widgetHealthchecksJobs } from './widgets/healthchecks-jobs/messages.en.js';
@@ -45,4 +46,5 @@ export const widgetEnglish = {
   ...widgetHomeAssistantEntities,
   ...widgetHealthchecksJobs,
   ...widgetDockerContainers,
+  ...widgetBeszelSummary,
 } as const;

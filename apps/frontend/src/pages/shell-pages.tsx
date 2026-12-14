@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
+import type { KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
 import { SectionSkeleton } from '@/components/skeletons';
 import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
@@ -33,6 +34,10 @@ const AlertCenterPage = lazy(() =>
 );
 const IntegrationsPage = lazy(() =>
   import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
+);
+
+const KnowledgePage = lazy(() =>
+  import('@/pages/knowledge-page').then((module) => ({ default: module.KnowledgePage })),
 );
 
 function Section({ children }: { children: ReactNode }) {
@@ -183,6 +188,14 @@ export function AlertCenterRoute() {
   return (
     <Section>
       <AlertCenterPage />
+    </Section>
+  );
+}
+
+export function KnowledgeRoute({ view }: { view: KnowledgeViewName }) {
+  return (
+    <Section>
+      <KnowledgePage view={view} />
     </Section>
   );
 }

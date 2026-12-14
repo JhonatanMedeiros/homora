@@ -79,6 +79,8 @@ simulated scenarios (`pnpm playground:build && pnpm playground:preview`).
   image URL, with the matching logo suggested from the name.
 - **Command palette** (`Ctrl K` or `/`) to jump to any card, filter with `status:down` or `group:Media`, and reach any
   settings page.
+- **TV Mode:** a full-screen rotation for wall tablets and monitors, with local profiles, incident alerts,
+  schedules and presentation privacy ([guide](docs/user-guide/tv-mode.md); trusted devices only, it uses your session).
 - **Personal look:** accent color, backgrounds, translucency and custom CSS (with a safe mode). Light and dark themes,
   English and Portuguese (Brazil).
 
@@ -243,6 +245,7 @@ language menu), or run it locally with `pnpm docs:dev` ([details](docs/maintaine
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | [Getting started](docs/user-guide/getting-started.md)                             | Install, first sign-in, your first card, and where everything lives.            |
 | [Dashboard](docs/user-guide/dashboard.md)                                         | Navigation, Home, Services, Maintenance, search, shortcuts and service details. |
+| [Tools](docs/user-guide/tools.md)                                                 | Local calculators and formatters. Nothing you type is sent or saved.            |
 | [Services and monitoring](docs/user-guide/services-and-monitoring.md)             | Card fields, check types, thresholds, incidents, uptime, maintenance and hosts. |
 | [Notifications and status page](docs/user-guide/notifications-and-status-page.md) | Telegram, ntfy, Discord, webhooks and the public status page.                   |
 | [Integrations and widgets](docs/user-guide/integrations-and-widgets.md)           | Connections, card widgets, page widgets and the top bar.                        |

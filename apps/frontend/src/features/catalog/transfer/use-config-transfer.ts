@@ -12,6 +12,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
   const [content, setContent] = useState('');
   const [preview, setPreview] = useState<Preview | null>(null);
   const [keepPrivate, setKeepPrivate] = useState(false);
+  const [copyRunbooks, setCopyRunbooks] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -23,6 +24,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
     setContent('');
     setPreview(null);
     setKeepPrivate(false);
+    setCopyRunbooks(false);
     setFile(null);
   }
 
@@ -35,6 +37,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
 
   async function choose(picked: File) {
     setPreview(null);
+    setCopyRunbooks(false);
     setMessage('');
     if (picked.size > MAX_FILE_BYTES) {
       setMessage(t('transfer.tooLarge'));
@@ -87,6 +90,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
           keepPrivate: source === 'homora' && keepPrivate,
           ...(target !== FROM_FILE && { pageId: Number(target) }),
           expectedVersion: preview.version,
+          ...(copyRunbooks && { copyRunbooks }),
         });
       } catch (error) {
         // The configuration changed since the preview: the user reviews it again.
@@ -97,6 +101,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
         return;
       }
       reset();
+      if (body.runbooksCreated)
+        toast.success(t('transfer.runbooksDone', { count: body.runbooksCreated }));
       if (body.heartbeatsCreated)
         toast.success(t('transfer.heartbeatsDone', { count: body.heartbeatsCreated }));
       toast.success(
@@ -114,13 +120,19 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
     }
   }
 
-  const hasChanges = preview
-    ? preview.plan.summary.newServices +
-        preview.plan.summary.newGroups +
-        preview.plan.summary.newWidgets +
-        (preview.plan.summary.newHeartbeats ?? 0) >
-      0
-    : false;
+  const summary = preview?.plan.summary;
+  const copies = copyRunbooks
+    ? (preview?.plan.runbooks?.filter((book) => book.status === 'conflict').length ?? 0)
+    : 0;
+  /** What the apply button counts: everything added, groups aside. */
+  const additions = summary
+    ? summary.newServices +
+      summary.newWidgets +
+      (summary.newHeartbeats ?? 0) +
+      (summary.newRunbooks ?? 0) +
+      copies
+    : 0;
+  const hasChanges = additions + (summary?.newGroups ?? 0) > 0;
 
   return {
     preview,
@@ -134,6 +146,9 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
     setTarget,
     pages,
     hasChanges,
+    additions,
+    copyRunbooks,
+    setCopyRunbooks,
     reset,
     clearFile,
     choose,

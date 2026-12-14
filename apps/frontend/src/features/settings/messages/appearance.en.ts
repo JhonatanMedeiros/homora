@@ -143,6 +143,7 @@ export const en = {
   'pages.menu': 'Page menu: {name}',
   'pages.moveEarlier': 'Move earlier',
   'pages.moveLater': 'Move later',
+  'pages.present': 'Present on TV',
   'pages.save': 'Save',
   'pages.cancel': 'Cancel',
   'pages.delete': 'Delete',

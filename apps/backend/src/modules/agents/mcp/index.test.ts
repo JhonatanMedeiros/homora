@@ -136,6 +136,13 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'list_proxmox_resources',
       'propose_incident_report',
       'propose_revert',
+      'search_knowledge',
+      'get_knowledge_resolution',
+      'get_runbook',
+      'list_runbook_runs',
+      'get_similar_incidents',
+      'get_knowledge_insights',
+      'propose_runbook',
     ]);
     for (const name of [
       'propose_service_card',

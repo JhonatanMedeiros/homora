@@ -14,6 +14,7 @@ import {
   type ManagedChange,
 } from './managed-proposals.js';
 import { configurationAudit, isConfigurationChange } from './configuration-proposals.js';
+import { auditEvents, syncDatabase } from '@homora/db';
 import { MaintenanceError } from '../../monitoring/index.js';
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -82,6 +83,22 @@ export function createProposalReviewService({
           'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
         )
         .run(human, action, proposalId, 'ok', now, detail);
+      return;
+    }
+    if (change.kind === 'runbook') {
+      // The id only: titles and text stay out of the audit history.
+      syncDatabase(sqlite)
+        .insert(auditEvents)
+        .values({
+          actor: human,
+          action:
+            change.change.op === 'create' ? 'knowledge-runbook-create' : 'knowledge-runbook-revise',
+          proposalId,
+          result: 'ok',
+          createdAt: now,
+          detail: `runbook:${affectedId}`,
+        })
+        .run();
       return;
     }
     if (change.kind === 'connection-delete') {
