@@ -30,6 +30,8 @@ export type SummaryResult = {
 
 const states = new Set<SystemState>(['down', 'stale', 'unknown', 'pending']);
 const countKeys = ['up', 'down', 'paused', 'pending', 'stale', 'unknown'] as const;
+/** Same rule as the integration: PocketBase ids plus the legacy `sys…` records. */
+const SYSTEM_ID = /^[a-z0-9]{1,64}$/;
 type Params = { connectionId: number };
 
 function count(value: unknown): value is number {
@@ -98,7 +100,7 @@ export const beszelSummarySource: WidgetSourceReader<Params, SummaryResult> = {
       const row = item as Record<string, unknown>;
       if (
         typeof row.id !== 'string' ||
-        !/^[a-z0-9]{15}$/.test(row.id) ||
+        !SYSTEM_ID.test(row.id) ||
         typeof row.name !== 'string' ||
         row.name.length === 0 ||
         row.name.length > 128 ||

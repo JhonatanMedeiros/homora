@@ -54,6 +54,19 @@ it('reads the fixed host summary and drops fields that are not the widget contra
   expect(result.counts.up).toBe(2);
 });
 
+it('accepts a system id in the legacy hub shape', async () => {
+  const query = beszelSummarySource.parseQuery({ connectionId: '4' })!;
+  const result = await beszelSummarySource.read(query.params, {
+    fetch: vi.fn<WidgetSourceContext['fetch']>(),
+    now: () => 123,
+    readIntegration: vi.fn<ReadIntegration>(async () => ({
+      ...summary,
+      worst: [{ ...summary.worst[0], id: 'sys3357a29d23fe77' }],
+    })),
+  });
+  expect(result.worst[0]?.id).toBe('sys3357a29d23fe77');
+});
+
 it('rejects a reading that would show paused or up as a worst case', async () => {
   const query = beszelSummarySource.parseQuery({ connectionId: '4' })!;
   const samples = [

@@ -67,7 +67,7 @@ runAdapterContract({
             updated: '2026-06-01T11:00:00.000Z',
           },
           {
-            id: 'eeeeeeeeeeeeeee',
+            id: 'sys3357a29d23fe77',
             name: 'system-e',
             state: 'stale',
             cpu: 80,
@@ -76,7 +76,7 @@ runAdapterContract({
             updated: '2026-06-01T11:00:00.000Z',
           },
           {
-            id: 'ddddddddddddddd',
+            id: 'sys00000000001',
             name: 'system-d',
             state: 'pending',
             cpu: 0,
@@ -90,6 +90,8 @@ runAdapterContract({
     wrongShape: [
       { label: 'missing list', body: {} },
       { label: 'items is not an array', body: page({}) },
+      { label: 'id with unsupported characters', body: page([system({ id: 'ABC' })]) },
+      { label: 'oversized id', body: page([system({ id: 'a'.repeat(65) })]) },
       {
         label: 'total does not match the page',
         body: page([system({})], 2),

@@ -2,7 +2,7 @@
   "source": {
     "kind": "hand-written",
     "docs": "https://beszel.dev/guide/rest-api",
-    "note": "Hand-written from the Beszel v0.21.2 source, not recorded from a live hub. The list envelope is PocketBase's records list (page, perPage, totalItems, totalPages, items), which the REST guide reaches through collection('systems').getList. Status values are the SystemStatus enum in internal/site/src/lib/enums.ts (up, down, pending, paused). info.cpu, info.mp, info.dp and info.la are the Info struct in internal/entities/system/system.go. mem and swap are the byte fields on Stats in that file; m, mu, mb, s and su are the deprecated gigabyte fields kept in 0.21.2. The numbers, names and ids are placeholders. No address, account or credential is included."
+    "note": "Hand-written from the Beszel v0.21.2 source, not recorded from a live hub. The list envelope is PocketBase's records list (page, perPage, totalItems, totalPages, items), which the REST guide reaches through collection('systems').getList. Status values are the SystemStatus enum in internal/site/src/lib/enums.ts (up, down, pending, paused). info.cpu, info.mp, info.dp and info.la are the Info struct in internal/entities/system/system.go. mem and swap are the byte fields on Stats in that file; m, mu, mb, s and su are the deprecated gigabyte fields kept in 0.21.2. The numbers, names and ids are placeholders; the ids keep the two shapes seen on a hub (15-character PocketBase ids and legacy `sys…` records). No address, account or credential is included."
   },
   "body": {
     "page": 1,
@@ -44,7 +44,7 @@
         "info": { "cpu": 1, "mp": 2, "dp": 3 }
       },
       {
-        "id": "ddddddddddddddd",
+        "id": "sys00000000001",
         "name": "system-d",
         "status": "pending",
         "updated": "2026-06-01 11:59:00.000Z",
@@ -59,7 +59,7 @@
         }
       },
       {
-        "id": "eeeeeeeeeeeeeee",
+        "id": "sys3357a29d23fe77",
         "name": "system-e",
         "status": "up",
         "updated": "2026-06-01 11:00:00.000Z",
