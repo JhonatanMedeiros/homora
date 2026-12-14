@@ -7,3 +7,5 @@ export const suggestionsPath = '/inventory/suggestions';
 export const locationsPath = '/inventory/locations';
 export const racksPath = '/inventory/racks';
 export const rackPath = (uid: string) => `${racksPath}/${uid}`;
+export const networkPath = '/inventory/network';
+export const subnetPath = (uid: string) => `${networkPath}/subnets/${uid}`;

@@ -3,14 +3,16 @@ import { AssetScreen } from './asset-screen';
 import { EditAssetScreen } from './edit-asset-screen';
 import { ListScreen, type ListName } from './list-screen';
 import { RackScreen } from './rack-screen';
+import { SubnetScreen } from './subnet-screen';
 
-export type InventoryViewName = ListName | 'rack' | 'new-asset' | 'asset' | 'edit-asset';
+export type InventoryViewName = ListName | 'rack' | 'subnet' | 'new-asset' | 'asset' | 'edit-asset';
 
 type Props = { view: InventoryViewName; params: Params; navigate: NavigateFunction };
 
 /** The screen an inventory address shows. */
 export function InventoryScreen({ view, params, navigate }: Props) {
   const uid = params.uid ?? '';
+  if (view === 'subnet') return <SubnetScreen key={uid} uid={uid} />;
   if (view === 'rack') return <RackScreen key={uid} uid={uid} navigate={navigate} />;
   if (view === 'asset') return <AssetScreen key={uid} uid={uid} navigate={navigate} />;
   if (view === 'edit-asset') return <EditAssetScreen key={uid} uid={uid} navigate={navigate} />;
