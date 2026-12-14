@@ -37,7 +37,7 @@ test('uses local tools without sending their text to Homora', async ({ page }) =
     mimeType: 'application/json',
     buffer: Buffer.from('{'),
   });
-  await expect(page.getByText('That JSON is invalid at line 1, column 2.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('That JSON is invalid at line 1, column 2.');
   await page.getByLabel('JSON').fill(`{"name":"${sentinel}"}`);
   const result = page.getByRole('heading', { name: 'Result', exact: true }).locator('..');
   await expect(result.getByText(sentinel)).toBeVisible();
@@ -60,7 +60,7 @@ test('uses local tools without sending their text to Homora', async ({ page }) =
   await page.goto('/tools/regex');
   await expect(page.getByText('Matches: 2')).toBeVisible();
   await page.getByLabel('Pattern').fill('(');
-  await expect(page.getByText('That pattern is not valid JavaScript.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('That pattern is not valid JavaScript.');
   await page.getByLabel('Pattern').fill('port');
   await expect(page.getByText('Matches: 2')).toBeVisible();
 
