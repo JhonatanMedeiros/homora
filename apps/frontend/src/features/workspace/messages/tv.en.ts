@@ -16,6 +16,7 @@ export const en = {
   'tv.exit': 'Exit TV Mode',
   'tv.help.description': 'Keyboard-like remotes use the same keys.',
   'tv.help.previousNext': 'Previous or next screen',
+  'tv.help.spaceKey': 'Space',
   'tv.help.pause': 'Pause or resume',
   'tv.help.fullscreen': 'Full screen',
   'tv.help.settings': 'Settings',

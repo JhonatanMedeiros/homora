@@ -5,8 +5,8 @@ import { headline } from './health';
 import { Block, MonitorRow, Panel, Subheading } from './parts';
 
 export function OverviewScreen({ view, stale }: ScreenProps) {
-  const problems = view.monitors.filter(
-    (monitor) => monitor.state === 'down' || monitor.state === 'degraded',
+  const problems = ['down', 'degraded'].flatMap((state) =>
+    view.monitors.filter((monitor) => monitor.state === state),
   );
   return (
     <>

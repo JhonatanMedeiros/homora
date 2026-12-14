@@ -16,6 +16,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tv.exit': 'Sair do Modo TV',
   'tv.help.description': 'Controles remotos que agem como teclado usam as mesmas teclas.',
   'tv.help.previousNext': 'Tela anterior ou próxima',
+  'tv.help.spaceKey': 'Espaço',
   'tv.help.pause': 'Pausar ou retomar',
   'tv.help.fullscreen': 'Tela cheia',
   'tv.help.settings': 'Ajustes',

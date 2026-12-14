@@ -14,7 +14,8 @@ export function AmbientScreen({ view, profile, stale, widgets }: ScreenProps) {
       ) ?? [],
   );
   return (
-    <div className="flex flex-col items-center gap-6 py-6 text-center">
+    // The stage lays screens out in columns; a clock belongs in the middle of all of them.
+    <div className="flex flex-col items-center gap-6 py-[6vmin] text-center [column-span:all]">
       <ClockFace />
       <p className="text-xl text-muted-foreground">{headline(view, stale)}</p>
       {extras.length > 0 && (

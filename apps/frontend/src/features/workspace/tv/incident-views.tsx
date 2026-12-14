@@ -9,6 +9,8 @@ import type { TvPresentation } from './use-tv-view';
 
 /** How many are named; the rest is a count, so the banner stays one discreet line or two. */
 const NAMED = 3;
+/** Nobody scrolls a television: the interruption lists what fits and counts the rest. */
+const LISTED = 5;
 
 /** Problems and recoveries above the screen, without covering it or stopping the rotation. */
 export function IncidentBanner({ incidents, now }: { incidents: TvIncidentsNow; now: number }) {
@@ -77,25 +79,39 @@ export function IncidentTakeover({
       <h1 className="text-4xl text-destructive">
         {active.length === 1 ? t('tv.alert.one') : t('tv.alert.many', { count: active.length })}
       </h1>
-      <ul className="flex w-full max-w-3xl flex-col gap-3">
-        {active.map((alert) => (
-          <li key={alert.key} className="rounded-xl border border-destructive bg-card p-4">
-            <p className="text-2xl font-semibold">{alertName(alert)}</p>
-            <p className="text-muted-foreground">{alertLine(alert, now)}</p>
-          </li>
-        ))}
-      </ul>
-      {linked && (
-        <figure className="flex flex-col items-center gap-2 text-center">
-          <QrCode value={linked.link} label={t('tv.alert.qr', { name: alertName(linked.alert) })} />
-          <figcaption className="max-w-sm text-sm text-muted-foreground">
-            {t('tv.alert.qrHint', { address: linked.link })}
-          </figcaption>
-        </figure>
-      )}
-      <Button type="button" variant="outline" onClick={incidents.dismiss}>
-        {t('tv.alert.back')}
-      </Button>
+      <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
+        <div className="flex w-full max-w-3xl flex-col gap-3">
+          <ul className="flex flex-col gap-3">
+            {active.slice(0, LISTED).map((alert) => (
+              <li key={alert.key} className="rounded-xl border border-destructive bg-card p-4">
+                <p className="text-2xl font-semibold">{alertName(alert)}</p>
+                <p className="text-muted-foreground">{alertLine(alert, now)}</p>
+              </li>
+            ))}
+          </ul>
+          {active.length > LISTED && (
+            <p className="text-center text-muted-foreground">
+              {t('tv.alert.more', { count: active.length - LISTED })}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col items-center gap-4">
+          {linked && (
+            <figure className="flex flex-col items-center gap-2 text-center">
+              <QrCode
+                value={linked.link}
+                label={t('tv.alert.qr', { name: alertName(linked.alert) })}
+              />
+              <figcaption className="max-w-sm text-sm text-muted-foreground">
+                {t('tv.alert.qrHint', { address: linked.link })}
+              </figcaption>
+            </figure>
+          )}
+          <Button type="button" variant="outline" onClick={incidents.dismiss}>
+            {t('tv.alert.back')}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

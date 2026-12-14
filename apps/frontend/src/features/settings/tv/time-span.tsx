@@ -22,7 +22,7 @@ export function TimeSpan({
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <Input
         type="time"
-        className="w-32"
+        className="w-36"
         aria-label={t('tvSetup.time.from', { name: label })}
         value={value.from}
         onChange={(event) => set({ from: event.target.value })}
@@ -30,7 +30,7 @@ export function TimeSpan({
       <span aria-hidden="true">–</span>
       <Input
         type="time"
-        className="w-32"
+        className="w-36"
         aria-label={t('tvSetup.time.to', { name: label })}
         value={value.to}
         onChange={(event) => set({ to: event.target.value })}

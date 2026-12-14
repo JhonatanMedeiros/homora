@@ -38,7 +38,7 @@ export function TvHelp({
               <dt>{t(item.label)}</dt>
               <dd className="flex gap-1">
                 {item.keys.map((key) => (
-                  <Kbd key={key}>{key}</Kbd>
+                  <Kbd key={key}>{key === 'Space' ? t('tv.help.spaceKey') : key}</Kbd>
                 ))}
               </dd>
             </div>

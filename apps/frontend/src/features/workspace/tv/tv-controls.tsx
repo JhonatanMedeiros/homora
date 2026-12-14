@@ -87,7 +87,12 @@ export function TvControls({
           </Action>
         </>
       )}
-      {position && <span className="px-2 text-sm tabular-nums">{position}</span>}
+      {position && (
+        // A phone has no room for it between the buttons: it takes a line of its own.
+        <span className="px-2 text-center text-sm tabular-nums max-sm:order-last max-sm:basis-full">
+          {position}
+        </span>
+      )}
       {fullscreen.supported && (
         <Action
           label={fullscreen.active ? t('tv.fullscreenExit') : t('tv.fullscreen')}
