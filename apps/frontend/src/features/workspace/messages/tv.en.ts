@@ -1,0 +1,25 @@
+/** TV Mode: what is on screen while presenting. */
+export const en = {
+  'tv.title': 'TV Mode',
+  'tv.stage': 'Presentation',
+  'tv.controls': 'Presentation controls',
+  'tv.previous': 'Previous screen',
+  'tv.next': 'Next screen',
+  'tv.pause': 'Pause rotation',
+  'tv.resume': 'Resume rotation',
+  'tv.fullscreen': 'Full screen',
+  'tv.fullscreenExit': 'Leave full screen',
+  'tv.fullscreenRefused':
+    'The browser did not allow full screen. TV Mode keeps working in the window.',
+  'tv.settings': 'TV Mode settings',
+  'tv.help': 'Keyboard shortcuts',
+  'tv.exit': 'Exit TV Mode',
+  'tv.help.description': 'Keyboard-like remotes use the same keys.',
+  'tv.help.previousNext': 'Previous or next screen',
+  'tv.help.pause': 'Pause or resume',
+  'tv.help.fullscreen': 'Full screen',
+  'tv.help.settings': 'Settings',
+  'tv.help.help': 'This help',
+  'tv.help.jump': 'Go to a screen',
+  'tv.help.escape': 'Close a dialog, leave full screen, then exit',
+} as const;

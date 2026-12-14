@@ -6,6 +6,7 @@ import { ptBR as account } from './account.pt-br';
 import { ptBR as onboarding } from './onboarding.pt-br';
 import { ptBR as capacity } from './capacity.pt-br';
 import { ptBR as devices } from './devices.pt-br';
+import { ptBR as tvSetup } from './tv-setup.pt-br';
 
 /** The text of the settings domain in Brazilian Portuguese, with exactly the English keys. */
 export const ptBR: Record<keyof typeof en, string> = {
@@ -16,4 +17,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...devices,
   ...capacity,
   ...alertRestore,
+  ...tvSetup,
 };

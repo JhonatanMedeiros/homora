@@ -5,10 +5,9 @@ import {
   CHORDS,
   SINGLE_KEYS,
   isModifierKey,
-  pageIndexForKey,
-  shouldIgnoreSingleKey,
   type ShortcutAction,
 } from './shortcuts';
+import { pageIndexForKey, shouldIgnoreSingleKey } from '@/lib/keyboard-targets';
 
 type Handlers = {
   /** Single-key shortcuts (everything except Ctrl/Cmd+K) run only when true. */

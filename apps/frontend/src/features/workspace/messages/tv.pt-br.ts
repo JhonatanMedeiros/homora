@@ -1,0 +1,25 @@
+import type { en } from './tv.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'tv.title': 'Modo TV',
+  'tv.stage': 'Apresentação',
+  'tv.controls': 'Controles da apresentação',
+  'tv.previous': 'Tela anterior',
+  'tv.next': 'Próxima tela',
+  'tv.pause': 'Pausar rotação',
+  'tv.resume': 'Retomar rotação',
+  'tv.fullscreen': 'Tela cheia',
+  'tv.fullscreenExit': 'Sair da tela cheia',
+  'tv.fullscreenRefused': 'O navegador não permitiu a tela cheia. O Modo TV continua na janela.',
+  'tv.settings': 'Ajustes do Modo TV',
+  'tv.help': 'Atalhos de teclado',
+  'tv.exit': 'Sair do Modo TV',
+  'tv.help.description': 'Controles remotos que agem como teclado usam as mesmas teclas.',
+  'tv.help.previousNext': 'Tela anterior ou próxima',
+  'tv.help.pause': 'Pausar ou retomar',
+  'tv.help.fullscreen': 'Tela cheia',
+  'tv.help.settings': 'Ajustes',
+  'tv.help.help': 'Esta ajuda',
+  'tv.help.jump': 'Ir para uma tela',
+  'tv.help.escape': 'Fechar um diálogo, sair da tela cheia e depois sair do modo',
+};

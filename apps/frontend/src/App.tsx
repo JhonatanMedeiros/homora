@@ -29,6 +29,7 @@ const validPaths = [
   '/services',
   '/services/:id',
   '/maintenance',
+  '/tv',
   '/manage',
   '/manage/services/new',
   '/manage/services/:id/edit',
