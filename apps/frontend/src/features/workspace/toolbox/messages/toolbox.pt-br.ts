@@ -1,6 +1,7 @@
 import type { en } from './toolbox.en';
 import { ptBR as cidr } from './cidr.pt-br';
 import { ptBR as storage } from './storage.pt-br';
+import { ptBR as cron } from './cron.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.tools': 'Ferramentas',
@@ -51,4 +52,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tools.workerCancelled': 'Cálculo cancelado. A entrada não mudou.',
   ...cidr,
   ...storage,
+  ...cron,
 };

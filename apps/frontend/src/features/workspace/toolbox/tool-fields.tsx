@@ -21,10 +21,19 @@ type EditorProps = {
   onChange: (value: string) => void;
   describedBy?: string;
   error?: string;
+  list?: string;
 };
 
 /** A single-line field the browser is asked not to store, correct or spellcheck. */
-export function ToolTextField({ id, label, value, onChange, describedBy, error }: EditorProps) {
+export function ToolTextField({
+  id,
+  label,
+  value,
+  onChange,
+  describedBy,
+  error,
+  list,
+}: EditorProps) {
   const errorId = error ? `${id}-error` : undefined;
   return (
     <Field data-invalid={error ? true : undefined}>
@@ -36,6 +45,7 @@ export function ToolTextField({ id, label, value, onChange, describedBy, error }
         aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={error ? true : undefined}
         className="font-mono"
+        list={list}
         {...sensitive}
       />
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}

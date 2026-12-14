@@ -44,6 +44,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.storage.keywords',
     load: () => import('./storage/storage-tool'),
   },
+  {
+    id: 'cron',
+    slug: 'cron',
+    category: 'time',
+    titleKey: 'tools.cron.title',
+    descriptionKey: 'tools.cron.description',
+    keywordsKey: 'tools.cron.keywords',
+    load: () => import('./cron/cron-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));
