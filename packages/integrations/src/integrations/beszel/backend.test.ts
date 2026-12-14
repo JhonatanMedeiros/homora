@@ -241,9 +241,13 @@ function describeRegistration() {
     expect(data.counts.up).toBe(1);
     const query = registration.prepareWidgetQuery!(context);
     expect(transport).toHaveBeenCalledOnce();
-    const widget = (await query('host-summary', {})) as Summary & { fetchedAt: number };
+    const widget = (await query('host-summary', {})) as Summary & {
+      fetchedAt: number;
+      stale: boolean;
+    };
     expect(widget.counts).toEqual(data.counts);
     expect(widget.fetchedAt).toEqual(expect.any(Number));
+    expect(widget.stale).toBe(false);
     await expect(query('host-summary', { filter: 'status = "up"' })).rejects.toThrow(
       'Invalid Beszel widget query.',
     );
