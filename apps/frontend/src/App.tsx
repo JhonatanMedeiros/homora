@@ -31,6 +31,7 @@ const validPaths = [
   '/tools',
   '/tools/:slug',
   '/maintenance',
+  '/tv',
   '/manage',
   '/manage/services/new',
   '/manage/services/:id/edit',

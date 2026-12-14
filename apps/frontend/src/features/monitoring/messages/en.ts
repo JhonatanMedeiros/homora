@@ -5,7 +5,7 @@ import { en as checks } from './checks.en';
 import { en as uptimeStatus } from './uptime-status.en';
 import { en as status } from './status.en';
 import { en as serviceDetail } from './service-detail.en';
-import { en as incidentUpdates } from './incident-updates.en';
+import { en as incidents } from './incidents.en';
 import { en as probes } from './probes.en';
 import { en as heartbeats } from './heartbeats';
 
@@ -16,7 +16,7 @@ export const en = {
   ...uptimeStatus,
   ...status,
   ...serviceDetail,
-  ...incidentUpdates,
+  ...incidents,
   ...probes,
   ...heartbeats,
   ...alertCenter,

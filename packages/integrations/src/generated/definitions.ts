@@ -14,6 +14,7 @@ import { proxmoxDefinition } from '../integrations/proxmox/definition.js';
 import { piHoleDefinition } from '../integrations/pi-hole/definition.js';
 import { healthchecksManifest } from '../integrations/healthchecks/definition.js';
 import { omadaDefinition } from '../integrations/omada/definition.js';
+import { beszelDefinition } from '../integrations/beszel/definition.js';
 export { jellyfinManifest };
 export { homeAssistantManifest };
 export { uptimeKumaManifest };
@@ -28,6 +29,7 @@ export { proxmoxDefinition };
 export { piHoleDefinition };
 export { healthchecksManifest };
 export { omadaDefinition };
+export { beszelDefinition };
 const entries: readonly { type: string; definition: IntegrationDefinition }[] = [
   { type: 'jellyfin', definition: jellyfinManifest },
   { type: 'home-assistant', definition: homeAssistantManifest },
@@ -43,6 +45,7 @@ const entries: readonly { type: string; definition: IntegrationDefinition }[] = 
   { type: 'pi-hole', definition: piHoleDefinition },
   { type: 'healthchecks', definition: healthchecksManifest },
   { type: 'omada', definition: omadaDefinition },
+  { type: 'beszel', definition: beszelDefinition },
 ];
 for (const entry of entries) {
   if (entry.type !== entry.definition.type)

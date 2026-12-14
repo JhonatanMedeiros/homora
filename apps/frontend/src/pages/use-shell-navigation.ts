@@ -7,6 +7,7 @@ import {
   noteShellMounted,
 } from '@/features/workspace/toolbox/tool-session';
 import { t } from '@/i18n';
+import { rememberPlace, TV_PATH } from '@/lib/tv-route';
 
 /** True when there is nothing to lose, or the person agrees to drop the current tool edit. */
 function acceptToolLeave(): boolean {
@@ -70,6 +71,8 @@ export function useShellNavigation() {
     );
   }, [location, routerNavigate]);
 
+  // Where leaving TV Mode goes back to.
+  useEffect(() => rememberPlace(`${location.pathname}${location.search}`), [location]);
   useEffect(() => {
     if (browsing) lastBrowse.current = browseSearch(location.search);
   }, [browsing, location.search]);
@@ -86,6 +89,6 @@ export function useShellNavigation() {
     }
     routerNavigate({ pathname, search }, { replace, state });
   };
-
-  return { navigate, routerNavigate };
+  const openTv = () => void routerNavigate(TV_PATH);
+  return { navigate, routerNavigate, openTv };
 }

@@ -1,6 +1,7 @@
 import { formatDateTime, t, type MessageKey } from '@/i18n';
 import { managedTitle, type Diff } from './agent-model';
 import { MaintenanceReview } from '@/features/monitoring/maintenance-review';
+import { RunbookProposalReview } from './runbook-proposal-review';
 
 const labels: Record<string, MessageKey> = {
   op: 'managed.op',
@@ -162,6 +163,16 @@ function PublicVisibilityNote({ diff }: { diff: Diff }) {
   );
 }
 export function ManagedProposalChange({ diff }: { diff: Diff }) {
+  return diff.change?.kind === 'runbook' ? (
+    <div className="flex flex-col gap-3">
+      <p className="font-label text-lg font-semibold">{t(managedTitle('runbook'))}</p>
+      <RunbookProposalReview diff={diff} />
+    </div>
+  ) : (
+    <SettingsChange diff={diff} />
+  );
+}
+function SettingsChange({ diff }: { diff: Diff }) {
   const kind = diff.change?.kind;
   const maintenance =
     kind === 'maintenance' && diff.change?.change && typeof diff.change.change === 'object'

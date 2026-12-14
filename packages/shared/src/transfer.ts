@@ -42,12 +42,19 @@ export const ISSUE_CODES = [
   'page-invalid',
   'page-limit',
   'group-renamed',
+  'runbook-invalid',
+  'runbook-secret',
+  'runbook-conflict',
+  'runbook-monitor-unresolved',
+  'runbook-reference-unresolved',
 ] as const;
 export type IssueCode = (typeof ISSUE_CODES)[number];
 
 export type ImportIssue = { path: string; code: IssueCode; severity: 'error' | 'warning' };
 
 export type ImportPlan = {
+  /** `conflict`: a runbook with that id or title says something else; nothing is overwritten. */
+  runbooks?: { title: string; status: 'new' | 'duplicate' | 'conflict' }[];
   heartbeats?: { name: string; status: 'new' | 'duplicate' }[];
   groups: { name: string; status: 'new' | 'existing'; page?: string }[];
   /** Pages the file asks for, and whether they exist already. */
@@ -63,6 +70,7 @@ export type ImportPlan = {
   issues: ImportIssue[];
   summary: {
     newHeartbeats?: number;
+    newRunbooks?: number;
     newGroups: number;
     newPages: number;
     newServices: number;

@@ -13,7 +13,13 @@
   multiple connections.
 - **Widget**: a record naming a connection to display it on the dashboard. In
   its current state, its query uses data from the associated connection.
+- **TV profile**: how one browser presents Homora in TV Mode (screens, timing, incidents and
+  privacy). It is stored in that browser only.
 - **Proposal**: a service configuration change created by an agent and
   awaiting human review before being applied.
+- **Knowledge**: the private area with recorded solutions, runbooks, checklist runs and insights.
+- **Solution**: what a person recorded about a resolved incident: cause, diagnosis, solution and prevention.
+- **Runbook** (pt-BR **Procedimento**): a written procedure with a checklist, saved as revisions. Homora never executes it.
+- **Run**: one pass through a runbook's checklist, pinned to the revision it started with.
 - **Status words**: a monitor is **Online** or **Offline** in English and **No ar** or **Fora do ar** in
   pt-BR. The pt-BR interface does not use "online" or "offline" for monitor or node state.

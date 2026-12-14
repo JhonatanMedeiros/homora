@@ -21,7 +21,7 @@ type Session = {
 export function ShellLayout({ place, onLogout, token, setToken }: Session & { place: ShellPlace }) {
   const { tab, valid } = place;
   const detail = place.detail && valid;
-  const { navigate, routerNavigate } = useShellNavigation();
+  const { navigate, routerNavigate, openTv } = useShellNavigation();
   const { data, browse, profile, viewPrefs } = useShellState();
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
 
@@ -66,6 +66,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
               : undefined
       }
       onNavigate={go}
+      onTvMode={openTv}
       onNewService={addService}
       onLogout={() => requestToolLogout(onLogout)}
       onOpenPalette={() => overlays.current?.openPalette()}

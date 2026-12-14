@@ -20,7 +20,7 @@ import {
   publicVisibilityChangeSchema,
 } from '../proposals/managed-proposals.js';
 import type { McpToolContext } from './tool-context.js';
-import { proposalScopeOf, publishes } from './proposal-scopes.js';
+import { extraScopeOf, proposalScopeOf, publishes } from './proposal-scopes.js';
 
 export function registerMcpProposalTools(
   server: McpServer,
@@ -225,6 +225,7 @@ export function registerMcpProposalTools(
                   'summary-layout',
                   'link-type',
                   'service-defaults',
+                  'runbook',
                 ]),
                 change: z.unknown(),
               })
@@ -236,15 +237,15 @@ export function registerMcpProposalTools(
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
     async ({ items }) => {
-      const scopeOf = (item: (typeof items)[number]) =>
-        proposalScopeOf(item.kind, item.change) ?? 'proposals:create';
+      const scopesOf = (item: (typeof items)[number]) => [
+        proposalScopeOf(item.kind, item.change) ?? 'proposals:create',
+        extraScopeOf(item.kind, item.change),
+      ];
       const author = proposalAuthor();
       if (
         !author ||
-        items.some(
-          (item) =>
-            authorize(scopeOf(item)) !== author ||
-            (publishes(item.change) && authorize('public-status:propose') !== author),
+        items.some((item) =>
+          scopesOf(item).some((scope) => scope !== undefined && authorize(scope) !== author),
         )
       )
         return unauthorized();

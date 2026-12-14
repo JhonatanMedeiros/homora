@@ -32,4 +32,4 @@ O acesso pela própria máquina é o cenário padrão. HTTP de outros dispositiv
 2. Atualize o checkout ou escolha a nova versão da imagem.
 3. Execute o Compose correspondente. O volume é preservado e migrações são executadas na inicialização.
 
-Não há downgrade automático. Em caso de falha, preserve o volume original e restaure o backup em uma cópia de trabalho. O [guia completo em inglês](/user-guide/deployment) inclui instruções para o proxy e a migração da instalação antiga de dois contêineres.
+Não há downgrade automático. Em caso de falha, preserve o volume original e restaure o backup em uma cópia de trabalho. Para voltar atrás depois de atualizar, restaure o backup feito antes e execute a imagem da versão anterior com essa cópia; o que foi registrado depois do backup, como o [conhecimento](knowledge.md), não é levado de volta. O [guia completo em inglês](/user-guide/deployment) inclui instruções para o proxy e a migração da instalação antiga de dois contêineres.

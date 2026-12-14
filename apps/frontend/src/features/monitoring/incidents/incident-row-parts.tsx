@@ -2,6 +2,7 @@ import type { Incident } from '@homora/shared';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
+import { IncidentKnowledgeAction } from '../knowledge/incident-knowledge-action';
 
 /** Open or recovered, and whether a person reported it. */
 export function IncidentStateBadges({ incident }: { incident: Incident }) {
@@ -45,6 +46,7 @@ export function IncidentActions({
           {t('investigation.open')}
         </Button>
       )}
+      <IncidentKnowledgeAction incident={incident} />
     </div>
   );
 }

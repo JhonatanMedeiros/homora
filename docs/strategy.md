@@ -71,9 +71,9 @@ and no card appears monitored without being checked.
       Maintainer list is a hypothesis and should be refined with user demand.
 - [ ] Reference case integrations: Portainer, Cloudflare, Tailscale, Netbird, TrueNAS, Beszel,
       and Speedtest Tracker. Each is marked complete only with live validation. Cloudflare and
-      Tailscale are implemented and validated live (2026-12-03); Speedtest Tracker, Portainer and
-      NetBird are implemented and **unvalidated** (contract tests and fixtures only, no live
-      service); Beszel (login flow with POST) and TrueNAS (WebSocket-only API) are skipped, see
+      Tailscale are implemented and validated live (2026-12-03); Speedtest Tracker, Portainer,
+      NetBird and Beszel are implemented and **unvalidated** (contract tests and fixtures only, no live
+      service); TrueNAS (WebSocket-only API) is skipped, see
       [integrations](integrations.md#reference-integrations-issue-98).
 - [x] Extract Proxmox from legacy vault into unified connection architecture (see
       [ADR 0001](decisions/0001-proxmox-connections.md)). The legacy file is migrated at backend
@@ -133,7 +133,8 @@ the supported `services.yaml` and `widgets.yaml` formats still need real-world v
 | Top status bar with CPU, memory, storage, date, and clock             | Implemented, fed by a Proxmox connection                                                         | R1    |
 | Integrations: Proxmox, Uptime Kuma, AdGuard, Home Assistant, Jellyfin | Proxmox and Uptime Kuma validated live; AdGuard, Home Assistant and Jellyfin verified with mocks | R2    |
 | Portainer, Cloudflare, Tailscale, Netbird, Speedtest Tracker          | Cloudflare and Tailscale validated live; Portainer, NetBird and Speedtest Tracker unvalidated    | R2    |
-| TrueNAS, Beszel                                                       | Skipped: WebSocket-only API; login flow with POST                                                | R2    |
+| Beszel                                                                | Implemented, unvalidated (code adapter, session login); live validation pending                  | R2    |
+| TrueNAS                                                               | Skipped: WebSocket-only API                                                                      | R2    |
 | Background image, translucent glass cards, custom accents             | Implemented (server-side setting, contrast checked)                                              | R3    |
 | Search bar triggering external web search ("G" button)                | No: search strictly filters local cards                                                          | R3    |
 | Import `services.yaml`                                                | Implemented (preview before writing); widgets are not imported                                   | R0    |

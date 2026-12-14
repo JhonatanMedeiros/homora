@@ -1,3 +1,4 @@
+import { widgetUI as widgetBeszelSummary } from '../widgets/beszel-summary/ui/index.js';
 import { widgetUI as widgetDockerContainers } from '../widgets/docker-containers/ui/index.js';
 import { widgetUI as widgetHealthchecksJobs } from '../widgets/healthchecks-jobs/ui/index.js';
 import { widgetUI as widgetHomeAssistantEntities } from '../widgets/home-assistant-entities/ui/index.js';
@@ -51,6 +52,7 @@ const widgets = {
   'home-assistant-entities': widgetHomeAssistantEntities,
   'healthchecks-jobs': widgetHealthchecksJobs,
   'docker-containers': widgetDockerContainers,
+  'beszel-summary': widgetBeszelSummary,
 } satisfies Record<LocalWidgetType, WidgetUI>;
 
 export const localWidgetUIs = widgets;

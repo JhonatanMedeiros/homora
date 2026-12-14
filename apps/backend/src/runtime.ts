@@ -11,7 +11,7 @@ import { createProposalService } from './modules/agents/index.js';
 import { createServiceConfiguration } from './modules/services/index.js';
 import { createAuditLog } from './core/audit.js';
 import { createAppearance, createCustomCss } from './modules/appearance/index.js';
-import { openMonitoring, startRuntime } from './runtime-monitoring.js';
+import { captureContext, openMonitoring, startRuntime } from './runtime-monitoring.js';
 import { createEventBus, type EventBus } from './core/events.js';
 
 type Database = ReturnType<typeof createDatabase>['db'];
@@ -57,6 +57,7 @@ export function createRuntime(
     sqlite,
     opened,
     events,
+    log,
   );
   const startMonitoring = startRuntime(opened, log);
   return {
@@ -92,8 +93,10 @@ function openHeartbeats(
   sqlite: ReturnType<typeof getSqliteHandle>,
   opened: ReturnType<typeof openMonitoring>,
   events: EventBus,
+  log: FastifyBaseLogger,
 ) {
   const engine = createHeartbeatEngine(sqlite, opened.inbox.record, (transition) => {
+    if (transition.kind === 'down') captureContext(sqlite, transition.incidentId, log);
     opened.notifications.publishHeartbeat(transition);
     events.publish('monitor.changed', { serviceId: transition.serviceId });
   });

@@ -81,6 +81,9 @@ card ao primeiro alerta.
   uma URL de imagem, com o logo sugerido a partir do nome.
 - **Paleta de comandos** (`Ctrl K` ou `/`) para ir a qualquer card, filtrar com `status:down` ou `group:Media` e chegar a
   qualquer configuração.
+- **Modo TV:** rotação em tela cheia para tablets de parede e monitores, com perfis locais, avisos de
+  incidentes, agendamento e privacidade de apresentação ([guia](docs/pt-BR/user-guide/tv-mode.md); só em
+  dispositivos confiáveis, pois usa a sua sessão).
 - **Visual pessoal:** cor de destaque, fundos, translucidez e CSS personalizado (com modo seguro). Temas claro e escuro,
   em inglês e português do Brasil.
 

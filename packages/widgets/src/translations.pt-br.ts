@@ -1,3 +1,4 @@
+import { ptBR as widgetBeszelSummaryPt } from './widgets/beszel-summary/messages.pt-br.js';
 import type { widgetEnglish } from './translations.en.js';
 import { ptBR as widgetDockerContainersPt } from './widgets/docker-containers/messages.pt-br.js';
 import { ptBR as summaryWidgetMessagesPt } from './summary-messages.pt-br.js';
@@ -46,4 +47,5 @@ export const widgetPortuguese: Record<keyof typeof widgetEnglish, string> = {
   ...widgetHomeAssistantEntitiesPt,
   ...widgetHealthchecksJobsPt,
   ...widgetDockerContainersPt,
+  ...widgetBeszelSummaryPt,
 };

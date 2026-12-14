@@ -1,6 +1,7 @@
 import { stringify } from 'yaml';
 import type { Service } from '@homora/shared';
 import {
+  RUNBOOKS_TRANSFER_VERSION,
   TRANSFER_VERSION,
   type PortableSummaryLayout,
   type PortableWidget,
@@ -24,7 +25,7 @@ export function serializeConfiguration(
 ): string {
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
-    version: TRANSFER_VERSION,
+    version: settings.runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION,
     ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
     ...(settings.heartbeats?.length ? { heartbeats: settings.heartbeats } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),
@@ -78,6 +79,7 @@ export function serializeConfiguration(
         },
       );
     }),
+    ...(settings.runbooks?.length ? { runbooks: settings.runbooks } : {}),
   };
   return format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringify(document);
 }

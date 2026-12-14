@@ -1,11 +1,19 @@
 import { Download } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@homora/ui/button';
-import { Card, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
+import { CheckboxLabel } from '@/components/checkbox-label';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
 
-/** The downloads of the whole configuration, as YAML or JSON. */
+const FORMATS = [
+  ['yaml', 'transfer.downloadYaml'],
+  ['json', 'transfer.downloadJson'],
+] as const;
+
+/** The downloads of the whole configuration, as YAML or JSON, with runbooks only when asked. */
 export function ConfigExportCard() {
+  const [runbooks, setRunbooks] = useState(false);
   return (
     <section aria-labelledby="export-title">
       <Card>
@@ -13,19 +21,28 @@ export function ConfigExportCard() {
           <SectionTitle id="export-title">{t('transfer.exportTitle')}</SectionTitle>
           <CardDescription>{t('transfer.exportHint')}</CardDescription>
         </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-start">
+            <CheckboxLabel id="export-runbooks" checked={runbooks} onChange={setRunbooks}>
+              {t('transfer.includeRunbooks')}
+            </CheckboxLabel>
+            <p className="pl-6 text-sm text-muted-foreground">
+              {t('transfer.includeRunbooksHint')}
+            </p>
+          </div>
+        </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <a href="/api/config/export?format=yaml" download>
-              <Download data-icon="inline-start" />
-              {t('transfer.downloadYaml')}
-            </a>
-          </Button>
-          <Button asChild variant="outline">
-            <a href="/api/config/export?format=json" download>
-              <Download data-icon="inline-start" />
-              {t('transfer.downloadJson')}
-            </a>
-          </Button>
+          {FORMATS.map(([format, label]) => (
+            <Button key={format} asChild variant="outline">
+              <a
+                href={`/api/config/export?format=${format}${runbooks ? '&runbooks=true' : ''}`}
+                download
+              >
+                <Download data-icon="inline-start" />
+                {t(label)}
+              </a>
+            </Button>
+          ))}
         </CardFooter>
       </Card>
     </section>

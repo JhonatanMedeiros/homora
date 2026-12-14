@@ -16,6 +16,7 @@ type Props = {
   /** Where the person is in the navigation; differs from `tab` only for the map. */
   active: NavId;
   onNavigate: (id: NavId) => void;
+  onTvMode: () => void;
   onNewService: () => void;
   onLogout: () => void;
   onOpenPalette: () => void;
@@ -39,6 +40,7 @@ export function AppShell({
   tab,
   active,
   onNavigate,
+  onTvMode,
   onNewService,
   onLogout,
   onOpenPalette,
@@ -61,6 +63,7 @@ export function AppShell({
       profile={profile}
       placement={placement}
       onAccount={() => onNavigate('account')}
+      onTvMode={onTvMode}
       onLogout={onLogout}
     />
   );

@@ -35,24 +35,25 @@ A module owns its persistence, routes (`*.routes.ts`), MCP tools (`*.mcp.ts`), p
 imports a module only through its `index.ts`; files inside a module import their siblings. Oxlint
 enforces both, and `core/` never imports `modules/`.
 
-| Folder                   | Owns                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.  |
-| `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.         |
-| `core/network/`          | Destination policy and the request transport that leaves the server.                                        |
-| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.    |
-| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                  |
-| `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.             |
-| `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.          |
-| `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                              |
-| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                            |
-| `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                  |
-| `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                              |
-| `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`). |
-| `modules/devices/`       | Device tokens and the phone and watch payloads.                                                             |
-| `modules/weather/`       | Weather providers behind one restricted service.                                                            |
-| `modules/onboarding/`    | The first-run checklist.                                                                                    |
-| `modules/releases/`      | Release notes.                                                                                              |
+| Folder                   | Owns                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.              |
+| `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.                     |
+| `core/network/`          | Destination policy and the request transport that leaves the server.                                                    |
+| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.                |
+| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                              |
+| `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                         |
+| `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts. |
+| `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                      |
+| `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                          |
+| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                                        |
+| `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                              |
+| `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                                          |
+| `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`).             |
+| `modules/devices/`       | Device tokens and the phone and watch payloads.                                                                         |
+| `modules/weather/`       | Weather providers behind one restricted service.                                                                        |
+| `modules/onboarding/`    | The first-run checklist.                                                                                                |
+| `modules/releases/`      | Release notes.                                                                                                          |
 
 Modules talk through typed, synchronous events on `core/events.ts`: `connection.changed`,
 `connection.deleted`, `incident.reported`, `incident.proposed` (an approved agent proposal wrote an
@@ -187,6 +188,12 @@ contracts in `@homora/contracts`. Data that several screens read is cached by Re
 endpoints are not Homora contracts and go through `lib/auth-request.ts`. The release feed is the one
 GET read as a byte-limited stream; it still takes its URL from the contract.
 `scripts/test/web-api-calls.test.mjs` fails on any other `fetch` and on `response.json() as Type`.
+
+TV Mode (`/tv`, `features/workspace/tv/` and `features/settings/tv/`) is drawn outside the shell. It
+reads the existing routes on its own timer, projects them through the profile's privacy settings
+before anything is drawn, and keeps profiles in the browser under the installation and account
+returned by `GET /api/account/identity`
+([ADR 0055](decisions/0055-tv-mode-presentation.md)).
 
 ## Widgets
 

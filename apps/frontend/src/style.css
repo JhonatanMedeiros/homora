@@ -402,3 +402,36 @@
     transform: scale(1);
   }
 }
+
+/* TV Mode: how a screen arrives, scrolls and counts its time. */
+@keyframes tv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tv-slide {
+  from {
+    opacity: 0;
+    transform: translateX(4vmin);
+  }
+}
+
+/* A rest at both ends, so the first and last lines can be read. */
+@keyframes tv-scroll {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+
+  90%,
+  100% {
+    transform: translateY(var(--tv-scroll));
+  }
+}
+
+@keyframes tv-progress {
+  from {
+    transform: scaleX(0);
+  }
+}

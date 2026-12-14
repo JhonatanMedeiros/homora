@@ -54,11 +54,14 @@ export const SCOPES = [
 /** Scopes that let an agent suggest changes (everything else only reads). */
 export const isWriteScope = (id: string) => id === 'proposals:create' || id.endsWith(':propose');
 
+/** Sensitive enough that no ready-made set includes them. */
+const CHOSEN_BY_HAND = new Set(['agents:read', 'audit:read', 'knowledge:read']);
+
 /** Ready-made permission sets offered when creating an agent; "custom" lets the user choose. */
 export const PROFILES = {
-  read: SCOPES.filter(
-    (scope) => !isWriteScope(scope.id) && scope.id !== 'agents:read' && scope.id !== 'audit:read',
-  ).map((scope): AgentScope => scope.id),
+  read: SCOPES.filter((scope) => !isWriteScope(scope.id) && !CHOSEN_BY_HAND.has(scope.id)).map(
+    (scope): AgentScope => scope.id,
+  ),
   suggest: ['services:read', 'proposals:create', 'groups:propose'],
 } as const satisfies Record<string, readonly AgentScope[]>;
 export type Profile = keyof typeof PROFILES | 'custom';
@@ -142,6 +145,7 @@ const MANAGED_TITLES: Record<string, MessageKey> = {
   'summary-layout': 'proposal.managed.summary-layout',
   'link-type': 'proposal.managed.link-type',
   'service-defaults': 'proposal.managed.service-defaults',
+  runbook: 'proposal.managed.runbook',
 };
 
 /** Title of a reviewed change of Homora's own settings; unknown kinds read as a generic change. */

@@ -18,6 +18,7 @@ import {
   type ServiceStatus,
 } from './modules/monitoring/index.js';
 import { createAgentChecks } from './modules/discovery/index.js';
+import { captureIncidentContext } from './modules/knowledge/index.js';
 import { createTagStore } from './modules/services/index.js';
 import { createAuditLog } from './core/audit.js';
 import { createInbox, createNotifications } from './modules/notifications/index.js';
@@ -86,8 +87,10 @@ function recordIncident(
   log: FastifyBaseLogger,
   inbox: ReturnType<typeof createInbox>,
   notifications: Pick<ReturnType<typeof createNotifications>, 'cancelForIncident'>,
+  sqlite: Sqlite,
 ) {
   return (transition: IncidentTransition) => {
+    if (transition.kind === 'down') captureContext(sqlite, transition.incidentId, log);
     if (transition.kind === 'up')
       notifications.cancelForIncident(transition.incidentId, transition.confirmedAt);
     log.info(
@@ -101,6 +104,15 @@ function recordIncident(
     );
     inbox.record(transition);
   };
+}
+
+/** Similar-incident evidence is auxiliary: failing to keep it must not lose the transition. */
+export function captureContext(sqlite: Sqlite, incidentId: number, log: Log) {
+  try {
+    captureIncidentContext(sqlite, incidentId);
+  } catch (error) {
+    log.error({ err: error }, 'could not record the context of an incident');
+  }
 }
 
 function maintenanceIds(
@@ -233,7 +245,7 @@ export function openMonitoring(
   const notifications = createNotifications(sqlite, vault, log, { retention });
   const inbox = createInbox(sqlite);
   inbox.prune();
-  const incidents = createIncidentStore(sqlite, recordIncident(log, inbox, notifications));
+  const incidents = createIncidentStore(sqlite, recordIncident(log, inbox, notifications, sqlite));
   const agentChecks = createAgentChecks(sqlite);
   const measurement = createMeasurers(
     sqlite,

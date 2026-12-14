@@ -140,4 +140,15 @@ export const en = {
   'apiError.heartbeat-backlog': 'Heartbeat reconciliation is in progress. Try again.',
   'apiError.heartbeat-rate-limit': 'Too many heartbeat requests. Try again later.',
   'apiError.heartbeat-not-found': 'Heartbeat not found.',
+  'apiError.knowledge-not-found': 'Record not found.',
+  'apiError.knowledge-conflict': 'This was changed somewhere else. Reload and try again.',
+  'apiError.knowledge-secret':
+    'The text looks like it contains a password, token or key. Remove it and try again.',
+  'apiError.resolution-exists': 'This incident already has a recorded solution.',
+  'apiError.incident-not-resolved': 'Record a solution after the incident is resolved.',
+  'apiError.runbook-archived': 'This runbook is archived.',
+  'apiError.runbook-referenced':
+    'This runbook is still referenced. Archive it, or remove the references.',
+  'apiError.run-finished': 'This run is already finished.',
+  'apiError.run-active': 'Finish the run before deleting it.',
 } as const;

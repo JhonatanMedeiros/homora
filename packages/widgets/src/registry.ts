@@ -1,3 +1,4 @@
+import { widgetBeszelSummaryWidget } from './widgets/beszel-summary/definition.js';
 import { widgetDockerContainersWidget } from './widgets/docker-containers/definition.js';
 import { widgetHealthchecksJobsWidget } from './widgets/healthchecks-jobs/definition.js';
 import { widgetHomeAssistantEntitiesWidget } from './widgets/home-assistant-entities/definition.js';
@@ -49,6 +50,7 @@ const widgets = {
   'home-assistant-entities': widgetHomeAssistantEntitiesWidget,
   'healthchecks-jobs': widgetHealthchecksJobsWidget,
   'docker-containers': widgetDockerContainersWidget,
+  'beszel-summary': widgetBeszelSummaryWidget,
 } as const;
 export type LocalWidgetType = keyof typeof widgets;
 export const localWidgetTypes = Object.keys(widgets) as LocalWidgetType[];
