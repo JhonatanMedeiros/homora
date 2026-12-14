@@ -27,10 +27,12 @@ export function ToolDownloadButton({
   filename,
   content,
   type,
+  label,
 }: {
   filename: string;
-  content: string;
+  content: string | Uint8Array;
   type: string;
+  label?: string;
 }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -40,7 +42,7 @@ export function ToolDownloadButton({
         variant="outline"
         onClick={() => setFailed(!downloadToolResult(filename, content, type))}
       >
-        {t('tools.download')}
+        {label ?? t('tools.download')}
       </Button>
       {failed ? <p role="alert">{t('tools.downloadFailed')}</p> : null}
     </div>

@@ -6,6 +6,7 @@ import { en as json } from './json.en';
 import { en as yaml } from './yaml.en';
 import { en as regex } from './regex.en';
 import { en as compose } from './compose.en';
+import { en as qr } from './qr.en';
 
 /** Local toolbox chrome. Each tool adds its own message file. */
 export const en = {
@@ -62,4 +63,5 @@ export const en = {
   ...yaml,
   ...regex,
   ...compose,
+  ...qr,
 } as const;

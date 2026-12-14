@@ -16,10 +16,21 @@ export async function copyToolResult(text: string): Promise<boolean> {
  * Starts a download of the current result. Starting it is the user's request; the browser does
  * not tell us whether the file was saved.
  */
-export function downloadToolResult(filename: string, content: string, type: string): boolean {
+function binaryPart(content: Uint8Array): ArrayBuffer {
+  const copy = new ArrayBuffer(content.byteLength);
+  new Uint8Array(copy).set(content);
+  return copy;
+}
+
+export function downloadToolResult(
+  filename: string,
+  content: string | Uint8Array,
+  type: string,
+): boolean {
   const revision = currentToolDraft()?.revision;
   try {
-    const url = URL.createObjectURL(new Blob([content], { type }));
+    const part = typeof content === 'string' ? content : binaryPart(content);
+    const url = URL.createObjectURL(new Blob([part], { type }));
     trackObjectUrl(url);
     const anchor = document.createElement('a');
     anchor.href = url;

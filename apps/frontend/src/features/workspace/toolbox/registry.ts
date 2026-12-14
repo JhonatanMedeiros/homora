@@ -98,6 +98,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.compose.keywords',
     load: () => import('./compose/compose-tool'),
   },
+  {
+    id: 'qr',
+    slug: 'qr',
+    category: 'sharing',
+    titleKey: 'tools.qr.title',
+    descriptionKey: 'tools.qr.description',
+    keywordsKey: 'tools.qr.keywords',
+    load: () => import('./qr/qr-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));
