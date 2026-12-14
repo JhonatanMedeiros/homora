@@ -1,6 +1,8 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
+import { vi } from 'vitest';
 import { createApp } from '../app.js';
 import { captureIncidentContext } from '../modules/knowledge/index.js';
+import { createServiceConfiguration } from '../modules/services/index.js';
 import { createTestSession } from './test-auth.js';
 
 const ORIGIN = 'http://localhost:5173';
@@ -9,13 +11,20 @@ const ORIGIN = 'http://localhost:5173';
 export async function knowledgeApp() {
   const database = createDatabase(':memory:');
   const { auth, cookie } = await createTestSession();
+  // No periodic checks: the timers scheduled while the app is built are dropped with the clock.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval'] });
   const app = createApp(database.db, 5173, auth);
+  vi.useRealTimers();
   const sqlite = getSqliteHandle(database.db);
   const headers = { origin: ORIGIN, cookie };
   const call = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
     app.inject({ method, url, headers, payload });
+  /** Not through the route, which checks a new monitor at once and would record incidents. */
   const service = async (name: string, url: string) =>
-    (await call('POST', '/api/services', { name, url, category: 'Lab' })).json<{ id: number }>().id;
+    createServiceConfiguration(sqlite).createService(
+      { name, url, category: 'Lab', allowPrivate: false },
+      null,
+    ).id;
   /** A measured incident, with the topology the monitor would have recorded as it opened. */
   const incident = (
     monitorId: number,
