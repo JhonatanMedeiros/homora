@@ -15,6 +15,7 @@ import { Kbd } from '@homora/ui/kbd';
 import { navItems, navPath } from './app-nav';
 import { chordFor } from './shortcuts';
 import { settingsPath } from '@/features/settings/sections';
+import { ToolboxCommands } from './toolbox-commands';
 import { t } from '@/i18n';
 
 type Props = {
@@ -109,6 +110,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               {t('nav.account')}
             </CommandItem>
           </CommandGroup>
+          <ToolboxCommands run={run} onNavigate={onNavigate} />
           <CommandGroup heading={t('palette.actions')}>
             <CommandItem onSelect={() => run(onAddService)}>
               <Plus />

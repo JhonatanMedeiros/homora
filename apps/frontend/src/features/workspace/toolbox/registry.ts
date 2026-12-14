@@ -1,0 +1,45 @@
+import type { ComponentType } from 'react';
+import type { Service } from '@homora/shared';
+import type { MessageKey } from '@/i18n';
+
+/** Grouping shown in the catalog. The order is the filter order. */
+export const toolCategories = ['network', 'storage', 'time', 'text', 'sharing'] as const;
+export type ToolCategory = (typeof toolCategories)[number];
+
+/** What the catalog and the command palette need without loading a tool. */
+export type ToolMeta = {
+  id: string;
+  slug: string;
+  category: ToolCategory;
+  titleKey: MessageKey;
+  descriptionKey: MessageKey;
+  keywordsKey: MessageKey;
+};
+
+export type ToolModule = { default: ComponentType<{ services: readonly Service[] }> };
+
+/** A lazy tool. `load` stays out of the dashboard download until the tool opens. */
+export type ToolEntry = ToolMeta & { load: () => Promise<ToolModule> };
+
+/**
+ * Tools register here, one entry each. Keep loaders as dynamic imports so optional parsers stay
+ * out of the first signed-in download.
+ */
+export const toolbox: readonly ToolEntry[] = [];
+
+const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));
+
+export function findTool(slug: string | undefined): ToolEntry | undefined {
+  return slug ? bySlug.get(slug) : undefined;
+}
+
+/** A single safe path segment. Unknown slugs that match still render the catalog fallback. */
+export function isToolSlug(slug: string | undefined): boolean {
+  return /^[a-z0-9-]{1,32}$/u.test(slug ?? '');
+}
+
+export const toolsPath = '/tools';
+
+export function toolPath(slug: string): string {
+  return `${toolsPath}/${slug}`;
+}

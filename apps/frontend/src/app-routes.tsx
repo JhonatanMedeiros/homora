@@ -9,6 +9,8 @@ import {
 import type { Tab } from '@/features/shell/app-nav';
 import { isSettingsSection, settingsPath } from '@/features/settings/sections';
 import { GoAlias } from '@/pages/go-alias';
+import { ToolsRoute } from '@/pages/tools-page';
+import { isToolSlug } from '@/features/workspace/toolbox/registry';
 import {
   AccountRoute,
   ActivityRoute,
@@ -65,6 +67,12 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('activity'),
   },
   { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
+  { path: 'tools', element: <ToolsRoute />, handle: place('tools') },
+  {
+    path: 'tools/:slug',
+    element: <ToolsRoute />,
+    handle: place('tools', { valid: (params) => isToolSlug(params.slug) }),
+  },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {
