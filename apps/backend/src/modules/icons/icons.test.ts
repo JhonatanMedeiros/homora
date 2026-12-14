@@ -357,7 +357,6 @@ describe('icons on cards', () => {
   it('keeps the other kinds of icon as they were', async () => {
     const { service, iconOf } = await setup();
     for (const icon of ['brand:github', 'lucide:server', '🧪', 'https://example.com/a.png'])
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one card at a time
       expect(await iconOf(await service(`Card ${icon}`, icon))).toBe(icon);
   });
 });
