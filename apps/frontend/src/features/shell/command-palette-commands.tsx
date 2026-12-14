@@ -5,7 +5,6 @@ import {
   LayoutGrid,
   LayoutList,
   Moon,
-  Palette,
   Plus,
   Rows3,
   Search,
@@ -15,12 +14,11 @@ import {
   Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
-import { Kbd } from '@homora/ui/kbd';
 import { navItems, navPath } from './app-nav';
-import { chordFor } from './shortcuts';
+import { NavShortcutHint } from './nav-shortcut-hint';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
-import { openThemeStudio } from '@/features/settings/studio/studio-store';
+import { StudioCommand } from '@/features/settings/studio/studio-command';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
 import type { View } from '@/hooks/use-view-preferences';
@@ -49,17 +47,6 @@ type Props = {
     onToggleTheme: () => void;
   };
 };
-
-function ShortcutHint({ keys }: { keys?: string[] }) {
-  if (!keys) return null;
-  return (
-    <span className="ml-auto hidden items-center gap-1 md:flex" aria-hidden="true">
-      {keys.map((key) => (
-        <Kbd key={key}>{key}</Kbd>
-      ))}
-    </span>
-  );
-}
 
 /** Navigation, common actions, and optional web search inside the palette. */
 export function CommandPaletteCommands({ state, actions }: Props) {
@@ -100,7 +87,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               >
                 <item.icon />
                 {t(item.label)}
-                {shortcutsEnabled && item.id !== 'map' && <ShortcutHint keys={chordFor(item.id)} />}
+                {shortcutsEnabled && item.id !== 'map' && <NavShortcutHint id={item.id} />}
               </CommandItem>
             ))}
             {!isPlaygroundMode() && (
@@ -167,12 +154,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               <Moon />
               {t('palette.theme')}
             </CommandItem>
-            {!isPlaygroundMode() && (
-              <CommandItem onSelect={() => run(openThemeStudio)}>
-                <Palette />
-                {t('studio.open')}
-              </CommandItem>
-            )}
+            <StudioCommand run={run} />
           </CommandGroup>
         </>
       )}

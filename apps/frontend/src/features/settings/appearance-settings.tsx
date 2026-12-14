@@ -1,6 +1,5 @@
 import { SettingsGroup } from '@/components/setting-row';
 import { t } from '@/i18n';
-import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { AppearanceAdvancedSettings } from './appearance-advanced-settings';
 import { AppearanceColors } from './appearance-colors';
 import { AppearanceEntries } from './appearance-entries';
@@ -54,8 +53,7 @@ export function AppearanceSettings() {
           }
         >
           <p className="p-4 text-sm text-muted-foreground">{t('appearance.intro')}</p>
-          {/* The wider editors need the server, which the Playground only simulates in part. */}
-          {!isPlaygroundMode() && <AppearanceEntries />}
+          <AppearanceEntries />
           {failed && <AppearanceLoadFailed />}
 
           <AppearanceColors

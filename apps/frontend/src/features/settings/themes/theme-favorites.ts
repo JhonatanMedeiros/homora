@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 const KEY = 'homora-theme-favorites';
 
 function read(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    const value: unknown = JSON.parse(readStorage(KEY) ?? '[]');
     return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
   } catch {
     return [];
@@ -19,11 +20,7 @@ export function useThemeFavorites() {
       ? favorites.filter((item) => item !== id)
       : [...favorites, id];
     setFavorites(next);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // Kept until the page closes.
-    }
+    writeStorage(KEY, JSON.stringify(next));
   };
   return { favorites, toggle };
 }
