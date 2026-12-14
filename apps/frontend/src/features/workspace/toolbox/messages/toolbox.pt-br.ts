@@ -3,6 +3,7 @@ import { ptBR as cidr } from './cidr.pt-br';
 import { ptBR as storage } from './storage.pt-br';
 import { ptBR as cron } from './cron.pt-br';
 import { ptBR as timestamp } from './timestamp.pt-br';
+import { ptBR as json } from './json.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.tools': 'Ferramentas',
@@ -55,4 +56,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...storage,
   ...cron,
   ...timestamp,
+  ...json,
 };

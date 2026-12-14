@@ -62,6 +62,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.timestamp.keywords',
     load: () => import('./timestamp/timestamp-tool'),
   },
+  {
+    id: 'json',
+    slug: 'json',
+    category: 'text',
+    titleKey: 'tools.json.title',
+    descriptionKey: 'tools.json.description',
+    keywordsKey: 'tools.json.keywords',
+    load: () => import('./json/json-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));
