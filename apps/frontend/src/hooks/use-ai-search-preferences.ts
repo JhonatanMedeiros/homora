@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 export const AI_DESTINATIONS = [
   { id: 'chatgpt', label: 'ChatGPT', template: 'https://chatgpt.com/?q=%s' },
@@ -15,19 +16,9 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
+const read = (key: string) => readStorage(key);
 const write = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* Storage can be unavailable. */
-  }
+  writeStorage(key, value);
   listeners.forEach((listener) => listener());
 };
 const enabledSnapshot = () => read('homora-ai-search') === 'on';

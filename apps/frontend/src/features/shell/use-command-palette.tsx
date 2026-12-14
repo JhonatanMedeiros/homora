@@ -115,12 +115,16 @@ export function useCommandPalette({
   const openService = (service: Service) =>
     run(() => {
       remember(service.id);
-      openAddress(service.url, service.openTarget === 'same-tab' ? 'same-tab' : 'new-tab');
+      openAddress(
+        service.url,
+        service.openTarget === 'same-tab' ? 'same-tab' : 'new-tab',
+        service.id,
+      );
     });
   const openLink = (service: Service, link: ServiceLink) =>
     run(() => {
       remember(service.id);
-      openAddress(link.url, linkOpenTarget(service, link));
+      openAddress(link.url, linkOpenTarget(service, link), service.id);
     });
   const goToCard = (service: Service) =>
     run(() => {

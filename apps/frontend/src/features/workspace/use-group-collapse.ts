@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 const STORAGE_KEY = 'homora-collapsed-groups';
 
@@ -10,7 +11,7 @@ const STORAGE_KEY = 'homora-collapsed-groups';
 export function useGroupCollapse(category: string, revealSignal?: number, auto = false) {
   const [saved, setCollapsed] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]').includes(category);
+      return JSON.parse(readStorage(STORAGE_KEY) ?? '[]').includes(category);
     } catch {
       return false;
     }
@@ -36,12 +37,12 @@ export function useGroupCollapse(category: string, revealSignal?: number, auto =
     setOverride(null);
     setCollapsed(next);
     try {
-      const current: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      const current: unknown = JSON.parse(readStorage(STORAGE_KEY) ?? '[]');
       const names = Array.isArray(current)
         ? current.filter((name): name is string => typeof name === 'string' && name !== category)
         : [];
       if (next) names.push(category);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(names));
+      writeStorage(STORAGE_KEY, JSON.stringify(names));
     } catch {
       /* preference retained for this session only */
     }

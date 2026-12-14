@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 const KEY = 'homora-shortcuts';
 const listeners = new Set<() => void>();
@@ -7,23 +8,13 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-function read(): boolean {
-  try {
-    return localStorage.getItem(KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
+const read = (): boolean => readStorage(KEY) !== 'off';
 
 /** Browser-local switch for the single-key shortcuts (WCAG 2.1.4). On by default. */
 export function useShortcutsPreference(): [boolean, (value: boolean) => void] {
   const enabled = useSyncExternalStore(subscribe, read, () => true);
   const set = useCallback((value: boolean) => {
-    try {
-      localStorage.setItem(KEY, value ? 'on' : 'off');
-    } catch {
-      // Without storage the choice only lasts until reload.
-    }
+    writeStorage(KEY, value ? 'on' : 'off');
     listeners.forEach((listener) => listener());
   }, []);
   return [enabled, set];

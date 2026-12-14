@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { MapPositions } from '@/features/topology/map-arrange';
 import type { MapGroupBy } from '@/features/topology/host-map-toolbar';
 import { findLast } from '@homora/utils';
+import { readStorage, removeStorage, writeStorage } from '@/lib/app-storage';
 
 const HISTORY = 30;
 const key = (groupBy: MapGroupBy) => `homora-map-positions-${groupBy}`;
@@ -9,7 +10,7 @@ const key = (groupBy: MapGroupBy) => `homora-map-positions-${groupBy}`;
 /** Saved positions come from storage, so anything that is not a map of finite points is ignored. */
 function read(groupBy: MapGroupBy): MapPositions | null {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key(groupBy)) ?? 'null');
+    const value: unknown = JSON.parse(readStorage(key(groupBy)) ?? 'null');
     if (!value || typeof value !== 'object') return null;
     const entries = Object.entries(value).filter(
       (entry): entry is [string, { x: number; y: number }] =>
@@ -23,12 +24,8 @@ function read(groupBy: MapGroupBy): MapPositions | null {
 }
 
 function write(groupBy: MapGroupBy, positions: MapPositions | null) {
-  try {
-    if (positions) localStorage.setItem(key(groupBy), JSON.stringify(positions));
-    else localStorage.removeItem(key(groupBy));
-  } catch {
-    // Applies to this page session only.
-  }
+  if (positions) writeStorage(key(groupBy), JSON.stringify(positions));
+  else removeStorage(key(groupBy));
 }
 
 type State = Record<MapGroupBy, MapPositions | null>;

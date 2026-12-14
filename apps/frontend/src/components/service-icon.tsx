@@ -2,6 +2,7 @@ import { DARK_BRAND_ICON_NAMES } from '@homora/icons';
 import { firstCharacter } from '@homora/utils';
 import { useState } from 'react';
 import { brandIconUrl, iconKind, iconRegistry } from '@/lib/icons';
+import { remoteImagesAllowed } from '@/lib/runtime-mode';
 import { upper } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -18,7 +19,7 @@ export function ServiceIcon({ icon, name }: { icon?: string; name: string }) {
     const Icon = iconRegistry[value.slice('lucide:'.length)];
     if (Icon) return <Icon aria-hidden="true" className="size-5" />;
   }
-  if ((kind === 'image' || kind === 'brand') && failedUrl !== value) {
+  if ((kind === 'brand' || (kind === 'image' && remoteImagesAllowed())) && failedUrl !== value) {
     return (
       <img
         src={kind === 'brand' ? brandIconUrl(value.slice('brand:'.length)) : value}

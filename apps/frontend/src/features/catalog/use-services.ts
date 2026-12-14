@@ -6,6 +6,7 @@ import { byPosition, isPrivateHost, type ServiceGroup } from '@/lib/services';
 import { compareText, t } from '@/i18n';
 import { useServiceOrdering } from '@/features/catalog/use-service-ordering';
 import { api } from '@/lib/api-client';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 import { invalidate, setApiData, useApiQuery } from '@/lib/server-state';
 
 const collator = compareText;
@@ -19,11 +20,7 @@ function pageNumber(value: string | null): number | null {
 }
 
 function storedPage(): number | null {
-  try {
-    return pageNumber(localStorage.getItem(PAGE_KEY));
-  } catch {
-    return null;
-  }
+  return pageNumber(readStorage(PAGE_KEY));
 }
 
 const listedEvery = (
@@ -143,11 +140,7 @@ export function useServices() {
   /** Shows a page, here or at `pathname`, and remembers it for the next visit. */
   const selectPage = useCallback(
     (id: number, pathname = location.pathname) => {
-      try {
-        localStorage.setItem(PAGE_KEY, String(id));
-      } catch {
-        /* storage unavailable: the URL still carries the choice */
-      }
+      writeStorage(PAGE_KEY, String(id));
       const search = new URLSearchParams(pathname === location.pathname ? location.search : '');
       search.set(PAGE_PARAM, String(id));
       navigate({ pathname, search: `?${search}` });
