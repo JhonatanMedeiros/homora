@@ -14,6 +14,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@homora/ui/emp
 import { TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { CardGridSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ConnectionCard } from './connection-card';
 import type { Connection } from './connection-model';
 import type { useConnectionsPage } from './use-connections-page';
@@ -46,7 +47,7 @@ export function ConnectionsTabBar({
           <span className="font-mono text-xs opacity-70">{widgets}</span>
         </TabsTrigger>
       </TabsList>
-      {tab === 'connections' && connections !== null && (
+      {!isPlaygroundMode() && tab === 'connections' && connections !== null && (
         <Button type="button" onClick={onAdd}>
           <Plus data-icon="inline-start" />
           {t('connections.add')}

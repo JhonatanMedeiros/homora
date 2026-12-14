@@ -14,6 +14,7 @@ import { AccountMenuTrigger } from './account-menu-trigger';
 import { useAccountMenu } from './use-account-menu';
 import { VersionMenuItem } from './version-menu-item';
 import { ReleasesDialog } from '@/features/shell/releases/releases-dialog';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 
 type Props = {
@@ -29,11 +30,12 @@ type Props = {
 export function AccountMenu({ profile, onAccount, onTvMode, onLogout, placement }: Props) {
   const [releasesOpen, setReleasesOpen] = useState(false);
   const { toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
+  const playground = isPlaygroundMode();
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <AccountMenuTrigger profile={profile} updateAvailable={updateAvailable} />
+          <AccountMenuTrigger profile={profile} updateAvailable={!playground && updateAvailable} />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side={placement === 'rail' ? 'right' : 'bottom'}
@@ -49,44 +51,55 @@ export function AccountMenu({ profile, onAccount, onTvMode, onLogout, placement 
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuItem onSelect={onAccount}>
-            <UserRound /> {t('nav.account')}
-          </DropdownMenuItem>
+          {!playground && (
+            <DropdownMenuItem onSelect={onAccount}>
+              <UserRound /> {t('nav.account')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={onTvMode}>
             <Tv /> {t('tv.title')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleTheme}>
             <Contrast /> {t('theme.toggle')}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setReleasesOpen(true)}>
-            <Sparkles /> {t('releases.title')}
-            {updateAvailable && <Badge className="ml-auto">{t('releases.update')}</Badge>}
-          </DropdownMenuItem>
+          {!playground && (
+            <DropdownMenuItem onSelect={() => setReleasesOpen(true)}>
+              <Sparkles /> {t('releases.title')}
+              {updateAvailable && <Badge className="ml-auto">{t('releases.update')}</Badge>}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild>
             <a
               href="https://github.com/JhonatanMedeiros/homora"
               target="_blank"
               rel="noopener noreferrer"
+              data-playground-external="docs"
             >
               <ExternalLink /> GitHub
             </a>
           </DropdownMenuItem>
           <VersionMenuItem />
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={onLogout}>
-            <LogOut /> {t('app.logout')}
-          </DropdownMenuItem>
+          {!playground && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={onLogout}>
+                <LogOut /> {t('app.logout')}
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <ReleasesDialog
-        open={releasesOpen}
-        onOpenChange={setReleasesOpen}
-        status={feed.status}
-        releases={feed.releases}
-        currentTag={installedTag}
-        demo={feed.demo}
-        retry={feed.retry}
-      />
+      {!playground && (
+        <ReleasesDialog
+          open={releasesOpen}
+          onOpenChange={setReleasesOpen}
+          status={feed.status}
+          releases={feed.releases}
+          currentTag={installedTag}
+          demo={feed.demo}
+          retry={feed.retry}
+        />
+      )}
     </>
   );
 }

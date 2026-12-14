@@ -2,6 +2,7 @@ import { createInstance } from 'i18next';
 import { locales, supportedLocales, type Locale } from '@homora/i18n';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, useTranslation } from 'react-i18next';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 import type { MessageKey } from './en';
 
 export { apiError } from './api-errors';
@@ -61,13 +62,31 @@ export async function loadLocale(locale: Locale = getLocale()) {
 /** The language last asked for while it downloads, so a later choice wins. */
 let wanted: Locale | null = null;
 
+/** Re-reads the preferred locale from app storage (used when Playground boots or resets). */
+export function syncStoredLocale(): Locale {
+  const saved = readStorage('homora-locale');
+  const next: Locale =
+    saved === 'pt-BR' || saved === 'en'
+      ? saved
+      : typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('pt')
+        ? 'pt-BR'
+        : 'en';
+  if (next !== getLocale()) {
+    wanted = next;
+    const apply = () => {
+      if (wanted !== next) return;
+      wanted = null;
+      void i18n.changeLanguage(next);
+    };
+    if (isLoaded(next)) apply();
+    else void loadLocale(next).then(apply, () => {});
+  }
+  return next;
+}
+
 export function setLocale(next: Locale) {
   if (next === (wanted ?? getLocale())) return;
-  try {
-    localStorage.setItem('homora-locale', next);
-  } catch {
-    // The choice remains active for this page when storage is unavailable.
-  }
+  writeStorage('homora-locale', next);
   wanted = next;
   const apply = () => {
     if (wanted !== next) return;

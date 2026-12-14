@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 import {
   DEFAULT_ENGINE,
   engineTemplate,
@@ -16,19 +17,9 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
-const read = (key: string): string | null => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
+const read = (key: string): string | null => readStorage(key);
 function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Without storage the choice only lasts until reload.
-  }
+  writeStorage(key, value);
   listeners.forEach((listener) => listener());
 }
 

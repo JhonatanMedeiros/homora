@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { UPTIME_RANGES, type UptimeRange } from '@homora/shared';
+import { readStorage, writeStorage } from '@/lib/app-storage';
 
 /** Compact tiles (default), dense rows, or full cards. Compact is saved as `tiles`: `compact` is a legacy name for list. */
 export type View = 'tiles' | 'list' | 'cards';
@@ -19,22 +20,13 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
-const notify = () => listeners.forEach((listener) => listener());
+export const notifyViewPreferences = () => listeners.forEach((listener) => listener());
+const notify = notifyViewPreferences;
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Preference only applies to this page session.
-  }
-}
+const read = (key: string): string | null => readStorage(key);
+const write = (key: string, value: string) => {
+  writeStorage(key, value);
+};
 
 /** Reads the saved view; 'comfortable' (older value) maps to cards, an old 'compact' to list, nothing saved to tiles. */
 function currentView(): View {

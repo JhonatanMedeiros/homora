@@ -1,4 +1,5 @@
 import type { Service, ServiceInput } from '@homora/shared';
+import { readStorage, removeStorage, writeStorage } from '@/lib/app-storage';
 import { emptyService } from '@/lib/services';
 
 const DRAFT_KEY = 'homora-service-draft';
@@ -6,7 +7,7 @@ const DRAFT_KEY = 'homora-service-draft';
 /** The card fields typed in this tab; kept only until the form is saved or discarded. */
 export function readDraft(id: number | null): ServiceInput | null {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null') as {
+    const stored = JSON.parse(readStorage(DRAFT_KEY, 'session') ?? 'null') as {
       id: number | null;
       form: ServiceInput;
     } | null;
@@ -16,20 +17,12 @@ export function readDraft(id: number | null): ServiceInput | null {
   }
 }
 export function writeDraft(id: number | null, form: ServiceInput) {
-  try {
-    // An address carrying credentials is refused by the server, and is not stored here either.
-    if (/\/\/[^/]*@/.test(form.url)) return;
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ id, form }));
-  } catch {
-    /* storage unavailable: the draft lasts as long as the form */
-  }
+  // An address carrying credentials is refused by the server, and is not stored here either.
+  if (/\/\/[^/]*@/.test(form.url)) return;
+  writeStorage(DRAFT_KEY, JSON.stringify({ id, form }), 'session');
 }
 export function clearDraft() {
-  try {
-    sessionStorage.removeItem(DRAFT_KEY);
-  } catch {
-    /* storage unavailable */
-  }
+  removeStorage(DRAFT_KEY, 'session');
 }
 
 /** The form for a card, or an empty one that allows private addresses when the instance does. */

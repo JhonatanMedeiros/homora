@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+export { handleServiceLaunch } from '@/lib/runtime-mode';
 import { useInRouterContext } from 'react-router';
 import type { MonitorSettings, Service } from '@homora/shared';
 import { describeStatus } from '@/lib/status-text';

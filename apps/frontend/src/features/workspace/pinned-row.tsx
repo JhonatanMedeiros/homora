@@ -3,6 +3,7 @@ import { Info, Star } from 'lucide-react';
 import type { Service } from '@homora/shared';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
+import { handleServiceLaunch } from '@/lib/runtime-mode';
 import { describeStatus } from '@/lib/status-text';
 import type { ServiceStatus } from '@/lib/services';
 import { t } from '@/i18n';
@@ -47,6 +48,7 @@ export function PinnedRow({ services, statuses, blockedIds, onDetails }: Props) 
                   href={service.url}
                   target={service.openTarget === 'same-tab' ? undefined : '_blank'}
                   rel="noopener noreferrer"
+                  onClick={(event) => handleServiceLaunch(event, service.id, service.url)}
                   className="truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
                 >
                   {service.name}

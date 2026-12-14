@@ -16,6 +16,7 @@ import { Kbd } from '@homora/ui/kbd';
 import { navItems, navPath } from './app-nav';
 import { chordFor } from './shortcuts';
 import { settingsPath } from '@/features/settings/sections';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
 import { t } from '@/i18n';
@@ -97,20 +98,24 @@ export function CommandPaletteCommands({ state, actions }: Props) {
                 {shortcutsEnabled && item.id !== 'map' && <ShortcutHint keys={chordFor(item.id)} />}
               </CommandItem>
             ))}
-            <CommandItem
-              value={t('palette.importExport')}
-              onSelect={() => run(() => onNavigate(settingsPath('backup')))}
-            >
-              <FileDown />
-              {t('palette.importExport')}
-            </CommandItem>
-            <CommandItem
-              value={t('nav.account')}
-              onSelect={() => run(() => onNavigate(navPath('account')))}
-            >
-              <Settings2 />
-              {t('nav.account')}
-            </CommandItem>
+            {!isPlaygroundMode() && (
+              <>
+                <CommandItem
+                  value={t('palette.importExport')}
+                  onSelect={() => run(() => onNavigate(settingsPath('backup')))}
+                >
+                  <FileDown />
+                  {t('palette.importExport')}
+                </CommandItem>
+                <CommandItem
+                  value={t('nav.account')}
+                  onSelect={() => run(() => onNavigate(navPath('account')))}
+                >
+                  <Settings2 />
+                  {t('nav.account')}
+                </CommandItem>
+              </>
+            )}
             <CommandItem value={t('tv.title')} onSelect={() => run(() => onNavigate(TV_PATH))}>
               <Tv />
               {t('tv.title')}
@@ -150,7 +155,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
           </CommandGroup>
         </>
       )}
-      {searchUrl && (
+      {!isPlaygroundMode() && searchUrl && (
         <CommandGroup forceMount heading={t('settings.ui.webSearch')}>
           {/* Always listed: it is an action to take with the query, not a result match. */}
           <CommandItem
@@ -168,7 +173,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
           </CommandItem>
         </CommandGroup>
       )}
-      {aiDestinations.length > 0 && (
+      {!isPlaygroundMode() && aiDestinations.length > 0 && (
         <CommandGroup forceMount heading={t('palette.askAi')}>
           {aiDestinations.map(
             (item) =>

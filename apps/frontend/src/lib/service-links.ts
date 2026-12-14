@@ -7,6 +7,9 @@ import {
   type ServiceLink,
   type ServiceLinkInput,
 } from '@homora/shared';
+import { handleServiceLaunch, launchSimulatedService } from './runtime-mode';
+
+export { handleServiceLaunch };
 
 /** Chip colors for address types. Text and fill come from the theme tokens, so both themes work. */
 export const LINK_COLOR_CLASS: Record<LinkColor, string> = {
@@ -71,7 +74,8 @@ export type LinkTypeWithUses = LinkType & { uses: number };
 export const hasExtraLinks = (service: Pick<Service, 'links'>) => (service.links?.length ?? 0) > 0;
 
 /** Opens an address the way the card opens its own: same tab navigates, otherwise a new tab. */
-export function openAddress(url: string, target: OpenTarget) {
+export function openAddress(url: string, target: OpenTarget, serviceId?: number) {
+  if (serviceId !== undefined && launchSimulatedService(serviceId, url)) return;
   if (target === 'same-tab') window.location.assign(url);
   else window.open(url, '_blank', 'noopener,noreferrer');
 }

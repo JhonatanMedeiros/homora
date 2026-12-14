@@ -109,6 +109,7 @@ export default defineConfig({
   categories: { correctness: 'error', suspicious: 'error', perf: 'error', pedantic: 'error' },
   ignorePatterns: [
     '**/dist/**',
+    '**/dist-playground/**',
     'docs/.vitepress/cache/**',
     '.agent/**',
     '.agents/**',
@@ -197,6 +198,7 @@ export default defineConfig({
         'apps/backend/src/modules/agents/proposals/index.ts',
         'apps/frontend/src/App.tsx',
         'apps/frontend/src/app-routes.tsx',
+        'apps/playground/src/main.tsx',
         'packages/widgets/src/registry.ts',
         'packages/widgets/src/translations.en.ts',
         'packages/widgets/src/translations.pt-br.ts',
@@ -280,7 +282,7 @@ export default defineConfig({
       ]),
     },
     {
-      files: ['apps/frontend/src/**/*.{ts,tsx}'],
+      files: ['apps/frontend/src/**/*.{ts,tsx}', 'apps/playground/src/**/*.{ts,tsx}'],
       excludeFiles: ['**/*.test.*', '**/*.spec.*'],
       rules: restrict(integrationImports),
     },
@@ -329,7 +331,10 @@ export default defineConfig({
       ],
       rules: restrict(testModuleImports),
     },
-    { files: ['apps/frontend/src/main.tsx'], rules: { 'react/only-export-components': 'off' } },
+    {
+      files: ['apps/frontend/src/main.tsx', 'apps/playground/src/main.tsx'],
+      rules: { 'react/only-export-components': 'off' },
+    },
     {
       // Exporting more than components only costs Fast Refresh in development, and here the other
       // export is the point: a widget entry registers itself, a provider ships with its hook,

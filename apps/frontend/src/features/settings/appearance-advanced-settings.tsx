@@ -4,6 +4,7 @@ import type { Appearance, BackgroundImage } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { t } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { BackgroundImageControls } from './background-image-controls';
 import { BackgroundImageRow } from './background-image-row';
 import { CardAppearanceRows } from './card-appearance-rows';
@@ -54,15 +55,17 @@ export function AppearanceAdvancedSettings({
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent className="divide-y divide-border border-t">
-        <BackgroundImageRow
-          phone={phone}
-          saved={saved}
-          busy={busy}
-          imageBusy={imageBusy}
-          onSend={onSend}
-          onRemoveImage={onRemoveImage}
-        />
-        {draft.image && (
+        {!isPlaygroundMode() && (
+          <BackgroundImageRow
+            phone={phone}
+            saved={saved}
+            busy={busy}
+            imageBusy={imageBusy}
+            onSend={onSend}
+            onRemoveImage={onRemoveImage}
+          />
+        )}
+        {!isPlaygroundMode() && draft.image && (
           <BackgroundImageControls image={draft.image} phone={phone} onChange={onChangeImage} />
         )}
         <CardAppearanceRows draft={draft} onChange={onChange} />

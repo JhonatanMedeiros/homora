@@ -5,6 +5,7 @@ import { ServiceIcon } from '@/components/service-icon';
 import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { StatusLight } from '@/components/status-light';
 import { t } from '@/i18n';
+import { handleServiceLaunch } from '@/lib/runtime-mode';
 import { hostOf, type ServiceStatus } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
 import type { Impact } from './hosts';
@@ -48,6 +49,7 @@ export function ServiceRow({
           href={service.url}
           target={service.openTarget === 'same-tab' ? undefined : '_blank'}
           rel="noopener noreferrer"
+          onClick={(event) => handleServiceLaunch(event, service.id, service.url)}
           className="truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {service.name}

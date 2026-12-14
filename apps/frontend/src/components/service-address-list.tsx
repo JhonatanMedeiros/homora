@@ -5,17 +5,19 @@ import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 import { copyAddress } from '@/lib/copy-address';
-import { LINK_COLOR_CLASS } from '@/lib/service-links';
+import { handleServiceLaunch, LINK_COLOR_CLASS } from '@/lib/service-links';
 import { hostOf } from '@/lib/services';
 import { targetWord } from './link-open-target';
 
 function AddressRow({
+  serviceId,
   url,
   label,
   target,
   badge,
   onOpen,
 }: {
+  serviceId: number;
   url: string;
   label: string | null;
   target: OpenTarget;
@@ -28,7 +30,10 @@ function AddressRow({
         href={url}
         target={target === 'same-tab' ? undefined : '_blank'}
         rel="noopener noreferrer"
-        onClick={onOpen}
+        onClick={(event) => {
+          handleServiceLaunch(event, serviceId, url);
+          onOpen();
+        }}
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:py-3"
       >
         {badge}
@@ -61,6 +66,7 @@ export function AddressList({ service, onOpen }: { service: Service; onOpen: () 
   return (
     <ul aria-label={t('links.title', { name: service.name })} className="m-0 list-none p-0">
       <AddressRow
+        serviceId={service.id}
         url={service.url}
         label={null}
         target={fallback}
@@ -78,6 +84,7 @@ export function AddressList({ service, onOpen }: { service: Service; onOpen: () 
         return (
           <AddressRow
             key={link.id}
+            serviceId={service.id}
             url={link.url}
             label={own ?? (link.type ? null : hostOf(link.url))}
             target={target}
