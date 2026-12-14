@@ -5,6 +5,7 @@ import type { EventBus } from '../../core/events.js';
 import { createPersonWriter } from '../../core/person-writer.js';
 import type { createAuth } from '../auth/index.js';
 import type { MonitorView } from '../monitoring/index.js';
+import { registerDiagramRoutes } from './diagrams.routes.js';
 import { registerEnergyRoutes } from './energy.routes.js';
 import { registerIpamRoutes } from './ipam.routes.js';
 import { registerLifecycleRoutes } from './lifecycle.routes.js';
@@ -45,6 +46,7 @@ export function registerInventoryModule(app: FastifyInstance, deps: InventoryMod
   registerPlaceRoutes(app, sqlite, writer);
   registerIpamRoutes(app, sqlite, writer);
   registerEnergyRoutes(app, sqlite, writer);
+  registerDiagramRoutes(app, sqlite, writer, states);
   registerMonitorLinkRoutes(app, sqlite, writer, states);
   registerSuggestionRoutes(app, sqlite, writer, deps.connections);
   deps.events.subscribe('connection.changed', ({ connectionId }) =>

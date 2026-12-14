@@ -23,6 +23,7 @@ import {
 } from '@homora/db';
 import { atomically } from '../../core/atomically.js';
 import { serverToday } from './asset-views.js';
+import { keepNameInDiagrams } from './diagram-references.js';
 import { InventoryError } from './errors.js';
 import { activeInstallation, closeInstallation } from './installations.js';
 import { assetRow } from './lookups.js';
@@ -102,11 +103,7 @@ export function deleteAsset(db: DatabaseSync, uid: string, fingerprint: string) 
       .set({ label: row.name })
       .where(eq(inventoryMaintenanceParts.assetId, row.id))
       .run();
-    store
-      .update(inventoryDiagramNodes)
-      .set({ label: row.name })
-      .where(eq(inventoryDiagramNodes.assetId, row.id))
-      .run();
+    keepNameInDiagrams(db, row);
     store
       .update(inventoryAddresses)
       .set({ releasedAt: Date.now() })

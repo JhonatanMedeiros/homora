@@ -36,6 +36,12 @@ export const INVENTORY_LIMITS = {
   addresses: 20_000,
   energyEntries: 500,
   energyPeriodDays: 3660,
+  diagrams: 100,
+  diagramNodes: 500,
+  diagramEdges: 1000,
+  annotation: 1000,
+  /** How far from the origin, in diagram units, a node may be put. */
+  diagramExtent: 100_000,
   name: 120,
   text: 120,
   identifier: 120,
