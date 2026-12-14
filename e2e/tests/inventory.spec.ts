@@ -9,6 +9,10 @@ const jsQr = createRequire(new URL('../../apps/frontend/package.json', import.me
   'jsqr',
 );
 
+// A dozen dialogs in one journey: without their animations the suite stays inside its CI budget.
+const still = { locale: 'en-US', reducedMotion: 'reduce' } as const;
+test.use({ contextOptions: { reducedMotion: still.reducedMotion } });
+
 /** Opens the dialog behind a button, fills its fields by label and saves it. */
 async function dialog(
   page: Page,
@@ -233,7 +237,7 @@ test('follows a NAS from the rack to a restored backup', async ({
   await page.goto(paths.nas);
   const scanned = await scanLabel(page);
   expect(scanned).toBe(`${homora.url}${paths.nas}`);
-  const visitor = await browser.newContext({ locale: 'en-US' });
+  const visitor = await browser.newContext(still);
   try {
     const phone = await visitor.newPage();
     await phone.goto(scanned);
@@ -249,7 +253,7 @@ test('follows a NAS from the rack to a restored backup', async ({
   await expectRelationships(page, paths);
 
   await restoreInto(homora, restored);
-  const context = await browser.newContext({ baseURL: restored.url, locale: 'en-US' });
+  const context = await browser.newContext({ ...still, baseURL: restored.url });
   try {
     const after = await context.newPage();
     await after.goto('/');
