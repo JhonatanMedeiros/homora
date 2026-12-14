@@ -125,7 +125,7 @@ export function failureClass(reason: string, httpStatus: number | null): string 
  * Placeholders such as `<token>`, `$TOKEN`, `${TOKEN}` or `****` are not credentials.
  */
 const CREDENTIAL_PATTERNS: readonly RegExp[] = [
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/u,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----)?/u,
   /\bAKIA[0-9A-Z]{16}\b/u,
   /\bgh[pousr]_[A-Za-z0-9]{36,}\b/u,
   /\bgithub_pat_[A-Za-z0-9_]{40,}\b/u,

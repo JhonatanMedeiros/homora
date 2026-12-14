@@ -220,4 +220,17 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.activityAll': 'Ver toda a atividade',
   'agents.revokeConfirm': 'Revogar agente',
   'agents.addCardHint': 'Escolha o que ele pode ver e sugerir.',
+  'proposal.managed.runbook': 'Procedimento',
+  'proposal.runbook.create': 'Um novo procedimento.',
+  'proposal.runbook.revise': 'Uma nova revisão de um procedimento existente.',
+  'proposal.runbook.note':
+    'Leia os passos antes de aprovar: este texto foi escrito por um agente. Aprovar apenas salva; nada é executado.',
+  'proposal.runbook.monitors': 'Monitores aos quais se aplica',
+  'proposal.runbook.proposed': 'Proposto',
+  'scope.knowledge:read': 'Ler todo o conhecimento',
+  'scope.knowledge:read.hint':
+    'Vê todas as soluções privadas, procedimentos, revisões e anotações de execução, inclusive antigas. Detalhes de incidentes exigem também “ler incidentes”.',
+  'scope.knowledge:propose': 'Propor procedimentos',
+  'scope.knowledge:propose.hint':
+    'Sugere novos procedimentos e revisões; uma pessoa aprova cada um. Revisar exige também “ler todo o conhecimento”.',
 };

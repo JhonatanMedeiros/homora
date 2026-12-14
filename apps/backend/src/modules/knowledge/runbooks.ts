@@ -46,7 +46,7 @@ const current = (db: DatabaseSync) =>
 
 type Current = ReturnType<ReturnType<typeof current>['all']>[number];
 
-const boundMonitors = (db: DatabaseSync, runbookId: number) =>
+export const boundMonitors = (db: DatabaseSync, runbookId: number) =>
   syncDatabase(db)
     .select({ id: monitors.id, name: monitors.name })
     .from(bindings)

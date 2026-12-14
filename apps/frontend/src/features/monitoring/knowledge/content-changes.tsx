@@ -3,8 +3,12 @@ import { t } from '@/i18n';
 
 const FIELDS = ['title', 'purpose', 'applicability', 'instructions', 'steps'] as const;
 type Field = (typeof FIELDS)[number];
+/** A text being compared; a proposal's steps may not have ids yet. */
+type Comparable = Omit<RunbookContent, 'steps'> & {
+  steps: readonly Pick<RunbookContent['steps'][number], 'title' | 'detail'>[];
+};
 
-const asText = (content: RunbookContent | null, field: Field) => {
+const asText = (content: Comparable | null, field: Field) => {
   if (!content) return '';
   if (field !== 'steps') return content[field];
   return content.steps
@@ -28,8 +32,8 @@ export function ContentChanges({
   before,
   after,
 }: {
-  before: RunbookContent | null;
-  after: RunbookContent;
+  before: Comparable | null;
+  after: Comparable;
 }) {
   const changed = FIELDS.filter((field) => asText(before, field) !== asText(after, field));
   if (changed.length === 0)

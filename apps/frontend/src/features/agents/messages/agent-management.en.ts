@@ -221,4 +221,17 @@ export const en = {
   'agents.activityAll': 'View all activity',
   'agents.revokeConfirm': 'Revoke agent',
   'agents.addCardHint': 'Choose what it can see and suggest.',
+  'proposal.managed.runbook': 'Runbook',
+  'proposal.runbook.create': 'A new runbook.',
+  'proposal.runbook.revise': 'A new revision of an existing runbook.',
+  'proposal.runbook.note':
+    'Read the steps before approving: this text was written by an agent. Approving only saves it; nothing is executed.',
+  'proposal.runbook.monitors': 'Monitors it applies to',
+  'proposal.runbook.proposed': 'Proposed',
+  'scope.knowledge:read': 'Read all knowledge',
+  'scope.knowledge:read.hint':
+    'Sees every private solution, runbook, revision and checklist note, including past ones. Incident details also need “read incidents”.',
+  'scope.knowledge:propose': 'Propose runbooks',
+  'scope.knowledge:propose.hint':
+    'Suggests new runbooks and revisions; a person approves each one. Revising also needs “read all knowledge”.',
 } as const;
