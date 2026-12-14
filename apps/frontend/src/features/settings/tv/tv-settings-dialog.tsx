@@ -21,6 +21,7 @@ type Props = {
   cycle: number;
   onChange: ProfileChange;
   onClose: () => void;
+  onSave?: () => void;
   onChooseProfile: () => void;
 };
 
@@ -39,6 +40,16 @@ export function TvSettingsDialog(props: Props) {
             })}
           </DialogDescription>
         </DialogHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+          <p className="text-sm text-muted-foreground">
+            {t(props.onSave ? 'tvSetup.editor.draft' : 'tvSetup.editor.kept')}
+          </p>
+          {props.onSave && (
+            <Button type="button" variant="outline" onClick={props.onSave}>
+              {t('tvSetup.editor.saveAs')}
+            </Button>
+          )}
+        </div>
         <PlaybackOptions profile={profile} onChange={onChange} />
         <PlaylistEditor profile={profile} presentation={presentation} onChange={onChange} />
         <div className="flex flex-wrap justify-between gap-2">

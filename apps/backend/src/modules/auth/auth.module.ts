@@ -46,5 +46,5 @@ export function registerAuthModule(app: FastifyInstance, deps: AuthModuleDepende
   });
   registerOidcRoutes(app, auth, audit, oidc);
   registerOidcSettingsRoutes(app, auth, audit, oidc, { allowLoopbackHttp });
-  registerAccountRoutes(app, auth, audit);
+  registerAccountRoutes(app, auth, audit, deps.sqlite);
 }

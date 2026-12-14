@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
 import { presentPage } from '@/lib/tv-route';
+import { presetProfile } from '@/features/workspace/tv/presets';
+import { exportProfiles } from '@/features/workspace/tv/transfer';
 import { authStatus, service, serviceGroup } from '@/test-api-responses';
 
 afterEach(() => {
@@ -22,7 +24,10 @@ function stubApi(authenticated = () => true, reads: Record<string, unknown> = {}
       if (url === '/api/auth/status')
         return { ok: true, json: async () => authStatus({ authenticated: authenticated() }) };
       if (url === '/api/auth/sign-in/email') return { ok: true, json: async () => ({}) };
-      return { ok: true, json: async () => reads[url.split('?')[0]!] ?? [] };
+      const path = url.split('?')[0]!;
+      if (path === '/api/account/identity')
+        return { ok: true, json: async () => ({ installationId: 'here', accountId: 'me' }) };
+      return { ok: true, json: async () => reads[path] ?? [] };
     }),
   );
 }
@@ -132,4 +137,33 @@ it('presents a page asked for without the picker, in Shared, and only once', asy
   cleanup();
   render(<App />);
   expect(await picker()).toBeTruthy();
+});
+
+it('keeps the changes of a saved profile across a reload, and never starts it alone', async () => {
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 's' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Salvar como perfil' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remover Visão geral' }));
+  cleanup();
+  render(<App />);
+  expect(await picker()).toBeTruthy();
+  fireEvent.click(await screen.findByRole('button', { name: 'Iniciar Personalizado' }));
+  expect(await title('Serviços')).toBeTruthy();
+});
+
+it('previews an imported file and writes it only on confirmation', async () => {
+  stubApi(undefined, installation);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  fireEvent.click(await screen.findByRole('button', { name: 'Importar' }));
+  const text = exportProfiles([presetProfile('custom', 'Recepção')], 'elsewhere');
+  const field = screen.getByLabelText('Arquivo de perfis (JSON)');
+  await waitFor(() => expect((field as HTMLInputElement).disabled).toBe(false));
+  fireEvent.change(field, { target: { files: [new File([text], 'profiles.json')] } });
+  await screen.findByText('Recepção');
+  expect(screen.queryByRole('button', { name: 'Iniciar Recepção' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+  expect(await screen.findByRole('button', { name: 'Iniciar Recepção' })).toBeTruthy();
 });

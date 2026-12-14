@@ -1,3 +1,4 @@
+import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { account } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
@@ -10,13 +11,19 @@ import {
   type createAuth,
 } from './auth.js';
 import { describeUserAgent } from './client-info.js';
+import { installationId } from './installation.js';
 
 type Auth = ReturnType<typeof createAuth>;
 
 const signedOut = (reply: FastifyReply) => reply.code(401).send(errorBody('auth-required'));
 
 /** Signed-in administrator's own account: profile, password, sessions, and the activity feed. */
-export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: AuditLog) {
+export function registerAccountRoutes(
+  app: FastifyInstance,
+  auth: Auth,
+  audit: AuditLog,
+  sqlite: DatabaseSync,
+) {
   const actor = async (request: FastifyRequest) => {
     const session = await auth.session(request.headers);
     return session ? `user:${session.userId}` : null;
@@ -25,6 +32,11 @@ export function registerAccountRoutes(app: FastifyInstance, auth: Auth, audit: A
     (await auth.profile(request.headers)) ?? signedOut(reply);
 
   registerRoute(app, account.profile, ({ request, reply }) => currentProfile(request, reply));
+  registerRoute(app, account.identity, async ({ request, reply }) => {
+    const session = await auth.session(request.headers);
+    if (!session) return signedOut(reply);
+    return { installationId: installationId(sqlite), accountId: session.userId };
+  });
   registerRoute(app, account.setProfile, async ({ body, request, reply }) => {
     const who = await actor(request);
     if (!who) return signedOut(reply);

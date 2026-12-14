@@ -98,7 +98,9 @@ export function exclusions(source: TvSource, privacy: TvPrivacy) {
   const groupExcluded = (category: string) => {
     const id = source.groups.find((group) => group.name === category)?.id ?? 0;
     // A renamed group is still excluded by its id, and a recreated one by its name.
-    return privacy.excludedGroups.some((ref) => ref.id === id || ref.name === category);
+    return privacy.excludedGroups.some(
+      (ref) => (ref.id > 0 && ref.id === id) || ref.name === category,
+    );
   };
   const monitorExcluded = (id: number, name: string) =>
     privacy.excludedMonitors.some((ref) => ref.id === id || (ref.id === 0 && ref.name === name));

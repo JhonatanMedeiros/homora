@@ -122,6 +122,16 @@ export const account = {
     access: 'session',
     response: profileResponse,
   }),
+  /**
+   * Which installation and account this session belongs to, so that what a browser keeps for one
+   * is never offered to another. Neither value is a secret or says anything about the person.
+   */
+  identity: defineRoute({
+    method: 'GET',
+    path: '/api/account/identity',
+    access: 'session',
+    response: z.object({ installationId: z.string(), accountId: z.string() }),
+  }),
   setProfile: defineRoute({
     method: 'PATCH',
     path: '/api/account',
