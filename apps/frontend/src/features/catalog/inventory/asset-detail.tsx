@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 import { AssetBadges } from './asset-badges';
 import { AssetSummaryCard } from './asset-summary';
 import { DuplicateButton } from './duplicate-button';
-import { assetPath, editAssetPath } from './paths';
+import { assetPath, editAssetPath, labelPath } from './paths';
 
 function Duplicates({ items }: { items: Asset['duplicates'] }) {
   if (items.length === 0) return null;
@@ -56,6 +56,9 @@ export function AssetDetail({
               </Button>
             )}
             <DuplicateButton asset={asset} onDuplicated={onDuplicated} />
+            <Button asChild variant="outline" size="sm">
+              <Link to={labelPath(asset.uid)}>{t('inventory.labels.one')}</Link>
+            </Button>
             {actions}
           </>
         }

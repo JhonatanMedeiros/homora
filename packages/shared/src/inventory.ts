@@ -36,6 +36,7 @@ export const INVENTORY_LIMITS = {
   addresses: 20_000,
   energyEntries: 500,
   energyPeriodDays: 3660,
+  importRows: 500,
   diagrams: 100,
   diagramNodes: 500,
   diagramEdges: 1000,

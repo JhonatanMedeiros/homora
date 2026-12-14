@@ -89,6 +89,8 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     element: <InventoryRoute view="subnet" />,
     handle: inventoryRecord,
   },
+  { path: 'inventory/import', element: <InventoryRoute view="import" />, handle: inventoryRecord },
+  { path: 'inventory/labels', element: <InventoryRoute view="labels" />, handle: inventoryRecord },
   { path: 'inventory/energy', element: <InventoryRoute view="energy" />, handle: inventory },
   { path: 'inventory/diagrams', element: <InventoryRoute view="diagrams" />, handle: inventory },
   {

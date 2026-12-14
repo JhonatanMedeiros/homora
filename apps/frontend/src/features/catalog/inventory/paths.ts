@@ -2,6 +2,11 @@ export const inventoryPath = '/inventory';
 export const newAssetPath = '/inventory/assets/new';
 export const assetPath = (uid: string) => `/inventory/assets/${uid}`;
 export const editAssetPath = (uid: string) => `${assetPath(uid)}/edit`;
+export const importPath = '/inventory/import';
+export const labelsPath = '/inventory/labels';
+/** What a label's code holds: this installation and the record's opaque id, nothing else. */
+export const labelAddress = (origin: string, uid: string) => `${origin}${assetPath(uid)}`;
+export const labelPath = (uid: string) => `${labelsPath}?asset=${uid}`;
 export const categoriesPath = '/inventory/categories';
 export const suggestionsPath = '/inventory/suggestions';
 export const locationsPath = '/inventory/locations';
