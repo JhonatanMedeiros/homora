@@ -9,12 +9,14 @@ import {
   Sparkles,
   ExternalLink,
   Settings2,
+  Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
 import { Kbd } from '@homora/ui/kbd';
 import { navItems, navPath } from './app-nav';
 import { chordFor } from './shortcuts';
 import { settingsPath } from '@/features/settings/sections';
+import { TV_PATH } from '@/lib/tv-route';
 import { t } from '@/i18n';
 
 type Props = {
@@ -107,6 +109,10 @@ export function CommandPaletteCommands({ state, actions }: Props) {
             >
               <Settings2 />
               {t('nav.account')}
+            </CommandItem>
+            <CommandItem value={t('tv.title')} onSelect={() => run(() => onNavigate(TV_PATH))}>
+              <Tv />
+              {t('tv.title')}
             </CommandItem>
           </CommandGroup>
           <CommandGroup heading={t('palette.actions')}>

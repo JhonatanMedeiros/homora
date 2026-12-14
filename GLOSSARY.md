@@ -13,6 +13,8 @@
   multiple connections.
 - **Widget**: a record naming a connection to display it on the dashboard. In
   its current state, its query uses data from the associated connection.
+- **TV profile**: how one browser presents Homora in TV Mode (screens, timing, incidents and
+  privacy). It is stored in that browser only.
 - **Proposal**: a service configuration change created by an agent and
   awaiting human review before being applied.
 - **Knowledge**: the private area with recorded solutions, runbooks, checklist runs and insights.

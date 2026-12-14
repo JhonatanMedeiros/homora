@@ -4,6 +4,7 @@ import { HomeSettings } from './home-settings';
 import { InterfaceSettings } from './interface-settings';
 import type { SettingsSection } from './sections';
 import { TopBarSettings } from './top-bar-settings';
+import { TvSettings } from './tv/tv-settings';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
 export function SettingsPanel({
@@ -24,6 +25,8 @@ export function SettingsPanel({
       return <AlertsSettings />;
     case 'devices':
       return <DeviceSettings />;
+    case 'tv':
+      return <TvSettings />;
     default:
       return null;
   }

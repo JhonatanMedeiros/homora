@@ -57,6 +57,9 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `settings-alerts.png`              | Settings → Alerts                                              |
 | `settings-public.png`              | Settings → Public status                                       |
 | `settings-backup.png`              | Settings → Export and import                                   |
+| `tv-picker.png`                    | TV Mode: choosing a preset or profile                          |
+| `tv-services.png`                  | TV Mode: services screen with the incident banner              |
+| `tv-privacy.png`                   | TV Mode: privacy settings                                      |
 | `mobile-dashboard.png`             | Home summary on phone                                          |
 | `widgets-gallery-integrations.png` | Gallery of integration widgets                                 |
 | `widgets-gallery-local.png`        | Gallery of page widgets that need no connection                |

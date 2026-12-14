@@ -63,6 +63,7 @@ export default defineConfig({
               { text: 'Agentes de IA e MCP', link: '/pt-BR/user-guide/agents-and-mcp' },
               { text: 'API REST', link: '/pt-BR/user-guide/rest-api' },
               { text: 'Aparência', link: '/pt-BR/user-guide/appearance' },
+              { text: 'Modo TV', link: '/pt-BR/user-guide/tv-mode' },
             ],
           },
           {
@@ -220,6 +221,7 @@ export default defineConfig({
           { text: 'Alerts and status page', link: '/user-guide/notifications-and-status-page' },
           { text: 'Knowledge and runbooks', link: '/user-guide/knowledge' },
           { text: 'Heartbeats', link: '/user-guide/heartbeats' },
+          { text: 'TV Mode', link: '/user-guide/tv-mode' },
           { text: 'Integrations and widgets', link: '/user-guide/integrations-and-widgets' },
           { text: 'Widget gallery', link: '/user-guide/widget-gallery' },
           { text: 'Docker discovery', link: '/user-guide/docker-discovery' },

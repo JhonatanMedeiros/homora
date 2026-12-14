@@ -6,13 +6,14 @@ import {
   Home,
   Keyboard,
   Palette,
+  Tv,
   Watch,
   type LucideIcon,
 } from 'lucide-react';
 
 /** Subpages of Settings. Each one is a route of its own so it can be linked and reached from the palette. */
 export const settingsSections: {
-  id: 'appearance' | 'home' | 'topbar' | 'alerts' | 'devices' | 'public' | 'backup';
+  id: 'appearance' | 'home' | 'topbar' | 'alerts' | 'devices' | 'public' | 'tv' | 'backup';
   icon: LucideIcon;
   title: MessageKey;
   description: MessageKey;
@@ -52,6 +53,12 @@ export const settingsSections: {
     icon: Globe,
     title: 'settings.section.public',
     description: 'settings.section.publicHint',
+  },
+  {
+    id: 'tv',
+    icon: Tv,
+    title: 'settings.section.tv',
+    description: 'settings.section.tvHint',
   },
   {
     id: 'backup',
