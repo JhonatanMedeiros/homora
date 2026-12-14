@@ -18,13 +18,16 @@ type Props = {
   held: boolean;
   onSettings?: () => void;
   onExit: () => void;
+  /** Something to tell before anything else, above the screen. */
+  notice?: ReactNode;
   /** Drawn over the presentation, with what is being presented and how long a turn takes. */
   children?: (presentation: TvPresentation | null, cycle: number) => ReactNode;
 };
 
 const NONE: TvPresentation['slides'] = [];
 
-export function TvPlayer({ profile, schedule, held, onSettings, onExit, children }: Props) {
+export function TvPlayer(props: Props) {
+  const { profile, schedule, held, onSettings, onExit, notice, children } = props;
   const { presentation, failed } = useTvView(profile);
   const shift = usePixelShift(profile.pixelShift);
   const incidents = useIncidents(profile, presentation, Boolean(schedule.inForce.quiet));
@@ -40,7 +43,12 @@ export function TvPlayer({ profile, schedule, held, onSettings, onExit, children
       <TvShell
         dim={schedule.inForce.dim?.level}
         shift={shift}
-        banner={presentation && <TvBanner presentation={presentation} incidents={incidents} />}
+        banner={
+          <>
+            {notice}
+            {presentation && <TvBanner presentation={presentation} incidents={incidents} />}
+          </>
+        }
         onSettings={onSettings}
         onExit={onExit}
         rotation={

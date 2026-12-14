@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profile';
 import { TvPlayer } from '@/features/workspace/tv/tv-player';
 import type { TvScheduleNow } from '@/features/workspace/tv/use-schedule';
+import { QuickStartWarning } from './trusted-warning';
 import { TvSettingsDialog } from './tv-settings-dialog';
 
 type Props = {
@@ -12,11 +13,22 @@ type Props = {
   onSave?: () => void;
   onChooseProfile: () => void;
   onExit: () => void;
+  /** A quick start skipped the picker, so the warning it carries comes along. */
+  warn: boolean;
 };
 
 /** A presentation with its settings: rotation waits while they are open. */
-export function TvSession({ profile, schedule, onChange, onSave, onChooseProfile, onExit }: Props) {
+export function TvSession({
+  profile,
+  schedule,
+  onChange,
+  onSave,
+  onChooseProfile,
+  onExit,
+  warn,
+}: Props) {
   const [settings, setSettings] = useState(false);
+  const [warned, setWarned] = useState(false);
   return (
     <TvPlayer
       profile={profile}
@@ -24,6 +36,7 @@ export function TvSession({ profile, schedule, onChange, onSave, onChooseProfile
       held={settings}
       onSettings={() => setSettings(true)}
       onExit={onExit}
+      notice={warn && !warned && <QuickStartWarning onClose={() => setWarned(true)} />}
     >
       {(presentation, cycle) => (
         <TvSettingsDialog

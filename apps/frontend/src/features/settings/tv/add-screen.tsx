@@ -40,7 +40,7 @@ export function AddScreen({
       ))}
       {pages.map((page) => (
         <FormSelectOption key={page.id} value={`page:${page.id}`}>
-          {t('tvSetup.editor.page', { name: page.name })}
+          {t('tvSetup.editor.page', { name: page.name || String(page.id) })}
         </FormSelectOption>
       ))}
     </FormSelect>

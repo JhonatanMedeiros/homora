@@ -46,7 +46,7 @@ export function PlaylistEditor({ profile, presentation, onChange }: Props) {
             <EntryRow
               key={entry.id}
               entry={entry}
-              name={page ? page.name : entryTitle(entry)}
+              name={(page && page.name) || entryTitle(entry)}
               index={index}
               count={profile.playlist.length}
               seconds={profile.seconds}

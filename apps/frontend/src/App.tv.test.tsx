@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
 import { presentPage } from '@/lib/tv-route';
@@ -133,6 +133,8 @@ it('presents a page asked for without the picker, in Shared, and only once', asy
   window.history.replaceState(null, '', '/tv');
   render(<App />);
   await title('Casa');
+  expect(screen.getByText('Use apenas em dispositivos confiáveis')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Entendi' }));
   expect(screen.getByText('Media')).toBeTruthy();
   expect(document.body.textContent).not.toContain('service.example');
   cleanup();
@@ -313,4 +315,39 @@ it('applies the scheduled profile, dimming and rest only once presenting', async
   fireEvent.click(await screen.findByRole('button', { name: 'Voltar à apresentação' }));
   expect(await title('Ambiente')).toBeTruthy();
   expect(document.querySelector('[data-tv-dim="0.4"]')).toBeTruthy();
+});
+
+it('takes away a service from every screen and its preview as soon as it is excluded', async () => {
+  await present(/^Personalizado/);
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  expect(await screen.findByText('Media')).toBeTruthy();
+  fireEvent.keyDown(window, { key: 's' });
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Privacidade' }), { button: 0 });
+  const left = await screen.findByRole('group', { name: 'Serviços deixados de fora' });
+  fireEvent.click(within(left).getByRole('checkbox', { name: 'Media' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+  await title('Serviços');
+  expect(screen.queryByText('Media')).toBeNull();
+  expect(document.body.innerHTML).not.toContain('Media');
+  expect(screen.getByText('Backup')).toBeTruthy();
+});
+
+it('shows only totals in Discreet, with no name left anywhere in the page', async () => {
+  const base = presetProfile('custom', 'Visitas');
+  saveStore(window.localStorage, storeKey('here', 'me'), {
+    preferred: null,
+    schedule: [],
+    profiles: [{ ...base, privacy: { ...base.privacy, mode: 'discreet' } }],
+  });
+  stubApi(undefined, installation);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  fireEvent.click(await screen.findByRole('button', { name: 'Iniciar Visitas' }));
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  expect(await screen.findByText('Monitorados: 3')).toBeTruthy();
+  for (const hidden of ['Media', 'Backup', 'Router', 'service.example'])
+    expect(document.body.innerHTML).not.toContain(hidden);
 });

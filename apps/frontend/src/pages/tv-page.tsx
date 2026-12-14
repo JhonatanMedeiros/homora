@@ -20,6 +20,7 @@ export function TvPage() {
       <TvSession
         profile={tv.session.profile}
         schedule={tv.schedule}
+        warn={!tv.session.follows}
         onChange={tv.change}
         onSave={tv.session.saved ? undefined : tv.save}
         onChooseProfile={tv.leave}

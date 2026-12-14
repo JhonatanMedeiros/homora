@@ -5,6 +5,7 @@ import { t } from '@/i18n';
 import { IncidentOptions } from './incident-options';
 import { PlaybackOptions } from './playback-options';
 import { PlaylistEditor } from './playlist-editor';
+import { PrivacyOptions } from './privacy-options';
 
 type Props = {
   profile: TvProfile;
@@ -18,6 +19,7 @@ export function SettingsTabs({ profile, presentation, onChange }: Props) {
       <TabsList>
         <TabsTrigger value="screens">{t('tvSetup.tab.screens')}</TabsTrigger>
         <TabsTrigger value="incidents">{t('tvSetup.tab.incidents')}</TabsTrigger>
+        <TabsTrigger value="privacy">{t('tvSetup.tab.privacy')}</TabsTrigger>
       </TabsList>
       <TabsContent value="screens" className="flex flex-col gap-4">
         <PlaybackOptions profile={profile} onChange={onChange} />
@@ -25,6 +27,9 @@ export function SettingsTabs({ profile, presentation, onChange }: Props) {
       </TabsContent>
       <TabsContent value="incidents">
         <IncidentOptions profile={profile} onChange={onChange} />
+      </TabsContent>
+      <TabsContent value="privacy">
+        <PrivacyOptions profile={profile} onChange={onChange} />
       </TabsContent>
     </Tabs>
   );
