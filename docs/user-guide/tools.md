@@ -6,6 +6,8 @@ description: 'Local tools for addresses, files and time. Nothing you type is sen
 
 **Tools** is a signed-in page of small utilities. Open it from the left rail on a wide screen, or from **More** on a phone. The address is `/tools`. Each tool has its own address, such as `/tools/cidr`.
 
+![The tools catalog](../screenshots/tools/catalog.png)
+
 The catalog can be searched and filtered by **Network**, **Storage**, **Time and schedules**, **Text and configuration** and **Sharing**. A star keeps a tool under **Favorites** for this browser and this account. Favorites are only the tool names, not what you typed. If the browser refuses storage, the stars last until you leave the page.
 
 The command palette lists every tool by its name and a few aliases. Choosing one opens that tool.

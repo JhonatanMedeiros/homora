@@ -6,6 +6,8 @@ description: 'Ferramentas locais para endereços, arquivos e tempo. O que você 
 
 **Ferramentas** é uma página para quem já entrou. No computador ela fica na barra da esquerda; no celular, em **Mais**. O endereço é `/tools`. Cada ferramenta tem o seu, por exemplo `/tools/cidr`.
 
+![Catálogo de ferramentas](../../screenshots/tools/catalog.png)
+
 O catálogo pode ser buscado e filtrado por **Rede**, **Armazenamento**, **Tempo e agendas**, **Texto e configuração** e **Compartilhamento**. A estrela guarda a ferramenta em **Favoritas** neste navegador e nesta conta. O favorito é só o nome da ferramenta, não o que foi digitado. Se o navegador recusar o armazenamento, a estrela dura só até sair da página.
 
 A paleta de comandos lista cada ferramenta pelo nome e por alguns apelidos.

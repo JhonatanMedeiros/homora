@@ -62,6 +62,11 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `widgets-gallery-local.png`        | Gallery of page widgets that need no connection                |
 | `widgets-gallery-monitoring.png`   | Gallery of monitoring widgets                                  |
 | `widgets/<name>.png`               | One image per widget (32), for the widget gallery page         |
+| `tools/catalog.png`                | Tools catalog, dark theme                                      |
+| `tools/json.png`                   | JSON formatter, dark theme                                     |
+| `tools/compose.png`                | Compose viewer, dark theme                                     |
+| `tools/qr.png`                     | QR code tool before a code is generated, dark theme            |
+| `tools/regex.png`                  | Regular expression tester, dark theme                          |
 
 ## How to refresh them
 
