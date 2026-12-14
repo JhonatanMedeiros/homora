@@ -50,7 +50,12 @@ const RANK: Record<(typeof ATTENTION)[number], number> = {
 
 const invalid = () => new Error('Invalid response from Beszel.');
 
-const ID_PATTERN = /^[a-z0-9]{15}$/;
+/**
+ * PocketBase record ids are 15 lowercase alphanumerics, but a hub also holds systems
+ * inserted by hand or by older tooling (`sys` + hex, 14 to 17 chars). The id is opaque,
+ * so only the charset and a bound are enforced — pinning the length rejected live systems.
+ */
+const ID_PATTERN = /^[a-z0-9]{1,64}$/;
 const UPDATED_PATTERN = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)Z$/;
 
 export function systemsPath(page: number): string {
