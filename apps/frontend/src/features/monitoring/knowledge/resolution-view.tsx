@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { IncidentFactList } from './incident-facts';
+import { MakeRunbookLink } from './make-runbook-link';
 import { QueryState } from './query-state';
 import { ResolutionRecord } from './resolution-record';
 import { Section } from './section';
@@ -21,7 +22,11 @@ export function ResolutionView({ id, onDeleted }: { id: number; onDeleted: () =>
       />
       <IncidentFactList facts={resolution} />
       <Section title={t('knowledge.solution')}>
-        <ResolutionRecord resolution={resolution} onDeleted={onDeleted} />
+        <ResolutionRecord
+          resolution={resolution}
+          actions={<MakeRunbookLink resolutionId={resolution.id} />}
+          onDeleted={onDeleted}
+        />
       </Section>
     </>
   );

@@ -33,7 +33,11 @@ export function KnowledgePage({ view }: { view: KnowledgeViewName }) {
         </>
       ) : (
         <BackLink
-          fallback={view === 'incident' || view === 'resolution' ? memoryPath : libraryPath}
+          fallback={
+            view === 'incident' || view === 'resolution' || view === 'solution-runbook'
+              ? memoryPath
+              : libraryPath
+          }
         />
       )}
       <KnowledgeScreen view={view} params={params} navigate={navigate} />

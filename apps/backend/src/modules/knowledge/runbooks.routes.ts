@@ -2,14 +2,23 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { runbooks } from '@homora/contracts';
 import { registerRoute } from '../../core/http/index.js';
+import { KnowledgeError } from './errors.js';
 import { answer, type KnowledgeWriter } from './route-context.js';
 import { createRunbook, removeRunbook, setArchived, updateRunbook } from './runbook-writes.js';
 import { getRunbook, listRunbooks, runbookHistory } from './runbooks.js';
+import { suggestRunbooks } from './suggestions.js';
 
 /** A full runbook is larger than the application's default body limit. */
 const BODY = { bodyLimit: 400_000 };
 
 function registerReads(app: FastifyInstance, db: DatabaseSync) {
+  registerRoute(app, runbooks.suggestions, ({ params, reply }) =>
+    answer(reply, () => {
+      const items = suggestRunbooks(db, params.incidentId);
+      if (!items) throw new KnowledgeError('incident-not-found');
+      return { items };
+    }),
+  );
   registerRoute(app, runbooks.list, ({ query }) => listRunbooks(db, query));
   registerRoute(app, runbooks.get, ({ params, reply }) =>
     answer(reply, () => getRunbook(db, params.id)),

@@ -140,6 +140,7 @@ export function runbookHistory(db: DatabaseSync, id: number): RunbookRevision[] 
       author: authorOf(db, row.author),
       createdAt: row.createdAt,
       content: contentOf(row),
+      sourceResolutionId: row.sourceResolutionId,
     }));
 }
 

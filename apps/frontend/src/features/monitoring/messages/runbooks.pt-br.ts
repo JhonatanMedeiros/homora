@@ -53,4 +53,19 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Ainda não há procedimento. Anote um passo a passo que você queira encontrar na próxima vez.',
   'knowledge.library.noMatch': 'Nenhum procedimento corresponde a estes filtros.',
   'knowledge.library.list': 'Procedimentos',
+  'knowledge.suggestion.title': 'Procedimentos sugeridos',
+  'knowledge.suggestion.hint':
+    'Escolhidos por vínculos com monitores e resultados passados. Nenhum dos dois garante que resolva.',
+  'knowledge.suggestion.empty': 'Nenhuma sugestão. Escolha um procedimento abaixo.',
+  'knowledge.suggestion.linked-monitor': 'Vinculado a este monitor',
+  'knowledge.suggestion.helped-before': 'Ajudou em um incidente comparável',
+  'knowledge.draft.action': 'Transformar em procedimento',
+  'knowledge.draft.title': 'Procedimento a partir de uma solução',
+  'knowledge.draft.hint':
+    'Escolha o que copiar e revise o texto antes de salvar. Cancelar não salva nada.',
+  'knowledge.draft.copy': 'Copiar da solução',
+  'knowledge.draft.target': 'Salvar como',
+  'knowledge.draft.continue': 'Revisar o rascunho',
+  'knowledge.changes.title': 'Mudanças a salvar',
+  'knowledge.history.source': 'Criado a partir de uma solução registrada',
 };

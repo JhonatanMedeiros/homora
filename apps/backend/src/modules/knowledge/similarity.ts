@@ -41,7 +41,7 @@ export function matchingFacts(
 }
 
 /** The same monitor, or the same kind of failure on infrastructure the two share. */
-const comparable = (matches: SimilarityMatch[]) =>
+export const comparable = (matches: SimilarityMatch[]) =>
   matches.includes('monitor') ||
   (matches.includes('failure-class') &&
     (matches.includes('host') || matches.includes('dependency')));

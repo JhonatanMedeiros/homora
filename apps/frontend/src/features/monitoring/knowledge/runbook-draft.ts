@@ -41,3 +41,12 @@ export const fieldsOf = (draft: RunbookDraft, sourceResolutionId?: number): Runb
   monitorIds: draft.monitorIds,
   ...(sourceResolutionId === undefined ? {} : { sourceResolutionId }),
 });
+
+/** The text as it would be saved, to compare with what is there. */
+export const previewOf = (draft: RunbookDraft) => {
+  const { content } = fieldsOf(draft);
+  return {
+    ...content,
+    steps: content.steps.map(({ id, title, detail }) => ({ id: id ?? '', title, detail })),
+  };
+};

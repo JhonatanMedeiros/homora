@@ -3,7 +3,7 @@ import { api, explained } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
 import { t } from '@/i18n';
 
-const AFFECTED = [runbooks.list, runbooks.get, runbooks.revisions];
+const AFFECTED = [runbooks.list, runbooks.get, runbooks.revisions, runbooks.suggestions];
 
 export const useSaveRunbook = (onSuccess: (saved: Runbook) => void) =>
   useApiMutation(

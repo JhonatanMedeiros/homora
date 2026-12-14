@@ -50,4 +50,19 @@ export const en = {
   'knowledge.library.empty': 'No runbook yet. Write down a procedure you want to find next time.',
   'knowledge.library.noMatch': 'No runbook matches these filters.',
   'knowledge.library.list': 'Runbooks',
+  'knowledge.suggestion.title': 'Suggested runbooks',
+  'knowledge.suggestion.hint':
+    'Chosen by monitor links and past outcomes. Neither means a runbook will fix this.',
+  'knowledge.suggestion.empty': 'No suggestion. Choose a runbook below.',
+  'knowledge.suggestion.linked-monitor': 'Linked to this monitor',
+  'knowledge.suggestion.helped-before': 'Helped on a comparable incident',
+  'knowledge.draft.action': 'Turn into a runbook',
+  'knowledge.draft.title': 'Runbook from a solution',
+  'knowledge.draft.hint':
+    'Choose what to copy, then review the text before saving. Cancelling saves nothing.',
+  'knowledge.draft.copy': 'Copy from the solution',
+  'knowledge.draft.target': 'Save as',
+  'knowledge.draft.continue': 'Review the draft',
+  'knowledge.changes.title': 'Changes to be saved',
+  'knowledge.history.source': 'Drafted from a recorded solution',
 } as const;

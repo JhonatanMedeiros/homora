@@ -63,6 +63,10 @@ const show = (path: string) =>
         <Route path="/manage/knowledge/memory" element={<KnowledgePage view="memory" />} />
         <Route path="/manage/knowledge/memory/:id" element={<KnowledgePage view="resolution" />} />
         <Route
+          path="/manage/knowledge/memory/:id/runbook"
+          element={<KnowledgePage view="solution-runbook" />}
+        />
+        <Route
           path="/manage/knowledge/incidents/:incidentId"
           element={<KnowledgePage view="incident" />}
         />
@@ -89,6 +93,7 @@ const noRuns = {
 const checklists = (incidentId: number) => ({
   [`GET /api/knowledge/runs?incidentId=${String(incidentId)}`]: { runs: [], nextCursor: null },
   'GET /api/knowledge/runbooks': { runbooks: [], nextCursor: null },
+  [`GET /api/knowledge/incidents/${String(incidentId)}/runbooks`]: { items: [] },
 });
 
 afterEach(cleanup);
@@ -335,4 +340,27 @@ it('resumes a checklist and records a step and the outcome', async () => {
   await waitFor(() => expect(sent[0]?.body).toEqual({ done: true, note: '', version: 1 }));
   fireEvent.click(screen.getByRole('button', { name: 'Finish checklist' }));
   await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ result: 'helped' }));
+});
+
+it('drafts a runbook from the chosen parts of a solution, saving only after review', async () => {
+  setLocale('en');
+  const sent = serve({
+    ...lists,
+    ...noRuns,
+    'GET /api/knowledge/resolutions/7': { ...resolution, diagnosis: 'Volume unmounted' },
+    'GET /api/knowledge/runbooks': { runbooks: [], nextCursor: null },
+    'POST /api/knowledge/runbooks': runbook,
+    'GET /api/knowledge/runbooks/5': runbook,
+    'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+  });
+  show('/manage/knowledge/memory/7/runbook');
+  fireEvent.click(await screen.findByRole('button', { name: 'Review the draft' }));
+  expect((screen.getByLabelText('Instructions (Markdown)') as HTMLTextAreaElement).value).toBe(
+    '## Solution\n\nRemounted the media volume',
+  );
+  expect(sent).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Save runbook' }));
+  await waitFor(() =>
+    expect(sent[0]?.body).toMatchObject({ monitorIds: [1], sourceResolutionId: 7 }),
+  );
 });

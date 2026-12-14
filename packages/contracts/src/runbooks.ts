@@ -91,6 +91,8 @@ export const runbookRevisionSchema = z.object({
   author: knowledgeAuthorSchema,
   createdAt: time,
   content: runbookContentSchema,
+  /** The solution this revision was drafted from, while that record exists. */
+  sourceResolutionId: id.nullable(),
 });
 export type RunbookRevision = z.output<typeof runbookRevisionSchema>;
 
@@ -106,7 +108,23 @@ const runbookQuerySchema = z.strictObject({
 });
 export type RunbookQuery = z.output<typeof runbookQuerySchema>;
 
+/** Why a runbook is suggested for an incident; neither says it will work. */
+export const SUGGESTION_REASONS = ['linked-monitor', 'helped-before'] as const;
+export const runbookSuggestionSchema = z.object({
+  runbook: runbookSummarySchema,
+  reasons: z.array(z.enum(SUGGESTION_REASONS)),
+});
+export type RunbookSuggestion = z.output<typeof runbookSuggestionSchema>;
+
 export const runbooks = {
+  suggestions: defineRoute({
+    method: 'GET',
+    path: '/api/knowledge/incidents/:incidentId/runbooks',
+    access: 'session',
+    params: z.strictObject({ incidentId: numericId }),
+    ...notFound,
+    response: z.object({ items: z.array(runbookSuggestionSchema) }),
+  }),
   list: defineRoute({
     method: 'GET',
     path: '/api/knowledge/runbooks',

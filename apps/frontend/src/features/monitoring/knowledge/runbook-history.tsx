@@ -2,7 +2,9 @@ import { runbooks } from '@homora/contracts';
 import { formatShortDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { ContentChanges } from './content-changes';
+import { KnowledgeLink } from './knowledge-link';
 import { authorName } from './labels';
+import { resolutionPath } from './paths';
 import { QueryState } from './query-state';
 import { Section } from './section';
 
@@ -24,7 +26,15 @@ export function RunbookHistory({ runbookId }: { runbookId: number }) {
                   time: formatShortDateTime(entry.createdAt),
                 })}
               </summary>
-              <div className="pt-2">
+              <div className="flex flex-col gap-2 pt-2">
+                {entry.sourceResolutionId !== null && (
+                  <KnowledgeLink
+                    className="self-start text-sm underline"
+                    to={resolutionPath(entry.sourceResolutionId)}
+                  >
+                    {t('knowledge.history.source')}
+                  </KnowledgeLink>
+                )}
                 <ContentChanges
                   before={revisions[index + 1]?.content ?? null}
                   after={entry.content}

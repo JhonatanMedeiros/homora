@@ -4,6 +4,7 @@ import type { Runbook } from '@homora/contracts';
 import { t } from '@/i18n';
 import { FormActions } from './form-actions';
 import { MonitorPicker } from './monitor-picker';
+import { PendingChanges } from './pending-changes';
 import { fieldsOf, type RunbookDraft } from './runbook-draft';
 import { RunbookTextFields } from './runbook-fields';
 import { StepsField } from './steps-field';
@@ -45,6 +46,7 @@ export function RunbookForm({
         selected={draft.monitorIds}
         onChange={(monitorIds) => change({ monitorIds })}
       />
+      {runbook && <PendingChanges before={runbook.content} draft={draft} />}
       <FormActions
         error={save.error?.message}
         pending={save.isPending}

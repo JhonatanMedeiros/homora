@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { KnowledgeIncident, Resolution } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
+import { MakeRunbookLink } from './make-runbook-link';
 import { ResolutionForm } from './resolution-form';
 import { ResolutionRecord } from './resolution-record';
 
@@ -14,7 +15,14 @@ export function IncidentSolution({
   resolution: Resolution | null;
 }) {
   const [recording, setRecording] = useState(false);
-  if (resolution) return <ResolutionRecord resolution={resolution} onDeleted={() => {}} />;
+  if (resolution)
+    return (
+      <ResolutionRecord
+        resolution={resolution}
+        actions={<MakeRunbookLink resolutionId={resolution.id} />}
+        onDeleted={() => {}}
+      />
+    );
   if (incident.endedAt === null)
     return <p className="text-sm text-muted-foreground">{t('knowledge.incidentOpen')}</p>;
   if (recording)
