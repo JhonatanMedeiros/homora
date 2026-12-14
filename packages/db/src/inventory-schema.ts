@@ -1,0 +1,466 @@
+/**
+ * Physical inventory. Every record has a row id that is never reused and an opaque `uid` that
+ * links, labels and files name, so nothing is ever recognised by a name, address or serial.
+ * History rows keep a name snapshot and drop the reference when the other side is deleted.
+ */
+import { sql } from 'drizzle-orm';
+import {
+  type AnySQLiteColumn,
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+import { integrationInstances, monitors } from './core-schema.js';
+
+const id = () => integer('id').primaryKey({ autoIncrement: true });
+const uid = () => text('uid').notNull().unique();
+const version = () => integer('version').notNull().default(1);
+const timestamps = () => ({
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export const inventoryCategories = sqliteTable(
+  'inventory_categories',
+  {
+    id: id(),
+    uid: uid(),
+    /** Set on the starter categories, whose names are translated while `name` is empty. */
+    key: text('key').unique(),
+    name: text('name').notNull().default(''),
+    kind: text('kind', { enum: ['equipment', 'component'] }).notNull(),
+    /** JSON array of `{ key, label, unit }`. */
+    fields: text('fields').notNull().default('[]'),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [check('inventory_categories_kind', sql`${table.kind} IN ('equipment','component')`)],
+);
+
+export const inventoryLocations = sqliteTable(
+  'inventory_locations',
+  {
+    id: id(),
+    uid: uid(),
+    name: text('name').notNull(),
+    parentId: integer('parent_id').references((): AnySQLiteColumn => inventoryLocations.id, {
+      onDelete: 'restrict',
+    }),
+    note: text('note').notNull().default(''),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [index('inventory_locations_parent_idx').on(table.parentId)],
+);
+
+export const inventoryAssets = sqliteTable(
+  'inventory_assets',
+  {
+    id: id(),
+    uid: uid(),
+    kind: text('kind', { enum: ['equipment', 'component'] }).notNull(),
+    categoryId: integer('category_id')
+      .notNull()
+      .references(() => inventoryCategories.id, { onDelete: 'restrict' }),
+    name: text('name').notNull(),
+    manufacturer: text('manufacturer').notNull().default(''),
+    model: text('model').notNull().default(''),
+    serial: text('serial').notNull().default(''),
+    assetTag: text('asset_tag').notNull().default(''),
+    supplier: text('supplier').notNull().default(''),
+    purchaseDate: text('purchase_date'),
+    /** Minor units of `currency`; null is unknown and 0 is free. */
+    amountMinor: integer('amount_minor'),
+    currency: text('currency'),
+    warrantyUntil: text('warranty_until'),
+    notes: text('notes').notNull().default(''),
+    locationId: integer('location_id').references(() => inventoryLocations.id, {
+      onDelete: 'set null',
+    }),
+    locationNote: text('location_note').notNull().default(''),
+    /** JSON array of `{ key, label, unit, value }`; kept when the category changes. */
+    specs: text('specs').notNull().default('[]'),
+    lifecycle: text('lifecycle', { enum: ['planned', 'active', 'repair', 'retired'] })
+      .notNull()
+      .default('active'),
+    nextReview: text('next_review'),
+    archivedAt: integer('archived_at'),
+    /** The day it stopped being used (retired or archived); energy stops counting there. */
+    endedOn: text('ended_on'),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [
+    index('inventory_assets_archived_name_idx').on(table.archivedAt, table.name),
+    index('inventory_assets_category_idx').on(table.categoryId),
+    index('inventory_assets_location_idx').on(table.locationId),
+    index('inventory_assets_warranty_idx').on(table.warrantyUntil),
+    index('inventory_assets_review_idx').on(table.nextReview),
+    index('inventory_assets_serial_idx').on(table.serial),
+    index('inventory_assets_tag_idx').on(table.assetTag),
+    check('inventory_assets_kind', sql`${table.kind} IN ('equipment','component')`),
+    check(
+      'inventory_assets_lifecycle',
+      sql`${table.lifecycle} IN ('planned','active','repair','retired')`,
+    ),
+    check(
+      'inventory_assets_amount',
+      sql`${table.amountMinor} IS NULL OR ${table.currency} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const inventoryInstallations = sqliteTable(
+  'inventory_installations',
+  {
+    id: id(),
+    componentId: integer('component_id').references(() => inventoryAssets.id, {
+      onDelete: 'set null',
+    }),
+    componentName: text('component_name').notNull(),
+    hostId: integer('host_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    hostName: text('host_name').notNull(),
+    slot: text('slot').notNull().default(''),
+    note: text('note').notNull().default(''),
+    installedOn: text('installed_on').notNull(),
+    removedOn: text('removed_on'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('inventory_installations_active_idx')
+      .on(table.componentId)
+      .where(sql`${table.removedOn} IS NULL`),
+    uniqueIndex('inventory_installations_slot_idx')
+      .on(table.hostId, table.slot)
+      .where(sql`${table.removedOn} IS NULL AND ${table.slot} <> ''`),
+    index('inventory_installations_host_idx').on(table.hostId),
+    index('inventory_installations_component_idx').on(table.componentId),
+  ],
+);
+
+export const inventoryMaintenance = sqliteTable(
+  'inventory_maintenance',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    performedOn: text('performed_on').notNull(),
+    summary: text('summary').notNull(),
+    details: text('details').notNull().default(''),
+    nextReview: text('next_review'),
+    author: text('author').notNull(),
+    ...timestamps(),
+    version: version(),
+  },
+  (table) => [index('inventory_maintenance_asset_idx').on(table.assetId, table.performedOn)],
+);
+
+export const inventoryMaintenanceParts = sqliteTable(
+  'inventory_maintenance_parts',
+  {
+    id: id(),
+    maintenanceId: integer('maintenance_id')
+      .notNull()
+      .references(() => inventoryMaintenance.id, { onDelete: 'cascade' }),
+    assetId: integer('asset_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    label: text('label').notNull(),
+  },
+  (table) => [
+    index('inventory_maintenance_parts_record_idx').on(table.maintenanceId),
+    index('inventory_maintenance_parts_asset_idx').on(table.assetId),
+  ],
+);
+
+export const inventoryMonitorLinks = sqliteTable(
+  'inventory_monitor_links',
+  {
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    monitorId: integer('monitor_id')
+      .notNull()
+      .references(() => monitors.id, { onDelete: 'cascade' }),
+    isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+  },
+  (table) => [
+    primaryKey({ columns: [table.assetId, table.monitorId] }),
+    uniqueIndex('inventory_monitor_links_primary_idx')
+      .on(table.assetId)
+      .where(sql`${table.isPrimary} = 1`),
+    index('inventory_monitor_links_monitor_idx').on(table.monitorId),
+  ],
+);
+
+/** A source a person approved for an asset: evidence of where its data was seen, never authority. */
+export const inventorySourceLinks = sqliteTable(
+  'inventory_source_links',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    provider: text('provider', { enum: ['proxmox', 'beszel'] }).notNull(),
+    connectionId: integer('connection_id')
+      .notNull()
+      .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+    externalId: text('external_id').notNull(),
+    label: text('label').notNull(),
+    observedAt: integer('observed_at').notNull(),
+    approvedAt: integer('approved_at').notNull(),
+    /** Set when the connection changed, so the identity has to be confirmed again. */
+    staleAt: integer('stale_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_source_links_identity_idx').on(table.connectionId, table.externalId),
+    index('inventory_source_links_asset_idx').on(table.assetId),
+  ],
+);
+
+export const inventoryDismissals = sqliteTable(
+  'inventory_dismissals',
+  {
+    connectionId: integer('connection_id')
+      .notNull()
+      .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+    externalId: text('external_id').notNull(),
+    label: text('label').notNull(),
+    dismissedAt: integer('dismissed_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.connectionId, table.externalId] })],
+);
+
+export const inventoryRacks = sqliteTable(
+  'inventory_racks',
+  {
+    id: id(),
+    uid: uid(),
+    name: text('name').notNull(),
+    locationId: integer('location_id').references(() => inventoryLocations.id, {
+      onDelete: 'set null',
+    }),
+    heightU: integer('height_u').notNull(),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [
+    index('inventory_racks_location_idx').on(table.locationId),
+    check('inventory_racks_height', sql`${table.heightU} BETWEEN 1 AND 100`),
+  ],
+);
+
+export const inventoryPlacements = sqliteTable(
+  'inventory_placements',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    rackId: integer('rack_id')
+      .notNull()
+      .references(() => inventoryRacks.id, { onDelete: 'cascade' }),
+    /** Lowest unit occupied, counted from 1 at the bottom. */
+    startU: integer('start_u').notNull(),
+    heightU: integer('height_u').notNull(),
+    releasedAt: integer('released_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_placements_active_idx')
+      .on(table.assetId)
+      .where(sql`${table.releasedAt} IS NULL`),
+    index('inventory_placements_rack_idx').on(table.rackId),
+    check('inventory_placements_units', sql`${table.startU} >= 1 AND ${table.heightU} >= 1`),
+  ],
+);
+
+/** A context in which addresses must be unique; two of them may overlap on purpose. */
+export const inventoryNetworks = sqliteTable('inventory_networks', {
+  id: id(),
+  uid: uid(),
+  name: text('name').notNull().unique(),
+  note: text('note').notNull().default(''),
+  version: version(),
+  ...timestamps(),
+});
+
+export const inventoryVlans = sqliteTable(
+  'inventory_vlans',
+  {
+    id: id(),
+    uid: uid(),
+    networkId: integer('network_id')
+      .notNull()
+      .references(() => inventoryNetworks.id, { onDelete: 'cascade' }),
+    tag: integer('tag').notNull(),
+    name: text('name').notNull(),
+    note: text('note').notNull().default(''),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex('inventory_vlans_tag_idx').on(table.networkId, table.tag),
+    check('inventory_vlans_range', sql`${table.tag} BETWEEN 1 AND 4094`),
+  ],
+);
+
+export const inventorySubnets = sqliteTable(
+  'inventory_subnets',
+  {
+    id: id(),
+    uid: uid(),
+    networkId: integer('network_id')
+      .notNull()
+      .references(() => inventoryNetworks.id, { onDelete: 'cascade' }),
+    vlanId: integer('vlan_id').references(() => inventoryVlans.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    cidr: text('cidr').notNull(),
+    gateway: text('gateway'),
+    note: text('note').notNull().default(''),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex('inventory_subnets_cidr_idx').on(table.networkId, table.cidr),
+    index('inventory_subnets_vlan_idx').on(table.vlanId),
+  ],
+);
+
+export const inventoryAddresses = sqliteTable(
+  'inventory_addresses',
+  {
+    id: id(),
+    uid: uid(),
+    networkId: integer('network_id')
+      .notNull()
+      .references(() => inventoryNetworks.id, { onDelete: 'cascade' }),
+    subnetId: integer('subnet_id')
+      .notNull()
+      .references(() => inventorySubnets.id, { onDelete: 'cascade' }),
+    address: text('address').notNull(),
+    /** Fixed-width form of the number, for ordering and uniqueness. */
+    addressKey: text('address_key').notNull(),
+    assetId: integer('asset_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    status: text('status', { enum: ['reserved', 'assigned'] }).notNull(),
+    label: text('label').notNull().default(''),
+    note: text('note').notNull().default(''),
+    releasedAt: integer('released_at'),
+    version: version(),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex('inventory_addresses_active_idx')
+      .on(table.networkId, table.addressKey)
+      .where(sql`${table.releasedAt} IS NULL`),
+    index('inventory_addresses_subnet_idx').on(table.subnetId, table.addressKey),
+    index('inventory_addresses_asset_idx').on(table.assetId),
+    check('inventory_addresses_status', sql`${table.status} IN ('reserved','assigned')`),
+  ],
+);
+
+/** The price of a kilowatt-hour from a date, for the whole installation, one history per currency. */
+export const inventoryTariffs = sqliteTable(
+  'inventory_tariffs',
+  {
+    id: id(),
+    currency: text('currency').notNull(),
+    effectiveFrom: text('effective_from').notNull(),
+    rateMicro: integer('rate_micro').notNull(),
+    note: text('note').notNull().default(''),
+  },
+  (table) => [
+    uniqueIndex('inventory_tariffs_date_idx').on(table.currency, table.effectiveFrom),
+    check('inventory_tariffs_rate', sql`${table.rateMicro} >= 0`),
+  ],
+);
+
+export const inventoryConsumption = sqliteTable(
+  'inventory_consumption',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    effectiveFrom: text('effective_from').notNull(),
+    wattsMilli: integer('watts_milli'),
+    hoursCenti: integer('hours_centi'),
+    currency: text('currency'),
+    note: text('note').notNull().default(''),
+  },
+  (table) => [
+    uniqueIndex('inventory_consumption_date_idx').on(table.assetId, table.effectiveFrom),
+    check(
+      'inventory_consumption_hours',
+      sql`${table.hoursCenti} IS NULL OR ${table.hoursCenti} BETWEEN 0 AND 2400`,
+    ),
+    check(
+      'inventory_consumption_watts',
+      sql`${table.wattsMilli} IS NULL OR ${table.wattsMilli} >= 0`,
+    ),
+  ],
+);
+
+/** Watts a person read on a meter; shown apart from the estimate. */
+export const inventoryReadings = sqliteTable(
+  'inventory_readings',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    readOn: text('read_on').notNull(),
+    wattsMilli: integer('watts_milli').notNull(),
+    note: text('note').notNull().default(''),
+  },
+  (table) => [index('inventory_readings_asset_idx').on(table.assetId, table.readOn)],
+);
+
+export const inventoryDiagrams = sqliteTable('inventory_diagrams', {
+  id: id(),
+  uid: uid(),
+  name: text('name').notNull(),
+  version: version(),
+  ...timestamps(),
+});
+
+export const inventoryDiagramNodes = sqliteTable(
+  'inventory_diagram_nodes',
+  {
+    diagramId: integer('diagram_id')
+      .notNull()
+      .references(() => inventoryDiagrams.id, { onDelete: 'cascade' }),
+    nodeId: text('node_id').notNull(),
+    kind: text('kind', { enum: ['asset', 'service', 'text', 'group'] }).notNull(),
+    assetId: integer('asset_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    monitorId: integer('monitor_id').references(() => monitors.id, { onDelete: 'set null' }),
+    /** A note's text, a group's title, or the last known name of a reference. */
+    label: text('label').notNull().default(''),
+    x: integer('x').notNull(),
+    y: integer('y').notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.diagramId, table.nodeId] }),
+    index('inventory_diagram_nodes_asset_idx').on(table.assetId),
+    index('inventory_diagram_nodes_monitor_idx').on(table.monitorId),
+  ],
+);
+
+export const inventoryDiagramEdges = sqliteTable(
+  'inventory_diagram_edges',
+  {
+    diagramId: integer('diagram_id')
+      .notNull()
+      .references(() => inventoryDiagrams.id, { onDelete: 'cascade' }),
+    edgeId: text('edge_id').notNull(),
+    fromNode: text('from_node').notNull(),
+    toNode: text('to_node').notNull(),
+    label: text('label').notNull().default(''),
+  },
+  (table) => [primaryKey({ columns: [table.diagramId, table.edgeId] })],
+);
