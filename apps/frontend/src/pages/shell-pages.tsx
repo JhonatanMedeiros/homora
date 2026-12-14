@@ -35,6 +35,10 @@ const IntegrationsPage = lazy(() =>
   import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
 );
 
+const KnowledgePage = lazy(() =>
+  import('@/pages/knowledge-page').then((module) => ({ default: module.KnowledgePage })),
+);
+
 function Section({ children }: { children: ReactNode }) {
   return <Suspense fallback={<SectionSkeleton label={t('common.loading')} />}>{children}</Suspense>;
 }
@@ -171,6 +175,14 @@ export function AlertCenterRoute() {
   return (
     <Section>
       <AlertCenterPage />
+    </Section>
+  );
+}
+
+export function KnowledgeRoute() {
+  return (
+    <Section>
+      <KnowledgePage />
     </Section>
   );
 }

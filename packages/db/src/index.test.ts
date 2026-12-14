@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createDatabase, getSqliteHandle, monitors, services } from './index.js';
+/** Undoes the operational memory tables, the newest migration. */
+const UNDO_KNOWLEDGE = `
+  DROP TABLE knowledge_run_steps;
+  DROP TABLE knowledge_runs;
+  DROP TABLE knowledge_runbook_monitors;
+  DROP TABLE knowledge_runbook_revisions;
+  DROP TABLE knowledge_runbooks;
+  DROP TABLE knowledge_resolution_dependencies;
+  DROP TABLE knowledge_resolutions;
+  DROP TABLE knowledge_incident_context;
+  DROP TABLE knowledge_monitors;
+`;
+
 const UNDO_ALERTS = `
+  ${UNDO_KNOWLEDGE}
   DROP TABLE alert_source_events;
   DROP TABLE alert_measurement_acknowledgements;
   DROP TABLE alert_incident_acknowledgements;
@@ -169,7 +183,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const latest = sqlite
       // Undo the OIDC migration and every migration after it.
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 13',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 14',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -193,7 +207,7 @@ it('adds the sign-in provider settings without touching the account or its links
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(14);
+      expect(upgraded.migrations.appliedNow).toBe(15);
       expect(db.prepare('SELECT providerId, userId FROM account').get()).toEqual({
         providerId: 'oidc-0123456789abcdef',
         userId: 'u',
@@ -290,7 +304,7 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     // The layout tables, the Summary widgets and every later migration are undone.
     const before = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 12',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 13',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -313,7 +327,7 @@ it('gives every page its Summary widgets and a place to arrange them, keeping wh
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(13);
+      expect(upgraded.migrations.appliedNow).toBe(14);
       expect(db.prepare('SELECT id,name,size,position FROM page_widgets WHERE id=7').get()).toEqual(
         { id: 7, name: 'Kitchen', size: 'wide', position: 3 },
       );
@@ -356,7 +370,7 @@ it('adds device tokens without touching existing monitors', async () => {
     // The migration that creates `device_tokens`, and the ones after it, are undone.
     const latest = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 10',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 11',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -376,7 +390,7 @@ it('adds device tokens without touching existing monitors', async () => {
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(11);
+      expect(upgraded.migrations.appliedNow).toBe(12);
       expect(db.prepare('SELECT name FROM monitors WHERE id=101').get()).toEqual({ name: 'card' });
       expect(db.prepare('SELECT COUNT(*) AS n FROM device_tokens').get()).toEqual({ n: 0 });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
@@ -413,7 +427,7 @@ it('adds opt-in container state without touching existing Docker sources', async
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(10);
+      expect(upgraded.migrations.appliedNow).toBe(11);
       expect(
         db
           .prepare('SELECT name,inventory_version AS version,inventory FROM docker_push_sources')
@@ -471,7 +485,7 @@ async function withIncidentUpdatesUpgrade(
 
 it('keeps every existing incident automatic when incident updates arrive', async () => {
   await withIncidentUpdatesUpgrade((db, appliedNow) => {
-    expect(appliedNow).toBe(9);
+    expect(appliedNow).toBe(10);
     expect(
       db
         .prepare(
@@ -531,7 +545,7 @@ function createBeforeAgentChecks(path: string) {
   const sqlite = getSqliteHandle(first.db);
   // Undo the agent checks migration and the later SMTP + index migrations.
   const latest = sqlite
-    .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 7')
+    .prepare('SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 8')
     .get() as { at: number };
   sqlite.exec(`
       DROP INDEX service_incidents_ended_idx;
@@ -559,7 +573,7 @@ it('adds remote agent checks without touching sources or measurement incidents',
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(8);
+      expect(upgraded.migrations.appliedNow).toBe(9);
       expect(
         db
           .prepare(
@@ -605,7 +619,7 @@ it('adds SMTP settings without changing existing notification channels', async (
     const sqlite = getSqliteHandle(first.db);
     const latest = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 6',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 7',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -620,7 +634,7 @@ it('adds SMTP settings without changing existing notification channels', async (
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(7);
+      expect(upgraded.migrations.appliedNow).toBe(8);
       expect(db.prepare('SELECT name,type,secret FROM notification_channels').get()).toEqual({
         name: 'Existing',
         type: 'discord',
@@ -648,7 +662,7 @@ it('adds incident ended_at and uptime rollup hour indexes without touching exist
     expect(sqlite.prepare('PRAGMA busy_timeout').get()).toEqual({ timeout: 5000 });
     const latest = sqlite
       .prepare(
-        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 5',
+        'SELECT created_at AS at FROM __drizzle_migrations ORDER BY at DESC LIMIT 1 OFFSET 6',
       )
       .get() as { at: number };
     sqlite.exec(`
@@ -666,7 +680,7 @@ it('adds incident ended_at and uptime rollup hour indexes without touching exist
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(6);
+      expect(upgraded.migrations.appliedNow).toBe(7);
       expect(
         db
           .prepare(
@@ -721,13 +735,13 @@ it('adds capacity storage without changing existing monitors or incidents', asyn
         VALUES(1,101,123,'no-response',2);
       ${UNDO_HEARTBEATS}
       ${UNDO_CAPACITY}
-      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 3);
+      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 4);
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(4);
+      expect(upgraded.migrations.appliedNow).toBe(5);
       expect(sqlite.prepare('SELECT name FROM monitors WHERE id=101').get()).toEqual({
         name: 'Existing service',
       });
@@ -757,13 +771,13 @@ it('adds heartbeat tables without changing existing monitors or incidents', asyn
       INSERT INTO monitors(id,name,check_url) VALUES(100,'Example','https://example.test');
       INSERT INTO services(id,url,category,description) VALUES(100,'https://example.test/','Lab','Existing card');
       INSERT INTO service_incidents(id,service_id,started_at,reason) VALUES(10,100,123,'no-response');
-      ${UNDO_HEARTBEATS} DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
+      ${UNDO_HEARTBEATS} DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
       expect(sqlite.prepare('SELECT name,check_url FROM monitors WHERE id=100').get()).toEqual({
         name: 'Example',
         check_url: 'https://example.test',

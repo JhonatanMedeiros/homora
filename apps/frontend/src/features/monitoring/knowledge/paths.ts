@@ -1,0 +1,17 @@
+/** Addresses of the knowledge screens, and the way back to where someone came from. */
+export const KNOWLEDGE_PATH = '/manage/knowledge';
+
+export const incidentPath = (incidentId: number) => `${KNOWLEDGE_PATH}/incidents/${incidentId}`;
+export const resolutionPath = (id: number) => `${KNOWLEDGE_PATH}/memory/${id}`;
+export const memoryPath = `${KNOWLEDGE_PATH}/memory`;
+
+export const withReturn = (path: string, from: string) =>
+  `${path}${path.includes('?') ? '&' : '?'}from=${encodeURIComponent(from)}`;
+
+/** Only a path inside Homora is followed: a link from elsewhere cannot send anyone away. */
+export function returnPath(search: string, fallback: string): string {
+  const from = new URLSearchParams(search).get('from');
+  return from && from.startsWith('/') && !from.startsWith('//') && !from.includes('\\')
+    ? from
+    : fallback;
+}

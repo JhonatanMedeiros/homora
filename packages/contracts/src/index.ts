@@ -55,3 +55,4 @@ export * from './alert-schedule.js';
 export * from './alert-groups.js';
 export * from './alert-follow-ups.js';
 export * from './alert-transfer.js';
+export * from './knowledge.js';

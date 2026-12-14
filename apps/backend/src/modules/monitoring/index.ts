@@ -59,6 +59,7 @@ export { certificateReading } from './certificate-reading.js';
 export { operationalSummary } from './operational-summary.js';
 export { monitoringCoverage } from './coverage.js';
 export { investigateIncident } from './incident-investigation.js';
+export { readIncidentFacts, readResolvedIncidents, type IncidentFacts } from './incident-facts.js';
 export { createProbeStore, type ProbeStore } from './probes.js';
 export {
   createPublicStatus,

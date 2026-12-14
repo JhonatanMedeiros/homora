@@ -17,6 +17,7 @@ import {
   HomeRoute,
   HeartbeatsRoute,
   IntegrationsRoute,
+  KnowledgeRoute,
   MaintenanceRoute,
   ProbesRoute,
   ServiceDetailRoute,
@@ -65,6 +66,18 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('activity'),
   },
   { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
+  { path: 'manage/knowledge', element: <KnowledgeRoute />, handle: place('knowledge') },
+  { path: 'manage/knowledge/memory', element: <KnowledgeRoute />, handle: place('knowledge') },
+  {
+    path: 'manage/knowledge/memory/:id',
+    element: <KnowledgeRoute />,
+    handle: place('knowledge', { valid: hasId }),
+  },
+  {
+    path: 'manage/knowledge/incidents/:incidentId',
+    element: <KnowledgeRoute />,
+    handle: place('knowledge', { valid: (params) => routeId(params.incidentId) !== null }),
+  },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {

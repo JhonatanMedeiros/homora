@@ -12,6 +12,15 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   INSERT INTO notification_channels(name,type,secret,enabled,created_at)
     VALUES('Existing','webhook','sealed-placeholder',1,'2026-01-01');
   INSERT INTO notification_states(service_id,state) VALUES(101,'{"status":"unavailable"}');
+  DROP TABLE knowledge_run_steps;
+  DROP TABLE knowledge_runs;
+  DROP TABLE knowledge_runbook_monitors;
+  DROP TABLE knowledge_runbook_revisions;
+  DROP TABLE knowledge_runbooks;
+  DROP TABLE knowledge_resolution_dependencies;
+  DROP TABLE knowledge_resolutions;
+  DROP TABLE knowledge_incident_context;
+  DROP TABLE knowledge_monitors;
   DROP TABLE alert_source_events;
   DROP TABLE alert_measurement_acknowledgements;
   DROP TABLE alert_incident_acknowledgements;
@@ -23,7 +32,7 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   DROP TABLE alert_groups;
   DROP TABLE alert_decisions;
   DROP TABLE alert_routing_rules;
-  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1);
+  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
 `);
 }
 
@@ -38,7 +47,7 @@ it('adds alert routing without changing existing notification and incident data'
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(upgraded.migrations.appliedNow).toBe(2);
       expect(sqlite.prepare('SELECT name,secret FROM notification_channels').get()).toEqual({
         name: 'Existing',
         secret: 'sealed-placeholder',
