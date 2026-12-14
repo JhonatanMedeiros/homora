@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { discardToolSession } from '../tool-session';
+import { discardToolSession, isToolDirty } from '../tool-session';
 import { JSON_MAX_CHARS } from './json';
 import JsonTool from './json-tool';
 
 afterEach(() => {
   cleanup();
   discardToolSession();
+  vi.unstubAllGlobals();
 });
 
 it('keeps the literal and the repeated key, and a failed file leaves the text', async () => {
@@ -30,4 +31,28 @@ it('keeps the literal and the repeated key, and a failed file leaves the text', 
   const editor = screen.getByLabelText('JSON');
   if (!(editor instanceof HTMLTextAreaElement)) throw new TypeError('editor');
   expect(editor.value).toBe('{');
+});
+
+it('starts a download without storing the text, and a later edit is unsaved again', () => {
+  const sentinel = 'synthetic-toolbox-sentinel';
+  const fetchSpy = vi.fn<() => Promise<Response>>(async () => new Response('{}'));
+  vi.stubGlobal('fetch', fetchSpy);
+  render(
+    <MemoryRouter>
+      <JsonTool services={[]} />
+    </MemoryRouter>,
+  );
+  fireEvent.change(screen.getByLabelText('JSON'), {
+    target: { value: `{"name":"${sentinel}"}` },
+  });
+  expect(isToolDirty()).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Baixar' }));
+  expect(isToolDirty()).toBe(false);
+  expect(window.location.href).not.toContain(sentinel);
+  for (let index = 0; index < localStorage.length; index += 1) {
+    expect(localStorage.getItem(localStorage.key(index) ?? '') ?? '').not.toContain(sentinel);
+  }
+  expect(JSON.stringify(fetchSpy.mock.calls)).not.toContain(sentinel);
+  fireEvent.change(screen.getByLabelText('JSON'), { target: { value: '{' } });
+  expect(isToolDirty()).toBe(true);
 });

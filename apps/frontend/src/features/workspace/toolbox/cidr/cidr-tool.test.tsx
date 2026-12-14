@@ -46,3 +46,19 @@ it('copies the current range and then treats the revision as saved', async () =>
   );
   expect(isToolDirty()).toBe(false);
 });
+
+it('keeps the edit when the clipboard refuses the result', async () => {
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    clipboard: {
+      writeText: () => Promise.reject(new Error('denied')),
+    },
+  });
+  renderTool();
+  fireEvent.change(screen.getByLabelText('Rede'), { target: { value: '192.0.2.0/31' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Copiar resultado' }));
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Não foi possível copiar. O resultado continua na página.',
+  );
+  expect(isToolDirty()).toBe(true);
+});
