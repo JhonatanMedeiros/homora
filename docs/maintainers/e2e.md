@@ -63,8 +63,10 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 
 Covered: first access and sign-in, persistence across reloads and a restart, export and import into an
 empty instance, a service going online and then offline, a documented failure being recalled and its
-runbook resumed when it happens again (with nothing of it on the public status page), and the security
-headers on every kind of response.
+runbook resumed when it happens again (with nothing of it on the public status page), the security
+headers on every kind of response, and TV Mode: a saved profile that paginates and rotates, a manual
+incident and its recovery, a lost connection, privacy exclusions and an expired session. That test
+drives the display's clock, so it waits for no real 30-second refresh.
 
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not
