@@ -155,6 +155,15 @@ it('keeps a page schedule apart and refuses a window that would flash', async ()
   expect(saves[0]!.operations).toMatchObject([{ type: 'set-wallpaper-plan', pageId: 2 }]);
 });
 
+it('says which scheduled picture would make text unreadable', async () => {
+  stored.assets = [{ ...facts(first), average: '#000000' }, facts(second)];
+  await open();
+  fireEvent.click(button('Add a schedule'));
+  expect(screen.getByRole('alert').textContent).toContain('picture 1 of rule 1');
+  await chooseSelectOption('Picture, picture 1 of rule 1', 'Dusk');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 it('asks before throwing changes away', async () => {
   await open();
   fireEvent.click(button('Move Dusk up'));

@@ -74,19 +74,26 @@ export function usesOf(id: string, view: AppearanceStudio, draft: WallpaperDraft
   ] as Use[];
 }
 
+/** Whether text over this picture would be hard to read, which the server refuses to save. */
+export function unreadableChoice(
+  choice: WallpaperChoice,
+  look: Appearance,
+  assets: readonly AssetFacts[],
+) {
+  const lookup = (id: string) => assets.find((facts) => facts.id === id);
+  const shown = appearanceOf({ ...settingsOf(look), wallpaper: choice }, lookup);
+  return contrastProblems(shown).length > 0;
+}
+
 /** A picture over a look, faded just enough to keep text readable when that is possible. */
 export function readableChoice(
   asset: string,
   look: Appearance,
   assets: readonly AssetFacts[],
 ): WallpaperChoice {
-  const settings = settingsOf(look);
-  const lookup = (id: string) => assets.find((facts) => facts.id === id);
   const choice = (dim: number): WallpaperChoice => ({ asset, position: 'fill', dim });
-  const readable = (dim: number) =>
-    contrastProblems(appearanceOf({ ...settings, wallpaper: choice(dim) }, lookup)).length === 0;
   let dim = DEFAULT_IMAGE_DIM;
-  while (dim < IMAGE_DIM_MAX && !readable(dim)) dim += IMAGE_DIM_STEP;
+  while (dim < IMAGE_DIM_MAX && unreadableChoice(choice(dim), look, assets)) dim += IMAGE_DIM_STEP;
   return choice(dim);
 }
 

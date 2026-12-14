@@ -21,12 +21,14 @@ export function ChoiceFields({
   name,
   choice,
   library,
+  unreadable,
   onChange,
 }: {
   /** Says which picture these are, for the names of the controls. */
   name: string;
   choice: WallpaperChoice;
   library: readonly LibraryEntry[];
+  unreadable: boolean;
   onChange: (choice: WallpaperChoice) => void;
 }) {
   return (
@@ -72,6 +74,11 @@ export function ChoiceFields({
           </FormSelectOption>
         ))}
       </FormSelect>
+      {unreadable && (
+        <p role="alert" className="basis-full text-sm text-destructive">
+          {t('wallpapers.unreadable', { name })}
+        </p>
+      )}
     </div>
   );
 }

@@ -82,6 +82,8 @@ export const en = {
   'wallpapers.weather.rain': 'Rain',
   'wallpapers.weather.snow': 'Snow',
   'wallpapers.weather.thunderstorm': 'Thunderstorm',
+  'wallpapers.unreadable':
+    'Text would be hard to read over {name}, so it cannot be saved. Raise the dimming or choose another picture.',
   'wallpapers.fallback': 'the fallback',
   'wallpapers.fallbackOwn': 'Use a specific picture when no rule applies',
   'wallpapers.fallbackLook': 'When no rule applies, the background of the look itself shows.',

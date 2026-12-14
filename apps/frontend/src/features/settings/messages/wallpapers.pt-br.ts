@@ -82,6 +82,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'wallpapers.weather.rain': 'Chuva',
   'wallpapers.weather.snow': 'Neve',
   'wallpapers.weather.thunderstorm': 'Tempestade',
+  'wallpapers.unreadable':
+    'O texto ficaria difícil de ler sobre {name}, por isso não é possível salvar. Aumente o escurecimento ou escolha outra imagem.',
   'wallpapers.fallback': 'a imagem reserva',
   'wallpapers.fallbackOwn': 'Usar uma imagem específica quando nenhuma regra se aplica',
   'wallpapers.fallbackLook':

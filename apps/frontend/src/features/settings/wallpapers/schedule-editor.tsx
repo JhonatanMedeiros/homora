@@ -4,6 +4,7 @@ import {
   type Appearance,
   type AssetFacts,
   type LibraryEntry,
+  type WallpaperChoice,
   type WallpaperPlan,
   type WallpaperSchedules,
 } from '@homora/shared';
@@ -14,7 +15,7 @@ import { ChoiceFields } from './choice-fields';
 import { RuleCard } from './rule-card';
 import { ScheduleFields, type WeatherWidget } from './schedule-fields';
 import { ScheduleStatus } from './schedule-status';
-import { moved, newPlan, newRule, readableChoice } from './wallpaper-draft';
+import { moved, newPlan, newRule, readableChoice, unreadableChoice } from './wallpaper-draft';
 
 type Props = {
   plan: WallpaperPlan | undefined;
@@ -28,6 +29,7 @@ type Props = {
 
 export function ScheduleEditor({ plan, look, assets, library, weather, widgets, onChange }: Props) {
   const pick = (asset: string) => readableChoice(asset, look, assets);
+  const unreadable = (choice: WallpaperChoice) => unreadableChoice(choice, look, assets);
   const first = library[0]?.id;
   if (!plan)
     return (
@@ -65,6 +67,7 @@ export function ScheduleEditor({ plan, look, assets, library, weather, widgets, 
             first={index === 0}
             last={index === plan.rules.length - 1}
             pick={pick}
+            unreadable={unreadable}
             onChange={(next) =>
               rules(plan.rules.map((current, at) => (at === index ? next : current)))
             }
@@ -109,6 +112,7 @@ export function ScheduleEditor({ plan, look, assets, library, weather, widgets, 
             name={fallbackName}
             choice={plan.fallback}
             library={library}
+            unreadable={unreadable(plan.fallback)}
             onChange={(fallback) => onChange({ ...plan, fallback })}
           />
         ) : (

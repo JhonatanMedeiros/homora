@@ -33,6 +33,7 @@ export function RuleCard({
   first,
   last,
   pick,
+  unreadable,
   onChange,
   onMove,
   onRemove,
@@ -44,6 +45,7 @@ export function RuleCard({
   last: boolean;
   /** A readable way to show a library picture. */
   pick: (asset: string) => WallpaperChoice;
+  unreadable: (choice: WallpaperChoice) => boolean;
   onChange: (rule: WallpaperRule) => void;
   onMove: (step: -1 | 1) => void;
   onRemove: () => void;
@@ -90,6 +92,7 @@ export function RuleCard({
                 name={picture}
                 choice={choice}
                 library={library}
+                unreadable={unreadable(choice)}
                 onChange={(next) =>
                   onChange(
                     withWallpapers(
