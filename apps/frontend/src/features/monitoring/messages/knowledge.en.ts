@@ -63,6 +63,16 @@ export const en = {
   'knowledge.sourceMissing': 'Source removed',
   'knowledge.sourceMissingHint':
     'The incident or monitor this came from no longer exists. The record is kept.',
+  'knowledge.similar.title': 'Similar past incidents',
+  'knowledge.similar.hint':
+    'Documented incidents that share recorded facts with this one. A match is not a diagnosis.',
+  'knowledge.similar.empty': 'No comparable documented incident.',
+  'knowledge.similar.matches': 'Shared facts',
+  'knowledge.similar.match.monitor': 'Same monitor',
+  'knowledge.similar.match.failure-class': 'Same kind of failure',
+  'knowledge.similar.match.http-status': 'Same HTTP status',
+  'knowledge.similar.match.host': 'Same host',
+  'knowledge.similar.match.dependency': 'Shared dependency',
   'knowledge.search': 'Search solutions',
   'knowledge.filter.monitor': 'Monitor',
   'knowledge.filter.anyMonitor': 'All monitors',

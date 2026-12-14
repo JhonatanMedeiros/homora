@@ -65,6 +65,16 @@ export const ptBR = {
   'knowledge.sourceMissing': 'Origem removida',
   'knowledge.sourceMissingHint':
     'O incidente ou monitor de origem não existe mais. O registro é mantido.',
+  'knowledge.similar.title': 'Incidentes passados semelhantes',
+  'knowledge.similar.hint':
+    'Incidentes documentados que compartilham fatos registrados com este. Uma correspondência não é um diagnóstico.',
+  'knowledge.similar.empty': 'Nenhum incidente documentado comparável.',
+  'knowledge.similar.matches': 'Fatos em comum',
+  'knowledge.similar.match.monitor': 'Mesmo monitor',
+  'knowledge.similar.match.failure-class': 'Mesmo tipo de falha',
+  'knowledge.similar.match.http-status': 'Mesmo status HTTP',
+  'knowledge.similar.match.host': 'Mesmo host',
+  'knowledge.similar.match.dependency': 'Dependência em comum',
   'knowledge.search': 'Buscar soluções',
   'knowledge.filter.monitor': 'Monitor',
   'knowledge.filter.anyMonitor': 'Todos os monitores',

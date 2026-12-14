@@ -1,6 +1,6 @@
 /** Operational memory and runbooks. Session routes only: everything here is private. */
 import { z } from 'zod';
-import { KNOWLEDGE_CAUSES, KNOWLEDGE_LIMITS } from '@homora/shared';
+import { KNOWLEDGE_CAUSES, KNOWLEDGE_LIMITS, SIMILARITY_MATCHES } from '@homora/shared';
 import { idParams, numericId, okResponse } from './common.js';
 import { defineRoute } from './route.js';
 
@@ -72,6 +72,21 @@ export const knowledgeMonitorSchema = z.object({
   name: z.string(),
 });
 export type KnowledgeMonitor = z.output<typeof knowledgeMonitorSchema>;
+
+/** An earlier documented incident and the recorded facts it shares; never a diagnosis. */
+export const similarIncidentSchema = z.object({
+  resolutionId: id,
+  incidentId: id.nullable(),
+  monitor: monitorRef,
+  startedAt: time,
+  endedAt: time,
+  reason: z.string(),
+  httpStatus: z.number().int().nullable(),
+  cause: knowledgeCauseSchema,
+  excerpt: z.string(),
+  matches: z.array(z.enum(SIMILARITY_MATCHES)),
+});
+export type SimilarIncident = z.output<typeof similarIncidentSchema>;
 
 export const resolutionQuerySchema = z.strictObject({
   q: z.string().max(KNOWLEDGE_LIMITS.search).optional(),
@@ -149,6 +164,14 @@ export const knowledge = {
       incident: incidentFactsSchema,
       resolution: resolutionSchema.nullable(),
     }),
+  }),
+  similar: defineRoute({
+    method: 'GET',
+    path: '/api/knowledge/incidents/:incidentId/similar',
+    access: 'session',
+    params: incidentParams,
+    ...notFound,
+    response: z.object({ items: z.array(similarIncidentSchema) }),
   }),
   /** Resolved incidents nobody has documented yet, newest recovery first. */
   undocumented: defineRoute({

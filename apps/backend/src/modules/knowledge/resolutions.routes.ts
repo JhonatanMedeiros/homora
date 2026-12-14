@@ -6,6 +6,7 @@ import { readIncidentFacts } from '../monitoring/index.js';
 import { KnowledgeError } from './errors.js';
 import type { ResolutionStore } from './resolutions.js';
 import { answer, type KnowledgeWriter } from './route-context.js';
+import { similarIncidents } from './similar.js';
 
 function registerReads(app: FastifyInstance, db: DatabaseSync, store: ResolutionStore) {
   registerRoute(app, knowledge.monitors, () => ({ monitors: store.monitors() }));
@@ -18,6 +19,13 @@ function registerReads(app: FastifyInstance, db: DatabaseSync, store: Resolution
       const incident = readIncidentFacts(db, params.incidentId);
       if (!incident) throw new KnowledgeError('incident-not-found');
       return { incident, resolution: store.ofIncident(params.incidentId) };
+    }),
+  );
+  registerRoute(app, knowledge.similar, ({ params, reply }) =>
+    answer(reply, () => {
+      const items = similarIncidents(db, params.incidentId);
+      if (!items) throw new KnowledgeError('incident-not-found');
+      return { items };
     }),
   );
   registerRoute(app, knowledge.undocumented, ({ query }) => ({

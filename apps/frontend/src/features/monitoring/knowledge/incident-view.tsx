@@ -6,6 +6,7 @@ import { IncidentFactList } from './incident-facts';
 import { QueryState } from './query-state';
 import { IncidentSolution } from './incident-solution';
 import { Section } from './section';
+import { SimilarIncidents } from './similar-incidents';
 
 /** One incident seen from Knowledge: what was recorded and what was done about it. */
 export function IncidentKnowledgeView({ incidentId }: { incidentId: number }) {
@@ -20,6 +21,7 @@ export function IncidentKnowledgeView({ incidentId }: { incidentId: number }) {
       <Section title={t('knowledge.solution')}>
         <IncidentSolution incident={incident} resolution={resolution} />
       </Section>
+      <SimilarIncidents incidentId={incidentId} />
     </>
   );
 }

@@ -10,6 +10,7 @@ const AFFECTED = [
   knowledge.documented,
   knowledge.undocumented,
   knowledge.monitors,
+  knowledge.similar,
 ];
 
 export type ResolutionTarget = { incidentId: number } | { id: number; version: number };

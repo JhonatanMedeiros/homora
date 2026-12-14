@@ -93,6 +93,7 @@ it('records a solution for a resolved incident and returns to where it came from
   setLocale('en');
   const sent = serve({
     'GET /api/knowledge/incidents/3': { incident, resolution: null },
+    'GET /api/knowledge/incidents/3/similar': { items: [] },
     'POST /api/knowledge/resolutions': resolution,
   });
   show('/manage/knowledge/incidents/3?from=%2Fservices%2F1');
@@ -131,8 +132,27 @@ it('cancels without writing and never offers to record an open incident', async 
       incident: { ...incident, incidentId: 4, endedAt: null },
       resolution: null,
     },
+    'GET /api/knowledge/incidents/3/similar': {
+      items: [
+        {
+          resolutionId: 7,
+          incidentId: 2,
+          monitor: resolution.monitor,
+          startedAt: 500_000,
+          endedAt: 560_000,
+          reason: 'error-status',
+          httpStatus: 502,
+          cause: 'storage',
+          excerpt: 'Remounted the media volume',
+          matches: ['monitor', 'http-status'],
+        },
+      ],
+    },
+    'GET /api/knowledge/incidents/4/similar': { items: [] },
   });
   show('/manage/knowledge/incidents/3');
+  expect(await screen.findByText('Same HTTP status')).toBeTruthy();
+  expect(screen.getByText('Same monitor')).toBeTruthy();
   fireEvent.click(await screen.findByRole('button', { name: 'Record solution' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.queryByRole('form')).toBeNull();

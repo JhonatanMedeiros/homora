@@ -33,6 +33,16 @@ export const KNOWLEDGE_LIMITS = {
   search: 200,
 } as const;
 
+/** The recorded facts two incidents can share. */
+export const SIMILARITY_MATCHES = [
+  'monitor',
+  'failure-class',
+  'http-status',
+  'host',
+  'dependency',
+] as const;
+export type SimilarityMatch = (typeof SIMILARITY_MATCHES)[number];
+
 /** Procedures nobody revised for this long are listed for review. */
 export const RUNBOOK_REVIEW_DAYS = 180;
 export const INSIGHT_WINDOWS = [7, 30, 90] as const;
