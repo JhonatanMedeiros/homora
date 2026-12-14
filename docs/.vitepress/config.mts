@@ -51,6 +51,7 @@ export default defineConfig({
                 link: '/pt-BR/user-guide/services-and-monitoring',
               },
               { text: 'Capacidade', link: '/pt-BR/user-guide/capacity' },
+              { text: 'Inventário físico', link: '/pt-BR/user-guide/inventory' },
               {
                 text: 'Alertas e página de status',
                 link: '/pt-BR/user-guide/notifications-and-status-page',
@@ -221,6 +222,7 @@ export default defineConfig({
           { text: 'Dashboard', link: '/user-guide/dashboard' },
           { text: 'Services and monitoring', link: '/user-guide/services-and-monitoring' },
           { text: 'Capacity', link: '/user-guide/capacity' },
+          { text: 'Physical inventory', link: '/user-guide/inventory' },
           { text: 'Alerts and status page', link: '/user-guide/notifications-and-status-page' },
           { text: 'Knowledge and runbooks', link: '/user-guide/knowledge' },
           { text: 'Heartbeats', link: '/user-guide/heartbeats' },

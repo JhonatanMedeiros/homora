@@ -94,6 +94,12 @@ simulated scenarios (`pnpm playground:build && pnpm playground:preview`).
 - **Maintenance windows** that pause checks and keep planned work out of your statistics.
 - **Public status page** (off by default): a minimal read-only `/status` that never exposes URLs or internals.
 
+### Keep track of the hardware
+
+- **Physical inventory:** equipment, installed parts and maintenance history, locations and racks, a manual IPv4 and
+  IPv6 address plan, energy estimates, diagrams, QR labels and CSV import. It needs no integration. See the
+  [inventory guide](docs/user-guide/inventory.md).
+
 ### Connect
 
 - **Read-only integrations** ([14 of them](#supported-integrations)) shown as **widgets inside cards and on pages**. A

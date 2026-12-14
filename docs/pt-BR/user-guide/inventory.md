@@ -1,0 +1,128 @@
+---
+description: 'Registre equipamentos e peças, monte racks, planeje endereços, estime energia, desenhe diagramas e imprima etiquetas.'
+---
+
+# Inventário físico
+
+O **Inventário** registra os equipamentos e peças que você possui: o que são, onde estão, o que há dentro deles e o que
+precisa de atenção. Ele funciona sozinho. Não exige integração, Proxmox nem agente de IA, e nada nele altera sua rede ou
+seu hardware.
+
+Nada é criado a partir dos seus serviços ou hosts. A lista começa vazia.
+
+## Registros e categorias
+
+Selecione **Adicionar item**. Só nome e categoria são obrigatórios. O resto é opcional: fabricante, modelo, número de
+série, etiqueta patrimonial, fornecedor, data e valor da compra, garantia, local, anotações e especificações.
+
+- Valor vazio significa desconhecido; `0` significa que foi de graça.
+- O Homora avisa quando outro registro tem o mesmo número de série, etiqueta, ou nome e modelo. Ele nunca une registros.
+- **Duplicar** copia categoria, fabricante, modelo e especificações, não o que identifica uma unidade.
+- As categorias iniciais são servidor, mini PC, NAS, equipamento de rede e nobreak para equipamentos, e disco, memória e
+  placa de expansão para peças. Você pode criar categorias com campos próprios. Uma categoria só é excluída quando nada a
+  usa.
+
+A lista busca por nome, fabricante, modelo, etiqueta e número de série, e filtra por tipo, instalação, garantia, revisão
+de manutenção, vínculo de monitoramento e arquivamento.
+
+## Peças instaladas e manutenção
+
+Em um item, **Instalar peça** move uma peça disponível para ele na data escolhida. **Substituir** coloca a peça reserva
+no slot da antiga e devolve a antiga ao estoque, e **Mover** leva a peça para outro item. Os dois registros mantêm o
+histórico de instalação.
+
+**Registrar intervenção** grava o que foi feito, em que data e quais peças foram trocadas. **Agendar revisão** define a
+próxima. O Homora lista as revisões próximas e atrasadas no Inventário, mas não envia lembretes.
+
+## Arquivar, aposentar e excluir
+
+- **Aposentar** mantém o item na lista como fora de uso.
+- **Arquivar** tira o item das listas e preserva o histórico. As unidades de rack, a posição dentro de outro item e os
+  endereços IP são liberados, como a confirmação mostra. As peças instaladas nele continuam nele. **Restaurar** oferece
+  retomar o que ainda estiver livre; nada é retomado sozinho.
+- **Excluir permanentemente** não tem volta. Antes é preciso remover as peças instaladas. Históricos que citavam o item
+  mantêm o nome sem link, diagramas o mostram como ausente e as etiquetas impressas deixam de funcionar.
+
+## Locais e racks
+
+**Locais** são lugares aninhados, como casa, escritório ou armário. **Racks** têm de 1 a 100 unidades. Posicione o
+equipamento pelo número da unidade, arraste-o, ou foque a alça e use as setas. O Homora recusa posições sobrepostas e
+mostra os trechos livres e o maior espaço contínuo. Um equipamento não precisa de rack.
+
+## Monitoramento e sugestões
+
+Em um item, **Vincular monitores** associa serviços e monitores a ele. Um deles pode indicar a disponibilidade. Um
+serviço fora do ar não significa, sozinho, que o hardware falhou, e uma leitura antiga aparece como desatualizada.
+
+**Sugestões** lê suas conexões Proxmox e Beszel, quando existem. Nada é salvo até você confirmar, e adicionar algo exige
+confirmar que é um equipamento físico: uma máquina virtual ou um sistema monitorado não prova que há hardware. Uma
+sugestão nunca sobrescreve o que você digitou sem você marcar o valor.
+
+Limitações: algo que a fonte deixou de listar aparece enquanto as sugestões são lidas, mas nenhum estado "ausente" é
+salvo. A validação usou dados sintéticos, não instalações reais de Proxmox ou Beszel.
+
+## Plano de endereços
+
+**Rede** registra contextos, VLANs, sub-redes IPv4 e IPv6 e endereços reservados ou atribuídos. Um endereço é único
+dentro do seu contexto, então a mesma faixa pode existir em dois contextos. É um registro do seu plano: o Homora não
+sonda endereços, não configura DHCP e não muda monitores. Uma faixa sem registros não prova que está livre.
+
+## Energia
+
+**Energia** estima o consumo a partir dos watts e horas por dia que você informa, cada um a partir da sua data, e calcula
+o custo com a tarifa vigente em cada dia.
+
+- Há uma tarifa por moeda para toda a instalação, com histórico de datas de vigência.
+- Dias sem dados não somam nada e são listados. Desconhecido não é zero.
+- Uma peça não é somada a um equipamento que tem os próprios dados.
+- **Adicionar leitura de medidor** registra o que você leu em um wattímetro. Aparece como **Medido**, separado, e não
+  altera a estimativa.
+- Um item aposentado e depois restaurado conta o intervalo aposentado como se estivesse em uso.
+
+## Diagramas
+
+**Diagramas** é um desenho livre de equipamentos, serviços, monitores, notas e grupos. Você desenha as linhas: elas não
+mudam dependências, posição no rack ou endereços. Só os rótulos de estado vêm dos monitores. As setas movem o elemento
+focado e Delete o retira do desenho; há desfazer e refazer, e os elementos e linhas também aparecem em texto.
+
+## Etiquetas
+
+**Imprimir etiqueta** em um item, ou **Imprimir etiquetas** na lista, gera códigos QR que abrem o registro após o login. O
+código leva o endereço do seu Homora e uma referência opaca, sem nome, número de série ou outro detalhe.
+
+Antes de imprimir, abra o Homora pelo endereço que os outros dispositivos usam: um endereço `localhost` só funciona
+naquele computador. **Imprima as etiquetas de novo** se o endereço do Homora mudar, se você passar para outra instalação
+importando um arquivo portátil como cópia (os registros ganham novas referências) ou depois de excluir e recriar um
+registro. Restaurar um backup do banco mantém as referências.
+
+## Importação CSV
+
+**Importar CSV** lê uma linha de cabeçalho e até 500 linhas (512 KB). Baixe o modelo, associe as colunas e veja a prévia:
+cada linha é nova, possível duplicata ou precisa de correção. Nada é gravado enquanto houver erros, duplicatas só são
+criadas se você pedir, e a importação é tudo ou nada. Campos de especificação personalizados não são importados.
+
+## Backup e transferência
+
+Um [backup do banco](import-export-backup.md#backup-e-restauração) contém o inventário inteiro e é a forma de
+recuperá-lo.
+
+A exportação de configuração também pode levá-lo: ative **Incluir o inventário físico**. Esse arquivo contém números de
+série, etiquetas, fornecedores, preços, anotações, locais e endereços de rede, então compartilhe com cuidado. Na
+importação, registros já presentes ficam como estão, monitores só são vinculados quando nome e endereço coincidem
+(monitores avulsos nunca são vinculados sozinhos) e as fontes externas precisam ser conectadas de novo. Um inventário
+grande demais para o limite de 1 MB não pode ser exportado assim.
+
+Arquivos com inventário usam a versão 11 do formato, recusada por versões anteriores; os demais não mudam.
+
+## Atualização e retorno
+
+A atualização só acrescenta tabelas; cartões, configurações e histórico são preservados. Como em qualquer atualização,
+[faça antes o backup do banco e das chaves](import-export-backup.md#backup-e-restauração). Para voltar, restaure esse
+backup e execute a imagem anterior com ele: a versão antiga não entende o banco atualizado, e o que foi registrado depois
+do backup se perde.
+
+## Agentes e privacidade
+
+Agentes não têm acesso a menos que você conceda `inventory:read` ou `inventory:propose`, e mesmo assim veem um resumo
+curto e não mudam nada sem sua aprovação. Veja [Agentes e MCP](agents-and-mcp.md#inventário-físico). O inventário não
+aparece na página pública de status nem nas telas do celular, relógio ou TV.

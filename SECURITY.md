@@ -57,6 +57,10 @@ data or real credentials. There is no established response SLA or bug bounty pol
   in the database and stays off the public status page, notifications, device apps, logs and audit details. An agent
   with `knowledge:read` can read all of it, and its client may send that text to a model provider. The credential check
   refuses only obvious secrets; do not paste any. A configuration export includes runbooks only when asked.
+- The inventory holds serial numbers, purchases, locations and your address plan. It is stored unencrypted in the
+  database, is visible only to signed-in sessions and stays off the public status page, device apps, logs and audit
+  details. A configuration export includes it only when asked. Agents see an allowlisted summary with `inventory:read`
+  and can only propose changes. A printed QR label reveals the address of your Homora and an opaque reference.
 - MCP is a local read process that accesses the database and key file directly.
   Web sessions do not protect it; use only with trusted system users and MCP clients.
 - Integrations are built in: they are registered in the repository, and no manifest or code is

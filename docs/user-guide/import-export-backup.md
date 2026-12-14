@@ -41,6 +41,12 @@ skipped. A file that cannot be saved completely changes nothing. Imported text i
 
 Files with runbooks use format version 10, which older releases refuse; files without them are unchanged.
 
+### Inventory
+
+The [physical inventory](inventory.md) is left out unless you turn on **Include the physical inventory**. That file
+holds serial numbers, prices, notes, locations and network addresses; see
+[Backup and transfer](inventory.md#backup-and-transfer).
+
 ## Import
 
 Pick the format (Homora, Homepage or Dashy) and a file. Homora previews what will be added, what already exists and what

@@ -777,3 +777,13 @@ notice for the published release, its dismissal, attention containers from a pus
 and adding, switching, renaming and removing servers worked. Not verified: a Proxmox source or a
 real Docker engine, the look of the new screens (the test image takes no screenshots), opening the
 release page, widgets and the watch after changing servers, physical devices and screen readers.
+
+### Physical inventory (issues #516 to #519 and #540)
+
+- Records, categories, installed parts, maintenance, archive and deletion; locations and the Rack Designer (#517);
+  monitor links and reviewed Proxmox and Beszel suggestions; the manual address plan (#518); energy estimates, rates and
+  meter readings (#519); the diagram canvas (#540); QR labels, CSV import, opt-in portable transfer; limited MCP reads
+  and reviewed proposals. See [the guide](user-guide/inventory.md) and [ADR 0056](decisions/0056-physical-inventory.md).
+- Validated with migration upgrade, route, MCP and interface tests and the end-to-end suite against the built image.
+  Not verified: real Proxmox or Beszel installations, scanning a printed label with a physical camera, a physical
+  printer, screen readers, and very large inventories.

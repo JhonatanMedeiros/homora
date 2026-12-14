@@ -106,6 +106,8 @@ probe arbitrary network addresses, or mutate infrastructure.
 
 ## Limitations and Risks
 
+- [Inventory suggestions](user-guide/inventory.md#monitoring-and-suggestions) read Proxmox nodes and guests and Beszel
+  systems on demand. They were validated with synthetic data only, not against a live Proxmox cluster or Beszel hub.
 - Web session cookies do not protect the local stdio MCP server. Agent identity and permission boundaries remain active priorities.
 - Connection secrets are encrypted in the database using a separate key file; a legacy `.proxmox` file may also contain old credentials. Protect the database, key and legacy file together.
 - Caching does not prove real-time availability: UI must distinguish between last successful

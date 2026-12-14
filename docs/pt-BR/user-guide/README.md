@@ -13,6 +13,7 @@ Este guia reúne orientações em português para instalar, usar e administrar o
 - [Dashboard](dashboard.md), [serviços e monitoramento](services-and-monitoring.md), [ferramentas](tools.md).
 - [Alertas e página de status](notifications-and-status-page.md).
 - [Conhecimento e procedimentos](knowledge.md).
+- [Inventário físico](inventory.md): equipamentos, racks, endereços, energia, diagramas e etiquetas.
 - [Integrações e widgets](integrations-and-widgets.md), [galeria de widgets](widget-gallery.md), [descoberta Docker](docker-discovery.md).
 - [Agentes de IA e MCP](agents-and-mcp.md), [aparência](appearance.md).
 - [Modo TV](tv-mode.md): telas de parede, perfis, incidentes e privacidade.
