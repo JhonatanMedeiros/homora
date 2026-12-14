@@ -61,8 +61,10 @@ docker run -d --name homora --restart unless-stopped \
 > porta pode criá-la; por isso faça a configuração inicial na própria máquina. Leia
 > [Deployment and upgrades](docs/user-guide/deployment.md) antes de colocar um proxy reverso na frente.
 
-Primeira vez por aqui? Siga [Getting started](docs/user-guide/getting-started.md), um roteiro de dez minutos do primeiro
-card ao primeiro alerta.
+Primeira vez por aqui? Siga [Primeiros passos](docs/pt-BR/user-guide/getting-started.md), um
+roteiro de dez minutos do primeiro card ao primeiro alerta, ou gere e visualize localmente o
+[Playground do Homora](docs/pt-BR/user-guide/playground.md) no navegador com seis cenários simulados
+(`pnpm playground:build && pnpm playground:preview`).
 
 ## Recursos
 

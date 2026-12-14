@@ -15,6 +15,7 @@ showcase; this guide is the manual.
 | If you want to...                            | Read                                  |
 | -------------------------------------------- | ------------------------------------- |
 | Install Homora and add your first card       | [Getting started](getting-started.md) |
+| Try Homora locally in a browser simulation   | [Playground](playground.md)           |
 | Find a step-by-step recipe for a common goal | [Use cases](use-cases.md)             |
 | Understand a word used in the app            | The [glossary](../../GLOSSARY.md)     |
 

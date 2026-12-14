@@ -37,6 +37,7 @@ export default defineConfig({
             items: [
               { text: 'Introdução', link: '/pt-BR/' },
               { text: 'Comece por aqui', link: '/pt-BR/user-guide/getting-started' },
+              { text: 'Playground', link: '/pt-BR/user-guide/playground' },
               { text: 'Casos de uso', link: '/pt-BR/user-guide/use-cases' },
               { text: 'Visão geral do guia', link: '/pt-BR/user-guide/README' },
             ],
@@ -206,6 +207,7 @@ export default defineConfig({
         items: [
           { text: 'Introduction', link: '/' },
           { text: 'Your first steps', link: '/user-guide/getting-started' },
+          { text: 'Playground', link: '/user-guide/playground' },
           { text: 'Common use cases', link: '/user-guide/use-cases' },
           { text: 'User guide overview', link: '/user-guide/README' },
         ],
@@ -277,6 +279,7 @@ export default defineConfig({
           { text: 'Maintaining releases', link: '/maintainers/releases' },
           { text: 'Maintaining CI', link: '/maintainers/ci' },
           { text: 'Maintaining the end-to-end tests', link: '/maintainers/e2e' },
+          { text: 'Publishing the Playground', link: '/maintainers/playground-publishing' },
           { text: 'Maintaining this site', link: '/maintainers/documentation' },
           { text: 'Test anti-patterns', link: '/agent-refs/test-antipatterns' },
           { text: 'UI review', link: '/agent-refs/ui-review' },
