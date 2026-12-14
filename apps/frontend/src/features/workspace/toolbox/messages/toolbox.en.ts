@@ -1,6 +1,7 @@
 import { en as cidr } from './cidr.en';
 import { en as storage } from './storage.en';
 import { en as cron } from './cron.en';
+import { en as timestamp } from './timestamp.en';
 
 /** Local toolbox chrome. Each tool adds its own message file. */
 export const en = {
@@ -52,4 +53,5 @@ export const en = {
   ...cidr,
   ...storage,
   ...cron,
+  ...timestamp,
 } as const;

@@ -53,6 +53,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.cron.keywords',
     load: () => import('./cron/cron-tool'),
   },
+  {
+    id: 'timestamp',
+    slug: 'timestamp',
+    category: 'time',
+    titleKey: 'tools.timestamp.title',
+    descriptionKey: 'tools.timestamp.description',
+    keywordsKey: 'tools.timestamp.keywords',
+    load: () => import('./timestamp/timestamp-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));

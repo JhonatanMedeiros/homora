@@ -1,5 +1,7 @@
 import { nextHeartbeatOccurrence } from '@homora/shared';
 
+export { knownTimeZones } from '../time-zones';
+
 /** Same bound the heartbeat editor uses for a cron expression. */
 export const CRON_INPUT_MAX = 200;
 /** How many upcoming instants the tool shows. */
@@ -67,15 +69,6 @@ export function explainCron(expression: string, timeZone: string, after: string)
     if (message === 'No occurrence within the allowed interval')
       return { ok: false, error: 'horizon' };
     return { ok: false, error: 'fields' };
-  }
-}
-
-export function knownTimeZones(): readonly string[] {
-  if (typeof Intl.supportedValuesOf !== 'function') return ['UTC'];
-  try {
-    return Intl.supportedValuesOf('timeZone');
-  } catch {
-    return ['UTC'];
   }
 }
 
