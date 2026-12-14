@@ -34,7 +34,7 @@ function failure(error: CronError, field?: CronFieldName): string {
     return t('tools.cron.error.field', { field: fieldLabel(field ?? 'minute') });
   if (error === 'zone') return t('tools.cron.error.zone');
   if (error === 'horizon') return t('tools.cron.error.horizon');
-  if (error === 'clock') return t('tools.cron.error.clock');
+  if (error === 'instant') return t('tools.cron.error.clock');
   return t('tools.cron.error.fields');
 }
 
@@ -53,7 +53,7 @@ export default function CronTool({ services }: { services: readonly Service[] })
   const after = draft.fields.after ?? '';
   const explained = explainCron(expression, zone, after);
   const expressionError =
-    explained.ok || explained.error === 'zone' || explained.error === 'clock'
+    explained.ok || explained.error === 'zone' || explained.error === 'instant'
       ? undefined
       : failure(explained.error, explained.field);
   return (
@@ -98,7 +98,9 @@ export default function CronTool({ services }: { services: readonly Service[] })
               id="cron-after"
               label={t('tools.cron.after')}
               value={after}
-              error={!explained.ok && explained.error === 'clock' ? failure('clock') : undefined}
+              error={
+                !explained.ok && explained.error === 'instant' ? failure('instant') : undefined
+              }
               onChange={(value) => draft.update({ after: value })}
             />
             <Button

@@ -56,7 +56,10 @@ it('identifies unsupported syntax, a bad field, a bad zone and an empty horizon'
     field: 'month',
   });
   expect(explainCron('0 0 * * *', 'Mars/Base', after)).toMatchObject({ ok: false, error: 'zone' });
-  expect(explainCron('0 0 * * *', 'UTC', 'tomorrow')).toMatchObject({ ok: false, error: 'clock' });
+  expect(explainCron('0 0 * * *', 'UTC', 'tomorrow')).toMatchObject({
+    ok: false,
+    error: 'instant',
+  });
   expect(explainCron('0 0 31 2 *', 'UTC', after)).toMatchObject({ ok: false, error: 'horizon' });
   expect(explainCron('*'.repeat(201), 'UTC', after)).toMatchObject({
     ok: false,

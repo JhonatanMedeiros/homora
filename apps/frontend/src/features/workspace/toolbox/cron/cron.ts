@@ -20,7 +20,7 @@ export type CronError =
   | 'field'
   | 'zone'
   | 'horizon'
-  | 'clock';
+  | 'instant';
 
 export type CronOccurrence = {
   utc: string;
@@ -51,7 +51,7 @@ export function explainCron(expression: string, timeZone: string, after: string)
   const zone = timeZone.trim();
   if (!isTimeZone(zone)) return { ok: false, error: 'zone' };
   const instant = parseInstant(after);
-  if (instant === null) return { ok: false, error: 'clock' };
+  if (instant === null) return { ok: false, error: 'instant' };
   const field = invalidField(parts);
   if (field) return { ok: false, error: 'field', field };
   try {
