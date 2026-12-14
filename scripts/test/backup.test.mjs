@@ -186,16 +186,18 @@ test('copies every uploaded asset, and restores them into a fresh installation',
   try {
     const source = join(dir, 'source.sqlite');
     new DatabaseSync(source).close();
-    const name = `${'a'.repeat(32)}.webp`;
+    const names = [`${'a'.repeat(32)}.webp`, `${'b'.repeat(32)}.webp`];
+    const [name] = names;
     await mkdir(`${source}.assets`);
-    await writeFile(join(`${source}.assets`, name), 'picture');
+    for (const file of names) await writeFile(join(`${source}.assets`, file), `picture ${file}`);
     await writeFile(join(`${source}.assets`, `${name}.0a1b.tmp`), 'partial upload');
     const target = join(dir, 'backup.sqlite');
     const restored = join(dir, 'fresh', 'homora.sqlite');
     assert.equal(runBackup(source, target).status, 0);
     assert.equal(runBackup(target, restored).status, 0);
-    assert.deepEqual(await readdir(`${restored}.assets`), [name]);
-    assert.equal(await readFile(join(`${restored}.assets`, name), 'utf8'), 'picture');
+    assert.deepEqual((await readdir(`${restored}.assets`)).sort(), names);
+    for (const file of names)
+      assert.equal(await readFile(join(`${restored}.assets`, file), 'utf8'), `picture ${file}`);
     // A directory left from something else is never written into, and nothing is left half done.
     const occupied = join(dir, 'occupied.sqlite');
     await mkdir(`${occupied}.assets`);

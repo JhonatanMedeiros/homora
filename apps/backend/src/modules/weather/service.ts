@@ -94,6 +94,13 @@ type CachedWeather = {
   expiresAt: number;
 };
 
+const cacheKeyOf = (place: {
+  provider: WeatherProviderId;
+  latitude: number;
+  longitude: number;
+  unit: WeatherUnit;
+}) => `${place.provider}:${place.latitude.toFixed(3)}:${place.longitude.toFixed(3)}:${place.unit}`;
+
 export function createWeatherService(
   db: DatabaseSync,
   vault?: Vault,
@@ -201,9 +208,7 @@ export function createWeatherService(
     const providerId = params.provider ?? 'open-meteo';
     const unit = params.unit ?? 'metric';
     const adapter = getProvider(providerId);
-    const latKey = params.latitude.toFixed(3);
-    const lonKey = params.longitude.toFixed(3);
-    const cacheKey = `${providerId}:${latKey}:${lonKey}:${unit}`;
+    const cacheKey = cacheKeyOf({ ...params, provider: providerId, unit });
     const currentTime = now();
 
     const cached = cache.get(cacheKey);
@@ -312,7 +317,24 @@ export function createWeatherService(
     return { provider: providerId, results };
   }
 
+  /**
+   * The last reading fetched for a place, however old, without ever calling the provider. Null when
+   * nothing was fetched since the server started.
+   */
+  function peek(params: {
+    provider: WeatherProviderId;
+    latitude: number;
+    longitude: number;
+    unit: WeatherUnit;
+  }) {
+    const cached = cache.get(cacheKeyOf(params));
+    if (!cached) return null;
+    const { condition, isDay } = cached.value.current;
+    return { condition, isDay, fetchedAt: cached.fetchedAt };
+  }
+
   return {
+    peek,
     listProviders,
     setProviderApiKey,
     clearProviderApiKey,

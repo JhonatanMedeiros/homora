@@ -16,6 +16,8 @@ const state: AppearanceState = {
   activeThemeId: null,
   themes: [],
   pages: [],
+  plan: null,
+  library: [],
 };
 const unreadable = {
   ...DEFAULT_THEME_SETTINGS,

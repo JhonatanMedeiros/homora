@@ -31,6 +31,8 @@ export function StudioControls({ studio }: { studio: Studio }) {
         <StudioWallpaperControls
           wallpaper={draft.wallpaper}
           uploading={studio.busy === 'upload'}
+          library={studio.library}
+          onChoose={studio.choose}
           onUpload={(file) => void studio.upload(file)}
           onChange={(wallpaper, tag) => patch({ wallpaper }, tag ?? null)}
         />

@@ -75,6 +75,7 @@ Copy these files next to it into a protected backup, and restore them under the 
 | `<database>.session-secret` | Needed to restore two-step verification. Absent if you set `HOMORA_SESSION_SECRET`; keep that value instead. |
 | `<database>.proxmox`        | Used by the original Proxmox integration. May not exist.                                                     |
 | `<database>.background`     | The background image. May not exist. `pnpm backup` already copies it next to the database copy.              |
+| `<database>.assets/`        | The wallpaper library (a directory). May not exist. `pnpm backup` copies it too.                             |
 
 A `.auth` file from earlier versions is no longer read and can be deleted. Keep the key as protected as the database.
 
@@ -107,7 +108,8 @@ docker compose cp backend:/app/data/homora.sqlite.session-secret backups/backup-
 docker compose cp backend:/app/data/homora.sqlite.proxmox backups/backup-2026-11-10/homora.sqlite.proxmox
 ```
 
-Skip a copy if the file does not exist. Copy `homora.sqlite.background` the same way if you use a background image.
+Skip a copy if the file does not exist. Copy `homora.sqlite.background` and the `homora.sqlite.assets` directory the
+same way if you use a background image or the wallpaper library.
 
 After restoring the database and its matching keys into the volume with the service stopped, start the restored
 service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to

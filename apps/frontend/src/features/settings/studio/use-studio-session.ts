@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   pageLooks,
   resolveAppearance,
+  wallpaperSchedules,
   type AppearanceIssue,
   type AppearanceOperation,
 } from '@homora/shared';
 import { appearance as routes } from '@homora/contracts';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
-import { adoptAppearance } from '../use-appearance';
+import { adoptAppearance, reloadAppearance } from '../use-appearance';
 import { lookupIn, nextSession, type Session } from './studio-session';
 
 /** The pages named by a contrast refusal. */
@@ -70,7 +71,10 @@ export function useStudioSession() {
       adoptAppearance(resolveAppearance(view.state, lookup), {
         ...(activeThemeId === null ? {} : { activeTheme: { id: activeThemeId, name } }),
         pages: pageLooks(view.state, lookup),
+        wallpapers: wallpaperSchedules(view.state, lookup),
       });
+      // Weather readings are only known to the server.
+      if (view.state.plan || view.state.pages.some((page) => page.plan)) void reloadAppearance();
       return true;
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'appearance-stale') setConflict(true);

@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { AuditLog } from '../../core/audit.js';
 import { defineTransferSection, type TransferSection } from '../../core/transfer-registry.js';
 import type { ExportedSettings } from '../services/index.js';
-import { registerAppearanceRoutes } from './appearance.routes.js';
+import { registerAppearanceRoutes, type WeatherReading } from './appearance.routes.js';
 import { createAssetStore } from './asset-store.js';
 import { createBackgroundStore } from './background-image.js';
 import { registerCustomCssRoutes } from './custom-css.routes.js';
@@ -24,6 +24,8 @@ export type AppearanceModuleDependencies = {
   backgroundPath?: string;
   /** The directory of library pictures; defaults to one beside the background file. */
   assetsPath?: string;
+  /** What weather widgets already fetched, for schedules that follow the weather. */
+  weather?: WeatherReading;
 };
 
 export function registerAppearanceModule(app: FastifyInstance, deps: AppearanceModuleDependencies) {
@@ -32,7 +34,8 @@ export function registerAppearanceModule(app: FastifyInstance, deps: AppearanceM
   const directory = deps.assetsPath ?? (backgroundPath && `${backgroundPath}.assets`);
   const assets = directory ? createAssetStore(sqlite, directory) : undefined;
   registerCustomCssRoutes(app, deps.customCss, auth, audit);
-  registerAppearanceRoutes(app, appearance, auth, audit, background, assets);
+  const { weather } = deps;
+  registerAppearanceRoutes(app, appearance, auth, audit, background, assets, weather);
   const studio = createStudio({ sqlite, appearance, assets, background });
   registerStudioRoutes(app, studio, auth, audit, assets);
   const files = createThemeFiles({ appearance, customCss: deps.customCss, assets, background });

@@ -107,6 +107,14 @@ export function useStudio() {
     }
   }
 
+  /** Puts a picture of the library on the draft. */
+  function choose(id: string) {
+    const asset = session?.assets.find((current) => current.id === id);
+    if (!asset) return;
+    setSession((current) => current && withWallpaper(current, asset));
+    setSavedOnce(false);
+  }
+
   /** Opens another saved look in the editor, dropping the draft. */
   const open = (next: string) => {
     setSavedOnce(false);
@@ -142,6 +150,8 @@ export function useStudio() {
       ),
     save,
     upload,
+    choose,
+    library: session?.view.state.library ?? [],
     open,
     write,
     reload: () => load(false),

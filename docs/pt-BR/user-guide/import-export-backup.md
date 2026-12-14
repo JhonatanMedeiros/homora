@@ -27,7 +27,7 @@ Arquivos com procedimentos usam a versão 10 do formato, recusada por versões a
 
 ## Backup e restauração
 
-O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background`. O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
+O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (a biblioteca de papéis de parede; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 

@@ -9,6 +9,7 @@ import {
   type ThemeSettings,
   type WallpaperChoice,
 } from './appearance-theme.js';
+import type { WallpaperPlan } from './appearance-wallpaper-plan.js';
 
 export const OVERRIDE_FIELDS = [
   'accent',
@@ -44,10 +45,12 @@ export type PageAppearance = {
   /** A theme this page uses instead of the installation default. */
   themeId: string | null;
   overrides: PageOverrides;
+  /** A wallpaper schedule of this page, used instead of the installation's. */
+  plan?: WallpaperPlan;
 };
 
-export const isInherited = (page: Pick<PageAppearance, 'themeId' | 'overrides'>) =>
-  page.themeId === null && Object.keys(page.overrides).length === 0;
+export const isInherited = (page: Pick<PageAppearance, 'themeId' | 'overrides' | 'plan'>) =>
+  page.themeId === null && Object.keys(page.overrides).length === 0 && !page.plan;
 
 export const isPageId = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0;

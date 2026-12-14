@@ -5,6 +5,10 @@ import {
   BACKGROUND_CHOICES,
   BLUR_STRENGTHS,
   BORDER_STRENGTHS,
+  DAYLIGHT_PHASES,
+  HEMISPHERES,
+  SEASONS,
+  WEATHER_GROUPS,
   CUSTOM_CSS_PROBLEMS,
   CORNER_RADII,
   IMAGE_POSITIONS,
@@ -83,6 +87,35 @@ const wallpaperChoice = z.object({
 
 const themeSettings = z.object({ ...visualShape, wallpaper: wallpaperChoice.nullable() });
 
+const wallpaperCondition = z.union([
+  z.object({ type: z.literal('always') }),
+  z.object({
+    type: z.literal('time'),
+    from: z.string(),
+    to: z.string(),
+    days: z.array(z.number()).optional(),
+  }),
+  z.object({ type: z.literal('daylight'), phase: z.enum(DAYLIGHT_PHASES) }),
+  z.object({ type: z.literal('season'), season: z.enum(SEASONS) }),
+  z.object({ type: z.literal('sky'), sky: z.array(z.enum(WEATHER_GROUPS)) }),
+]);
+
+const wallpaperPlan = z.object({
+  rules: z.array(
+    z.object({
+      when: wallpaperCondition,
+      wallpapers: z.array(wallpaperChoice),
+      everyMinutes: z.number().optional(),
+    }),
+  ),
+  fallback: wallpaperChoice.nullable(),
+  timeZone: z.string(),
+  hemisphere: z.enum(HEMISPHERES),
+  dayStart: z.string(),
+  dayEnd: z.string(),
+  weatherWidgetId: z.number().optional(),
+});
+
 /** A page's own values; 'default' is a value here, because it undoes what the base says. */
 const pageOverrides = z.object({
   accent: z
@@ -112,8 +145,15 @@ export const appearanceStudioSchema = shaped<AppearanceStudio>()(
       activeThemeId: z.string().nullable(),
       themes: z.array(z.object({ id: z.string(), name: z.string(), settings: themeSettings })),
       pages: z.array(
-        z.object({ pageId: z.number(), themeId: z.string().nullable(), overrides: pageOverrides }),
+        z.object({
+          pageId: z.number(),
+          themeId: z.string().nullable(),
+          overrides: pageOverrides,
+          plan: wallpaperPlan.optional(),
+        }),
       ),
+      plan: wallpaperPlan.nullable(),
+      library: z.array(z.object({ id: z.string(), label: z.string() })),
     }),
     assets: z.array(assetFactsSchema),
     themesWithCss: z.array(z.string()),
@@ -124,6 +164,23 @@ export const personalizationSchema = shaped<Personalization>()(
   z.object({
     activeTheme: z.object({ id: z.string(), name: z.string().optional() }).optional(),
     pages: z.record(z.string(), appearanceSchema).optional(),
+    wallpapers: z
+      .object({
+        plan: wallpaperPlan.optional(),
+        pages: z.record(z.string(), wallpaperPlan.nullable()).optional(),
+        assets: z.array(assetFactsSchema),
+        weather: z
+          .record(
+            z.string(),
+            z.object({
+              condition: z.string(),
+              isDay: z.boolean().nullable(),
+              fetchedAt: z.number(),
+            }),
+          )
+          .optional(),
+      })
+      .optional(),
   }),
 );
 

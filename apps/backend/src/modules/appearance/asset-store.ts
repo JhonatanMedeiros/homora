@@ -2,9 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { and, asc, eq, inArray, lt } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { appearanceAssets, syncDatabase } from '@homora/db';
-import { ASSET_ID, type AssetFacts } from '@homora/shared';
+import { ASSET_ID, type AssetFacts, type LibraryEntry } from '@homora/shared';
 import type { ProcessedImage } from './background-image.js';
 
 /** An upload nobody saved is removed after this long. */
@@ -22,6 +22,17 @@ export function assetFacts(sqlite: DatabaseSync, id: string): AssetFacts | undef
   if (!stored) return undefined;
   const { average, width, height, bytes, originalBytes } = stored;
   return { id, average, width, height, bytes, originalBytes };
+}
+
+/** The pictures kept for reuse: those arranged first, in their order, then by age. */
+export function libraryEntries(sqlite: DatabaseSync): LibraryEntry[] {
+  const { id, label, position, createdAt, kind, staged } = appearanceAssets;
+  return syncDatabase(sqlite)
+    .select({ id, label })
+    .from(appearanceAssets)
+    .where(and(eq(kind, 'wallpaper'), eq(staged, false)))
+    .orderBy(sql`${position} IS NULL`, asc(position), asc(createdAt), asc(id))
+    .all();
 }
 
 /**
@@ -109,6 +120,25 @@ export function createAssetStore(sqlite: DatabaseSync, directory: string, now = 
         .set({ staged: false })
         .where(inArray(appearanceAssets.id, [...ids]))
         .run();
+    },
+    /**
+     * Stores the order and names of the library and drops the rows left out. Call it inside the
+     * transaction of a save, and remove the returned files once that has committed.
+     */
+    arrange(before: readonly LibraryEntry[], after: readonly LibraryEntry[]): string[] {
+      for (const [position, { id, label }] of after.entries())
+        db.update(appearanceAssets)
+          .set({ label, position, staged: false })
+          .where(eq(appearanceAssets.id, id))
+          .run();
+      const kept = new Set(after.map((entry) => entry.id));
+      const removed = before.map((entry) => entry.id).filter((id) => !kept.has(id));
+      if (removed.length > 0)
+        db.delete(appearanceAssets).where(inArray(appearanceAssets.id, removed)).run();
+      return removed;
+    },
+    async removeFiles(ids: readonly string[]) {
+      await Promise.all(ids.map((id) => rm(file(id), { force: true })));
     },
     async read(id: string): Promise<Buffer | null> {
       try {

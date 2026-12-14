@@ -64,6 +64,8 @@ beforeEach(() => {
       activeThemeId: null,
       themes: [{ id: DESK, name: 'Desk', settings: DEFAULT_THEME_SETTINGS }],
       pages: [],
+      plan: null,
+      library: [],
     },
     assets: [],
     themesWithCss: [DESK],

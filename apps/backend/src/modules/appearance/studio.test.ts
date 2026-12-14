@@ -34,7 +34,14 @@ describe('theme studio API', () => {
     const before = await studio();
     expect(before).toEqual({
       revision: 0,
-      state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [], pages: [] },
+      state: {
+        own: DEFAULT_THEME_SETTINGS,
+        activeThemeId: null,
+        themes: [],
+        pages: [],
+        plan: null,
+        library: [],
+      },
       assets: [],
       themesWithCss: [],
     });
@@ -102,7 +109,9 @@ describe('theme studio API', () => {
     const replacement = await stagedId('#445566');
     expect((await change(revision + 1, withWallpaper(replacement))).statusCode).toBe(200);
     await expect(stat(backgroundPath)).rejects.toThrow('ENOENT');
-    expect(await served(legacy.asset)).toBe(404);
+    // The library keeps its own copy, to be chosen again.
+    expect(await served(legacy.asset)).toBe(200);
+    expect((await studio()).state.library.map((entry) => entry.id)).toContain(legacy.asset);
   });
 
   it('refuses a file that is not a picture and stores nothing', async () => {

@@ -17575,6 +17575,448 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "wallpapers": {
+                          "type": "object",
+                          "properties": {
+                            "plan": {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pages": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "rules": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "always"
+                                                    }
+                                                  },
+                                                  "required": ["type"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "time"
+                                                    },
+                                                    "from": {
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "type": "string"
+                                                    },
+                                                    "days": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "number"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "from", "to"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "daylight"
+                                                    },
+                                                    "phase": {
+                                                      "type": "string",
+                                                      "enum": ["day", "night"]
+                                                    }
+                                                  },
+                                                  "required": ["type", "phase"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "season"
+                                                    },
+                                                    "season": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "spring",
+                                                        "summer",
+                                                        "autumn",
+                                                        "winter"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": ["type", "season"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "sky"
+                                                    },
+                                                    "sky": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "clear",
+                                                          "cloudy",
+                                                          "fog",
+                                                          "rain",
+                                                          "snow",
+                                                          "thunderstorm"
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "sky"],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "wallpapers": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "asset": {
+                                                    "type": "string"
+                                                  },
+                                                  "position": {
+                                                    "type": "string",
+                                                    "enum": ["fill", "fit", "tile"]
+                                                  },
+                                                  "dim": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": ["asset", "position", "dim"],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "everyMinutes": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["when", "wallpapers"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "fallback": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "timeZone": {
+                                        "type": "string"
+                                      },
+                                      "hemisphere": {
+                                        "type": "string",
+                                        "enum": ["north", "south"]
+                                      },
+                                      "dayStart": {
+                                        "type": "string"
+                                      },
+                                      "dayEnd": {
+                                        "type": "string"
+                                      },
+                                      "weatherWidgetId": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "rules",
+                                      "fallback",
+                                      "timeZone",
+                                      "hemisphere",
+                                      "dayStart",
+                                      "dayEnd"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "assets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "average": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "bytes": {
+                                    "type": "number"
+                                  },
+                                  "originalBytes": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "average",
+                                  "width",
+                                  "height",
+                                  "bytes",
+                                  "originalBytes"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "weather": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "condition": {
+                                    "type": "string"
+                                  },
+                                  "isDay": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "fetchedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["condition", "isDay", "fetchedAt"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["assets"],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -17976,6 +18418,448 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "wallpapers": {
+                          "type": "object",
+                          "properties": {
+                            "plan": {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pages": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "rules": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "always"
+                                                    }
+                                                  },
+                                                  "required": ["type"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "time"
+                                                    },
+                                                    "from": {
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "type": "string"
+                                                    },
+                                                    "days": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "number"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "from", "to"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "daylight"
+                                                    },
+                                                    "phase": {
+                                                      "type": "string",
+                                                      "enum": ["day", "night"]
+                                                    }
+                                                  },
+                                                  "required": ["type", "phase"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "season"
+                                                    },
+                                                    "season": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "spring",
+                                                        "summer",
+                                                        "autumn",
+                                                        "winter"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": ["type", "season"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "sky"
+                                                    },
+                                                    "sky": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "clear",
+                                                          "cloudy",
+                                                          "fog",
+                                                          "rain",
+                                                          "snow",
+                                                          "thunderstorm"
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "sky"],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "wallpapers": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "asset": {
+                                                    "type": "string"
+                                                  },
+                                                  "position": {
+                                                    "type": "string",
+                                                    "enum": ["fill", "fit", "tile"]
+                                                  },
+                                                  "dim": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": ["asset", "position", "dim"],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "everyMinutes": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["when", "wallpapers"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "fallback": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "timeZone": {
+                                        "type": "string"
+                                      },
+                                      "hemisphere": {
+                                        "type": "string",
+                                        "enum": ["north", "south"]
+                                      },
+                                      "dayStart": {
+                                        "type": "string"
+                                      },
+                                      "dayEnd": {
+                                        "type": "string"
+                                      },
+                                      "weatherWidgetId": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "rules",
+                                      "fallback",
+                                      "timeZone",
+                                      "hemisphere",
+                                      "dayStart",
+                                      "dayEnd"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "assets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "average": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "bytes": {
+                                    "type": "number"
+                                  },
+                                  "originalBytes": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "average",
+                                  "width",
+                                  "height",
+                                  "bytes",
+                                  "originalBytes"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "weather": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "condition": {
+                                    "type": "string"
+                                  },
+                                  "isDay": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "fetchedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["condition", "isDay", "fetchedAt"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["assets"],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -18377,6 +19261,448 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "wallpapers": {
+                          "type": "object",
+                          "properties": {
+                            "plan": {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pages": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "rules": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "always"
+                                                    }
+                                                  },
+                                                  "required": ["type"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "time"
+                                                    },
+                                                    "from": {
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "type": "string"
+                                                    },
+                                                    "days": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "number"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "from", "to"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "daylight"
+                                                    },
+                                                    "phase": {
+                                                      "type": "string",
+                                                      "enum": ["day", "night"]
+                                                    }
+                                                  },
+                                                  "required": ["type", "phase"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "season"
+                                                    },
+                                                    "season": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "spring",
+                                                        "summer",
+                                                        "autumn",
+                                                        "winter"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": ["type", "season"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "sky"
+                                                    },
+                                                    "sky": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "clear",
+                                                          "cloudy",
+                                                          "fog",
+                                                          "rain",
+                                                          "snow",
+                                                          "thunderstorm"
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "sky"],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "wallpapers": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "asset": {
+                                                    "type": "string"
+                                                  },
+                                                  "position": {
+                                                    "type": "string",
+                                                    "enum": ["fill", "fit", "tile"]
+                                                  },
+                                                  "dim": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": ["asset", "position", "dim"],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "everyMinutes": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["when", "wallpapers"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "fallback": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "timeZone": {
+                                        "type": "string"
+                                      },
+                                      "hemisphere": {
+                                        "type": "string",
+                                        "enum": ["north", "south"]
+                                      },
+                                      "dayStart": {
+                                        "type": "string"
+                                      },
+                                      "dayEnd": {
+                                        "type": "string"
+                                      },
+                                      "weatherWidgetId": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "rules",
+                                      "fallback",
+                                      "timeZone",
+                                      "hemisphere",
+                                      "dayStart",
+                                      "dayEnd"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "assets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "average": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "bytes": {
+                                    "type": "number"
+                                  },
+                                  "originalBytes": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "average",
+                                  "width",
+                                  "height",
+                                  "bytes",
+                                  "originalBytes"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "weather": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "condition": {
+                                    "type": "string"
+                                  },
+                                  "isDay": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "fetchedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["condition", "isDay", "fetchedAt"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["assets"],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -18780,6 +20106,448 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "wallpapers": {
+                          "type": "object",
+                          "properties": {
+                            "plan": {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pages": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "rules": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "always"
+                                                    }
+                                                  },
+                                                  "required": ["type"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "time"
+                                                    },
+                                                    "from": {
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "type": "string"
+                                                    },
+                                                    "days": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "number"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "from", "to"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "daylight"
+                                                    },
+                                                    "phase": {
+                                                      "type": "string",
+                                                      "enum": ["day", "night"]
+                                                    }
+                                                  },
+                                                  "required": ["type", "phase"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "season"
+                                                    },
+                                                    "season": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "spring",
+                                                        "summer",
+                                                        "autumn",
+                                                        "winter"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": ["type", "season"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "sky"
+                                                    },
+                                                    "sky": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "clear",
+                                                          "cloudy",
+                                                          "fog",
+                                                          "rain",
+                                                          "snow",
+                                                          "thunderstorm"
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "sky"],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "wallpapers": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "asset": {
+                                                    "type": "string"
+                                                  },
+                                                  "position": {
+                                                    "type": "string",
+                                                    "enum": ["fill", "fit", "tile"]
+                                                  },
+                                                  "dim": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": ["asset", "position", "dim"],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "everyMinutes": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["when", "wallpapers"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "fallback": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "timeZone": {
+                                        "type": "string"
+                                      },
+                                      "hemisphere": {
+                                        "type": "string",
+                                        "enum": ["north", "south"]
+                                      },
+                                      "dayStart": {
+                                        "type": "string"
+                                      },
+                                      "dayEnd": {
+                                        "type": "string"
+                                      },
+                                      "weatherWidgetId": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "rules",
+                                      "fallback",
+                                      "timeZone",
+                                      "hemisphere",
+                                      "dayStart",
+                                      "dayEnd"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "assets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "average": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "bytes": {
+                                    "type": "number"
+                                  },
+                                  "originalBytes": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "average",
+                                  "width",
+                                  "height",
+                                  "bytes",
+                                  "originalBytes"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "weather": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "condition": {
+                                    "type": "string"
+                                  },
+                                  "isDay": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "fetchedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["condition", "isDay", "fetchedAt"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["assets"],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -19181,6 +20949,448 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "wallpapers": {
+                          "type": "object",
+                          "properties": {
+                            "plan": {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pages": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "rules": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "always"
+                                                    }
+                                                  },
+                                                  "required": ["type"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "time"
+                                                    },
+                                                    "from": {
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "type": "string"
+                                                    },
+                                                    "days": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "number"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "from", "to"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "daylight"
+                                                    },
+                                                    "phase": {
+                                                      "type": "string",
+                                                      "enum": ["day", "night"]
+                                                    }
+                                                  },
+                                                  "required": ["type", "phase"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "season"
+                                                    },
+                                                    "season": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "spring",
+                                                        "summer",
+                                                        "autumn",
+                                                        "winter"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": ["type", "season"],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "type": {
+                                                      "type": "string",
+                                                      "const": "sky"
+                                                    },
+                                                    "sky": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "clear",
+                                                          "cloudy",
+                                                          "fog",
+                                                          "rain",
+                                                          "snow",
+                                                          "thunderstorm"
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": ["type", "sky"],
+                                                  "additionalProperties": false
+                                                }
+                                              ]
+                                            },
+                                            "wallpapers": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "asset": {
+                                                    "type": "string"
+                                                  },
+                                                  "position": {
+                                                    "type": "string",
+                                                    "enum": ["fill", "fit", "tile"]
+                                                  },
+                                                  "dim": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": ["asset", "position", "dim"],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "everyMinutes": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["when", "wallpapers"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "fallback": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "timeZone": {
+                                        "type": "string"
+                                      },
+                                      "hemisphere": {
+                                        "type": "string",
+                                        "enum": ["north", "south"]
+                                      },
+                                      "dayStart": {
+                                        "type": "string"
+                                      },
+                                      "dayEnd": {
+                                        "type": "string"
+                                      },
+                                      "weatherWidgetId": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "rules",
+                                      "fallback",
+                                      "timeZone",
+                                      "hemisphere",
+                                      "dayStart",
+                                      "dayEnd"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "assets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "average": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "bytes": {
+                                    "type": "number"
+                                  },
+                                  "originalBytes": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "average",
+                                  "width",
+                                  "height",
+                                  "bytes",
+                                  "originalBytes"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "weather": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "condition": {
+                                    "type": "string"
+                                  },
+                                  "isDay": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "fetchedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": ["condition", "isDay", "fetchedAt"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["assets"],
+                          "additionalProperties": false
                         }
                       },
                       "additionalProperties": false
@@ -19672,14 +21882,397 @@
                                   }
                                 },
                                 "additionalProperties": false
+                              },
+                              "plan": {
+                                "type": "object",
+                                "properties": {
+                                  "rules": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "when": {
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "always"
+                                                }
+                                              },
+                                              "required": ["type"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "time"
+                                                },
+                                                "from": {
+                                                  "type": "string"
+                                                },
+                                                "to": {
+                                                  "type": "string"
+                                                },
+                                                "days": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "number"
+                                                  }
+                                                }
+                                              },
+                                              "required": ["type", "from", "to"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "daylight"
+                                                },
+                                                "phase": {
+                                                  "type": "string",
+                                                  "enum": ["day", "night"]
+                                                }
+                                              },
+                                              "required": ["type", "phase"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "season"
+                                                },
+                                                "season": {
+                                                  "type": "string",
+                                                  "enum": ["spring", "summer", "autumn", "winter"]
+                                                }
+                                              },
+                                              "required": ["type", "season"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "sky"
+                                                },
+                                                "sky": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "clear",
+                                                      "cloudy",
+                                                      "fog",
+                                                      "rain",
+                                                      "snow",
+                                                      "thunderstorm"
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "required": ["type", "sky"],
+                                              "additionalProperties": false
+                                            }
+                                          ]
+                                        },
+                                        "wallpapers": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "everyMinutes": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["when", "wallpapers"],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "fallback": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "asset": {
+                                            "type": "string"
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "enum": ["fill", "fit", "tile"]
+                                          },
+                                          "dim": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": ["asset", "position", "dim"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "timeZone": {
+                                    "type": "string"
+                                  },
+                                  "hemisphere": {
+                                    "type": "string",
+                                    "enum": ["north", "south"]
+                                  },
+                                  "dayStart": {
+                                    "type": "string"
+                                  },
+                                  "dayEnd": {
+                                    "type": "string"
+                                  },
+                                  "weatherWidgetId": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "rules",
+                                  "fallback",
+                                  "timeZone",
+                                  "hemisphere",
+                                  "dayStart",
+                                  "dayEnd"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": ["pageId", "themeId", "overrides"],
                             "additionalProperties": false
                           }
+                        },
+                        "plan": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "library": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false
+                          }
                         }
                       },
-                      "required": ["own", "activeThemeId", "themes", "pages"],
+                      "required": ["own", "activeThemeId", "themes", "pages", "plan", "library"],
                       "additionalProperties": false
                     },
                     "assets": {
@@ -20203,14 +22796,397 @@
                                   }
                                 },
                                 "additionalProperties": false
+                              },
+                              "plan": {
+                                "type": "object",
+                                "properties": {
+                                  "rules": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "when": {
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "always"
+                                                }
+                                              },
+                                              "required": ["type"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "time"
+                                                },
+                                                "from": {
+                                                  "type": "string"
+                                                },
+                                                "to": {
+                                                  "type": "string"
+                                                },
+                                                "days": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "number"
+                                                  }
+                                                }
+                                              },
+                                              "required": ["type", "from", "to"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "daylight"
+                                                },
+                                                "phase": {
+                                                  "type": "string",
+                                                  "enum": ["day", "night"]
+                                                }
+                                              },
+                                              "required": ["type", "phase"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "season"
+                                                },
+                                                "season": {
+                                                  "type": "string",
+                                                  "enum": ["spring", "summer", "autumn", "winter"]
+                                                }
+                                              },
+                                              "required": ["type", "season"],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "type": {
+                                                  "type": "string",
+                                                  "const": "sky"
+                                                },
+                                                "sky": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "clear",
+                                                      "cloudy",
+                                                      "fog",
+                                                      "rain",
+                                                      "snow",
+                                                      "thunderstorm"
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "required": ["type", "sky"],
+                                              "additionalProperties": false
+                                            }
+                                          ]
+                                        },
+                                        "wallpapers": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "asset": {
+                                                "type": "string"
+                                              },
+                                              "position": {
+                                                "type": "string",
+                                                "enum": ["fill", "fit", "tile"]
+                                              },
+                                              "dim": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": ["asset", "position", "dim"],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "everyMinutes": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["when", "wallpapers"],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "fallback": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "asset": {
+                                            "type": "string"
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "enum": ["fill", "fit", "tile"]
+                                          },
+                                          "dim": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": ["asset", "position", "dim"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "timeZone": {
+                                    "type": "string"
+                                  },
+                                  "hemisphere": {
+                                    "type": "string",
+                                    "enum": ["north", "south"]
+                                  },
+                                  "dayStart": {
+                                    "type": "string"
+                                  },
+                                  "dayEnd": {
+                                    "type": "string"
+                                  },
+                                  "weatherWidgetId": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "rules",
+                                  "fallback",
+                                  "timeZone",
+                                  "hemisphere",
+                                  "dayStart",
+                                  "dayEnd"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": ["pageId", "themeId", "overrides"],
                             "additionalProperties": false
                           }
+                        },
+                        "plan": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "rules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "always"
+                                              }
+                                            },
+                                            "required": ["type"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "time"
+                                              },
+                                              "from": {
+                                                "type": "string"
+                                              },
+                                              "to": {
+                                                "type": "string"
+                                              },
+                                              "days": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "number"
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "from", "to"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "daylight"
+                                              },
+                                              "phase": {
+                                                "type": "string",
+                                                "enum": ["day", "night"]
+                                              }
+                                            },
+                                            "required": ["type", "phase"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "season"
+                                              },
+                                              "season": {
+                                                "type": "string",
+                                                "enum": ["spring", "summer", "autumn", "winter"]
+                                              }
+                                            },
+                                            "required": ["type", "season"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "type": {
+                                                "type": "string",
+                                                "const": "sky"
+                                              },
+                                              "sky": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "clear",
+                                                    "cloudy",
+                                                    "fog",
+                                                    "rain",
+                                                    "snow",
+                                                    "thunderstorm"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": ["type", "sky"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "wallpapers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "asset": {
+                                              "type": "string"
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "enum": ["fill", "fit", "tile"]
+                                            },
+                                            "dim": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": ["asset", "position", "dim"],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "everyMinutes": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": ["when", "wallpapers"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string"
+                                        },
+                                        "position": {
+                                          "type": "string",
+                                          "enum": ["fill", "fit", "tile"]
+                                        },
+                                        "dim": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": ["asset", "position", "dim"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                },
+                                "hemisphere": {
+                                  "type": "string",
+                                  "enum": ["north", "south"]
+                                },
+                                "dayStart": {
+                                  "type": "string"
+                                },
+                                "dayEnd": {
+                                  "type": "string"
+                                },
+                                "weatherWidgetId": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "rules",
+                                "fallback",
+                                "timeZone",
+                                "hemisphere",
+                                "dayStart",
+                                "dayEnd"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "library": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false
+                          }
                         }
                       },
-                      "required": ["own", "activeThemeId", "themes", "pages"],
+                      "required": ["own", "activeThemeId", "themes", "pages", "plan", "library"],
                       "additionalProperties": false
                     },
                     "assets": {

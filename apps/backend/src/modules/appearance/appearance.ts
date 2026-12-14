@@ -5,20 +5,23 @@ import {
   APPEARANCE_KEY,
   DEFAULT_APPEARANCE,
   parseAppearance,
+  parseWallpaperPlan,
   resolveAppearance,
   settingsOf,
   themeExists,
   type Appearance,
   type AppearanceState,
   type AssetFacts,
+  type WallpaperPlan,
 } from '@homora/shared';
 import { readSetting, writeSetting } from '../../core/app-settings.js';
-import { assetFacts } from './asset-store.js';
+import { assetFacts, libraryEntries } from './asset-store.js';
 import { createPageAppearanceStore } from './page-appearance-store.js';
 import { createThemeStore } from './themes-store.js';
 
 const REVISION_KEY = 'appearance_revision';
 const ACTIVE_THEME_KEY = 'appearance_theme';
+const PLAN_KEY = 'appearance_wallpaper_plan';
 
 /**
  * Instance-wide appearance: the own look stored as one JSON value in `app_settings`, the themes and
@@ -57,6 +60,17 @@ export function createAppearance(sqlite: DatabaseSync) {
     return { id, average, width, height, bytes, originalBytes };
   }
 
+  /** The wallpaper schedule of the installation; a damaged one is ignored. */
+  function plan(): WallpaperPlan | null {
+    const value = readSetting(sqlite, PLAN_KEY);
+    if (value === undefined) return null;
+    try {
+      return parseWallpaperPlan(JSON.parse(value));
+    } catch {
+      return null;
+    }
+  }
+
   function state(): AppearanceState {
     const local = themes.list();
     const chosen = readSetting(sqlite, ACTIVE_THEME_KEY) ?? null;
@@ -65,6 +79,8 @@ export function createAppearance(sqlite: DatabaseSync) {
       activeThemeId: null,
       themes: local,
       pages: pages.list(),
+      plan: plan(),
+      library: libraryEntries(sqlite),
     };
     return {
       ...current,
@@ -91,10 +107,16 @@ export function createAppearance(sqlite: DatabaseSync) {
       else writeSetting(sqlite, ACTIVE_THEME_KEY, activeThemeId);
       touch();
     },
-    /** Back to the shipped look. Themes are kept, to be chosen again. */
+    /** Part of a save, which moves the revision itself. */
+    savePlan(next: WallpaperPlan | null) {
+      if (next) writeSetting(sqlite, PLAN_KEY, JSON.stringify(next));
+      else remove(PLAN_KEY);
+    },
+    /** Back to the shipped look. Themes and pictures are kept, to be chosen again. */
     reset() {
       remove(APPEARANCE_KEY);
       remove(ACTIVE_THEME_KEY);
+      remove(PLAN_KEY);
       touch();
     },
   };

@@ -47,6 +47,29 @@ No Estúdio de temas, **O que você está editando** também lista as suas pági
 
 A aparência da página vale no Resumo, em Serviços e no Modo TV. Configurações e as outras telas usam a da instalação. Renomear ou reordenar a página mantém a aparência; excluir a página a remove. Um salvamento que deixaria uma página difícil de ler é recusado e nomeia a página; se uma página ficar ilegível por outro caminho, ela mostra a aparência da instalação até ser corrigida. O CSS personalizado nunca é por página.
 
+## Papéis de parede e agenda
+
+**Configurações → Aparência → Papéis de parede e agenda** guarda uma biblioteca de imagens e troca o fundo sozinho. Adicione arquivos JPEG, PNG ou WebP (até 2 MB cada), dê nomes, reordene e veja onde cada um é usado. Uma imagem mostrada por uma aparência, tema, página ou agenda não pode ser excluída. O fundo que você já tinha está na biblioteca. O Estúdio de temas também escolhe dela.
+
+Uma agenda é uma lista ordenada de regras; **vale a primeira que se aplicar**. Há uma para a instalação e, se quiser, uma por página. Uma página sem agenda própria mantém a própria imagem, se tiver, e senão segue a instalação.
+
+| Regra          | Quando se aplica                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| Sempre         | a qualquer momento                                                                              |
+| Horário        | do início até pouco antes do fim, nos dias da semana escolhidos; pode atravessar a meia-noite   |
+| Dia ou noite   | pelas horas de luz que você define, ou por uma leitura atual do clima que diga se é dia         |
+| Estação do ano | estações meteorológicas (começam em 1º de março, junho, setembro e dezembro), no seu hemisfério |
+| Clima          | céu limpo, nublado, nevoeiro, chuva, neve ou tempestade                                         |
+
+Uma regra pode alternar até 10 imagens, no máximo a cada 5 minutos. Quando nenhuma regra se aplica, aparece a imagem reserva escolhida, ou o fundo da própria aparência. O editor diz qual regra vale agora, por quê e quando é a próxima troca prevista.
+
+- **Horário:** as regras seguem o relógio do aparelho que as mostra ou um fuso fixo, com horário de verão. Faixas de horário duram pelo menos 5 minutos.
+- **Clima:** o Homora não faz nenhuma requisição nova nem pede localização. Ele usa o que um widget de clima já consultou na última hora; mantenha esse widget numa página aberta. Sem leitura recente, as regras de clima são ignoradas. As leituras não sobrevivem a um reinício do servidor.
+- **Leitura:** cada imagem, inclusive a reserva, é verificada sobre a aparência ao salvar. Se uma mudança posterior de cores tornar uma imagem ilegível, ou se ela não carregar, aparece a próxima que funcionar.
+- As regras são avaliadas no navegador enquanto a tela está visível e retomadas logo após a suspensão. Não há animação entre imagens. O escurecimento do Modo TV continua independente.
+
+Agendas e imagens fazem parte do backup do banco, não da exportação de configuração nem dos arquivos de tema.
+
 Se o CSS personalizado dificultar o acesso à interface, use o modo seguro descrito no guia completo. Antes de alterar a aparência de uma instalação compartilhada, lembre-se de que configurações do servidor podem afetar outros dispositivos.
 
 [Leia o guia completo de aparência em inglês](/user-guide/appearance).

@@ -32,6 +32,7 @@ export const ERROR_MESSAGES = {
   'appearance-asset-missing': 'A picture this appearance uses is no longer available.',
   'theme-missing': 'This theme no longer exists.',
   'page-missing': 'This page no longer exists.',
+  'wallpaper-in-use': 'A theme, page or schedule still uses that wallpaper.',
   'theme-name': 'Another theme already has this name.',
   'theme-limit': 'The catalog is full. Delete a theme first.',
   'theme-file-invalid': 'This file is not a valid Homora theme.',

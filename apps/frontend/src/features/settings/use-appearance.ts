@@ -7,6 +7,7 @@ import {
   type Personalization,
 } from '@homora/shared';
 import { applyAppearance, sameAppearance } from './appearance';
+import { resetWallpaperRuntime, scheduledLook } from './wallpaper-runtime';
 import { appearance as appearanceRoutes, type AppearanceView } from '@homora/contracts';
 import { isRecord } from '@homora/utils';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
@@ -42,8 +43,9 @@ const getState = () => state;
 /** The page on screen may have a look of its own. */
 function paint() {
   const scope = appearanceScope();
-  const look = scope === null ? undefined : state.personalization.pages?.[scope];
-  applyAppearance(look ?? state.appearance);
+  const look =
+    (scope === null ? undefined : state.personalization.pages?.[scope]) ?? state.appearance;
+  applyAppearance(scheduledLook(look, state.personalization.wallpapers, scope, paint));
 }
 subscribeAppearanceScope(paint);
 
@@ -96,6 +98,12 @@ async function refresh() {
   }
 }
 
+/** Reads the saved look again now, after another editor changed what it is made of. */
+export async function reloadAppearance() {
+  readAt = 0;
+  await refresh();
+}
+
 export type SaveResult =
   | { ok: true }
   | { ok: false; message: string; problems?: ContrastProblem[] };
@@ -132,6 +140,7 @@ export function resetAppearanceStore() {
   state = INITIAL;
   loading = false;
   readAt = 0;
+  resetWallpaperRuntime();
   applyAppearance(DEFAULT_APPEARANCE);
 }
 

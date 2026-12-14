@@ -87,6 +87,41 @@ installation's look. Renaming or reordering a page keeps its look; deleting it r
 page hard to read is refused and names the page; should a page become unreadable otherwise, it shows the
 installation look until you fix it. Custom CSS is never per page.
 
+## Wallpapers and schedules
+
+**Settings → Appearance → Wallpapers and schedules** keeps a library of pictures and changes the background by
+itself. Add JPEG, PNG or WebP files (up to 2 MB each), name and reorder them, and see where each one is used. A
+picture that a look, theme, page or schedule shows cannot be deleted. The background you already had is in the
+library. The Theme Studio can pick from it too.
+
+A schedule is an ordered list of rules; **the first rule that applies wins**. There is one for the installation and,
+if you want, one per page. A page without its own schedule keeps its own picture if it has one, and otherwise
+follows the installation.
+
+| Rule         | Applies                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| Always       | at any time                                                                                           |
+| Time of day  | from the start time until just before the end time, on the weekdays you choose; it may cross midnight |
+| Day or night | by the daylight hours you set, or by a current weather reading that says whether it is day            |
+| Season       | meteorological seasons (starting 1 March, June, September, December), in your hemisphere              |
+| Weather      | clear, cloudy, fog, rain, snow or thunderstorm                                                        |
+
+A rule can rotate through up to 10 pictures, changing every 5 minutes at the fastest. When no rule applies, the
+schedule shows the fallback picture you chose, or the background of the look. The editor says which rule wins now,
+why and when the next change is expected.
+
+- **Time:** rules follow the clock of the device that shows them, or one fixed time zone, including daylight saving.
+  Time windows last at least 5 minutes.
+- **Weather:** Homora makes no new request and asks for no location. It uses what a weather widget already fetched
+  in the last hour, so keep that widget on a page you have open. Without a fresh reading, weather rules are skipped.
+  Readings are not kept across a server restart.
+- **Readability:** each picture, including the fallback, is checked over the look when you save. If a later color
+  change makes a picture unreadable, or it fails to load, the next one that works is shown.
+- Rules are evaluated in the browser while the screen is visible, and caught up at once after sleep. There is no
+  animation between pictures. TV mode dimming stays separate.
+
+Schedules and pictures are part of the database backup, not of configuration export or theme files.
+
 ## The look shared by all devices
 
 Under **Look for all devices**:
@@ -108,6 +143,7 @@ colors (online, degraded, offline, maintenance) must reach 4.5:1 on cards and 3:
 - The server removes metadata, applies the EXIF rotation, resizes to at most 1920 px and stores a WebP next to the
   database (`<database>.background`), and computes the minimum dimming that keeps text readable.
 - `pnpm backup` includes it; see [Import, export and backup](import-export-backup.md). Phones cannot upload or edit it.
+- It also appears in the [wallpaper library](#wallpapers-and-schedules).
 
 ## Custom CSS
 

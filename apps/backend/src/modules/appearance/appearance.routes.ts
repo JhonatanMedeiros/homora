@@ -9,7 +9,10 @@ import {
   contrastProblems,
   pageLooks,
   parseAppearance,
+  wallpaperSchedules,
   type Appearance,
+  type AppearanceState,
+  type ObservedWeather,
   type Personalization,
 } from '@homora/shared';
 import type { createAuth } from '../auth/index.js';
@@ -20,6 +23,28 @@ import { ImageRejected, processBackgroundImage, type BackgroundStore } from './b
 import { acceptImageBytes } from './image-upload.js';
 
 type Auth = ReturnType<typeof createAuth>;
+
+/** Reads what a weather widget already fetched; it never calls a provider. */
+export type WeatherReading = (widgetId: number) => ObservedWeather | null;
+
+/** The schedules a screen runs, with the readings of the weather widgets they name. */
+function schedules(
+  state: AppearanceState,
+  lookup: AppearanceStore['lookup'],
+  read?: WeatherReading,
+) {
+  const wallpapers = wallpaperSchedules(state, lookup);
+  if (!wallpapers || !read) return wallpapers;
+  const plans = [wallpapers.plan, ...Object.values(wallpapers.pages ?? {})];
+  const readings = plans.flatMap((plan) => {
+    const id = plan?.weatherWidgetId;
+    const reading = id === undefined ? null : read(id);
+    return reading ? [[String(id), reading] as const] : [];
+  });
+  return readings.length > 0
+    ? { ...wallpapers, weather: Object.fromEntries(readings) }
+    : wallpapers;
+}
 
 const summary = (a: Appearance) =>
   `accent:${a.accent === 'custom' ? a.customAccent : a.accent} background:${a.image ? 'image' : a.background} opacity:${a.cardOpacity} blur:${a.blur ? 'on' : 'off'}`;
@@ -41,6 +66,7 @@ export function registerAppearanceRoutes(
   audit: AuditLog,
   background?: BackgroundStore,
   assets?: AssetStore,
+  weather?: WeatherReading,
 ) {
   const actor = async (headers: Parameters<Auth['session']>[0]) => {
     const session = await auth.session(headers);
@@ -59,6 +85,8 @@ export function registerAppearanceRoutes(
         name === undefined ? { id: activeThemeId } : { id: activeThemeId, name };
     }
     if (Object.keys(looks).length > 0) personalization.pages = looks;
+    const wallpapers = schedules(state, appearance.lookup, weather);
+    if (wallpapers) personalization.wallpapers = wallpapers;
     const current = { appearance: appearance.effective() };
     return Object.keys(personalization).length > 0 ? { ...current, personalization } : current;
   };

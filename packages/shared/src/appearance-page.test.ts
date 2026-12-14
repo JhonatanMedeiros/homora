@@ -19,6 +19,8 @@ const start: AppearanceState = {
   activeThemeId: null,
   themes: [{ id: DESK, name: 'Desk', settings: COOL }],
   pages: [],
+  plan: null,
+  library: [],
 };
 const apply = (state: AppearanceState, ...operations: AppearanceOperation[]) => {
   const next = applyOperations(state, operations);

@@ -17,6 +17,7 @@ import {
 } from '@homora/shared';
 
 const imageUrl = (name: string) => `/api/appearance/background/${name}`;
+export const wallpaperUrl = (asset: string) => imageUrl(`${asset}.webp`);
 
 /** CSS custom properties consumed by the frontend appearance stylesheet. */
 export type AppearanceTokens = {

@@ -25,7 +25,14 @@ function applied({ operations }: AppearanceChanges) {
 function mockServer() {
   stored = {
     revision: 1,
-    state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [], pages: [] },
+    state: {
+      own: DEFAULT_THEME_SETTINGS,
+      activeThemeId: null,
+      themes: [],
+      pages: [],
+      plan: null,
+      library: [],
+    },
     assets: [],
     themesWithCss: [],
   };

@@ -4,12 +4,14 @@ import {
   IMAGE_DIM_STEP,
   IMAGE_POSITIONS,
   type ImagePosition,
+  type LibraryEntry,
   type WallpaperChoice,
 } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Slider } from '@homora/ui/slider';
 import { Spinner } from '@homora/ui/spinner';
 import { SettingRow } from '@/components/setting-row';
+import { LibraryPicker } from '../wallpapers/library-picker';
 import { t, type MessageKey } from '@/i18n';
 import { Segmented } from '../segmented';
 
@@ -17,11 +19,15 @@ import { Segmented } from '../segmented';
 export function StudioWallpaperControls({
   wallpaper,
   uploading,
+  library,
+  onChoose,
   onUpload,
   onChange,
 }: {
   wallpaper: WallpaperChoice | null;
   uploading: boolean;
+  library: readonly LibraryEntry[];
+  onChoose: (asset: string) => void;
   onUpload: (file: File) => void;
   onChange: (wallpaper: WallpaperChoice | null, tag?: string) => void;
 }) {
@@ -74,6 +80,9 @@ export function StudioWallpaperControls({
           )}
         </div>
       </SettingRow>
+      {library.length > 0 && (
+        <LibraryPicker library={library} value={wallpaper?.asset ?? ''} onChoose={onChoose} />
+      )}
       {wallpaper && (
         <>
           <SettingRow label={t('appearance.imageDim')} description={t('appearance.imageDimHint')}>

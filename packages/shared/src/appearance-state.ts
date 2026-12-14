@@ -20,6 +20,8 @@ import {
   type ThemeSettings,
 } from './appearance-theme.js';
 import { applyOverrides, type PageAppearance, type PageLooks } from './appearance-page.js';
+import { planChoices, type WallpaperPlan } from './appearance-wallpaper-plan.js';
+import type { ObservedWeather } from './appearance-wallpaper-schedule.js';
 
 export * from './appearance-operations.js';
 
@@ -45,6 +47,8 @@ export type AppearanceChanges = { revision: number; operations: AppearanceOperat
 export type AppearanceIssue = {
   themeId: string | null;
   pageId?: number;
+  /** A picture of the wallpaper schedule, not of the look itself. */
+  schedule?: true;
   problems: ContrastProblem[];
 };
 
@@ -115,6 +119,9 @@ export function pageLooks(state: AppearanceState, assets: AssetLookup): PageLook
   return looks;
 }
 
+const plansOf = (state: AppearanceState): WallpaperPlan[] =>
+  [state.plan, ...state.pages.map((page) => page.plan)].flatMap((plan) => plan ?? []);
+
 /** The pictures a state refers to. */
 export const referencedAssets = (state: AppearanceState): string[] => [
   ...new Set(
@@ -122,9 +129,51 @@ export const referencedAssets = (state: AppearanceState): string[] => [
       state.own,
       ...state.themes.map((theme) => theme.settings),
       ...state.pages.map((page) => page.overrides),
-    ].flatMap((settings) => (settings.wallpaper ? [settings.wallpaper.asset] : [])),
+    ]
+      .flatMap((settings) => (settings.wallpaper ? [settings.wallpaper] : []))
+      .concat(plansOf(state).flatMap((plan) => planChoices(plan)))
+      .map((choice) => choice.asset),
   ),
 ];
+
+/** A picture dropped from the library that a look or a schedule still shows. */
+export function removesUsedWallpaper(before: AppearanceState, after: AppearanceState) {
+  const kept = new Set(after.library.map((entry) => entry.id));
+  const used = new Set(referencedAssets(after));
+  return before.library.some((entry) => !kept.has(entry.id) && used.has(entry.id));
+}
+
+/** The first unreadable picture a schedule would show over a look. */
+function scheduleProblems(settings: ThemeSettings, plan: WallpaperPlan, assets: AssetLookup) {
+  for (const wallpaper of planChoices(plan)) {
+    const problems = contrastProblems(appearanceOf({ ...settings, wallpaper }, assets));
+    if (problems.length > 0) return problems;
+  }
+  return [];
+}
+
+/** Every candidate of a changed schedule is judged on the look it would be shown over. */
+function changedScheduleIssues(
+  before: AppearanceState,
+  after: AppearanceState,
+  assets: AssetLookup,
+): AppearanceIssue[] {
+  const schedules = [
+    { pageId: undefined, plan: after.plan, previous: before.plan, settings: activeSettings(after) },
+    ...after.pages.map((page) => ({
+      pageId: page.pageId,
+      plan: page.plan,
+      previous: before.pages.find((current) => current.pageId === page.pageId)?.plan,
+      settings: pageSettings(after, page),
+    })),
+  ];
+  return schedules.flatMap(({ pageId, plan, previous, settings }) => {
+    if (!plan || JSON.stringify(plan) === JSON.stringify(previous)) return [];
+    const problems = scheduleProblems(settings, plan, assets);
+    if (problems.length === 0) return [];
+    return [{ themeId: null, ...(pageId ? { pageId } : {}), schedule: true as const, problems }];
+  });
+}
 
 /**
  * What a change would leave unreadable. Only what the change touches is checked, so a look saved
@@ -163,7 +212,53 @@ export function stateProblems(
       appearanceOf(pageSettings(before, previous ?? { themeId: null, overrides: {} }), assets),
     );
   }
-  return issues;
+  return [...issues, ...changedScheduleIssues(before, after, assets)];
+}
+
+/** What a screen needs to run the schedules itself; it never carries a location. */
+export type WallpaperSchedules = {
+  plan?: WallpaperPlan;
+  /** Pages with a schedule of their own, or with none because they have their own picture. */
+  pages?: Record<string, WallpaperPlan | null>;
+  /** The measured facts of the pictures the schedules name. */
+  assets: AssetFacts[];
+  /** The current readings of the weather widgets the schedules name, by widget id. */
+  weather?: Record<string, ObservedWeather>;
+};
+
+/** A picture a page or its theme chose stands against the schedule of the installation. */
+function hasOwnPicture(state: AppearanceState, page: PageAppearance) {
+  if (page.overrides.wallpaper !== undefined) return true;
+  const themed = themeSettingsById(state, page.themeId)?.wallpaper;
+  return !!themed && JSON.stringify(themed) !== JSON.stringify(activeSettings(state).wallpaper);
+}
+
+export function wallpaperSchedules(
+  state: AppearanceState,
+  assets: AssetLookup,
+): WallpaperSchedules | undefined {
+  const plans = plansOf(state);
+  if (plans.length === 0) return undefined;
+  const pages: Record<string, WallpaperPlan | null> = {};
+  for (const page of state.pages)
+    if (page.plan) pages[page.pageId] = page.plan;
+    else if (state.plan && hasOwnPicture(state, page)) pages[page.pageId] = null;
+  const ids = new Set(plans.flatMap((plan) => planChoices(plan).map((choice) => choice.asset)));
+  return {
+    ...(state.plan ? { plan: state.plan } : {}),
+    ...(Object.keys(pages).length > 0 ? { pages } : {}),
+    assets: [...ids].flatMap((id) => assets(id) ?? []),
+  };
+}
+
+/** The schedule a screen runs: the page's own, or else the installation's. */
+export function scheduleFor(
+  schedules: WallpaperSchedules | undefined,
+  pageId: number | null,
+): WallpaperPlan | undefined {
+  if (pageId !== null && schedules?.pages && Object.hasOwn(schedules.pages, pageId))
+    return schedules.pages[pageId] ?? undefined;
+  return schedules?.plan;
 }
 
 /** What a screen needs besides the look itself; absent while nothing was personalized. */
@@ -172,4 +267,5 @@ export type Personalization = {
   activeTheme?: { id: string; name?: string };
   /** The looks of the pages that differ, by page id. */
   pages?: PageLooks;
+  wallpapers?: WallpaperSchedules;
 };

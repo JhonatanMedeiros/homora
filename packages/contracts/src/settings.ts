@@ -103,6 +103,7 @@ export const appearance = {
       'appearance-contrast',
       'appearance-stale',
       'appearance-asset-missing',
+      'wallpaper-in-use',
       'theme-missing',
       'theme-name',
       'theme-limit',

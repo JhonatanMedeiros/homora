@@ -18,6 +18,7 @@ const REFUSALS = {
   'theme-name': [409, 'theme-name'],
   'theme-limit': [409, 'theme-limit'],
   'page-missing': [404, 'page-missing'],
+  'wallpaper-in-use': [409, 'wallpaper-in-use'],
 } as const;
 
 /** The Theme Studio API. Like the rest of the appearance it has no MCP tool or agent scope. */
@@ -28,7 +29,7 @@ export function registerStudioRoutes(
   audit: AuditLog,
   assets?: AssetStore,
 ) {
-  registerRoute(app, routes.studio, () => studio.view());
+  registerRoute(app, routes.studio, () => studio.open());
 
   registerRoute(app, routes.changes, async ({ body, request, reply }) => {
     const changes = parseAppearanceChanges(body);

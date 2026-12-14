@@ -17,6 +17,8 @@ import {
   type PageAppearance,
   type PageOverrides,
 } from './appearance-page.js';
+import { parseWallpaperPlan, type WallpaperPlan } from './appearance-wallpaper-plan.js';
+import { parseLibrary, type LibraryEntry } from './appearance-wallpaper-library.js';
 
 export type AppearanceState = {
   /** The installation's own look, used while no theme is chosen. */
@@ -27,6 +29,10 @@ export type AppearanceState = {
   themes: Theme[];
   /** Only the pages that do not simply follow the installation. */
   pages: PageAppearance[];
+  /** The wallpaper schedule of the installation. */
+  plan: WallpaperPlan | null;
+  /** The pictures kept for reuse, in the chosen order. */
+  library: LibraryEntry[];
 };
 
 export type AppearanceOperation =
@@ -45,7 +51,11 @@ export type AppearanceOperation =
   | { type: 'update-theme'; id: string; name: string; settings: ThemeSettings }
   | { type: 'delete-theme'; id: string; replacement: string | null }
   /** Without a theme and without overrides, the page follows the installation again. */
-  | { type: 'set-page'; pageId: number; themeId: string | null; overrides: PageOverrides };
+  | { type: 'set-page'; pageId: number; themeId: string | null; overrides: PageOverrides }
+  /** The schedule of the installation, or of one page; null removes it. */
+  | { type: 'set-wallpaper-plan'; pageId: number | null; plan: WallpaperPlan | null }
+  /** The whole library in its new order; a picture left out is deleted. */
+  | { type: 'set-library'; entries: LibraryEntry[] };
 
 export type OperationRefusal = 'theme-missing' | 'theme-name' | 'theme-limit' | 'page-missing';
 
@@ -107,6 +117,19 @@ const PARSERS: Record<AppearanceOperation['type'], Parser> = {
     if (!isPageId(pageId) || (themeId !== null && !themeReference(themeId))) return null;
     return { type: 'set-page', pageId, themeId, overrides };
   },
+  'set-wallpaper-plan': (input) => {
+    const { pageId } = input;
+    if (!onlyKeys(input, ['type', 'pageId', 'plan'])) return null;
+    if (pageId !== null && !isPageId(pageId)) return null;
+    const plan = input.plan === null ? null : parseWallpaperPlan(input.plan);
+    return input.plan !== null && !plan ? null : { type: 'set-wallpaper-plan', pageId, plan };
+  },
+  'set-library': (input) => {
+    const entries = parseLibrary(input.entries);
+    return entries && onlyKeys(input, ['type', 'entries'])
+      ? { type: 'set-library', entries }
+      : null;
+  },
 };
 
 export function parseOperation(input: unknown): AppearanceOperation | null {
@@ -166,9 +189,23 @@ export function applyOperation(state: AppearanceState, operation: AppearanceOper
     case 'set-page': {
       const { pageId, themeId, overrides } = operation;
       if (themeId !== null && !themeExists(state, themeId)) return 'theme-missing';
-      const page = { pageId, themeId, overrides };
-      const others = state.pages.filter((current) => current.pageId !== pageId);
-      return { ...state, pages: isInherited(page) ? others : [...others, page] };
+      const plan = state.pages.find((current) => current.pageId === pageId)?.plan;
+      return withPage(state, { pageId, themeId, overrides, ...(plan ? { plan } : {}) });
     }
+    case 'set-wallpaper-plan': {
+      const { pageId, plan } = operation;
+      if (pageId === null) return { ...state, plan };
+      const current = state.pages.find((page) => page.pageId === pageId);
+      const { themeId = null, overrides = {} } = current ?? {};
+      return withPage(state, { pageId, themeId, overrides, ...(plan ? { plan } : {}) });
+    }
+    case 'set-library':
+      return { ...state, library: operation.entries };
   }
+}
+
+/** The state with one page changed; a page that changes nothing is not kept. */
+function withPage(state: AppearanceState, page: PageAppearance): AppearanceState {
+  const others = state.pages.filter((current) => current.pageId !== page.pageId);
+  return { ...state, pages: isInherited(page) ? others : [...others, page] };
 }

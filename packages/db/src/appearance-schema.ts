@@ -18,6 +18,8 @@ export const appearanceAssets = sqliteTable('appearance_assets', {
   average: text('average').notNull(),
   /** Uploaded but not yet used by anything saved; removed when abandoned. */
   staged: integer('staged', { mode: 'boolean' }).notNull().default(false),
+  /** Place in the library; pictures never arranged come after those that were. */
+  position: integer('position'),
   createdAt: integer('created_at').notNull(),
 });
 
@@ -45,4 +47,6 @@ export const pageAppearances = sqliteTable('page_appearances', {
   themeId: text('theme_id'),
   /** Only the fields this page changes, as JSON; validated again on every read. */
   overrides: text('overrides').notNull().default('{}'),
+  /** The wallpaper schedule of the page as JSON; validated again on every read. */
+  plan: text('plan'),
 });

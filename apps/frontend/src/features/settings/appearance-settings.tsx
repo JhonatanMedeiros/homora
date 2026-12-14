@@ -3,11 +3,11 @@ import { t } from '@/i18n';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { AppearanceAdvancedSettings } from './appearance-advanced-settings';
 import { AppearanceColors } from './appearance-colors';
+import { AppearanceEntries } from './appearance-entries';
 import { AppearanceLoadFailed, ContrastProblems } from './appearance-notices';
 import { AppearancePreview } from './appearance-preview';
 import { AppearanceResetButton } from './appearance-reset-button';
 import { AppearanceSaveBar } from './appearance-save-bar';
-import { StudioEntry } from './studio/studio-entry';
 import { useAppearanceEditor } from './use-appearance-editor';
 
 /** Accent, page background and card translucency, saved on the server for every device. */
@@ -54,7 +54,8 @@ export function AppearanceSettings() {
           }
         >
           <p className="p-4 text-sm text-muted-foreground">{t('appearance.intro')}</p>
-          {!isPlaygroundMode() && <StudioEntry />}
+          {/* The wider editors need the server, which the Playground only simulates in part. */}
+          {!isPlaygroundMode() && <AppearanceEntries />}
           {failed && <AppearanceLoadFailed />}
 
           <AppearanceColors
