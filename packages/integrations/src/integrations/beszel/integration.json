@@ -1,0 +1,8 @@
+{
+  "type": "beszel",
+  "order": 150,
+  "definition": "beszelDefinition",
+  "backend": "createBeszelRegistration",
+  "frontend": "createBeszelPresentation",
+  "translations": true
+}

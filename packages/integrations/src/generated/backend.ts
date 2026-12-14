@@ -11,6 +11,8 @@ import { healthchecksManifest as definition4 } from '../integrations/healthcheck
 import { createHealthchecksRegistration as factory4 } from '../integrations/healthchecks/registration.js';
 import { omadaDefinition as definition5 } from '../integrations/omada/definition.js';
 import { createOmadaRegistration as factory5 } from '../integrations/omada/registration.js';
+import { beszelDefinition as definition6 } from '../integrations/beszel/definition.js';
+import { createBeszelRegistration as factory6 } from '../integrations/beszel/registration.js';
 export const backendFactories = [
   { type: 'home-assistant', definition: definition0, create: factory0 },
   { type: 'coolify', definition: definition1, create: factory1 },
@@ -18,4 +20,5 @@ export const backendFactories = [
   { type: 'pi-hole', definition: definition3, create: factory3 },
   { type: 'healthchecks', definition: definition4, create: factory4 },
   { type: 'omada', definition: definition5, create: factory5 },
+  { type: 'beszel', definition: definition6, create: factory6 },
 ];

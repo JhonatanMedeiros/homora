@@ -1,0 +1,25 @@
+import type { en } from './messages.en.js';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'pageWidgets.widgetBeszelSummary': 'Sistemas do Beszel',
+  'pageWidgets.widgetBeszelSummaryDesc': 'Contagens de hosts e os sistemas que precisam de atenção',
+  'beszelSummary.limit': 'Sistemas na lista',
+  'beszelSummary.loading': 'Carregando sistemas…',
+  'beszelSummary.error': 'Não foi possível ler a conexão Beszel.',
+  'beszelSummary.connection': 'Escolha uma conexão Beszel.',
+  'beszelSummary.empty': 'Nenhum sistema informado.',
+  'beszelSummary.clear': 'Nenhum sistema precisa de atenção.',
+  'beszelSummary.staleReading': 'Exibindo a última leitura bem-sucedida.',
+  'beszelSummary.updated': 'Consultado em {time}',
+  'beszelSummary.systemUpdated': 'Atualizado em {time}',
+  'beszelSummary.more': 'Exibindo {shown} de {attention} sistemas que precisam de atenção',
+  'beszelSummary.cpu': 'CPU',
+  'beszelSummary.memory': 'Memória',
+  'beszelSummary.disk': 'Disco',
+  'beszelSummary.up': 'No ar',
+  'beszelSummary.down': 'Fora do ar',
+  'beszelSummary.paused': 'Pausado',
+  'beszelSummary.pending': 'Pendente',
+  'beszelSummary.stale': 'Desatualizado',
+  'beszelSummary.unknown': 'Desconhecido',
+};
