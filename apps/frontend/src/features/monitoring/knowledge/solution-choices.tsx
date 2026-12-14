@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { runbooks, type Resolution } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
-import { Checkbox } from '@homora/ui/checkbox';
 import { Field, FieldLabel } from '@homora/ui/field';
-import { Label } from '@homora/ui/label';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { SOLUTION_PARTS, type SolutionPart } from './solution-draft';
+import { CheckboxLabel } from '@/components/checkbox-label';
 
 export type SolutionChoice = { parts: SolutionPart[]; runbookId: number | null };
 
@@ -42,23 +41,19 @@ export function SolutionChoices({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">{t('knowledge.draft.copy')}</legend>
         {SOLUTION_PARTS.filter((part) => resolution[part]).map((part) => (
-          <div key={part} className="flex items-start gap-2">
-            <Checkbox
+          <div key={part} className="flex min-w-0 flex-col items-start">
+            <CheckboxLabel
               id={`copy-${part}`}
-              className="mt-0.5"
               checked={parts.includes(part)}
-              onCheckedChange={(checked) =>
-                setParts((now) =>
-                  checked === true ? [...now, part] : now.filter((item) => item !== part),
-                )
+              onChange={(checked) =>
+                setParts((now) => (checked ? [...now, part] : now.filter((item) => item !== part)))
               }
-            />
-            <div className="flex min-w-0 flex-col">
-              <Label htmlFor={`copy-${part}`}>{t(LABELS[part])}</Label>
-              <p className="line-clamp-3 text-sm break-words text-muted-foreground">
-                {resolution[part]}
-              </p>
-            </div>
+            >
+              {t(LABELS[part])}
+            </CheckboxLabel>
+            <p className="line-clamp-3 pl-6 text-sm break-words text-muted-foreground">
+              {resolution[part]}
+            </p>
           </div>
         ))}
       </fieldset>

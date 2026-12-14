@@ -1,7 +1,7 @@
 import type { Insights } from '@homora/contracts';
 import { t } from '@/i18n';
 import { reasonText } from '@/lib/failure-text';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { incidentPath } from './paths';
 import { Section } from './section';
 
@@ -26,7 +26,7 @@ export function InsightRecurring({ items }: { items: Insights['recurring'] }) {
               })}
             </span>
             <KnowledgeLink
-              className="underline"
+              className={TEXT_LINK}
               to={incidentPath(item.latestIncidentId)}
               aria-label={t('knowledge.insights.latestFor', { name: item.monitorName })}
             >

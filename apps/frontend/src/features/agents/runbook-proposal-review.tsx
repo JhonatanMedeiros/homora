@@ -20,7 +20,11 @@ export function RunbookProposalReview({ diff }: { diff: Diff }) {
   const revises = proposed?.op === 'revise';
   return (
     <div className="flex flex-col gap-3">
-      <p>{t(revises ? 'proposal.runbook.revise' : 'proposal.runbook.create')}</p>
+      <p className="break-words">
+        {revises
+          ? t('proposal.runbook.revise', { title: current.content?.title ?? '' })
+          : t('proposal.runbook.create')}
+      </p>
       <p className="rounded-md border p-3">{t('proposal.runbook.note')}</p>
       <section className="flex flex-col gap-1">
         <p className="font-semibold">{t('proposal.runbook.monitors')}</p>

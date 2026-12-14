@@ -222,7 +222,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'agents.addCardHint': 'Escolha o que ele pode ver e sugerir.',
   'proposal.managed.runbook': 'Procedimento',
   'proposal.runbook.create': 'Um novo procedimento.',
-  'proposal.runbook.revise': 'Uma nova revisão de um procedimento existente.',
+  'proposal.runbook.revise': 'Uma nova revisão do procedimento “{title}”.',
   'proposal.runbook.note':
     'Leia os passos antes de aprovar: este texto foi escrito por um agente. Aprovar apenas salva; nada é executado.',
   'proposal.runbook.monitors': 'Monitores aos quais se aplica',

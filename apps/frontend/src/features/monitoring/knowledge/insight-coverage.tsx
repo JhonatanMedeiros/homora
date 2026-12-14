@@ -1,6 +1,6 @@
 import type { Insights } from '@homora/contracts';
 import { t } from '@/i18n';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { memoryPath } from './paths';
 import { Section } from './section';
 
@@ -27,7 +27,7 @@ export function InsightCoverage({ data, filter }: { data: Insights; filter: stri
           </div>
         ))}
       </dl>
-      <KnowledgeLink className="self-start text-sm underline" to={`${memoryPath}?${filter}`}>
+      <KnowledgeLink className={`self-start text-sm ${TEXT_LINK}`} to={`${memoryPath}?${filter}`}>
         {t('knowledge.insights.openRecords')}
       </KnowledgeLink>
     </Section>

@@ -223,7 +223,7 @@ export const en = {
   'agents.addCardHint': 'Choose what it can see and suggest.',
   'proposal.managed.runbook': 'Runbook',
   'proposal.runbook.create': 'A new runbook.',
-  'proposal.runbook.revise': 'A new revision of an existing runbook.',
+  'proposal.runbook.revise': 'A new revision of the runbook “{title}”.',
   'proposal.runbook.note':
     'Read the steps before approving: this text was written by an agent. Approving only saves it; nothing is executed.',
   'proposal.runbook.monitors': 'Monitors it applies to',

@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { Run } from '@homora/contracts';
 import { PageHeader } from '@/components/page-header';
 import { formatShortDateTime, t } from '@/i18n';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { authorName } from './labels';
 import { incidentPath, runbookPath } from './paths';
 import { RunState } from './run-item';
@@ -24,11 +24,11 @@ export function RunHeader({ run }: { run: Run }) {
         </span>
       </div>
       <div className="flex flex-wrap gap-4 text-sm">
-        <Link className="underline" to={runbookPath(run.runbookId)}>
+        <Link className={TEXT_LINK} to={runbookPath(run.runbookId)}>
           {t('knowledge.run.openRunbook')}
         </Link>
         {run.incident && (
-          <KnowledgeLink className="underline" to={incidentPath(run.incident.incidentId)}>
+          <KnowledgeLink className={TEXT_LINK} to={incidentPath(run.incident.incidentId)}>
             {t('knowledge.incidentTitle', { name: run.incident.monitorName })}
           </KnowledgeLink>
         )}

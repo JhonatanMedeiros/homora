@@ -1,7 +1,7 @@
 import type { Insights } from '@homora/contracts';
 import { RUN_RESULTS } from '@homora/shared';
 import { t } from '@/i18n';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { activityPath, runbookPath } from './paths';
 import { Section } from './section';
 
@@ -20,7 +20,7 @@ export function InsightRuns({ data }: { data: Insights }) {
       <ul className="flex flex-col divide-y">
         {data.runbookUsage.map((item) => (
           <li key={item.runbookId} className="flex flex-col gap-1 py-2 text-sm">
-            <KnowledgeLink className="self-start underline" to={runbookPath(item.runbookId)}>
+            <KnowledgeLink className={`self-start ${TEXT_LINK}`} to={runbookPath(item.runbookId)}>
               {item.title}
             </KnowledgeLink>
             <span className="text-muted-foreground">
@@ -29,7 +29,7 @@ export function InsightRuns({ data }: { data: Insights }) {
           </li>
         ))}
       </ul>
-      <KnowledgeLink className="self-start text-sm underline" to={activityPath}>
+      <KnowledgeLink className={`self-start text-sm ${TEXT_LINK}`} to={activityPath}>
         {t('knowledge.insights.openRuns')}
       </KnowledgeLink>
     </Section>

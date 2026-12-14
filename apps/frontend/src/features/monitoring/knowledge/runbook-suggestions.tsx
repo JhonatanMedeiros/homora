@@ -2,7 +2,7 @@ import { runbooks, type RunbookSuggestion } from '@homora/contracts';
 import { Badge } from '@homora/ui/badge';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { runbookPath } from './paths';
 import { QueryState } from './query-state';
 import { StartChecklist } from './start-checklist';
@@ -12,7 +12,7 @@ function Suggestion({ item, incidentId }: { item: RunbookSuggestion; incidentId:
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2">
       <div className="flex min-w-0 flex-col gap-1">
-        <KnowledgeLink to={runbookPath(runbook.id)} className="text-sm break-words underline">
+        <KnowledgeLink to={runbookPath(runbook.id)} className={`text-sm ${TEXT_LINK}`}>
           {runbook.title}
         </KnowledgeLink>
         <div className="flex flex-wrap gap-1">

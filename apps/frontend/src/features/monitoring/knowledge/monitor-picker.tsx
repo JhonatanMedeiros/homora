@@ -1,8 +1,7 @@
 import { knowledge } from '@homora/contracts';
-import { Checkbox } from '@homora/ui/checkbox';
-import { Label } from '@homora/ui/label';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
+import { CheckboxLabel } from '@/components/checkbox-label';
 
 /** The services and probes a runbook is about. */
 export function MonitorPicker({
@@ -24,19 +23,16 @@ export function MonitorPicker({
         {monitors.map((monitor) => {
           const id = monitor.id!;
           return (
-            <li key={id} className="flex items-center gap-2">
-              <Checkbox
+            <li key={id} className="flex items-center">
+              <CheckboxLabel
                 id={`bind-${id}`}
                 checked={selected.includes(id)}
-                onCheckedChange={(checked) =>
-                  onChange(
-                    checked === true ? [...selected, id] : selected.filter((item) => item !== id),
-                  )
+                onChange={(checked) =>
+                  onChange(checked ? [...selected, id] : selected.filter((item) => item !== id))
                 }
-              />
-              <Label htmlFor={`bind-${id}`} className="min-w-0 break-words">
+              >
                 {monitor.name}
-              </Label>
+              </CheckboxLabel>
             </li>
           );
         })}

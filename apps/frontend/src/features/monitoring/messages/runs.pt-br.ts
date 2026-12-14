@@ -16,6 +16,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'knowledge.run.resumeFor': 'Continuar a lista de {title}, iniciada em {time}',
   'knowledge.run.openFor': 'Abrir a lista de {title}, iniciada em {time}',
   'knowledge.run.none': 'Nenhuma execução ainda.',
+  'knowledge.run.usage_one': 'Executado {count} vez, a última em {time}.',
   'knowledge.run.usage': 'Executado {count} vezes, a última em {time}.',
   'knowledge.run.pick': 'Buscar um procedimento para seguir',
   'knowledge.run.stepNote': 'Nota sobre {step} (privada)',

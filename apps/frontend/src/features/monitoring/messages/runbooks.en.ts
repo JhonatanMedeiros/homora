@@ -16,12 +16,15 @@ export const en = {
   'knowledge.runbook.archived': 'Archived',
   'knowledge.runbook.revision': 'Revision {revision}',
   'knowledge.runbook.copyReference': 'Copy internal link',
+  'knowledge.runbook.stepCount_one': '{count} step',
   'knowledge.runbook.stepCount': '{count} steps',
   'knowledge.runbook.openFor': 'Open the runbook {title}',
   'knowledge.runbook.deleteTitle': 'Delete this runbook?',
   'knowledge.runbook.deleteConfirm':
     'Its text, revisions and monitor links are removed for good. Archive it instead to keep them. Exports, backups and agent proposals saved before keep their copies.',
   'knowledge.runbook.deleted': 'Runbook deleted.',
+  'knowledge.runbook.keptByRuns_one':
+    'It has {count} checklist run, so it cannot be deleted. Archive it, or delete that run first.',
   'knowledge.runbook.keptByRuns':
     'It has {count} checklist runs, so it cannot be deleted. Archive it, or delete those runs first.',
   'knowledge.runbook.keptByLinks':

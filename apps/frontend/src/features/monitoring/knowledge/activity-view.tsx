@@ -1,7 +1,7 @@
 import { knowledgeInsights, type KnowledgeChange } from '@homora/contracts';
 import { formatShortDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { authorName } from './labels';
 import { resolutionPath, runbookPath } from './paths';
 import { QueryState } from './query-state';
@@ -13,7 +13,7 @@ function Change({ change }: { change: KnowledgeChange }) {
   return (
     <li className="flex flex-col gap-1 py-2 text-sm">
       <KnowledgeLink
-        className="self-start break-words underline"
+        className={`self-start ${TEXT_LINK}`}
         to={solution ? resolutionPath(change.id) : runbookPath(change.id)}
       >
         {solution

@@ -18,12 +18,15 @@ export const ptBR: Record<keyof typeof en, string> = {
   'knowledge.runbook.archived': 'Arquivado',
   'knowledge.runbook.revision': 'Revisão {revision}',
   'knowledge.runbook.copyReference': 'Copiar link interno',
+  'knowledge.runbook.stepCount_one': '{count} etapa',
   'knowledge.runbook.stepCount': '{count} etapas',
   'knowledge.runbook.openFor': 'Abrir o procedimento {title}',
   'knowledge.runbook.deleteTitle': 'Excluir este procedimento?',
   'knowledge.runbook.deleteConfirm':
     'O texto, as revisões e os vínculos com monitores são removidos de vez. Arquive para mantê-los. Exportações, backups e propostas de agentes já salvos mantêm suas cópias.',
   'knowledge.runbook.deleted': 'Procedimento excluído.',
+  'knowledge.runbook.keptByRuns_one':
+    'Há {count} execução de lista de verificação, por isso não pode ser excluído. Arquive-o ou exclua a execução antes.',
   'knowledge.runbook.keptByRuns':
     'Há {count} execuções de lista de verificação, por isso não pode ser excluído. Arquive-o ou exclua as execuções antes.',
   'knowledge.runbook.keptByLinks':

@@ -5,7 +5,7 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { runbookPath } from './paths';
 import { StartChecklist } from './start-checklist';
 
@@ -34,10 +34,7 @@ export function RunbookPicker({ incidentId }: { incidentId: number }) {
       <ul className="flex flex-col divide-y">
         {items.map((runbook) => (
           <li key={runbook.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <KnowledgeLink
-              to={runbookPath(runbook.id)}
-              className="min-w-0 text-sm break-words underline"
-            >
+            <KnowledgeLink to={runbookPath(runbook.id)} className={`min-w-0 text-sm ${TEXT_LINK}`}>
               {runbook.title}
             </KnowledgeLink>
             <StartChecklist runbookId={runbook.id} incidentId={incidentId} title={runbook.title} />

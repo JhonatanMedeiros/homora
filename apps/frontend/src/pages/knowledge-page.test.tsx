@@ -401,7 +401,7 @@ it('shows insights with sample sizes and links to the records behind them', asyn
   expect(await screen.findByText(/1 of 4 resolved have a solution \(25%\)/)).toBeTruthy();
   expect(screen.getByText('No resolved incident in this period')).toBeTruthy();
   expect(screen.getByText('No incident to measure')).toBeTruthy();
-  expect(screen.getByText(/10 ?min.*1 incidents/)).toBeTruthy();
+  expect(screen.getByText(/10 ?min.*1 incident$/)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Open these records' }).getAttribute('href')).toContain(
     '/manage/knowledge/memory?days=30',
   );

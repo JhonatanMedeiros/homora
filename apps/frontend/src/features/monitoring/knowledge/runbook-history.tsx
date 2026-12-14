@@ -2,7 +2,7 @@ import { runbooks } from '@homora/contracts';
 import { formatShortDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { ContentChanges } from './content-changes';
-import { KnowledgeLink } from './knowledge-link';
+import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { authorName } from './labels';
 import { resolutionPath } from './paths';
 import { QueryState } from './query-state';
@@ -19,7 +19,7 @@ export function RunbookHistory({ runbookId }: { runbookId: number }) {
         {revisions.map((entry, index) => (
           <li key={entry.revision} className="py-2">
             <details>
-              <summary className="cursor-pointer text-sm">
+              <summary className="cursor-pointer text-sm pointer-coarse:py-3">
                 {t('knowledge.history.entry', {
                   revision: entry.revision,
                   author: authorName(entry.author),
@@ -29,7 +29,7 @@ export function RunbookHistory({ runbookId }: { runbookId: number }) {
               <div className="flex flex-col gap-2 pt-2">
                 {entry.sourceResolutionId !== null && (
                   <KnowledgeLink
-                    className="self-start text-sm underline"
+                    className={`self-start text-sm ${TEXT_LINK}`}
                     to={resolutionPath(entry.sourceResolutionId)}
                   >
                     {t('knowledge.history.source')}

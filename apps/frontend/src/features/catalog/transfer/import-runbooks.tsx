@@ -1,6 +1,5 @@
 import { Badge } from '@homora/ui/badge';
-import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
+import { CheckboxLabel } from '@/components/checkbox-label';
 import { t } from '@/i18n';
 import type { Plan } from './transfer-model';
 
@@ -40,17 +39,12 @@ export function ImportRunbooks({
         })}
       </ul>
       {runbooks.some((book) => book.status === 'conflict') && (
-        <Field orientation="horizontal" className="items-start">
-          <Checkbox
-            id="import-copy-runbooks"
-            checked={copy}
-            onCheckedChange={(checked) => onCopy(checked === true)}
-          />
-          <div className="flex flex-col gap-1">
-            <FieldLabel htmlFor="import-copy-runbooks">{t('transfer.copyRunbooks')}</FieldLabel>
-            <FieldDescription>{t('transfer.copyRunbooksHint')}</FieldDescription>
-          </div>
-        </Field>
+        <div className="flex flex-col items-start">
+          <CheckboxLabel id="import-copy-runbooks" checked={copy} onChange={onCopy}>
+            {t('transfer.copyRunbooks')}
+          </CheckboxLabel>
+          <p className="pl-6 text-sm text-muted-foreground">{t('transfer.copyRunbooksHint')}</p>
+        </div>
       )}
     </section>
   );

@@ -14,6 +14,7 @@ export const en = {
   'knowledge.run.resumeFor': 'Resume the checklist of {title}, started {time}',
   'knowledge.run.openFor': 'Open the checklist of {title}, started {time}',
   'knowledge.run.none': 'No checklist run yet.',
+  'knowledge.run.usage_one': 'Run {count} time, last {time}.',
   'knowledge.run.usage': 'Run {count} times, last {time}.',
   'knowledge.run.pick': 'Find a runbook to follow',
   'knowledge.run.stepNote': 'Note on {step} (private)',

@@ -2,8 +2,7 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
-import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
+import { CheckboxLabel } from '@/components/checkbox-label';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
 
@@ -23,17 +22,14 @@ export function ConfigExportCard() {
           <CardDescription>{t('transfer.exportHint')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Field orientation="horizontal" className="items-start">
-            <Checkbox
-              id="export-runbooks"
-              checked={runbooks}
-              onCheckedChange={(checked) => setRunbooks(checked === true)}
-            />
-            <div className="flex flex-col gap-1">
-              <FieldLabel htmlFor="export-runbooks">{t('transfer.includeRunbooks')}</FieldLabel>
-              <FieldDescription>{t('transfer.includeRunbooksHint')}</FieldDescription>
-            </div>
-          </Field>
+          <div className="flex flex-col items-start">
+            <CheckboxLabel id="export-runbooks" checked={runbooks} onChange={setRunbooks}>
+              {t('transfer.includeRunbooks')}
+            </CheckboxLabel>
+            <p className="pl-6 text-sm text-muted-foreground">
+              {t('transfer.includeRunbooksHint')}
+            </p>
+          </div>
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
           {FORMATS.map(([format, label]) => (
