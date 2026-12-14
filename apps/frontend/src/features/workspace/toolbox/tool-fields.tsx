@@ -65,7 +65,7 @@ export function ToolEditor({ id, label, value, onChange, describedBy, error }: E
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={error ? true : undefined}
-        className="min-h-40 font-mono"
+        className="field-sizing-fixed min-h-40 w-full max-w-full font-mono"
         {...sensitive}
       />
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}
@@ -92,9 +92,9 @@ export function ToolOutput({
 
 export function ToolColumns({ input, output }: { input: ReactNode; output: ReactNode }) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      {input}
-      {output}
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+      <div className="min-w-0">{input}</div>
+      <div className="min-w-0">{output}</div>
     </div>
   );
 }
