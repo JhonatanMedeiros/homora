@@ -7,3 +7,5 @@ export { registerKnowledgeModule } from './knowledge.module.js';
 export { createResolutionStore } from './resolutions.js';
 export { registerMcpKnowledgeTools } from './knowledge.mcp.js';
 export { runbookBaseState, runbookBefore, runbookProposal } from './knowledge.proposals.js';
+export { createRunbookTransfer } from './transfer.js';
+export { createKnowledgeWriter, type KnowledgeWriter } from './route-context.js';

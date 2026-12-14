@@ -3948,6 +3948,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "runbooks",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4139,6 +4146,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4184,7 +4208,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -4212,6 +4241,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -4320,6 +4352,9 @@
                       "type": "number"
                     },
                     "heartbeatsCreated": {
+                      "type": "number"
+                    },
+                    "runbooksCreated": {
                       "type": "number"
                     },
                     "plan": {
@@ -4435,6 +4470,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4480,7 +4532,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -4508,6 +4565,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -19420,6 +19480,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -19465,7 +19542,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -19493,6 +19575,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -19776,6 +19861,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -19821,7 +19923,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -19849,6 +19956,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -20844,6 +20954,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -20889,7 +21016,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -20917,6 +21049,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -21484,6 +21619,23 @@
                             "additionalProperties": false
                           }
                         },
+                        "runbooks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["new", "duplicate", "conflict"]
+                              }
+                            },
+                            "required": ["title", "status"],
+                            "additionalProperties": false
+                          }
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -21529,7 +21681,12 @@
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
-                                  "group-renamed"
+                                  "group-renamed",
+                                  "runbook-invalid",
+                                  "runbook-secret",
+                                  "runbook-conflict",
+                                  "runbook-monitor-unresolved",
+                                  "runbook-reference-unresolved"
                                 ]
                               },
                               "severity": {
@@ -21557,6 +21714,9 @@
                               "type": "number"
                             },
                             "newHeartbeats": {
+                              "type": "number"
+                            },
+                            "newRunbooks": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -39696,6 +39856,23 @@
               "additionalProperties": false
             }
           },
+          "runbooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["new", "duplicate", "conflict"]
+                }
+              },
+              "required": ["title", "status"],
+              "additionalProperties": false
+            }
+          },
           "issues": {
             "type": "array",
             "items": {
@@ -39741,7 +39918,12 @@
                     "pages-ignored",
                     "page-invalid",
                     "page-limit",
-                    "group-renamed"
+                    "group-renamed",
+                    "runbook-invalid",
+                    "runbook-secret",
+                    "runbook-conflict",
+                    "runbook-monitor-unresolved",
+                    "runbook-reference-unresolved"
                   ]
                 },
                 "severity": {
@@ -39769,6 +39951,9 @@
                 "type": "number"
               },
               "newHeartbeats": {
+                "type": "number"
+              },
+              "newRunbooks": {
                 "type": "number"
               },
               "duplicates": {

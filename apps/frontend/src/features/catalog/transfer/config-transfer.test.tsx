@@ -211,3 +211,13 @@ it('says a broken file cannot be imported instead of previewing zero cards', asy
   expect(await screen.findByText('Este arquivo não pode ser importado')).toBeTruthy();
   expect(screen.getByRole('alert').textContent).toContain('YAML');
 });
+
+const yamlHref = () => screen.getAllByRole('link', { name: /YAML/u })[0]!.getAttribute('href');
+
+it('asks for runbooks only when chosen', () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('[]')));
+  render(<ConfigTransfer onImported={() => {}} />);
+  expect(yamlHref()).toBe('/api/config/export?format=yaml');
+  fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+  expect(yamlHref()).toBe('/api/config/export?format=yaml&runbooks=true');
+});

@@ -187,3 +187,24 @@ export const runbooks = {
     response: okResponse,
   }),
 };
+
+export const MAX_PORTABLE_RUNBOOKS = 500;
+
+/**
+ * A runbook in a configuration file: the current text and, for each monitor, its name and address.
+ * No installation id, history, run or incident travels.
+ */
+export const portableRunbookSchema = runbookContentInputSchema.extend({
+  /** Identity across installations, and what `runbook:` links name. */
+  id: z.string().regex(/^[A-Za-z0-9-]{1,64}$/u),
+  archived: z.boolean().optional(),
+  monitors: z
+    .array(
+      z.strictObject({
+        name: z.string().max(200),
+        url: z.string().max(2048).optional(),
+      }),
+    )
+    .max(KNOWLEDGE_LIMITS.monitors),
+});
+export type PortableRunbook = z.output<typeof portableRunbookSchema>;

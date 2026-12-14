@@ -29,7 +29,11 @@ import {
   retireCapacitySource,
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
-import { registerKnowledgeModule } from './modules/knowledge/index.js';
+import {
+  registerKnowledgeModule,
+  createKnowledgeWriter,
+  createRunbookTransfer,
+} from './modules/knowledge/index.js';
 import { registerMonitoringModule } from './modules/monitoring/index.js';
 import { pauseRestoredAlerts, registerNotificationsModule } from './modules/notifications/index.js';
 import { createOnboarding, registerOnboardingRoutes } from './modules/onboarding/index.js';
@@ -202,6 +206,10 @@ export function createApp(
     ...shared,
     connections,
     capacityTransfer,
+    runbookTransfer: {
+      transfer: createRunbookTransfer(sqlite),
+      writer: createKnowledgeWriter(auth, audit),
+    },
     exportedSettings: [
       ...appearanceTransferSections(runtime.appearance, runtime.customCss),
       { key: 'capacity', read: capacityTransfer.read },

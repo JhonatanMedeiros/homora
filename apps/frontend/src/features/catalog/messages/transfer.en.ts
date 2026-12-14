@@ -294,4 +294,22 @@ export const en = {
   'transfer.issue.heartbeat-duplicate': 'A heartbeat with this name already exists.',
   'transfer.issue.heartbeat-service-missing':
     'The linked service is missing or ambiguous; the heartbeat will be imported without a link.',
+  'transfer.includeRunbooks': 'Include runbooks',
+  'transfer.includeRunbooksHint':
+    'Adds the current text of each runbook and the names and addresses of its monitors. Recorded solutions, incidents, run notes and history stay here. Review the file before sharing it.',
+  'transfer.runbooksTitle': 'Runbooks',
+  'transfer.statusConflict': 'Conflict · skipped',
+  'transfer.statusCopy': 'Added as copy',
+  'transfer.copyRunbooks': 'Add conflicting runbooks as copies',
+  'transfer.copyRunbooksHint':
+    'The existing runbook is never changed; the copy gets a number after its title.',
+  'transfer.runbooksDone': 'Runbooks imported: {count}',
+  'transfer.issue.runbook-invalid': 'A runbook entry is not valid and was skipped.',
+  'transfer.issue.runbook-secret': 'A runbook seems to contain a credential and was skipped.',
+  'transfer.issue.runbook-conflict':
+    'A runbook with this id or title says something else; it was not overwritten.',
+  'transfer.issue.runbook-monitor-unresolved':
+    'A linked monitor was not found here by name and address.',
+  'transfer.issue.runbook-reference-unresolved':
+    'A linked runbook is neither here nor in the file.',
 } as const;

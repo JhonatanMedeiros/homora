@@ -299,4 +299,22 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Grupos e cards são importados. Monitoramento, widgets, vínculos com Docker e ícones sem equivalente não são.',
   'transfer.sourceHint.dashy':
     'Seções viram grupos e itens viram cards; subitens viram cards chamados "Item / Sub". Widgets, outras páginas e ícones sem equivalente não são importados.',
+  'transfer.includeRunbooks': 'Incluir procedimentos',
+  'transfer.includeRunbooksHint':
+    'Inclui o texto atual de cada procedimento e os nomes e endereços dos seus monitores. Soluções registradas, incidentes, anotações de execução e histórico ficam aqui. Revise o arquivo antes de compartilhar.',
+  'transfer.runbooksTitle': 'Procedimentos',
+  'transfer.statusConflict': 'Conflito · ignorado',
+  'transfer.statusCopy': 'Entra como cópia',
+  'transfer.copyRunbooks': 'Importar procedimentos em conflito como cópias',
+  'transfer.copyRunbooksHint':
+    'O procedimento existente nunca é alterado; a cópia recebe um número após o título.',
+  'transfer.runbooksDone': 'Procedimentos importados: {count}',
+  'transfer.issue.runbook-invalid': 'Uma entrada de procedimento não é válida e foi ignorada.',
+  'transfer.issue.runbook-secret': 'Um procedimento parece conter uma credencial e foi ignorado.',
+  'transfer.issue.runbook-conflict':
+    'Um procedimento com este id ou título diz outra coisa; ele não foi sobrescrito.',
+  'transfer.issue.runbook-monitor-unresolved':
+    'Um monitor vinculado não foi encontrado aqui por nome e endereço.',
+  'transfer.issue.runbook-reference-unresolved':
+    'Um procedimento vinculado não está aqui nem no arquivo.',
 };
