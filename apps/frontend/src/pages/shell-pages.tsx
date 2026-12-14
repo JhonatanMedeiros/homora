@@ -17,6 +17,11 @@ const LinkedInventory = lazy(() =>
     default: module.LinkedInventory,
   })),
 );
+const MonitorEquipment = lazy(() =>
+  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+    default: module.MonitorEquipment,
+  })),
+);
 const InventoryPage = lazy(() =>
   import('@/pages/inventory-page').then((module) => ({ default: module.InventoryPage })),
 );
@@ -176,10 +181,16 @@ export function AgentsRoute() {
   );
 }
 
+const equipmentOf = (monitorId: number) => (
+  <Suspense fallback={null}>
+    <MonitorEquipment monitorId={monitorId} />
+  </Suspense>
+);
+
 export function ProbesRoute() {
   return (
     <Section>
-      <ProbesPage />
+      <ProbesPage related={isPlaygroundMode() ? undefined : equipmentOf} />
     </Section>
   );
 }

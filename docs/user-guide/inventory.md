@@ -52,7 +52,8 @@ runs and the largest contiguous space. Equipment does not need a rack.
 ## Monitoring and suggestions
 
 On an item, **Link monitors** associates services and probes with it. One of them can be the availability indicator. A
-service being down does not by itself mean the hardware failed, and an old reading is labeled as outdated.
+service being down does not by itself mean the hardware failed, and an old reading is labeled as outdated. The association shows from the other side too: a service page and the
+**Probes** list name the equipment.
 
 **Suggestions** reads your Proxmox and Beszel connections, when you have any. Nothing is saved until you confirm it, and
 adding something requires confirming that it is physical equipment: a virtual machine or a monitored system is not proof

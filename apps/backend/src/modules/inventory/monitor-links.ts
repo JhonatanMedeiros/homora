@@ -3,7 +3,7 @@
  * link means no observation, and an outage of one service says nothing about the hardware.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { eq } from 'drizzle-orm';
+import { asc, eq, isNull } from 'drizzle-orm';
 import type { AssetAvailability, AssetMonitor } from '@homora/contracts';
 import {
   inventoryAssets,
@@ -117,6 +117,21 @@ export function assetAvailability(db: DatabaseSync, states: MonitorStates): Asse
       const { status, stale, checkedAt } = stateOf(current, row.id);
       return { assetUid: row.assetUid, monitorName: row.monitorName, status, stale, checkedAt };
     });
+}
+
+/** The other side of every association, for the screens that list monitors. */
+export function monitorEquipment(db: DatabaseSync) {
+  return syncDatabase(db)
+    .select({
+      monitorId: links.monitorId,
+      assetUid: inventoryAssets.uid,
+      assetName: inventoryAssets.name,
+    })
+    .from(links)
+    .innerJoin(inventoryAssets, eq(inventoryAssets.id, links.assetId))
+    .where(isNull(inventoryAssets.archivedAt))
+    .orderBy(asc(inventoryAssets.name))
+    .all();
 }
 
 /** Associates one more monitor, or changes whether it stands for the record's availability. */

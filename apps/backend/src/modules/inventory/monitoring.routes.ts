@@ -11,6 +11,7 @@ import {
   assetAvailability,
   assetMonitors,
   monitorChoices,
+  monitorEquipment,
   setAssetMonitors,
   type MonitorStates,
 } from './monitor-links.js';
@@ -27,6 +28,7 @@ export function registerMonitorLinkRoutes(
 ) {
   registerRoute(app, links.choices, () => ({ monitors: monitorChoices(db) }));
   registerRoute(app, links.availability, () => ({ items: assetAvailability(db, states) }));
+  registerRoute(app, links.equipment, () => ({ items: monitorEquipment(db) }));
   registerRoute(app, links.links, ({ params, reply }) =>
     answer(reply, () => ({ monitors: assetMonitors(db, params.uid, states) })),
   );

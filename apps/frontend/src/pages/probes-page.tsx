@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Probe } from '@homora/shared';
 import { toast } from 'sonner';
 import { SectionSkeleton } from '@/components/skeletons';
@@ -17,7 +17,7 @@ import { useUptime } from '@/features/monitoring/use-uptime';
 import { t } from '@/i18n';
 
 /** Manage › Probes: what Homora checks without a card in Services. */
-export function ProbesPage() {
+export function ProbesPage({ related }: { related?: (probeId: number) => ReactNode }) {
   const { probes, statuses, failed, save, remove } = useProbes();
   const uptime = useUptime('24h');
   const [draft, setDraft] = useState<ProbeDraft | null>(null);
@@ -45,6 +45,7 @@ export function ProbesPage() {
         <ProbesEmpty add={add} onTemplate={setDraft} />
       ) : (
         <ProbeList
+          related={related}
           probes={probes}
           statuses={statuses}
           uptime={uptime}

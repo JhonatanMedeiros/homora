@@ -51,8 +51,9 @@ mostra os trechos livres e o maior espaço contínuo. Um equipamento não precis
 
 ## Monitoramento e sugestões
 
-Em um item, **Vincular monitores** associa serviços e monitores a ele. Um deles pode indicar a disponibilidade. Um
-serviço fora do ar não significa, sozinho, que o hardware falhou, e uma leitura antiga aparece como desatualizada.
+Em um item, **Vincular monitores** associa serviços e sondas a ele. Um deles pode indicar a disponibilidade. Um
+serviço fora do ar não significa, sozinho, que o hardware falhou, e uma leitura antiga aparece como desatualizada. A associação também aparece do outro lado: a página do serviço e a lista
+de **Sondas** mostram o equipamento.
 
 **Sugestões** lê suas conexões Proxmox e Beszel, quando existem. Nada é salvo até você confirmar, e adicionar algo exige
 confirmar que é um equipamento físico: uma máquina virtual ou um sistema monitorado não prova que há hardware. Uma

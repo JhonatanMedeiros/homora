@@ -177,10 +177,21 @@ describe('monitor links', () => {
     const available = () =>
       lab.send<{ items: { assetUid: string }[] }>('GET', '/api/inventory/availability');
     expect((await available()).items).toHaveLength(1);
+    // The same associations, read from the monitor's side.
+    const equipment = () =>
+      lab.send<{ items: unknown[] }>('GET', '/api/inventory/monitor-equipment');
+    expect((await equipment()).items).toEqual(
+      expect.arrayContaining([
+        { monitorId: web, assetUid: nas.uid, assetName: 'Watched NAS' },
+        { monitorId: files, assetUid: nas.uid, assetName: 'Watched NAS' },
+      ]),
+    );
     lab.sqlite.prepare('DELETE FROM monitors WHERE id = ?').run(web);
     expect((await available()).items).toEqual([]);
     const after = await lab.send<{ monitors: AssetMonitor[] }>('GET', url);
     expect(after.monitors.map((item) => item.name)).toEqual(['Files']);
+    lab.sqlite.prepare('UPDATE inventory_assets SET archived_at = 1 WHERE uid = ?').run(nas.uid);
+    expect((await equipment()).items).toEqual([]);
   });
 
   it('marks approved sources for review when their connection is edited', async () => {

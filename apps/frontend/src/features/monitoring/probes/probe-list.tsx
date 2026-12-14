@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Probe } from '@homora/shared';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
@@ -68,6 +69,7 @@ export function ProbeList({
   onIncidents,
   onEdit,
   onDelete,
+  related,
 }: {
   probes: Probe[];
   statuses: NonNullable<ReturnType<typeof useProbes>['statuses']>;
@@ -75,6 +77,8 @@ export function ProbeList({
   onIncidents: (probe: Probe) => void;
   onEdit: (draft: ProbeDraft) => void;
   onDelete: (probe: Probe) => void;
+  /** What another part of the app knows about a probe. */
+  related?: (probeId: number) => ReactNode;
 }) {
   return (
     <ul className="flex flex-col divide-y rounded-xl border bg-card">
@@ -99,6 +103,7 @@ export function ProbeList({
               </div>
               <ProbeTarget probe={probe} />
               {view.note && <p className="text-sm text-muted-foreground">{view.note}</p>}
+              {related?.(probe.id)}
             </div>
             {summary && typeof summary.uptimePct === 'number' && (
               <span className="font-mono text-sm text-muted-foreground tabular-nums">

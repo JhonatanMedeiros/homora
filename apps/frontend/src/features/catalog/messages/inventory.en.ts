@@ -267,6 +267,7 @@ export const en = {
   'inventory.monitors.kind.service': 'service',
   'inventory.monitors.kind.probe': 'probe',
   'inventory.monitors.empty': 'No monitors linked, so nothing is observed about this item.',
+  'inventory.linked.equipment': 'Equipment:',
   'inventory.linked.title': 'Inventory',
   'inventory.sources.title': 'Connected sources',
   'inventory.sources.approved': 'Approved {when}',

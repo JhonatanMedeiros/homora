@@ -56,6 +56,14 @@ export const inventoryMonitorRoutes = {
     access: 'session',
     response: z.object({ items: z.array(assetAvailabilitySchema) }),
   }),
+  equipment: defineRoute({
+    method: 'GET',
+    path: '/api/inventory/monitor-equipment',
+    access: 'session',
+    response: z.object({
+      items: z.array(z.object({ monitorId, assetUid: z.string(), assetName: z.string() })),
+    }),
+  }),
   links: defineRoute({
     method: 'GET',
     path: '/api/inventory/assets/:uid/monitors',

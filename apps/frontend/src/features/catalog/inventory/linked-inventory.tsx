@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { Link } from 'react-router';
-import { inventoryAssetRoutes } from '@homora/contracts';
+import { inventoryAssetRoutes, inventoryMonitorRoutes } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { assetPath } from './paths';
@@ -35,5 +35,28 @@ export function LinkedInventory({ serviceId }: { serviceId: number }) {
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+/** Under a probe, which has no page of its own: the equipment associated with it. */
+export function MonitorEquipment({ monitorId }: { monitorId: number }) {
+  // One read for the whole list: every row shares it.
+  const items = useApiQuery(inventoryMonitorRoutes.equipment).data?.items.filter(
+    (item) => item.monitorId === monitorId,
+  );
+  if (!items?.length) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+      <span>{t('inventory.linked.equipment')}</span>
+      {items.map((item) => (
+        <Link
+          key={item.assetUid}
+          className={`underline underline-offset-4 ${TOUCH_LINK}`}
+          to={assetPath(item.assetUid)}
+        >
+          {item.assetName}
+        </Link>
+      ))}
+    </p>
   );
 }
