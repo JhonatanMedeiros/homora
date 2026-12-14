@@ -75,6 +75,16 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: knowledge,
   },
   {
+    path: 'manage/knowledge/insights',
+    element: <KnowledgeRoute view="insights" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/activity',
+    element: <KnowledgeRoute view="activity" />,
+    handle: knowledge,
+  },
+  {
     path: 'manage/knowledge/memory/:id',
     element: <KnowledgeRoute view="resolution" />,
     handle: knowledgeRecord,

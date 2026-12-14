@@ -5,7 +5,7 @@ import { formatShortDateTime, t } from '@/i18n';
 import { KnowledgeLink } from './knowledge-link';
 import { authorName } from './labels';
 import { incidentPath, runbookPath } from './paths';
-import { RunState } from './run-list';
+import { RunState } from './run-item';
 
 export function RunHeader({ run }: { run: Run }) {
   return (

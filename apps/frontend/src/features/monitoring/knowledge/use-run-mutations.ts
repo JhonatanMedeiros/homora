@@ -1,10 +1,10 @@
-import { knowledgeRuns, runbooks, type Run } from '@homora/contracts';
+import { knowledgeInsights, knowledgeRuns, runbooks, type Run } from '@homora/contracts';
 import type { RunResult } from '@homora/shared';
 import { api, explained } from '@/lib/api-client';
 import { invalidate, useApiMutation } from '@/lib/server-state';
 import { t } from '@/i18n';
 
-const AFFECTED = [knowledgeRuns.list, knowledgeRuns.get, runbooks.get];
+const AFFECTED = [knowledgeRuns.list, knowledgeRuns.get, runbooks.get, knowledgeInsights.summary];
 
 /** Writes to a run. A refused write reads the run again, to show what changed elsewhere. */
 const useRunWrite = <Input, Output>(

@@ -1,8 +1,13 @@
 import type { NavigateFunction, Params } from 'react-router';
 import { IncidentKnowledgeView } from './incident-view';
-import { LibraryView } from './library-view';
-import { MemoryView } from './memory-view';
-import { libraryPath, memoryPath, resolutionPath, runbookPath } from './paths';
+import { ListingScreen } from './listing-screen';
+import {
+  libraryPath,
+  memoryPath,
+  resolutionPath,
+  runbookPath,
+  type ListingViewName,
+} from './paths';
 import { RunView } from './run-view';
 import { SolutionRunbook } from './solution-runbook';
 import { ResolutionView } from './resolution-view';
@@ -10,8 +15,7 @@ import { EditRunbook, NewRunbook } from './runbook-editor';
 import { RunbookView } from './runbook-view';
 
 export type KnowledgeViewName =
-  | 'library'
-  | 'memory'
+  | ListingViewName
   | 'resolution'
   | 'incident'
   | 'runbook'
@@ -26,8 +30,6 @@ type Props = { view: KnowledgeViewName; params: Params; navigate: NavigateFuncti
 export function KnowledgeScreen({ view, params, navigate }: Props) {
   const id = Number(params.id ?? params.incidentId ?? 0);
   const go = (path: string) => void navigate(path, { replace: true });
-  if (view === 'library') return <LibraryView />;
-  if (view === 'memory') return <MemoryView />;
   if (view === 'incident') return <IncidentKnowledgeView incidentId={id} />;
   if (view === 'resolution') return <ResolutionView id={id} onDeleted={() => go(memoryPath)} />;
   if (view === 'runbook') return <RunbookView id={id} onDeleted={() => go(libraryPath)} />;
@@ -49,7 +51,9 @@ export function KnowledgeScreen({ view, params, navigate }: Props) {
         onCancel={() => go(runbookPath(id))}
       />
     );
-  return (
-    <NewRunbook onSaved={(saved) => go(runbookPath(saved.id))} onCancel={() => go(libraryPath)} />
-  );
+  if (view === 'new-runbook')
+    return (
+      <NewRunbook onSaved={(saved) => go(runbookPath(saved.id))} onCancel={() => go(libraryPath)} />
+    );
+  return <ListingScreen view={view} />;
 }

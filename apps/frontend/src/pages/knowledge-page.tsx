@@ -4,8 +4,15 @@ import { Button } from '@homora/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { KnowledgeScreen, type KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
 import { KnowledgeTabs } from '@/features/monitoring/knowledge/knowledge-tabs';
-import { libraryPath, memoryPath, returnPath } from '@/features/monitoring/knowledge/paths';
+import {
+  libraryPath,
+  LISTING_VIEWS,
+  memoryPath,
+  returnPath,
+} from '@/features/monitoring/knowledge/paths';
 import { t } from '@/i18n';
+
+const LISTINGS = new Set<KnowledgeViewName>(LISTING_VIEWS);
 
 /** The way back to wherever the screen was opened from. */
 function BackLink({ fallback }: { fallback: string }) {
@@ -23,7 +30,7 @@ function BackLink({ fallback }: { fallback: string }) {
 export function KnowledgePage({ view }: { view: KnowledgeViewName }) {
   const navigate = useNavigate();
   const params = useParams();
-  const listing = view === 'library' || view === 'memory';
+  const listing = LISTINGS.has(view);
   return (
     <section aria-label={t('knowledge.title')} className="flex flex-col gap-6">
       {listing ? (

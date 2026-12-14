@@ -4,6 +4,7 @@ import type { AuditLog } from '../../core/audit.js';
 import type { EventBus } from '../../core/events.js';
 import type { createAuth } from '../auth/index.js';
 import { captureIncidentContext } from './context.js';
+import { registerInsightRoutes } from './insights.routes.js';
 import { createResolutionStore } from './resolutions.js';
 import { registerResolutionRoutes } from './resolutions.routes.js';
 import { createKnowledgeWriter } from './route-context.js';
@@ -31,4 +32,5 @@ export function registerKnowledgeModule(app: FastifyInstance, deps: KnowledgeMod
   registerResolutionRoutes(app, sqlite, createResolutionStore(sqlite), writer);
   registerRunbookRoutes(app, sqlite, writer);
   registerRunRoutes(app, sqlite, writer);
+  registerInsightRoutes(app, sqlite);
 }

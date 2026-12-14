@@ -1,11 +1,13 @@
 import { NavLink } from 'react-router';
 import { buttonVariants } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { libraryPath, memoryPath } from './paths';
+import { activityPath, insightsPath, libraryPath, memoryPath } from './paths';
 
 const VIEWS = [
   { to: libraryPath, label: 'knowledge.view.library' },
   { to: memoryPath, label: 'knowledge.view.memory' },
+  { to: insightsPath, label: 'knowledge.view.insights' },
+  { to: activityPath, label: 'knowledge.view.activity' },
 ] as const;
 
 export function KnowledgeTabs() {

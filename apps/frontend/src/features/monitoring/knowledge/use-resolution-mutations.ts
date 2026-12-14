@@ -1,4 +1,4 @@
-import { knowledge, type ResolutionFields } from '@homora/contracts';
+import { knowledge, knowledgeInsights, type ResolutionFields } from '@homora/contracts';
 import { api, explained } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
 import { t } from '@/i18n';
@@ -11,6 +11,8 @@ const AFFECTED = [
   knowledge.undocumented,
   knowledge.monitors,
   knowledge.similar,
+  knowledgeInsights.summary,
+  knowledgeInsights.changes,
 ];
 
 export type ResolutionTarget = { incidentId: number } | { id: number; version: number };

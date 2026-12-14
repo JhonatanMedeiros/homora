@@ -61,6 +61,8 @@ const show = (path: string) =>
       <Routes>
         <Route path="/manage/knowledge" element={<KnowledgePage view="library" />} />
         <Route path="/manage/knowledge/memory" element={<KnowledgePage view="memory" />} />
+        <Route path="/manage/knowledge/insights" element={<KnowledgePage view="insights" />} />
+        <Route path="/manage/knowledge/activity" element={<KnowledgePage view="activity" />} />
         <Route path="/manage/knowledge/memory/:id" element={<KnowledgePage view="resolution" />} />
         <Route
           path="/manage/knowledge/memory/:id/runbook"
@@ -363,4 +365,66 @@ it('drafts a runbook from the chosen parts of a solution, saving only after revi
   await waitFor(() =>
     expect(sent[0]?.body).toMatchObject({ monitorIds: [1], sourceResolutionId: 7 }),
   );
+});
+
+const insights = {
+  days: 30,
+  from: 0,
+  to: 1,
+  automatic: { resolved: 4, documented: 1 },
+  manual: { resolved: 0, documented: 0 },
+  recurring: [
+    {
+      monitorId: 1,
+      monitorName: 'Media',
+      reason: 'error-status',
+      httpStatus: 502,
+      count: 3,
+      documented: 1,
+      latestIncidentId: 3,
+    },
+  ],
+  runs: {
+    total: 1,
+    active: 0,
+    outcomes: { helped: 1, 'not-helped': 0, inconclusive: 0, abandoned: 0 },
+  },
+  runbookUsage: [],
+  staleRunbooks: [],
+  duration: { withRun: { count: 1, meanMs: 600_000 }, withoutRun: { count: 0, meanMs: null } },
+};
+
+it('shows insights with sample sizes and links to the records behind them', async () => {
+  setLocale('en');
+  serve({ ...lists, 'GET /api/knowledge/insights?days=30': insights });
+  show('/manage/knowledge/insights');
+  expect(await screen.findByText(/1 of 4 resolved have a solution \(25%\)/)).toBeTruthy();
+  expect(screen.getByText('No resolved incident in this period')).toBeTruthy();
+  expect(screen.getByText('No incident to measure')).toBeTruthy();
+  expect(screen.getByText(/10 ?min.*1 incidents/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Open these records' }).getAttribute('href')).toContain(
+    '/manage/knowledge/memory?days=30',
+  );
+});
+
+it('lists runs in progress and the latest solutions and revisions', async () => {
+  setLocale('en');
+  serve({
+    'GET /api/knowledge/runs': { runs: [], nextCursor: null },
+    'GET /api/knowledge/changes': {
+      changes: [
+        {
+          kind: 'runbook',
+          id: 5,
+          title: 'Restart the proxy',
+          revision: 2,
+          author: { kind: 'agent', name: 'helper' },
+          at: 2_000_000,
+        },
+      ],
+    },
+  });
+  show('/manage/knowledge/activity');
+  expect(await screen.findByRole('link', { name: 'Restart the proxy, revision 2' })).toBeTruthy();
+  expect(screen.getByText(/agent helper/)).toBeTruthy();
 });

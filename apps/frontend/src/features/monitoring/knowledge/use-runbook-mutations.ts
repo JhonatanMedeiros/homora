@@ -1,9 +1,15 @@
-import { runbooks, type Runbook, type RunbookFields } from '@homora/contracts';
+import { knowledgeInsights, runbooks, type Runbook, type RunbookFields } from '@homora/contracts';
 import { api, explained } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
 import { t } from '@/i18n';
 
-const AFFECTED = [runbooks.list, runbooks.get, runbooks.revisions, runbooks.suggestions];
+const AFFECTED = [
+  runbooks.list,
+  runbooks.get,
+  runbooks.revisions,
+  runbooks.suggestions,
+  knowledgeInsights.changes,
+];
 
 export const useSaveRunbook = (onSuccess: (saved: Runbook) => void) =>
   useApiMutation(
