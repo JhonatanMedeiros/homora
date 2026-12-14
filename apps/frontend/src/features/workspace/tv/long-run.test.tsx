@@ -36,7 +36,6 @@ it('turns through a day of pages and screens in order, without piling up timers'
   for (let turn = 0; turn < turns; turn++) {
     const [id, seconds] = cycle[turn % cycle.length]!;
     expect(result.current.slide?.id).toBe(id);
-    // oxlint-disable-next-line no-await-in-loop -- each turn follows the previous one
     await act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
     timers = Math.max(timers, vi.getTimerCount());
   }
@@ -64,7 +63,6 @@ it('keeps reading through a day of outages and recoveries with one read at a tim
 
   for (let hour = 0; hour < 24; hour++) {
     server = hour % 3 !== 0;
-    // oxlint-disable-next-line no-await-in-loop -- each hour follows the previous one
     await vi.advanceTimersByTimeAsync(HOUR);
     expect(vi.getTimerCount()).toBe(1);
   }
