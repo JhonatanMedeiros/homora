@@ -45,7 +45,7 @@ export const inventoryCategorySchema = categoryRef.extend({
 });
 export type InventoryCategory = z.output<typeof inventoryCategorySchema>;
 
-const categoryInput = z.strictObject({
+export const categoryInput = z.strictObject({
   /** Empty keeps the translated name of a starter category. */
   name: z.string().trim().max(INVENTORY_LIMITS.name),
   kind: z.enum(ASSET_KINDS),

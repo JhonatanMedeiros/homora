@@ -88,7 +88,7 @@ export type EnergyReport = z.output<typeof energyReportSchema>;
 
 const period = { from: dateOnly, to: dateOnly };
 
-const tariffInput = z.strictObject({
+export const tariffInput = z.strictObject({
   currency,
   effectiveFrom: dateOnly,
   rate,
@@ -96,7 +96,7 @@ const tariffInput = z.strictObject({
 });
 export type TariffInput = z.output<typeof tariffInput>;
 
-const consumptionInput = z.strictObject({
+export const consumptionInput = z.strictObject({
   effectiveFrom: dateOnly,
   watts: watts.nullable(),
   hours: hours.nullable(),
@@ -105,7 +105,11 @@ const consumptionInput = z.strictObject({
 });
 export type ConsumptionInput = z.output<typeof consumptionInput>;
 
-const readingInput = z.strictObject({ readOn: dateOnly, watts, note: shortText.default('') });
+export const readingInput = z.strictObject({
+  readOn: dateOnly,
+  watts,
+  note: shortText.default(''),
+});
 export type ReadingInput = z.output<typeof readingInput>;
 
 const previewInput = z.strictObject({

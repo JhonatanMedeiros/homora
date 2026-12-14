@@ -77,17 +77,17 @@ export const subnetDetailSchema = z.object({
 });
 export type SubnetDetail = z.output<typeof subnetDetailSchema>;
 
-const networkInput = z.strictObject({ name: requiredName, note: longText.default('') });
+export const networkInput = z.strictObject({ name: requiredName, note: longText.default('') });
 export type NetworkInput = z.output<typeof networkInput>;
 
-const vlanInput = z.strictObject({
+export const vlanInput = z.strictObject({
   tag: z.number().int().min(1).max(4094),
   name: requiredName,
   note: longText.default(''),
 });
 export type VlanInput = z.output<typeof vlanInput>;
 
-const subnetInput = z.strictObject({
+export const subnetInput = z.strictObject({
   name: requiredName,
   cidr: z.string().trim().min(1).max(49),
   gateway: ipText.nullable().default(null),
@@ -96,7 +96,7 @@ const subnetInput = z.strictObject({
 });
 export type SubnetInput = z.output<typeof subnetInput>;
 
-const addressInput = z.strictObject({
+export const addressInput = z.strictObject({
   subnetUid: inventoryUid,
   address: ipText,
   status: z.enum(['reserved', 'assigned']),

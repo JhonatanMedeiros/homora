@@ -3955,6 +3955,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "inventory",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4163,6 +4170,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4213,7 +4274,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -4244,6 +4306,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -4355,6 +4420,9 @@
                       "type": "number"
                     },
                     "runbooksCreated": {
+                      "type": "number"
+                    },
+                    "inventoryCreated": {
                       "type": "number"
                     },
                     "plan": {
@@ -4487,6 +4555,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -4537,7 +4659,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -4568,6 +4691,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -19579,6 +19705,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -19629,7 +19809,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -19660,6 +19841,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -19960,6 +20144,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -20010,7 +20248,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -20041,6 +20280,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -21053,6 +21295,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -21103,7 +21399,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -21134,6 +21431,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -21718,6 +22018,60 @@
                             "additionalProperties": false
                           }
                         },
+                        "inventory": {
+                          "type": "object",
+                          "properties": {
+                            "records": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["asset", "diagram"]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": ["new", "existing", "copy"]
+                                  }
+                                },
+                                "required": ["uid", "type", "name", "status"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "notices": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "enum": [
+                                      "reused",
+                                      "not-added",
+                                      "monitor-missing",
+                                      "source-reconnect",
+                                      "possible-duplicate"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["code", "name"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["records", "notices"],
+                          "additionalProperties": false
+                        },
                         "issues": {
                           "type": "array",
                           "items": {
@@ -21768,7 +22122,8 @@
                                   "runbook-secret",
                                   "runbook-conflict",
                                   "runbook-monitor-unresolved",
-                                  "runbook-reference-unresolved"
+                                  "runbook-reference-unresolved",
+                                  "inventory-invalid"
                                 ]
                               },
                               "severity": {
@@ -21799,6 +22154,9 @@
                               "type": "number"
                             },
                             "newRunbooks": {
+                              "type": "number"
+                            },
+                            "newInventory": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -51842,6 +52200,94 @@
           }
         }
       }
+    },
+    "/api/inventory/transfer": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "assets": {
+                      "type": "number"
+                    },
+                    "diagrams": {
+                      "type": "number"
+                    },
+                    "characters": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["assets", "diagrams", "characters", "limit"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -52189,6 +52635,60 @@
               "additionalProperties": false
             }
           },
+          "inventory": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "uid": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["asset", "diagram"]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["new", "existing", "copy"]
+                    }
+                  },
+                  "required": ["uid", "type", "name", "status"],
+                  "additionalProperties": false
+                }
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "reused",
+                        "not-added",
+                        "monitor-missing",
+                        "source-reconnect",
+                        "possible-duplicate"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "name"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["records", "notices"],
+            "additionalProperties": false
+          },
           "issues": {
             "type": "array",
             "items": {
@@ -52239,7 +52739,8 @@
                     "runbook-secret",
                     "runbook-conflict",
                     "runbook-monitor-unresolved",
-                    "runbook-reference-unresolved"
+                    "runbook-reference-unresolved",
+                    "inventory-invalid"
                   ]
                 },
                 "severity": {
@@ -52270,6 +52771,9 @@
                 "type": "number"
               },
               "newRunbooks": {
+                "type": "number"
+              },
+              "newInventory": {
                 "type": "number"
               },
               "duplicates": {

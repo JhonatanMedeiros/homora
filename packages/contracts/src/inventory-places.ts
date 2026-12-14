@@ -29,7 +29,7 @@ export const locationSchema = z.object({
 });
 export type InventoryLocation = z.output<typeof locationSchema>;
 
-const locationInput = z.strictObject({
+export const locationInput = z.strictObject({
   name: requiredName,
   parentUid: inventoryUid.nullable(),
   note: longText.default(''),
@@ -77,7 +77,7 @@ export const rackDetailSchema = rackSchema.extend({
 });
 export type RackDetail = z.output<typeof rackDetailSchema>;
 
-const rackInput = z.strictObject({
+export const rackInput = z.strictObject({
   name: requiredName,
   locationUid: inventoryUid.nullable(),
   heightU: unit,

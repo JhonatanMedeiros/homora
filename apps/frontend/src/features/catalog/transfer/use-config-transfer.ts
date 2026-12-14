@@ -13,6 +13,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [keepPrivate, setKeepPrivate] = useState(false);
   const [copyRunbooks, setCopyRunbooks] = useState(false);
+  const [copyInventory, setCopyInventory] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -25,6 +26,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
     setPreview(null);
     setKeepPrivate(false);
     setCopyRunbooks(false);
+    setCopyInventory([]);
     setFile(null);
   }
 
@@ -38,6 +40,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
   async function choose(picked: File) {
     setPreview(null);
     setCopyRunbooks(false);
+    setCopyInventory([]);
     setMessage('');
     if (picked.size > MAX_FILE_BYTES) {
       setMessage(t('transfer.tooLarge'));
@@ -91,6 +94,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
           ...(target !== FROM_FILE && { pageId: Number(target) }),
           expectedVersion: preview.version,
           ...(copyRunbooks && { copyRunbooks }),
+          ...(copyInventory.length > 0 && { copyInventory }),
         });
       } catch (error) {
         // The configuration changed since the preview: the user reviews it again.
@@ -103,6 +107,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
       reset();
       if (body.runbooksCreated)
         toast.success(t('transfer.runbooksDone', { count: body.runbooksCreated }));
+      if (body.inventoryCreated)
+        toast.success(t('transfer.inventoryDone', { count: body.inventoryCreated }));
       if (body.heartbeatsCreated)
         toast.success(t('transfer.heartbeatsDone', { count: body.heartbeatsCreated }));
       toast.success(
@@ -130,6 +136,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
       summary.newWidgets +
       (summary.newHeartbeats ?? 0) +
       (summary.newRunbooks ?? 0) +
+      (summary.newInventory ?? 0) +
+      copyInventory.length +
       copies
     : 0;
   const hasChanges = additions + (summary?.newGroups ?? 0) > 0;
@@ -149,6 +157,8 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
     additions,
     copyRunbooks,
     setCopyRunbooks,
+    copyInventory,
+    setCopyInventory,
     reset,
     clearFile,
     choose,

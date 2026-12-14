@@ -58,7 +58,7 @@ const moveInput = z.strictObject({
 });
 export type MoveInput = z.output<typeof moveInput>;
 
-const maintenanceInput = z.strictObject({
+export const maintenanceInput = z.strictObject({
   performedOn: dateOnly,
   summary: requiredName,
   details: longText.default(''),

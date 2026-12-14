@@ -29,7 +29,7 @@ import {
   retireCapacitySource,
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
-import { registerInventoryModule } from './modules/inventory/index.js';
+import { createInventoryTransfer, registerInventoryModule } from './modules/inventory/index.js';
 import {
   registerKnowledgeModule,
   createKnowledgeWriter,
@@ -208,6 +208,7 @@ export function createApp(
     ...shared,
     connections,
     capacityTransfer,
+    inventoryTransfer: createInventoryTransfer(sqlite),
     runbookTransfer: {
       transfer: createRunbookTransfer(sqlite),
       writer: createKnowledgeWriter(auth, audit),

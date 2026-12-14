@@ -312,4 +312,26 @@ export const en = {
     'A linked monitor was not found here by name and address.',
   'transfer.issue.runbook-reference-unresolved':
     'A linked runbook is neither here nor in the file.',
+  'transfer.inventory.include': 'Include the physical inventory',
+  'transfer.inventory.includeHint':
+    'Adds records, histories, places, racks, addresses, energy figures and diagrams. It contains serial numbers, asset tags, suppliers, prices, notes, locations and network addresses: share the file with care.',
+  'transfer.inventory.size': 'Records: {assets}. Diagrams: {diagrams}.',
+  'transfer.inventory.tooLarge':
+    'The inventory is too large for a portable file (records: {assets}, diagrams: {diagrams}). Use a database backup instead.',
+  'transfer.inventory.title': 'Inventory',
+  'transfer.inventory.hint':
+    'Records already here are left as they are, with their history. Monitors are linked only when name and address both match, and external sources have to be connected again.',
+  'transfer.inventory.type.asset': 'Record',
+  'transfer.inventory.type.diagram': 'Diagram',
+  'transfer.inventory.copy': 'Add as a copy',
+  'transfer.inventory.notices': 'Inventory notes',
+  'transfer.inventory.notice.reused': '“{name}” already exists and will be used.',
+  'transfer.inventory.notice.not-added': '“{name}” cannot be added as the file describes it.',
+  'transfer.inventory.notice.monitor-missing': 'No monitor matches “{name}”; link it by hand.',
+  'transfer.inventory.notice.source-reconnect':
+    'Reconnect the source of “{name}” after connecting the integration.',
+  'transfer.inventory.notice.possible-duplicate':
+    '“{name}” has a serial number that is already recorded.',
+  'transfer.inventoryDone': 'Inventory entries added: {count}',
+  'transfer.issue.inventory-invalid': 'The inventory section is not valid and was left out.',
 } as const;

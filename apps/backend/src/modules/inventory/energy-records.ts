@@ -31,7 +31,7 @@ export function fixed(text: string, digits: number, max = Number.MAX_SAFE_INTEGE
 }
 
 /** The same number as typed, without trailing zeros. */
-const plain = (value: number, digits: number) =>
+export const plain = (value: number, digits: number) =>
   fromMinorUnits(value, digits).replace(/\.?0+$/u, '') || '0';
 
 function knownCurrency(code: string) {

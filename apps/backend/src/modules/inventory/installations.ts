@@ -52,7 +52,7 @@ function requireDate(db: DatabaseSync, componentId: number, on: string) {
 }
 
 /** A part cannot end up inside itself, however long the chain of hosts. */
-function requireNoCycle(db: DatabaseSync, component: AssetRow, host: AssetRow) {
+export function requireNoCycle(db: DatabaseSync, component: AssetRow, host: AssetRow) {
   let current: number | null = host.id;
   for (let depth = 0; current !== null && depth < 32; depth++) {
     if (current === component.id) throw new InventoryError('inventory-cycle');

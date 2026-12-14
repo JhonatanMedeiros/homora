@@ -33,7 +33,7 @@ const nodeShape = {
   width: z.number().int().min(40).max(4000),
   height: z.number().int().min(24).max(4000),
 };
-const diagramEdge = z.strictObject({ id: elementId, from: elementId, to: elementId, label });
+export const diagramEdge = z.strictObject({ id: elementId, from: elementId, to: elementId, label });
 export type DiagramEdge = z.output<typeof diagramEdge>;
 
 export const diagramNodeInput = z.strictObject(nodeShape);

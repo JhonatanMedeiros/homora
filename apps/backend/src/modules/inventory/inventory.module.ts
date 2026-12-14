@@ -7,7 +7,6 @@ import type { createAuth } from '../auth/index.js';
 import type { MonitorView } from '../monitoring/index.js';
 import { registerDiagramRoutes } from './diagrams.routes.js';
 import { registerEnergyRoutes } from './energy.routes.js';
-import { registerImportRoutes } from './import.routes.js';
 import { registerIpamRoutes } from './ipam.routes.js';
 import { registerLifecycleRoutes } from './lifecycle.routes.js';
 import { registerMonitorLinkRoutes, registerSuggestionRoutes } from './monitoring.routes.js';
@@ -15,6 +14,7 @@ import { registerPlaceRoutes } from './places.routes.js';
 import { registerRecordRoutes } from './records.routes.js';
 import type { SuggestionConnections } from './source-readings.js';
 import { markSourcesStale } from './sources.js';
+import { registerTransferRoutes } from './transfer.routes.js';
 
 export type InventoryModuleDependencies = {
   sqlite: DatabaseSync;
@@ -46,7 +46,7 @@ export function registerInventoryModule(app: FastifyInstance, deps: InventoryMod
   registerLifecycleRoutes(app, sqlite, writer);
   registerPlaceRoutes(app, sqlite, writer);
   registerIpamRoutes(app, sqlite, writer);
-  registerImportRoutes(app, sqlite, writer);
+  registerTransferRoutes(app, sqlite, writer);
   registerEnergyRoutes(app, sqlite, writer);
   registerDiagramRoutes(app, sqlite, writer, states);
   registerMonitorLinkRoutes(app, sqlite, writer, states);

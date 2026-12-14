@@ -68,3 +68,4 @@ export * from './inventory-ipam.js';
 export * from './inventory-diagrams.js';
 export * from './inventory-energy.js';
 export * from './inventory-import.js';
+export * from './inventory-transfer.js';

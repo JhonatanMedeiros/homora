@@ -1,12 +1,19 @@
 import { stringify } from 'yaml';
 import type { Service } from '@homora/shared';
 import {
+  INVENTORY_TRANSFER_VERSION,
   RUNBOOKS_TRANSFER_VERSION,
   TRANSFER_VERSION,
   type PortableSummaryLayout,
   type PortableWidget,
   type ExportedSettings,
 } from './types.js';
+
+/** The oldest format that can carry what was asked for. */
+function versionFor({ inventory, runbooks }: ExportedSettings) {
+  if (inventory) return INVENTORY_TRANSFER_VERSION;
+  return runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION;
+}
 
 /**
  * Serializes groups and cards in current order. Never includes secrets, connections or IDs.
@@ -25,7 +32,7 @@ export function serializeConfiguration(
 ): string {
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
-    version: settings.runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION,
+    version: versionFor(settings),
     ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
     ...(settings.heartbeats?.length ? { heartbeats: settings.heartbeats } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),
@@ -80,6 +87,7 @@ export function serializeConfiguration(
       );
     }),
     ...(settings.runbooks?.length ? { runbooks: settings.runbooks } : {}),
+    ...(settings.inventory ? { inventory: settings.inventory } : {}),
   };
   return format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringify(document);
 }

@@ -28,6 +28,7 @@ export type ServicesModuleDependencies = {
   exportedSettings: readonly TransferSection<ExportedSettings>[];
   capacityTransfer: Parameters<typeof registerConfigTransferRoutes>[4];
   runbookTransfer: Parameters<typeof registerConfigTransferRoutes>[5];
+  inventoryTransfer: Parameters<typeof registerConfigTransferRoutes>[6];
 };
 
 /** Cards, groups, tags, links, dependencies and configuration import and export. */
@@ -58,5 +59,6 @@ export function registerServicesModule(app: FastifyInstance, deps: ServicesModul
     transfer.read,
     deps.capacityTransfer,
     deps.runbookTransfer,
+    deps.inventoryTransfer,
   );
 }

@@ -3,3 +3,4 @@
  * the devices module; nothing here is exposed to them or to the public status page.
  */
 export { registerInventoryModule } from './inventory.module.js';
+export { createInventoryTransfer, type InventoryImport } from './transfer.js';
