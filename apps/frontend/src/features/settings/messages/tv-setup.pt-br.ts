@@ -137,4 +137,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tvSetup.sound.test': 'Testar som',
   'tvSetup.sound.recovery': 'Também na recuperação',
   'tvSetup.sound.cooldown': 'Segundos entre sons',
+  'tvSetup.editor.keepAwake': 'Manter a tela ligada',
+  'tvSetup.editor.keepAwakeHint':
+    'Usa o bloqueio de suspensão do navegador, quando existe. Não controla o hardware, a energia nem o brilho.',
 };

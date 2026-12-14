@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   alertControls,
   groups,
@@ -10,10 +10,8 @@ import {
   services,
 } from '@homora/contracts';
 import { fetchApi } from '@/lib/server-state';
-import { usePolling } from '@/hooks/use-polling';
+import { keepReading } from './refresh';
 import type { TvSource } from './source';
-
-export const REFRESH_MS = 30_000;
 
 const settled = <T>(result: PromiseSettledResult<T>): T | null =>
   result.status === 'fulfilled' ? result.value : null;
@@ -62,22 +60,49 @@ async function readSource(previous: TvSource | null): Promise<TvSource> {
   };
 }
 
+/** How long "the connection is back" stays up. */
+const RECOVERED_MS = 10_000;
+
+type State = {
+  source: TvSource | null;
+  updatedAt: number | null;
+  failed: boolean;
+  /** When reading started working again after failing. */
+  recoveredAt: number | null;
+};
+
 export function useTvData() {
-  const [state, setState] = useState<{
-    source: TvSource | null;
-    updatedAt: number | null;
-    failed: boolean;
-  }>({ source: null, updatedAt: null, failed: false });
+  const [state, setState] = useState<State>({
+    source: null,
+    updatedAt: null,
+    failed: false,
+    recoveredAt: null,
+  });
   const last = useRef<TvSource | null>(null);
-  usePolling(async (signal) => {
-    try {
-      const source = await readSource(last.current);
-      if (signal.aborted) return;
-      last.current = source;
-      setState({ source, updatedAt: Date.now(), failed: false });
-    } catch {
-      if (!signal.aborted) setState((now) => ({ ...now, failed: true }));
-    }
-  }, REFRESH_MS);
+  useEffect(
+    () =>
+      keepReading({
+        read: () => readSource(last.current),
+        done: (source) => {
+          last.current = source;
+          setState((now) => ({
+            source,
+            updatedAt: Date.now(),
+            failed: false,
+            recoveredAt: now.failed && now.source ? Date.now() : now.recoveredAt,
+          }));
+        },
+        failed: () => setState((now) => ({ ...now, failed: true })),
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (state.recoveredAt === null) return;
+    const timer = window.setTimeout(
+      () => setState((now) => ({ ...now, recoveredAt: null })),
+      RECOVERED_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state.recoveredAt]);
   return state;
 }

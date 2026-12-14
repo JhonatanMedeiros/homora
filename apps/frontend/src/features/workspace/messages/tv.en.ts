@@ -93,4 +93,12 @@ export const en = {
   'tv.alert.qrHint': 'Scan to open {address}. The phone asks you to sign in.',
   'tv.alert.soundBlocked': 'The browser is blocking sound.',
   'tv.alert.enableSound': 'Allow sound',
+  'tv.updated': 'Updated {time}',
+  'tv.link.stale': 'Figures may be old. Last update: {time}. Reading again…',
+  'tv.link.reconnecting': 'Reconnecting to Homora. Last update: {time}.',
+  'tv.link.offline': 'This display is offline. Last update: {time}.',
+  'tv.link.recovered': 'Connection restored.',
+  'tv.wakeLock.unsupported':
+    'This browser cannot keep the screen on. Adjust the device so it does not sleep.',
+  'tv.wakeLock.rejected': 'The browser refused to keep the screen on.',
 } as const;

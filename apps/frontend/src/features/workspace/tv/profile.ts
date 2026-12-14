@@ -119,6 +119,8 @@ export const profileSchema = z.object({
   seconds: seconds.default(30),
   transition: z.enum(TRANSITIONS).default('fade'),
   overflow: z.enum(OVERFLOWS).default('paginate'),
+  /** Ask the browser to keep the screen on, where it can. */
+  keepAwake: z.boolean().default(false),
   privacy: privacySchema.default(defaultPrivacy),
   incidents: incidentSchema.default(defaultIncidents),
 });

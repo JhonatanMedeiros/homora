@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
+import { formatTime, t } from '@/i18n';
 import type { TvProfile } from './profile';
 import { TvStage, type Measure } from './tv-stage';
 import type { usePlayback } from './use-playback';
@@ -12,6 +13,8 @@ const ENTER: Record<TvProfile['transition'], string> = {
 
 type Props = {
   title: string;
+  /** When the figures on screen were read. */
+  updatedAt: number;
   profile: TvProfile;
   playback: ReturnType<typeof usePlayback>;
   onMeasure: (measure: Measure) => void;
@@ -19,7 +22,7 @@ type Props = {
 };
 
 /** One screen: its title, the content laid out in the room left, and the time it has. */
-export function TvSlide({ title, profile, playback, onMeasure, children }: Props) {
+export function TvSlide({ title, updatedAt, profile, playback, onMeasure, children }: Props) {
   return (
     <div
       className={cn(
@@ -27,7 +30,12 @@ export function TvSlide({ title, profile, playback, onMeasure, children }: Props
         ENTER[profile.transition],
       )}
     >
-      <h1 className="text-2xl">{title}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h1 className="text-2xl">{title}</h1>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {t('tv.updated', { time: formatTime(updatedAt) })}
+        </p>
+      </div>
       <TvStage
         overflow={profile.overflow}
         page={playback.page}

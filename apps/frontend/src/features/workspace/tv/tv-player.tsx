@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { NothingToShow, Waiting } from './player-states';
 import type { TvProfile } from './profile';
 import { TvScreen } from './screens/tv-screen';
-import { IncidentBanner, IncidentTakeover } from './incident-views';
+import { IncidentTakeover } from './incident-views';
 import { positionText, slideTitle } from './slide-title';
+import { TvBanner } from './tv-banner';
 import { TvShell } from './tv-shell';
 import { TvSlide } from './tv-slide';
 import { useIncidents } from './use-incidents';
@@ -41,6 +42,7 @@ export function TvPlayer({ profile, held, onSettings, onExit, children }: Props)
       <TvSlide
         key={profile.overflow === 'scroll' ? `${slide.id}:${playback.turn}` : slide.id}
         title={slideTitle(slide.target)}
+        updatedAt={presentation.updatedAt!}
         profile={profile}
         playback={playback}
         onMeasure={(measure) => playback.measure(slide.id, measure)}
@@ -53,7 +55,7 @@ export function TvPlayer({ profile, held, onSettings, onExit, children }: Props)
   return (
     <>
       <TvShell
-        banner={presentation && <IncidentBanner incidents={incidents} now={presentation.now} />}
+        banner={presentation && <TvBanner presentation={presentation} incidents={incidents} />}
         onSettings={onSettings}
         onExit={onExit}
         rotation={

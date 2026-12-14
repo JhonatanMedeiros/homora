@@ -136,4 +136,7 @@ export const en = {
   'tvSetup.sound.test': 'Test sound',
   'tvSetup.sound.recovery': 'Also on recovery',
   'tvSetup.sound.cooldown': 'Seconds between sounds',
+  'tvSetup.editor.keepAwake': 'Keep the screen on',
+  'tvSetup.editor.keepAwakeHint':
+    'Uses the browser wake lock where it exists. It does not control the hardware, power settings or brightness.',
 } as const;

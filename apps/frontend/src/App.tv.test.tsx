@@ -245,3 +245,48 @@ it('interrupts until recovery when asked, holding the rotation and the manual pa
   expect(await title('Visão geral')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Retomar rotação' })).toBeTruthy();
 });
+
+it('marks old figures without calling anything down, then says the connection is back', async () => {
+  const reads: Record<string, unknown> = { ...installation };
+  stubApi(undefined, reads);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fireEvent.click(screen.getByRole('button', { name: /^Personalizado/ }));
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: ' ' });
+  // A backend that answers nonsense is, to the display, a lost server.
+  reads['/api/services'] = { broken: true };
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  expect(await screen.findByText(/Reconectando ao Homora/)).toBeTruthy();
+  expect(screen.getByText('Estes dados estão desatualizados')).toBeTruthy();
+  expect(screen.queryByText(/incidente/)).toBeNull();
+  reads['/api/services'] = services;
+  await act(() => vi.advanceTimersByTimeAsync(12_000));
+  expect(await screen.findByText('Conexão restabelecida.')).toBeTruthy();
+});
+
+it('removes what was presented when the session expires', async () => {
+  let expired = false;
+  stubApi(() => !expired, installation);
+  const answer = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+    expired && !input.startsWith('/api/auth/')
+      ? new Response('{"code":"auth-required"}', { status: 401 })
+      : answer(input, init),
+  );
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fireEvent.click(screen.getByRole('button', { name: /^Personalizado/ }));
+  await title('Visão geral');
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  expect(await screen.findByText('Media')).toBeTruthy();
+  expired = true;
+  await act(() => vi.advanceTimersByTimeAsync(31_000));
+  await screen.findByRole('button', { name: 'Entrar' });
+  expect(screen.queryByText('Media')).toBeNull();
+  expect(window.location.search).toBe('?returnTo=%2Ftv');
+});

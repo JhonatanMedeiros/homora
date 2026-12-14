@@ -93,4 +93,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tv.alert.qrHint': 'Leia para abrir {address}. O telefone pede login.',
   'tv.alert.soundBlocked': 'O navegador está bloqueando o som.',
   'tv.alert.enableSound': 'Permitir som',
+  'tv.updated': 'Atualizado às {time}',
+  'tv.link.stale': 'Os dados podem estar antigos. Última atualização: {time}. Lendo de novo…',
+  'tv.link.reconnecting': 'Reconectando ao Homora. Última atualização: {time}.',
+  'tv.link.offline': 'Esta tela está sem rede. Última atualização: {time}.',
+  'tv.link.recovered': 'Conexão restabelecida.',
+  'tv.wakeLock.unsupported':
+    'Este navegador não consegue manter a tela ligada. Ajuste o aparelho para não dormir.',
+  'tv.wakeLock.rejected': 'O navegador se recusou a manter a tela ligada.',
 };

@@ -29,6 +29,17 @@ export function PlaybackOptions({
         />
         <Label htmlFor="tv-rotate">{t('tvSetup.editor.rotate')}</Label>
       </div>
+      <div className="flex flex-col gap-1 sm:col-span-2">
+        <div className="flex items-center gap-2">
+          <Switch
+            id="tv-awake"
+            checked={profile.keepAwake}
+            onCheckedChange={(keepAwake) => set({ keepAwake })}
+          />
+          <Label htmlFor="tv-awake">{t('tvSetup.editor.keepAwake')}</Label>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('tvSetup.editor.keepAwakeHint')}</p>
+      </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="tv-seconds">{t('tvSetup.editor.defaultSeconds')}</Label>
         <DurationInput

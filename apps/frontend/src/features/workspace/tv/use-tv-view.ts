@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import { projectView, type Generic } from './privacy';
 import type { TvProfile } from './profile';
 import type { ScreenProps } from './screens/screen-props';
+import { STALE_MS } from './refresh';
 import { resolveSlides, type Skipped, type Slide } from './slides';
 import { useConnectionReadings } from './use-connection-readings';
 import { useTvData } from './use-tv-data';
@@ -15,18 +16,31 @@ const generic: Generic = {
   group: (n) => t('tv.generic.group', { n }),
 };
 
-/** Older than this, the figures no longer say how things are. */
-const STALE_MS = 90_000;
-
 export type TvPresentation = ScreenProps & {
   slides: Slide[];
   skipped: Skipped[];
   updatedAt: number | null;
+  /** How the display stands with the server. It says nothing about the services. */
+  link: 'fresh' | 'stale' | 'reconnecting' | 'offline' | 'recovered';
 };
+
+function linkOf({
+  failed,
+  stale,
+  recovered,
+}: {
+  failed: boolean;
+  stale: boolean;
+  recovered: boolean;
+}): TvPresentation['link'] {
+  if (failed) return navigator.onLine === false ? 'offline' : 'reconnecting';
+  if (stale) return 'stale';
+  return recovered ? 'recovered' : 'fresh';
+}
 
 /** What a profile presents now. Null until the first successful read. */
 export function useTvView(profile: TvProfile) {
-  const { source, updatedAt, failed } = useTvData();
+  const { source, updatedAt, failed, recoveredAt } = useTvData();
   const now = Math.max(useNow(10_000), updatedAt ?? 0);
   const view = useMemo(
     () => source && projectView(source, profile.privacy, generic, now),
@@ -46,6 +60,7 @@ export function useTvView(profile: TvProfile) {
     pageIds: source.pages.map((page) => page.id),
     hasHosts: hosts.length > 0,
   });
+  const stale = failed || now - updatedAt! > STALE_MS;
   const presentation: TvPresentation = {
     view,
     profile,
@@ -54,7 +69,8 @@ export function useTvView(profile: TvProfile) {
     readings,
     now,
     updatedAt,
-    stale: failed || now - updatedAt! > STALE_MS,
+    stale,
+    link: linkOf({ failed, stale, recovered: recoveredAt !== null }),
     slides,
     skipped,
   };
