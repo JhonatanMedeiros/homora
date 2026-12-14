@@ -76,3 +76,18 @@ São retornadas até cinco hipóteses de sobreposição, com as janelas mais rec
 Um incidente inexistente retorna um erro da ferramenta com `{ "code": "not-found", "id": <id solicitado> }`; falhas inesperadas continuam genéricas.
 
 [Leia o guia completo de MCP em inglês](/user-guide/agents-and-mcp) e o [inventário de capacidades em inglês](/agent-capabilities).
+
+## Conhecimento e procedimentos
+
+`knowledge:read` é tudo ou nada: o agente lê **todas** as soluções, procedimentos, revisões e anotações de execução,
+inclusive antigas, por `search_knowledge`, `get_knowledge_resolution`, `get_runbook` e `list_runbook_runs`. Não há chave
+por registro. Sem `incidents:read`, detalhes do incidente como horários, motivo e código HTTP ficam de fora;
+`get_similar_incidents` e `get_knowledge_insights` exigem os dois escopos. Autores aparecem apenas como pessoa ou agente.
+Nenhum perfil pronto inclui o escopo, e um agente não pode concedê-lo por proposta. Tokens existentes não o ganham.
+
+`knowledge:propose` permite `propose_runbook`; revisar um procedimento existente também exige `knowledge:read`. A revisão
+mostra cada texto alterado ao lado do atual, como texto puro, e os monitores vinculados. A aprovação é sempre manual,
+mesmo com **Aplicar sem revisão** ligado; uma proposta baseada em um procedimento desatualizado, ou de um agente revogado
+ou sem o escopo, não é aplicada. Agentes não escrevem soluções, não seguem listas e não executam nada.
+
+Veja [Conhecimento e procedimentos](knowledge.md).

@@ -103,6 +103,8 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `incidents:read`, `incidents:propose`      | Read incidents and their updates; propose acknowledgements, mutes or private incident notes for review                                 |
 | `incidents:report`                         | `propose_incident_report`: open an incident by hand, which notifies your channels once you approve it                                  |
 | `public-status:propose`                    | Also needed for `isPublic: true` on incident notes and reports; the review says **Makes this public**                                  |
+| `knowledge:read`                           | All private knowledge: see [Knowledge and runbooks](#knowledge-and-runbooks)                                                           |
+| `knowledge:propose`                        | `propose_runbook`: a new runbook or revision, always reviewed by you                                                                   |
 | `organization:propose`                     | Propose pages, card tags, favorites and resource links                                                                                 |
 | `notifications:read`                       | Read notification channel metadata without credentials                                                                                 |
 | `agents:read`, `audit:read`                | Agent identities and paginated audit events, respectively                                                                              |
@@ -126,6 +128,19 @@ card or page widgets and service host or resource links first. The review shows 
 sanitized URL; create a new proposal if the original becomes stale.
 
 Existing tokens do not gain new scopes automatically.
+
+### Knowledge and runbooks
+
+`knowledge:read` is all or nothing: the agent reads **every** recorded solution, runbook, revision and checklist note,
+including past ones, through `search_knowledge`, `get_knowledge_resolution`, `get_runbook` and `list_runbook_runs`. There
+is no switch per record. Without `incidents:read`, incident details such as times, reason and HTTP status are left out;
+`get_similar_incidents` and `get_knowledge_insights` need both scopes. Authors appear only as person or agent. No ready-made
+profile includes the scope, and an agent cannot grant it through a proposal.
+
+`knowledge:propose` allows `propose_runbook`; revising an existing runbook also needs `knowledge:read`. The review shows
+each changed text beside the current one as plain source, and the linked monitors. Approval is always manual, even with
+**Apply without review** on; a proposal based on an outdated runbook, or whose agent was revoked or lost the scope, is not
+applied. Agents cannot write solutions, run checklists or execute anything.
 
 - `get_homora_capabilities` reports the token's scopes and available tools.
 - Any proposal scope permits `list_proposals` and `get_proposal` for the identity's own proposals, and `withdraw_proposal`

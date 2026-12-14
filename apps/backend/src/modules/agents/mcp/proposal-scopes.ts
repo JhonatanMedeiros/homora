@@ -17,6 +17,7 @@ const SCOPES = {
   'public-visibility': 'public-status:propose',
   'incident-update': 'incidents:propose',
   'incident-report': 'incidents:report',
+  runbook: 'knowledge:propose',
   ...CONFIGURATION_SCOPES,
 } as const;
 
@@ -30,3 +31,11 @@ export function proposalScopeOf(kind: string, change: unknown): string | undefin
 /** Whether a proposed incident note or report asks to appear on the public status page. */
 export const publishes = (change: unknown) =>
   (change as { isPublic?: unknown } | null | undefined)?.isPublic === true;
+
+/** What a change needs on top of its kind's scope: publishing, or reading what it revises. */
+export function extraScopeOf(kind: string, change: unknown): string | undefined {
+  if (publishes(change)) return 'public-status:propose';
+  if (kind === 'runbook' && (change as { op?: unknown } | null | undefined)?.op === 'revise')
+    return 'knowledge:read';
+  return undefined;
+}

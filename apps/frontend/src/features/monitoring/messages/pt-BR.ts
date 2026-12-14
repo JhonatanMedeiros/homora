@@ -6,7 +6,7 @@ import { ptBR as checks } from './checks.pt-br';
 import { ptBR as uptimeStatus } from './uptime-status.pt-br';
 import { ptBR as status } from './status.pt-br';
 import { ptBR as serviceDetail } from './service-detail.pt-br';
-import { ptBR as incidentUpdates } from './incident-updates.pt-br';
+import { ptBR as incidents } from './incidents.pt-br';
 import { ptBR as probes } from './probes.pt-br';
 import { ptBR as heartbeats } from './heartbeats';
 
@@ -17,7 +17,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...uptimeStatus,
   ...status,
   ...serviceDetail,
-  ...incidentUpdates,
+  ...incidents,
   ...probes,
   ...heartbeats,
   ...alertCenter,

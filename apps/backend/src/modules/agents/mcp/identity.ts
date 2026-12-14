@@ -17,6 +17,7 @@ export const PROPOSAL_SCOPES = [
   'layout:propose',
   'settings:propose',
   'incidents:report',
+  'knowledge:propose',
 ] as const;
 
 /**

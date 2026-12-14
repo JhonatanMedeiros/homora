@@ -11,6 +11,8 @@ import { Button } from '@homora/ui/button';
 import { formatDateTime, t } from '@/i18n';
 import { api } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
+import { KnowledgeLink } from '../knowledge/knowledge-link';
+import { incidentPath } from '../knowledge/paths';
 
 export function AcknowledgeButton({
   id,
@@ -84,7 +86,17 @@ export function IncidentRow({ entry }: { entry: AlertIncident }) {
           })}
         </p>
       )}
-      {status === 'open' && <AcknowledgeButton id={entry.id} />}
+      <div className="flex flex-wrap items-end gap-2">
+        {status === 'open' && <AcknowledgeButton id={entry.id} />}
+        <Button asChild variant="outline" size="sm">
+          <KnowledgeLink
+            to={incidentPath(entry.id)}
+            aria-label={t('knowledge.incidentLinkFor', { id: entry.id })}
+          >
+            {t('knowledge.incidentLink')}
+          </KnowledgeLink>
+        </Button>
+      </div>
     </li>
   );
 }

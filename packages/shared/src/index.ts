@@ -10,6 +10,7 @@ export * from './dependencies.js';
 export * from './evidence.js';
 export * from './host-identity.js';
 export * from './hosts.js';
+export * from './knowledge.js';
 export * from './monitoring.js';
 export * from './onboarding.js';
 export * from './devices.js';

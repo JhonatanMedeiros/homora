@@ -15,6 +15,7 @@ function apply(input: {
   keepPrivate: boolean;
   pageId?: number;
   expectedVersion: number;
+  copyRunbooks?: boolean;
 }) {
   return api.request(configTransfer.apply, { body: input });
 }

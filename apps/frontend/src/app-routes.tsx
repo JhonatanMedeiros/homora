@@ -17,6 +17,7 @@ import {
   HomeRoute,
   HeartbeatsRoute,
   IntegrationsRoute,
+  KnowledgeRoute,
   MaintenanceRoute,
   ProbesRoute,
   ServiceDetailRoute,
@@ -31,6 +32,8 @@ import { type ShellPlace } from '@/pages/shell-context';
 type Place = { tab: Tab; detail?: boolean; valid?: (params: Params) => boolean };
 const place = (tab: Tab, more: Omit<Place, 'tab'> = {}): Place => ({ tab, ...more });
 const hasId = (params: Params) => routeId(params.id) !== null;
+const knowledge = place('knowledge');
+const knowledgeRecord = place('knowledge', { valid: hasId });
 
 /**
  * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
@@ -65,6 +68,57 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('activity'),
   },
   { path: 'manage/alerts', element: <AlertCenterRoute />, handle: place('alerts') },
+  { path: 'manage/knowledge', element: <KnowledgeRoute view="library" />, handle: knowledge },
+  {
+    path: 'manage/knowledge/memory',
+    element: <KnowledgeRoute view="memory" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/insights',
+    element: <KnowledgeRoute view="insights" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/activity',
+    element: <KnowledgeRoute view="activity" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/memory/:id',
+    element: <KnowledgeRoute view="resolution" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/memory/:id/runbook',
+    element: <KnowledgeRoute view="solution-runbook" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/incidents/:incidentId',
+    element: <KnowledgeRoute view="incident" />,
+    handle: place('knowledge', { valid: (params) => routeId(params.incidentId) !== null }),
+  },
+  {
+    path: 'manage/knowledge/runs/:id',
+    element: <KnowledgeRoute view="run" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/runbooks/new',
+    element: <KnowledgeRoute view="new-runbook" />,
+    handle: knowledge,
+  },
+  {
+    path: 'manage/knowledge/runbooks/:id',
+    element: <KnowledgeRoute view="runbook" />,
+    handle: knowledgeRecord,
+  },
+  {
+    path: 'manage/knowledge/runbooks/:id/edit',
+    element: <KnowledgeRoute view="edit-runbook" />,
+    handle: knowledgeRecord,
+  },
   { path: 'account', element: <AccountRoute />, handle: place('account') },
   { path: 'manage/settings', element: <SettingsRoute />, handle: place('settings') },
   {

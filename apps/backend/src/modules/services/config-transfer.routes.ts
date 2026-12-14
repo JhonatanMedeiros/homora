@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { configTransfer } from '@homora/contracts';
 import { MAX_TRANSFER_CHARS } from '@homora/shared';
+import type { createRunbookTransfer, KnowledgeWriter } from '../knowledge/index.js';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import type { createCapacityTransfer } from '../capacity/index.js';
@@ -11,6 +12,21 @@ type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
 const transferLimit = { bodyLimit: MAX_TRANSFER_CHARS + 1024 };
 
+/** Runbooks travel with the configuration only when asked for, under the signed-in person. */
+export type RunbookTransfer = {
+  transfer: ReturnType<typeof createRunbookTransfer>;
+  writer: KnowledgeWriter;
+};
+
+type Parsed = ReturnType<typeof parseBySource>;
+type Plan = ReturnType<Configuration['previewImport']>['plan'];
+
+/** The services and heartbeats the same file is still to add. */
+const incomingMonitors = (plan: Plan) => [
+  ...plan.services.filter((service) => service.status === 'new'),
+  ...(plan.heartbeats ?? []).filter((heartbeat) => heartbeat.status === 'new'),
+];
+
 function registerExport(
   app: FastifyInstance,
   configuration: Configuration,
@@ -19,6 +35,7 @@ function registerExport(
   registerRoute(app, configTransfer.export, ({ query, reply }) => {
     const format = query.format === 'json' ? 'json' : 'yaml';
     const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
+    const { runbooks, ...settings } = exportSettings();
     return reply
       .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
       .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
@@ -27,12 +44,12 @@ function registerExport(
           pages,
           widgets,
           summaryLayouts,
-          ...exportSettings(),
+          ...settings,
+          ...(query.runbooks === 'true' ? { runbooks } : {}),
         }),
       );
   });
 }
-
 /** Export and import of services and groups. No secrets or connections enter the file. */
 export function registerConfigTransferRoutes(
   app: FastifyInstance,
@@ -41,8 +58,13 @@ export function registerConfigTransferRoutes(
   /** Instance settings the modules contribute to an export (see `core/transfer-registry.ts`). */
   exportSettings: () => ExportedSettings = () => ({}),
   capacityTransfer?: ReturnType<typeof createCapacityTransfer>,
+  runbooks?: RunbookTransfer,
 ) {
-  registerExport(app, configuration, exportSettings);
+  // Runbooks are read only for the export that asks for them.
+  registerExport(app, configuration, () => ({
+    ...exportSettings(),
+    runbooks: runbooks?.transfer.read(),
+  }));
   registerRoute(
     app,
     configTransfer.preview,
@@ -52,35 +74,74 @@ export function registerConfigTransferRoutes(
       const issues = capacityTransfer?.inspect(parsed.document.capacity ?? []).issues ?? [];
       preview.plan.issues.push(...issues);
       preview.plan.summary.warnings += issues.length;
+      runbooks?.transfer.report(preview.plan, {
+        items: parsed.document.runbooks ?? [],
+        incoming: incomingMonitors(preview.plan),
+      });
       return preview;
     },
     transferLimit,
   );
+  registerApply(app, { configuration, monitor, capacityTransfer, runbooks });
+}
+
+type Destinations = {
+  configuration: Configuration;
+  monitor: Monitor;
+  capacityTransfer?: ReturnType<typeof createCapacityTransfer>;
+  runbooks?: RunbookTransfer;
+};
+
+type ApplyOptions = Parameters<Configuration['applyImport']>[1] & { copyRunbooks?: boolean };
+
+/** The whole file in one transaction. Cards come first so runbooks can find their monitors. */
+function applyFile(
+  { configuration, capacityTransfer, runbooks }: Destinations,
+  parsed: Parsed,
+  { copyRunbooks, ...options }: ApplyOptions,
+  author: string,
+) {
+  const apply = () => {
+    const value = configuration.applyImport(parsed, options);
+    if (value.status !== 'applied') return { ...value, runbooksCreated: 0 };
+    const issues = capacityTransfer?.apply(parsed.document.capacity ?? [], Date.now()) ?? [];
+    value.plan.issues.push(...issues);
+    value.plan.summary.warnings += issues.length;
+    const input = { items: parsed.document.runbooks ?? [], copy: copyRunbooks === true };
+    runbooks?.transfer.report(value.plan, input);
+    return { ...value, runbooksCreated: runbooks?.transfer.apply(input, author) ?? 0 };
+  };
+  const inCapacity = () => (capacityTransfer ? capacityTransfer.transaction(apply) : apply());
+  return runbooks ? runbooks.transfer.transaction(inCapacity) : inCapacity();
+}
+
+function registerApply(app: FastifyInstance, destinations: Destinations) {
   registerRoute(
     app,
     configTransfer.apply,
-    ({ body, reply }) => {
+    async ({ body, request, reply }) => {
       const parsed = parseBySource(body.source ?? 'homora', body.content);
-      const apply = () => {
-        const value = configuration.applyImport(parsed, {
+      const writer = await destinations.runbooks?.writer(request);
+      const result = applyFile(
+        destinations,
+        parsed,
+        {
           keepPrivate: body.keepPrivate === true,
           pageId: body.pageId,
           expectedVersion: body.expectedVersion,
-        });
-        if (value.status === 'applied' && capacityTransfer) {
-          const issues = capacityTransfer.apply(parsed.document.capacity ?? [], Date.now());
-          value.plan.issues.push(...issues);
-          value.plan.summary.warnings += issues.length;
-        }
-        return value;
-      };
-      const result = capacityTransfer ? capacityTransfer.transaction(apply) : apply();
+          copyRunbooks: body.copyRunbooks,
+        },
+        writer?.actor ?? 'user:unknown',
+      );
       if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
-      void monitor.invalidate();
+      if (result.runbooksCreated)
+        writer?.record('knowledge-import', `runbooks:${result.runbooksCreated}`);
+      void destinations.monitor.invalidate();
       return {
         created: result.created,
         widgetsCreated: result.widgetsCreated,
         ...(result.heartbeatsCreated ? { heartbeatsCreated: result.heartbeatsCreated } : {}),
+        ...(result.runbooksCreated ? { runbooksCreated: result.runbooksCreated } : {}),
         plan: result.plan,
       };
     },

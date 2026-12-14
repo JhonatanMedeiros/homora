@@ -52,6 +52,7 @@ export const backendModules = [
   'devices',
   'discovery',
   'integrations',
+  'knowledge',
   'monitoring',
   'notifications',
   'onboarding',

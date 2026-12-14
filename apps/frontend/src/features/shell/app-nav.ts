@@ -3,6 +3,7 @@ import {
   Activity,
   Bot,
   BellRing,
+  BookOpen,
   CalendarClock,
   House,
   HeartPulse,
@@ -24,6 +25,7 @@ export type Tab =
   | 'agents'
   | 'activity'
   | 'alerts'
+  | 'knowledge'
   | 'settings'
   | 'account';
 
@@ -44,6 +46,7 @@ export const navItems: NavItem[] = [
   { id: 'agents', label: 'nav.agents', icon: Bot },
   { id: 'activity', label: 'nav.activity', icon: Activity },
   { id: 'alerts', label: 'nav.alertCenter', icon: BellRing },
+  { id: 'knowledge', label: 'nav.knowledge', icon: BookOpen },
   { id: 'settings', label: 'nav.settings', icon: Settings },
 ];
 
@@ -60,6 +63,7 @@ export const railItems = pick([
   'agents',
   'activity',
   'alerts',
+  'knowledge',
   'settings',
 ]);
 
@@ -73,6 +77,7 @@ export const moreNavItems = pick([
   'integrations',
   'activity',
   'alerts',
+  'knowledge',
   'settings',
 ]);
 
