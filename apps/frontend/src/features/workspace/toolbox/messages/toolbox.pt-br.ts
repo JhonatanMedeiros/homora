@@ -5,6 +5,7 @@ import { ptBR as cron } from './cron.pt-br';
 import { ptBR as timestamp } from './timestamp.pt-br';
 import { ptBR as json } from './json.pt-br';
 import { ptBR as yaml } from './yaml.pt-br';
+import { ptBR as regex } from './regex.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.tools': 'Ferramentas',
@@ -59,4 +60,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...timestamp,
   ...json,
   ...yaml,
+  ...regex,
 };

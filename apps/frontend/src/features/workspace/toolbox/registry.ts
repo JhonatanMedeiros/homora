@@ -80,6 +80,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.yaml.keywords',
     load: () => import('./yaml/yaml-tool'),
   },
+  {
+    id: 'regex',
+    slug: 'regex',
+    category: 'text',
+    titleKey: 'tools.regex.title',
+    descriptionKey: 'tools.regex.description',
+    keywordsKey: 'tools.regex.keywords',
+    load: () => import('./regex/regex-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));

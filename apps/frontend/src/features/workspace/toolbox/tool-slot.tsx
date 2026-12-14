@@ -9,6 +9,7 @@ const CronTool = lazy(() => import('./cron/cron-tool'));
 const TimestampTool = lazy(() => import('./timestamp/timestamp-tool'));
 const JsonTool = lazy(() => import('./json/json-tool'));
 const YamlTool = lazy(() => import('./yaml/yaml-tool'));
+const RegexTool = lazy(() => import('./regex/regex-tool'));
 
 /**
  * One static branch per tool. A component chosen from a map during render is rejected by the
@@ -55,6 +56,13 @@ export function ToolSlot({ slug, services }: { slug: string; services: readonly 
     return (
       <Suspense fallback={fallback}>
         <YamlTool services={services} />
+      </Suspense>
+    );
+  }
+  if (slug === 'regex') {
+    return (
+      <Suspense fallback={fallback}>
+        <RegexTool services={services} />
       </Suspense>
     );
   }
