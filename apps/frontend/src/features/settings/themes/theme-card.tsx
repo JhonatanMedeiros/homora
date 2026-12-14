@@ -19,6 +19,8 @@ type Props = {
   appearance: Appearance;
   inUse: boolean;
   hasCss: boolean;
+  /** The pages that start from this theme. */
+  pages: string[];
   favorite: boolean;
   onFavorite: () => void;
   onAction: (action: CardAction) => void;
@@ -56,7 +58,7 @@ function MoreActions({ entry, hasCss, onAction }: Pick<Props, 'entry' | 'hasCss'
 }
 
 export function ThemeCard(props: Props) {
-  const { entry, appearance, inUse, hasCss, favorite, onFavorite, onAction } = props;
+  const { entry, appearance, inUse, hasCss, pages, favorite, onFavorite, onAction } = props;
   const { name } = entry;
   return (
     <li className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3">
@@ -82,6 +84,11 @@ export function ThemeCard(props: Props) {
         )}
         {hasCss && <Badge variant="outline">{t('themes.badge.css')}</Badge>}
       </div>
+      {pages.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {t('pageLook.usedOn', { names: pages.join(', ') })}
+        </p>
+      )}
       <div className="mt-auto flex items-center gap-2">
         <Button
           type="button"

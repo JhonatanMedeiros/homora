@@ -10,6 +10,13 @@ import {
   type Theme,
 } from './appearance-catalog.js';
 import { parseThemeSettings, type ThemeSettings } from './appearance-theme.js';
+import {
+  isInherited,
+  isPageId,
+  parsePageOverrides,
+  type PageAppearance,
+  type PageOverrides,
+} from './appearance-page.js';
 
 export type AppearanceState = {
   /** The installation's own look, used while no theme is chosen. */
@@ -18,6 +25,8 @@ export type AppearanceState = {
   activeThemeId: string | null;
   /** The themes created or imported here. */
   themes: Theme[];
+  /** Only the pages that do not simply follow the installation. */
+  pages: PageAppearance[];
 };
 
 export type AppearanceOperation =
@@ -34,9 +43,11 @@ export type AppearanceOperation =
       css?: string;
     }
   | { type: 'update-theme'; id: string; name: string; settings: ThemeSettings }
-  | { type: 'delete-theme'; id: string; replacement: string | null };
+  | { type: 'delete-theme'; id: string; replacement: string | null }
+  /** Without a theme and without overrides, the page follows the installation again. */
+  | { type: 'set-page'; pageId: number; themeId: string | null; overrides: PageOverrides };
 
-export type OperationRefusal = 'theme-missing' | 'theme-name' | 'theme-limit';
+export type OperationRefusal = 'theme-missing' | 'theme-name' | 'theme-limit' | 'page-missing';
 
 type Parser = (input: Record<string, unknown>) => AppearanceOperation | null;
 
@@ -89,6 +100,13 @@ const PARSERS: Record<AppearanceOperation['type'], Parser> = {
     if (replacement !== null && (!themeReference(replacement) || replacement === id)) return null;
     return { type: 'delete-theme', id, replacement };
   },
+  'set-page': (input) => {
+    const { pageId, themeId } = input;
+    const overrides = parsePageOverrides(input.overrides);
+    if (!overrides || !onlyKeys(input, ['type', 'pageId', 'themeId', 'overrides'])) return null;
+    if (!isPageId(pageId) || (themeId !== null && !themeReference(themeId))) return null;
+    return { type: 'set-page', pageId, themeId, overrides };
+  },
 };
 
 export function parseOperation(input: unknown): AppearanceOperation | null {
@@ -139,7 +157,18 @@ export function applyOperation(state: AppearanceState, operation: AppearanceOper
       return {
         ...next,
         activeThemeId: state.activeThemeId === operation.id ? replacement : state.activeThemeId,
+        // Pages that used it take the replacement; with none, they follow the installation.
+        pages: state.pages
+          .map((page) => (page.themeId === operation.id ? { ...page, themeId: replacement } : page))
+          .filter((page) => !isInherited(page)),
       };
+    }
+    case 'set-page': {
+      const { pageId, themeId, overrides } = operation;
+      if (themeId !== null && !themeExists(state, themeId)) return 'theme-missing';
+      const page = { pageId, themeId, overrides };
+      const others = state.pages.filter((current) => current.pageId !== pageId);
+      return { ...state, pages: isInherited(page) ? others : [...others, page] };
     }
   }
 }

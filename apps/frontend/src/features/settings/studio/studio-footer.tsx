@@ -8,6 +8,7 @@ function status(studio: Studio): MessageKey {
   if (studio.problems.length > 0) return 'studio.blocked';
   if (studio.dirty) return 'studio.unsaved';
   if (!studio.savedOnce) return 'studio.unchanged';
+  if (studio.pageId !== null) return 'pageLook.saved';
   return studio.inUse ? 'studio.saved' : 'themes.savedUnused';
 }
 
@@ -38,7 +39,7 @@ export function StudioFooter({ studio }: { studio: Studio }) {
         <Redo2 />
       </Button>
       <Button type="button" variant="ghost" className="pointer-coarse:h-11" onClick={studio.reset}>
-        {t('studio.reset')}
+        {t(studio.pageId === null ? 'studio.reset' : 'pageLook.reset')}
       </Button>
       <p
         role="status"

@@ -4,21 +4,29 @@ import {
   parseAppearance,
   type Appearance,
   type ContrastProblem,
+  type Personalization,
 } from '@homora/shared';
 import { applyAppearance, sameAppearance } from './appearance';
 import { appearance as appearanceRoutes, type AppearanceView } from '@homora/contracts';
 import { isRecord } from '@homora/utils';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
+import { appearanceScope, subscribeAppearanceScope } from '@/lib/page-appearance-scope';
 
 type State = {
+  /** The installation's look, without any page's changes. */
   appearance: Appearance;
-  /** The theme in use, which the Settings editor replaces when it saves. */
-  activeTheme?: ActiveTheme;
+  /** The theme in use and the pages that look different. */
+  personalization: Personalization;
   loaded: boolean;
   failed: boolean;
 };
-type ActiveTheme = NonNullable<AppearanceView['personalization']>['activeTheme'];
-let state: State = { appearance: DEFAULT_APPEARANCE, loaded: false, failed: false };
+const INITIAL: State = {
+  appearance: DEFAULT_APPEARANCE,
+  personalization: {},
+  loaded: false,
+  failed: false,
+};
+let state: State = INITIAL;
 let loading = false;
 /** When the look was last read or written, to notice what another device saved. */
 let readAt = 0;
@@ -31,10 +39,18 @@ const subscribe = (listener: () => void) => {
 };
 const getState = () => state;
 
+/** The page on screen may have a look of its own. */
+function paint() {
+  const scope = appearanceScope();
+  const look = scope === null ? undefined : state.personalization.pages?.[scope];
+  applyAppearance(look ?? state.appearance);
+}
+subscribeAppearanceScope(paint);
+
 function publish(next: Partial<State>) {
   if (next.appearance) readAt = Date.now();
   state = { ...state, ...next };
-  if (next.appearance) applyAppearance(state.appearance);
+  if (next.appearance) paint();
   listeners.forEach((listener) => listener());
 }
 
@@ -45,8 +61,8 @@ async function load() {
     const body = await api.request(appearanceRoutes.read);
     const parsed = parseAppearance(body.appearance);
     if (!parsed) throw new Error();
-    const { activeTheme } = body.personalization ?? {};
-    publish({ appearance: parsed, activeTheme, loaded: true, failed: false });
+    const { personalization = {} } = body;
+    publish({ appearance: parsed, personalization, loaded: true, failed: false });
   } catch {
     // Keep the default look; the page stays usable.
     publish({ loaded: true, failed: true });
@@ -66,13 +82,12 @@ async function refresh() {
     const parsed = parseAppearance(body.appearance);
     // A save finished while this read was on its way: what it published is newer.
     if (parsed && readAt === before) {
-      const { activeTheme } = body.personalization ?? {};
+      const { personalization = {} } = body;
       const same =
         sameAppearance(parsed, state.appearance) &&
-        activeTheme?.id === state.activeTheme?.id &&
-        activeTheme?.name === state.activeTheme?.name;
+        JSON.stringify(personalization) === JSON.stringify(state.personalization);
       if (same) readAt = Date.now();
-      else publish({ appearance: parsed, activeTheme, failed: false });
+      else publish({ appearance: parsed, personalization, failed: false });
     }
   } catch {
     // The look on screen stays; the next occasion tries again.
@@ -90,8 +105,8 @@ async function send(write: Promise<AppearanceView>): Promise<SaveResult> {
     const body = await write;
     const parsed = parseAppearance(body.appearance);
     if (!parsed) return { ok: false, message: '' };
-    const { activeTheme } = body.personalization ?? {};
-    publish({ appearance: parsed, activeTheme, failed: false });
+    const { personalization = {} } = body;
+    publish({ appearance: parsed, personalization, failed: false });
     return { ok: true };
   } catch (error) {
     // A contrast refusal lists what would be unreadable next to its code.
@@ -108,13 +123,13 @@ async function send(write: Promise<AppearanceView>): Promise<SaveResult> {
 }
 
 /** Takes over a look another editor just saved, so the page repaints at once. */
-export function adoptAppearance(appearance: Appearance, activeTheme?: ActiveTheme) {
-  publish({ appearance, activeTheme, loaded: true, failed: false });
+export function adoptAppearance(appearance: Appearance, personalization: Personalization = {}) {
+  publish({ appearance, personalization, loaded: true, failed: false });
 }
 
 /** Test helper: forgets everything so each test starts from the default look. */
 export function resetAppearanceStore() {
-  state = { appearance: DEFAULT_APPEARANCE, loaded: false, failed: false };
+  state = INITIAL;
   loading = false;
   readAt = 0;
   applyAppearance(DEFAULT_APPEARANCE);

@@ -41,6 +41,12 @@ A seção **Temas** do Estúdio guarda as aparências desta instalação: a pró
 
 O CSS de um arquivo de tema é tratado como não confiável. Ele aparece como texto, fica guardado com o tema e **nunca é executado** ao importar, pré-visualizar ou aplicar. Para usá-lo, abra **Revisar CSS**, compare com o CSS personalizado atual, marque o consentimento e ative. Isso substitui o CSS personalizado de toda a instalação; o modo seguro (`?safe=1`) continua funcionando. CSS que viola as regras fica de fora.
 
+## Aparência por página
+
+No Estúdio de temas, **O que você está editando** também lista as suas páginas. Uma página parte do padrão da instalação ou de um tema salvo e guarda só os campos que você muda nela; o restante continua seguindo a base, inclusive mudanças futuras. A lista no topo mostra cada campo, de onde vem o valor e um botão para voltar ao herdado. **Copiar de outra página** traz as mudanças de outra página e **Voltar a seguir a instalação** limpa a página. O Homora não duplica páginas, então copiar é o caminho para duas páginas ficarem iguais.
+
+A aparência da página vale no Resumo, em Serviços e no Modo TV. Configurações e as outras telas usam a da instalação. Renomear ou reordenar a página mantém a aparência; excluir a página a remove. Um salvamento que deixaria uma página difícil de ler é recusado e nomeia a página; se uma página ficar ilegível por outro caminho, ela mostra a aparência da instalação até ser corrigida. O CSS personalizado nunca é por página.
+
 Se o CSS personalizado dificultar o acesso à interface, use o modo seguro descrito no guia completo. Antes de alterar a aparência de uma instalação compartilhada, lembre-se de que configurações do servidor podem afetar outros dispositivos.
 
 [Leia o guia completo de aparência em inglês](/user-guide/appearance).

@@ -6,38 +6,35 @@ import {
   appearanceOf,
   contrastProblems,
   isOfficialThemeId,
-  parseThemeSettings,
   themeSettingsById,
   type AppearanceStudio,
   type AssetFacts,
   type ThemeSettings,
 } from '@homora/shared';
+import { patchDraft, savedDraft, settingsFor, targetPageId, type Draft } from './studio-draft';
 import { record, startHistory, type History } from './studio-history';
 
-/** The draft edits the installation's own look, or the theme with this id. */
+/**
+ * The draft edits the installation's own look, the theme with this id, or (`page:<id>`) what a
+ * page changes.
+ */
 export const OWN = 'own';
 
 export type Session = {
   view: AppearanceStudio;
   target: string;
-  history: History<ThemeSettings>;
+  history: History<Draft>;
   assets: AssetFacts[];
 };
-
-/** Both sides of a comparison in the same canonical form, whatever order the server sent. */
-const canonical = (settings: ThemeSettings) => parseThemeSettings(settings) ?? settings;
 
 /** The look in use on every screen: a theme, or the own look. */
 export const inUse = (view: AppearanceStudio) => view.state.activeThemeId ?? OWN;
 
 /** `target`, or what is in use when that theme no longer exists. */
 const existing = (view: AppearanceStudio, target: string) =>
-  target === OWN || themeSettingsById(view.state, target) ? target : inUse(view);
-
-export const savedSettings = (view: AppearanceStudio, target: string): ThemeSettings =>
-  canonical(
-    target === OWN ? view.state.own : (themeSettingsById(view.state, target) ?? view.state.own),
-  );
+  target === OWN || targetPageId(target) !== null || themeSettingsById(view.state, target)
+    ? target
+    : inUse(view);
 
 export const lookupIn = (assets: AssetFacts[]) => (id: string) =>
   assets.find((asset) => asset.id === id);
@@ -58,33 +55,31 @@ export function nextSession(
   return {
     view,
     target: wanted,
-    history: kept ?? startHistory(savedSettings(view, wanted)),
+    history: kept ?? startHistory(savedDraft(view, wanted)),
     assets: [...(current?.assets ?? []), ...view.assets],
   };
 }
 
 /** A picture dims until text stays readable over it, as an upload from Settings does. */
 function readableDim(settings: ThemeSettings, assets: AssetFacts[]) {
-  if (!settings.wallpaper) return settings;
+  if (!settings.wallpaper) return settings.wallpaper;
   const wallpaper = { ...settings.wallpaper };
   const next = { ...settings, wallpaper };
   const problems = () => contrastProblems(appearanceOf(next, lookupIn(assets)));
   while (wallpaper.dim < IMAGE_DIM_MAX && problems().length > 0) wallpaper.dim += IMAGE_DIM_STEP;
-  return next;
+  return wallpaper;
 }
 
 /** The session with an uploaded picture as the draft's wallpaper. */
 export function withWallpaper(session: Session, asset: AssetFacts): Session {
   const assets = [...session.assets, asset];
-  const { present } = session.history;
-  const wallpaper = {
+  const settings = settingsFor(session.view, session.history.present);
+  const chosen = {
     asset: asset.id,
-    position: present.wallpaper?.position ?? ('fill' as const),
-    dim: present.wallpaper?.dim ?? DEFAULT_IMAGE_DIM,
+    position: settings.wallpaper?.position ?? ('fill' as const),
+    dim: settings.wallpaper?.dim ?? DEFAULT_IMAGE_DIM,
   };
-  return {
-    ...session,
-    assets,
-    history: record(session.history, readableDim({ ...present, wallpaper }, assets)),
-  };
+  const wallpaper = readableDim({ ...settings, wallpaper: chosen }, assets);
+  const next = patchDraft(session.view, session.history.present, { wallpaper });
+  return { ...session, assets, history: record(session.history, next) };
 }

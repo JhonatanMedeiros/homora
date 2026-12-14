@@ -19,6 +19,7 @@ import {
   type AssetLookup,
   type ThemeSettings,
 } from './appearance-theme.js';
+import { applyOverrides, type PageAppearance, type PageLooks } from './appearance-page.js';
 
 export * from './appearance-operations.js';
 
@@ -37,8 +38,15 @@ export type AppearanceStudio = {
 
 export type AppearanceChanges = { revision: number; operations: AppearanceOperation[] };
 
-/** Unreadable combinations, and where they are: a theme, or (null) the installation's look. */
-export type AppearanceIssue = { themeId: string | null; problems: ContrastProblem[] };
+/**
+ * Unreadable combinations, and where they are: a page, a theme, or (neither) the installation's
+ * look.
+ */
+export type AppearanceIssue = {
+  themeId: string | null;
+  pageId?: number;
+  problems: ContrastProblem[];
+};
 
 /** Parses an untrusted save request. */
 export function parseAppearanceChanges(input: unknown): AppearanceChanges | null {
@@ -84,12 +92,37 @@ export const activeSettings = (state: AppearanceState): ThemeSettings =>
 export const resolveAppearance = (state: AppearanceState, assets: AssetLookup): Appearance =>
   appearanceOf(activeSettings(state), assets);
 
+/** What a page shows: its theme or the installation default, then its own changes. */
+export const pageSettings = (
+  state: AppearanceState,
+  page: Pick<PageAppearance, 'themeId' | 'overrides'>,
+): ThemeSettings =>
+  applyOverrides(themeSettingsById(state, page.themeId) ?? activeSettings(state), page.overrides);
+
+/**
+ * The looks of the pages that differ from the installation. A page whose combination would be hard
+ * to read, for instance after its base was changed by an older editor, is left out and follows the
+ * installation instead.
+ */
+export function pageLooks(state: AppearanceState, assets: AssetLookup): PageLooks {
+  const installation = JSON.stringify(resolveAppearance(state, assets));
+  const looks: PageLooks = {};
+  for (const page of state.pages) {
+    const look = appearanceOf(pageSettings(state, page), assets);
+    if (JSON.stringify(look) !== installation && contrastProblems(look).length === 0)
+      looks[page.pageId] = look;
+  }
+  return looks;
+}
+
 /** The pictures a state refers to. */
 export const referencedAssets = (state: AppearanceState): string[] => [
   ...new Set(
-    [state.own, ...state.themes.map((theme) => theme.settings)].flatMap((settings) =>
-      settings.wallpaper ? [settings.wallpaper.asset] : [],
-    ),
+    [
+      state.own,
+      ...state.themes.map((theme) => theme.settings),
+      ...state.pages.map((page) => page.overrides),
+    ].flatMap((settings) => (settings.wallpaper ? [settings.wallpaper.asset] : [])),
   ),
 ];
 
@@ -103,18 +136,31 @@ export function stateProblems(
   assets: AssetLookup,
 ): AppearanceIssue[] {
   const issues: AppearanceIssue[] = [];
-  const check = (themeId: string | null, appearance: Appearance, previous?: Appearance) => {
+  const check = (
+    where: Omit<AppearanceIssue, 'problems'>,
+    appearance: Appearance,
+    previous?: Appearance,
+  ) => {
     if (previous && JSON.stringify(appearance) === JSON.stringify(previous)) return;
     const problems = contrastProblems(appearance);
-    if (problems.length > 0) issues.push({ themeId, problems });
+    if (problems.length > 0) issues.push({ ...where, problems });
   };
-  check(null, resolveAppearance(after, assets), resolveAppearance(before, assets));
+  check({ themeId: null }, resolveAppearance(after, assets), resolveAppearance(before, assets));
   for (const theme of after.themes) {
     const previous = themeSettingsById(before, theme.id);
     check(
-      theme.id,
+      { themeId: theme.id },
       appearanceOf(theme.settings, assets),
       previous && appearanceOf(previous, assets),
+    );
+  }
+  for (const page of after.pages) {
+    const previous = before.pages.find((current) => current.pageId === page.pageId);
+    check(
+      { themeId: null, pageId: page.pageId },
+      appearanceOf(pageSettings(after, page), assets),
+      // A page that had no look of its own showed the installation's.
+      appearanceOf(pageSettings(before, previous ?? { themeId: null, overrides: {} }), assets),
     );
   }
   return issues;
@@ -124,4 +170,6 @@ export function stateProblems(
 export type Personalization = {
   /** The theme in use. Only local themes have a stored name; official ones are translated. */
   activeTheme?: { id: string; name?: string };
+  /** The looks of the pages that differ, by page id. */
+  pages?: PageLooks;
 };

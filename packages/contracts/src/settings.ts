@@ -106,6 +106,7 @@ export const appearance = {
       'theme-missing',
       'theme-name',
       'theme-limit',
+      'page-missing',
     ],
   }),
   /** One look as a portable file: appearance only, with its picture and CSS when asked for. */

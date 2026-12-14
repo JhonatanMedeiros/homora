@@ -14,6 +14,7 @@ import {
 } from '@homora/shared';
 import { readSetting, writeSetting } from '../../core/app-settings.js';
 import { assetFacts } from './asset-store.js';
+import { createPageAppearanceStore } from './page-appearance-store.js';
 import { createThemeStore } from './themes-store.js';
 
 const REVISION_KEY = 'appearance_revision';
@@ -26,6 +27,7 @@ const ACTIVE_THEME_KEY = 'appearance_theme';
  */
 export function createAppearance(sqlite: DatabaseSync) {
   const themes = createThemeStore(sqlite);
+  const pages = createPageAppearanceStore(sqlite);
   const revision = () => Number(readSetting(sqlite, REVISION_KEY) ?? 0) || 0;
   /** Every write moves the revision, so an editor holding an older one cannot overwrite it. */
   const touch = () => writeSetting(sqlite, REVISION_KEY, String(revision() + 1));
@@ -58,7 +60,12 @@ export function createAppearance(sqlite: DatabaseSync) {
   function state(): AppearanceState {
     const local = themes.list();
     const chosen = readSetting(sqlite, ACTIVE_THEME_KEY) ?? null;
-    const current = { own: settingsOf(get()), activeThemeId: null, themes: local };
+    const current = {
+      own: settingsOf(get()),
+      activeThemeId: null,
+      themes: local,
+      pages: pages.list(),
+    };
     return {
       ...current,
       activeThemeId: chosen !== null && themeExists(current, chosen) ? chosen : null,
@@ -67,6 +74,7 @@ export function createAppearance(sqlite: DatabaseSync) {
 
   return {
     themes,
+    pages,
     revision,
     get,
     lookup,

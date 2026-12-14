@@ -25,7 +25,7 @@ function applied({ operations }: AppearanceChanges) {
 function mockServer() {
   stored = {
     revision: 1,
-    state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [] },
+    state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [], pages: [] },
     assets: [],
     themesWithCss: [],
   };
@@ -33,6 +33,10 @@ function mockServer() {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/pages')
+        return new Response(
+          JSON.stringify([{ id: 2, name: 'Media', position: 0, groups: 0, widgets: 0 }]),
+        );
       if (url === '/api/appearance/changes') {
         const body = JSON.parse(String(init?.body)) as AppearanceChanges;
         if (body.revision !== stored.revision)
@@ -63,7 +67,7 @@ afterEach(() => {
 const onClose = vi.fn<() => void>();
 async function open() {
   onClose.mockClear();
-  render(<ThemeStudio page={<p>My page</p>} onClose={onClose} />);
+  render(<ThemeStudio renderPage={() => <p>My page</p>} onClose={onClose} />);
   await screen.findByRole('button', { name: 'Undo' });
 }
 const button = (name: string) => screen.getByRole('button', { name });
@@ -137,4 +141,27 @@ it('blocks an unreadable draft and offers a readable one', async () => {
   fireEvent.click(button('Apply a readable adjustment'));
   expect(screen.queryByText('Contrast too low')).toBeNull();
   expect(button('Save for every device').hasAttribute('disabled')).toBe(false);
+});
+
+it('keeps for a page only what was changed on it, and lets each field follow again', async () => {
+  await open();
+  await chooseSelectOption('What you are editing', 'Page: Media');
+  expect(screen.getAllByText('From the installation default')).toHaveLength(10);
+  await chooseCool();
+  expect(screen.getByText('Changed on this page')).toBeTruthy();
+  fireEvent.click(button('Use the inherited Surface tone'));
+  expect(screen.queryByText('Changed on this page')).toBeNull();
+  await chooseCool();
+  fireEvent.click(button('Save this page'));
+  await waitFor(() => expect(screen.getByText('Saved. Only this page changed.')).toBeTruthy());
+  expect(saves.at(-1)?.operations).toEqual([
+    { type: 'set-page', pageId: 2, themeId: null, overrides: { surface: 'cool' } },
+  ]);
+  // The installation is as it was; only the page's screens paint it.
+  expect(document.documentElement.style.getPropertyValue('--ap-background-light')).toBe('');
+
+  fireEvent.click(button('Follow the installation again'));
+  fireEvent.click(button('Save this page'));
+  await waitFor(() => expect(saves).toHaveLength(2));
+  expect(stored.state.pages).toEqual([]);
 });

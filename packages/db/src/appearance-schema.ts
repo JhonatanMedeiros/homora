@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { pages } from './core-schema.js';
 
 /**
  * Pictures a person uploaded. The bytes are in `<database>.assets/<id>.webp`; the row holds what
@@ -35,3 +36,13 @@ export const themes = sqliteTable(
   },
   (table) => [uniqueIndex('themes_name_nocase_idx').on(sql`${table.name} COLLATE NOCASE`)],
 );
+
+/** What a page changes about the look. A page without a row follows the installation. */
+export const pageAppearances = sqliteTable('page_appearances', {
+  pageId: integer('page_id')
+    .primaryKey()
+    .references(() => pages.id, { onDelete: 'cascade' }),
+  themeId: text('theme_id'),
+  /** Only the fields this page changes, as JSON; validated again on every read. */
+  overrides: text('overrides').notNull().default('{}'),
+});

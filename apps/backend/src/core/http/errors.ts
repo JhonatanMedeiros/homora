@@ -31,6 +31,7 @@ export const ERROR_MESSAGES = {
   'appearance-stale': 'The appearance was changed somewhere else. Reload it before saving.',
   'appearance-asset-missing': 'A picture this appearance uses is no longer available.',
   'theme-missing': 'This theme no longer exists.',
+  'page-missing': 'This page no longer exists.',
   'theme-name': 'Another theme already has this name.',
   'theme-limit': 'The catalog is full. Delete a theme first.',
   'theme-file-invalid': 'This file is not a valid Homora theme.',

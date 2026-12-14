@@ -95,7 +95,7 @@ export const en = {
   'studio.compare.before': 'Saved',
   'studio.compare.after': 'Draft',
   'studio.previewNote': 'The preview cannot open services or change anything.',
-  'studio.yourPage': 'Your current page',
+  'studio.yourPage': 'Page preview',
   'studio.yourPageEmpty': 'This page has no services yet.',
   'studio.examples': 'Examples',
   'studio.example.grid': 'Busy grid',

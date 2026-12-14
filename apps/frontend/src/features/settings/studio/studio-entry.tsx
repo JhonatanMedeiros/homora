@@ -7,7 +7,7 @@ import { openThemeStudio } from './studio-store';
 
 /** The way into the Theme Studio from Settings, with a warning while a theme is in use. */
 export function StudioEntry() {
-  const { activeTheme } = useAppearance();
+  const { activeTheme } = useAppearance().personalization;
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

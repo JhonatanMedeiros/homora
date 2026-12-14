@@ -7,8 +7,10 @@ import {
   IMAGE_DIM_MAX,
   IMAGE_DIM_STEP,
   contrastProblems,
+  pageLooks,
   parseAppearance,
   type Appearance,
+  type Personalization,
 } from '@homora/shared';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
@@ -45,14 +47,20 @@ export function registerAppearanceRoutes(
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  /** The look every screen shows, and which theme it comes from. */
+  /** The look every screen shows, which theme it comes from and the pages that differ. */
   const view = () => {
-    const { activeThemeId, themes } = appearance.state();
+    const state = appearance.state();
+    const { activeThemeId, themes } = state;
+    const looks = pageLooks(state, appearance.lookup);
+    const personalization: Personalization = {};
+    if (activeThemeId !== null) {
+      const name = themes.find((theme) => theme.id === activeThemeId)?.name;
+      personalization.activeTheme =
+        name === undefined ? { id: activeThemeId } : { id: activeThemeId, name };
+    }
+    if (Object.keys(looks).length > 0) personalization.pages = looks;
     const current = { appearance: appearance.effective() };
-    if (activeThemeId === null) return current;
-    const name = themes.find((theme) => theme.id === activeThemeId)?.name;
-    const activeTheme = name === undefined ? { id: activeThemeId } : { id: activeThemeId, name };
-    return { ...current, personalization: { activeTheme } };
+    return Object.keys(personalization).length > 0 ? { ...current, personalization } : current;
   };
   /**
    * Writing from the editor in Settings replaces what is on screen with the own look, and leaves

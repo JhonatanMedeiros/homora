@@ -17,6 +17,7 @@ const REFUSALS = {
   'theme-missing': [404, 'theme-missing'],
   'theme-name': [409, 'theme-name'],
   'theme-limit': [409, 'theme-limit'],
+  'page-missing': [404, 'page-missing'],
 } as const;
 
 /** The Theme Studio API. Like the rest of the appearance it has no MCP tool or agent scope. */

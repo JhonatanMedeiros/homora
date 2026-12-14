@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { resolveAppearance, type AppearanceOperation } from '@homora/shared';
+import {
+  pageLooks,
+  resolveAppearance,
+  type AppearanceIssue,
+  type AppearanceOperation,
+} from '@homora/shared';
 import { appearance as routes } from '@homora/contracts';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
 import { adoptAppearance } from '../use-appearance';
 import { lookupIn, nextSession, type Session } from './studio-session';
+
+/** The pages named by a contrast refusal. */
+function unreadablePages(failure: unknown) {
+  const body = failure instanceof ApiError ? failure.body : undefined;
+  const issues = (body as { issues?: AppearanceIssue[] } | undefined)?.issues ?? [];
+  return issues.flatMap((issue) => issue.pageId ?? []);
+}
 
 /** Reading and writing the saved appearance; every write names the revision it was based on. */
 export function useStudioSession() {
@@ -13,6 +25,8 @@ export function useStudioSession() {
   const [busy, setBusy] = useState<'save' | 'upload' | null>(null);
   const [error, setError] = useState('');
   const [conflict, setConflict] = useState(false);
+  /** Pages a refused save would have made hard to read. */
+  const [blockedPages, setBlockedPages] = useState<number[]>([]);
 
   /** Reads what is saved. With `keepDraft` the edits stay and will be saved over it. */
   const load = useCallback(
@@ -44,6 +58,7 @@ export function useStudioSession() {
     if (!session) return false;
     setBusy('save');
     setError('');
+    setBlockedPages([]);
     try {
       const view = await api.request(routes.changes, {
         body: { revision: session.view.revision, operations },
@@ -52,14 +67,15 @@ export function useStudioSession() {
       const lookup = lookupIn([...session.assets, ...view.assets]);
       const { activeThemeId, themes } = view.state;
       const name = themes.find((theme) => theme.id === activeThemeId)?.name;
-      adoptAppearance(
-        resolveAppearance(view.state, lookup),
-        activeThemeId === null ? undefined : { id: activeThemeId, name },
-      );
+      adoptAppearance(resolveAppearance(view.state, lookup), {
+        ...(activeThemeId === null ? {} : { activeTheme: { id: activeThemeId, name } }),
+        pages: pageLooks(view.state, lookup),
+      });
       return true;
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === 'appearance-stale') setConflict(true);
       else setError(apiErrorText(failure, t('studio.saveFailed')));
+      setBlockedPages(unreadablePages(failure));
       return false;
     } finally {
       setBusy(null);
@@ -75,6 +91,7 @@ export function useStudioSession() {
     error,
     setError,
     conflict,
+    blockedPages,
     write,
     load,
   };

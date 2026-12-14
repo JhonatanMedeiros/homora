@@ -2,10 +2,16 @@ import { useState } from 'react';
 import { sameThemeName } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import { newThemeId, themeLabel } from '../themes/catalog-entries';
 import { ThemeNameDialog } from '../themes/theme-name-dialog';
 import type { Studio } from './use-studio';
+
+function label({ official, pageId, inUse }: Studio): MessageKey {
+  if (official) return 'themes.saveAs';
+  if (pageId !== null) return 'pageLook.save';
+  return inUse ? 'studio.save' : 'themes.saveTheme';
+}
 
 /** The explicit save. An official theme cannot change, so it asks for the name of a copy. */
 export function StudioSave({ studio }: { studio: Studio }) {
@@ -34,7 +40,7 @@ export function StudioSave({ studio }: { studio: Studio }) {
         onClick={() => (official ? setNaming(true) : void studio.save())}
       >
         {studio.busy === 'save' && <Spinner data-icon="inline-start" />}
-        {t(official ? 'themes.saveAs' : studio.inUse ? 'studio.save' : 'themes.saveTheme')}
+        {t(label(studio))}
       </Button>
       {naming && (
         <ThemeNameDialog

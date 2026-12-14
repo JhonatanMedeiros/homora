@@ -63,6 +63,7 @@ beforeEach(() => {
       own: DEFAULT_THEME_SETTINGS,
       activeThemeId: null,
       themes: [{ id: DESK, name: 'Desk', settings: DEFAULT_THEME_SETTINGS }],
+      pages: [],
     },
     assets: [],
     themesWithCss: [DESK],
@@ -85,7 +86,7 @@ const card = (name: string) =>
   within(screen.getByRole('heading', { level: 3, name }).closest('li')!);
 
 async function open() {
-  render(<ThemeStudio page={<p>My page</p>} onClose={vi.fn<() => void>()} />);
+  render(<ThemeStudio renderPage={() => <p>My page</p>} onClose={vi.fn<() => void>()} />);
   fireEvent.click(await screen.findByRole('radio', { name: 'Themes' }));
 }
 
@@ -123,7 +124,11 @@ it('saves an official theme only as a copy of your own', async () => {
   expect(screen.getByText(/Official themes do not change/)).toBeTruthy();
   fireEvent.click(button('Save as new theme'));
   fireEvent.click(button('Create theme'));
-  await waitFor(() => expect(screen.getByText('Editing: Harbor copy')).toBeTruthy());
+  await waitFor(() =>
+    expect(screen.getByRole('combobox', { name: 'What you are editing' }).textContent).toContain(
+      'Look: Harbor copy',
+    ),
+  );
   expect(saves.at(-1)?.operations.map((operation) => operation.type)).toEqual([
     'create-theme',
     'set-active',

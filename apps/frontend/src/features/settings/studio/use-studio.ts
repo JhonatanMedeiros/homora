@@ -1,21 +1,75 @@
 import { useCallback, useState } from 'react';
 import { DEFAULT_THEME_SETTINGS, appearanceOf, contrastProblems } from '@homora/shared';
-import type { ThemeSettings } from '@homora/shared';
+import type { OverrideField } from '@homora/shared';
 import { appearance as routes } from '@homora/contracts';
 import { api, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
+import {
+  inheritField,
+  isPageDraft,
+  pageTarget,
+  patchDraft,
+  savedDraft,
+  settingsFor,
+  targetPageId,
+  type Draft,
+} from './studio-draft';
 import { record, redo, undo, type History } from './studio-history';
-import { patchSettings } from './studio-patch';
+import type { patchSettings } from './studio-patch';
 import {
   OWN,
   inUse,
   isOfficialTarget,
   lookupIn,
   nextSession,
-  savedSettings,
   withWallpaper,
+  type Session,
 } from './studio-session';
 import { useStudioSession } from './use-studio-session';
+
+/** The operation that saves the draft of the look being edited. */
+function saveOperation({ view, target, history }: Session) {
+  const draft = history.present;
+  const pageId = targetPageId(target);
+  if (isPageDraft(draft)) return { type: 'set-page' as const, pageId: pageId!, ...draft };
+  const theme = view.state.themes.find((item) => item.id === target);
+  return theme
+    ? { type: 'update-theme' as const, id: theme.id, name: theme.name, settings: draft }
+    : { type: 'set-own' as const, settings: draft };
+}
+
+/** What the screen shows of the session: the draft, what is saved and how they differ. */
+function describe(session: Session | null) {
+  const target = session?.target ?? OWN;
+  const view = session?.view ?? null;
+  const assets = session?.assets ?? [];
+  const lookup = lookupIn(assets);
+  const present: Draft = session?.history.present ?? DEFAULT_THEME_SETTINGS;
+  const saved = view ? savedDraft(view, target) : DEFAULT_THEME_SETTINGS;
+  const draft = settingsFor(view, present);
+  const draftAppearance = appearanceOf(draft, lookup);
+  const dirty = JSON.stringify(present) !== JSON.stringify(saved);
+  const pageId = targetPageId(target);
+  return {
+    loaded: session !== null,
+    view,
+    assets,
+    target,
+    pageId,
+    page: isPageDraft(present) ? present : null,
+    inUse: view ? pageId !== null || target === inUse(view) : true,
+    official: isOfficialTarget(target),
+    dirty,
+    draft,
+    draftAppearance,
+    savedAppearance: appearanceOf(settingsFor(view, saved), lookup),
+    // An unchanged look is not judged again, however old the release that saved it.
+    // A page is always judged: its base may have changed under it.
+    problems: dirty || isPageDraft(present) ? contrastProblems(draftAppearance) : [],
+    canUndo: (session?.history.past.length ?? 0) > 0,
+    canRedo: (session?.history.future.length ?? 0) > 0,
+  };
+}
 
 /** One editing session: what is saved, the draft with its history, and what writes them. */
 export function useStudio() {
@@ -23,34 +77,20 @@ export function useStudio() {
   const [savedOnce, setSavedOnce] = useState(false);
 
   const edit = useCallback(
-    (change: (history: History<ThemeSettings>) => History<ThemeSettings>) => {
+    (change: (history: History<Draft>, current: Session) => History<Draft>) => {
       setError('');
       setSavedOnce(false);
-      setSession((current) => current && { ...current, history: change(current.history) });
+      setSession((current) => current && { ...current, history: change(current.history, current) });
     },
     [setError, setSession],
   );
-
-  const target = session?.target ?? OWN;
-  const view = session?.view ?? null;
-  const assets = session?.assets ?? [];
-  const lookup = lookupIn(assets);
-  const draft = session?.history.present ?? DEFAULT_THEME_SETTINGS;
-  const saved = view ? savedSettings(view, target) : DEFAULT_THEME_SETTINGS;
-  const draftAppearance = appearanceOf(draft, lookup);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const change = (next: (draft: Draft) => Draft) =>
+    edit((history) => record(history, next(history.present)));
 
   /** Writes the draft over the look being edited. Official themes are saved as copies instead. */
   async function save() {
-    if (!session || isOfficialTarget(target)) return;
-    const theme = session.view.state.themes.find((item) => item.id === target);
-    const settings = session.history.present;
-    const done = await write([
-      theme
-        ? { type: 'update-theme', id: theme.id, name: theme.name, settings }
-        : { type: 'set-own', settings },
-    ]);
-    if (done) setSavedOnce(true);
+    if (!session || isOfficialTarget(session.target)) return;
+    if (await write([saveOperation(session)])) setSavedOnce(true);
   }
 
   async function upload(file: File) {
@@ -78,26 +118,28 @@ export function useStudio() {
 
   return {
     ...status,
-    loaded: session !== null,
-    view,
-    assets,
-    target,
-    inUse: view ? target === inUse(view) : true,
-    official: isOfficialTarget(target),
+    ...describe(session),
     savedOnce,
-    dirty,
-    draft,
-    draftAppearance,
-    savedAppearance: appearanceOf(saved, lookup),
-    // An unchanged look is not judged again, however old the release that saved it.
-    problems: dirty ? contrastProblems(draftAppearance) : [],
-    canUndo: (session?.history.past.length ?? 0) > 0,
-    canRedo: (session?.history.future.length ?? 0) > 0,
     patch: (patch: Parameters<typeof patchSettings>[1], tag: string | null = null) =>
-      edit((history) => record(history, patchSettings(history.present, patch), tag)),
+      edit((history, current) =>
+        record(history, patchDraft(current.view, history.present, patch), tag),
+      ),
+    /** Takes what another page changes, as this page's draft. */
+    copyFrom: (other: number) =>
+      edit((history, current) => record(history, savedDraft(current.view, pageTarget(other)))),
+    /** Page drafts only: the theme the page starts from. */
+    setBase: (themeId: string | null) =>
+      change((draft) => (isPageDraft(draft) ? { ...draft, themeId } : draft)),
+    /** Page drafts only: one field follows the base again. */
+    inherit: (field: OverrideField) =>
+      change((draft) => (isPageDraft(draft) ? inheritField(draft, field) : draft)),
     undo: () => edit(undo),
     redo: () => edit(redo),
-    reset: () => edit((history) => record(history, DEFAULT_THEME_SETTINGS)),
+    /** The shipped look, or for a page, nothing of its own. */
+    reset: () =>
+      change((draft) =>
+        isPageDraft(draft) ? { themeId: null, overrides: {} } : DEFAULT_THEME_SETTINGS,
+      ),
     save,
     upload,
     open,

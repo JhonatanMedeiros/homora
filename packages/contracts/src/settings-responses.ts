@@ -75,11 +75,33 @@ export const assetFactsSchema = shaped<AssetFacts>()(
   z.object({ id: z.string(), ...assetFactsShape }),
 );
 
-const themeSettings = z.object({
-  ...visualShape,
-  wallpaper: z
-    .object({ asset: z.string(), position: z.enum(IMAGE_POSITIONS), dim: z.number() })
-    .nullable(),
+const wallpaperChoice = z.object({
+  asset: z.string(),
+  position: z.enum(IMAGE_POSITIONS),
+  dim: z.number(),
+});
+
+const themeSettings = z.object({ ...visualShape, wallpaper: wallpaperChoice.nullable() });
+
+/** A page's own values; 'default' is a value here, because it undoes what the base says. */
+const pageOverrides = z.object({
+  accent: z
+    .object({ accent: visualShape.accent, customAccent: visualShape.customAccent })
+    .optional(),
+  background: z
+    .object({
+      background: visualShape.background,
+      customBackground: visualShape.customBackground,
+    })
+    .optional(),
+  cardOpacity: z.number().optional(),
+  blur: z.boolean().optional(),
+  blurStrength: z.enum(BLUR_STRENGTHS).optional(),
+  surface: z.enum(SURFACE_TONES).optional(),
+  border: z.enum(BORDER_STRENGTHS).optional(),
+  radius: z.enum(CORNER_RADII).optional(),
+  spacing: z.enum(SPACINGS).optional(),
+  wallpaper: wallpaperChoice.nullable().optional(),
 });
 
 export const appearanceStudioSchema = shaped<AppearanceStudio>()(
@@ -89,6 +111,9 @@ export const appearanceStudioSchema = shaped<AppearanceStudio>()(
       own: themeSettings,
       activeThemeId: z.string().nullable(),
       themes: z.array(z.object({ id: z.string(), name: z.string(), settings: themeSettings })),
+      pages: z.array(
+        z.object({ pageId: z.number(), themeId: z.string().nullable(), overrides: pageOverrides }),
+      ),
     }),
     assets: z.array(assetFactsSchema),
     themesWithCss: z.array(z.string()),
@@ -98,6 +123,7 @@ export const appearanceStudioSchema = shaped<AppearanceStudio>()(
 export const personalizationSchema = shaped<Personalization>()(
   z.object({
     activeTheme: z.object({ id: z.string(), name: z.string().optional() }).optional(),
+    pages: z.record(z.string(), appearanceSchema).optional(),
   }),
 );
 

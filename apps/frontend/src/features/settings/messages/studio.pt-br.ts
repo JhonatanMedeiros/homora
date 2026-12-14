@@ -98,7 +98,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'studio.compare.before': 'Salvo',
   'studio.compare.after': 'Rascunho',
   'studio.previewNote': 'A prévia não abre serviços nem altera nada.',
-  'studio.yourPage': 'Sua página atual',
+  'studio.yourPage': 'Prévia da página',
   'studio.yourPageEmpty': 'Esta página ainda não tem serviços.',
   'studio.examples': 'Exemplos',
   'studio.example.grid': 'Grade cheia',

@@ -18,7 +18,9 @@ export function ThemeStudioOverlay({ data, viewPrefs }: Pick<Shell, 'data' | 'vi
   return (
     <Suspense fallback={null}>
       <ThemeStudio
-        page={<StudioPagePreview data={data} view={viewPrefs.view} />}
+        renderPage={(pageId) => (
+          <StudioPagePreview data={data} view={viewPrefs.view} pageId={pageId} />
+        )}
         onClose={() => setThemeStudioOpen(false)}
       />
     </Suspense>

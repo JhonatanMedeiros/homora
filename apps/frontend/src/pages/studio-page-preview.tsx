@@ -9,12 +9,16 @@ const LIMIT = 24;
 export function StudioPagePreview({
   data,
   view,
+  pageId,
 }: {
   data: ReturnType<typeof useShellState>['data'];
   view: ReturnType<typeof useShellState>['viewPrefs']['view'];
+  /** The page being edited; `null` shows the one on screen. */
+  pageId: number | null;
 }) {
+  const shown = pageId ?? data.activePageId;
   const services = data.categories
-    .filter((category) => data.pageIdOf(category) === data.activePageId)
+    .filter((category) => data.pageIdOf(category) === shown)
     .flatMap((category) => data.sortedIn(category))
     .slice(0, LIMIT);
   if (services.length === 0)

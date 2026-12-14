@@ -1,3 +1,4 @@
+import { usePageAppearance } from '@/lib/page-appearance-scope';
 import { IncidentTakeover } from './incident-views';
 import { NothingToShow, Waiting } from './player-states';
 import { RestScreen } from './screens/rest-screen';
@@ -27,6 +28,9 @@ type Props = {
  */
 export function TvContent(props: Props) {
   const { presentation, incidents, playback } = props;
+  // A page slide wears that page's look; interruptions and other screens use the installation's.
+  const shown = presentation && !incidents.takeover && !props.resting ? playback.slide : null;
+  usePageAppearance(shown && 'page' in shown.target ? shown.target.page.id : null);
   if (!presentation) return <Waiting failed={props.failed} />;
   if (incidents.takeover)
     return <IncidentTakeover incidents={incidents} presentation={presentation} />;

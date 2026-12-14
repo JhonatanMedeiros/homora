@@ -74,6 +74,19 @@ importing, previewing or applying. To use it, open **Review CSS**, compare it wi
 consent box and activate it. This replaces the custom CSS of the whole installation; [safe mode](#safe-mode) still
 works. CSS that breaks the [custom CSS rules](#custom-css) is left out.
 
+## Appearance per page
+
+In the Theme Studio, **What you are editing** also lists your pages. A page starts from the installation default or
+from a saved theme, and keeps only the fields you change there; everything else keeps following its base, including
+later edits to it. The list at the top shows each field, where its value comes from and a button to use the
+inherited one again. **Copy from another page** takes another page's changes, and **Follow the installation again**
+clears the page. Homora has no page duplication, so copying is how two pages get the same look.
+
+A page's look applies to its Summary, Services and TV screens. Settings and every other screen keep the
+installation's look. Renaming or reordering a page keeps its look; deleting it removes it. A save that would make a
+page hard to read is refused and names the page; should a page become unreadable otherwise, it shows the
+installation look until you fix it. Custom CSS is never per page.
+
 ## The look shared by all devices
 
 Under **Look for all devices**:

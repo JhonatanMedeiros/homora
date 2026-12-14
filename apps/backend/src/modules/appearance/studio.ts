@@ -58,6 +58,14 @@ function writeThemes(
   }
 }
 
+function writePages(appearance: AppearanceStore, before: AppearanceState, after: AppearanceState) {
+  const kept = new Set(after.pages.map((page) => page.pageId));
+  const known = new Map(before.pages.map((page) => [page.pageId, page]));
+  for (const { pageId } of before.pages)
+    if (!kept.has(pageId)) appearance.pages.write({ pageId, themeId: null, overrides: {} });
+  for (const page of after.pages) if (known.get(page.pageId) !== page) appearance.pages.write(page);
+}
+
 /** The saved appearance as the Theme Studio edits it, and the one way to change several parts. */
 export function createStudio({ sqlite, appearance, assets, background }: StudioDependencies) {
   const view = (): AppearanceStudio => {
@@ -75,11 +83,13 @@ export function createStudio({ sqlite, appearance, assets, background }: StudioD
     const image = appearance.get().image;
     if (!image || !assets || !background) return;
     const id = image.name.slice(0, -'.webp'.length);
-    const wanted = operations.some(
-      (operation) =>
+    const wanted = operations.some((operation) => {
+      if (operation.type === 'set-page') return operation.overrides.wallpaper?.asset === id;
+      return (
         (operation.type === 'create-theme' || operation.type === 'update-theme') &&
-        operation.settings.wallpaper?.asset === id,
-    );
+        operation.settings.wallpaper?.asset === id
+      );
+    });
     if (!wanted || assets.row(id)) return;
     const facts = appearance.lookup(id);
     const data = await background.read();
@@ -103,6 +113,11 @@ export function createStudio({ sqlite, appearance, assets, background }: StudioD
       await adopt(changes.operations);
       // Nothing below awaits before the write, so two saves cannot interleave.
       if (changes.revision !== appearance.revision()) return { ok: false, reason: 'stale' };
+      const unknownPage = changes.operations.some(
+        (operation) =>
+          operation.type === 'set-page' && !appearance.pages.pageExists(operation.pageId),
+      );
+      if (unknownPage) return { ok: false, reason: 'page-missing' };
       const before = appearance.state();
       const after = applyOperations(before, changes.operations);
       if (typeof after === 'string') return { ok: false, reason: after };
@@ -117,6 +132,7 @@ export function createStudio({ sqlite, appearance, assets, background }: StudioD
         const { activeThemeId } = after;
         appearance.save(after.own === before.own ? { activeThemeId } : { own, activeThemeId });
         writeThemes(appearance, before, after, stylesheets);
+        writePages(appearance, before, after);
         assets?.keep(used);
       });
       // Only the own look ever used that file; themes refer to their library copy.

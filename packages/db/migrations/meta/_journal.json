@@ -484,6 +484,13 @@
       "when": 1797254774688,
       "tag": "0068_tan_iron_fist",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1797255876794,
+      "tag": "0069_broad_salo",
+      "breakpoints": true
     }
   ]
 }

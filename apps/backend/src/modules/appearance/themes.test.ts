@@ -253,3 +253,51 @@ describe('theme files', () => {
     expect((await download('theme=own&css=on')).css).toBe('b { color: blue }');
   });
 });
+
+const page = (pageId: number, themeId: string | null, overrides = {}) =>
+  ({ type: 'set-page', pageId, themeId, overrides }) as const;
+
+async function withPages() {
+  const server = await catalog();
+  getSqliteHandle(server.database.db).exec(
+    "INSERT INTO pages(id,name,position) VALUES(2,'Media',1),(3,'Lab',2)",
+  );
+  return server;
+}
+
+describe('page appearance', () => {
+  it('serves the looks of the pages that differ and forgets them with their page', async () => {
+    const { app, headers, apply, look, studio } = await withPages();
+    await apply(
+      create(id(1), 'Desk'),
+      page(2, id(1)),
+      page(3, null, { accent: { accent: 'sky', customAccent: null } }),
+    );
+    expect(await look()).toMatchObject({
+      appearance: { accent: 'ember' },
+      personalization: { pages: { 2: { surface: 'cool' }, 3: { accent: 'sky' } } },
+    });
+    await app.inject({ method: 'DELETE', url: '/api/pages/2?moveTo=3', headers });
+    expect((await studio()).state.pages.map((item) => item.pageId)).toEqual([3]);
+  });
+
+  it('keeps pages through a reset and refuses a page that does not exist', async () => {
+    const { app, headers, apply, studio } = await withPages();
+    await apply(page(2, 'official:harbor'));
+    await app.inject({ method: 'DELETE', url: '/api/appearance', headers });
+    expect((await studio()).state.pages).toEqual([
+      { pageId: 2, themeId: 'official:harbor', overrides: {} },
+    ]);
+    const missing = await apply(page(99, null, { blur: true }));
+    expect([missing.statusCode, missing.json().code]).toEqual([404, 'page-missing']);
+  });
+
+  it('refuses a change of the default that would leave a page unreadable', async () => {
+    const { apply } = await withPages();
+    const base = 'official:meadow';
+    await apply(page(2, null, { accent: { accent: 'custom', customAccent: '#0066bb' } }));
+    const refused = await apply({ type: 'set-active', themeId: base });
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json().issues).toMatchObject([{ pageId: 2 }]);
+  });
+});

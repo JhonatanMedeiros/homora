@@ -17,6 +17,8 @@ import type { CatalogEntry } from './catalog-entries';
 type Props = {
   entry: CatalogEntry;
   inUse: boolean;
+  /** The pages that start from it. */
+  pages: string[];
   /** What can take its place. */
   others: CatalogEntry[];
   error: string;
@@ -26,18 +28,23 @@ type Props = {
 };
 
 /** Says where a theme is used and, when it is, asks what takes its place. */
-export function ThemeDeleteDialog({ entry, inUse, others, error, onDelete, onClose }: Props) {
+export function ThemeDeleteDialog(props: Props) {
+  const { entry, inUse, pages, others, error, onDelete, onClose } = props;
   const [replacement, setReplacement] = useState<string>(OWN);
+  const assigned = inUse || pages.length > 0;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{t('themes.deleteTitle', { name: entry.name })}</DialogTitle>
           <DialogDescription>
-            {t(inUse ? 'themes.deleteUsed' : 'themes.deleteUnused')}
+            {t(assigned ? 'themes.deleteUsed' : 'themes.deleteUnused')}
           </DialogDescription>
         </DialogHeader>
-        {inUse && (
+        {pages.length > 0 && (
+          <p className="text-sm">{t('pageLook.usedOn', { names: pages.join(', ') })}</p>
+        )}
+        {assigned && (
           <div className="flex flex-col gap-2">
             <Label htmlFor="theme-replacement">{t('themes.replacement')}</Label>
             <FormSelect
@@ -66,7 +73,7 @@ export function ThemeDeleteDialog({ entry, inUse, others, error, onDelete, onClo
             type="button"
             variant="destructive"
             className="pointer-coarse:h-11"
-            onClick={() => onDelete(!inUse || replacement === OWN ? null : replacement)}
+            onClick={() => onDelete(!assigned || replacement === OWN ? null : replacement)}
           >
             {t('themes.deleteConfirm')}
           </Button>

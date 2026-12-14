@@ -8,8 +8,14 @@ import { ConflictNotice, DiscardDialog } from './studio-dialogs';
 import { StudioSections } from './studio-sections';
 import { useStudio } from './use-studio';
 
-/** The wide appearance editor. `page` is the preview of the dashboard page in use. */
-export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () => void }) {
+type Props = {
+  /** The preview of a dashboard page; `null` means the one on screen. */
+  renderPage: (pageId: number | null) => ReactNode;
+  onClose: () => void;
+};
+
+/** The wide appearance editor. */
+export function ThemeStudio({ renderPage, onClose }: Props) {
   const studio = useStudio();
   /** What to do once the person agrees to leave the draft behind. */
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
@@ -53,7 +59,7 @@ export function ThemeStudio({ page, onClose }: { page: ReactNode; onClose: () =>
           </p>
         )}
         {studio.loaded ? (
-          <StudioSections studio={studio} page={page} guard={guard} />
+          <StudioSections studio={studio} renderPage={renderPage} guard={guard} />
         ) : (
           <p role="status" className="flex items-center gap-2 p-4 text-sm">
             {!studio.loadFailed && <Spinner />}

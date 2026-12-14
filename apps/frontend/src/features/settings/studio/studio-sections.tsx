@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '@/i18n';
+import { usePages } from '@/features/workspace/home-pages/use-pages';
 import { Segmented } from '../segmented';
 import { ThemeCatalog } from '../themes/theme-catalog';
+import { StudioBlockedPages } from './studio-blocked-pages';
 import { StudioBody } from './studio-body';
+import { pageTarget } from './studio-draft';
 import { StudioFooter } from './studio-footer';
 import type { Studio } from './use-studio';
 
@@ -10,14 +13,15 @@ type Section = 'editor' | 'catalog';
 
 type Props = {
   studio: Studio;
-  page: ReactNode;
+  renderPage: (pageId: number | null) => ReactNode;
   /** Runs an action that would replace the draft, after asking when there are changes. */
   guard: (action: () => void) => void;
 };
 
 /** The editor and the theme catalog, one at a time. The draft stays while switching. */
-export function StudioSections({ studio, page, guard }: Props) {
+export function StudioSections({ studio, renderPage, guard }: Props) {
   const [section, setSection] = useState<Section>('editor');
+  const { pages } = usePages();
   const edit = (id: string) => {
     const open = () => {
       studio.open(id);
@@ -40,13 +44,14 @@ export function StudioSections({ studio, page, guard }: Props) {
           ]}
         />
       </div>
+      <StudioBlockedPages studio={studio} pages={pages} onEdit={(id) => edit(pageTarget(id))} />
       {section === 'editor' ? (
         <>
-          <StudioBody studio={studio} page={page} />
+          <StudioBody studio={studio} renderPage={renderPage} pages={pages} guard={guard} />
           <StudioFooter studio={studio} />
         </>
       ) : (
-        <ThemeCatalog studio={studio} onEdit={edit} guard={guard} />
+        <ThemeCatalog studio={studio} pages={pages} onEdit={edit} guard={guard} />
       )}
     </>
   );

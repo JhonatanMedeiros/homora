@@ -34,7 +34,7 @@ describe('theme studio API', () => {
     const before = await studio();
     expect(before).toEqual({
       revision: 0,
-      state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [] },
+      state: { own: DEFAULT_THEME_SETTINGS, activeThemeId: null, themes: [], pages: [] },
       assets: [],
       themesWithCss: [],
     });

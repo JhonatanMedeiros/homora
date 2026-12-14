@@ -1,6 +1,7 @@
 import { sameThemeName } from '@homora/shared';
 import { t } from '@/i18n';
-import { OWN, inUse, savedSettings } from '../studio/studio-session';
+import { savedDraft, settingsFor } from '../studio/studio-draft';
+import { OWN, inUse } from '../studio/studio-session';
 import type { Studio } from '../studio/use-studio';
 import type { CatalogEntry } from './catalog-entries';
 import { ThemeCssDialog } from './theme-css-dialog';
@@ -18,11 +19,13 @@ type Props = {
   studio: Studio;
   dialog: CatalogDialog;
   entries: CatalogEntry[];
+  /** The names of the pages that start from a theme. */
+  pagesOn: (themeId: string) => string[];
   onClose: () => void;
 };
 
 /** The dialog the catalog has open. It closes once its write is accepted. */
-export function ThemeDialogs({ studio, dialog, entries, onClose }: Props) {
+export function ThemeDialogs({ studio, dialog, entries, pagesOn, onClose }: Props) {
   const actions = useThemeActions(studio);
   const view = studio.view!;
   const taken = (name: string, except?: string) =>
@@ -41,7 +44,10 @@ export function ThemeDialogs({ studio, dialog, entries, onClose }: Props) {
           confirm={t('themes.create')}
           initial=""
           taken={taken}
-          onSubmit={(name) => closeWhen(actions.create(name, savedSettings(view, inUse(view))))}
+          onSubmit={(name) => {
+            const current = settingsFor(view, savedDraft(view, inUse(view)));
+            closeWhen(actions.create(name, current));
+          }}
         />
       );
     case 'import':
@@ -94,6 +100,7 @@ export function ThemeDialogs({ studio, dialog, entries, onClose }: Props) {
           {...shared}
           entry={entry}
           inUse={view.state.activeThemeId === entry.id}
+          pages={pagesOn(entry.id)}
           others={entries.filter((other) => other.id !== entry.id)}
           onDelete={(replacement) =>
             closeWhen(actions.remove(entry, replacement === OWN ? null : replacement))
