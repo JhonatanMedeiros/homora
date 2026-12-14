@@ -177,11 +177,29 @@ describe('playground CRUD, cascades and versioned persistence', () => {
     // Quota error transitions honestly to memory-only mode.
     clearAllPlaygroundPersistence();
     const quotaTab = new PlaygroundController();
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
-      throw new DOMException('Quota exceeded', 'QuotaExceededError');
-    });
-    expect(quotaTab.persistNow()).toBe(false);
-    expect(quotaTab.getSnapshot().storageHealth).toBe('memory-only');
-    quotaTab.dispose();
+    const realStorage = window.localStorage;
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    const quotaStorage: Storage = {
+      get length() {
+        return realStorage.length;
+      },
+      clear: () => realStorage.clear(),
+      getItem: (key) => realStorage.getItem(key),
+      key: (index) => realStorage.key(index),
+      removeItem: (key) => realStorage.removeItem(key),
+      setItem: () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      },
+    };
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: quotaStorage });
+    try {
+      expect(quotaTab.persistNow()).toBe(false);
+      expect(quotaTab.getSnapshot().storageHealth).toBe('memory-only');
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(window, 'localStorage', descriptor);
+      }
+      quotaTab.dispose();
+    }
   });
 });

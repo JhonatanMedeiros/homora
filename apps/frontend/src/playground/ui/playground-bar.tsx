@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -48,6 +48,9 @@ export function PlaygroundBar({
   const { locale, setLocale } = useI18n();
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const scenarioBtnRef = useRef<HTMLButtonElement>(null);
+  const simulateBtnRef = useRef<HTMLButtonElement>(null);
+  const privacyBtnRef = useRef<HTMLButtonElement>(null);
 
   const scenarioName = pt(`pg.scenario.${snapshot.scenarioId}.name` as PlaygroundMessageKey);
   const nextLocale = locale === 'pt-BR' ? 'en' : 'pt-BR';
@@ -73,7 +76,7 @@ export function PlaygroundBar({
       data-homora="playground-bar"
       className="border-b bg-sidebar text-sidebar-foreground"
     >
-      <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 sm:gap-2 sm:px-4 md:px-6">
+      <div className="flex flex-wrap items-center gap-1 px-2.5 py-1.5 sm:gap-2 sm:px-4 md:px-6">
         <Badge
           variant="secondary"
           className="gap-1.5 border border-primary/30 bg-primary/15 px-2 py-0.5 text-xs font-medium text-accent-text"
@@ -84,10 +87,11 @@ export function PlaygroundBar({
         </Badge>
 
         <Button
+          ref={scenarioBtnRef}
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11"
+          className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
           onClick={() => setScenarioOpen(true)}
         >
           <Layers aria-hidden="true" className="size-3.5" />
@@ -95,10 +99,11 @@ export function PlaygroundBar({
         </Button>
 
         <Button
+          ref={simulateBtnRef}
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11"
+          className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
           onClick={() => onSimulateOpenChange(true)}
         >
           <Activity aria-hidden="true" className="size-3.5" />
@@ -109,14 +114,14 @@ export function PlaygroundBar({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11"
+          className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
           onClick={onStartTour}
         >
           <Compass aria-hidden="true" className="size-3.5" />
           <span>{snapshot.tourDismissed ? pt('pg.tourRestart') : pt('pg.tour')}</span>
         </Button>
 
-        <div className="ml-auto flex flex-wrap items-center gap-1 sm:gap-1.5">
+        <div className="flex flex-wrap items-center gap-1 sm:ml-auto sm:gap-1.5">
           <ResetControls
             scenarioId={snapshot.scenarioId}
             onResetScenario={async () => {
@@ -133,7 +138,7 @@ export function PlaygroundBar({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11"
+            className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
             onClick={() => void copyCanonicalLink()}
           >
             <Link2 aria-hidden="true" className="size-3.5" />
@@ -142,10 +147,11 @@ export function PlaygroundBar({
           </Button>
 
           <Button
+            ref={privacyBtnRef}
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11"
+            className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
             onClick={() => setPrivacyOpen(true)}
           >
             <Info aria-hidden="true" className="size-3.5" />
@@ -158,14 +164,18 @@ export function PlaygroundBar({
             variant="ghost"
             size="sm"
             aria-label={nextLocale === 'pt-BR' ? 'Português (Brasil)' : 'English'}
-            className="h-8 gap-1 px-2 font-mono text-xs pointer-coarse:min-h-11"
+            className="h-8 gap-1 px-1.5 font-mono text-xs sm:px-2 pointer-coarse:min-h-11"
             onClick={() => setLocale(nextLocale)}
           >
             <Globe aria-hidden="true" className="size-3.5" />
             <span>{locale === 'pt-BR' ? 'PT' : 'EN'}</span>
           </Button>
 
-          <Button asChild size="sm" className="h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11">
+          <Button
+            asChild
+            size="sm"
+            className="h-8 gap-1.5 px-2 text-xs sm:px-2.5 pointer-coarse:min-h-11"
+          >
             <a
               href={installGuideUrl(locale)}
               target="_blank"
@@ -207,14 +217,20 @@ export function PlaygroundBar({
         onOpenChange={setScenarioOpen}
         activeScenario={snapshot.scenarioId}
         onSelect={(id) => void handleSelectScenario(id)}
+        returnFocusRef={scenarioBtnRef}
       />
       <SimulateMonitorDialog
         open={simulateOpen}
         onOpenChange={onSimulateOpenChange}
         controller={controller}
         clockPaused={snapshot.clockPaused}
+        returnFocusRef={simulateBtnRef}
       />
-      <PrivacyDialog open={privacyOpen} onOpenChange={setPrivacyOpen} />
+      <PrivacyDialog
+        open={privacyOpen}
+        onOpenChange={setPrivacyOpen}
+        returnFocusRef={privacyBtnRef}
+      />
     </div>
   );
 }

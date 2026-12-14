@@ -4,7 +4,7 @@ import { resetAppearanceStore } from '@/features/settings/use-appearance';
 import { initInterfaceStyle } from '@/hooks/use-interface-style';
 import { initTheme } from '@/hooks/use-theme';
 import { notifyViewPreferences } from '@/hooks/use-view-preferences';
-import { MINUTE_MS } from '../clock';
+import { MINUTE_MS, SimulationClock } from '../clock';
 import type { ScenarioId } from '../types';
 import {
   invalidateMonitoringQueries,
@@ -54,8 +54,17 @@ export class PlaygroundController {
   private storageListener: ((event: StorageEvent) => void) | null = null;
   private visibilityListener: (() => void) | null = null;
 
-  constructor(store?: PlaygroundStore, options?: { enablePersistence?: boolean }) {
-    this.store = store ?? new PlaygroundStore();
+  constructor(
+    store?: PlaygroundStore,
+    options?: { enablePersistence?: boolean; initialNow?: number },
+  ) {
+    this.store =
+      store ??
+      new PlaygroundStore(
+        options?.initialNow === undefined
+          ? undefined
+          : { clock: new SimulationClock(options.initialNow) },
+      );
     const enablePersistence = options?.enablePersistence !== false;
 
     if (enablePersistence) {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { Activity, Clock, FastForward, Pause, Play, ShieldAlert, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@homora/ui/button';
@@ -19,11 +19,13 @@ export function SimulateMonitorDialog({
   onOpenChange,
   controller,
   clockPaused,
+  returnFocusRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   controller: PlaygroundController;
   clockPaused: boolean;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const services = controller.store.getState().services;
   const [selectedId, setSelectedId] = useState<number>(services[0]?.id ?? 0);
@@ -46,7 +48,15 @@ export function SimulateMonitorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent
+        className="max-w-lg"
+        onCloseAutoFocus={(event) => {
+          if (returnFocusRef?.current) {
+            event.preventDefault();
+            returnFocusRef.current.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{pt('pg.simulateTitle')}</DialogTitle>
           <DialogDescription>{pt('pg.simulateHint')}</DialogDescription>

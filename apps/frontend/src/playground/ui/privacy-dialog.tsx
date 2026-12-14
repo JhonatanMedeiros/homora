@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -10,13 +11,23 @@ import { pt } from '../i18n';
 export function PrivacyDialog({
   open,
   onOpenChange,
+  returnFocusRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent
+        className="max-w-lg"
+        onCloseAutoFocus={(event) => {
+          if (returnFocusRef?.current) {
+            event.preventDefault();
+            returnFocusRef.current.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{pt('pg.privacyTitle')}</DialogTitle>
           <DialogDescription>{pt('pg.privacyLocalOnly')}</DialogDescription>

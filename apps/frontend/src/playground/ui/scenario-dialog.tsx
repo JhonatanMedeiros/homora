@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { Check } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import {
@@ -17,15 +18,25 @@ export function ScenarioDialog({
   onOpenChange,
   activeScenario,
   onSelect,
+  returnFocusRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   activeScenario: ScenarioId;
   onSelect: (id: ScenarioId) => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85svh] max-w-2xl overflow-y-auto">
+      <DialogContent
+        className="max-h-[85svh] max-w-2xl overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          if (returnFocusRef?.current) {
+            event.preventDefault();
+            returnFocusRef.current.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{pt('pg.scenarioSwitch')}</DialogTitle>
           <DialogDescription>{pt('pg.scenarioDescription')}</DialogDescription>

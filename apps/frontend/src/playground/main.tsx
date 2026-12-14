@@ -19,7 +19,7 @@ registerPlaygroundRuntime({
   openService: () => {},
 });
 
-const controller = new PlaygroundController();
+const controller = new PlaygroundController(undefined, { initialNow: Date.now() });
 configureApiClient({ fetch: createPlaygroundTransport(controller.store) });
 controller.startClockLoop();
 
