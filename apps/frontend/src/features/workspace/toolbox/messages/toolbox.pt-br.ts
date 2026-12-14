@@ -6,6 +6,7 @@ import { ptBR as timestamp } from './timestamp.pt-br';
 import { ptBR as json } from './json.pt-br';
 import { ptBR as yaml } from './yaml.pt-br';
 import { ptBR as regex } from './regex.pt-br';
+import { ptBR as compose } from './compose.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'nav.tools': 'Ferramentas',
@@ -61,4 +62,5 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...json,
   ...yaml,
   ...regex,
+  ...compose,
 };

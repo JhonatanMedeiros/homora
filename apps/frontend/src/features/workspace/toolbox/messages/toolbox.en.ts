@@ -5,6 +5,7 @@ import { en as timestamp } from './timestamp.en';
 import { en as json } from './json.en';
 import { en as yaml } from './yaml.en';
 import { en as regex } from './regex.en';
+import { en as compose } from './compose.en';
 
 /** Local toolbox chrome. Each tool adds its own message file. */
 export const en = {
@@ -60,4 +61,5 @@ export const en = {
   ...json,
   ...yaml,
   ...regex,
+  ...compose,
 } as const;

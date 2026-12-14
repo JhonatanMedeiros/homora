@@ -89,6 +89,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.regex.keywords',
     load: () => import('./regex/regex-tool'),
   },
+  {
+    id: 'compose',
+    slug: 'compose',
+    category: 'text',
+    titleKey: 'tools.compose.title',
+    descriptionKey: 'tools.compose.description',
+    keywordsKey: 'tools.compose.keywords',
+    load: () => import('./compose/compose-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));

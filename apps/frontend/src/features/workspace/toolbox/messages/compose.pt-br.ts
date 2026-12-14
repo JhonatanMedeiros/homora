@@ -1,0 +1,46 @@
+import type { en } from './compose.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'tools.compose.title': 'Visualizador de Compose',
+  'tools.compose.description':
+    'Mostra como os serviços de um arquivo Compose dependem uns dos outros. Nada é implantado nem iniciado.',
+  'tools.compose.keywords': 'docker compose serviços redes volumes dependências diagrama',
+  'tools.compose.source': 'Arquivo Compose',
+  'tools.compose.example':
+    'web depende de db. Os dois usam a rede front e o volume pages. O arquivo original permanece à esquerda.',
+  'tools.compose.limits':
+    'Até 80 serviços, 80 redes e 80 volumes. A leitura para nos mesmos limites do formatador de YAML.',
+  'tools.compose.omitted':
+    'Valores de ambiente, comandos, segredos, caminhos do host e arquivos incluídos ficam de fora. ${VAR} não é expandido. O diagrama descreve o arquivo, não um projeto em execução.',
+  'tools.compose.zoomIn': 'Aumentar zoom',
+  'tools.compose.zoomOut': 'Diminuir zoom',
+  'tools.compose.zoom': 'Zoom {percent}%',
+  'tools.compose.reset': 'Redefinir a vista',
+  'tools.compose.diagram': 'Diagrama de relações',
+  'tools.compose.list': 'Serviços',
+  'tools.compose.services': 'Serviços',
+  'tools.compose.depends': 'Depende de',
+  'tools.compose.networks': 'Redes',
+  'tools.compose.volumes': 'Volumes',
+  'tools.compose.shared': 'Recursos compartilhados',
+  'tools.compose.unresolved': 'Referências não resolvidas',
+  'tools.compose.cycles': 'Ciclos',
+  'tools.compose.none': 'Nenhum',
+  'tools.compose.summary': 'Resumo das relações',
+  'tools.compose.downloadName': 'relationships.txt',
+  'tools.compose.kind.service': 'serviço',
+  'tools.compose.kind.network': 'rede',
+  'tools.compose.kind.volume': 'volume',
+  'tools.compose.note.alias': 'Aliases não foram expandidos.',
+  'tools.compose.note.include': 'Arquivos incluídos não foram abertos.',
+  'tools.compose.note.secrets': 'Valores de ambiente, comandos e segredos não foram lidos.',
+  'tools.compose.note.bind': 'Caminhos do host em montagens bind foram omitidos.',
+  'tools.compose.note.extra-documents': 'Só o primeiro documento foi lido.',
+  'tools.compose.error.empty': 'Cole ou abra um arquivo Compose.',
+  'tools.compose.error.shape': 'Esse arquivo não contém um mapeamento Compose.',
+  'tools.compose.error.graph': 'Esse arquivo declara mais de {limit} serviços, redes ou volumes.',
+  'tools.compose.error.syntax': 'Esse YAML é inválido na linha {line}, coluna {column}.',
+  'tools.compose.error.aliases': 'Esse arquivo tem aliases demais. Eles não foram expandidos.',
+  'tools.compose.error.limits': 'Esse arquivo passa dos limites do YAML.',
+  'tools.compose.error.size': 'Esse texto tem mais de {limit} caracteres.',
+};
