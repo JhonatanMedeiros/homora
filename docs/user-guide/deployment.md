@@ -102,7 +102,9 @@ The combined image runs the backend with `HOMORA_TRUST_PROXY=true` behind its bu
    `docker compose -f compose.release.yml pull && docker compose -f compose.release.yml up -d`.
 
 The `homora-data` volume is preserved and migrations run on startup inside a transaction. There is no automated
-downgrade: if a migration fails, keep the original volume and restore a backup into a working copy. For an installation
+downgrade: if a migration fails, keep the original volume and restore a backup into a working copy. To roll back after an
+upgrade, restore the backup taken before it and run the image of the previous version with that copy; what you recorded
+after the backup, such as [knowledge](knowledge.md), is not carried back. For an installation
 that matters, try the upgrade on a copy first.
 
 ### From the two-container setup

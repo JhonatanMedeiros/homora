@@ -53,6 +53,10 @@ data or real credentials. There is no established response SLA or bug bounty pol
   `default-src 'none'`, `no-referrer` on the sign-in provider's return). A reverse proxy in front
   of Homora must pass these headers through, not remove or replace them. The public status page
   cannot be embedded either.
+- Knowledge (recorded solutions, runbooks and checklist notes) often describes your network. It is stored unencrypted
+  in the database and stays off the public status page, notifications, device apps, logs and audit details. An agent
+  with `knowledge:read` can read all of it, and its client may send that text to a model provider. The credential check
+  refuses only obvious secrets; do not paste any. A configuration export includes runbooks only when asked.
 - MCP is a local read process that accesses the database and key file directly.
   Web sessions do not protect it; use only with trusted system users and MCP clients.
 - Integrations are built in: they are registered in the repository, and no manifest or code is

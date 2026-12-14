@@ -27,13 +27,27 @@ In **Settings**, download your groups, cards and their order as YAML or JSON (`G
 - Extra addresses (Links) are exported with their type name and color, and pinned favorites as `pinned: true`. Older
   files still import.
 
+### Runbooks
+
+Runbooks are left out unless you turn on **Include runbooks** (`?runbooks=true`). Such a file carries the current text of
+each runbook, whether it is archived, and the names and addresses of its monitors. It carries no solution, incident, run,
+note, author or history. Read it before sharing: procedures often describe your network.
+
+Importing a file with runbooks previews each one as **New**, **Already exists** or **Conflict**. Monitors are matched by
+address and name, including the ones the same file adds; anything missing or ambiguous is reported and left unlinked. A
+runbook whose id or title says something else here is never overwritten: it is skipped, or added as a numbered copy if
+you choose **Add conflicting runbooks as copies**. Entries that are invalid or look like they contain a credential are
+skipped. A file that cannot be saved completely changes nothing. Imported text is limited by the 1 MB file size.
+
+Files with runbooks use format version 10, which older releases refuse; files without them are unchanged.
+
 ## Import
 
 Pick the format (Homora, Homepage or Dashy) and a file. Homora previews what will be added, what already exists and what
 was ignored, and writes nothing until you confirm.
 
 - A file that is not valid YAML or JSON, or not a configuration, shows an error instead of a preview.
-- Import only adds: nothing is overwritten or removed.
+- Import only adds: nothing is overwritten or removed. Files from earlier format versions still import.
 - Imported cards cannot monitor your private network unless you tick that option for a Homora file you trust.
 - Clock widgets are imported. Connected widgets appear as skipped in the preview and must be recreated with a
   connection you choose.
@@ -52,7 +66,7 @@ pnpm backup data/homora.sqlite backups/homora.sqlite
 
 ### What to keep
 
-The database holds your cards, the administrator account (with its sessions) and encrypted connection credentials.
+The database holds your cards, your [knowledge and runbooks](knowledge.md) with their history and runs, the administrator account (with its sessions) and encrypted connection credentials.
 Copy these files next to it into a protected backup, and restore them under the same names:
 
 | File                        | Purpose                                                                                                      |
