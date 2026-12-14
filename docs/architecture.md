@@ -189,6 +189,12 @@ endpoints are not Homora contracts and go through `lib/auth-request.ts`. The rel
 GET read as a byte-limited stream; it still takes its URL from the contract.
 `scripts/test/web-api-calls.test.mjs` fails on any other `fetch` and on `response.json() as Type`.
 
+TV Mode (`/tv`, `features/workspace/tv/` and `features/settings/tv/`) is drawn outside the shell. It
+reads the existing routes on its own timer, projects them through the profile's privacy settings
+before anything is drawn, and keeps profiles in the browser under the installation and account
+returned by `GET /api/account/identity`
+([ADR 0054](decisions/0054-tv-mode-presentation.md)).
+
 ## Widgets
 
 `@homora/widgets` compiles definitions and source readers only. `src/**/ui/**` and other TSX files
