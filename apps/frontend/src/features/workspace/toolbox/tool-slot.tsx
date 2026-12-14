@@ -8,6 +8,7 @@ const StorageTool = lazy(() => import('./storage/storage-tool'));
 const CronTool = lazy(() => import('./cron/cron-tool'));
 const TimestampTool = lazy(() => import('./timestamp/timestamp-tool'));
 const JsonTool = lazy(() => import('./json/json-tool'));
+const YamlTool = lazy(() => import('./yaml/yaml-tool'));
 
 /**
  * One static branch per tool. A component chosen from a map during render is rejected by the
@@ -47,6 +48,13 @@ export function ToolSlot({ slug, services }: { slug: string; services: readonly 
     return (
       <Suspense fallback={fallback}>
         <JsonTool services={services} />
+      </Suspense>
+    );
+  }
+  if (slug === 'yaml') {
+    return (
+      <Suspense fallback={fallback}>
+        <YamlTool services={services} />
       </Suspense>
     );
   }

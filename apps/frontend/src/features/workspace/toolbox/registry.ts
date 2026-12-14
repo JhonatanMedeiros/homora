@@ -71,6 +71,15 @@ export const toolbox: readonly ToolEntry[] = [
     keywordsKey: 'tools.json.keywords',
     load: () => import('./json/json-tool'),
   },
+  {
+    id: 'yaml',
+    slug: 'yaml',
+    category: 'text',
+    titleKey: 'tools.yaml.title',
+    descriptionKey: 'tools.yaml.description',
+    keywordsKey: 'tools.yaml.keywords',
+    load: () => import('./yaml/yaml-tool'),
+  },
 ];
 
 const bySlug = new Map(toolbox.map((tool) => [tool.slug, tool]));

@@ -3,6 +3,7 @@ import { en as storage } from './storage.en';
 import { en as cron } from './cron.en';
 import { en as timestamp } from './timestamp.en';
 import { en as json } from './json.en';
+import { en as yaml } from './yaml.en';
 
 /** Local toolbox chrome. Each tool adds its own message file. */
 export const en = {
@@ -56,4 +57,5 @@ export const en = {
   ...cron,
   ...timestamp,
   ...json,
+  ...yaml,
 } as const;
