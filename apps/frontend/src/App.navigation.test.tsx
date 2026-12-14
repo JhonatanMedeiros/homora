@@ -428,3 +428,13 @@ it('keeps the browse filters in the URL, across the views and back from another 
   expect(window.location.pathname).toBe('/services');
   expect(window.location.search).toBe('?status=down&tag=media');
 });
+
+it.each([
+  ['/inventory/labels', 'Imprimir etiquetas'],
+  ['/inventory/import', 'Importar CSV'],
+])('opens %s, which has no record in its address', async (path, heading) => {
+  window.history.replaceState(null, '', path);
+  stubSignedIn();
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: heading, level: 1 })).toBeTruthy();
+});

@@ -30,6 +30,8 @@ const validPaths = [
   '/services/:id',
   '/tools',
   '/tools/:slug',
+  // A scanned label opens a record after sign-in.
+  '/inventory/*',
   '/maintenance',
   '/tv',
   '/manage',
