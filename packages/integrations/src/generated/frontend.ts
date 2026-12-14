@@ -7,9 +7,12 @@ import { piHoleDefinition as definition2 } from '../integrations/pi-hole/definit
 import { createPiHolePresentation as factory2 } from '../integrations/pi-hole/frontend.js';
 import { omadaDefinition as definition3 } from '../integrations/omada/definition.js';
 import { createOmadaPresentation as factory3 } from '../integrations/omada/frontend.js';
+import { beszelDefinition as definition4 } from '../integrations/beszel/definition.js';
+import { createBeszelPresentation as factory4 } from '../integrations/beszel/frontend.js';
 export const frontendFactories = [
   { type: 'coolify', definition: definition0, create: factory0 },
   { type: 'proxmox', definition: definition1, create: factory1 },
   { type: 'pi-hole', definition: definition2, create: factory2 },
   { type: 'omada', definition: definition3, create: factory3 },
+  { type: 'beszel', definition: definition4, create: factory4 },
 ];

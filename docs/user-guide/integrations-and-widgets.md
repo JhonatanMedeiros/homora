@@ -37,6 +37,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Tailscale**         | Devices, how many are connected and how many have an update available                                    | API access token, HTTPS                       |
 | **Cloudflare**        | The number of zones and of active zones                                                                  | Token with _Zone Read_, HTTPS                 |
 | **Healthchecks**      | How many scheduled-job checks exist and how many are up, late, down, paused or new                       | Read-only project API key, HTTPS              |
+| **Beszel**            | How many systems are up, down, paused, pending or stale, and which ones need attention                   | Readonly user and password, HTTPS             |
 | **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
 
@@ -229,3 +230,9 @@ configuration; the connection is local to each installation and must be selected
 ### Healthchecks jobs
 
 Add **Healthchecks jobs** as a page widget and select an existing Healthchecks connection. It lists up to 50 checks, with down and late checks first, followed by new, paused and up checks; an unrecognized state is shown as unknown. The row limit is configurable. Names and the last ping time are visible to the signed-in administrator. The reading time and stale or failed state are shown separately. A successful check does not verify that a backup can be restored. The connection requires a project read-only key. Live-service validation is pending.
+
+### Beszel systems
+
+Add **Beszel systems** as a page widget and select an existing Beszel connection. It shows counts for up, down, paused, pending and stale, plus unknown when that count is not zero, and a short list of the systems that need attention (down, then stale, unknown and pending). Up and paused systems are counted and left off that list. The list is not one row per host. The default length is 5 and the maximum is 8. CPU, memory and disk are percentages from the hub's current system record.
+
+The connection needs the HTTPS address of the hub, the email of a dedicated readonly user, and that user's password. Share each system with that user in Beszel. Leave `SHARE_ALL_SYSTEMS`, `MFA_OTP` and `DISABLE_PASSWORD_AUTH` off, and do not use an administrator account. Plain HTTP is not accepted, including on a private network. For a private certificate, attach its public CA. Changing the account email asks for the password again. A system that Beszel still marks up, but has not updated for more than five minutes, is shown as stale. Paused is never shown as up or down. Recent Beszel hubs limit sign-in to 10 attempts per minute per address; Homora reuses the session and backs off instead of retrying the login. Live validation against a real hub is pending.
