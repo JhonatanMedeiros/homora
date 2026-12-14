@@ -71,6 +71,7 @@ const show = (path: string) =>
           element={<KnowledgePage view="new-runbook" />}
         />
         <Route path="/manage/knowledge/runbooks/:id" element={<KnowledgePage view="runbook" />} />
+        <Route path="/manage/knowledge/runs/:id" element={<KnowledgePage view="run" />} />
         <Route path="/services/1" element={<p>service screen</p>} />
       </Routes>
     </MemoryRouter>,
@@ -80,6 +81,15 @@ const lists = {
   'GET /api/knowledge/monitors': { monitors: [{ id: 1, uid: 'm-1', name: 'Media' }] },
   'GET /api/knowledge/undocumented': { incidents: [] },
 };
+
+const noRuns = {
+  'GET /api/knowledge/runs?runbookId=5': { runs: [], nextCursor: null },
+};
+/** What the incident screen reads besides the incident itself. */
+const checklists = (incidentId: number) => ({
+  [`GET /api/knowledge/runs?incidentId=${String(incidentId)}`]: { runs: [], nextCursor: null },
+  'GET /api/knowledge/runbooks': { runbooks: [], nextCursor: null },
+});
 
 afterEach(cleanup);
 
@@ -102,6 +112,7 @@ it('records a solution for a resolved incident and returns to where it came from
   const sent = serve({
     'GET /api/knowledge/incidents/3': { incident, resolution: null },
     'GET /api/knowledge/incidents/3/similar': { items: [] },
+    ...checklists(3),
     'POST /api/knowledge/resolutions': resolution,
   });
   show('/manage/knowledge/incidents/3?from=%2Fservices%2F1');
@@ -157,6 +168,8 @@ it('cancels without writing and never offers to record an open incident', async 
       ],
     },
     'GET /api/knowledge/incidents/4/similar': { items: [] },
+    ...checklists(3),
+    ...checklists(4),
   });
   show('/manage/knowledge/incidents/3');
   expect(await screen.findByText('Same HTTP status')).toBeTruthy();
@@ -226,6 +239,29 @@ const runbook = {
   references: [],
   referencedBy: [],
   runCount: 0,
+  lastRunAt: null,
+  outcomes: { helped: 0, 'not-helped': 0, inconclusive: 0, abandoned: 0 },
+};
+
+const run = {
+  id: 9,
+  runbookId: 5,
+  title: 'Restart the proxy',
+  revision: 1,
+  incidentId: 3,
+  startedBy: { kind: 'user', name: 'Operator' },
+  startedAt: 2_000_000,
+  endedAt: null,
+  result: null,
+  stepCount: 1,
+  doneCount: 0,
+  version: 1,
+  notes: '',
+  content: { ...runbook.content, instructions: '' },
+  references: [],
+  progress: [],
+  incident,
+  currentRevision: 2,
 };
 
 it('shows runbook Markdown without scripts, embeds or raw HTML', async () => {
@@ -233,6 +269,7 @@ it('shows runbook Markdown without scripts, embeds or raw HTML', async () => {
   serve({
     'GET /api/knowledge/runbooks/5': runbook,
     'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+    ...noRuns,
   });
   const { container } = show('/manage/knowledge/runbooks/5');
   expect(await screen.findByRole('link', { name: 'guide' })).toBeTruthy();
@@ -249,6 +286,7 @@ it('creates a runbook with ordered steps and bound monitors', async () => {
     'POST /api/knowledge/runbooks': runbook,
     'GET /api/knowledge/runbooks/5': runbook,
     'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+    ...noRuns,
   });
   show('/manage/knowledge/runbooks/new');
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Restart the proxy' } });
@@ -272,8 +310,29 @@ it('explains why a runbook with runs cannot be deleted', async () => {
   serve({
     'GET /api/knowledge/runbooks/5': { ...runbook, runCount: 2 },
     'GET /api/knowledge/runbooks/5/revisions': { revisions: [] },
+    ...noRuns,
   });
   show('/manage/knowledge/runbooks/5');
   expect(await screen.findByText(/It has 2 checklist runs/)).toBeTruthy();
   expect((screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('resumes a checklist and records a step and the outcome', async () => {
+  setLocale('en');
+  const sent = serve({
+    'GET /api/knowledge/runs/9': run,
+    'PUT /api/knowledge/runs/9/steps/s1': { ...run, version: 2 },
+    'PUT /api/knowledge/runs/9/finish': {
+      ...run,
+      version: 3,
+      endedAt: 2_100_000,
+      result: 'helped',
+    },
+  });
+  show('/manage/knowledge/runs/9');
+  expect(await screen.findByText(/now at revision 2/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Read the log' }));
+  await waitFor(() => expect(sent[0]?.body).toEqual({ done: true, note: '', version: 1 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Finish checklist' }));
+  await waitFor(() => expect(sent.at(-1)?.body).toMatchObject({ result: 'helped' }));
 });

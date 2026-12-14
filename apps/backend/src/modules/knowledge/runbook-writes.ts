@@ -14,7 +14,7 @@ import { runbookTexts, type RunbookContent } from '@homora/shared';
 import { atomically } from './database.js';
 import { KnowledgeError } from './errors.js';
 import { refuseCredentials } from './input.js';
-import { contentOf, currentRunbook, getRunbook, runCount } from './runbooks.js';
+import { contentOf, currentRunbook, getRunbook } from './runbooks.js';
 
 const books = knowledgeRunbooks;
 const revisions = knowledgeRunbookRevisions;
@@ -160,8 +160,8 @@ export function setArchived(
 /** Refused while a run or another runbook's text points at it; bindings go with it. */
 export function removeRunbook(db: DatabaseSync, id: number) {
   atomically(db, () => {
-    if (runCount(db, id) > 0 || getRunbook(db, id).referencedBy.length > 0)
-      throw new KnowledgeError('runbook-referenced');
+    const { runCount, referencedBy } = getRunbook(db, id);
+    if (runCount > 0 || referencedBy.length > 0) throw new KnowledgeError('runbook-referenced');
     syncDatabase(db).delete(books).where(eq(books.id, id)).run();
   });
 }

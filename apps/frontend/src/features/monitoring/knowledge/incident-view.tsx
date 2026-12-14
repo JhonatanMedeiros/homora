@@ -2,6 +2,7 @@ import { knowledge } from '@homora/contracts';
 import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
+import { IncidentChecklists } from './incident-checklists';
 import { IncidentFactList } from './incident-facts';
 import { QueryState } from './query-state';
 import { IncidentSolution } from './incident-solution';
@@ -22,6 +23,7 @@ export function IncidentKnowledgeView({ incidentId }: { incidentId: number }) {
         <IncidentSolution incident={incident} resolution={resolution} />
       </Section>
       <SimilarIncidents incidentId={incidentId} />
+      <IncidentChecklists incidentId={incidentId} />
     </>
   );
 }

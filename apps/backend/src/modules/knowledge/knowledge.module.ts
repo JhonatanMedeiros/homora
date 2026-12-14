@@ -8,6 +8,7 @@ import { createResolutionStore } from './resolutions.js';
 import { registerResolutionRoutes } from './resolutions.routes.js';
 import { createKnowledgeWriter } from './route-context.js';
 import { registerRunbookRoutes } from './runbooks.routes.js';
+import { registerRunRoutes } from './runs.routes.js';
 
 export type KnowledgeModuleDependencies = {
   sqlite: DatabaseSync;
@@ -29,4 +30,5 @@ export function registerKnowledgeModule(app: FastifyInstance, deps: KnowledgeMod
   });
   registerResolutionRoutes(app, sqlite, createResolutionStore(sqlite), writer);
   registerRunbookRoutes(app, sqlite, writer);
+  registerRunRoutes(app, sqlite, writer);
 }

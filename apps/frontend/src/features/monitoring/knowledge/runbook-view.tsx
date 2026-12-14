@@ -5,6 +5,7 @@ import { RunbookActions } from './runbook-actions';
 import { RunbookText } from './runbook-content';
 import { RunbookHeader } from './runbook-header';
 import { RunbookHistory } from './runbook-history';
+import { RunbookUsage } from './runbook-usage';
 
 export function RunbookView({ id, onDeleted }: { id: number; onDeleted: () => void }) {
   const query = useApiQuery(runbooks.get, { params: { id } });
@@ -15,6 +16,7 @@ export function RunbookView({ id, onDeleted }: { id: number; onDeleted: () => vo
       <RunbookHeader runbook={runbook} />
       <RunbookActions runbook={runbook} onDeleted={onDeleted} />
       <RunbookText content={runbook.content} references={runbook.references} />
+      <RunbookUsage runbook={runbook} />
       <RunbookHistory runbookId={id} />
     </>
   );

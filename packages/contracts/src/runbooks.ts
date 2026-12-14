@@ -1,6 +1,6 @@
 /** The runbook library. Session routes only: procedures are private to this installation. */
 import { z } from 'zod';
-import { KNOWLEDGE_LIMITS } from '@homora/shared';
+import { KNOWLEDGE_LIMITS, RUN_RESULTS } from '@homora/shared';
 import { idParams, numericId, okResponse } from './common.js';
 import { knowledgeAuthorSchema } from './knowledge.js';
 import { defineRoute } from './route.js';
@@ -80,6 +80,9 @@ export const runbookSchema = runbookSummarySchema.extend({
   references: z.array(runbookRef),
   referencedBy: z.array(runbookRef),
   runCount: z.number().int().nonnegative(),
+  lastRunAt: time.nullable(),
+  /** How many finished runs ended each way. */
+  outcomes: z.record(z.enum(RUN_RESULTS), z.number().int().nonnegative()),
 });
 export type Runbook = z.output<typeof runbookSchema>;
 

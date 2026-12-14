@@ -1,6 +1,7 @@
 import { KNOWLEDGE_LIMITS } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
+import { randomKey } from './random-key';
 import { StepEditor, type DraftStep } from './step-editor';
 
 export function StepsField({
@@ -39,7 +40,7 @@ export function StepsField({
         variant="outline"
         className="self-start"
         disabled={steps.length >= KNOWLEDGE_LIMITS.steps}
-        onClick={() => onChange([...steps, { key: crypto.randomUUID(), title: '', detail: '' }])}
+        onClick={() => onChange([...steps, { key: randomKey(), title: '', detail: '' }])}
       >
         {t('knowledge.editor.addStep')}
       </Button>

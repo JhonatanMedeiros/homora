@@ -85,6 +85,11 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('knowledge', { valid: (params) => routeId(params.incidentId) !== null }),
   },
   {
+    path: 'manage/knowledge/runs/:id',
+    element: <KnowledgeRoute view="run" />,
+    handle: knowledgeRecord,
+  },
+  {
     path: 'manage/knowledge/runbooks/new',
     element: <KnowledgeRoute view="new-runbook" />,
     handle: knowledge,

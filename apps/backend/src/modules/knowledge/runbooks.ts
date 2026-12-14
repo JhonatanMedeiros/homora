@@ -1,24 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
-import {
-  and,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  lt,
-  ne,
-  or,
-  type SQL,
-} from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, lt, ne, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Runbook, RunbookQuery, RunbookRevision, RunbookSummary } from '@homora/contracts';
 import {
   knowledgeRunbookMonitors,
   knowledgeRunbookRevisions,
   knowledgeRunbooks,
-  knowledgeRuns,
   monitors,
   syncDatabase,
 } from '@homora/db';
@@ -26,6 +13,7 @@ import { runbookReferences, type RunbookContent } from '@homora/shared';
 import { authorOf } from './authors.js';
 import { KnowledgeError } from './errors.js';
 import { contains } from './input.js';
+import { runStats } from './runs.js';
 
 const PAGE = 20;
 const REVISIONS = 100;
@@ -113,14 +101,13 @@ function referencing(db: DatabaseSync, id: number, uid: string) {
     .map((row) => refOf(row));
 }
 
-export function runCount(db: DatabaseSync, runbookId: number): number {
-  return (
-    syncDatabase(db)
-      .select({ total: count() })
-      .from(knowledgeRuns)
-      .where(eq(knowledgeRuns.runbookId, runbookId))
-      .get()?.total ?? 0
-  );
+/** The runbooks named by these portable ids, as far as they exist. */
+export function runbookRefs(db: DatabaseSync, uids: string[]) {
+  if (uids.length === 0) return [];
+  return current(db)
+    .where(inArray(books.uid, uids))
+    .all()
+    .map((row) => refOf(row));
 }
 
 export function getRunbook(db: DatabaseSync, id: number): Runbook {
@@ -133,15 +120,9 @@ export function getRunbook(db: DatabaseSync, id: number): Runbook {
     createdAt: row.book.createdAt,
     content,
     author: authorOf(db, row.revision.author),
-    references:
-      uids.length > 0
-        ? current(db)
-            .where(inArray(books.uid, uids))
-            .all()
-            .map((found) => refOf(found))
-        : [],
+    references: runbookRefs(db, uids),
     referencedBy: referencing(db, id, row.book.uid),
-    runCount: runCount(db, id),
+    ...runStats(db, id),
   };
 }
 
