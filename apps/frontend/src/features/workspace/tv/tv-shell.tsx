@@ -15,6 +15,10 @@ type Props = {
   position?: ReactNode;
   /** Announcements above the screen: they never cover it. */
   banner?: ReactNode;
+  /** How much darker than the dashboard's own appearance, for the night. */
+  dim?: number;
+  /** A few pixels of movement, within the safe margins. */
+  shift?: string;
   onSettings?: () => void;
   onExit: () => void;
 };
@@ -23,7 +27,8 @@ type Props = {
  * The immersive surface of TV Mode: no navigation, editing or service launching, only the screen
  * and controls that leave when nobody is touching it. It keeps the dashboard's own appearance.
  */
-export function TvShell({ children, rotation, position, banner, onSettings, onExit }: Props) {
+export function TvShell(props: Props) {
+  const { children, rotation, position, banner, dim, shift, onSettings, onExit } = props;
   const controls = useRef<HTMLDivElement>(null);
   const visible = useIdleControls(controls);
   const fullscreen = useFullscreen();
@@ -58,6 +63,7 @@ export function TvShell({ children, rotation, position, banner, onSettings, onEx
   return (
     <div
       data-homora="tv"
+      style={{ transform: shift }}
       className={cn(
         'fixed inset-0 flex flex-col gap-4 overflow-hidden pt-[max(env(safe-area-inset-top),3vmin)] pr-[max(env(safe-area-inset-right),3vmin)] pb-[max(env(safe-area-inset-bottom),3vmin)] pl-[max(env(safe-area-inset-left),3vmin)]',
         !visible && 'cursor-none',
@@ -82,6 +88,14 @@ export function TvShell({ children, rotation, position, banner, onSettings, onEx
         onHelp={() => setHelpOpen(true)}
         onExit={onExit}
       />
+      {dim !== undefined && (
+        <div
+          aria-hidden="true"
+          data-tv-dim={dim}
+          className="pointer-events-none absolute inset-0 z-20"
+          style={{ backdropFilter: `brightness(${1 - dim})` }}
+        />
+      )}
       <TvHelp open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

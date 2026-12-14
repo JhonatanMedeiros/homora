@@ -140,4 +140,27 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tvSetup.editor.keepAwake': 'Manter a tela ligada',
   'tvSetup.editor.keepAwakeHint':
     'Usa o bloqueio de suspensão do navegador, quando existe. Não controla o hardware, a energia nem o brilho.',
+  'tvSetup.editor.pixelShift': 'Deslocar levemente a imagem',
+  'tvSetup.editor.pixelShiftHint':
+    'Move alguns pixels a cada dois minutos. Pode ajudar contra retenção de imagem, mas não garante que a tela não sofra burn-in. Desligado quando se pede menos movimento.',
+  'tvSetup.schedule.title': 'Agendamento',
+  'tvSetup.schedule.hint':
+    'Os horários seguem o relógio desta tela. As mudanças agendadas valem só durante a apresentação. Quando regras do mesmo tipo se sobrepõem, vale a primeira. Fora de todas as regras, o perfil atual continua.',
+  'tvSetup.schedule.next': 'Próxima mudança: {time}',
+  'tvSetup.schedule.rule': '{kind} {n}',
+  'tvSetup.schedule.kind.profile': 'Perfil',
+  'tvSetup.schedule.kind.dim': 'Escurecimento',
+  'tvSetup.schedule.kind.quiet': 'Horário de silêncio',
+  'tvSetup.schedule.kind.rest': 'Descanso visual',
+  'tvSetup.schedule.add.profile': 'Adicionar troca de perfil',
+  'tvSetup.schedule.add.dim': 'Adicionar escurecimento',
+  'tvSetup.schedule.add.quiet': 'Adicionar silêncio',
+  'tvSetup.schedule.add.rest': 'Adicionar descanso',
+  'tvSetup.schedule.remove': 'Remover {name}',
+  'tvSetup.schedule.days': 'Dias de {name}',
+  'tvSetup.schedule.profile': 'Perfil de {name}',
+  'tvSetup.schedule.noProfile': 'Escolha um perfil',
+  'tvSetup.schedule.level': 'Escurecimento de {name}',
+  'tvSetup.schedule.darker': '{percent}% mais escuro',
+  'tvSetup.schedule.overlap': 'Sobrepõe uma regra anterior, que vale enquanto as duas valerem.',
 };

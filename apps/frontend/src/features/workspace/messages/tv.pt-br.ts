@@ -101,4 +101,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tv.wakeLock.unsupported':
     'Este navegador não consegue manter a tela ligada. Ajuste o aparelho para não dormir.',
   'tv.wakeLock.rejected': 'O navegador se recusou a manter a tela ligada.',
+  'tv.next.change': 'Próxima mudança: {time}',
+  'tv.rest.back': 'Voltar à apresentação',
 };

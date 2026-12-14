@@ -19,6 +19,7 @@ export function TvPage() {
     return (
       <TvSession
         profile={tv.session.profile}
+        schedule={tv.schedule}
         onChange={tv.change}
         onSave={tv.session.saved ? undefined : tv.save}
         onChooseProfile={tv.leave}

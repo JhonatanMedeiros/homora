@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
-import { formatTime, t } from '@/i18n';
+import { formatShortDateTime, formatTime, t } from '@/i18n';
 import type { TvProfile } from './profile';
+import type { Change } from './schedule';
 import { TvStage, type Measure } from './tv-stage';
 import type { usePlayback } from './use-playback';
 
@@ -15,6 +16,8 @@ type Props = {
   title: string;
   /** When the figures on screen were read. */
   updatedAt: number;
+  /** The next scheduled change, made visible ahead of time. */
+  next: Change | null;
   profile: TvProfile;
   playback: ReturnType<typeof usePlayback>;
   onMeasure: (measure: Measure) => void;
@@ -22,7 +25,7 @@ type Props = {
 };
 
 /** One screen: its title, the content laid out in the room left, and the time it has. */
-export function TvSlide({ title, updatedAt, profile, playback, onMeasure, children }: Props) {
+export function TvSlide({ title, updatedAt, next, profile, playback, onMeasure, children }: Props) {
   return (
     <div
       className={cn(
@@ -34,6 +37,7 @@ export function TvSlide({ title, updatedAt, profile, playback, onMeasure, childr
         <h1 className="text-2xl">{title}</h1>
         <p className="text-sm text-muted-foreground tabular-nums">
           {t('tv.updated', { time: formatTime(updatedAt) })}
+          {next && ` · ${t('tv.next.change', { time: formatShortDateTime(next.at) })}`}
         </p>
       </div>
       <TvStage

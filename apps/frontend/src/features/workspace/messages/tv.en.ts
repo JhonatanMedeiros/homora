@@ -101,4 +101,6 @@ export const en = {
   'tv.wakeLock.unsupported':
     'This browser cannot keep the screen on. Adjust the device so it does not sleep.',
   'tv.wakeLock.rejected': 'The browser refused to keep the screen on.',
+  'tv.next.change': 'Next change: {time}',
+  'tv.rest.back': 'Back to the presentation',
 } as const;

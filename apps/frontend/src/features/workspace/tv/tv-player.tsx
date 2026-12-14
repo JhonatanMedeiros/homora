@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react';
-import { NothingToShow, Waiting } from './player-states';
 import type { TvProfile } from './profile';
-import { TvScreen } from './screens/tv-screen';
-import { IncidentTakeover } from './incident-views';
-import { positionText, slideTitle } from './slide-title';
+import { positionText } from './slide-title';
+import { TvContent } from './tv-content';
 import { TvBanner } from './tv-banner';
 import { TvShell } from './tv-shell';
-import { TvSlide } from './tv-slide';
 import { useIncidents } from './use-incidents';
+import { usePixelShift } from './use-pixel-shift';
 import { usePlayback } from './use-playback';
+import { useRest } from './use-rest';
+import type { TvScheduleNow } from './use-schedule';
 import { useTvView, type TvPresentation } from './use-tv-view';
 
 type Props = {
   profile: TvProfile;
+  schedule: TvScheduleNow;
   /** Something else has the screen, such as the settings: rotation waits. */
   held: boolean;
   onSettings?: () => void;
@@ -23,38 +24,22 @@ type Props = {
 
 const NONE: TvPresentation['slides'] = [];
 
-export function TvPlayer({ profile, held, onSettings, onExit, children }: Props) {
+export function TvPlayer({ profile, schedule, held, onSettings, onExit, children }: Props) {
   const { presentation, failed } = useTvView(profile);
-  const incidents = useIncidents(profile, presentation);
-  // An interruption holds the rotation and leaves the person's own pause as it was.
-  const playback = usePlayback(presentation?.slides ?? NONE, held || incidents.takeover);
-  const { slide } = playback;
-
-  const stage = () => {
-    if (!presentation) return <Waiting failed={failed} />;
-    if (incidents.takeover)
-      return <IncidentTakeover incidents={incidents} presentation={presentation} />;
-    if (!slide)
-      return (
-        <NothingToShow skipped={presentation.skipped} onSettings={onSettings} onExit={onExit} />
-      );
-    return (
-      <TvSlide
-        key={profile.overflow === 'scroll' ? `${slide.id}:${playback.turn}` : slide.id}
-        title={slideTitle(slide.target)}
-        updatedAt={presentation.updatedAt!}
-        profile={profile}
-        playback={playback}
-        onMeasure={(measure) => playback.measure(slide.id, measure)}
-      >
-        <TvScreen {...presentation} target={slide.target} />
-      </TvSlide>
-    );
-  };
+  const shift = usePixelShift(profile.pixelShift);
+  const incidents = useIncidents(profile, presentation, Boolean(schedule.inForce.quiet));
+  const rest = useRest(schedule.inForce.rest);
+  // An interruption or a rest holds the rotation and leaves the person's own pause as it was.
+  const playback = usePlayback(
+    presentation?.slides ?? NONE,
+    held || incidents.takeover || rest.resting,
+  );
 
   return (
     <>
       <TvShell
+        dim={schedule.inForce.dim?.level}
+        shift={shift}
         banner={presentation && <TvBanner presentation={presentation} incidents={incidents} />}
         onSettings={onSettings}
         onExit={onExit}
@@ -71,7 +56,17 @@ export function TvPlayer({ profile, held, onSettings, onExit, children }: Props)
         }
         position={positionText(playback, presentation?.slides.length ?? 0)}
       >
-        {stage()}
+        <TvContent
+          presentation={presentation}
+          failed={failed}
+          incidents={incidents}
+          playback={playback}
+          resting={rest.resting}
+          onWake={rest.wake}
+          next={schedule.next}
+          onSettings={onSettings}
+          onExit={onExit}
+        />
       </TvShell>
       {children?.(presentation, playback.cycle)}
     </>

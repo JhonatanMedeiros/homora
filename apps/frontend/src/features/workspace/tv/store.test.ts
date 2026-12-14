@@ -90,6 +90,7 @@ describe('profiles kept in the browser', () => {
     const excluded = [{ id: 3, name: 'Router' }];
     const preferred = {
       preferred: id,
+      schedule: [],
       profiles: [
         {
           ...profile,

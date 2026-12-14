@@ -40,6 +40,17 @@ export function PlaybackOptions({
         </div>
         <p className="text-sm text-muted-foreground">{t('tvSetup.editor.keepAwakeHint')}</p>
       </div>
+      <div className="flex flex-col gap-1 sm:col-span-2">
+        <div className="flex items-center gap-2">
+          <Switch
+            id="tv-shift"
+            checked={profile.pixelShift}
+            onCheckedChange={(pixelShift) => set({ pixelShift })}
+          />
+          <Label htmlFor="tv-shift">{t('tvSetup.editor.pixelShift')}</Label>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('tvSetup.editor.pixelShiftHint')}</p>
+      </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="tv-seconds">{t('tvSetup.editor.defaultSeconds')}</Label>
         <DurationInput

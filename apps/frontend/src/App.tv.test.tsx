@@ -208,6 +208,7 @@ it('interrupts until recovery when asked, holding the rotation and the manual pa
   const base = presetProfile('custom', 'Sala');
   saveStore(window.localStorage, storeKey('here', 'me'), {
     preferred: null,
+    schedule: [],
     profiles: [{ ...base, incidents: { ...base.incidents, mode: 'persistent' } }],
   });
   const down: Record<string, unknown> = { ...installation };
@@ -289,4 +290,27 @@ it('removes what was presented when the session expires', async () => {
   await screen.findByRole('button', { name: 'Entrar' });
   expect(screen.queryByText('Media')).toBeNull();
   expect(window.location.search).toBe('?returnTo=%2Ftv');
+});
+
+it('applies the scheduled profile, dimming and rest only once presenting', async () => {
+  const night = presetProfile('ambient', 'Noite');
+  const always = { days: [0, 1, 2, 3, 4, 5, 6], from: '00:00', to: '00:00', level: 0.4 };
+  saveStore(window.localStorage, storeKey('here', 'me'), {
+    preferred: null,
+    profiles: [night],
+    schedule: [
+      { ...always, id: 'p', kind: 'profile', profileId: night.id },
+      { ...always, id: 'd', kind: 'dim', profileId: null },
+      { ...always, id: 'r', kind: 'rest', profileId: null },
+    ],
+  });
+  stubApi(undefined, installation);
+  window.history.replaceState(null, '', '/tv');
+  render(<App />);
+  await picker();
+  expect(document.querySelector('[data-tv-dim]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /^Personalizado/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Voltar à apresentação' }));
+  expect(await title('Ambiente')).toBeTruthy();
+  expect(document.querySelector('[data-tv-dim="0.4"]')).toBeTruthy();
 });

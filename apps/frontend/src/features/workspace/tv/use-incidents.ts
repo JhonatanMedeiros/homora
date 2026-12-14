@@ -28,7 +28,12 @@ const fresh = (reset: string): State => ({
  * What the presentation says about incidents now. It only reads what monitoring says: nothing is
  * checked, acknowledged or changed from here.
  */
-export function useIncidents(profile: TvProfile, presentation: TvPresentation | null) {
+export function useIncidents(
+  profile: TvProfile,
+  presentation: TvPresentation | null,
+  /** Quiet hours: everything is shown, nothing sounds. */
+  quiet = false,
+) {
   const settings = profile.incidents;
   // What may be shown decides what is remembered: another profile or privacy starts over.
   const reset = `${profile.id}:${JSON.stringify(profile.privacy)}`;
@@ -39,6 +44,7 @@ export function useIncidents(profile: TvProfile, presentation: TvPresentation | 
   const tracked = useRef<{ reset: string; tracker: Tracker | null }>({ reset, tracker: null });
 
   const announce = useEffectEvent((started: number, recovered: number) => {
+    if (quiet) return;
     if (started > 0) sound.announce('alert');
     else if (recovered > 0 && settings.sound.recovery) sound.announce('recovery');
   });

@@ -139,4 +139,27 @@ export const en = {
   'tvSetup.editor.keepAwake': 'Keep the screen on',
   'tvSetup.editor.keepAwakeHint':
     'Uses the browser wake lock where it exists. It does not control the hardware, power settings or brightness.',
+  'tvSetup.editor.pixelShift': 'Shift the picture slightly',
+  'tvSetup.editor.pixelShiftHint':
+    'Moves a few pixels every two minutes. It may help against image retention but cannot guarantee that a screen will not burn in. Off when reduced motion is requested.',
+  'tvSetup.schedule.title': 'Schedule',
+  'tvSetup.schedule.hint':
+    'Times follow this display’s clock. Scheduled changes apply only while presenting. Where rules of one kind overlap, the first one wins. Outside every rule, the current profile stays.',
+  'tvSetup.schedule.next': 'Next change: {time}',
+  'tvSetup.schedule.rule': '{kind} {n}',
+  'tvSetup.schedule.kind.profile': 'Profile',
+  'tvSetup.schedule.kind.dim': 'Dimming',
+  'tvSetup.schedule.kind.quiet': 'Quiet hours',
+  'tvSetup.schedule.kind.rest': 'Visual rest',
+  'tvSetup.schedule.add.profile': 'Add profile change',
+  'tvSetup.schedule.add.dim': 'Add dimming',
+  'tvSetup.schedule.add.quiet': 'Add quiet hours',
+  'tvSetup.schedule.add.rest': 'Add visual rest',
+  'tvSetup.schedule.remove': 'Remove {name}',
+  'tvSetup.schedule.days': 'Days for {name}',
+  'tvSetup.schedule.profile': 'Profile for {name}',
+  'tvSetup.schedule.noProfile': 'Choose a profile',
+  'tvSetup.schedule.level': 'Dimming for {name}',
+  'tvSetup.schedule.darker': '{percent}% darker',
+  'tvSetup.schedule.overlap': 'Overlaps an earlier rule, which wins while both apply.',
 } as const;

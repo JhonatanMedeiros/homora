@@ -121,6 +121,8 @@ export const profileSchema = z.object({
   overflow: z.enum(OVERFLOWS).default('paginate'),
   /** Ask the browser to keep the screen on, where it can. */
   keepAwake: z.boolean().default(false),
+  /** Move the picture a few pixels from time to time. */
+  pixelShift: z.boolean().default(false),
   privacy: privacySchema.default(defaultPrivacy),
   incidents: incidentSchema.default(defaultIncidents),
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Plus, Upload } from 'lucide-react';
+import { CalendarClock, Download, Plus, Upload } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { presetProfile } from '@/features/workspace/tv/presets';
 import { addProfile, isFull } from '@/features/workspace/tv/store';
@@ -7,11 +7,12 @@ import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n';
 import { downloadProfiles } from './download-profiles';
 import { ImportDialog } from './import-dialog';
+import { ScheduleDialog } from './schedule-dialog';
 import { NameDialog } from './name-dialog';
 
 /** Create a profile from nothing, or move profiles in and out as a file. */
 export function ProfileTools({ access }: { access: TvStoreAccess }) {
-  const [open, setOpen] = useState<'create' | 'import' | null>(null);
+  const [open, setOpen] = useState<'create' | 'import' | 'schedule' | null>(null);
   const close = () => setOpen(null);
   return (
     <div className="flex flex-wrap gap-2">
@@ -34,6 +35,10 @@ export function ProfileTools({ access }: { access: TvStoreAccess }) {
       >
         <Download /> {t('tvSetup.profiles.exportAll')}
       </Button>
+      <Button type="button" variant="outline" onClick={() => setOpen('schedule')}>
+        <CalendarClock /> {t('tvSetup.schedule.title')}
+      </Button>
+      {open === 'schedule' && <ScheduleDialog access={access} onClose={close} />}
       {open === 'create' && (
         <NameDialog
           title={t('tvSetup.profiles.create')}

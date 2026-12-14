@@ -7,11 +7,19 @@ import {
   replaceProfile,
   temporaryPrivacy,
 } from '@/features/workspace/tv/store';
+import { useSchedule } from '@/features/workspace/tv/use-schedule';
 import { useTvStore } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n';
 import { clearPresentedPage, presentedPage } from '@/lib/tv-route';
 
-export type TvSessionState = { profile: TvProfile; saved: boolean };
+export type TvSessionState = {
+  profile: TvProfile;
+  saved: boolean;
+  /** Whether scheduled profile changes apply; a page presented for a moment stays as it is. */
+  follows: boolean;
+  /** The profile rule last acted on. */
+  applied: string | null;
+};
 
 /**
  * What is being presented. Changes to a saved profile are kept as they are made; a preset is a
@@ -32,6 +40,22 @@ export function useTvSession() {
         privacy: temporaryPrivacy(access.store),
       },
       saved: false,
+      follows: false,
+      applied: null,
+    });
+  }
+
+  // Scheduled profiles apply only here, once someone has started presenting.
+  const schedule = useSchedule(access.store.schedule);
+  const rule = schedule.inForce.profile;
+  const ruled = rule ? `${rule.id}:${rule.profileId}` : null;
+  if (session?.follows && session.applied !== ruled) {
+    const target = access.store.profiles.find((profile) => profile.id === rule?.profileId);
+    // Between rules, what is on screen stays.
+    setSession({
+      ...session,
+      ...(target ? { profile: target, saved: true } : {}),
+      applied: ruled,
     });
   }
 
@@ -46,6 +70,7 @@ export function useTvSession() {
     const added = addProfile(access.store, session.profile);
     access.update(() => added.store);
     setSession({
+      ...session,
       profile: added.store.profiles.find((profile) => profile.id === added.id)!,
       saved: true,
     });
@@ -58,7 +83,9 @@ export function useTvSession() {
     pending: page !== null && !access.failed,
     change,
     save,
-    start: (profile: TvProfile, saved: boolean) => setSession({ profile, saved }),
+    schedule,
+    start: (profile: TvProfile, saved: boolean) =>
+      setSession({ profile, saved, follows: true, applied: null }),
     leave: () => setSession(null),
   };
 }

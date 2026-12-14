@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { newId } from './ids';
 import { presetProfile } from './presets';
+import { scheduleSchema, type TvRule } from './schedule';
 import { defaultPrivacy, NAME_MAX, profileSchema, type TvPrivacy, type TvProfile } from './profile';
 
 /**
@@ -12,8 +13,8 @@ export const PROFILES_MAX = 20;
 /** A whole store is far smaller; anything larger was not written by Homora. */
 const STORED_MAX = 512 * 1024;
 
-export type TvStore = { preferred: string | null; profiles: TvProfile[] };
-export const EMPTY_STORE: TvStore = { preferred: null, profiles: [] };
+export type TvStore = { preferred: string | null; profiles: TvProfile[]; schedule: TvRule[] };
+export const EMPTY_STORE: TvStore = { preferred: null, profiles: [], schedule: [] };
 
 /** Why what was stored could not be used as it was. */
 export type StoreProblem = 'corrupt' | 'newer' | 'unavailable';
@@ -28,6 +29,7 @@ const envelope = z.object({
   version: z.number().int(),
   preferred: z.unknown(),
   profiles: z.array(z.unknown()).max(PROFILES_MAX),
+  schedule: z.unknown().optional(),
 });
 
 /** Upgrades of older stores, by the version they start from. Version 1 is the first one. */
@@ -61,9 +63,10 @@ function parseStored(raw: string): { store: TvStore; complete: boolean } | 'newe
     return profile.success ? [profile.data] : [];
   });
   const preferred = profiles.find((profile) => profile.id === parsed.data.preferred)?.id ?? null;
+  const schedule = scheduleSchema.safeParse(parsed.data.schedule ?? []);
   return {
-    store: { preferred, profiles },
-    complete: profiles.length === parsed.data.profiles.length,
+    store: { preferred, profiles, schedule: schedule.success ? schedule.data : [] },
+    complete: schedule.success && profiles.length === parsed.data.profiles.length,
   };
 }
 
@@ -90,9 +93,10 @@ export function loadStore(storage: Storage, key: string): Loaded {
 export function saveStore(storage: Storage, key: string, store: TvStore): boolean {
   try {
     const profiles = store.profiles.map((profile) => profileSchema.parse(profile));
+    const schedule = scheduleSchema.parse(store.schedule);
     storage.setItem(
       key,
-      JSON.stringify({ version: STORE_VERSION, preferred: store.preferred, profiles }),
+      JSON.stringify({ version: STORE_VERSION, preferred: store.preferred, profiles, schedule }),
     );
     return true;
   } catch {
@@ -131,6 +135,7 @@ export function renameProfile(store: TvStore, id: string, name: string): TvStore
 }
 
 export const deleteProfile = (store: TvStore, id: string): TvStore => ({
+  schedule: store.schedule.filter((rule) => rule.profileId !== id),
   preferred: store.preferred === id ? null : store.preferred,
   profiles: store.profiles.filter((profile) => profile.id !== id),
 });
