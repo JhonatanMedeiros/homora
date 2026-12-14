@@ -272,6 +272,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.monitors.kind.service': 'serviço',
   'inventory.monitors.kind.probe': 'sonda',
   'inventory.monitors.empty': 'Nenhum monitor vinculado; nada é observado sobre este item.',
+  'inventory.record.gone': 'Este item não existe mais. Ele pode ter sido excluído.',
   'inventory.linked.equipment': 'Equipamento:',
   'inventory.linked.title': 'Inventário',
   'inventory.sources.title': 'Origens conectadas',

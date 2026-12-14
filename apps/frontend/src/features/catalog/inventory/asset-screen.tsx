@@ -1,6 +1,7 @@
 import type { NavigateFunction } from 'react-router';
 import { inventoryAssetRoutes } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
+import { t } from '@/i18n';
 import { AssetDetail } from './asset-detail';
 import { AssetRelations } from './asset-relations';
 import { BackLink } from './back-link';
@@ -18,7 +19,7 @@ export function AssetScreen({ uid, navigate }: { uid: string; navigate: Navigate
   return (
     <>
       <BackLink to={inventoryPath} />
-      <Loaded query={asset}>
+      <Loaded query={asset} gone={t('inventory.record.gone')}>
         {(data) => (
           <AssetDetail
             asset={data}

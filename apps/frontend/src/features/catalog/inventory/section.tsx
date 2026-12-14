@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { useId, type ReactNode } from 'react';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import { SectionSkeleton } from '@/components/skeletons';
+import { ApiError } from '@/lib/api-client';
 import { t } from '@/i18n';
 
 /** A titled block of a record, with its own actions. */
@@ -41,13 +42,18 @@ type Query<T> = {
 export function Loaded<T>({
   query,
   failure,
+  gone,
   children,
 }: {
   query: Query<T>;
   /** Names what failed, where one screen reads more than one thing. */
   failure?: string;
+  /** Said when the record no longer exists: a printed label outlives it. */
+  gone?: string;
   children: (data: T) => ReactNode;
 }) {
+  if (gone && query.error instanceof ApiError && query.error.status === 404)
+    return <p role="status">{gone}</p>;
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isError)
     return (

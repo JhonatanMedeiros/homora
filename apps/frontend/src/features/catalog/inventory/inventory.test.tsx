@@ -113,3 +113,26 @@ it('keeps the identity of a category field while its name is unchanged', () => {
     { key: 'field-1', label: 'Capacity', unit: 'GB' },
   ]);
 });
+
+it('says an item behind an old label is gone instead of offering to retry', async () => {
+  setLocale('en');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<() => Promise<object>>(async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({ code: 'inventory-not-found', error: 'Not found.' }),
+    })),
+  );
+  render(
+    <MemoryRouter>
+      <InventoryScreen
+        view="asset"
+        params={{ uid: 'synthetic-gone' }}
+        navigate={vi.fn<() => void>()}
+      />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText(/This item no longer exists/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
