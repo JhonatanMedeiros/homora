@@ -1,8 +1,8 @@
 import { Button } from '@homora/ui/button';
-import { presetProfile } from '@/features/workspace/tv/presets';
 import { PRESET_IDS, type TvProfile } from '@/features/workspace/tv/profile';
 import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n';
+import { PresetCard } from './preset-card';
 import { ProfileTools } from './profile-tools';
 import { SavedProfiles } from './saved-profiles';
 import { TrustedWarning } from './trusted-warning';
@@ -41,19 +41,7 @@ export function TvPicker({ access, onStart, onExit }: Props) {
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {PRESET_IDS.map((preset) => (
-            <li key={preset} className="flex">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-auto w-full flex-col items-start justify-start gap-1 p-4 text-left whitespace-normal"
-                onClick={() => onStart(presetProfile(preset, t(`tvSetup.preset.${preset}`)), false)}
-              >
-                <span className="text-base font-semibold">{t(`tvSetup.preset.${preset}`)}</span>
-                <span className="font-normal text-muted-foreground">
-                  {t(`tvSetup.preset.${preset}Hint`)}
-                </span>
-              </Button>
-            </li>
+            <PresetCard key={preset} preset={preset} onStart={(draft) => onStart(draft, false)} />
           ))}
         </ul>
       </section>
