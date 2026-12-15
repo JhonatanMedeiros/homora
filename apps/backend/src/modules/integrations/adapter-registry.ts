@@ -56,6 +56,11 @@ export function createIntegrationRegistry<T extends IntegrationRegistration>(
       if (!entry?.prepareInventory) throw new InputError('integration-type-unavailable');
       return entry.prepareInventory(context);
     },
+    prepareSystems: (type: string, context: IntegrationContext) => {
+      const entry = entries.get(type);
+      if (!entry?.prepareSystems) throw new InputError('integration-type-unavailable');
+      return entry.prepareSystems(context);
+    },
     prepareWidgetQuery: (type: string, context: IntegrationContext) => {
       const entry = entries.get(type);
       if (!entry?.prepareWidgetQuery) throw new InputError('integration-type-unavailable');

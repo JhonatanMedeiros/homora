@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@hom
 import { CheckboxLabel } from '@/components/checkbox-label';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
+import { ExportInventory } from './export-inventory';
 
 const FORMATS = [
   ['yaml', 'transfer.downloadYaml'],
@@ -14,6 +15,8 @@ const FORMATS = [
 /** The downloads of the whole configuration, as YAML or JSON, with runbooks only when asked. */
 export function ConfigExportCard() {
   const [runbooks, setRunbooks] = useState(false);
+  const [inventory, setInventory] = useState(false);
+  const extras = `${runbooks ? '&runbooks=true' : ''}${inventory ? '&inventory=true' : ''}`;
   return (
     <section aria-labelledby="export-title">
       <Card>
@@ -21,7 +24,7 @@ export function ConfigExportCard() {
           <SectionTitle id="export-title">{t('transfer.exportTitle')}</SectionTitle>
           <CardDescription>{t('transfer.exportHint')}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3">
           <div className="flex flex-col items-start">
             <CheckboxLabel id="export-runbooks" checked={runbooks} onChange={setRunbooks}>
               {t('transfer.includeRunbooks')}
@@ -30,14 +33,12 @@ export function ConfigExportCard() {
               {t('transfer.includeRunbooksHint')}
             </p>
           </div>
+          <ExportInventory checked={inventory} onChange={setInventory} />
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
           {FORMATS.map(([format, label]) => (
             <Button key={format} asChild variant="outline">
-              <a
-                href={`/api/config/export?format=${format}${runbooks ? '&runbooks=true' : ''}`}
-                download
-              >
+              <a href={`/api/config/export?format=${format}${extras}`} download>
                 <Download data-icon="inline-start" />
                 {t(label)}
               </a>

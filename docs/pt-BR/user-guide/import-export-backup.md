@@ -25,6 +25,12 @@ ignoradas. Um arquivo que não pode ser salvo por inteiro não altera nada. Vale
 
 Arquivos com procedimentos usam a versão 10 do formato, recusada por versões anteriores; os demais não mudam.
 
+## Inventário
+
+O [inventário físico](inventory.md) fica de fora, a menos que você ative **Incluir o inventário físico**. Esse arquivo
+contém números de série, preços, anotações, locais e endereços de rede; veja
+[Backup e transferência](inventory.md#backup-e-transferência).
+
 ## Backup e restauração
 
 O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background`. O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.

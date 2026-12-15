@@ -4,9 +4,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@hom
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
 import { ConfigExportCard } from './config-export-card';
+import { ImportExtras } from './import-extras';
 import { ImportKeepPrivate, ImportPageTarget, ImportSourceFields } from './import-fields';
 import { ImportPreview } from './import-preview';
-import { ImportRunbooks } from './import-runbooks';
 import { useConfigTransfer } from './use-config-transfer';
 
 /** Export and import of groups and cards, with mandatory preview before saving. */
@@ -15,7 +15,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
   const { preview, keepPrivate, setKeepPrivate, message, busy, file, source, target, setTarget } =
     transfer;
   const { pages, hasChanges, reset, clearFile, choose, changeSource, apply } = transfer;
-  const { additions, copyRunbooks, setCopyRunbooks } = transfer;
+  const { additions } = transfer;
   return (
     <div className="flex flex-col gap-6">
       <ConfigExportCard />
@@ -35,13 +35,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
               onClearFile={clearFile}
             />
             {preview && <ImportPreview plan={preview.plan} />}
-            {preview?.plan.runbooks && (
-              <ImportRunbooks
-                runbooks={preview.plan.runbooks}
-                copy={copyRunbooks}
-                onCopy={setCopyRunbooks}
-              />
-            )}
+            <ImportExtras transfer={transfer} />
             {preview && pages.length > 1 && (
               <ImportPageTarget pages={pages} target={target} busy={busy} onTarget={setTarget} />
             )}

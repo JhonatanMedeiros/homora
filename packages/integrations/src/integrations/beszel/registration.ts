@@ -47,6 +47,11 @@ export function createBeszelRegistration(inputError: InputErrorFactory) {
       const config = adapter.validate(configFrom(context));
       return () => adapter.collect(config);
     },
+    prepareSystems(context: IntegrationContext) {
+      const adapter = createBeszelAdapter(transportFrom(context), inputError);
+      const config = adapter.validate(configFrom(context));
+      return () => adapter.systems(config);
+    },
     prepareWidgetQuery(context: IntegrationContext) {
       const adapter = createBeszelAdapter(transportFrom(context), inputError);
       const config = adapter.validate(configFrom(context));

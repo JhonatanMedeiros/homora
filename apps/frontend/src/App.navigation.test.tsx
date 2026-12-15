@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import '@/test-app-chunks';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
@@ -427,4 +428,14 @@ it('keeps the browse filters in the URL, across the views and back from another 
   fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
   expect(window.location.pathname).toBe('/services');
   expect(window.location.search).toBe('?status=down&tag=media');
+});
+
+it.each([
+  ['/inventory/labels', 'Imprimir etiquetas'],
+  ['/inventory/import', 'Importar CSV'],
+])('opens %s, which has no record in its address', async (path, heading) => {
+  window.history.replaceState(null, '', path);
+  stubSignedIn();
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: heading, level: 1 })).toBeTruthy();
 });

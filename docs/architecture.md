@@ -35,25 +35,26 @@ A module owns its persistence, routes (`*.routes.ts`), MCP tools (`*.mcp.ts`), p
 imports a module only through its `index.ts`; files inside a module import their siblings. Oxlint
 enforces both, and `core/` never imports `modules/`.
 
-| Folder                   | Owns                                                                                                                    |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.              |
-| `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.                     |
-| `core/network/`          | Destination policy and the request transport that leaves the server.                                                    |
-| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.                |
-| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                              |
-| `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                         |
-| `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts. |
-| `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                      |
-| `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                          |
-| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                                        |
-| `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                              |
-| `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                                          |
-| `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`).             |
-| `modules/devices/`       | Device tokens and the phone and watch payloads.                                                                         |
-| `modules/weather/`       | Weather providers behind one restricted service.                                                                        |
-| `modules/onboarding/`    | The first-run checklist.                                                                                                |
-| `modules/releases/`      | Release notes.                                                                                                          |
+| Folder                   | Owns                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.               |
+| `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.                      |
+| `core/network/`          | Destination policy and the request transport that leaves the server.                                                     |
+| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.                 |
+| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                               |
+| `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                          |
+| `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts.  |
+| `modules/inventory/`     | Equipment and parts, racks, address plan, energy, diagrams, labels, CSV and transfer, limited agent reads and proposals. |
+| `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                       |
+| `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                           |
+| `modules/appearance/`    | Appearance, the background image and custom CSS.                                                                         |
+| `modules/discovery/`     | Docker discovery, container state and remote agent checks.                                                               |
+| `modules/integrations/`  | Connections, credentials, the registry and widget persistence.                                                           |
+| `modules/agents/`        | Agent identities and tokens, proposal review (`proposals/`), MCP (`mcp/`) and the REST agent API (`rest/`).              |
+| `modules/devices/`       | Device tokens and the phone and watch payloads.                                                                          |
+| `modules/weather/`       | Weather providers behind one restricted service.                                                                         |
+| `modules/onboarding/`    | The first-run checklist.                                                                                                 |
+| `modules/releases/`      | Release notes.                                                                                                           |
 
 Modules talk through typed, synchronous events on `core/events.ts`: `connection.changed`,
 `connection.deleted`, `incident.reported`, `incident.proposed` (an approved agent proposal wrote an

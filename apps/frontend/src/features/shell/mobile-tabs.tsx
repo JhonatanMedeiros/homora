@@ -5,7 +5,7 @@ import { Button } from '@homora/ui/button';
 import { Separator } from '@homora/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
 import { FloatingNav, FloatingNavItem } from './floating-nav';
-import { moreNavItems, primaryNavItems, type NavId } from './app-nav';
+import { moreNavItems, offered, primaryNavItems, type NavId } from './app-nav';
 import { t } from '@/i18n';
 
 type Props = {
@@ -53,7 +53,7 @@ export function MobileTabs({ active, onNavigate, onNewService, pending }: Props)
             <SheetDescription className="sr-only">{t('nav.moreSections')}</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-0.5 px-3">
-            {moreNavItems.map((item) => (
+            {offered(moreNavItems).map((item) => (
               <Button
                 key={item.id}
                 type="button"

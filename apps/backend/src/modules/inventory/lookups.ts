@@ -1,0 +1,57 @@
+import { randomBytes } from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
+import { count, eq } from 'drizzle-orm';
+import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
+import { inventoryAssets, inventoryCategories, inventoryLocations, syncDatabase } from '@homora/db';
+import { InventoryError } from './errors.js';
+
+/** Opaque, unguessable and never derived from anything about the record. */
+export const newUid = () => randomBytes(12).toString('base64url');
+
+export function assetRow(db: DatabaseSync, uid: string) {
+  const row = syncDatabase(db)
+    .select()
+    .from(inventoryAssets)
+    .where(eq(inventoryAssets.uid, uid))
+    .get();
+  if (!row) throw new InventoryError('inventory-not-found');
+  return row;
+}
+export type AssetRow = ReturnType<typeof assetRow>;
+
+export function categoryRow(db: DatabaseSync, uid: string) {
+  const row = syncDatabase(db)
+    .select()
+    .from(inventoryCategories)
+    .where(eq(inventoryCategories.uid, uid))
+    .get();
+  if (!row) throw new InventoryError('inventory-not-found');
+  return row;
+}
+
+export function locationRow(db: DatabaseSync, uid: string) {
+  const row = syncDatabase(db)
+    .select()
+    .from(inventoryLocations)
+    .where(eq(inventoryLocations.uid, uid))
+    .get();
+  if (!row) throw new InventoryError('inventory-not-found');
+  return row;
+}
+
+/** Keeps a runaway client or import from filling the database. */
+export function requireRoom(db: DatabaseSync, table: SQLiteTable, limit: number, adding = 1) {
+  const held = syncDatabase(db).select({ n: count() }).from(table).get()?.n ?? 0;
+  if (held + adding > limit) throw new InventoryError('inventory-limit');
+}
+
+export function requireVersion(current: number, expected: number) {
+  if (current !== expected) throw new InventoryError('inventory-conflict');
+}
+
+export const assetUidOf = (db: DatabaseSync, id: number | undefined) =>
+  syncDatabase(db)
+    .select({ uid: inventoryAssets.uid })
+    .from(inventoryAssets)
+    .where(eq(inventoryAssets.id, id ?? 0))
+    .get()?.uid ?? '';

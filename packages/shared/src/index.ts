@@ -23,3 +23,6 @@ export * from './transfer.js';
 export * from './uptime.js';
 export * from './resources.js';
 export * from './heartbeat-schedule.js';
+export * from './inventory.js';
+export * from './ip-address.js';
+export * from './energy.js';

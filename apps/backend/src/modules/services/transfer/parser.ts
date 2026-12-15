@@ -5,6 +5,7 @@ import { resolveWidget } from '@homora/integrations';
 import { parse } from 'yaml';
 import { heartbeatInputSchema } from '@homora/contracts';
 import { MAX_GROUP_COLUMNS } from '../group-limits.js';
+import { parseInventory } from './inventory-parser.js';
 import { parseRunbooks } from './runbook-parser.js';
 import {
   OPEN_TARGETS,
@@ -301,6 +302,7 @@ export function parseTransfer(content: string): ParsedImport {
     }
   }
   parseRunbooks(raw.runbooks, document, issues);
+  parseInventory(raw.inventory, document, issues);
   // `appearance` and `customCss` are exported for backup and moving by hand, but import only adds
   // cards and groups and never overwrites settings, so they are left unread on purpose.
   if (raw.pages !== undefined) {

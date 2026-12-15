@@ -317,4 +317,27 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Um monitor vinculado não foi encontrado aqui por nome e endereço.',
   'transfer.issue.runbook-reference-unresolved':
     'Um procedimento vinculado não está aqui nem no arquivo.',
+  'transfer.inventory.include': 'Incluir o inventário físico',
+  'transfer.inventory.includeHint':
+    'Adiciona registros, históricos, locais, racks, endereços, dados de energia e diagramas. Contém números de série, etiquetas de patrimônio, fornecedores, preços, observações, locais e endereços de rede: compartilhe o arquivo com cuidado.',
+  'transfer.inventory.size': 'Registros: {assets}. Diagramas: {diagrams}.',
+  'transfer.inventory.tooLarge':
+    'O inventário é grande demais para um arquivo portátil (registros: {assets}, diagramas: {diagrams}). Use um backup do banco de dados.',
+  'transfer.inventory.title': 'Inventário',
+  'transfer.inventory.hint':
+    'Registros que já existem aqui são mantidos como estão, com o histórico. Monitores só são vinculados quando nome e endereço coincidem, e as fontes externas precisam ser conectadas novamente.',
+  'transfer.inventory.type.asset': 'Registro',
+  'transfer.inventory.type.diagram': 'Diagrama',
+  'transfer.inventory.copy': 'Adicionar como cópia',
+  'transfer.inventory.notices': 'Avisos do inventário',
+  'transfer.inventory.notice.reused': '“{name}” já existe e será usado.',
+  'transfer.inventory.notice.not-added':
+    '“{name}” não pode ser adicionado como o arquivo descreve.',
+  'transfer.inventory.notice.monitor-missing':
+    'Nenhum monitor corresponde a “{name}”; vincule manualmente.',
+  'transfer.inventory.notice.source-reconnect':
+    'Reconecte a origem de “{name}” depois de conectar a integração.',
+  'transfer.inventory.notice.possible-duplicate': '“{name}” tem um número de série já registrado.',
+  'transfer.inventoryDone': 'Itens de inventário adicionados: {count}',
+  'transfer.issue.inventory-invalid': 'A seção de inventário não é válida e foi ignorada.',
 };

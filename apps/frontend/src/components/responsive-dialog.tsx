@@ -24,6 +24,8 @@ type Props = {
    * and `'form'` a medium flex shell whose content scrolls while the header and its own footer stay put.
    */
   size?: 'default' | 'wide' | 'gallery' | 'form';
+  /** Says where the focus goes on close, for a dialog that has no trigger of its own. */
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 };
 
@@ -36,6 +38,7 @@ export function ResponsiveDialog({
   locked = false,
   wide = false,
   size,
+  onCloseAutoFocus,
   children,
 }: Props) {
   const mobile = useIsMobile();
@@ -52,6 +55,7 @@ export function ResponsiveDialog({
         <SheetContent
           side="bottom"
           showCloseButton={!locked}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
             'max-h-[90svh] rounded-t-xl px-4 pb-6',
             resolvedSize === 'gallery' || resolvedSize === 'form'
@@ -76,6 +80,7 @@ export function ResponsiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={!locked}
+        onCloseAutoFocus={onCloseAutoFocus}
         className={cn(
           'max-h-[calc(100svh-2rem)]',
           resolvedSize === 'gallery'

@@ -52,6 +52,7 @@ export const backendModules = [
   'devices',
   'discovery',
   'integrations',
+  'inventory',
   'knowledge',
   'monitoring',
   'notifications',
@@ -211,6 +212,11 @@ export default defineConfig({
       // Tests, benchmarks and build scripts step through their work in order on purpose.
       files: ['**/*.test.{ts,tsx,mjs}', '**/test-support/**', '**/bench/**', '**/scripts/**'],
       rules: { 'eslint/no-await-in-loop': 'off' },
+    },
+    {
+      // `App` loads its screens on demand; its tests load them up front, for the side effect alone.
+      files: ['apps/frontend/src/App*.test.tsx', 'apps/frontend/src/test-app-chunks.ts'],
+      rules: { 'import/no-unassigned-import': 'off' },
     },
     {
       // Playwright fixtures are functions that take a `use` callback and an object pattern, which
