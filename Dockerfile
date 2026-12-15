@@ -1,5 +1,5 @@
 # Base images are pinned by digest so builds are repeatable. Dependabot proposes updates.
-FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS base
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS base
 WORKDIR /app
 RUN corepack enable
 # The images leave out the phone app, so the patches of its dependencies go unused here. Outside
@@ -43,7 +43,7 @@ RUN pnpm build && node docker/precompress.mjs apps/frontend/dist
 FROM build AS prod
 RUN pnpm --filter @homora/backend deploy --prod --legacy /prod
 
-FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS backend
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS backend
 LABEL org.opencontainers.image.title="Homora backend" \
       org.opencontainers.image.description="API, monitor and local MCP server for the Homora self-hosted dashboard" \
       org.opencontainers.image.source="https://github.com/JhonatanMedeiros/homora" \
@@ -77,7 +77,7 @@ RUN pnpm --filter @homora/agent deploy --prod --legacy /agent
 
 # Optional remote agent: Docker inventory and state, and checks defined on its host. Supply a
 # token file and HTTPS origin at runtime; the Docker socket only when Docker is used.
-FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS discovery-agent
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS discovery-agent
 WORKDIR /app
 # `ping` backs the optional ICMP check, as in the main image.
 RUN apt-get update \
