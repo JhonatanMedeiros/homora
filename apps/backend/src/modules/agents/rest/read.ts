@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { eq } from 'drizzle-orm';
+import { monitors as monitorTable, syncDatabase } from '@homora/db';
 import { z } from 'zod';
 import {
   createObservationStore,
@@ -73,9 +75,11 @@ export function createRestReader(db: DatabaseSync, measurement: Measurement) {
 
 /** Monitors the operator marked as connectivity references (ADR 0056). */
 function referenceIds(db: DatabaseSync) {
-  const rows = z
-    .array(z.object({ id: z.number() }).strict())
-    .parse(db.prepare('SELECT id FROM monitors WHERE connectivity_reference = 1').all());
+  const rows = syncDatabase(db)
+    .select({ id: monitorTable.id })
+    .from(monitorTable)
+    .where(eq(monitorTable.connectivityReference, true))
+    .all();
   return new Set(rows.map((row) => row.id));
 }
 
