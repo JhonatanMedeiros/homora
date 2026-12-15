@@ -1,0 +1,1 @@
+ALTER TABLE `monitors` ADD `connectivity_reference` integer DEFAULT false NOT NULL;

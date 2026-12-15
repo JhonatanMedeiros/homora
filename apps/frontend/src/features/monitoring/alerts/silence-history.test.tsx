@@ -31,6 +31,7 @@ const referenceLists = new Map<string, unknown>([
         checkMatch: null,
         allowPrivate: false,
         isPublic: false,
+        connectivityReference: false,
         agent: null,
       },
     ],

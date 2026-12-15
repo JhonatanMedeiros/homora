@@ -234,6 +234,7 @@ export const probeSchema = shaped<Probe>()(
       checkMatch: z.string().nullable(),
       allowPrivate: z.boolean(),
       isPublic: z.boolean(),
+      connectivityReference: z.boolean(),
       agent: z.object({ sourceId: z.string(), name: z.string() }).nullable(),
     })
     .meta({ id: 'ProbeSettings' }),

@@ -63,6 +63,8 @@ export const en = {
   'apiError.invalid-probe-address':
     'Provide an address without credentials, query or fragment: HTTP or HTTPS, or the scheme of the database check (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'One of the probe options is not valid.',
+  'apiError.invalid-probe-reference':
+    'Only a probe that Homora checks itself can be a connectivity reference.',
   'apiError.maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'apiError.maintenance-not-found': 'Maintenance window not found.',
   'apiError.group-not-found': 'Group not found.',

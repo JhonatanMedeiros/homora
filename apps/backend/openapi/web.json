@@ -6269,6 +6269,9 @@
                         "isPublic": {
                           "type": "boolean"
                         },
+                        "connectivityReference": {
+                          "type": "boolean"
+                        },
                         "agent": {
                           "anyOf": [
                             {
@@ -6300,6 +6303,7 @@
                         "checkMatch",
                         "allowPrivate",
                         "isPublic",
+                        "connectivityReference",
                         "agent"
                       ],
                       "additionalProperties": false
@@ -59975,6 +59979,9 @@
           "isPublic": {
             "type": "boolean"
           },
+          "connectivityReference": {
+            "type": "boolean"
+          },
           "agent": {
             "anyOf": [
               {
@@ -60006,6 +60013,7 @@
           "checkMatch",
           "allowPrivate",
           "isPublic",
+          "connectivityReference",
           "agent"
         ],
         "additionalProperties": false

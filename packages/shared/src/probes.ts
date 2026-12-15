@@ -34,6 +34,11 @@ export type Probe = Required<Omit<ProbeInput, 'checkType'>> & {
   /** Shown on the public status page. */
   isPublic: boolean;
   /**
+   * When set, a failure of this probe can hold alerts for other monitors Homora checks itself
+   * (ADR 0056). Not part of `ProbeInput`: imports and agent proposals never write it.
+   */
+  connectivityReference: boolean;
+  /**
    * Set when a remote agent runs the check and reports it (ADR 0045). Its address is then empty:
    * it stays on the agent's host, and only the name can be edited here.
    */
@@ -56,6 +61,23 @@ export class ProbeValidationError extends Error {
     );
     this.code = code;
   }
+}
+
+/** A connectivity reference was asked of a monitor that cannot be one (ADR 0056). */
+export class ConnectivityReferenceError extends Error {
+  readonly code = 'invalid-reference' as const;
+  constructor() {
+    super('Only a probe that Homora checks itself can be a connectivity reference.');
+    this.name = 'ConnectivityReferenceError';
+  }
+}
+
+/**
+ * A reference is a probe Homora dials itself. A card has its own address on the dashboard, an
+ * agent-fed probe is checked on the agent's host, and neither says whether Homora is offline.
+ */
+export function assertConnectivityReference(target: { probe: boolean; agentFed: boolean }) {
+  if (!target.probe || target.agentFed) throw new ConnectivityReferenceError();
 }
 
 /** Normalizes a probe form; throws `ProbeValidationError` with a stable code. */

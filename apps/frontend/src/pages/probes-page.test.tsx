@@ -19,6 +19,7 @@ const wan: Probe = {
   checkMatch: null,
   allowPrivate: false,
   isPublic: false,
+  connectivityReference: false,
   agent: null,
 };
 

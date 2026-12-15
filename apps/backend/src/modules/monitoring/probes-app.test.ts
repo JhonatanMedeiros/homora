@@ -57,6 +57,37 @@ describe('Probes API', () => {
     ).toBe(404);
   });
 
+  it('stores a connectivity reference and keeps it when an edit omits the flag', async () => {
+    const created = await create({
+      name: 'WAN',
+      address: 'http://wan.example',
+      checkType: 'ping',
+      connectivityReference: true,
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ connectivityReference: true, isPublic: false });
+    const { id } = created.json();
+    const kept = await app.inject({
+      method: 'PUT',
+      url: `/api/probes/${id}`,
+      headers,
+      payload: { name: 'Internet', address: 'http://wan.example', checkType: 'ping' },
+    });
+    expect(kept.json()).toMatchObject({ id, name: 'Internet', connectivityReference: true });
+    const cleared = await app.inject({
+      method: 'PUT',
+      url: `/api/probes/${id}`,
+      headers,
+      payload: {
+        name: 'Internet',
+        address: 'http://wan.example',
+        checkType: 'ping',
+        connectivityReference: false,
+      },
+    });
+    expect(cleared.json().connectivityReference).toBe(false);
+  });
+
   it('refuses invalid forms with a code for each field', async () => {
     expect(await body({ name: ' ', address: 'http://1.1.1.1' })).toEqual([
       400,

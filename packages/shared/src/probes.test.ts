@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ProbeValidationError, validateProbe } from './probes.js';
+import {
+  ConnectivityReferenceError,
+  ProbeValidationError,
+  assertConnectivityReference,
+  validateProbe,
+} from './probes.js';
 
 const code = (input: Parameters<typeof validateProbe>[0]) => {
   try {
@@ -37,5 +42,23 @@ describe('validateProbe', () => {
     expect(code({ name: 'x', address: 'http://a', checkInterval: 30, checkType: 'tcp' })).toBe(
       'valid',
     );
+  });
+
+  it('allows a connectivity reference only for a probe Homora checks itself', () => {
+    expect(() => assertConnectivityReference({ probe: true, agentFed: false })).not.toThrow();
+    expect(() => assertConnectivityReference({ probe: false, agentFed: false })).toThrow(
+      ConnectivityReferenceError,
+    );
+    expect(() => assertConnectivityReference({ probe: true, agentFed: true })).toThrow(
+      ConnectivityReferenceError,
+    );
+    let caught: unknown;
+    try {
+      assertConnectivityReference({ probe: false, agentFed: true });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(ConnectivityReferenceError);
+    expect((caught as ConnectivityReferenceError).code).toBe('invalid-reference');
   });
 });
