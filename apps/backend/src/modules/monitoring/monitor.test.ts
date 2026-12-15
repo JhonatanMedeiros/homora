@@ -7,6 +7,7 @@ import {
   type AgentReading,
 } from './monitor.js';
 import type { Service } from '@homora/shared';
+import type { MonitoringService } from './service-source.js';
 import { serviceSignature } from './signature.js';
 
 type Probe = NonNullable<Parameters<typeof createServiceMonitor>[1]>;
@@ -649,4 +650,205 @@ it('records each new agent report once, never probes, and stays unknown without 
     lastAttempt: new Date(receivedAt).toISOString(),
   });
   expect(check).not.toHaveBeenCalled();
+});
+
+const monitored = (
+  id: number,
+  fields: Partial<MonitoringService> & Pick<MonitoringService, 'checkUrl'>,
+): MonitoringService => ({
+  id,
+  name: `Monitor ${id}`,
+  url: null,
+  allowPrivate: false,
+  checkInsecure: false,
+  checkType: 'http',
+  checkInterval: 60,
+  expectedStatus: null,
+  checkPath: null,
+  checkMatch: null,
+  ...fields,
+});
+
+const fail: Probe = async (url) => {
+  if (url.includes('ok.example')) return ok;
+  throw new Error('connection refused');
+};
+
+describe('connectivity hold', () => {
+  it('holds public failures while the reference is down, and checks that reference only once extra', async () => {
+    let time = 1_800_000_000_000;
+    let list = [monitored(1, { checkUrl: 'http://wan.example', connectivityReference: true })];
+    const check = vi.fn<Probe>(fail);
+    const monitor = createServiceMonitor(
+      async () => list,
+      check,
+      () => time,
+    );
+    await monitor.run(true);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+    expect(check).toHaveBeenCalledTimes(1);
+
+    time += 10_000;
+    list = [
+      list[0]!,
+      monitored(2, { url: 'https://app.example', checkUrl: null }),
+      monitored(3, { url: 'https://other.example', checkUrl: null }),
+    ];
+    await monitor.run();
+    expect(check.mock.calls.filter(([url]) => url === 'http://wan.example')).toHaveLength(2);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+    expect(monitor.snapshot()[2]).toMatchObject({
+      status: 'unknown',
+      reason: 'connectivity-lost',
+    });
+    expect(monitor.snapshot()[3]).toMatchObject({
+      status: 'unknown',
+      reason: 'connectivity-lost',
+    });
+  });
+
+  it('still opens the failure of a private target when only a public reference is down', async () => {
+    let time = 1_800_000_000_000;
+    let list: MonitoringService[] = [
+      monitored(1, { checkUrl: 'http://wan.example', connectivityReference: true }),
+    ];
+    const check = vi.fn<Probe>(fail);
+    const monitor = createServiceMonitor(
+      async () => list,
+      check,
+      () => time,
+    );
+    await monitor.run(true);
+    time += 10_000;
+    list = [list[0]!, monitored(2, { url: 'http://192.168.1.50', checkUrl: null })];
+    await monitor.run();
+    expect(check.mock.calls.filter(([url]) => url === 'http://wan.example')).toHaveLength(1);
+    expect(monitor.snapshot()[2]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+  });
+
+  it('checks a reference once in the cycle even when its extra check starts first', async () => {
+    const time = 1_800_000_000_000;
+    const check = vi.fn<Probe>(fail);
+    const monitor = createServiceMonitor(
+      async () => [
+        monitored(2, { url: 'https://app.example', checkUrl: null }),
+        monitored(3, { url: 'https://other.example', checkUrl: null }),
+        monitored(1, { checkUrl: 'http://wan.example', connectivityReference: true }),
+      ],
+      check,
+      () => time,
+    );
+    await monitor.run(true);
+    expect(check.mock.calls.filter(([url]) => url === 'http://wan.example')).toHaveLength(1);
+    expect(check).toHaveBeenCalledTimes(3);
+    expect(monitor.snapshot()[2]).toMatchObject({ status: 'unknown', reason: 'connectivity-lost' });
+    expect(monitor.snapshot()[3]).toMatchObject({ status: 'unknown', reason: 'connectivity-lost' });
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+  });
+
+  it('leaves a real public failure alone while the reference is healthy', async () => {
+    const check = vi.fn<Probe>(fail);
+    const monitor = createServiceMonitor(
+      async () => [
+        monitored(1, { checkUrl: 'http://ok.example', connectivityReference: true }),
+        monitored(2, { url: 'https://app.example', checkUrl: null }),
+      ],
+      check,
+    );
+    await monitor.run(true);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'available' });
+    expect(monitor.snapshot()[2]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+  });
+
+  it('makes no extra check and does not hold when no reference is marked', async () => {
+    const check = vi.fn<Probe>(fail);
+    const monitor = createServiceMonitor(
+      async () => [
+        monitored(1, { checkUrl: 'http://wan.example' }),
+        monitored(2, { url: 'https://app.example', checkUrl: null }),
+      ],
+      check,
+    );
+    await monitor.run(true);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+    expect(monitor.snapshot()[2]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+  });
+
+  it('does not hold an agent-fed monitor', async () => {
+    const check = vi.fn<Probe>(fail);
+    const receivedAt = 1_800_000_000_000;
+    const monitor = createServiceMonitor(
+      async () => [
+        agentService(1),
+        monitored(2, { checkUrl: 'http://wan.example', connectivityReference: true }),
+      ],
+      check,
+      () => receivedAt,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () =>
+        new Map([
+          [
+            1,
+            {
+              kind: 'result' as const,
+              reason: 'cert-invalid' as const,
+              latencyMs: 30,
+              httpStatus: null,
+              receivedAt,
+            },
+          ],
+        ]),
+    );
+    await monitor.run(true);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(monitor.snapshot()[1]).toMatchObject({ status: 'unavailable', reason: 'cert-invalid' });
+    expect(monitor.snapshot()[2]).toMatchObject({ status: 'unavailable', reason: 'no-response' });
+  });
+
+  it('logs once while failures are held because a reference is down', async () => {
+    const { lines, log } = capture();
+    let time = 1_800_000_000_000;
+    let healthy = false;
+    const reference = monitored(1, {
+      checkUrl: 'http://wan.example',
+      connectivityReference: true,
+    });
+    const targets = [2, 3, 4].map((id) =>
+      monitored(id, { url: `https://app-${id}.example`, checkUrl: null }),
+    );
+    const monitor = createServiceMonitor(
+      async () => [reference, ...targets],
+      async () => {
+        if (healthy) return ok;
+        throw new Error('connection refused');
+      },
+      () => time,
+      undefined,
+      undefined,
+      undefined,
+      log,
+    );
+    await monitor.run(true);
+    time += 10_000;
+    await monitor.run(true);
+    const systemic = lines.filter((line) => line.msg.startsWith('systemic'));
+    expect(systemic).toHaveLength(1);
+    expect(systemic[0]?.msg).toBe(
+      'systemic monitoring failure: holding 3 failures because a connectivity reference is down',
+    );
+    healthy = true;
+    time += 10_000;
+    await monitor.run(true);
+    expect(lines.filter((line) => line.msg.startsWith('systemic')).map((line) => line.msg)).toEqual(
+      [
+        'systemic monitoring failure: holding 3 failures because a connectivity reference is down',
+        'systemic monitoring failure cleared',
+      ],
+    );
+  });
 });

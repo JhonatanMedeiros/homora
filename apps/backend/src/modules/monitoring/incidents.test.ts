@@ -120,6 +120,31 @@ describe('incidents', () => {
     ]);
   });
 
+  it('does not open or extend an incident for a failure held while Homora is offline', () => {
+    const { store } = setup();
+    store.setSettings(1, { failureThreshold: 2, recoveryThreshold: 1, degradedLatencyMs: null });
+    const feed = (
+      status: ServiceStatus['status'],
+      minute: number,
+      reason?: ServiceStatus['reason'],
+    ) =>
+      store.observe([service], {
+        1: reason ? state(status, minute, reason, null) : state(status, minute),
+      });
+    feed('unknown', 0, 'connectivity-lost');
+    expect(store.open()).toEqual({});
+    feed('unavailable', 1);
+    expect(store.open()).toEqual({});
+    feed('unknown', 2, 'connectivity-lost');
+    feed('unavailable', 3);
+    expect(store.open()[1]?.failedChecks).toBe(2);
+    feed('available', 4);
+    expect(store.open()).toEqual({});
+    expect(store.list(1).incidents).toMatchObject([
+      { startedAt: t0 + MIN, endedAt: t0 + 4 * MIN, failedChecks: 2 },
+    ]);
+  });
+
   it('counts a check once however often the same state is published', () => {
     const { store } = setup();
     const down = state('unavailable', 0);

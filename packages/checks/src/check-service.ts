@@ -35,6 +35,8 @@ export type StatusReason =
   /** Inside a scheduled maintenance window: not probed, not counted. */
   | 'maintenance'
   | 'unchecked'
+  /** Not measured: a connectivity reference was down, so this failure is not an outage. */
+  | 'connectivity-lost'
   | 'heartbeat-ok'
   | 'heartbeat-missed'
   | 'heartbeat-failed'

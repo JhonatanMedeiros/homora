@@ -56,6 +56,7 @@ export const en = {
   'uptime.reason.cert-expiring': 'Certificate expiring',
   'uptime.reason.maintenance': 'Maintenance',
   'uptime.reason.manual': 'Reported by hand',
+  'uptime.reason.connectivity-lost': 'Not checked: Homora is offline',
   'status.maintenance': 'Maintenance',
   'card.note.maintenance': 'Scheduled maintenance until {time}. Not counted in uptime.',
   'card.note.certExpiring': 'Certificate expires in {days} d ({date})',

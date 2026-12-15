@@ -55,6 +55,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'uptime.reason.cert-expiring': 'Certificado perto de vencer',
   'uptime.reason.maintenance': 'Manutenção',
   'uptime.reason.manual': 'Relatado manualmente',
+  'uptime.reason.connectivity-lost': 'Não verificado: o Homora está offline',
   'status.maintenance': 'Manutenção',
   'card.note.maintenance': 'Manutenção programada até {time}. Não conta no uptime.',
   'card.note.certExpiring': 'Certificado vence em {days} d ({date})',
