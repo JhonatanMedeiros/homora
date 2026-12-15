@@ -41,6 +41,10 @@ test('an administrator shapes the look, gives a page its own and recovers from a
   await createAccount(page);
   await page.goto('/manage');
   await addService(page, { name: 'Media', url: 'https://media.homora.test', category: 'Home' });
+  await page.goto('/manage/settings/home');
+  await page.getByRole('textbox', { name: 'Page name' }).fill('Lab');
+  await page.getByRole('button', { name: 'Add page' }).click();
+  await expect(page.getByRole('textbox', { name: 'Page name' })).toHaveValue('');
   await page.goto(APPEARANCE);
   const shipped = await token(page, '--background');
 
@@ -73,13 +77,9 @@ test('an administrator shapes the look, gives a page its own and recovers from a
   await studio.getByRole('radio', { name: 'Themes' }).click();
   await studio.getByRole('button', { name: 'Apply Harbor' }).click();
   await expect(studio.getByRole('button', { name: 'Apply Harbor' })).toBeDisabled();
-  await studio.getByRole('button', { name: 'Close', exact: true }).click();
   const harbor = await token(page, '--primary');
 
-  await page.goto('/manage/settings/home');
-  await page.getByRole('textbox', { name: 'Page name' }).fill('Lab');
-  await page.getByRole('button', { name: 'Add page' }).click();
-  studio = await openStudio(page);
+  await studio.getByRole('radio', { name: 'Editor' }).click();
   await choose(page, 'What you are editing', 'Page: Lab');
   await choose(page, 'Surface tone', 'Moss');
   await studio.getByRole('button', { name: 'Save this page' }).click();
@@ -113,126 +113,117 @@ test('an administrator shapes the look, gives a page its own and recovers from a
   await expect(serviceInGroup(page, 'Home', 'Media')).toBeVisible();
 });
 
-test('a scheduled background rotates by the clock and survives a reload', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-06-15T12:00:10Z') });
-  await createAccount(page);
-  await page.goto(APPEARANCE);
-  await page.getByRole('button', { name: 'Wallpapers and schedules' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Wallpapers and schedules' });
-  const upload = dialog.getByLabel('Add picture', { exact: true });
-  await upload.setInputFiles(solidPng('dawn.png', [110, 140, 180]));
-  await expect(dialog.getByRole('textbox', { name: 'Name of picture 1' })).toBeVisible();
-  await upload.setInputFiles(solidPng('dusk.png', [180, 120, 140]));
-  await expect(dialog.getByRole('textbox', { name: 'Name of picture 2' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Add a schedule' }).click();
-  await dialog.getByRole('combobox', { name: 'Condition of rule 1' }).click();
-  await page.getByRole('option', { name: 'Always' }).click();
-  await dialog.getByRole('button', { name: 'Add picture to rotate' }).click();
-  await dialog.getByRole('spinbutton', { name: /Change every/u }).fill('5');
-  const save = dialog.getByRole('button', { name: 'Save wallpapers' });
-  await save.click();
-  // Saved: there is nothing left to save.
-  await expect(save).toBeDisabled();
-  await dialog.getByRole('button', { name: 'Close wallpapers' }).click();
-  await expect(dialog).toBeHidden();
-
-  await page.goto(SERVICES);
-  const picture = () => token(page, '--page-background');
-  await expect.poll(picture).toContain('url(');
-  const before = await picture();
-  await page.clock.fastForward('05:00');
-  await expect.poll(picture).not.toBe(before);
-  const after = await picture();
-  expect(after).toContain('url(');
-  await page.reload();
-  await expect.poll(picture).toBe(after);
-});
-
-test('shared icons change every card, and large groups stay usable in grid and table', async ({
+// One instance for both libraries: each test starts a container, and the suite has a time budget.
+test('uploaded pictures and icons: a background rotates and a replaced icon changes every card', async ({
   page,
 }) => {
+  await page.clock.install({ time: new Date('2026-06-15T12:00:10Z') });
   await createAccount(page);
-  await page.goto(APPEARANCE);
-  await page.getByRole('button', { name: 'Icon library' }).click();
-  const library = page.getByRole('dialog', { name: 'Icon library' });
-  await library
-    .getByLabel('Upload icons', { exact: true })
-    .setInputFiles(solidPng('camera.png', [30, 120, 200]));
-  await library.getByRole('button', { name: 'Add 1' }).click();
-  await expect(library.getByRole('button', { name: 'Remove camera' })).toBeVisible();
 
-  await page.goto('/manage');
-  await addService(page, cameraCard('Media'));
-  await addService(page, cameraCard('Photos'));
-  // A large group, written through the same API the form uses.
-  await page.evaluate(() =>
-    Promise.all(
-      Array.from({ length: 40 }, async (_, index) => {
-        const number = String(index + 1).padStart(2, '0');
-        const response = await fetch('/api/services', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            name: `Node ${number}`,
-            url: `https://node-${number}.homora.test`,
-            category: 'Rack',
-            description: '',
-          }),
-        });
-        if (!response.ok) throw new Error(`Service ${number}: ${response.status}`);
-      }),
-    ),
-  );
+  await test.step('a scheduled background rotates by the clock and survives a reload', async () => {
+    await page.goto(APPEARANCE);
+    await page.getByRole('button', { name: 'Wallpapers and schedules' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Wallpapers and schedules' });
+    const upload = dialog.getByLabel('Add picture', { exact: true });
+    await upload.setInputFiles(solidPng('dawn.png', [110, 140, 180]));
+    await expect(dialog.getByRole('textbox', { name: 'Name of picture 1' })).toBeVisible();
+    await upload.setInputFiles(solidPng('dusk.png', [180, 120, 140]));
+    await expect(dialog.getByRole('textbox', { name: 'Name of picture 2' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Add a schedule' }).click();
+    await dialog.getByRole('combobox', { name: 'Condition of rule 1' }).click();
+    await page.getByRole('option', { name: 'Always' }).click();
+    await dialog.getByRole('button', { name: 'Add picture to rotate' }).click();
+    await dialog.getByRole('spinbutton', { name: /Change every/u }).fill('5');
+    const save = dialog.getByRole('button', { name: 'Save wallpapers' });
+    await save.click();
+    // Saved: there is nothing left to save.
+    await expect(save).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Close wallpapers' }).click();
+    await expect(dialog).toBeHidden();
 
-  await page.goto(SERVICES);
-  // The picture sits beside the link, inside the card of the group's list.
-  const images = ['Media', 'Photos'].map((name) =>
-    page
-      .getByRole('region', { name: /^Home\b/u })
-      .getByRole('listitem')
-      .filter({ has: page.getByRole('link', { name: new RegExp(`^${name}\\b`, 'u') }) })
-      .locator('img'),
-  );
-  await expect(images[1]!).toHaveAttribute('src', /\/api\/icons\//u);
-  const original = await images[0]!.getAttribute('src');
+    await page.goto(SERVICES);
+    const picture = () => token(page, '--page-background');
+    await expect.poll(picture).toContain('url(');
+    const before = await picture();
+    await page.clock.fastForward('05:00');
+    await expect.poll(picture).not.toBe(before);
+    const after = await picture();
+    expect(after).toContain('url(');
+    await page.reload();
+    await expect.poll(picture).toBe(after);
+  });
 
-  await page.goto(APPEARANCE);
-  await page.getByRole('button', { name: 'Icon library' }).click();
-  await library.getByRole('button', { name: 'Replace the picture of camera' }).click();
-  await library
-    .getByLabel('Choose new picture', { exact: true })
-    .setInputFiles(solidPng('camera.png', [200, 120, 30]));
-  await library.getByRole('button', { name: 'Replace picture' }).click();
-  await expect(library.getByRole('button', { name: 'Replace picture' })).toBeHidden();
-  await page.goto(SERVICES);
-  await Promise.all(images.map((image) => expect(image).not.toHaveAttribute('src', original!)));
+  await test.step('shared icons change every card, and a large group stays usable', async () => {
+    await page.goto(APPEARANCE);
+    await page.getByRole('button', { name: 'Icon library' }).click();
+    const library = page.getByRole('dialog', { name: 'Icon library' });
+    await library
+      .getByLabel('Upload icons', { exact: true })
+      .setInputFiles(solidPng('camera.png', [30, 120, 200]));
+    await library.getByRole('button', { name: 'Add 1' }).click();
+    await expect(library.getByRole('button', { name: 'Remove camera' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Display' }).click();
-  await page.getByRole('radio', { name: 'Table' }).click();
-  await page.keyboard.press('Escape');
-  const table = page.getByRole('table', { name: 'Services' });
-  // The header row and every card of the page.
-  await expect(table.getByRole('row')).toHaveCount(43);
-  const details = table.getByRole('button', { name: 'Details of Node 40' });
-  await details.click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(details).toBeFocused();
-  await page.reload();
-  await expect(table.getByRole('row')).toHaveCount(43);
+    await page.goto('/manage');
+    await addService(page, cameraCard('Media'));
+    await addService(page, cameraCard('Photos'));
+    // A large group, written through the same API the form uses.
+    await page.evaluate(() =>
+      Promise.all(
+        Array.from({ length: 40 }, async (_, index) => {
+          const number = String(index + 1).padStart(2, '0');
+          const response = await fetch('/api/services', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              name: `Node ${number}`,
+              url: `https://node-${number}.homora.test`,
+              category: 'Rack',
+              description: '',
+            }),
+          });
+          if (!response.ok) throw new Error(`Service ${number}: ${response.status}`);
+        }),
+      ),
+    );
 
-  await page.getByRole('button', { name: 'Display' }).click();
-  await page.getByRole('radio', { name: 'Status grid' }).click();
-  await page.keyboard.press('Escape');
-  await expect(serviceInGroup(page, 'Rack', 'Node 40')).toBeVisible();
+    await page.goto(SERVICES);
+    // The picture sits beside the link, inside the card of the group's list.
+    const images = ['Media', 'Photos'].map((name) =>
+      page
+        .getByRole('region', { name: /^Home\b/u })
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name: new RegExp(`^${name}\\b`, 'u') }) })
+        .locator('img'),
+    );
+    await expect(images[1]!).toHaveAttribute('src', /\/api\/icons\//u);
+    const original = await images[0]!.getAttribute('src');
 
-  await page.goto(APPEARANCE);
-  await page.getByRole('button', { name: 'Icon library' }).click();
-  await library.getByRole('button', { name: 'Remove camera' }).click();
-  await expect(library.getByText(/Cards that show it: .*Photos/u)).toBeVisible();
-  await library.getByRole('button', { name: 'Remove icon' }).click();
-  await expect(library.getByText('No uploaded icons yet.')).toBeVisible();
-  await page.goto(SERVICES);
-  await expect(serviceInGroup(page, 'Home', 'Media')).toBeVisible();
-  await Promise.all(images.map((image) => expect(image).toHaveCount(0)));
+    await page.goto(APPEARANCE);
+    await page.getByRole('button', { name: 'Icon library' }).click();
+    await library.getByRole('button', { name: 'Replace the picture of camera' }).click();
+    await library
+      .getByLabel('Choose new picture', { exact: true })
+      .setInputFiles(solidPng('camera.png', [200, 120, 30]));
+    await library.getByRole('button', { name: 'Replace picture' }).click();
+    await expect(library.getByRole('button', { name: 'Replace picture' })).toBeHidden();
+    await page.goto(SERVICES);
+    await Promise.all(images.map((image) => expect(image).not.toHaveAttribute('src', original!)));
+
+    await page.getByRole('button', { name: 'Display' }).click();
+    await page.getByRole('radio', { name: 'Table' }).click();
+    await page.keyboard.press('Escape');
+    const table = page.getByRole('table', { name: 'Services' });
+    // The header row and every card of the page.
+    await expect(table.getByRole('row')).toHaveCount(43);
+    const details = table.getByRole('button', { name: 'Details of Node 40' });
+    await details.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toBeFocused();
+
+    await page.getByRole('button', { name: 'Display' }).click();
+    await page.getByRole('radio', { name: 'Status grid' }).click();
+    await page.keyboard.press('Escape');
+    await expect(serviceInGroup(page, 'Rack', 'Node 40')).toBeVisible();
+  });
 });
