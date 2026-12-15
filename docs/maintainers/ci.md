@@ -4,15 +4,15 @@ Pull requests to `main` (and the merge queue, if one is enabled) run the workflo
 
 ## Jobs
 
-| Job        | Runs                                                                                                                                                                        | Budget per step             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `static`   | `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once    | 10 s, 10 s, 20 s            |
-| `test`     | Three parallel shards of `scripts/ci/run-tests.mjs N/3`; tests read workspace packages from source through the `@homora/source` condition, so nothing is built first        | 120 s, 30 s                 |
-| `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                          | 60 s, 40 s                  |
-| `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel; on pull requests the `homora` job also runs the [end-to-end tests](e2e.md) against the image it built | e2e 90 s; job limit: 10 min |
-| `changes`  | Finds whether the pull request touches `clients/`, `packages/design-tokens/`, root package/workspace manifests or lockfile, `.nvmrc`, `ci.yml` or `clients.yml`             | job limit: 2 min            |
-| `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                              | job limits below            |
-| `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it                                                                     | -                           |
+| Job        | Runs                                                                                                                                                                        | Budget per step              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `static`   | `pnpm lint` (oxlint), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once    | 10 s, 10 s, 20 s             |
+| `test`     | Three parallel shards of `scripts/ci/run-tests.mjs N/3`; tests read workspace packages from source through the `@homora/source` condition, so nothing is built first        | 120 s, 30 s                  |
+| `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                          | 60 s, 40 s                   |
+| `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel; on pull requests the `homora` job also runs the [end-to-end tests](e2e.md) against the image it built | e2e 120 s; job limit: 10 min |
+| `changes`  | Finds whether the pull request touches `clients/`, `packages/design-tokens/`, root package/workspace manifests or lockfile, `.nvmrc`, `ci.yml` or `clients.yml`             | job limit: 2 min             |
+| `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                              | job limits below             |
+| `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it                                                                     | -                            |
 
 The `main` ruleset requires a pull request and **only `validate`**. It aggregates everything else, so adding, splitting or renaming a job does not change the rule. `pnpm check` still runs lint, formatting and types in parallel, then the tests, locally and in the release workflow.
 
