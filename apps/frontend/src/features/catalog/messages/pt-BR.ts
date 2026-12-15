@@ -1,5 +1,6 @@
 import type { en } from './en';
 import { ptBR as icons } from './icons.pt-br';
+import { ptBR as inventory } from './inventory.pt-br';
 import { ptBR as serviceForm } from './service-form.pt-br';
 import { ptBR as serviceLinks } from './service-links.pt-br';
 import { ptBR as transfer } from './transfer.pt-br';
@@ -7,6 +8,7 @@ import { ptBR as transfer } from './transfer.pt-br';
 /** The text of the catalog domain in Brazilian Portuguese, with exactly the English keys. */
 export const ptBR: Record<keyof typeof en, string> = {
   ...icons,
+  ...inventory,
   ...serviceForm,
   ...serviceLinks,
   ...transfer,

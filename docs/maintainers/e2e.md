@@ -17,7 +17,7 @@ pnpm test:e2e
 
 Rebuild the image after changing application code: the tests exercise the image, not the working
 tree. To test another image, set `HOMORA_E2E_IMAGE`. `HOMORA_E2E_WORKERS` changes the number of
-parallel workers (default 2). The suite runs in about 40 seconds.
+parallel workers (default 2; CI uses 3).
 
 These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
 pull requests, in the `docker (homora)` job, against the image that job has just built.
@@ -69,6 +69,10 @@ incident and its recovery, a lost connection, privacy exclusions and an expired 
 drives the display's clock, so it waits for no real 30-second refresh. Personalization is covered too:
 editing, discarding, saving and resetting the look, a theme, a page look, a rotating wallpaper (with the
 browser clock), safe mode, a shared uploaded icon, and a large group in the table and status grid.
+
+The inventory has one long journey: a NAS placed in a rack with its disks, address, monitors,
+electricity rate and diagram, its label decoded and opened while signed out, a disk replaced, and the
+same relationships read in a second instance restored from a database backup.
 
 Not covered yet: other browsers, Brazilian Portuguese, narrow screens and themes, OIDC, passkeys,
 Proxmox and Docker integrations, and the Android apps. Add them when a regression shows the need, not

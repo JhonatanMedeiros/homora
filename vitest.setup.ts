@@ -58,6 +58,11 @@ function restore(snapshots: Snapshot[]) {
 }
 
 const hasDom = typeof document !== 'undefined';
+// Following a link in happy-dom moves the window, even to `about:blank`, whose origin is opaque:
+// history cannot be rewritten there, and the next file could not resolve a relative address.
+const page = hasDom ? window.location.href : '';
+const moveTo = (url: string) =>
+  (window as unknown as { happyDOM?: { setURL: (url: string) => void } }).happyDOM?.setURL(url);
 if (hasDom) (await import('@/test-server-state')).notifyInMicrotasks();
 let unexpectedFetches: string[] = [];
 beforeEach(() => {
@@ -111,6 +116,7 @@ afterAll(async () => {
     document.documentElement.removeAttribute('style');
     window.localStorage.clear();
     window.sessionStorage.clear();
+    moveTo(page);
     window.history.replaceState(null, '', '/');
   }
   restore(baseline);

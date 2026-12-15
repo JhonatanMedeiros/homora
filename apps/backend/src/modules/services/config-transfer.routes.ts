@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { configTransfer } from '@homora/contracts';
 import { MAX_TRANSFER_CHARS } from '@homora/shared';
+import type { createInventoryTransfer } from '../inventory/index.js';
 import type { createRunbookTransfer, KnowledgeWriter } from '../knowledge/index.js';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
@@ -27,27 +28,35 @@ const incomingMonitors = (plan: Plan) => [
   ...(plan.heartbeats ?? []).filter((heartbeat) => heartbeat.status === 'new'),
 ];
 
+/** The physical inventory, written to a file only when asked for. */
+export type InventoryTransfer = ReturnType<typeof createInventoryTransfer>;
+
 function registerExport(
   app: FastifyInstance,
   configuration: Configuration,
   exportSettings: () => ExportedSettings,
+  inventory?: InventoryTransfer,
 ) {
   registerRoute(app, configTransfer.export, ({ query, reply }) => {
     const format = query.format === 'json' ? 'json' : 'yaml';
     const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
     const { runbooks, ...settings } = exportSettings();
+    const withInventory = query.inventory === 'true';
+    const file = serializeConfiguration(groups, services, format, {
+      pages,
+      widgets,
+      summaryLayouts,
+      ...settings,
+      ...(query.runbooks === 'true' ? { runbooks } : {}),
+      ...(withInventory ? { inventory: inventory?.read() } : {}),
+    });
+    // A file an import would refuse is not handed out as a copy of the inventory.
+    if (withInventory && file.length > MAX_TRANSFER_CHARS)
+      return reply.code(413).send(errorBody('inventory-too-large'));
     return reply
       .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
       .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
-      .send(
-        serializeConfiguration(groups, services, format, {
-          pages,
-          widgets,
-          summaryLayouts,
-          ...settings,
-          ...(query.runbooks === 'true' ? { runbooks } : {}),
-        }),
-      );
+      .send(file);
   });
 }
 /** Export and import of services and groups. No secrets or connections enter the file. */
@@ -59,12 +68,15 @@ export function registerConfigTransferRoutes(
   exportSettings: () => ExportedSettings = () => ({}),
   capacityTransfer?: ReturnType<typeof createCapacityTransfer>,
   runbooks?: RunbookTransfer,
+  inventory?: InventoryTransfer,
 ) {
   // Runbooks are read only for the export that asks for them.
-  registerExport(app, configuration, () => ({
-    ...exportSettings(),
-    runbooks: runbooks?.transfer.read(),
-  }));
+  registerExport(
+    app,
+    configuration,
+    () => ({ ...exportSettings(), runbooks: runbooks?.transfer.read() }),
+    inventory,
+  );
   registerRoute(
     app,
     configTransfer.preview,
@@ -78,11 +90,15 @@ export function registerConfigTransferRoutes(
         items: parsed.document.runbooks ?? [],
         incoming: incomingMonitors(preview.plan),
       });
+      inventory?.report(preview.plan, {
+        section: parsed.document.inventory,
+        incoming: incomingMonitors(preview.plan),
+      });
       return preview;
     },
     transferLimit,
   );
-  registerApply(app, { configuration, monitor, capacityTransfer, runbooks });
+  registerApply(app, { configuration, monitor, capacityTransfer, runbooks, inventory });
 }
 
 type Destinations = {
@@ -90,26 +106,36 @@ type Destinations = {
   monitor: Monitor;
   capacityTransfer?: ReturnType<typeof createCapacityTransfer>;
   runbooks?: RunbookTransfer;
+  inventory?: InventoryTransfer;
 };
 
-type ApplyOptions = Parameters<Configuration['applyImport']>[1] & { copyRunbooks?: boolean };
+type ApplyOptions = Parameters<Configuration['applyImport']>[1] & {
+  copyRunbooks?: boolean;
+  copyInventory?: string[];
+};
 
 /** The whole file in one transaction. Cards come first so runbooks can find their monitors. */
 function applyFile(
-  { configuration, capacityTransfer, runbooks }: Destinations,
+  { configuration, capacityTransfer, runbooks, inventory }: Destinations,
   parsed: Parsed,
-  { copyRunbooks, ...options }: ApplyOptions,
+  { copyRunbooks, copyInventory, ...options }: ApplyOptions,
   author: string,
 ) {
   const apply = () => {
     const value = configuration.applyImport(parsed, options);
-    if (value.status !== 'applied') return { ...value, runbooksCreated: 0 };
+    if (value.status !== 'applied') return { ...value, runbooksCreated: 0, inventoryCreated: 0 };
     const issues = capacityTransfer?.apply(parsed.document.capacity ?? [], Date.now()) ?? [];
     value.plan.issues.push(...issues);
     value.plan.summary.warnings += issues.length;
     const input = { items: parsed.document.runbooks ?? [], copy: copyRunbooks === true };
     runbooks?.transfer.report(value.plan, input);
-    return { ...value, runbooksCreated: runbooks?.transfer.apply(input, author) ?? 0 };
+    const records = { section: parsed.document.inventory, copy: copyInventory };
+    inventory?.report(value.plan, records);
+    return {
+      ...value,
+      runbooksCreated: runbooks?.transfer.apply(input, author) ?? 0,
+      inventoryCreated: inventory?.apply(records) ?? 0,
+    };
   };
   const inCapacity = () => (capacityTransfer ? capacityTransfer.transaction(apply) : apply());
   return runbooks ? runbooks.transfer.transaction(inCapacity) : inCapacity();
@@ -130,18 +156,22 @@ function registerApply(app: FastifyInstance, destinations: Destinations) {
           pageId: body.pageId,
           expectedVersion: body.expectedVersion,
           copyRunbooks: body.copyRunbooks,
+          copyInventory: body.copyInventory,
         },
         writer?.actor ?? 'user:unknown',
       );
       if (result.status === 'stale') return reply.code(409).send(errorBody('config-changed'));
       if (result.runbooksCreated)
         writer?.record('knowledge-import', `runbooks:${result.runbooksCreated}`);
+      if (result.inventoryCreated)
+        writer?.record('inventory-import', `entries:${result.inventoryCreated}`);
       void destinations.monitor.invalidate();
       return {
         created: result.created,
         widgetsCreated: result.widgetsCreated,
         ...(result.heartbeatsCreated ? { heartbeatsCreated: result.heartbeatsCreated } : {}),
         ...(result.runbooksCreated ? { runbooksCreated: result.runbooksCreated } : {}),
+        ...(result.inventoryCreated ? { inventoryCreated: result.inventoryCreated } : {}),
         plan: result.plan,
       };
     },

@@ -30,6 +30,7 @@ import {
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
 import { registerIconsModule } from './modules/icons/index.js';
+import { createInventoryTransfer, registerInventoryModule } from './modules/inventory/index.js';
 import {
   registerKnowledgeModule,
   createKnowledgeWriter,
@@ -212,6 +213,7 @@ export function createApp(
   });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
+  registerInventoryModule(app, { ...shared, connections, events: runtime.events });
   registerPagesModule(app, {
     ...shared,
     readDockerState: dockerState.read,
@@ -222,6 +224,7 @@ export function createApp(
     ...shared,
     connections,
     capacityTransfer,
+    inventoryTransfer: createInventoryTransfer(sqlite),
     runbookTransfer: {
       transfer: createRunbookTransfer(sqlite),
       writer: createKnowledgeWriter(auth, audit),

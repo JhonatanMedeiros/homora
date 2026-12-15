@@ -25,11 +25,17 @@ ignoradas. Um arquivo que não pode ser salvo por inteiro não altera nada. Vale
 
 Arquivos com procedimentos usam a versão 10 do formato, recusada por versões anteriores; os demais não mudam.
 
+## Inventário
+
+O [inventário físico](inventory.md) fica de fora, a menos que você ative **Incluir o inventário físico**. Esse arquivo
+contém números de série, preços, anotações, locais e endereços de rede; veja
+[Backup e transferência](inventory.md#backup-e-transferência).
+
 ## Ícones enviados
 
 Um cartão com ícone da sua [biblioteca](appearance.md#biblioteca-de-ícones) é exportado como `upload-sha256:` seguido da
 impressão digital da imagem, nunca pelo id. A importação o liga a um ícone com essa mesma imagem; sem ele, o cartão
-mostra a inicial e a prévia avisa. Esses arquivos usam a versão 11 do formato, recusada por versões anteriores. As
+mostra a inicial e a prévia avisa. Esses arquivos usam a versão 12 do formato, recusada por versões anteriores. As
 imagens em si vão apenas no backup do banco.
 
 ## Backup e restauração

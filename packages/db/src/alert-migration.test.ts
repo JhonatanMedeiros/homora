@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
 import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
+import { UNDO_INVENTORY } from './inventory-rollback.js';
 
 function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   db.exec(`
@@ -14,6 +15,7 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
     VALUES('Existing','webhook','sealed-placeholder',1,'2026-01-01');
   INSERT INTO notification_states(service_id,state) VALUES(101,'{"status":"unavailable"}');
   ${UNDO_APPEARANCE}
+  ${UNDO_INVENTORY}
   DROP TABLE knowledge_run_steps;
   DROP TABLE knowledge_runs;
   DROP TABLE knowledge_runbook_monitors;
@@ -34,7 +36,7 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   DROP TABLE alert_groups;
   DROP TABLE alert_decisions;
   DROP TABLE alert_routing_rules;
-  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${2 + APPEARANCE_MIGRATIONS});
+  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + APPEARANCE_MIGRATIONS});
 `);
 }
 
@@ -49,7 +51,7 @@ it('adds alert routing without changing existing notification and incident data'
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(2 + APPEARANCE_MIGRATIONS);
+      expect(upgraded.migrations.appliedNow).toBe(3 + APPEARANCE_MIGRATIONS);
       expect(sqlite.prepare('SELECT name,secret FROM notification_channels').get()).toEqual({
         name: 'Existing',
         secret: 'sealed-placeholder',

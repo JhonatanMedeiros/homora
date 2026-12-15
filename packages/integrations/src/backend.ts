@@ -63,6 +63,8 @@ export type IntegrationRegistration = IntegrationMetadata & {
   definition?: IntegrationDefinition;
   prepare?: (context: IntegrationContext) => () => Promise<unknown>;
   prepareInventory?: (context: IntegrationContext) => () => Promise<unknown>;
+  /** Every monitored system, complete or not at all. Authenticated inventory suggestions only. */
+  prepareSystems?: (context: IntegrationContext) => () => Promise<unknown>;
   /** Shape of the authenticated inventory capability, if the integration provides one. */
   inventoryDomain?: 'hosts' | 'resources';
   prepareAddresses?: (
@@ -82,6 +84,7 @@ export function defineBackendIntegration(
     | 'prepare'
     | 'prepareInventory'
     | 'prepareAddresses'
+    | 'prepareSystems'
     | 'prepareWidgetQuery'
     | 'retryDelaySeconds'
     | 'sessionAuth'

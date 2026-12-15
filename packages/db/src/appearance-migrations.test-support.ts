@@ -2,7 +2,7 @@
  * The appearance migrations, for the upgrade tests that rebuild an older schema by undoing the
  * newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const APPEARANCE_MIGRATIONS = 4;
+export const APPEARANCE_MIGRATIONS = 1;
 export const UNDO_APPEARANCE = `
   DROP TABLE page_appearances;
   DROP TABLE themes;

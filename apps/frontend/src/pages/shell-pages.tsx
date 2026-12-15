@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
 import type { KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
+import type { InventoryViewName } from '@/features/catalog/inventory/screen';
 import { SectionSkeleton } from '@/components/skeletons';
 import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
@@ -11,6 +12,19 @@ import { useShell } from '@/pages/shell-context';
 import { isPlaygroundMode, routeId } from '@/pages/route-id';
 
 /** What each shell route shows; the rarely used pages load when first opened. */
+const LinkedInventory = lazy(() =>
+  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+    default: module.LinkedInventory,
+  })),
+);
+const MonitorEquipment = lazy(() =>
+  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+    default: module.MonitorEquipment,
+  })),
+);
+const InventoryPage = lazy(() =>
+  import('@/pages/inventory-page').then((module) => ({ default: module.InventoryPage })),
+);
 const SettingsPage = lazy(() =>
   import('@/pages/settings-page').then((module) => ({ default: module.SettingsPage })),
 );
@@ -87,15 +101,22 @@ export function ServiceDetailRoute() {
   const { data, navigate } = useShell();
   const id = routeId(useParams().id) ?? 0;
   return (
-    <ServiceDetailPage
-      key={id}
-      id={id}
-      services={data.services}
-      loaded={data.loaded}
-      statuses={data.statuses}
-      blockedIds={data.blockedIds}
-      navigate={navigate}
-    />
+    <div className="flex flex-col gap-5">
+      <ServiceDetailPage
+        key={id}
+        id={id}
+        services={data.services}
+        loaded={data.loaded}
+        statuses={data.statuses}
+        blockedIds={data.blockedIds}
+        navigate={navigate}
+      />
+      {data.loaded && id > 0 && !isPlaygroundMode() ? (
+        <Suspense fallback={null}>
+          <LinkedInventory serviceId={id} />
+        </Suspense>
+      ) : null}
+    </div>
   );
 }
 
@@ -160,10 +181,16 @@ export function AgentsRoute() {
   );
 }
 
+const equipmentOf = (monitorId: number) => (
+  <Suspense fallback={null}>
+    <MonitorEquipment monitorId={monitorId} />
+  </Suspense>
+);
+
 export function ProbesRoute() {
   return (
     <Section>
-      <ProbesPage />
+      <ProbesPage related={isPlaygroundMode() ? undefined : equipmentOf} />
     </Section>
   );
 }
@@ -196,6 +223,14 @@ export function KnowledgeRoute({ view }: { view: KnowledgeViewName }) {
   return (
     <Section>
       <KnowledgePage view={view} />
+    </Section>
+  );
+}
+
+export function InventoryRoute({ view }: { view: InventoryViewName }) {
+  return (
+    <Section>
+      <InventoryPage view={view} />
     </Section>
   );
 }

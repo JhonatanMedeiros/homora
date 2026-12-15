@@ -6,6 +6,7 @@ import {
   summarize,
   systemsPath,
   type Summary,
+  type SystemReading,
 } from './contracts.js';
 import { beszelDefinition } from './definition.js';
 
@@ -35,7 +36,9 @@ export function createBeszelAdapter(
   transport: IntegrationTransport,
   inputError: InputErrorFactory,
   now: () => number = Date.now,
-): IntegrationAdapter<Config, Summary> {
+): IntegrationAdapter<Config, Summary> & {
+  systems: (config: Config) => Promise<SystemReading[]>;
+} {
   function validate(config: Config): Config {
     if (!config || typeof config !== 'object') throw inputError('invalid-data');
     const url = parseHttpUrl(config.url, {
@@ -63,47 +66,52 @@ export function createBeszelAdapter(
     return { url: url.origin, identity: config.identity, secret: config.secret };
   }
 
+  /** Every system the hub lists. A partial answer is refused rather than returned. */
+  async function systems(config: Config) {
+    const safe = validate(config);
+    const found = [];
+    let expectedTotal: number | null = null;
+    for (let page = 1; page <= BESZEL_MAX_PAGES; page += 1) {
+      let response;
+      try {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- the next page depends on this page's total
+        response = await transport({
+          origin: safe.url,
+          path: systemsPath(page),
+          maxBodyBytes: 1_048_576,
+        });
+      } catch {
+        throw new BeszelError('unavailable');
+      }
+      if (response.status === 401 || response.status === 403) throw new BeszelError('auth');
+      if (response.status === 429)
+        throw new BeszelError('rate-limited', response.retryAfterSeconds);
+      if (response.status !== 200) throw new BeszelError('unavailable');
+      const list = parseSystemPage(response.body, now(), safe.secret);
+      if (list.page !== page) throw new Error('Invalid response from Beszel.');
+      if (expectedTotal === null) expectedTotal = list.totalItems;
+      else if (list.totalItems !== expectedTotal) throw new Error('Invalid response from Beszel.');
+      if (Math.ceil(expectedTotal / list.perPage) > BESZEL_MAX_PAGES)
+        throw new Error('Invalid response from Beszel.');
+      found.push(...list.items);
+      if (found.length > expectedTotal) throw new Error('Invalid response from Beszel.');
+      if (found.length === expectedTotal) break;
+      if (list.items.length < list.perPage || page >= list.totalPages)
+        throw new Error('Invalid response from Beszel.');
+    }
+    if (expectedTotal === null || found.length !== expectedTotal)
+      throw new Error('Invalid response from Beszel.');
+    return found;
+  }
+
   return {
     type: beszelDefinition.type,
     label: beszelDefinition.label,
     capabilities: beszelDefinition.capabilities,
     validate,
+    systems,
     async collect(config) {
-      const safe = validate(config);
-      const systems = [];
-      let expectedTotal: number | null = null;
-      for (let page = 1; page <= BESZEL_MAX_PAGES; page += 1) {
-        let response;
-        try {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- the next page depends on this page's total
-          response = await transport({
-            origin: safe.url,
-            path: systemsPath(page),
-            maxBodyBytes: 1_048_576,
-          });
-        } catch {
-          throw new BeszelError('unavailable');
-        }
-        if (response.status === 401 || response.status === 403) throw new BeszelError('auth');
-        if (response.status === 429)
-          throw new BeszelError('rate-limited', response.retryAfterSeconds);
-        if (response.status !== 200) throw new BeszelError('unavailable');
-        const list = parseSystemPage(response.body, now(), safe.secret);
-        if (list.page !== page) throw new Error('Invalid response from Beszel.');
-        if (expectedTotal === null) expectedTotal = list.totalItems;
-        else if (list.totalItems !== expectedTotal)
-          throw new Error('Invalid response from Beszel.');
-        if (Math.ceil(expectedTotal / list.perPage) > BESZEL_MAX_PAGES)
-          throw new Error('Invalid response from Beszel.');
-        systems.push(...list.items);
-        if (systems.length > expectedTotal) throw new Error('Invalid response from Beszel.');
-        if (systems.length === expectedTotal) break;
-        if (list.items.length < list.perPage || page >= list.totalPages)
-          throw new Error('Invalid response from Beszel.');
-      }
-      if (expectedTotal === null || systems.length !== expectedTotal)
-        throw new Error('Invalid response from Beszel.');
-      return summarize(systems);
+      return summarize(await systems(config));
     },
   };
 }

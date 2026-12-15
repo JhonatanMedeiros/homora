@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import '@/test-app-chunks';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
@@ -79,8 +80,12 @@ it('does not create the account when the password confirmation differs', async (
   expect(fetchMock.mock.calls.some(([url]) => url === '/api/auth/setup')).toBe(false);
 });
 
-it('redirects to login and returns to protected route after authenticating', async () => {
-  window.history.replaceState(null, '', '/manage/agents');
+it.each([
+  '/manage/agents',
+  // What a printed inventory label opens.
+  '/inventory/assets/synthetic-record',
+])('redirects to login and returns to %s after authenticating', async (path) => {
+  window.history.replaceState(null, '', path);
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -92,11 +97,11 @@ it('redirects to login and returns to protected route after authenticating', asy
   render(<App />);
   await screen.findByRole('button', { name: 'Entrar' });
   expect(window.location.pathname).toBe('/login');
-  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe('/manage/agents');
+  expect(new URLSearchParams(window.location.search).get('returnTo')).toBe(path);
   fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'ana@homora.test' } });
   fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-teste' } });
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-  await waitFor(() => expect(window.location.pathname).toBe('/manage/agents'));
+  await waitFor(() => expect(window.location.pathname).toBe(path));
 });
 
 it('rejects external redirect after login', async () => {

@@ -47,6 +47,8 @@ describe('playground vertical slice (Summary + Services + isolation)', () => {
       expect(screen.getAllByText('Home Assistant').length).toBeGreaterThan(0);
     });
     expect(screen.queryByRole('button', { name: /sign in/i })).toBeNull();
+    // Nothing simulates the inventory API, so there is no way into a screen that could only fail.
+    expect(screen.queryByRole('button', { name: /^Inventory$/i })).toBeNull();
 
     // Navigate to Services view inside MemoryRouter (address bar never leaves '/').
     const servicesTab = screen.getAllByRole('button', { name: /^Services$/i })[0]!;

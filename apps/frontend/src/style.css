@@ -472,3 +472,14 @@
     transform: scaleX(0);
   }
 }
+
+/*
+ * A screen that offers printing marks what goes on paper. Everything that neither holds that area
+ * nor sits inside it is left off the page.
+ */
+@media print {
+  body:has([data-print-area])
+    *:not(:has([data-print-area]), [data-print-area], [data-print-area] *) {
+    display: none !important;
+  }
+}

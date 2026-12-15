@@ -143,6 +143,10 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'get_similar_incidents',
       'get_knowledge_insights',
       'propose_runbook',
+      'list_inventory',
+      'get_inventory_item',
+      'list_inventory_categories',
+      'propose_inventory_change',
     ]);
     for (const name of [
       'propose_service_card',

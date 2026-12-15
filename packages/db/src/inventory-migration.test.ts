@@ -1,0 +1,112 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { createDatabase, getSqliteHandle } from './index.js';
+import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
+import { INVENTORY_TABLES, UNDO_INVENTORY } from './inventory-rollback.js';
+
+let directory: string;
+let path: string;
+
+/** A populated database as the previous release leaves it. */
+beforeEach(() => {
+  directory = mkdtempSync(join(tmpdir(), 'homora-inventory-upgrade-'));
+  path = join(directory, 'test.sqlite');
+  const first = createDatabase(path);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO monitors(id,name,check_url) VALUES(100,'Media','https://media.example.test');
+    INSERT INTO services(id,url,category,description) VALUES(100,'https://media.example.test/','Lab','Card');
+    INSERT INTO integration_instances(id,type,name,public_config)
+      VALUES(7,'proxmox','Cluster','{"url":"https://pve.example.test"}');
+    UPDATE services SET host_connection_id=7,host_node='node-a',host_vmid=100,host_type='qemu'
+      WHERE id=100;
+    INSERT INTO app_settings(key,value) VALUES('public_status_enabled','true');
+    INSERT INTO agent_identities(id,name,token_hash,scopes,created_at)
+      VALUES('a','Agent','hash','["services:read","hosts:read"]',1);
+    ${UNDO_APPEARANCE}
+    ${UNDO_INVENTORY}
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${1 + APPEARANCE_MIGRATIONS});
+  `);
+  first.close();
+});
+afterEach(() => rmSync(directory, { recursive: true, force: true }));
+
+function preserved(db: ReturnType<typeof getSqliteHandle>) {
+  expect(db.prepare('SELECT name,check_url FROM monitors').get()).toEqual({
+    name: 'Media',
+    check_url: 'https://media.example.test',
+  });
+  expect(db.prepare('SELECT host_node,host_vmid,host_type FROM services').get()).toEqual({
+    host_node: 'node-a',
+    host_vmid: 100,
+    host_type: 'qemu',
+  });
+  expect(db.prepare('SELECT name,public_config FROM integration_instances').get()).toEqual({
+    name: 'Cluster',
+    public_config: '{"url":"https://pve.example.test"}',
+  });
+  expect(
+    db.prepare("SELECT value FROM app_settings WHERE key='public_status_enabled'").get(),
+  ).toEqual({ value: 'true' });
+  // An existing token gains nothing.
+  expect(db.prepare('SELECT scopes FROM agent_identities').get()).toEqual({
+    scopes: '["services:read","hosts:read"]',
+  });
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+}
+
+it('adds an empty inventory with starter categories and converts nothing that exists', () => {
+  const upgraded = createDatabase(path);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1 + APPEARANCE_MIGRATIONS);
+  preserved(db);
+  for (const table of INVENTORY_TABLES)
+    expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get(), table).toEqual({
+      n: table === 'inventory_categories' ? 8 : 0,
+    });
+  upgraded.close();
+});
+
+it('rolls the whole migration back when a part of it fails', () => {
+  const broken = new DatabaseSync(path);
+  // Created after most of the other tables, so the earlier statements have to be undone.
+  broken.exec('CREATE TABLE inventory_tariffs (id INTEGER)');
+  broken.close();
+  expect(() => createDatabase(path)).toThrow(/inventory_tariffs/u);
+  const after = new DatabaseSync(path);
+  preserved(after);
+  expect(
+    after
+      .prepare(
+        "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name LIKE 'inventory\\_%' ESCAPE '\\'",
+      )
+      .get(),
+  ).toEqual({ n: 1 });
+  after.close();
+});
+
+it('never reuses the row id of a deleted asset and keeps history names', () => {
+  const database = createDatabase(path);
+  const db = getSqliteHandle(database.db);
+  db.exec(`
+    INSERT INTO inventory_assets(id,uid,kind,category_id,name,created_at,updated_at)
+      VALUES(1,'nas','equipment',1,'NAS',0,0),(2,'disk','component',6,'Disk',0,0);
+    INSERT INTO inventory_installations(component_id,component_name,host_id,host_name,installed_on,created_at)
+      VALUES(2,'Disk',1,'NAS','2026-01-01',0);
+    INSERT INTO inventory_monitor_links(asset_id,monitor_id,is_primary) VALUES(1,100,1);
+    DELETE FROM inventory_assets WHERE id=1;
+    DELETE FROM monitors WHERE id=100;
+  `);
+  expect(db.prepare('SELECT host_id,host_name FROM inventory_installations').get()).toEqual({
+    host_id: null,
+    host_name: 'NAS',
+  });
+  expect(db.prepare('SELECT COUNT(*) AS n FROM inventory_monitor_links').get()).toEqual({ n: 0 });
+  db.exec(`DELETE FROM inventory_assets;
+    INSERT INTO inventory_assets(uid,kind,category_id,name,created_at,updated_at)
+      VALUES('next','equipment',1,'Next',0,0)`);
+  expect(db.prepare('SELECT id FROM inventory_assets').get()).toEqual({ id: 3 });
+  database.close();
+});

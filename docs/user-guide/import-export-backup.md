@@ -41,11 +41,17 @@ skipped. A file that cannot be saved completely changes nothing. Imported text i
 
 Files with runbooks use format version 10, which older releases refuse; files without them are unchanged.
 
+### Inventory
+
+The [physical inventory](inventory.md) is left out unless you turn on **Include the physical inventory**. That file
+holds serial numbers, prices, notes, locations and network addresses; see
+[Backup and transfer](inventory.md#backup-and-transfer).
+
 ### Uploaded icons
 
 A card with an icon from your [library](appearance.md#icon-library) is exported as `upload-sha256:` followed by the
 fingerprint of the picture, never by its id. Importing links it to an icon with that very picture; without one the card
-shows its initial and the preview warns. Such files use format version 11, which older releases refuse. The pictures
+shows its initial and the preview warns. Such files use format version 12, which older releases refuse. The pictures
 themselves travel only in the database backup.
 
 ## Import

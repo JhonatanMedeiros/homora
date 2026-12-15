@@ -135,6 +135,11 @@ export function registerMcpCapabilitiesTool(
           scopes: ['knowledge:read', 'incidents:read'],
         })),
         { name: 'propose_runbook', scopes: ['knowledge:propose'] },
+        ...['list_inventory', 'get_inventory_item', 'list_inventory_categories'].map((name) => ({
+          name,
+          scopes: ['inventory:read'],
+        })),
+        { name: 'propose_inventory_change', scopes: ['inventory:propose'] },
         { name: 'list_host_suggestions', scopes: ['hosts:read'] },
         ...['list_capacity', 'get_capacity_history'].map((name) => ({
           name,

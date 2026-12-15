@@ -102,8 +102,11 @@ jobs:
       # option only added fonts through apt, whose mirror once took over 7 minutes for them.
       - if: env.E2E == 'true'
         run: pnpm exec playwright install chromium --only-shell
+      # Most of a test is waiting for its own container, so three fit on the runner's four cores.
       - if: env.E2E == 'true'
         run: node scripts/ci/budget.mjs 90 e2e -- pnpm test:e2e
+        env:
+          HOMORA_E2E_WORKERS: 3
       - if: ${{ failure() && env.E2E == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

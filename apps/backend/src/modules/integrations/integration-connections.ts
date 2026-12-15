@@ -97,7 +97,8 @@ export function createIntegrationConnections(
       ? integrationRegistry.prepareInventory(type, context)
       : integrationRegistry.prepare(type, context);
   }
-  function prepareWidgetQuery(
+  /** The context of a read that keeps its session between calls, per connection revision. */
+  function sessionContext(
     type: string,
     data: ConnectionData,
     keys: Credentials,
@@ -111,11 +112,7 @@ export function createIntegrationConnections(
       transport = createIntegrationTransport(data, keys, 'error', undefined, auth);
       if (auth) sessionTransports.set(id, { revision, transport });
     }
-    return integrationRegistry.prepareWidgetQuery(type, {
-      publicConfig: data,
-      credentials: keys,
-      transport,
-    });
+    return { publicConfig: data, credentials: keys, transport };
   }
   const parseData = parseConnectionData;
   const publicRow = publicConnection;
@@ -204,6 +201,25 @@ export function createIntegrationConnections(
         .filter((row) => !isHiddenLegacyConnection(row))
         .map((row) => publicRow(row));
     },
+    /**
+     * Connections inventory suggestions can read: host inventories and monitoring hubs that list
+     * their systems. Decided by what an integration declares, not by which one it is.
+     */
+    async suggestionSources() {
+      const listed = await this.listConnections();
+      return listed.flatMap((connection) => {
+        const registration = integrationRegistry.get(connection.type);
+        const kind =
+          registration?.inventoryDomain === 'hosts'
+            ? ('hosts' as const)
+            : registration?.prepareSystems
+              ? ('systems' as const)
+              : null;
+        return kind
+          ? [{ id: connection.id, name: connection.name, provider: connection.type, kind }]
+          : [];
+      });
+    },
     createConnection(input: ConnectionInput) {
       migrateLegacy();
       return save(input);
@@ -249,7 +265,10 @@ export function createIntegrationConnections(
         row.secretRef,
         row.certificateRef,
       ]);
-      const query = prepareWidgetQuery(row.type, data, keys, row.id, revision);
+      const query = integrationRegistry.prepareWidgetQuery(
+        row.type,
+        sessionContext(row.type, data, keys, row.id, revision),
+      );
       const result = await guarded(row, () => query(operation, params));
       const latest = await find(id);
       if (
@@ -282,6 +301,31 @@ export function createIntegrationConnections(
       return cache.collect(
         () => prepareAdapter(row.type, parseData(row), credentials(row), true)(),
         refresh,
+      );
+    },
+    /**
+     * Every system of a monitoring hub, cached for 30 s. Returns null when the connection is missing
+     * and 'unsupported-inventory' when it cannot list systems. Authenticated callers only.
+     */
+    async systemsData(id: number) {
+      migrateLegacy();
+      const row = await find(id);
+      if (!row) return null;
+      if (!integrationRegistry.get(row.type)?.prepareSystems)
+        return 'unsupported-inventory' as const;
+      let cache = inventoryCaches.get(id);
+      if (!cache) {
+        cache = createObservationCache<unknown>(30_000);
+        inventoryCaches.set(id, cache);
+      }
+      const revision = JSON.stringify([row.publicConfig, row.secretRef, row.certificateRef]);
+      return cache.collect(() =>
+        guarded(row, () =>
+          integrationRegistry.prepareSystems(
+            row.type,
+            sessionContext(row.type, parseData(row), credentials(row), row.id, revision),
+          )(),
+        ),
       );
     },
     /**

@@ -1,13 +1,10 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import '@/test-app-chunks';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { App } from './App';
 import { authStatus } from '@/test-api-responses';
-
-// The app downloads its routes on demand: without this, the first test spends its one-second wait
-// for the dashboard on transforming them.
-beforeAll(() => import('@/app-routes'));
 
 afterEach(() => {
   cleanup();

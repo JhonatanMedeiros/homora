@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
 import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
+import { UNDO_INVENTORY } from './inventory-rollback.js';
 
 const TABLES = [
   'knowledge_run_steps',
@@ -35,8 +36,9 @@ beforeEach(() => {
     INSERT INTO agent_identities(id,name,token_hash,scopes,created_at)
       VALUES('a','Agent','hash','["incidents:read"]',1);
     ${UNDO_APPEARANCE}
+    ${UNDO_INVENTORY}
     ${TABLES.map((table) => `DROP TABLE ${table};`).join('\n')}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${1 + APPEARANCE_MIGRATIONS});
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${2 + APPEARANCE_MIGRATIONS});
   `);
   first.close();
 });
@@ -61,7 +63,7 @@ function preserved(db: ReturnType<typeof getSqliteHandle>) {
 it('adds operational memory without changing incidents, updates or agent scopes', () => {
   const upgraded = createDatabase(path);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1 + APPEARANCE_MIGRATIONS);
+  expect(upgraded.migrations.appliedNow).toBe(2 + APPEARANCE_MIGRATIONS);
   preserved(db);
   for (const table of TABLES)
     expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get(), table).toEqual({ n: 0 });

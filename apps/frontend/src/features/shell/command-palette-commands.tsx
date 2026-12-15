@@ -14,7 +14,7 @@ import {
   Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
-import { navItems, navPath } from './app-nav';
+import { navItems, navPath, offered } from './app-nav';
 import { NavShortcutHint } from './nav-shortcut-hint';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
@@ -77,7 +77,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
         <>
           <CommandSeparator />
           <CommandGroup heading={t('palette.navigate')}>
-            {navItems.map((item) => (
+            {offered(navItems).map((item) => (
               <CommandItem
                 key={item.id}
                 value={t(item.label)}

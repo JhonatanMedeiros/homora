@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ISSUE_CODES, MAX_TRANSFER_CHARS, TRANSFER_SOURCES, type ImportPlan } from '@homora/shared';
+import {
+  INVENTORY_NOTICES,
+  ISSUE_CODES,
+  MAX_TRANSFER_CHARS,
+  TRANSFER_SOURCES,
+  type ImportPlan,
+} from '@homora/shared';
 import { shaped } from './common.js';
 import { defineRoute } from './route.js';
 
@@ -41,6 +47,19 @@ export const importPlanSchema = shaped<ImportPlan>()(
       runbooks: z
         .array(z.object({ title: z.string(), status: z.enum(['new', 'duplicate', 'conflict']) }))
         .optional(),
+      inventory: z
+        .object({
+          records: z.array(
+            z.object({
+              uid: z.string(),
+              type: z.enum(['asset', 'diagram']),
+              name: z.string(),
+              status: z.enum(['new', 'existing', 'copy']),
+            }),
+          ),
+          notices: z.array(z.object({ code: z.enum(INVENTORY_NOTICES), name: z.string() })),
+        })
+        .optional(),
       issues: z.array(
         z.object({
           path: z.string(),
@@ -55,6 +74,7 @@ export const importPlanSchema = shaped<ImportPlan>()(
         newWidgets: z.number(),
         newHeartbeats: z.number().optional(),
         newRunbooks: z.number().optional(),
+        newInventory: z.number().optional(),
         duplicates: z.number(),
         errors: z.number(),
         warnings: z.number(),
@@ -71,6 +91,7 @@ const importResult = z.object({
   widgetsCreated: z.number(),
   heartbeatsCreated: z.number().optional(),
   runbooksCreated: z.number().optional(),
+  inventoryCreated: z.number().optional(),
   plan: importPlanSchema,
 });
 export type ImportResult = z.output<typeof importResult>;
@@ -84,7 +105,12 @@ export const configTransfer = {
     access: 'session',
     // Anything but `json` downloads YAML.
     // Runbooks leave only when asked for with `runbooks=true`.
-    query: z.object({ format: z.string().optional(), runbooks: z.string().optional() }),
+    query: z.object({
+      format: z.string().optional(),
+      runbooks: z.string().optional(),
+      // The physical inventory leaves only with `inventory=true`; it holds sensitive fields.
+      inventory: z.string().optional(),
+    }),
     response: null,
   }),
   preview: defineRoute({
@@ -104,6 +130,8 @@ export const configTransfer = {
         // Every new group goes on this page (the page picker of the import dialog).
         pageId: z.number().int().safe().positive().optional(),
         expectedVersion: z.number().int().safe().nonnegative().optional(),
+        // Records of these ids that already exist here are added again as copies.
+        copyInventory: z.array(z.string().max(64)).max(5000).optional(),
         // Conflicting runbooks are added as copies instead of skipped.
         copyRunbooks: z.boolean().optional(),
       })

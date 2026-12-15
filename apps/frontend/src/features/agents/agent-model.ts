@@ -55,7 +55,7 @@ export const SCOPES = [
 export const isWriteScope = (id: string) => id === 'proposals:create' || id.endsWith(':propose');
 
 /** Sensitive enough that no ready-made set includes them. */
-const CHOSEN_BY_HAND = new Set(['agents:read', 'audit:read', 'knowledge:read']);
+const CHOSEN_BY_HAND = new Set(['agents:read', 'audit:read', 'knowledge:read', 'inventory:read']);
 
 /** Ready-made permission sets offered when creating an agent; "custom" lets the user choose. */
 export const PROFILES = {
@@ -146,6 +146,7 @@ const MANAGED_TITLES: Record<string, MessageKey> = {
   'link-type': 'proposal.managed.link-type',
   'service-defaults': 'proposal.managed.service-defaults',
   runbook: 'proposal.managed.runbook',
+  inventory: 'proposal.managed.inventory',
 };
 
 /** Title of a reviewed change of Homora's own settings; unknown kinds read as a generic change. */

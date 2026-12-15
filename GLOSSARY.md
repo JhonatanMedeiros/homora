@@ -21,5 +21,11 @@
 - **Solution**: what a person recorded about a resolved incident: cause, diagnosis, solution and prevention.
 - **Runbook** (pt-BR **Procedimento**): a written procedure with a checklist, saved as revisions. Homora never executes it.
 - **Run**: one pass through a runbook's checklist, pinned to the revision it started with.
+- **Inventory** (pt-BR **Inventário**): the private record of physical equipment and parts. Separate from
+  services and monitors, which an item may link to.
+- **Equipment** and **component**: a standalone item (server, NAS, switch) and a part installed in one (disk, memory).
+  A component not installed anywhere is a **spare**.
+- **Network context** (pt-BR **Rede**): the scope in which recorded addresses are unique.
+- **Diagram**: a hand-drawn view of records and monitors. Its lines state nothing about dependencies or cabling.
 - **Status words**: a monitor is **Online** or **Offline** in English and **No ar** or **Fora do ar** in
   pt-BR. The pt-BR interface does not use "online" or "offline" for monitor or node state.

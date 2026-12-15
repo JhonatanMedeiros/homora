@@ -1,0 +1,128 @@
+---
+description: 'Record your equipment and parts, place them in racks, plan addresses, estimate energy, draw diagrams and print labels.'
+---
+
+# Physical inventory
+
+**Inventory** records the equipment and parts you own: what they are, where they are, what is inside them and what needs
+attention. It works on its own. No integration, Proxmox host or AI agent is needed, and nothing in it changes your
+network or your hardware.
+
+Nothing is created from your existing services or hosts. The list starts empty.
+
+## Records and categories
+
+Select **Add item**. Only a name and a category are required. Everything else is optional: manufacturer, model, serial
+number, asset tag, supplier, purchase date and amount, warranty, location, notes and specifications.
+
+- An empty amount means unknown; `0` means it was free.
+- Homora warns when another record has the same serial number, asset tag, or name and model. It never merges records.
+- **Duplicate** copies the category, manufacturer, model and specifications, not what identifies one unit.
+- The starter categories are server, mini PC, NAS, networking equipment and UPS for equipment, and disk, memory and
+  expansion card for parts. You can add categories with their own specification fields. A category can be deleted only
+  when nothing uses it.
+
+The list searches name, manufacturer, model, tag and serial number, and filters by kind, installation, warranty,
+maintenance review, monitoring link and archive.
+
+## Installed parts and maintenance
+
+On an item, **Install a part** moves a spare into it on the date you choose. **Replace** puts a spare in the old part's
+slot and returns the old part to stock, and **Move** takes a part to another item. Both records keep their installation
+history.
+
+**Record intervention** writes what was done, on which date and which parts were replaced. **Schedule review** sets the
+next one. Homora lists due and overdue reviews in Inventory but sends no reminders.
+
+## Archive, retire and delete
+
+- **Retire** keeps the item listed as no longer in use.
+- **Archive** takes it out of the lists and keeps its history. Its rack units, place in another item and IP addresses are
+  released, as the confirmation shows. Parts installed in it stay in it. **Restore** offers to take back what is still
+  free; nothing is reclaimed on its own.
+- **Delete permanently** cannot be undone. Installed parts must be removed first. Histories that named the item keep its
+  name without a link, diagrams show it as missing and printed labels stop working.
+
+## Locations and racks
+
+**Locations** are nested places such as home, office or cabinet. **Racks** have 1 to 100 units. Place equipment by unit
+number, drag it, or focus its handle and use the arrow keys. Homora refuses overlapping positions and shows the free
+runs and the largest contiguous space. Equipment does not need a rack.
+
+## Monitoring and suggestions
+
+On an item, **Link monitors** associates services and probes with it. One of them can be the availability indicator. A
+service being down does not by itself mean the hardware failed, and an old reading is labeled as outdated. The association shows from the other side too: a service page and the
+**Probes** list name the equipment.
+
+**Suggestions** reads your Proxmox and Beszel connections, when you have any. Nothing is saved until you confirm it, and
+adding something requires confirming that it is physical equipment: a virtual machine or a monitored system is not proof
+of hardware. A suggestion never overwrites what you typed unless you tick the value.
+
+Limitations: a source that stops listing something is shown while the suggestions are read, but no "missing" state is
+stored. Real Proxmox and Beszel installations were not used to validate this; synthetic data was.
+
+## Address plan
+
+**Network** records contexts, VLANs, IPv4 and IPv6 subnets and reserved or assigned addresses. An address is unique
+inside its network context, so the same range can exist in two contexts. It is a record of your plan: Homora never probes
+addresses, configures DHCP or changes monitors. A range with nothing recorded is not proof that it is free.
+
+## Energy
+
+**Energy** estimates consumption from the watts and daily hours you enter, each applied from its date, and prices it with
+the rate in force on each day.
+
+- There is one rate per currency for the whole installation, with a history of effective dates.
+- Days without figures add nothing and are listed. Unknown is not zero.
+- A part is not added on top of a device that has its own figures.
+- **Add meter reading** records what you read on a watt meter. It is labeled **Measured**, shown apart and does not
+  change the estimate.
+- An item retired and later restored counts the retired interval as if it had been in use.
+
+## Diagrams
+
+**Diagrams** is a free drawing of equipment, services, probes, notes and groups. You draw the lines: they change no
+dependency, rack position or address. Only the status labels come from monitors. Arrow keys move a focused element and
+Delete removes it from the drawing; undo and redo are available, and the elements and lines are also listed as text.
+
+## Labels
+
+**Print label** on an item, or **Print labels** on the list, produces QR codes that open the record after signing in. The
+code holds the address of your Homora and an opaque reference, with no name, serial number or other detail.
+
+Open Homora by the address other devices use before printing: a `localhost` address only works on that computer. **Print
+the labels again** if the address of Homora changes, if you move to another installation by importing a portable file as
+a copy (records get new references), or after deleting and recreating a record. Restoring a database backup keeps the
+references.
+
+## CSV import
+
+**Import CSV** reads a header row and up to 500 rows (512 KB). Download the template, map the columns and preview: each
+row is new, a possible duplicate or needs fixing. Nothing is written while a row has errors, duplicates are created only
+if you ask, and the import is all or nothing. Custom specification fields are not imported.
+
+## Backup and transfer
+
+A [database backup](import-export-backup.md#backup-and-restore) holds the whole inventory and is the way to recover it.
+
+The configuration export can also carry it: turn on **Include the physical inventory**. That file holds serial numbers,
+asset tags, suppliers, prices, notes, locations and network addresses, so share it with care. On import, records already
+present are left as they are, monitors are linked only when name and address both match (probes are never bound on their
+own), and external sources have to be connected again. An inventory too large for the 1 MB file limit cannot be exported
+this way.
+
+Files with an inventory use format version 11, which older releases refuse; files without one are unchanged.
+
+## Upgrade and rollback
+
+The upgrade only adds tables; your cards, settings and history are kept. As with any upgrade,
+[back up the database and its keys first](import-export-backup.md#backup-and-restore). To go back, restore that backup
+and run the previous image with it: the older version does not understand the upgraded database, and what you recorded
+after the backup is lost.
+
+## Agents and privacy
+
+Agents have no access unless you grant `inventory:read` or `inventory:propose`, and even then they see a short summary
+and cannot change anything without your approval. See [Agents and MCP](agents-and-mcp.md#physical-inventory). The
+inventory is not shown on the public status page or to the phone, watch or TV screens.

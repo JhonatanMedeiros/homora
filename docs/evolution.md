@@ -779,11 +779,21 @@ and adding, switching, renaming and removing servers worked. Not verified: a Pro
 real Docker engine, the look of the new screens (the test image takes no screenshots), opening the
 release page, widgets and the watch after changing servers, physical devices and screen readers.
 
+### Physical inventory (issues #516 to #519 and #540)
+
+- Records, categories, installed parts, maintenance, archive and deletion; locations and the Rack Designer (#517);
+  monitor links and reviewed Proxmox and Beszel suggestions; the manual address plan (#518); energy estimates, rates and
+  meter readings (#519); the diagram canvas (#540); QR labels, CSV import, opt-in portable transfer; limited MCP reads
+  and reviewed proposals. See [the guide](user-guide/inventory.md) and [ADR 0056](decisions/0056-physical-inventory.md).
+- Validated with migration upgrade, route, MCP and interface tests and the end-to-end suite against the built image.
+  Not verified: real Proxmox or Beszel installations, scanning a printed label with a physical camera, a physical
+  printer, screen readers, and very large inventories.
+
 ### Personalization (issues #502 to #507)
 
 - Theme Studio, a local theme catalog with safe files and reviewed CSS, per-page looks, scheduled wallpapers, a local
   icon library and the status grid and table layouts, in the responsive web and TV Mode. See [ADR
-  0056](decisions/0056-personalization.md). Native apps are unchanged.
+  0057](decisions/0057-personalization.md). Native apps are unchanged.
 - Validated with migration and backup tests, backend and frontend tests, the end-to-end suite against the built image
   and a browser check with synthetic data. Not verified: a physical TV or phone, other browsers, screen readers and
   weather rules against a live provider.

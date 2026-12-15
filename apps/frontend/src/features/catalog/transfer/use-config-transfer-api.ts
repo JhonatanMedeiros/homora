@@ -16,6 +16,7 @@ function apply(input: {
   pageId?: number;
   expectedVersion: number;
   copyRunbooks?: boolean;
+  copyInventory?: string[];
 }) {
   return api.request(configTransfer.apply, { body: input });
 }

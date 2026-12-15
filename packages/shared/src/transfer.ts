@@ -48,12 +48,34 @@ export const ISSUE_CODES = [
   'runbook-conflict',
   'runbook-monitor-unresolved',
   'runbook-reference-unresolved',
+  'inventory-invalid',
 ] as const;
 export type IssueCode = (typeof ISSUE_CODES)[number];
 
 export type ImportIssue = { path: string; code: IssueCode; severity: 'error' | 'warning' };
 
+/** Why something of an inventory section is not added as the file says. */
+export const INVENTORY_NOTICES = [
+  'reused',
+  'not-added',
+  'monitor-missing',
+  'source-reconnect',
+  'possible-duplicate',
+] as const;
+export type InventoryNoticeCode = (typeof INVENTORY_NOTICES)[number];
+
+export type InventoryImportReport = {
+  records: {
+    uid: string;
+    type: 'asset' | 'diagram';
+    name: string;
+    status: 'new' | 'existing' | 'copy';
+  }[];
+  notices: { code: InventoryNoticeCode; name: string }[];
+};
+
 export type ImportPlan = {
+  inventory?: InventoryImportReport;
   /** `conflict`: a runbook with that id or title says something else; nothing is overwritten. */
   runbooks?: { title: string; status: 'new' | 'duplicate' | 'conflict' }[];
   heartbeats?: { name: string; status: 'new' | 'duplicate' }[];
@@ -72,6 +94,7 @@ export type ImportPlan = {
   summary: {
     newHeartbeats?: number;
     newRunbooks?: number;
+    newInventory?: number;
     newGroups: number;
     newPages: number;
     newServices: number;

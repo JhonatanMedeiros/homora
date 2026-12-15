@@ -77,6 +77,25 @@ Um incidente inexistente retorna um erro da ferramenta com `{ "code": "not-found
 
 [Leia o guia completo de MCP em inglês](/user-guide/agents-and-mcp) e o [inventário de capacidades em inglês](/agent-capabilities).
 
+## Inventário físico
+
+`inventory:read` e `inventory:propose` são opcionais: tokens existentes não ganham nenhum dos dois, nenhum perfil pronto
+inclui a leitura, e um agente não pode concedê-los por proposta.
+
+`list_inventory` e `get_inventory_item` retornam uma referência opaca, o tipo, o nome, a categoria, o fabricante, o
+modelo, o ciclo de vida e quais peças estão instaladas em quê. `availability` só aparece quando o registro tem um monitor
+principal e o token também pode lê-lo (`services:read` para um card de serviço, `probes:read` para um monitor avulso).
+Locais, posições no rack, endereços IP e MAC, números de série, etiquetas, fornecedores, valores de compra e de energia,
+anotações, especificações e identificadores de origem nunca são retornados, e a busca considera apenas nome, fabricante e
+modelo, de modo que um filtro também não os revela. Registros arquivados ficam de fora.
+
+`propose_inventory_change` sugere um registro novo, novos campos básicos (somente os ciclos `planned`, `active` ou
+`repair`) ou um vínculo com um monitor existente. Nada muda até você aprovar; a revisão mostra cada campo antes e depois.
+A aprovação é recusada se o registro mudou nesse meio-tempo, se o agente foi revogado ou perdeu um escopo, ou se a
+proposta já foi decidida. Agentes não arquivam, excluem, importam, posicionam equipamentos em racks, gerenciam endereços
+nem tocam em infraestrutura real. A auditoria registra quem agiu, a ação, a referência do registro e o resultado, sem
+valores dos campos.
+
 ## Conhecimento e procedimentos
 
 `knowledge:read` é tudo ou nada: o agente lê **todas** as soluções, procedimentos, revisões e anotações de execução,

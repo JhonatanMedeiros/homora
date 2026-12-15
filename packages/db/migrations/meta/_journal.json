@@ -474,29 +474,15 @@
     {
       "idx": 67,
       "version": "6",
-      "when": 1797254751881,
-      "tag": "0067_ordinary_nova",
+      "when": 1797251941846,
+      "tag": "0067_zippy_carnage",
       "breakpoints": true
     },
     {
       "idx": 68,
       "version": "6",
-      "when": 1797254774688,
-      "tag": "0068_tan_iron_fist",
-      "breakpoints": true
-    },
-    {
-      "idx": 69,
-      "version": "6",
-      "when": 1797255876794,
-      "tag": "0069_broad_salo",
-      "breakpoints": true
-    },
-    {
-      "idx": 70,
-      "version": "6",
-      "when": 1797269568174,
-      "tag": "0070_old_trauma",
+      "when": 1797355109832,
+      "tag": "0068_mute_kronos",
       "breakpoints": true
     }
   ]
