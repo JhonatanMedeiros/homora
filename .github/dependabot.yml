@@ -12,6 +12,11 @@ updates:
         update-types:
           - minor
           - patch
+    # @better-auth/passkey still depends on @simplewebauthn/server 13.x, so the browser
+    # library must stay on 13.x until better-auth moves to the 14.x line.
+    ignore:
+      - dependency-name: '@simplewebauthn/browser'
+        versions: ['>= 14']
   - package-ecosystem: docker
     directory: /
     commit-message:
