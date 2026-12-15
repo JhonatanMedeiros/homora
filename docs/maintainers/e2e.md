@@ -62,7 +62,8 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 ## What is covered, and what is not
 
 Covered: first access and sign-in, persistence across reloads and a restart, export and import into an
-empty instance, a service going online and then offline, a documented failure being recalled and its
+empty instance, a service going online and then offline, a public service held while its connectivity
+reference is down, a documented failure being recalled and its
 runbook resumed when it happens again (with nothing of it on the public status page), the security
 headers on every kind of response, and TV Mode: a saved profile that paginates and rotates, a manual
 incident and its recovery, a lost connection, privacy exclusions and an expired session. That test
