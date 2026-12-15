@@ -56,6 +56,42 @@ it('shares only current observations and treats stale, changed or malformed data
   }
 });
 
+it('stores a failure held because Homora is offline', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`${CARD_SCHEMA}
+    CREATE TABLE service_observations(service_id INTEGER PRIMARY KEY,signature TEXT,observation TEXT);
+    CREATE TABLE service_observation_history(id INTEGER PRIMARY KEY,service_id INTEGER,signature TEXT,observed_at INTEGER,observation TEXT,UNIQUE(service_id,observed_at,signature));
+    INSERT INTO service_cards(id,url,allow_private,check_type,check_interval) VALUES(1,'https://example.test',0,'http',30);`);
+  try {
+    const store = createObservationStore(db);
+    const now = Date.parse('2026-11-11T00:00:00.000Z');
+    const service = {
+      id: 1,
+      name: 'Example',
+      url: 'https://example.test',
+      category: 'Home',
+      description: '',
+      icon: '',
+      position: 0,
+      allowPrivate: false,
+      checkType: 'http' as const,
+      checkInterval: 30,
+    };
+    store.publish([service], {
+      1: {
+        status: 'unknown',
+        lastAttempt: new Date(now).toISOString(),
+        reason: 'connectivity-lost',
+        httpStatus: null,
+        latencyMs: null,
+      },
+    });
+    expect(store.list(now)[0]).toMatchObject({ status: 'unknown', reason: 'connectivity-lost' });
+  } finally {
+    db.close();
+  }
+});
+
 it('retains unique observations for thirty days and filters the requested window', () => {
   const db = new DatabaseSync(':memory:');
   db.exec(`${CARD_SCHEMA}
