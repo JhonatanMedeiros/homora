@@ -26,6 +26,14 @@ A imagem reúne interface e backend; o agente remoto de descoberta Docker é opc
 
 O acesso pela própria máquina é o cenário padrão. HTTP de outros dispositivos não é suportado. Para acesso por outros dispositivos na rede privada, use um proxy reverso HTTPS e configure as origens e proxies confiáveis conforme o [guia completo em inglês](/user-guide/deployment). O proxy não deve remover nem substituir os cabeçalhos de segurança do Homora (`X-Frame-Options`, `Content-Security-Policy`, `X-Content-Type-Options` e `Referrer-Policy`), que impedem outros sites de carregar o Homora dentro de um frame. Esse arranjo foi validado uma vez com nginx local e certificado próprio; não torna a exposição pública segura.
 
+A imagem combinada configura `HOMORA_TRUST_PROXY=127.0.0.1` para o nginx incluído, que substitui
+`X-Forwarded-For`; o backend escuta apenas no loopback do contêiner. Em um backend separado,
+`HOMORA_TRUST_PROXY` aceita uma lista de IPs e redes CIDR de proxies separados por vírgulas (por exemplo,
+`127.0.0.1,10.0.0.0/8`). Ausente, vazio ou `false` ignora endereços encaminhados. `true` confia em todos
+os clientes por compatibilidade e permite que qualquer cliente escolha seu endereço se alcançar o backend.
+Prefira uma lista explícita de proxies confiáveis e garanta que eles definam `X-Forwarded-For` com segurança.
+`HOMORA_TRUSTED_PROXY` configura separadamente o proxy externo confiável pelo nginx da imagem combinada.
+
 ## Atualizar
 
 1. Faça e teste um [backup](import-export-backup.md).

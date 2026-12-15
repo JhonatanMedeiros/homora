@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { isValidTrustedProxy } from '@homora/utils/node';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
@@ -89,8 +90,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   const oidc = parseOidcConfig(env, { webPort, allowedOrigins });
   // Needed even without variables: a provider can be configured in the interface.
   const oidcRedirectOrigin = resolveOidcRedirectOrigin(env, { webPort, allowedOrigins });
-  if (!['true', 'false', undefined, ''].includes(env.HOMORA_TRUST_PROXY))
-    throw new Error('HOMORA_TRUST_PROXY must be true or false.');
+  const proxyValue = env.HOMORA_TRUST_PROXY;
+  let trustProxy: boolean | string[] = false;
+  if (proxyValue === 'true') trustProxy = true;
+  else if (proxyValue !== undefined && proxyValue !== '' && proxyValue !== 'false') {
+    trustProxy = proxyValue.split(',').map((value) => value.trim());
+    if (trustProxy.some((value) => !isValidTrustedProxy(value)))
+      throw new Error(
+        'HOMORA_TRUST_PROXY must be true, false, or a comma-separated list of IP addresses or CIDRs.',
+      );
+  }
   if (!['true', 'false', undefined, ''].includes(env.HOMORA_ALERT_RESTORE_MODE))
     throw new Error('HOMORA_ALERT_RESTORE_MODE must be true or false.');
   const sessionSecret = env.HOMORA_SESSION_SECRET || undefined;
@@ -106,7 +115,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     oidc,
     oidcRedirectOrigin,
     sessionSecret,
-    trustProxy: env.HOMORA_TRUST_PROXY === 'true',
+    trustProxy,
     alertRestoreMode: env.HOMORA_ALERT_RESTORE_MODE === 'true',
     alertRetention: alertRetention(env),
     developmentMocks: env.HOMORA_DEV_MOCKS === 'true',

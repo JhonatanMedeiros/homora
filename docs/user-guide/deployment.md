@@ -90,8 +90,12 @@ HOMORA_VERSION=<version> docker compose -f compose.release.yml up -d
 6. Let Homora's security headers through (`X-Frame-Options`, `Content-Security-Policy`, `X-Content-Type-Options`,
    `Referrer-Policy`): do not remove or overwrite them in the proxy. They stop other sites from loading Homora in a frame.
 
-The combined image runs the backend with `HOMORA_TRUST_PROXY=true` behind its bundled nginx, which overwrites
-`X-Forwarded-For`; the backend is bound to container loopback so other containers cannot bypass it. For logs and
+The combined image sets `HOMORA_TRUST_PROXY=127.0.0.1` for its bundled nginx, which overwrites
+`X-Forwarded-For`; the backend is bound to container loopback so other containers cannot bypass it.
+For a separately deployed backend, `HOMORA_TRUST_PROXY` accepts a comma-separated list of proxy IP addresses
+and CIDR ranges (for example `127.0.0.1,10.0.0.0/8`). Unset, empty or `false` ignores forwarded addresses.
+`true` trusts every peer for compatibility and lets any client choose its address if the backend is reachable;
+prefer an explicit list of trusted proxies, and ensure they safely set `X-Forwarded-For`. For logs and
 `/api/health`, see [Logs and health checks](logs.md).
 
 ## Upgrade

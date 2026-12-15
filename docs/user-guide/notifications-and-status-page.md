@@ -196,7 +196,7 @@ preview of exactly what visitors will see. Changes are recorded in the activity 
 
 ### Behind a proxy or gateway
 
-- The per-client limit needs the real client address. Keep `HOMORA_TRUST_PROXY=true` behind a proxy that overwrites
+- The per-client limit needs the real client address. Configure trusted proxy addresses and ensure the proxy safely sets
   `X-Forwarded-For` (see [Deployment](deployment.md#deployment-scenarios)), or every visitor shares one limit.
 - Behind Cloudflare Access or a similar gateway, `/status` and `/api/public/status` need a separate hostname or a bypass
   policy, or visitors are still asked to sign in.

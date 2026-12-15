@@ -1,4 +1,5 @@
 import { X509Certificate } from 'node:crypto';
+export { isValidTrustedProxy } from '../src/trusted-proxy.mjs';
 
 const PEM_CERTIFICATE =
   /^\s*-----BEGIN CERTIFICATE-----[\r\n]+[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----\s*$/;
