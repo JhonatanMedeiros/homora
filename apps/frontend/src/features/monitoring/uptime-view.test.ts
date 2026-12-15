@@ -39,6 +39,7 @@ describe('reasonText', () => {
     expect(reasonText('unexpected-status', 301)).toBe('HTTP 301 inesperado');
     expect(reasonText('not-found', 404)).toBe('HTTP 404');
     expect(reasonText('something-new')).toBe('Falhou');
+    expect(reasonText('connectivity-lost')).toBe('Não verificado: o Homora está offline');
   });
 });
 
@@ -86,6 +87,25 @@ describe('describeStatus with alert settings', () => {
     );
     expect(view.note).toMatch(/502.* · fora do ar desde .* \(27 min\)/);
     expect(view.failing).toBe(true);
+  });
+  it('reads a held failure as unknown, not as an outage', () => {
+    const view = describeStatus(
+      {
+        status: 'unknown',
+        lastAttempt: '2026-11-12T20:57:00Z',
+        reason: 'connectivity-lost',
+        httpStatus: null,
+      },
+      false,
+    );
+    expect(view).toMatchObject({
+      state: 'unknown',
+      label: 'Não verificado',
+      failing: false,
+    });
+    expect(view.note).toBe(
+      'O Homora está offline. Isto não é uma indisponibilidade e não altera o tempo no ar.',
+    );
   });
 });
 

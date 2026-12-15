@@ -83,6 +83,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'status.available': 'No ar',
   'status.unavailable': 'Fora do ar',
   'status.unknown': 'Sem informação',
+  'status.connectivityLost': 'Não verificado',
+  'card.note.connectivityLost':
+    'O Homora está offline. Isto não é uma indisponibilidade e não altera o tempo no ar.',
   'status.blocked': 'Sem monitoramento',
   'status.unmeasured': 'Sem medição',
   'card.note.unmeasured': 'O monitoramento não consegue medir agora',

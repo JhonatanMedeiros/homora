@@ -101,6 +101,15 @@ it('restricts operational reads and returns only approved fields', async () => {
       activeMaintenance: 1,
       openIncidents: 0,
     });
+    const listedProbes = JSON.parse(responseText(await reader.callTool({ name: 'list_probes' })));
+    expect(listedProbes).toEqual([
+      expect.objectContaining({ id: 1, name: 'Probe', connectivityReference: false }),
+    ]);
+    db.prepare('UPDATE monitors SET connectivity_reference=1 WHERE id=1').run();
+    expect(
+      JSON.parse(responseText(await reader.callTool({ name: 'list_probes' })))[0]
+        .connectivityReference,
+    ).toBe(true);
     const channels = JSON.parse(
       responseText(await reader.callTool({ name: 'list_notification_channels' })),
     );

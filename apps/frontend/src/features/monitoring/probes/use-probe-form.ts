@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import type { CheckType, ProbeInput } from '@homora/shared';
+import type { CheckType } from '@homora/shared';
 import { t } from '@/i18n';
-import type { ProbeDraft } from './probe-model';
+import type { ProbeDraft, ProbeSave } from './probe-model';
 
 export type ProbeFormValues = {
   name: string;
@@ -12,12 +12,13 @@ export type ProbeFormValues = {
   match: string;
   allowPrivate: boolean;
   isPublic: boolean;
+  connectivityReference: boolean;
 };
 
 /** The values being edited for a probe, and saving them. */
 export function useProbeForm(
   draft: ProbeDraft,
-  onSave: (id: number | null, input: ProbeInput, isPublic: boolean) => Promise<void>,
+  onSave: (id: number | null, input: ProbeSave, isPublic: boolean) => Promise<void>,
 ) {
   const [values, setValues] = useState<ProbeFormValues>({
     name: draft.name,
@@ -28,6 +29,7 @@ export function useProbeForm(
     match: draft.checkMatch ?? '',
     allowPrivate: draft.allowPrivate === true,
     isPublic: draft.isPublic === true,
+    connectivityReference: draft.connectivityReference === true,
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -41,20 +43,19 @@ export function useProbeForm(
     const usesStatus = checkType === 'http' || bodyCheck;
     setSaving(true);
     setError('');
+    const input: ProbeSave = {
+      name,
+      address,
+      checkType,
+      checkInterval: interval.trim() ? Number(interval) : null,
+      expectedStatus: usesStatus && expectedStatus.trim() ? expectedStatus.trim() : null,
+      checkMatch: bodyCheck && match.trim() ? match.trim() : null,
+      allowPrivate,
+    };
+    // An agent-fed probe cannot be a reference. Omitting the flag leaves the stored value.
+    if (!draft.agent) input.connectivityReference = values.connectivityReference;
     try {
-      await onSave(
-        draft.id ?? null,
-        {
-          name,
-          address,
-          checkType,
-          checkInterval: interval.trim() ? Number(interval) : null,
-          expectedStatus: usesStatus && expectedStatus.trim() ? expectedStatus.trim() : null,
-          checkMatch: bodyCheck && match.trim() ? match.trim() : null,
-          allowPrivate,
-        },
-        values.isPublic,
-      );
+      await onSave(draft.id ?? null, input, values.isPublic);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : t('probes.saveFailed'));
       setSaving(false);

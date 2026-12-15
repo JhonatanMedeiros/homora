@@ -23,6 +23,11 @@ export const restMonitor = z
   })
   .meta({ id: 'Monitor' });
 
+/** A probe row. The reference flag is not on service rows. */
+export const restProbe = restMonitor
+  .extend({ connectivityReference: z.boolean() })
+  .meta({ id: 'RestProbe' });
+
 export const restIncident = z
   .object({
     id: z.number().int(),
@@ -83,7 +88,7 @@ export const restV1 = {
     method: 'GET',
     path: '/api/v1/probes',
     access: 'agent-rest',
-    response: z.object({ probes: z.array(restMonitor) }).meta({ id: 'Probes' }),
+    response: z.object({ probes: z.array(restProbe) }).meta({ id: 'Probes' }),
     errors,
     docs: { description: 'Requires probes:read.' },
   }),
@@ -119,7 +124,7 @@ export const restV1 = {
 
 export const REST_V1_INFO = {
   title: 'Homora read-only API',
-  version: '1.0.0',
+  version: '1.1.0',
   description:
     'Read-only local API. Additions raise the minor version; incompatible changes require v2.',
 } as const;

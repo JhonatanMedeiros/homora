@@ -22,7 +22,9 @@ import {
 } from '@homora/ui/empty';
 import { FormError } from '@/components/form-error';
 import { PageHeader } from '@/components/page-header';
+import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
 import { t } from '@/i18n';
+import type { FailureReading } from '@/features/monitoring/connectivity-hint';
 import { probeTemplates, type ProbeDraft } from './probe-model';
 
 /** The button that starts a new probe. */
@@ -35,7 +37,19 @@ export function AddProbeButton({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-export function ProbesHeader({ actions, failed }: { actions?: ReactNode; failed: boolean }) {
+export function ProbesHeader({
+  actions,
+  failed,
+  statuses,
+  probes,
+  onChooseReference,
+}: {
+  actions?: ReactNode;
+  failed: boolean;
+  statuses: Record<number, FailureReading | undefined>;
+  probes: readonly { connectivityReference?: boolean; agent?: unknown }[] | null;
+  onChooseReference: () => void;
+}) {
   return (
     <>
       <PageHeader
@@ -44,6 +58,7 @@ export function ProbesHeader({ actions, failed }: { actions?: ReactNode; failed:
         actions={actions}
       />
       <FormError>{failed ? t('probes.loadFailed') : ''}</FormError>
+      <ConnectivityReferenceHint statuses={statuses} probes={probes} onChoose={onChooseReference} />
     </>
   );
 }

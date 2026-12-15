@@ -37,7 +37,7 @@ function CheckRow({ check, monitor }: { check: Check; monitor: ServiceDetailView
           : `${formatNumber(Math.round(check.latencyMs))} ms`}
       </TableCell>
       <TableCell className="font-mono text-muted-foreground">
-        {check.status === 'unavailable'
+        {check.status === 'unavailable' || check.reason === 'connectivity-lost'
           ? reasonText(check.reason, check.httpStatus)
           : [
               check.httpStatus ? `HTTP ${check.httpStatus}` : null,

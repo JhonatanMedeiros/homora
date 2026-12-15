@@ -96,6 +96,29 @@ Endereços privados exigem autorização explícita no serviço; loopback, link-
 
 Os cartões mostram estados como disponível, indisponível, degradado, manutenção ou aguardando. A ausência de uma observação confiável não é tratada como sucesso. Os detalhes mostram o motivo, a latência e as verificações recentes.
 
+### Quando o próprio Homora fica offline
+
+Marque uma sonda como **referência de conectividade** em **Gerenciar → Sondas**, no interruptor **Usar como referência
+de conectividade**. O Homora não consulta nenhum endereço por conta própria. Sem referência, as verificações, os
+incidentes e os alertas continuam como hoje.
+
+- Uma referência de endereço **público** segura só monitores cujo alvo é público, e só quando toda referência pública
+  está indisponível.
+- Uma referência **privada**, como o roteador, segura todo monitor que o próprio Homora verifica, e só quando toda
+  referência privada está indisponível.
+- Uma referência saudável daquele tipo impede a retenção. Uma referência nunca é retida por outra.
+
+Uma falha retida aparece como **Não verificado: o Homora está offline**. É desconhecida, não uma indisponibilidade:
+não abre incidente, não envia alerta e não muda o tempo no ar. A própria referência alerta normalmente. O histórico
+guarda o motivo. A página pública mostra desconhecido e nunca uma indisponibilidade, sem dizer o motivo.
+
+Quando a maioria das verificações falha do mesmo jeito e não há referência, o início e Sondas apontam para esse
+interruptor.
+
+Nunca são retidos: monitores verificados por um agente remoto, heartbeats, incidentes relatados à mão e medições de
+uma integração. Um heartbeat também não pode ser referência. Ele é por envio, então a perda de conexão não aparece
+como heartbeat perdido até o prazo do próprio heartbeat.
+
 Configure limites de falhas e recuperação para reduzir alertas por oscilações. Os incidentes, o histórico de disponibilidade e as janelas de manutenção ajudam a entender quando houve um problema e por quanto tempo. A manutenção agendada não é uma confirmação de que o serviço funciona.
 
 ![Detalhes de disponibilidade de um serviço](../../screenshots/service-detail.png)

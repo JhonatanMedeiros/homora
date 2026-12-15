@@ -28,6 +28,13 @@ export const en = {
     'Always written as an HTTP address: use http://host for ping and DNS, and http://host:8080 for a TCP port.',
   'probes.field.public': 'Show on the public status page',
   'probes.field.publicHint': 'Listed under Connectivity, without its address.',
+  'probes.field.reference': 'Use as connectivity reference',
+  'probes.field.referenceHint':
+    'When this probe is down, Homora holds failures of the same kind instead of alerting for every service. A public address holds public targets. A private address, such as your router, holds every target Homora checks itself.',
+  'probes.reference.badge': 'Reference',
+  'probes.reference.systemic':
+    'Most checks are failing for the same reason, and no probe is a connectivity reference. A reference holds those alerts when Homora itself is offline.',
+  'probes.reference.choose': 'Choose a reference',
   'probes.save': 'Save probe',
   'probes.saving': 'Saving…',
   'probes.saved': 'Probe saved.',

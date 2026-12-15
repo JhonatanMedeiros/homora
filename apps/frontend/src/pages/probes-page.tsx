@@ -38,7 +38,16 @@ export function ProbesPage({ related }: { related?: (probeId: number) => ReactNo
 
   return (
     <section aria-label={t('probes.title')} className="flex flex-col gap-6">
-      <ProbesHeader actions={probes && probes.length > 0 ? add : undefined} failed={failed} />
+      <ProbesHeader
+        actions={probes && probes.length > 0 ? add : undefined}
+        failed={failed}
+        statuses={statuses}
+        probes={probes}
+        onChooseReference={() => {
+          const target = probes?.find((probe) => probe.agent === null);
+          setDraft(target ?? { name: '', address: '', checkType: 'ping' });
+        }}
+      />
       {probes === null ? (
         !failed && <SectionSkeleton label={t('common.loading')} />
       ) : probes.length === 0 ? (

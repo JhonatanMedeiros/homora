@@ -146,9 +146,11 @@ export function projectView(
       state: stateOf(source, id, blocked, now),
       latencyMs: status?.latencyMs ?? null,
       error:
-        allows(privacy, 'errors') && status?.status === 'unavailable' && status.reason
-          ? { reason: status.reason, httpStatus: status.httpStatus ?? null }
-          : null,
+        status?.reason === 'connectivity-lost'
+          ? { reason: status.reason, httpStatus: null }
+          : allows(privacy, 'errors') && status?.status === 'unavailable' && status.reason
+            ? { reason: status.reason, httpStatus: status.httpStatus ?? null }
+            : null,
     };
   };
 

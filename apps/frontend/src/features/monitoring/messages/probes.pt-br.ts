@@ -29,6 +29,13 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Sempre escrito como endereço HTTP: use http://host para ping e DNS, e http://host:8080 para uma porta TCP.',
   'probes.field.public': 'Mostrar na página pública de status',
   'probes.field.publicHint': 'Aparece em Conectividade, sem o endereço.',
+  'probes.field.reference': 'Usar como referência de conectividade',
+  'probes.field.referenceHint':
+    'Quando esta sonda está fora, o Homora segura as falhas do mesmo tipo em vez de alertar cada serviço. Um endereço público segura alvos públicos. Um endereço privado, como o roteador, segura todo alvo que o próprio Homora verifica.',
+  'probes.reference.badge': 'Referência',
+  'probes.reference.systemic':
+    'A maioria das verificações está falhando pelo mesmo motivo, e nenhuma sonda é uma referência de conectividade. Uma referência segura esses alertas quando o próprio Homora está offline.',
+  'probes.reference.choose': 'Escolher uma referência',
   'probes.save': 'Salvar sonda',
   'probes.saving': 'Salvando…',
   'probes.saved': 'Sonda salva.',

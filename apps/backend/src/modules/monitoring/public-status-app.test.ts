@@ -39,11 +39,16 @@ async function setup() {
   const configuration = createServiceConfiguration(sqlite);
   const store = createObservationStore(sqlite);
   const states: Record<number, ServiceStatus> = {};
-  const observe = (id: number, status: ServiceStatus['status'], at = Date.now()) => {
+  const observe = (
+    id: number,
+    status: ServiceStatus['status'],
+    at = Date.now(),
+    reason?: ServiceStatus['reason'],
+  ) => {
     states[id] = {
       status,
       lastAttempt: new Date(at).toISOString(),
-      reason: status === 'available' ? 'responding' : 'no-response',
+      reason: reason ?? (status === 'available' ? 'responding' : 'no-response'),
       httpStatus: 200,
       latencyMs: 4242,
     };
@@ -109,6 +114,24 @@ describe('public status', () => {
     ]);
     for (const leak of ['secret-note-marker', 'Hidden-one', 'no-response'])
       expect(response.body).not.toContain(leak);
+    await app.close();
+  });
+
+  it('shows a failure held while Homora is offline as unknown, never as an outage', async () => {
+    const { app, create, observe, configure, share } = await setup();
+    const id = await create('Jellyfin');
+    observe(id, 'unknown', Date.now(), 'connectivity-lost');
+    await share(id, true);
+    await configure({ enabled: true });
+    const response = await get(app);
+    const body = response.json<{
+      services: { status: string }[];
+      incidents: unknown[];
+    }>();
+    expect(body.services[0]?.status).toBe('unknown');
+    expect(body.incidents).toEqual([]);
+    expect(response.body).not.toContain('connectivity-lost');
+    expect(response.body).not.toContain('down');
     await app.close();
   });
 

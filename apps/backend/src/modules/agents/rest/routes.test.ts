@@ -32,6 +32,14 @@ it('implements every documented operation and enforces token boundaries and pagi
       })
     ).json().token;
     seed(sqlite);
+    sqlite.prepare('UPDATE monitors SET connectivity_reference=1 WHERE id=2').run();
+    const probes = (await app.inject({ url: '/api/v1/probes', headers: bearer })).json();
+    expect(probes.probes).toEqual([
+      expect.objectContaining({ id: 2, name: 'Probe', connectivityReference: true }),
+    ]);
+    expect(
+      JSON.stringify((await app.inject({ url: '/api/v1/services', headers: bearer })).json()),
+    ).not.toContain('connectivityReference');
     await checkContract(app, bearer);
     await checkBoundaries(app, bearer, cookie, narrow);
     const audit = sqlite

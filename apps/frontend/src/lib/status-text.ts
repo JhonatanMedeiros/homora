@@ -127,6 +127,20 @@ export function describeStatus(
       degraded: slow || reason === 'cert-expiring',
     };
   }
+  if (reason === 'connectivity-lost') {
+    return {
+      state: 'unknown',
+      blocked: false,
+      label: t('status.connectivityLost'),
+      tag: null,
+      meta: status?.lastAttempt
+        ? t('card.lastAttempt', { time: formatTime(status.lastAttempt) })
+        : null,
+      note: t('card.note.connectivityLost'),
+      title: null,
+      failing: false,
+    };
+  }
   if (state === 'unavailable') {
     const note =
       reason === 'unexpected-status' && code !== null && status?.expectedStatus
