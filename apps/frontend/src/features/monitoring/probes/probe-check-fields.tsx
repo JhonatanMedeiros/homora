@@ -126,6 +126,7 @@ export function ProbeCheckFields({
       <Field orientation="horizontal" className="min-h-11 items-start">
         <Switch
           id="probe-reference"
+          className="pointer-coarse:min-h-11 pointer-coarse:min-w-11"
           checked={connectivityReference}
           aria-describedby="probe-reference-hint"
           onCheckedChange={(checked) => onChange({ connectivityReference: checked === true })}
