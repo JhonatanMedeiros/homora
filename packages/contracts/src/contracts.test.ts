@@ -109,6 +109,7 @@ describe('OpenAPI', () => {
         'Monitor',
         'OpenIncident',
         'Probes',
+        'RestProbe',
         'Services',
         'Status',
       ]),
