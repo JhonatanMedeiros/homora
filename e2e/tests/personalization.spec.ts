@@ -212,13 +212,19 @@ test('uploaded pictures and icons: a background rotates and a replaced icon chan
     await page.getByRole('button', { name: 'Display' }).click();
     await page.getByRole('radio', { name: 'Table' }).click();
     await page.keyboard.press('Escape');
+    // Not the menu that was just closed.
+    await expect(page.getByRole('dialog')).toBeHidden();
     const table = page.getByRole('table', { name: 'Services' });
     // The header row and every card of the page.
     await expect(table.getByRole('row')).toHaveCount(43);
+    // From 1280 px a side column shows the details; below it they open in a sheet over the table.
+    await page.setViewportSize({ width: 1100, height: 800 });
     const details = table.getByRole('button', { name: 'Details of Node 40' });
     await details.click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('heading', { name: 'Node 40' })).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
     await expect(details).toBeFocused();
 
     await page.getByRole('button', { name: 'Display' }).click();
