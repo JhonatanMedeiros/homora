@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import '@/test-app-chunks';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
