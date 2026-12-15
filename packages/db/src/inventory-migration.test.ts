@@ -25,9 +25,10 @@ beforeEach(() => {
     INSERT INTO app_settings(key,value) VALUES('public_status_enabled','true');
     INSERT INTO agent_identities(id,name,token_hash,scopes,created_at)
       VALUES('a','Agent','hash','["services:read","hosts:read"]',1);
+    ALTER TABLE monitors DROP COLUMN connectivity_reference;
     ${UNDO_APPEARANCE}
     ${UNDO_INVENTORY}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${1 + APPEARANCE_MIGRATIONS});
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${2 + APPEARANCE_MIGRATIONS});
   `);
   first.close();
 });
@@ -60,8 +61,11 @@ function preserved(db: ReturnType<typeof getSqliteHandle>) {
 it('adds an empty inventory with starter categories and converts nothing that exists', () => {
   const upgraded = createDatabase(path);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1 + APPEARANCE_MIGRATIONS);
+  expect(upgraded.migrations.appliedNow).toBe(2 + APPEARANCE_MIGRATIONS);
   preserved(db);
+  expect(db.prepare('SELECT connectivity_reference FROM monitors').get()).toEqual({
+    connectivity_reference: 0,
+  });
   for (const table of INVENTORY_TABLES)
     expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get(), table).toEqual({
       n: table === 'inventory_categories' ? 8 : 0,
