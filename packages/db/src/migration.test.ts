@@ -1049,6 +1049,7 @@ it('splits cards from monitors keeping every row, id and relation, and lets a pr
         allow_private: 1,
         check_insecure: 0,
         is_public: 1,
+        connectivity_reference: 0,
       },
       {
         id: 9,
@@ -1062,6 +1063,7 @@ it('splits cards from monitors keeping every row, id and relation, and lets a pr
         allow_private: 0,
         check_insecure: 0,
         is_public: 0,
+        connectivity_reference: 0,
       },
     ]);
     expect(rows('SELECT * FROM services ORDER BY id')).toEqual([
