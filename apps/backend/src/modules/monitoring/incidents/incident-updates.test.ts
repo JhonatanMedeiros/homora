@@ -6,7 +6,7 @@ import {
   createIncidentUpdateStore,
   IncidentUpdateError,
   incidentMessageSchema,
-} from './incident-updates.js';
+} from '../incident-updates.js';
 import { createObservationStore } from '../observations.js';
 import { createRollupStore } from '../rollup.js';
 import type { ServiceStatus } from '../monitor.js';

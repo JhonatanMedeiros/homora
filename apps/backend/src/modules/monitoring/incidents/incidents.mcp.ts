@@ -1,7 +1,7 @@
 import { registerMcpTool } from '../../../core/mcp-registry.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { createIncidentUpdateStore } from './incident-updates.js';
+import { createIncidentUpdateStore } from '../incident-updates.js';
 import { investigateIncident } from './incident-investigation.js';
 import { incidentAgentRow } from '../operational/index.js';
 import type { McpToolContext } from '../../agents/index.js';

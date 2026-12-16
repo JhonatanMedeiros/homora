@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { CHECK_TYPES, INCIDENT_PHASES, MAINTENANCE_NOTE_MAX } from '@homora/shared';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
-import { incidentMessageSchema } from './incidents/index.js';
-import { createIncidentUpdateStore } from './incidents/index.js';
+import { incidentMessageSchema } from './incident-update-rows.js';
+import { createIncidentUpdateStore } from './incident-updates.js';
+
 import { createMaintenanceStore } from './maintenance/index.js';
 import { createProbeStore } from './probes/index.js';
 import { setMonitorPublic } from './public-status/index.js';

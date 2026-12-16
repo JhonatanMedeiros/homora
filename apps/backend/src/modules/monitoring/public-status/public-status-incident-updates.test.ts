@@ -1,9 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createIncidentUpdateStore } from '../incidents/incident-updates.js';
+import { createIncidentUpdateStore } from '../incident-updates.js';
 import { createObservationStore } from '../observations.js';
 import { createRollupStore } from '../rollup.js';
-import { type IncidentAudit } from '../incidents/incident-update-rows.js';
+import { type IncidentAudit } from '../incident-update-rows.js';
 import { createPublicStatus } from './public-status.js';
 
 const MIN = 60_000;

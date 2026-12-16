@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { registerMonitoringCoverageRoutes } from './coverage/index.js';
-import { registerIncidentRoutes, type IncidentsModuleDependencies } from './incidents/index.js';
+import { registerIncidentRoutes, type IncidentsModuleDependencies } from './incidents.module.js';
 import { registerServiceMaintenanceRoutes } from './maintenance/index.js';
 import { registerOperationalSummaryRoutes } from './operational/index.js';
 import { createProbeStore } from './probes/index.js';

@@ -20,14 +20,14 @@ export {
 export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore, type IncidentTransition } from './incidents/index.js';
+export { createIncidentUpdateStore } from './incident-updates.js';
 export {
-  createIncidentUpdateStore,
   IncidentUpdateError,
   incidentMessageSchema,
   type IncidentAudit,
   type IncidentAuthor,
   type UpdateInput,
-} from './incidents/index.js';
+} from './incident-update-rows.js';
 export {
   AGENT_SILENT,
   createMeasurementGuard,

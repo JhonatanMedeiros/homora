@@ -2,8 +2,8 @@ import { incidents } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../../core/http/index.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Incident, IncidentUpdate } from '@homora/shared';
-import { IncidentUpdateError, type IncidentAudit } from './incident-update-rows.js';
-import { type createIncidentUpdateStore } from './incident-updates.js';
+import { IncidentUpdateError, type IncidentAudit } from '../incident-update-rows.js';
+import { type createIncidentUpdateStore } from '../incident-updates.js';
 import type { createAuth } from '../../auth/index.js';
 import type { AuditLog } from '../../../core/audit.js';
 
