@@ -106,7 +106,8 @@ export function ReviewQueue({
           const current = entry.key === selectedKey;
           return (
             <li key={entry.key} className="border-b last:border-b-0">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 aria-current={current || undefined}
                 onClick={() => {
@@ -114,6 +115,7 @@ export function ReviewQueue({
                   onPick?.();
                 }}
                 className={cn(
+                  'h-auto p-0 whitespace-normal font-normal',
                   'flex w-full flex-col gap-1 border-l-2 border-transparent px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
                   current && 'border-primary bg-primary/10 hover:bg-primary/10',
                 )}
@@ -124,7 +126,7 @@ export function ReviewQueue({
                   <span className="font-mono tabular-nums">{validity(first, now, true)}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">{agentName(first.author)}</span>
-              </button>
+              </Button>
             </li>
           );
         })}

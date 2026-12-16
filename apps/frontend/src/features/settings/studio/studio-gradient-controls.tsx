@@ -1,3 +1,5 @@
+import { Label } from '@homora/ui/label';
+import { Input } from '@homora/ui/input';
 import type { CustomBackground, ThemeName } from '@homora/shared';
 import { SettingRow } from '@/components/setting-row';
 import { t, type MessageKey } from '@/i18n';
@@ -20,16 +22,16 @@ export function StudioGradientControls({
     <SettingRow key={theme} label={t(`studio.gradient.${theme}` as MessageKey)}>
       <div className="flex gap-4">
         {(['from', 'to'] as const).map((end, index) => (
-          <label key={end} className="flex items-center gap-2 text-sm">
+          <Label key={end} className="flex items-center gap-2 text-sm">
             <span>{t(`studio.gradient.${end}` as MessageKey)}</span>
-            <input
+            <Input
               type="color"
               className="h-11 w-14 cursor-pointer rounded-md border bg-transparent p-1"
               aria-label={`${t(`studio.gradient.${theme}` as MessageKey)}: ${t(`studio.gradient.${end}` as MessageKey)}`}
               value={value[theme][index]}
               onChange={(event) => set(theme, index as 0 | 1, event.target.value)}
             />
-          </label>
+          </Label>
         ))}
       </div>
     </SettingRow>

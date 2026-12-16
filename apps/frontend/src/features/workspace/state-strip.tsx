@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/status-filter-model';
 import { t } from '@/i18n';
@@ -39,14 +40,15 @@ export function StateStrip({
           const muted = filter !== 'all' && count === 0;
           return (
             <li key={filter} className="flex">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => onSelect(filter)}
                 aria-label={t('homeview.states.show', {
                   state: t(`filter.status.${filter}`),
                   count,
                 })}
-                className="flex min-h-14 w-full flex-col justify-center gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="h-auto p-0 whitespace-normal font-normal flex min-h-14 w-full flex-col justify-center gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span
@@ -69,7 +71,7 @@ export function StateStrip({
                 >
                   {count}
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}

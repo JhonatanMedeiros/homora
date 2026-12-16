@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Disclosure } from '@homora/ui/disclosure';
 import { capacity, type ResponseOf } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
@@ -8,14 +8,10 @@ import { RuleEditor } from './capacity-rule';
 
 type Series = ResponseOf<typeof capacity.list>['series'][number];
 function CapacityHistoryPanel({ item }: { item: Series }) {
-  const [open, setOpen] = useState(false);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer py-3 text-sm font-medium">
-        {t('capacitySettings.details')}
-      </summary>
-      {open && <CapacityHistory item={item} />}
-    </details>
+    <Disclosure label={t('capacitySettings.details')}>
+      <CapacityHistory item={item} />
+    </Disclosure>
   );
 }
 

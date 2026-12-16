@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { ExternalLink, Rss } from 'lucide-react';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@homora/ui/empty';
@@ -212,7 +213,7 @@ export function Editor({
         />
       </Field>
       <Field>
-        <label className="flex items-start gap-2.5 text-sm">
+        <Label className="flex items-start gap-2.5 text-sm">
           <Checkbox
             id="rss-feed-allow-private"
             checked={config.allowPrivateNetwork}
@@ -221,7 +222,7 @@ export function Editor({
             }
           />
           <span className="leading-snug">{t('rssWidget.allowPrivateNetwork')}</span>
-        </label>
+        </Label>
         <FieldDescription>{t('rssWidget.allowPrivateNetworkHint')}</FieldDescription>
       </Field>
     </>

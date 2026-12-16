@@ -1,3 +1,4 @@
+import { Disclosure } from '@homora/ui/disclosure';
 import { useEffect, useState } from 'react';
 import { ChartLine } from 'lucide-react';
 import { Field, FieldLabel } from '@homora/ui/field';
@@ -155,14 +156,14 @@ function View({ config }: { config: LatencyHistoryConfig }) {
       </div>
       <p className="text-xs text-muted-foreground">{t('latencyWidget.chartHelp')}</p>
       {hasPoints && (
-        <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('latencyWidget.values')}</summary>
+        <Disclosure className="text-xs text-muted-foreground" label={t('latencyWidget.values')}>
           <ul className="mt-2 max-h-40 overflow-auto">
             {target.points.map((point) => (
               <li key={point.start}>
-                {new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-                  point.start,
-                )}
+                {new Intl.DateTimeFormat(locale, {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                }).format(point.start)}
                 :{' '}
                 {point.p50 === null
                   ? t('latencyWidget.gap')
@@ -170,7 +171,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
               </li>
             ))}
           </ul>
-        </details>
+        </Disclosure>
       )}
     </div>
   );

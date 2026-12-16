@@ -197,16 +197,17 @@ export function SummaryGrid(props: WideProps) {
                 {entry.node}
               </CellBody>
               {editing && (
-                <button
+                <Button
+                  variant="default"
                   type="button"
                   // Keyboard and touch resize from the menu; this corner is for pointers.
                   tabIndex={-1}
                   aria-label={t('summarygrid.resize', { name: entry.title })}
                   onPointerDown={(event) => startResize(event, item)}
-                  className="absolute right-0 bottom-0 grid size-7 cursor-nwse-resize touch-none place-items-center rounded-tl-md bg-primary text-primary-foreground"
+                  className="h-auto p-0 whitespace-normal font-normal absolute right-0 bottom-0 grid size-7 cursor-nwse-resize touch-none place-items-center rounded-tl-md bg-primary text-primary-foreground"
                 >
                   <Scaling aria-hidden="true" className="size-4 rotate-90" />
-                </button>
+                </Button>
               )}
             </li>
           );

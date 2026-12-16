@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Disclosure } from '@homora/ui/disclosure';
 import { Button } from '@homora/ui/button';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
@@ -99,6 +101,13 @@ export function AssetFilters({ filters, categories, locations, onChange, onClear
     ['archived', t('inventory.filter.archived'), [{ value: 'true', label: t('inventory.yes') }]],
   ];
   const active = FILTERS.filter((name) => filters[name]).length;
+  const hasAdvancedFilters = active > (filters.q ? 1 : 0);
+  const [previousHasFilters, setPreviousHasFilters] = useState(hasAdvancedFilters);
+  const [open, setOpen] = useState(hasAdvancedFilters);
+  if (previousHasFilters !== hasAdvancedFilters) {
+    setPreviousHasFilters(hasAdvancedFilters);
+    setOpen(hasAdvancedFilters);
+  }
   return (
     <div role="search" aria-label={t('inventory.search')} className="flex flex-col gap-3">
       <Field>
@@ -111,10 +120,7 @@ export function AssetFilters({ filters, categories, locations, onChange, onClear
           onChange={(event) => onChange('q', event.target.value)}
         />
       </Field>
-      <details open={active > (filters.q ? 1 : 0)}>
-        <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">
-          {t('inventory.filters')}
-        </summary>
+      <Disclosure open={open} onOpenChange={setOpen} label={t('inventory.filters')}>
         <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
           {choices.map(([name, label, options]) => (
             <Choose
@@ -126,7 +132,7 @@ export function AssetFilters({ filters, categories, locations, onChange, onClear
             />
           ))}
         </div>
-      </details>
+      </Disclosure>
       {active > 0 ? (
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={onClear}>
           {t('inventory.filter.clear')}

@@ -30,10 +30,11 @@ export function HomeProbes({ probes, onOpen }: { probes: HomeProbe[]; onOpen: ()
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {probes.map((probe) => (
           <li key={probe.id}>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={onOpen}
-              className="flex min-h-11 w-full items-center gap-2.5 rounded-lg border bg-card px-3 py-2 text-left text-sm hover:bg-accent/50"
+              className="h-auto p-0 whitespace-normal font-normal flex min-h-11 w-full items-center gap-2.5 rounded-lg border bg-card px-3 py-2 text-left text-sm hover:bg-accent/50"
             >
               <span
                 aria-hidden="true"
@@ -44,7 +45,7 @@ export function HomeProbes({ probes, onOpen }: { probes: HomeProbe[]; onOpen: ()
                 {probe.label}
                 {probe.meta && <span className="font-mono tabular-nums"> · {probe.meta}</span>}
               </span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

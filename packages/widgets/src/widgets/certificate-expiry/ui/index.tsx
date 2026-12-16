@@ -155,7 +155,7 @@ function Editor({
       <legend className="text-sm font-medium">{t(`certificate.${key}`)}</legend>
       <p className="text-xs text-muted-foreground">{t('certificate.all')}</p>
       {[...new Set([...options, ...config[key]])].map((name) => (
-        <label key={name} className="flex min-h-9 items-center gap-2 text-sm">
+        <FieldLabel key={name} className="flex min-h-9 items-center gap-2 text-sm">
           <Checkbox
             checked={config[key].includes(name)}
             onCheckedChange={(checked) =>
@@ -167,7 +167,7 @@ function Editor({
             }
           />
           {name}
-        </label>
+        </FieldLabel>
       ))}
     </fieldset>
   );

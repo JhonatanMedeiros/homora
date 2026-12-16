@@ -51,9 +51,14 @@ export function IncidentBanner({ incidents, now }: { incidents: TvIncidentsNow; 
       {sound.blocked && (
         <p className="text-sm text-muted-foreground">
           {t('tv.alert.soundBlocked')}{' '}
-          <button type="button" className="underline" onClick={sound.unblock}>
+          <Button
+            variant="link"
+            type="button"
+            className="h-auto p-0 whitespace-normal font-normal underline"
+            onClick={sound.unblock}
+          >
             {t('tv.alert.enableSound')}
-          </button>
+          </Button>
         </p>
       )}
     </div>

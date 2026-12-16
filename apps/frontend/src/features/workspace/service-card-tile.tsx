@@ -5,7 +5,7 @@ import { ResourceLine } from '@/features/integrations/resource-line';
 import { ServiceUptime } from '@/features/monitoring/service-uptime';
 import { cn } from '@homora/ui/lib/utils';
 import { SERVICE_CARD_LI } from '@/features/workspace/service-card-utils';
-import { ServiceTileFooter } from '@/features/workspace/service-card-footer';
+import { ServiceTileFooter, ServiceTileTags } from '@/features/workspace/service-card-footer';
 import { ServiceTileHeading } from '@/features/workspace/service-card-heading';
 import { ServiceTileNote } from '@/features/workspace/service-card-note';
 import type { ServiceCardLayoutProps } from '@/features/workspace/service-card.types';
@@ -75,27 +75,7 @@ export function ServiceCardTile({
           monitor={monitor}
           onDetails={onDetails}
         />
-        {tags.length > 0 && (
-          <ul aria-label={t('form.tags')} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {tags.map((tag) => (
-              <li key={tag}>
-                {onTag ? (
-                  <button
-                    type="button"
-                    onClick={() => onTag(tag)}
-                    className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground pointer-coarse:py-1.5"
-                  >
-                    {tag}
-                  </button>
-                ) : (
-                  <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                    {tag}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {tags.length > 0 && <ServiceTileTags tags={tags} onTag={onTag} />}
         <ServiceTileFooter service={service} view={view} />
       </Item>
     </li>

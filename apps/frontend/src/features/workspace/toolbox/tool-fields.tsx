@@ -109,9 +109,10 @@ type FileProps = {
 export function ToolFileButton({ id, accept, onPick }: FileProps) {
   return (
     <>
-      <input
+      <Input
         id={id}
         type="file"
+        tabIndex={-1}
         accept={accept}
         className="sr-only"
         onChange={(event) => {
