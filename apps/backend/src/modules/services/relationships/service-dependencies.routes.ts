@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { dependencies as routes } from '@homora/contracts';
-import { errorBody, parseId, registerRoute } from '../../core/http/index.js';
-import type { AuditLog } from '../../core/audit.js';
-import { createSessionAuditor, type createAuth } from '../auth/index.js';
+import { errorBody, parseId, registerRoute } from '../../../core/http/index.js';
+import type { AuditLog } from '../../../core/audit.js';
+import { createSessionAuditor, type createAuth } from '../../auth/index.js';
 import { DependencyError, createServiceDependencies } from './service-dependencies.js';
 
 /** Manual dependencies between cards. Session required; every change is audited. */

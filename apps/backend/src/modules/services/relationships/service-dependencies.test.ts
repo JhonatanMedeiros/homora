@@ -5,12 +5,12 @@ import { expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createTestSession } from '../../test-support/test-auth.js';
-import { createVault } from '../../core/vault.js';
-import { createApp } from '../../app.js';
-import { createMcp } from '../agents/mcp/index.js';
-import { createProposalService } from '../agents/proposals/index.js';
-import { createServiceConfiguration } from './service-configuration.js';
+import { createTestSession } from '../../../test-support/test-auth.js';
+import { createVault } from '../../../core/vault.js';
+import { createApp } from '../../../app.js';
+import { createMcp } from '../../agents/mcp/index.js';
+import { createProposalService } from '../../agents/proposals/index.js';
+import { createServiceConfiguration } from '../service-configuration.js';
 
 it('records, validates and removes manual dependencies, with authorization and audit', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-deps-'));

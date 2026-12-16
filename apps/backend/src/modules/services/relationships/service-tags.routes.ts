@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { services } from '@homora/contracts';
-import { errorBody, registerRoute } from '../../core/http/index.js';
+import { errorBody, registerRoute } from '../../../core/http/index.js';
 import type { TagStore } from './service-tags.js';
 
 export function registerServiceTagRoutes(app: FastifyInstance, tags: TagStore) {

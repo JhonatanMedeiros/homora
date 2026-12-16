@@ -6,7 +6,7 @@ import { services, syncDatabase } from '@homora/db';
 import { createServiceStore } from './service-store.js';
 import { createResourceLinks } from './resource-links.js';
 import { createServiceAttention } from './service-attention.js';
-import { normalizeTags } from './service-tags.js';
+import { normalizeTags } from './relationships/index.js';
 
 const id = z.number().int().safe().positive();
 const name = z.string().trim().min(1).max(40);

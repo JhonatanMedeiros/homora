@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { createTagStore } from './service-tags.js';
-import { CARD_SCHEMA } from '../../test-support/test-card-schema.js';
+import { CARD_SCHEMA } from '../../../test-support/test-card-schema.js';
 
 function setup() {
   const db = new DatabaseSync(':memory:');

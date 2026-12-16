@@ -1,5 +1,5 @@
 import { isIP } from 'node:net';
-import { noopLog, type Log } from '../../core/logger.js';
+import { noopLog, type Log } from '../../../core/logger.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { hostSuggestionDismissals, syncDatabase } from '@homora/db';
 import type { HostLink, Service } from '@homora/shared';
@@ -9,7 +9,7 @@ import {
   type HostInventoryData,
   type GuestType,
 } from '@homora/integrations';
-import { authorizeDestination } from '../../core/network/index.js';
+import { authorizeDestination } from '../../../core/network/index.js';
 
 /** Independent kinds of evidence. A name match is deliberately not one of them. */
 export type EvidenceKind = 'config-address' | 'guest-agent' | 'docker-source';

@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { createDatabase } from '@homora/db';
-import { createTestSession } from '../../test-support/test-auth.js';
-import { createApp } from '../../app.js';
+import { createTestSession } from '../../../test-support/test-auth.js';
+import { createApp } from '../../../app.js';
 
 it('sets, changes, and clears group columns, persisting values in export and import', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-group-columns-'));

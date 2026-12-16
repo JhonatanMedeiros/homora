@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { asc, eq } from 'drizzle-orm';
 import { serviceGroups, syncDatabase } from '@homora/db';
 import { MAX_GROUP_COLUMNS } from '@homora/shared';
-import { defineProposalHandler } from '../../core/proposals-engine.js';
+import { defineProposalHandler } from '../../../core/proposals-engine.js';
 import { renumberGroups } from './group-order.js';
-import { exactMembers } from './services.proposals.js';
+import { exactMembers } from '../services.proposals.js';
 
 const id = z.number().int().safe().positive();
 const name = z.string().trim().min(1).max(40);

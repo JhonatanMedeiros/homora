@@ -1,10 +1,10 @@
 import { hostSuggestions } from '@homora/contracts';
-import { errorBody, registerRoute } from '../../core/http/index.js';
+import { errorBody, registerRoute } from '../../../core/http/index.js';
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { createHostSuggestions } from './host-suggestions.js';
-import type { createIntegrationConnections } from '../integrations/index.js';
-import type { createServiceConfiguration } from './service-configuration.js';
+import type { createIntegrationConnections } from '../../integrations/index.js';
+import type { createServiceConfiguration } from '../service-configuration.js';
 import { developmentHostSuggestions } from '@homora/integrations/backend/development';
 
 /**

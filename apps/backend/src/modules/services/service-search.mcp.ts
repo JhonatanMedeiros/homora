@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { createObservationStore, createProbeStore } from '../monitoring/index.js';
-import { createTagStore } from './service-tags.js';
+import { createTagStore } from './relationships/index.js';
 import type { createServiceConfiguration } from './service-configuration.js';
 import type { McpToolContext } from '../agents/index.js';
 

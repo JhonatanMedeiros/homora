@@ -5,22 +5,22 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createTestSession } from '../../test-support/test-auth.js';
-import { createVault } from '../../core/vault.js';
-import { createApp } from '../../app.js';
-import { createMcp } from '../agents/mcp/index.js';
-import { createIntegrationConnections } from '../integrations/integration-connections.js';
-import { createProposalService } from '../agents/proposals/index.js';
-import { createServiceConfiguration } from './service-configuration.js';
+import { createTestSession } from '../../../test-support/test-auth.js';
+import { createVault } from '../../../core/vault.js';
+import { createApp } from '../../../app.js';
+import { createMcp } from '../../agents/mcp/index.js';
+import { createIntegrationConnections } from '../../integrations/integration-connections.js';
+import { createProposalService } from '../../agents/proposals/index.js';
+import { createServiceConfiguration } from '../service-configuration.js';
 import {
   agentAddresses,
   configAddresses,
   usableAddress,
 } from '@homora/integrations/proxmox/inventory';
 import { cardAddresses, rankSuggestions, type GuestFacts } from './host-suggestions.js';
-import { getAuthorizedResponse } from '../../core/network/index.js';
+import { getAuthorizedResponse } from '../../../core/network/index.js';
 
-vi.mock('../../core/network/network-request.js', () => ({
+vi.mock('../../../core/network/network-request.js', () => ({
   getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
 }));
 
