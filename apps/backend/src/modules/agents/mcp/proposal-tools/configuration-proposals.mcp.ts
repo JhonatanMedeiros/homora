@@ -8,7 +8,7 @@ import {
   summaryLayoutChangeSchema,
   widgetConfigChangeSchema,
   type ConfigurationChange,
-} from '../../proposals/configuration-proposals.js';
+} from '../../proposals/index.js';
 import { discoverySchema } from '../../../discovery/index.js';
 import type { McpToolContext } from '../tool-context.js';
 import { registerMcpTool } from '../../../../core/mcp-registry.js';

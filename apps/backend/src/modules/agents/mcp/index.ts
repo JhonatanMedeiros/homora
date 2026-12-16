@@ -117,3 +117,7 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   registerMcpPrompts(server);
   return server;
 }
+
+export { registerMcpHttp } from './http.js';
+export { parseMcpToolSurface, type McpToolSurface } from './tool-surface.js';
+export type { McpToolContext, McpRuntimeContext } from './tool-context.js';

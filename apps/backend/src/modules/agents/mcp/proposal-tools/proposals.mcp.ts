@@ -19,7 +19,7 @@ import {
   maintenanceChangeSchema,
   serviceTagsChangeSchema,
   publicVisibilityChangeSchema,
-} from '../../proposals/managed-proposals.js';
+} from '../../proposals/index.js';
 import type { McpToolContext } from '../tool-context.js';
 import { extraScopeOf, proposalScopeOf, publishes } from './proposal-scopes.js';
 import { PROPOSAL_SCOPES } from '../identity.js';

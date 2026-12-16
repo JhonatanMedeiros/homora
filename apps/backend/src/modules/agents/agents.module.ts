@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { AuditLog } from '../../core/audit.js';
 import { registerAgentAutoApprovalRoutes } from './agent-auto-approval.routes.js';
 import { registerAgentProposalRoutes } from './agent-proposals.routes.js';
-import { registerMcpHttp } from './mcp/http.js';
+import { registerMcpHttp } from './mcp/index.js';
 import { registerRestRoutes } from './rest/index.js';
 
 type McpHttp = Parameters<typeof registerMcpHttp>;

@@ -9,7 +9,7 @@ import {
   acknowledgementChangeSchema,
   resourceLinkChangeSchema,
   pinChangeSchema,
-} from '../../proposals/managed-proposals.js';
+} from '../../proposals/index.js';
 
 // The MCP SDK publishes an empty inputSchema for z.discriminatedUnion, so tools
 // advertise these flat object schemas for discovery. The strict discriminated
