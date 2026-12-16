@@ -8,7 +8,7 @@ import { api } from '@/lib/api-client';
 import { t } from '@/i18n/index';
 import { FormDialog } from '../form-dialog';
 import { localToday } from '../labels';
-import type { FieldSpec, FieldValues } from './record-fields';
+import type { FieldSpec, FieldValues } from '../record-fields';
 import { useChoices } from '../use-choices';
 
 const dateField = (): FieldSpec => ({

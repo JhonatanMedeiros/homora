@@ -4,7 +4,7 @@ import { useReturnFocus } from './use-return-focus';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
 import { FormFooter } from './form-footer';
-import { RecordFields, type FieldSpec, type FieldValues } from './records/index';
+import { RecordFields, type FieldSpec, type FieldValues } from './record-fields';
 import { useInventoryAction } from './use-inventory';
 
 type Props = {

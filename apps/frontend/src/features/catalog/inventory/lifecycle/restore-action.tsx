@@ -5,7 +5,7 @@ import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n/index';
 import { ConfirmDialog } from '../confirm-dialog';
 import { localToday } from '../labels';
-import { RecordFields, type FieldSpec, type FieldValues } from '../records/index';
+import { RecordFields, type FieldSpec, type FieldValues } from '../record-fields';
 import { Loaded } from '../section';
 import { useInventoryAction } from '../use-inventory';
 

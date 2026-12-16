@@ -4,6 +4,6 @@ export * from './monitoring-section';
 export * from './part-actions';
 export * from './parts-section';
 export * from './record-actions';
-export * from './record-fields';
+export * from '../record-fields';
 export * from './sources-section';
 export * from './timeline-section';
