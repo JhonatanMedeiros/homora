@@ -1,12 +1,12 @@
 import type { NavigateFunction, Params } from 'react-router';
-import { AssetScreen } from './asset-screen';
-import { DiagramScreen } from './diagram-screen';
-import { EditAssetScreen } from './edit-asset-screen';
-import { ImportScreen } from './import-screen';
-import { LabelsScreen } from './labels-screen';
+import { AssetScreen } from './assets/index';
+import { DiagramScreen } from './diagram-views/index';
+import { EditAssetScreen } from './assets/index';
+import { ImportScreen } from './importing/index';
+import { LabelsScreen } from './labels-ui/index';
 import { ListScreen, type ListName } from './list-screen';
-import { RackScreen } from './rack-screen';
-import { SubnetScreen } from './subnet-screen';
+import { RackScreen } from './racks/index';
+import { SubnetScreen } from './network/index';
 
 export type InventoryViewName =
   | ListName

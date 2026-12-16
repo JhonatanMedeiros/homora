@@ -1,11 +1,11 @@
-import { CategoriesView } from './categories';
-import { DiagramsView } from './diagrams-view';
-import { EnergyView } from './energy-view';
+import { CategoriesView } from './categories/index';
+import { DiagramsView } from './diagram-views/index';
+import { EnergyView } from './energy/index';
 import { InventoryHome } from './home';
-import { LocationsView } from './locations-view';
-import { NetworkView } from './network-view';
-import { RacksView } from './racks-view';
-import { SuggestionsView } from './suggestions-view';
+import { LocationsView } from './locations/index';
+import { NetworkView } from './network/index';
+import { RacksView } from './racks/index';
+import { SuggestionsView } from './suggestions/index';
 
 /** What each inventory tab shows. */
 export const LISTS = {
