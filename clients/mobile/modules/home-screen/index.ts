@@ -10,6 +10,9 @@ type HomeScreen = {
   adoptSharedSelection(json: string): void;
   placedWidgets(): string;
   configure(widget: number): void;
+  setShortcuts(json: string): void;
+  shortcutPairing(): string | null;
+  shortcutCapacity(): number;
 };
 
 /** Null outside Android builds that include the module. */

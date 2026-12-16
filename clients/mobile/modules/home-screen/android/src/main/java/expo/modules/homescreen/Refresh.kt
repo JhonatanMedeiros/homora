@@ -72,6 +72,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 // What earlier versions drew was kept with the names of the services.
                 context.deleteSharedPreferences("expo.modules.widgets")
+                ShortcutPublisher.apply(context, again = true)
                 requestRefresh(context)
             }
         }

@@ -22,8 +22,17 @@ class HomeScreenModule : Module() {
 
     Function("setAppearance") { json: String ->
       store.setAppearance(json)
-      Widgets.drawAll(context)
+      drawAll()
     }
+
+    Function("setShortcuts") { json: String ->
+      store.setShortcuts(json)
+      ShortcutPublisher.apply(context)
+    }
+
+    Function("shortcutPairing") { store.shortcuts?.pairing }
+
+    Function("shortcutCapacity") { ShortcutPublisher.capacity(context) }
 
     // Another pairing in use: whatever the previous one showed goes at once.
     Function("setPairing") { pairing: String? ->
@@ -31,7 +40,7 @@ class HomeScreenModule : Module() {
         store.snapshot = null
         store.refreshingSince = 0
         store.pairing = pairing
-        Widgets.drawAll(context)
+        drawAll()
       }
     }
 
@@ -66,13 +75,15 @@ class HomeScreenModule : Module() {
           failure = readFailure(failure),
         )
         store.refreshingSince = 0
-        Widgets.drawAll(context)
+        if (refused) store.setShortcuts(null)
+        drawAll()
       }
     }
 
     Function("removePairing") { pairing: String ->
       store.selections = store.selections.removePairing(pairing)
-      Widgets.drawAll(context)
+      if (store.shortcuts?.pairing == pairing) store.setShortcuts(null)
+      drawAll()
     }
 
     // Once, after updating from a version with one choice for every widget.
@@ -112,5 +123,11 @@ class HomeScreenModule : Module() {
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
       )
     }
+  }
+
+  /** Widgets and shortcuts both follow the pairing and the discreet choice. */
+  private fun drawAll() {
+    Widgets.drawAll(context)
+    ShortcutPublisher.apply(context)
   }
 }

@@ -47,6 +47,12 @@ class HomeStore(context: Context) {
         get() = parseSelections(preferences.getString("selections", null))
         set(value) = write { putString("selections", value.serialize()) }
 
+    /** The launcher shortcuts chosen for one pairing, with the names of their services. */
+    val shortcuts: ShortcutSet?
+        get() = parseShortcutSet(preferences.getString("shortcuts", null))
+
+    fun setShortcuts(json: String?) = write { putString("shortcuts", json) }
+
     var appearance: Appearance
         get() {
             val root = runCatching { JSONObject(preferences.getString("appearance", null)!!) }.getOrNull()

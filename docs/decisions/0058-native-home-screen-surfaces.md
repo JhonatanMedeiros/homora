@@ -33,6 +33,12 @@ Two placed instances rendered the same data, and nothing in the library's surfac
   enqueues unique work that runs the background task the app already registers, so there is one reader and one schedule.
 - **What a widget says is decided in pure Kotlin**, tested on the JVM; the renderer only draws it. Numbers are shown only
   while they are current.
+- **Launcher shortcuts** are chosen and ordered in the app, by pairing, starting with favorites and incidents. Their ids
+  and links name the pairing. At most four are published. A pinned copy that no longer applies loses its name and is
+  disabled. A service the server stops listing leaves the choice, so a later service with the same id cannot take its
+  place.
+- **Links start the app's screens over.** A link delivered to a task whose process Android had ended was lost, for
+  widgets and shortcuts alike.
 - **Discreet mode** is one preference of the phone that replaces names with numbers on the surfaces seen without opening
   the app.
 

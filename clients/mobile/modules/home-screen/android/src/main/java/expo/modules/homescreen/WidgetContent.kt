@@ -15,6 +15,8 @@ sealed interface Label {
 
     data object Selected : Label
 
+    data object Incidents : Label
+
     data class Named(val name: String) : Label
 
     data class Service(val id: Int) : Label

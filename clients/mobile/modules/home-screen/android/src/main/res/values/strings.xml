@@ -52,4 +52,6 @@
         <item quantity="one">%1$d chosen service not listed</item>
         <item quantity="other">%1$d chosen services not listed</item>
     </plurals>
+    <string name="homora_incidents">Incidents</string>
+    <string name="homora_shortcut_unavailable">This shortcut is not available now</string>
 </resources>

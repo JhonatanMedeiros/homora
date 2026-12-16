@@ -19,9 +19,12 @@ type ScreenRow =
 
 export function ServicesScreen({
   otherServer = false,
+  initialFilter = 'all',
 }: {
   /** A widget, shortcut or notification of another server led here. */
   otherServer?: boolean;
+  /** What a shortcut asked to see. */
+  initialFilter?: Filter;
 }) {
   const { connection, status, failure, favorites, refresh } = useServer();
   const { colors } = useTheme();
@@ -30,7 +33,7 @@ export function ServicesScreen({
   const columns = columnsFor(width, fontScale);
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>(initialFilter);
   const error = failure ? t(failureKey[failure]) : '';
 
   const services = status?.services ?? [];

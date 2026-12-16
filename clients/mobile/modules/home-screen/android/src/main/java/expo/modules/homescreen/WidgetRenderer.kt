@@ -22,13 +22,11 @@ fun appLink(context: Context, path: String): PendingIntent {
     return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 }
 
-fun servicePath(id: Int, pairing: String?) =
-    "service/$id" + (pairing?.let { "?pairing=${Uri.encode(it)}" }.orEmpty())
-
 fun Context.label(label: Label): String = when (label) {
     Label.App -> getString(R.string.homora_app_name)
     Label.Favorites -> getString(R.string.homora_favorites)
     Label.Selected -> getString(R.string.homora_selected)
+    Label.Incidents -> getString(R.string.homora_incidents)
     is Label.Named -> label.name
     is Label.Service -> getString(R.string.homora_generic_service, label.id)
     is Label.Group -> getString(R.string.homora_generic_group, label.id)
