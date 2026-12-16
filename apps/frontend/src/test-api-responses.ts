@@ -154,6 +154,7 @@ export const probe = (fields: Pick<Probe, 'id' | 'name'> & Partial<Probe>): Prob
   checkMatch: null,
   allowPrivate: false,
   isPublic: false,
+  connectivityReference: false,
   agent: null,
   ...fields,
 });

@@ -4,6 +4,7 @@ import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
 import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
 import { t } from '@/i18n';
+import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
 import { HealthPill } from '@/features/workspace/health-pill';
 import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
@@ -49,6 +50,13 @@ export function HomeHeader({
         onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
       />
       <StaleStatusAlert data={data} />
+      {ready && (
+        <ConnectivityReferenceHint
+          statuses={data.statuses}
+          probes={sources.probeList.probes}
+          onChoose={onProbes}
+        />
+      )}
       {ready && setupKnown && <OnboardingCard navigate={navigate} alreadyRead />}
       {data.loadError && (
         <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />

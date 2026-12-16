@@ -19,11 +19,20 @@ const wan: Probe = {
   checkMatch: null,
   allowPrivate: false,
   isPublic: false,
+  connectivityReference: false,
   agent: null,
 };
 
+const oneUnavailable = {
+  7: { status: 'unavailable', lastAttempt: null, reason: 'no-response' },
+};
+
 /** Serves `probes` and records every write; a failing write answers with the given body. */
-function stub(probes: Probe[], failWith?: { status: number; body: unknown }) {
+function stub(
+  probes: Probe[],
+  failWith?: { status: number; body: unknown },
+  statuses: Record<number, unknown> = oneUnavailable,
+) {
   const writes: { url: string; method: string; body: unknown }[] = [];
   const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>(
     async (url: string, init?: RequestInit) => {
@@ -42,12 +51,7 @@ function stub(probes: Probe[], failWith?: { status: number; body: unknown }) {
       if (url.startsWith('/api/probes'))
         return new Response(JSON.stringify(probes), { status: 200 });
       if (url.startsWith('/api/service-status'))
-        return new Response(
-          JSON.stringify({
-            7: { status: 'unavailable', lastAttempt: null, reason: 'no-response' },
-          }),
-          { status: 200 },
-        );
+        return new Response(JSON.stringify(statuses), { status: 200 });
       return new Response('{}', { status: 200 });
     },
   );
@@ -101,6 +105,41 @@ it('sends the form and shows the reason the server refused it', async () => {
   });
 });
 
+it('saves a connectivity reference and opens that switch from the systemic hint', async () => {
+  const reference = { ...wan, connectivityReference: true };
+  const writes = stub([reference]);
+  render(<ProbesPage />);
+  const item = (await screen.findByText('WAN')).closest('li')!;
+  expect(within(item).getByText(/Referência|Reference/)).toBeTruthy();
+  fireEvent.click(within(item).getByRole('button', { name: /Editar WAN|Edit WAN/ }));
+  const dialog = await screen.findByRole('dialog');
+  const toggle = within(dialog).getByRole('switch', {
+    name: /referência de conectividade|connectivity reference/i,
+  });
+  expect(toggle.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(toggle);
+  fireEvent.click(within(dialog).getByRole('button', { name: /Salvar sonda|Save probe/ }));
+  await waitFor(() => expect(writes.some((write) => write.method === 'PUT')).toBe(true));
+  expect(writes.find((write) => write.method === 'PUT')?.body).toMatchObject({
+    connectivityReference: false,
+  });
+});
+
+it('points at the reference switch when checks fail alike and none is marked', async () => {
+  const down = { status: 'unavailable', lastAttempt: null, reason: 'no-response' };
+  stub([wan], undefined, { 1: down, 2: down, 3: down });
+  render(<ProbesPage />);
+  fireEvent.click(
+    await screen.findByRole('button', { name: /Escolher uma referência|Choose a reference/ }),
+  );
+  const dialog = await screen.findByRole('dialog');
+  expect(
+    within(dialog).getByRole('switch', {
+      name: /referência de conectividade|connectivity reference/i,
+    }),
+  ).toBeTruthy();
+});
+
 it('asks before deleting and removes the probe', async () => {
   const writes = stub([wan]);
   render(<ProbesPage />);
@@ -133,6 +172,11 @@ it('shows which agent checks a monitor and edits only its name and public flag',
   fireEvent.click(within(item).getByRole('button', { name: /Editar NAS web|Edit NAS web/u }));
   const dialog = await screen.findByRole('dialog');
   expect(within(dialog).queryByLabelText(/Endereço|Address/u)).toBeNull();
+  expect(
+    within(dialog).queryByRole('switch', {
+      name: /referência de conectividade|connectivity reference/i,
+    }),
+  ).toBeNull();
   expect(within(dialog).getByText(/O agente Branch office|The agent Branch office/u)).toBeTruthy();
   fireEvent.change(within(dialog).getByLabelText(/Nome|Name/u), { target: { value: 'Storage' } });
   fireEvent.click(within(dialog).getByRole('button', { name: /Salvar sonda|Save probe/u }));

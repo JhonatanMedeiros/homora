@@ -20,6 +20,8 @@ export type MonitoringService = Pick<
   url: string | null;
   /** The remote agent whose reports feed this monitor; Homora never probes it (ADR 0045). */
   agentSourceId?: string | null;
+  /** Probe marked as a connectivity reference (ADR 0056). Missing means no. */
+  connectivityReference?: boolean;
 };
 
 type MonitoringRow = Omit<MonitoringService, 'allowPrivate' | 'checkInsecure'> & {
@@ -35,6 +37,7 @@ export const toMonitoringService = (row: MonitoringRow): MonitoringService => ({
   ...row,
   allowPrivate: Boolean(row.allowPrivate),
   checkInsecure: Boolean(row.checkInsecure),
+  connectivityReference: Boolean(row.connectivityReference),
 });
 
 /** Every monitor (card or probe) with its card's address, as the `monitor_targets` view reads it. */
@@ -53,6 +56,7 @@ export function monitoringTargets(sqlite: DatabaseSync, id?: number): Monitoring
       checkUrl: monitors.checkUrl,
       checkMatch: monitors.checkMatch,
       agentSourceId: agentMonitors.sourceId,
+      connectivityReference: monitors.connectivityReference,
     })
     .from(monitors)
     .leftJoin(services, eq(services.id, monitors.id))

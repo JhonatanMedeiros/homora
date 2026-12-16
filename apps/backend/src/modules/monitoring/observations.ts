@@ -57,6 +57,7 @@ const observationSchema = z
       'cert-expiring',
       'maintenance',
       'unchecked',
+      'connectivity-lost',
     ]),
     httpStatus: z.number().int().min(100).max(599).nullable(),
     latencyMs: z.number().nonnegative().nullable(),

@@ -1375,6 +1375,7 @@
                           "cert-expiring",
                           "maintenance",
                           "unchecked",
+                          "connectivity-lost",
                           "heartbeat-ok",
                           "heartbeat-missed",
                           "heartbeat-failed",
@@ -1520,6 +1521,7 @@
                               "cert-expiring",
                               "maintenance",
                               "unchecked",
+                              "connectivity-lost",
                               "heartbeat-ok",
                               "heartbeat-missed",
                               "heartbeat-failed",
@@ -6269,6 +6271,9 @@
                         "isPublic": {
                           "type": "boolean"
                         },
+                        "connectivityReference": {
+                          "type": "boolean"
+                        },
                         "agent": {
                           "anyOf": [
                             {
@@ -6300,6 +6305,7 @@
                         "checkMatch",
                         "allowPrivate",
                         "isPublic",
+                        "connectivityReference",
                         "agent"
                       ],
                       "additionalProperties": false
@@ -59975,6 +59981,9 @@
           "isPublic": {
             "type": "boolean"
           },
+          "connectivityReference": {
+            "type": "boolean"
+          },
           "agent": {
             "anyOf": [
               {
@@ -60006,6 +60015,7 @@
           "checkMatch",
           "allowPrivate",
           "isPublic",
+          "connectivityReference",
           "agent"
         ],
         "additionalProperties": false

@@ -81,6 +81,9 @@ export const en = {
   'status.available': 'Online',
   'status.unavailable': 'Offline',
   'status.unknown': 'No information',
+  'status.connectivityLost': 'Not checked',
+  'card.note.connectivityLost':
+    'Homora is offline. This is not an outage and it does not change uptime.',
   'status.blocked': 'Not monitored',
   'status.unmeasured': 'Not measured',
   'card.note.unmeasured': 'Monitoring cannot measure right now',

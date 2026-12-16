@@ -4,10 +4,14 @@ import {
   CHECK_TYPES,
   PROBE_NAME_MAX,
   ProbeValidationError,
+  assertConnectivityReference,
   validateProbe,
   type Probe,
   type ProbeInput,
 } from '@homora/shared';
+
+/** A probe form plus the reference flag, which is not part of `ProbeInput` (ADR 0056). */
+export type ProbeWrite = Partial<ProbeInput> & { connectivityReference?: boolean };
 
 const probeRow = z
   .object({
@@ -20,6 +24,7 @@ const probeRow = z
     checkMatch: z.string().nullable(),
     allowPrivate: z.number(),
     isPublic: z.number(),
+    connectivityReference: z.number(),
     agentSourceId: z.string().nullable(),
     agentName: z.string().nullable(),
   })
@@ -28,7 +33,7 @@ type Row = z.infer<typeof probeRow>;
 
 const COLUMNS = `m.id,m.name,m.check_url AS address,m.check_type AS checkType,m.check_interval AS checkInterval,
   m.expected_status AS expectedStatus,m.check_match AS checkMatch,m.allow_private AS allowPrivate,m.is_public AS isPublic,
-  a.source_id AS agentSourceId,d.name AS agentName`;
+  m.connectivity_reference AS connectivityReference,a.source_id AS agentSourceId,d.name AS agentName`;
 /** A probe is a monitor that has no card; a remote agent's monitor is one too (ADR 0045). */
 const PROBES = `FROM monitors m LEFT JOIN agent_monitors a ON a.monitor_id=m.id
   LEFT JOIN docker_push_sources d ON d.id=a.source_id
@@ -40,8 +45,17 @@ const toProbe = ({ agentSourceId, agentName, ...row }: Row): Probe => ({
   address: row.address ?? '',
   allowPrivate: Boolean(row.allowPrivate),
   isPublic: Boolean(row.isPublic),
+  connectivityReference: Boolean(row.connectivityReference),
   agent: agentSourceId ? { sourceId: agentSourceId, name: agentName ?? '' } : null,
 });
+
+/** Omitted keeps the current flag. `true` is refused for an agent-fed probe. */
+function referenceValue(input: ProbeWrite, agentFed: boolean, current: boolean) {
+  if (input.connectivityReference === undefined) return current;
+  const enabled = input.connectivityReference === true;
+  if (enabled) assertConnectivityReference({ probe: true, agentFed });
+  return enabled;
+}
 
 /** Monitors that exist on their own: checked, charted and alerted on, but not shown as a card. */
 export function createProbeStore(sqlite: DatabaseSync) {
@@ -61,11 +75,12 @@ export function createProbeStore(sqlite: DatabaseSync) {
       return row ? toProbe(row) : null;
     },
     /** Throws `ProbeValidationError` for a form that is not valid. */
-    create(input: Partial<ProbeInput>): Probe {
+    create(input: ProbeWrite): Probe {
       const probe = validateProbe(input);
+      const reference = referenceValue(input, false, false);
       const result = sqlite
         .prepare(
-          'INSERT INTO monitors(name,check_type,check_interval,expected_status,check_match,check_url,allow_private) VALUES(?,?,?,?,?,?,?)',
+          'INSERT INTO monitors(name,check_type,check_interval,expected_status,check_match,check_url,allow_private,connectivity_reference) VALUES(?,?,?,?,?,?,?,?)',
         )
         .run(
           probe.name,
@@ -75,24 +90,32 @@ export function createProbeStore(sqlite: DatabaseSync) {
           probe.checkMatch,
           probe.address,
           probe.allowPrivate ? 1 : 0,
+          reference ? 1 : 0,
         );
       return toProbe(find(Number(result.lastInsertRowid))!);
     },
     /** Null when there is no such probe (a card's monitor is not one). */
-    update(id: number, input: Partial<ProbeInput>): Probe | null {
+    update(id: number, input: ProbeWrite): Probe | null {
       const current = find(id);
       if (!current) return null;
+      const reference = referenceValue(
+        input,
+        current.agentSourceId !== null,
+        Boolean(current.connectivityReference),
+      );
       if (current.agentSourceId) {
         // What an agent monitor checks belongs to the agent; only its name is the person's.
         const name = String(input.name ?? '').trim();
         if (!name || name.length > PROBE_NAME_MAX) throw new ProbeValidationError('invalid-name');
-        sqlite.prepare('UPDATE monitors SET name=? WHERE id=?').run(name, id);
+        sqlite
+          .prepare('UPDATE monitors SET name=?,connectivity_reference=? WHERE id=?')
+          .run(name, reference ? 1 : 0, id);
         return toProbe(find(id)!);
       }
       const probe = validateProbe(input);
       sqlite
         .prepare(
-          'UPDATE monitors SET name=?,check_type=?,check_interval=?,expected_status=?,check_match=?,check_url=?,allow_private=? WHERE id=?',
+          'UPDATE monitors SET name=?,check_type=?,check_interval=?,expected_status=?,check_match=?,check_url=?,allow_private=?,connectivity_reference=? WHERE id=?',
         )
         .run(
           probe.name,
@@ -102,6 +125,7 @@ export function createProbeStore(sqlite: DatabaseSync) {
           probe.checkMatch,
           probe.address,
           probe.allowPrivate ? 1 : 0,
+          reference ? 1 : 0,
           id,
         );
       return toProbe(find(id)!);

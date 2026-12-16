@@ -6,6 +6,13 @@ import {
   type AgentCheckReason,
   type CheckType,
 } from '@homora/shared';
+import {
+  isConnectivityReference,
+  referenceKind,
+  referenceResultFresh,
+  shouldHoldFailure,
+  type ReferenceReading,
+} from './connectivity.js';
 import { resolveCheckTarget } from './target.js';
 import { serviceSignature } from './signature.js';
 import { noopLog, type Log } from '../../core/logger.js';
@@ -113,7 +120,12 @@ export function createServiceMonitor(
    * reason: that points at the monitor's own environment (DNS, network policy, trust store),
    * not at the services.
    */
-  function summarize(current: MonitoringService[], checked: number, durationMs: number) {
+  function summarize(
+    current: MonitoringService[],
+    checked: number,
+    durationMs: number,
+    held: number,
+  ) {
     const byReason: Record<string, number> = {};
     let measured = 0;
     for (const service of current) {
@@ -128,13 +140,24 @@ export function createServiceMonitor(
     const [topReason, topCount] = Object.entries(byReason).sort((a, b) => b[1] - a[1])[0] ?? [];
     const widespread =
       topReason !== undefined && measured >= systemicMinServices && topCount * 2 > measured;
+    const holding =
+      held > 0
+        ? `holding ${held} failure${held === 1 ? '' : 's'} because a connectivity reference is down`
+        : null;
     if (widespread) {
       if (systemic !== topReason)
         log.warn(
           { reason: topReason, failing: topCount, measured, failuresByReason: byReason },
-          `systemic monitoring failure: ${topCount} of ${measured} services fail with ${topReason}`,
+          `systemic monitoring failure: ${topCount} of ${measured} services fail with ${topReason}${holding ? `; ${holding}` : ''}`,
         );
       systemic = topReason;
+    } else if (holding) {
+      if (systemic !== 'holding')
+        log.warn(
+          { reason: 'connectivity-lost', failing: held, measured, failuresByReason: byReason },
+          `systemic monitoring failure: ${holding}`,
+        );
+      systemic = 'holding';
     } else if (systemic !== null) {
       log.info({ previous: systemic, measured }, 'systemic monitoring failure cleared');
       systemic = null;
@@ -204,6 +227,164 @@ export function createServiceMonitor(
         .sort((a, b) => lastOf(a.id).localeCompare(lastOf(b.id)));
       let nextIndex = 0;
       let checked = 0;
+      let held = 0;
+      /** One extra check per reference per cycle, shared with that reference's own scheduled check. */
+      const referenceLocks = new Map<number, Promise<null>>();
+      const referenceRefreshed = new Set<number>();
+      const withReferenceLock = (id: number, task: () => Promise<void>) => {
+        const previous = referenceLocks.get(id) ?? Promise.resolve(null);
+        const locked = previous.then(task, task);
+        referenceLocks.set(
+          id,
+          locked.then(
+            () => null,
+            () => null,
+          ),
+        );
+        return locked;
+      };
+      const measure = async (
+        service: MonitoringService,
+        attemptedAt: string,
+      ): Promise<{ status: ServiceStatus; failure?: RawFailure } | null> => {
+        try {
+          const target = resolveCheckTarget(service);
+          const args = [
+            target,
+            service.allowPrivate === true,
+            service.checkType ?? 'http',
+            service.checkMatch ?? null,
+          ] as const;
+          const options = {
+            ...(service.checkInsecure ? { insecureTls: true } : {}),
+            ...(ca && !service.checkInsecure ? { ca: ca.bundle } : {}),
+          };
+          const result =
+            Object.keys(options).length > 0
+              ? await check(...args, undefined, options)
+              : await check(...args);
+          if (runGeneration !== generation) return null;
+          return {
+            status: {
+              ...(result.outcome ??
+                (result.httpStatus === null
+                  ? { status: 'available' as const, reason: 'reachable' as const }
+                  : classify(result.httpStatus, service.expectedStatus))),
+              ...(result.certExpiresAt ? { certExpiresAt: result.certExpiresAt } : {}),
+              lastAttempt: attemptedAt,
+              httpStatus: result.httpStatus,
+              ...(result.httpStatus !== null && service.expectedStatus
+                ? { expectedStatus: String(service.expectedStatus) }
+                : {}),
+              latencyMs: result.latencyMs,
+            },
+          };
+        } catch (error) {
+          if (runGeneration !== generation) return null;
+          if (error instanceof PingUnavailableError) {
+            states.set(service.id, { ...unchecked(), lastAttempt: attemptedAt });
+            log.warn(
+              { service: service.id, name: service.name },
+              'ping check unavailable: the ping binary cannot be used',
+            );
+            return null;
+          }
+          const failure = rawFailure(error);
+          const blocked =
+            failure.code === 'destination-disallowed' && isRefusedByPolicy(service, error);
+          return {
+            status: {
+              status: blocked ? 'unknown' : 'unavailable',
+              lastAttempt: attemptedAt,
+              reason: blocked ? 'destination-blocked' : 'no-response',
+              httpStatus: null,
+              latencyMs: null,
+            },
+            failure,
+          };
+        }
+      };
+      /** Reuses a fresh reference result, or runs that reference once for this cycle. */
+      const refreshReference = async (
+        ref: MonitoringService,
+        kind: ReferenceReading['kind'],
+        failingAtMs: number,
+      ): Promise<ReferenceReading> => {
+        if (!paused.has(ref.id)) {
+          await withReferenceLock(ref.id, async () => {
+            if (runGeneration !== generation) return;
+            const state = states.get(ref.id);
+            if (
+              referenceRefreshed.has(ref.id) ||
+              referenceResultFresh(state?.lastAttempt, ref.checkInterval, failingAtMs, now())
+            )
+              return;
+            referenceRefreshed.add(ref.id);
+            const attemptedAt = new Date(now()).toISOString();
+            checked++;
+            changed = true;
+            const measured = await measure(ref, attemptedAt);
+            if (measured && runGeneration === generation)
+              settle(ref, measured.status, measured.failure);
+          });
+        }
+        return { kind, failing: states.get(ref.id)?.status === 'unavailable' };
+      };
+      const holdFailure = async (service: MonitoringService, failingAtMs: number) => {
+        let target: string;
+        try {
+          target = resolveCheckTarget(service);
+        } catch {
+          return false;
+        }
+        const targetIsPublic = !isPrivateHost(target);
+        const applicable: Promise<ReferenceReading>[] = [];
+        for (const ref of current) {
+          if (!isConnectivityReference(ref)) continue;
+          let address: string;
+          try {
+            address = resolveCheckTarget(ref);
+          } catch {
+            continue;
+          }
+          const kind = referenceKind(address);
+          if (kind === 'public' && !targetIsPublic) continue;
+          applicable.push(refreshReference(ref, kind, failingAtMs));
+        }
+        const readings = await Promise.all(applicable);
+        if (runGeneration !== generation) return false;
+        return shouldHoldFailure(targetIsPublic, readings);
+      };
+      const applyMeasurement = async (service: MonitoringService, attemptedAt: string) => {
+        const measured = await measure(service, attemptedAt);
+        if (!measured || runGeneration !== generation) return;
+        let next = measured.status;
+        let failure = measured.failure;
+        // A reference is never held. Its own failure is the one alert the operator gets.
+        if (next.status === 'unavailable' && !isConnectivityReference(service)) {
+          const lost = await holdFailure(service, Date.parse(attemptedAt));
+          if (runGeneration !== generation) return;
+          if (lost) {
+            next = {
+              status: 'unknown',
+              lastAttempt: attemptedAt,
+              reason: 'connectivity-lost',
+              httpStatus: null,
+              latencyMs: null,
+            };
+            failure = undefined;
+            held++;
+          }
+        }
+        settle(service, next, failure);
+      };
+      /** The scheduled check yields when this cycle already refreshed that reference. */
+      const runReference = async (service: MonitoringService, attemptedAt: string) => {
+        if (referenceRefreshed.has(service.id) || runGeneration !== generation) return;
+        changed = true;
+        checked++;
+        await applyMeasurement(service, attemptedAt);
+      };
       /** Stores a measured result and logs it only when the service changed state. */
       const settle = (service: MonitoringService, next: ServiceStatus, failure?: RawFailure) => {
         const previous = states.get(service.id);
@@ -288,10 +469,10 @@ export function createServiceMonitor(
             now() - startedAt < cycleBudgetMs
           ) {
             const service = monitored[nextIndex++];
-            changed = true;
-            checked++;
             const attemptedAt = new Date(now()).toISOString();
             if (paused.has(service.id)) {
+              changed = true;
+              checked++;
               states.set(service.id, {
                 status: 'unknown',
                 lastAttempt: attemptedAt,
@@ -301,71 +482,21 @@ export function createServiceMonitor(
               });
               continue;
             }
-            try {
-              const target = resolveCheckTarget(service);
-              const args = [
-                target,
-                service.allowPrivate === true,
-                service.checkType ?? 'http',
-                service.checkMatch ?? null,
-              ] as const;
-              const options = {
-                ...(service.checkInsecure ? { insecureTls: true } : {}),
-                ...(ca && !service.checkInsecure ? { ca: ca.bundle } : {}),
-              };
-              const result =
-                Object.keys(options).length > 0
-                  ? // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
-                    await check(...args, undefined, options)
-                  : // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
-                    await check(...args);
-              if (runGeneration === generation)
-                settle(service, {
-                  ...(result.outcome ??
-                    (result.httpStatus === null
-                      ? { status: 'available' as const, reason: 'reachable' as const }
-                      : classify(result.httpStatus, service.expectedStatus))),
-                  ...(result.certExpiresAt ? { certExpiresAt: result.certExpiresAt } : {}),
-                  lastAttempt: attemptedAt,
-                  httpStatus: result.httpStatus,
-                  ...(result.httpStatus !== null && service.expectedStatus
-                    ? { expectedStatus: String(service.expectedStatus) }
-                    : {}),
-                  latencyMs: result.latencyMs,
-                });
-            } catch (error) {
-              if (runGeneration === generation && error instanceof PingUnavailableError) {
-                states.set(service.id, { ...unchecked(), lastAttempt: attemptedAt });
-                log.warn(
-                  { service: service.id, name: service.name },
-                  'ping check unavailable: the ping binary cannot be used',
-                );
-              } else if (runGeneration === generation) {
-                const failure = rawFailure(error);
-                // A destination the policy refuses was never measured: it is not an outage, so it
-                // opens no incident and sends no alert. A public name that starts resolving to a
-                // refused address still counts as a failure.
-                const blocked =
-                  failure.code === 'destination-disallowed' && isRefusedByPolicy(service, error);
-                settle(
-                  service,
-                  {
-                    status: blocked ? 'unknown' : 'unavailable',
-                    lastAttempt: attemptedAt,
-                    reason: blocked ? 'destination-blocked' : 'no-response',
-                    httpStatus: null,
-                    latencyMs: null,
-                  },
-                  failure,
-                );
-              }
+            if (isConnectivityReference(service))
+              // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
+              await withReferenceLock(service.id, () => runReference(service, attemptedAt));
+            else {
+              changed = true;
+              checked++;
+              // oxlint-disable-next-line eslint/no-await-in-loop -- one of a bounded set of workers; they run in parallel
+              await applyMeasurement(service, attemptedAt);
             }
           }
         }),
       );
       if (runGeneration === generation && changed) publish?.(current, Object.fromEntries(states));
       lastCycleAt = now();
-      if (checked > 0) summarize(current, checked, now() - startedAt);
+      if (checked > 0) summarize(current, checked, now() - startedAt, held);
     })();
     try {
       await running;

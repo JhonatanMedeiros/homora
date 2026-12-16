@@ -22,6 +22,10 @@ function observation(status: ServiceStatus['status'], minute: number): ServiceSt
 
 const thresholds = () => ({ failureThreshold: 2, recoveryThreshold: 2 });
 
+function heldObservation(minute: number): ServiceStatus {
+  return { ...observation('unknown', minute), reason: 'connectivity-lost' };
+}
+
 describe('notification transitions', () => {
   it('emits once per change, ignoring repeated publications and unknown checks', () => {
     const tracker = createNotificationTransitions();
@@ -44,6 +48,20 @@ describe('notification transitions', () => {
     expect(check('unavailable', 2)).toEqual([]);
     expect(check('available', 3)).toEqual([]);
     expect(check('unavailable', 6)).toEqual(['down']);
+  });
+
+  it('does not count a held failure toward the threshold or as a recovery', () => {
+    const tracker = createNotificationTransitions(300_000, [], () => ({
+      failureThreshold: 2,
+      recoveryThreshold: 1,
+    }));
+    const check = (status: ServiceStatus['status'], minute: number) =>
+      tracker.observe([service], { 1: observation(status, minute) }).map(({ event }) => event);
+    expect(check('unavailable', 0)).toEqual([]);
+    expect(tracker.observe([service], { 1: heldObservation(1) })).toEqual([]);
+    expect(check('unavailable', 2)).toEqual(['down']);
+    expect(tracker.observe([service], { 1: heldObservation(3) })).toEqual([]);
+    expect(check('available', 4)).toEqual(['up']);
   });
 
   it('treats changed monitoring configuration as a new baseline', () => {

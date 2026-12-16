@@ -68,6 +68,8 @@ export const ptBR = {
   'apiError.invalid-probe-address':
     'Informe um endereço sem credenciais, query ou fragmento: HTTP ou HTTPS, ou o esquema da verificação de banco de dados (postgres://, mysql://, redis://).',
   'apiError.invalid-probe-option': 'Alguma opção da sonda não é válida.',
+  'apiError.invalid-probe-reference':
+    'Só uma sonda que o próprio Homora verifica pode ser uma referência de conectividade.',
   'apiError.maintenance-overlap': 'Este serviço já tem manutenção agendada nesse período.',
   'apiError.maintenance-not-found': 'Janela de manutenção não encontrada.',
   'apiError.group-not-found': 'Grupo não encontrado.',

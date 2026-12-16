@@ -14,6 +14,7 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   INSERT INTO notification_channels(name,type,secret,enabled,created_at)
     VALUES('Existing','webhook','sealed-placeholder',1,'2026-01-01');
   INSERT INTO notification_states(service_id,state) VALUES(101,'{"status":"unavailable"}');
+  ALTER TABLE monitors DROP COLUMN connectivity_reference;
   ${UNDO_APPEARANCE}
   ${UNDO_INVENTORY}
   DROP TABLE knowledge_run_steps;
@@ -36,7 +37,7 @@ function preparePreviousSchema(db: ReturnType<typeof getSqliteHandle>) {
   DROP TABLE alert_groups;
   DROP TABLE alert_decisions;
   DROP TABLE alert_routing_rules;
-  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + APPEARANCE_MIGRATIONS});
+  DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${4 + APPEARANCE_MIGRATIONS});
 `);
 }
 
@@ -51,7 +52,7 @@ it('adds alert routing without changing existing notification and incident data'
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(3 + APPEARANCE_MIGRATIONS);
+      expect(upgraded.migrations.appliedNow).toBe(4 + APPEARANCE_MIGRATIONS);
       expect(sqlite.prepare('SELECT name,secret FROM notification_channels').get()).toEqual({
         name: 'Existing',
         secret: 'sealed-placeholder',

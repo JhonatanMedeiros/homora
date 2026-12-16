@@ -18,7 +18,8 @@ const database = () => {
       expected_status text,
       check_path text,
       check_url text,
-      check_match text
+      check_match text,
+      connectivity_reference integer DEFAULT 0 NOT NULL
     );
     CREATE VIEW monitor_targets AS
       SELECT m.id AS id, m.name AS name, s.url AS link_url,
@@ -62,6 +63,9 @@ describe('monitoring source', () => {
     expect(probe.allowPrivate).toBe(false);
     expect(probe.url).toBeNull();
     expect(probe.checkUrl).toBe('http://1.1.1.1/');
+    expect(probe.connectivityReference).toBe(false);
+    sqlite.exec('UPDATE monitors SET connectivity_reference=1 WHERE id=2');
+    expect(createMonitoringSource(sqlite).list()[0].connectivityReference).toBe(true);
   });
 
   it('coerces check_insecure the same way', () => {

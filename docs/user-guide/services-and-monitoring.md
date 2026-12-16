@@ -224,6 +224,31 @@ alert.
 | **Waiting**        | No result yet.                                                                                                                             |
 | **No information** | Homora cannot say, for example after you change a service's settings and before the next check. Unknown checks never count against uptime. |
 | **Not monitored**  | The destination is not authorized. See [the destination policy](#the-destination-policy).                                                  |
+| **Not checked**    | Homora did not count this failure because a connectivity reference was down. It is not an outage.                                          |
+
+### When Homora itself is offline
+
+Mark a probe as a **connectivity reference** in **Manage → Probes**, with the switch **Use as connectivity
+reference**. Homora does not contact any address on its own. With no reference marked, checks, incidents and alerts
+stay as they are today.
+
+References are grouped by the address you gave them:
+
+- A **public** reference holds only monitors whose target is public, and only when every public reference is
+  unavailable.
+- A **private** reference, such as your router, holds every monitor Homora checks itself, and only when every private
+  reference is unavailable.
+- One healthy reference of a kind keeps that kind from holding. A reference is never held by another reference.
+
+A held failure reads **Not checked: Homora is offline**. It is unknown, not an outage: it does not open an incident,
+send an alert, or change uptime. The reference itself still alerts, so you get one alert for the connection. History
+keeps the unknown reason. The public status page shows unknown and never an outage, and it does not say why.
+
+When most checks fail for the same reason and no reference is marked, Home and Probes point at this switch.
+
+These are never held: monitors checked by a remote agent, heartbeats, incidents you report by hand, and measurements
+from an integration. A heartbeat cannot be a reference either. It is push-based, so a lost connection does not look
+like a missed heartbeat until that heartbeat's own timer expires.
 
 ### Incidents
 

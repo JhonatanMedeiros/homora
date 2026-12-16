@@ -19,6 +19,7 @@ export const STATUS_REASONS = [
   'cert-expiring',
   'maintenance',
   'unchecked',
+  'connectivity-lost',
   'heartbeat-ok',
   'heartbeat-missed',
   'heartbeat-failed',

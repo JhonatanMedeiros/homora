@@ -1,9 +1,16 @@
 import type { Probe, ProbeInput } from '@homora/shared';
 
+/**
+ * The web form body. The reference flag stays off `ProbeInput`, so an agent proposal cannot
+ * mark or clear one (ADR 0056).
+ */
+export type ProbeSave = ProbeInput & { connectivityReference?: boolean };
+
 /** What the dialog starts from: a stored probe, an example, or nothing. */
 export type ProbeDraft = ProbeInput & {
   id?: number;
   isPublic?: boolean;
+  connectivityReference?: boolean;
   /** A remote agent's monitor: only its name and public flag are edited here (ADR 0045). */
   agent?: Probe['agent'];
 };

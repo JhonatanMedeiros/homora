@@ -63,6 +63,19 @@ it('still renders for a server without the 90-day data', () => {
   expect(screen.queryByText('Incidents in the last 30 days')).toBeNull();
 });
 
+it('shows an unknown service as missing information, not as an outage', () => {
+  setLocale('en');
+  render(
+    <PublicStatusView
+      data={{ ...base, services: [{ ...base.services[0]!, status: 'unknown' }] }}
+    />,
+  );
+  expect(screen.getByRole('status').textContent).toContain(
+    'Some services have no recent information',
+  );
+  expect(screen.queryByText('Some services are down')).toBeNull();
+});
+
 it('says monitoring is unavailable, in neutral words, when the monitor cannot measure', () => {
   setLocale('en');
   render(

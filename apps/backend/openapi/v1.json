@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Homora read-only API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Read-only local API. Additions raise the minor version; incompatible changes require v2."
   },
   "servers": [
@@ -602,11 +602,61 @@
           "probes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Monitor"
+              "$ref": "#/components/schemas/RestProbe"
             }
           }
         },
         "required": ["probes"],
+        "additionalProperties": false
+      },
+      "RestProbe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": ["string", "null"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["up", "down", "degraded", "maintenance", "unknown"]
+          },
+          "lastCheckedAt": {
+            "type": ["string", "null"]
+          },
+          "latencyMs": {
+            "type": ["number", "null"]
+          },
+          "openIncident": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenIncident"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "connectivityReference": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "state",
+          "lastCheckedAt",
+          "latencyMs",
+          "openIncident",
+          "connectivityReference"
+        ],
         "additionalProperties": false
       },
       "Incidents": {

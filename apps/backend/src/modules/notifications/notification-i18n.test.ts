@@ -33,6 +33,7 @@ describe('notification text', () => {
       'cert-expiring': true,
       maintenance: true,
       unchecked: true,
+      'connectivity-lost': true,
       'heartbeat-ok': true,
       'heartbeat-missed': true,
       'heartbeat-failed': true,

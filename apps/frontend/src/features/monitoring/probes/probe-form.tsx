@@ -1,4 +1,3 @@
-import type { ProbeInput } from '@homora/shared';
 import { PROBE_NAME_MAX } from '@homora/shared';
 import { Checkbox } from '@homora/ui/checkbox';
 import { DialogDescription, DialogHeader, DialogTitle } from '@homora/ui/dialog';
@@ -8,7 +7,7 @@ import { FormError } from '@/components/form-error';
 import { t } from '@/i18n';
 import { ProbeCheckFields } from './probe-check-fields';
 import { ProbeFormFooter } from './probe-form-footer';
-import type { ProbeDraft } from './probe-model';
+import type { ProbeDraft, ProbeSave } from './probe-model';
 import { useProbeForm } from './use-probe-form';
 
 /** The probe's name, its check and whether the public status page shows it. */
@@ -19,7 +18,7 @@ export function ProbeForm({
 }: {
   draft: ProbeDraft;
   onCancel: () => void;
-  onSave: (id: number | null, input: ProbeInput, isPublic: boolean) => Promise<void>;
+  onSave: (id: number | null, input: ProbeSave, isPublic: boolean) => Promise<void>;
 }) {
   const { values, change, error, saving, submit } = useProbeForm(draft, onSave);
   return (

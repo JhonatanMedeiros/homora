@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
-import type { ProbeInput } from '@homora/shared';
 import { probes as probeRoutes, publicStatus, services } from '@homora/contracts';
 import { t } from '@/i18n';
 import type { ServiceStatus } from '@/lib/services';
 import { api, apiErrorText } from '@/lib/api-client';
 import { invalidate, useApiQuery } from '@/lib/server-state';
+import type { ProbeSave } from './probe-model';
 
 /** The stored probes; `null` until the first answer. The Home only needs this much. */
 export function useProbeList() {
@@ -21,7 +21,7 @@ export function useProbes() {
   const statuses = useMemo<Record<number, ServiceStatus>>(() => status.data ?? {}, [status.data]);
 
   /** Saves a probe and, when it is new, resolves with it; throws a readable message on failure. */
-  async function save(id: number | null, input: ProbeInput, isPublic: boolean): Promise<void> {
+  async function save(id: number | null, input: ProbeSave, isPublic: boolean): Promise<void> {
     const saved = await (
       id === null
         ? api.request(probeRoutes.create, { body: input })

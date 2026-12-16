@@ -230,6 +230,7 @@ export function buildMonitoringScenario(now: number): ScenarioState {
       checkMatch: null,
       allowPrivate: true,
       isPublic: false,
+      connectivityReference: false,
       agent: null,
     },
     {
@@ -242,6 +243,7 @@ export function buildMonitoringScenario(now: number): ScenarioState {
       checkMatch: null,
       allowPrivate: true,
       isPublic: false,
+      connectivityReference: false,
       agent: null,
     },
   ];

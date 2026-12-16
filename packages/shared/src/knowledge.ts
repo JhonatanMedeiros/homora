@@ -110,6 +110,8 @@ export function failureClass(reason: string, httpStatus: number | null): string 
       return 'certificate';
     case 'destination-blocked':
       return 'destination-blocked';
+    case 'connectivity-lost':
+      return null;
     case 'heartbeat-missed':
     case 'heartbeat-failed':
     case 'heartbeat-runtime':

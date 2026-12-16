@@ -65,12 +65,13 @@ function setup() {
     status: 'available' | 'unavailable' | 'unknown',
     latencyMs: number | null = null,
     signature = sig(id),
+    reason = 'responding',
   ) =>
     db
       .prepare(
         'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(?,?,?,?)',
       )
-      .run(id, signature, now - ago, JSON.stringify({ status, latencyMs, reason: 'responding' }));
+      .run(id, signature, now - ago, JSON.stringify({ status, latencyMs, reason }));
   return { db, store, add };
 }
 
@@ -132,6 +133,22 @@ it('gives every bucket its mean latency and the reason of its last failure', () 
     expect(healthy).toMatchObject({ checks: 1, avgLatencyMs: 50 });
     expect(healthy).not.toHaveProperty('reason');
     expect(buckets[0]).toMatchObject({ status: 'unknown', checks: 0, avgLatencyMs: null });
+  } finally {
+    db.close();
+  }
+});
+
+it('keeps a held connectivity failure out of the uptime percentage', () => {
+  const { db, store, add } = setup();
+  try {
+    for (let i = 0; i < 5; i++) add(1, (i + 1) * 60_000, 'available', 5);
+    add(1, 10 * 60_000, 'unknown', null, undefined, 'connectivity-lost');
+    expect(store.uptime('24h', now, 1)[1]).toMatchObject({
+      uptimePct: 100,
+      checks: 6,
+      downChecks: 0,
+      unknownChecks: 1,
+    });
   } finally {
     db.close();
   }

@@ -6,8 +6,9 @@ import {
   type CheckType,
 } from '@homora/shared';
 import { Checkbox } from '@homora/ui/checkbox';
-import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
+import { Switch } from '@homora/ui/switch';
 import { CheckTypePicker } from '@/components/check-type-picker';
 import { t } from '@/i18n';
 import { addressForCheckType, checkAddressPattern } from '@/lib/check-address';
@@ -19,6 +20,7 @@ type Values = {
   expectedStatus: string;
   match: string;
   allowPrivate: boolean;
+  connectivityReference: boolean;
 };
 
 /** What the check does: its type, address, expected answer, how often, and whether private is fine. */
@@ -29,7 +31,15 @@ export function ProbeCheckFields({
   values: Values;
   onChange: (patch: Partial<Values>) => void;
 }) {
-  const { address, checkType, interval, expectedStatus, match, allowPrivate } = values;
+  const {
+    address,
+    checkType,
+    interval,
+    expectedStatus,
+    match,
+    allowPrivate,
+    connectivityReference,
+  } = values;
   const bodyCheck = checkType === 'keyword' || checkType === 'json';
   const usesStatus = checkType === 'http' || bodyCheck;
   const database = isDatabaseCheck(checkType);
@@ -113,6 +123,21 @@ export function ProbeCheckFields({
           </Field>
         )}
       </div>
+      <Field orientation="horizontal" className="min-h-11 items-start">
+        <Switch
+          id="probe-reference"
+          className="pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+          checked={connectivityReference}
+          aria-describedby="probe-reference-hint"
+          onCheckedChange={(checked) => onChange({ connectivityReference: checked === true })}
+        />
+        <FieldContent>
+          <FieldLabel htmlFor="probe-reference">{t('probes.field.reference')}</FieldLabel>
+          <FieldDescription id="probe-reference-hint">
+            {t('probes.field.referenceHint')}
+          </FieldDescription>
+        </FieldContent>
+      </Field>
       <Field orientation="horizontal" className="items-start rounded-lg border p-3">
         <Checkbox
           id="probe-private"

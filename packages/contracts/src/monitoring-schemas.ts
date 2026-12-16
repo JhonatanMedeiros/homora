@@ -97,5 +97,7 @@ export const probeBodySchema = z
       .optional(),
     checkMatch: z.string().max(400).nullable().optional(),
     allowPrivate: z.boolean().optional(),
+    // Omitted on edit keeps the current flag. Agents never send this: it is not on probe proposals.
+    connectivityReference: z.boolean().optional(),
   })
   .strict();

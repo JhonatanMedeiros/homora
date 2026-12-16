@@ -100,6 +100,9 @@ export function ProbeList({
                 <span className="truncate font-medium">{probe.name}</span>
                 <Badge variant="secondary">{t(`check.type.${probe.checkType}`)}</Badge>
                 {probe.isPublic && <Badge variant="outline">{t('probes.shared')}</Badge>}
+                {probe.connectivityReference && !probe.agent && (
+                  <Badge variant="outline">{t('probes.reference.badge')}</Badge>
+                )}
               </div>
               <ProbeTarget probe={probe} />
               {view.note && <p className="text-sm text-muted-foreground">{view.note}</p>}

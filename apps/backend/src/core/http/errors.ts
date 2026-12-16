@@ -107,6 +107,8 @@ export const ERROR_MESSAGES = {
   'invalid-probe-address':
     'Provide an HTTP or HTTPS address without credentials, query or fragment.',
   'invalid-probe-option': 'One of the probe options is not valid.',
+  'invalid-probe-reference':
+    'Only a probe that Homora checks itself can be a connectivity reference.',
   'maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'maintenance-not-found': 'Maintenance window not found.',
   'group-not-found': 'Group not found.',

@@ -1,9 +1,8 @@
 import { toast } from 'sonner';
-import type { ProbeInput } from '@homora/shared';
 import { Dialog, DialogContent } from '@homora/ui/dialog';
 import { t } from '@/i18n';
 import { ProbeForm } from './probe-form';
-import type { ProbeDraft } from './probe-model';
+import type { ProbeDraft, ProbeSave } from './probe-model';
 
 export function ProbeDialog({
   draft,
@@ -13,7 +12,7 @@ export function ProbeDialog({
   /** Null keeps the dialog closed. */
   draft: ProbeDraft | null;
   onOpenChange: (open: boolean) => void;
-  onSave: (id: number | null, input: ProbeInput, isPublic: boolean) => Promise<void>;
+  onSave: (id: number | null, input: ProbeSave, isPublic: boolean) => Promise<void>;
 }) {
   return (
     <Dialog open={draft !== null} onOpenChange={onOpenChange}>

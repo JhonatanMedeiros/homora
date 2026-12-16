@@ -56,6 +56,20 @@ describe('what a presentation can draw', () => {
     expect(onlyNetwork.pages.map((page) => page.name)).toEqual(['Network']);
   });
 
+  it('shows a held failure as unknown, even when technical errors are hidden', () => {
+    const source = tvSource();
+    source.statuses[1] = {
+      status: 'unknown',
+      reason: 'connectivity-lost',
+      latencyMs: null,
+    } as unknown as (typeof source.statuses)[1];
+    const shared = view({}, source).monitors.find((monitor) => monitor.id === 1);
+    expect(shared).toMatchObject({ state: 'unknown', error: { reason: 'connectivity-lost' } });
+    expect(
+      view({ mode: 'discreet' }, source).monitors.find((monitor) => monitor.id === 1)?.error,
+    ).toEqual({ reason: 'connectivity-lost', httpStatus: null });
+  });
+
   it('shows the alias in place of the name, incidents included', () => {
     const aliased = text({ aliases: [{ id: 2, name: 'Backup', alias: 'Copies' }] });
     expect(aliased).toContain('Copies');

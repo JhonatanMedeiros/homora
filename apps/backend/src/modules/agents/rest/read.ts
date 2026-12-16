@@ -1,4 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { eq } from 'drizzle-orm';
+import { monitors as monitorTable, syncDatabase } from '@homora/db';
 import { z } from 'zod';
 import {
   createObservationStore,
@@ -55,7 +57,12 @@ export function createRestReader(db: DatabaseSync, measurement: Measurement) {
   };
   return {
     services: () => monitors(false),
-    probes: () => monitors(true),
+    probes() {
+      const marked = referenceIds(db);
+      return monitors(true).map((row) =>
+        Object.assign(row, { connectivityReference: marked.has(row.id) }),
+      );
+    },
     status() {
       const counts = { up: 0, down: 0, degraded: 0, maintenance: 0, unknown: 0 };
       for (const row of [...monitors(false), ...monitors(true)]) counts[row.state]++;
@@ -64,6 +71,16 @@ export function createRestReader(db: DatabaseSync, measurement: Measurement) {
     incidents: (open: boolean, limit: number, before?: number) =>
       listIncidents(db, open, limit, before),
   };
+}
+
+/** Monitors the operator marked as connectivity references (ADR 0056). */
+function referenceIds(db: DatabaseSync) {
+  const rows = syncDatabase(db)
+    .select({ id: monitorTable.id })
+    .from(monitorTable)
+    .where(eq(monitorTable.connectivityReference, true))
+    .all();
+  return new Set(rows.map((row) => row.id));
 }
 
 function listIncidents(db: DatabaseSync, open: boolean, limit: number, before?: number) {
