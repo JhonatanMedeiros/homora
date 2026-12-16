@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
-import type { ScreenId } from '../profile';
-import type { Slide } from '../slides';
+import type { ScreenId } from '../profiles/index';
+import type { Slide } from '../slides/index';
 import { AmbientScreen } from './ambient-screen';
 import { IncidentsScreen } from './incidents-screen';
 import { InfrastructureScreen, MapScreen } from './infrastructure-screen';

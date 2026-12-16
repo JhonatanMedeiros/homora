@@ -1,4 +1,4 @@
-import { formatShortDateTime, t } from '@/i18n';
+import { formatShortDateTime, t } from '@/i18n/index';
 import { formatDuration } from '@/lib/failure-text';
 import { failureText } from './labels';
 

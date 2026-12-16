@@ -1,13 +1,13 @@
 import type { FastifyInstance } from 'fastify';
 import { createTransferRegistry, type TransferSection } from '../../core/transfer-registry.js';
 import { registerConfigTransferRoutes } from './config-transfer.routes.js';
-import { registerHostSuggestionRoutes } from './host-suggestions.routes.js';
+import { registerHostSuggestionRoutes } from './host-suggestions/index.js';
 import { registerResourceLinkRoutes } from './resource-links.routes.js';
 import { createServiceAttention } from './service-attention.js';
 import { registerServiceConfigurationRoutes } from './service-configuration.routes.js';
-import { registerServiceDependencyRoutes } from './service-dependencies.routes.js';
+import { registerServiceDependencyRoutes } from './relationships/index.js';
 import { registerServiceLinkTypeRoutes } from './service-link-types.routes.js';
-import { registerServiceTagRoutes } from './service-tags.routes.js';
+import { registerServiceTagRoutes } from './relationships/index.js';
 
 type ConfigurationRoutes = Parameters<typeof registerServiceConfigurationRoutes>;
 type ExportedSettings = ReturnType<NonNullable<Parameters<typeof registerConfigTransferRoutes>[3]>>;

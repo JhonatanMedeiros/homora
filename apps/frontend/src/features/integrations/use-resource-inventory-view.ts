@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { IntegrationResource } from '@homora/integrations';
 import { filterResources } from '@homora/integrations/resources/client';
 import { t } from '@/i18n';
-import type { Connection } from './connection-model';
+import type { Connection } from './connections/index';
 import { deleteLink } from './resource-api';
 import { useResourceInventory } from './use-resource-inventory';
 

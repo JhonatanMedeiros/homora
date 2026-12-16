@@ -11,7 +11,10 @@ persistence. Module map: [architecture](../../docs/architecture.md#module-map).
   vault, audit, network policy); it never imports `src/modules/`.
 - Each domain lives in `src/modules/<domain>/` with its routes (`*.routes.ts`), MCP tools
   (`*.mcp.ts`) and proposal handlers (`*.proposals.ts`). Other code imports a module only through
-  its `index.ts`; oxlint enforces this ([ADR 0049](../../docs/decisions/0049-backend-vertical-modules-and-registries.md)).
+  its `index.ts`. Group related files into subfolders with their own `index.ts` before a folder
+  reaches 40 direct files, including tests and fixtures. Import sibling subfolders through their
+  entry points; never import this module's root index from a subfolder. See
+  [ADR 0061](../../docs/decisions/0061-module-subfolders.md) for enforcement and exceptions.
 - Every route declares `config.access`; a route without it stops the application.
 - Routes parse, authorize and translate; SQL and business rules stay in the module's other files.
 - External calls use the shared destination and transport policy: validated and pinned DNS, no

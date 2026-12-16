@@ -4,8 +4,8 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { capacitySeries, dockerPushSources, syncDatabase } from '@homora/db';
 import { AGENT_CAPACITY_MAX_READINGS, AGENT_CAPACITY_VERSION } from '@homora/shared';
-import { createCapacityStore } from './store.js';
-import { capacityTransaction } from './transaction.js';
+import { createCapacityStore } from './storage/index.js';
+import { capacityTransaction } from './storage/index.js';
 
 const reading = z
   .object({

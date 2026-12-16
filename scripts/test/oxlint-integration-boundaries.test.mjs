@@ -16,6 +16,12 @@ let sandbox;
 before(async () => {
   sandbox = await mkdtemp(join(tmpdir(), 'homora-oxlint-boundaries-'));
   await cp(join(repo, 'oxlint.config.ts'), join(sandbox, 'oxlint.config.ts'));
+  // The config reads the import-cycle baseline next to it.
+  await mkdir(join(sandbox, 'scripts/ci'), { recursive: true });
+  await cp(
+    join(repo, 'scripts/ci/import-cycle-baseline.json'),
+    join(sandbox, 'scripts/ci/import-cycle-baseline.json'),
+  );
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
   const integrationRoot = join(sandbox, 'packages/integrations/src/integrations');
@@ -214,4 +220,53 @@ test('every web feature domain imports only the domains below it', async () => {
     results.map((found) => found.length),
     cases.map(([, , expected]) => expected),
   );
+});
+
+test('subfolder entry points protect siblings while allowing tests and split entries', async () => {
+  const monitoring = 'apps/backend/src/modules/monitoring';
+  await mkdir(join(sandbox, monitoring, 'heartbeats'), { recursive: true });
+  await mkdir(join(sandbox, monitoring, 'incidents'), { recursive: true });
+  const sibling = `${monitoring}/heartbeats/boundary-probe.ts`;
+  assert.equal(
+    (await restricted(sibling, "import type { X } from '../incidents/internal.js';")).length,
+    1,
+  );
+  assert.equal(
+    (await restricted(sibling, "import type { X } from '../incidents/index.js';")).length,
+    0,
+  );
+  assert.equal((await restricted(sibling, "import type { X } from '../index.js';")).length, 1);
+  assert.equal(
+    (
+      await restricted(
+        sibling.replace('.ts', '.test.ts'),
+        "import type { X } from '../incidents/internal.js';",
+      )
+    ).length,
+    0,
+  );
+  assert.equal((await restricted(sibling, "void import('../incidents/internal.js');")).length, 1);
+
+  const catalog = 'apps/frontend/src/features/catalog';
+  await mkdir(join(sandbox, catalog, 'icons'), { recursive: true });
+  const lazy = "void import('./icons/icon-library-dialog');";
+  assert.equal((await restricted(`${catalog}/icon-picker.tsx`, lazy)).length, 0);
+  assert.equal((await restricted(`${catalog}/boundary-probe.tsx`, lazy)).length, 1);
+});
+
+test('only the matching locale aggregator imports another feature catalog', async () => {
+  const catalog = 'apps/frontend/src/features/catalog';
+  await mkdir(join(sandbox, catalog, 'messages'), { recursive: true });
+  await mkdir(join(sandbox, 'apps/frontend/src/i18n'), { recursive: true });
+  const english = "import type { T } from '@/features/catalog/messages/en';";
+  assert.equal(
+    (await restricted('apps/frontend/src/i18n/domain-catalogs.en.ts', english)).length,
+    0,
+  );
+  assert.equal(
+    (await restricted('apps/frontend/src/i18n/domain-catalogs.pt-br.ts', english)).length,
+    1,
+  );
+  assert.equal((await restricted('apps/frontend/src/pages/boundary-probe.ts', english)).length, 1);
+  assert.equal((await restricted(`${catalog}/boundary-probe.ts`, english)).length, 0);
 });

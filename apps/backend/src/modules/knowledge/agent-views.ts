@@ -2,11 +2,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { KnowledgeAuthor, Resolution, Run } from '@homora/contracts';
 import { redactCredentials, type InsightWindow } from '@homora/shared';
 import { KnowledgeError } from './errors.js';
-import { knowledgeSummary } from './insights.js';
+import { knowledgeSummary } from './insights/index.js';
 import { createResolutionStore } from './resolutions.js';
 import { getRunbook, listRunbooks, runbookHistory } from './runbooks.js';
 import { getRun, listRuns } from './runs.js';
-import { similarIncidents } from './similar.js';
+import { similarIncidents } from './similarity/index.js';
 
 /** Runs carry notes per step, so fewer of them go out at once. */
 const RUNS = 10;

@@ -4,14 +4,14 @@ import { Plus } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
-import { type MapService } from '@/features/topology/map-layout';
+import { type MapService } from '@/features/topology/map-layout/index';
 import { type Health } from '@/features/topology/host-health';
-import { HostMapTileMenu } from '@/features/topology/host-map-tile-menu';
+import { HostMapTileMenu } from '@/features/topology/map-controls/index';
 import { describeStatus } from '@/lib/status-text';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 
-import { type DiagramBase } from './use-host-map-diagram';
+import { type DiagramBase } from './map-editing/index';
 
 /** Draws a service tile, with its links, dependencies and drop target. */
 export function renderService(

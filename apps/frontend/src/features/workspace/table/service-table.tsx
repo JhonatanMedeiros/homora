@@ -1,6 +1,6 @@
 import type { Service, UptimeRange } from '@homora/shared';
 import { Table, TableBody } from '@homora/ui/table';
-import { rangeLabel } from '@/features/monitoring/uptime-format';
+import { rangeLabel } from '@/features/monitoring/uptime/index';
 import { compareText, t } from '@/i18n';
 import { ColumnMenu } from './column-menu';
 import { ServiceTableHead } from './service-table-head';

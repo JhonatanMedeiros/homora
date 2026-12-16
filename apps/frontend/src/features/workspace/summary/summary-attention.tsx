@@ -1,4 +1,4 @@
-import { ProbableCauses } from '@/features/monitoring/probable-causes';
+import { ProbableCauses } from '@/features/monitoring/failure-analysis/index';
 import { NothingToDo, SlowList, SummaryCard } from '@/features/workspace/summary-cards';
 import { t } from '@/i18n';
 import type { SummaryView } from './summary-content';

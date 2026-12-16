@@ -8,7 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createDatabase } from '@homora/db';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp } from '../../../app.js';
-import * as integrationConnections from '../../integrations/integration-connections.js';
+import * as integrationConnections from '../../integrations/connections/integration-connections.js';
 import { createLogger } from '../../../core/logger.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 import { createVault } from '../../../core/vault.js';

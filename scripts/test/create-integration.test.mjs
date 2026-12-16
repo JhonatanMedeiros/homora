@@ -14,10 +14,10 @@ test('creates unregistered manifest and code skeletons without overwriting', asy
     const manifest = await createIntegration(root, 'my-service', 'manifest');
     const original = await readFile(join(manifest, 'definition.ts'), 'utf8');
     assert.match(original, /kind: 'manifest'/);
-    assert.match(
-      await readFile(join(manifest, 'contract.test.ts.example'), 'utf8'),
-      /runAdapterContract/,
-    );
+    const contract = await readFile(join(manifest, 'contract.test.ts.example'), 'utf8');
+    assert.match(contract, /from '\.\.\/\.\.\/\.\.\/test-support\/adapter-contract\.js'/);
+    assert.match(contract, /from '\.\.\/\.\.\/\.\.\/test-support\/integration-test-support\.js'/);
+    assert.doesNotMatch(contract, /apps\/backend/);
     assert.match(await readFile(join(manifest, 'fixtures/example.json'), 'utf8'), /illustrative/);
     await assert.rejects(createIntegration(root, 'my-service', 'manifest'), { code: 'EEXIST' });
     assert.equal(await readFile(join(manifest, 'definition.ts'), 'utf8'), original);

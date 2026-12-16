@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { useBrowseState } from '@/features/workspace/use-browse-state';
+import { useBrowseState } from '@/features/workspace/filters/use-browse-state';
 import { HomePage } from './home-page';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
 import { setLocale } from '@/i18n';

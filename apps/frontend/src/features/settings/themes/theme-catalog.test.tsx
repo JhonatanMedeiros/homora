@@ -10,8 +10,8 @@ import {
 } from '@homora/shared';
 import { setLocale } from '@/i18n';
 import { chooseSelectOption } from '@/test-select';
-import { resetAppearanceStore } from '../use-appearance';
-import { resetCustomCssStore } from '../use-custom-css';
+import { resetAppearanceStore } from '../appearance/use-appearance';
+import { resetCustomCssStore } from '../custom-css/use-custom-css';
 import { ThemeStudio } from '../studio/theme-studio';
 
 const DESK = '1'.repeat(32);

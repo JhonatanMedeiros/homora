@@ -10,7 +10,7 @@ import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { SettingRow } from '@/components/setting-row';
 import { t } from '@/i18n';
-import { browserTimeZone } from '../wallpaper-runtime';
+import { browserTimeZone } from '../backgrounds/index';
 
 export type WeatherWidget = { id: number; name: string };
 

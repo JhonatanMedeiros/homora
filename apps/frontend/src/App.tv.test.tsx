@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { toast } from 'sonner';
 import { App } from './App';
 import { presentPage } from '@/lib/tv-route';
-import { presetProfile } from '@/features/workspace/tv/presets';
+import { presetProfile } from '@/features/workspace/tv/profiles/presets';
 import { saveStore, storeKey } from '@/features/workspace/tv/store';
 import { exportProfiles } from '@/features/workspace/tv/transfer';
 import { authStatus, service, serviceGroup } from '@/test-api-responses';

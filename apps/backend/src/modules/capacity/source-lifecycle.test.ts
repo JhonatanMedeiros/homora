@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 import { retireCapacitySource } from './source-lifecycle.js';
 
 const testSeries = {

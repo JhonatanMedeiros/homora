@@ -11,9 +11,9 @@ import {
 } from '@homora/db';
 import { capacity } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
-import { forecastCapacity } from './forecast.js';
+import { forecastCapacity } from './reporting/index.js';
 import { capacityFreshness } from './thresholds.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/index.js';
 
 const severity = z.enum(['normal', 'attention', 'critical']);
 

@@ -8,7 +8,7 @@ import {
 } from '@homora/integrations';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { checkPageWidget, createPageWidgetStore } from '../pages/index.js';
-import { deleteConnectionRow } from './delete-connection.js';
+import { deleteConnectionRow } from './connections/index.js';
 import { definitionOf, integrationTypeSchema, publicFieldShape } from './integration-fields.js';
 import { resolveLegacyConnection } from './legacy-integrations.js';
 

@@ -2,7 +2,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { dependentsOf } from '@/features/topology/dependencies';
-import { CategoryFilter } from '@/features/workspace/category-filter';
+import { CategoryFilter } from '@/features/workspace/filters/index';
 import { StatusFilter } from '@/features/workspace/status-filter';
 import { ServiceDashboardHeader } from '@/features/workspace/service-dashboard-header';
 import { t } from '@/i18n';

@@ -1,4 +1,4 @@
-import type { ConnectionData, Credentials } from './integration-connection-config.js';
+import type { ConnectionData, Credentials } from './connections/index.js';
 import type { IntegrationTransport, IntegrationRegistration } from '@homora/integrations/backend';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 

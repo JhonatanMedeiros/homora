@@ -12,7 +12,7 @@ import { Label } from '@homora/ui/label';
 import { appearance as routes } from '@homora/contracts';
 import { api, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
-import { useCustomCss } from '../use-custom-css';
+import { useCustomCss } from '../custom-css/index';
 import type { CatalogEntry } from './catalog-entries';
 import { ThemeCssDiff } from './theme-css-diff';
 

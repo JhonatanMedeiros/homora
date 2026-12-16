@@ -1,6 +1,6 @@
 import type { Service } from '@homora/shared';
 import type { SummaryWidgetType } from '@homora/widgets/summary';
-import { PinnedRow } from '@/features/workspace/pinned-row';
+import { PinnedRow } from '@/features/workspace/organize/index';
 import { ProposalsCard } from '@/features/workspace/proposals-card';
 import { ServiceWindows } from '@/features/workspace/service-windows';
 import {

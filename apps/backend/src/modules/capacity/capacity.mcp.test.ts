@@ -4,7 +4,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
 import { createMcp, createProposalService } from '../agents/index.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 
 const id = 'd7fe67be-c101-4358-9e02-8b5a30a49c0d';
 function seedSeries(sqlite: DatabaseSync) {

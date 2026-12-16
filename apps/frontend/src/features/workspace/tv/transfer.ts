@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { profileSchema, type Ref, type TvProfile } from './profile';
+import { profileSchema, type Ref, type TvProfile } from './profiles/index';
 import { PROFILES_MAX, STORE_VERSION } from './store';
 
 /** Profiles as a file: preferences and references, to carry to another browser. */

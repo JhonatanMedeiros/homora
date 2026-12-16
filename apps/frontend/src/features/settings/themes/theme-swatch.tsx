@@ -1,5 +1,5 @@
 import type { Appearance } from '@homora/shared';
-import { AppearanceScopeBox } from '../appearance-scope-box';
+import { AppearanceScopeBox } from '../appearance/index';
 
 /** A small picture of a look in both themes; decoration next to the theme's name. */
 export function ThemeSwatch({ appearance }: { appearance: Appearance }) {

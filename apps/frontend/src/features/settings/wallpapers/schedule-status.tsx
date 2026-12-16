@@ -12,7 +12,7 @@ import {
   type WallpaperSchedules,
 } from '@homora/shared';
 import { t, type MessageKey } from '@/i18n';
-import { scheduleContext } from '../wallpaper-runtime';
+import { scheduleContext } from '../backgrounds/index';
 import { entryName } from './names';
 
 const formatMoment = (instant: number, timeZone: string) =>

@@ -9,7 +9,7 @@ import {
 } from '@homora/shared';
 import { setLocale } from '@/i18n';
 import { chooseSelectOption } from '@/test-select';
-import { resetAppearanceStore } from '../use-appearance';
+import { resetAppearanceStore } from '../appearance/use-appearance';
 import { WallpaperDialog } from './wallpaper-dialog';
 
 const [first, second] = ['a'.repeat(32), 'b'.repeat(32)];

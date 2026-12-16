@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { createAlertRoutingStore } from './alert-routing-store.js';
-import { createAlertDeliveryHistory } from './alert-delivery-history.js';
-import { createAlertControlsStore } from './alert-controls-store.js';
+import { createAlertRoutingStore } from './routing/index.js';
+import { createAlertDeliveryHistory } from './delivery/index.js';
+import { createAlertControlsStore } from './controls/index.js';
 
 export function createAlertStores(db: DatabaseSync) {
   return {
@@ -10,4 +10,4 @@ export function createAlertStores(db: DatabaseSync) {
     controls: createAlertControlsStore(db),
   };
 }
-export { describeAlertRestorePause, resolveAlertRestorePause } from './alert-restore.js';
+export { describeAlertRestorePause, resolveAlertRestorePause } from './recovery/index.js';

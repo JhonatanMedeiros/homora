@@ -14,7 +14,7 @@ import {
 } from '@homora/db';
 import { INVENTORY_LIMITS, type AssetKind, type AssetLifecycle } from '@homora/shared';
 import { monitorScope } from './agent-access.js';
-import { listCategories } from './categories.js';
+import { listCategories } from './places/index.js';
 import { InventoryError } from './errors.js';
 
 const assets = inventoryAssets;

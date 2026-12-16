@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest';
 import type { Service } from '@homora/shared';
 import { WidgetHostProvider } from '@homora/widgets/ui';
 import { ProblemsContent } from '@homora/widgets/current-problems/ui';
-import { ProbableCauses } from './probable-causes';
+import { ProbableCauses } from './failure-analysis/probable-causes';
 import { reasonText } from '@/lib/failure-text';
 import { setLocale, tOr } from '@/i18n';
 

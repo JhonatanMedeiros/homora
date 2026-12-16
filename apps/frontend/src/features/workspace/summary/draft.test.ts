@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { summaryWidgetTypes } from '@homora/widgets/summary';
-import type { PageWidget } from '@/features/workspace/widgets/use-page-widget-data';
+import type { PageWidget } from '@/features/workspace/widgets/readings/use-page-widget-data';
 import {
   addWidget,
   isUnchanged,

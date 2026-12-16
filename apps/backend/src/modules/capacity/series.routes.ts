@@ -4,7 +4,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { capacityIncidents, capacityRules, capacitySeries, monitors } from '@homora/db';
 import { capacity } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
-import { capacityTransaction } from './transaction.js';
+import { capacityTransaction } from './storage/index.js';
 import { capacitySourceExists } from './source-validation.js';
 import type { createCapacityRouteContext } from './route-context.js';
 

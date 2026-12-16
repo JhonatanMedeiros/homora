@@ -2,7 +2,7 @@ import { ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { useCustomCss } from './use-custom-css';
+import { useCustomCss } from './custom-css/index';
 import { t } from '@/i18n';
 
 /**

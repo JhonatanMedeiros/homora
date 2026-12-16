@@ -12,7 +12,7 @@ import {
 } from '@homora/db';
 import { capacityPolicySchema, portableCapacitySchema } from '@homora/contracts';
 import type { ImportIssue, PortableCapacity } from '@homora/shared';
-import { capacityTransaction } from './transaction.js';
+import { capacityTransaction } from './storage/index.js';
 
 const MAX_DRAFTS = 500;
 type Series = typeof capacitySeries.$inferSelect;

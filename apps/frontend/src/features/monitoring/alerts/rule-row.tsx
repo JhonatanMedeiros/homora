@@ -2,9 +2,9 @@ import type { AlertRoutingRule, NotificationChannel } from '@homora/contracts';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { selectorSummary } from './selector-summary';
-import type { SelectorOption } from './selector-fields';
-import { DeleteRule } from './delete-rule';
+import { selectorSummary } from './rule-editor/index';
+import type { SelectorOption } from './rule-editor/index';
+import { DeleteRule } from './rule-editor/index';
 
 function RuleDetails({ rule, scope }: { rule: AlertRoutingRule; scope: string[] }) {
   return (

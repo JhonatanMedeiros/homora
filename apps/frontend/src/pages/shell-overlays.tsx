@@ -1,5 +1,5 @@
 import { useImperativeHandle, useState, type Dispatch, type Ref, type SetStateAction } from 'react';
-import { CommandPalette } from '@/features/shell/command-palette';
+import { CommandPalette } from '@/features/shell/palette/index';
 import { ShortcutsDialog } from '@/features/shell/shortcuts-dialog';
 import { useShortcuts } from '@/features/shell/use-shortcuts';
 import { useShortcutsPreference } from '@/hooks/use-shortcuts-preference';

@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { notifications as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createNotifications } from './notifications.js';
-import { ChannelTestRateLimitError } from './alert-delivery-store.js';
+import { ChannelTestRateLimitError } from './delivery/index.js';
 
 type Notifications = ReturnType<typeof createNotifications>;
 

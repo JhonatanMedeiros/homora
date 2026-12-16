@@ -6,7 +6,7 @@ import { readIncidentFacts } from '../monitoring/index.js';
 import { KnowledgeError } from './errors.js';
 import type { ResolutionStore } from './resolutions.js';
 import { answer, type KnowledgeWriter } from './route-context.js';
-import { similarIncidents } from './similar.js';
+import { similarIncidents } from './similarity/index.js';
 
 function registerReads(app: FastifyInstance, db: DatabaseSync, store: ResolutionStore) {
   registerRoute(app, knowledge.monitors, () => ({ monitors: store.monitors() }));

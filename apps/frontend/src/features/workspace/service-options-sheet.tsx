@@ -12,7 +12,7 @@ import {
 import { ArrangeToggle } from '@/features/workspace/service-view-toolbar';
 import { StatusFilter } from '@/features/workspace/status-filter';
 import { ViewLayoutFields } from '@/features/workspace/view-options';
-import type { StatusFilter as StatusFilterValue } from '@/features/workspace/status-filter-model';
+import type { StatusFilter as StatusFilterValue } from '@/features/workspace/filters/index';
 import { t } from '@/i18n';
 
 type Props = {

@@ -1,16 +1,16 @@
 import { cn } from '@homora/ui/lib/utils';
 import { CardWidgets } from './card-widgets';
 import { PageWidgetMenu } from './page-widget-menu';
-import { savePageWidget } from './page-widget-requests';
+import { savePageWidget } from './readings/index';
 import { WidgetErrorBoundary } from './widget-error-boundary';
 import { WidgetHost } from './widget-host';
-import { useWidgetMonitoring } from './use-widget-monitoring';
+import { useWidgetMonitoring } from './readings/index';
 import { getWidgetUI } from '@/lib/widget-ui';
-import type { WidgetDraft } from './page-widget-dialog';
-import type { PageWidget } from './use-page-widget-data';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { WidgetDraft } from './dialog/index';
+import type { PageWidget } from './readings/index';
+import type { Connection } from '@/features/integrations/connections/index';
 import type { CardWidgetState } from './use-card-widgets';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t, tOr } from '@/i18n';
 
 export function PageWidgetCard({

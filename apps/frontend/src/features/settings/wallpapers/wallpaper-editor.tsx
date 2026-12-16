@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Appearance, Personalization } from '@homora/shared';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { usePages } from '@/features/workspace/home-pages/use-pages';
+import { usePages } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n';
 import { LibraryList } from './library-list';
 import { ScheduleEditor } from './schedule-editor';

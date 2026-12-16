@@ -1,7 +1,7 @@
 import { cn } from '@homora/ui/lib/utils';
 import { StatusLight } from '@/components/status-light';
 import { t } from '@/i18n';
-import type { TvHost } from '../hosts';
+import type { TvHost } from '../data/index';
 import type { ScreenProps } from './screen-props';
 import { Light, Panel } from './parts';
 

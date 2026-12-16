@@ -2,15 +2,15 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { PageHeader } from '@/components/page-header';
-import { KnowledgeScreen, type KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
-import { KnowledgeTabs } from '@/features/monitoring/knowledge/knowledge-tabs';
+import { KnowledgeScreen, type KnowledgeViewName } from '@/features/monitoring/knowledge/index';
+import { KnowledgeTabs } from '@/features/monitoring/knowledge/index';
 import {
   libraryPath,
   LISTING_VIEWS,
   memoryPath,
   newRunbookPath,
   returnPath,
-} from '@/features/monitoring/knowledge/paths';
+} from '@/features/monitoring/knowledge/index';
 import { t } from '@/i18n';
 
 const LISTINGS = new Set<KnowledgeViewName>(LISTING_VIEWS);

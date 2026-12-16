@@ -1,4 +1,4 @@
-import { ServiceCard } from '@/features/workspace/service-card';
+import { ServiceCard } from '@/features/workspace/cards/index';
 import { t } from '@/i18n';
 import type { useShellState } from './use-shell-state';
 

@@ -1,6 +1,6 @@
 import { resolveWidget } from '@homora/integrations';
 import type { SummaryDesktopItem, SummaryPhoneItem } from '@homora/shared';
-import type { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
+import type { usePageWidgets } from '@/features/workspace/widgets/index';
 import { resolveDesktop, resolvePhone } from './model';
 import type { SummaryContent } from './summary-content';
 import type { GridEntry } from './use-summary-grid';

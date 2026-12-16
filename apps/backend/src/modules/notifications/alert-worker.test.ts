@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import * as network from '../../core/network/network-request.js';
-import { createNotificationDelivery } from './notification-delivery.js';
+import { createNotificationDelivery } from './transport/notification-delivery.js';
 import {
   service,
   downEvent,
   setup,
   makeAbortAwareSleep,
-} from './notification-delivery-fixtures.js';
+} from './transport/notification-delivery-fixtures.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -18,7 +18,7 @@ it('resumes a pending delivery from the database after a worker restart', async 
     .mockResolvedValue({ status: 200, body: '' });
   const first = createNotificationDelivery(db, channels);
   await first.stop();
-  const { createAlertDeliveryStore } = await import('./alert-delivery-store.js');
+  const { createAlertDeliveryStore } = await import('./delivery/alert-delivery-store.js');
   createAlertDeliveryStore(db).enqueue(1, downEvent(), Date.now());
   const restarted = createNotificationDelivery(db, channels);
   try {
@@ -120,7 +120,7 @@ it('allows another channel to send while eight channels wait to retry', async ()
 });
 
 it('rechecks a newly created silence before retrying a pending delivery', async () => {
-  const { createAlertControlsStore } = await import('./alert-controls-store.js');
+  const { createAlertControlsStore } = await import('./controls/alert-controls-store.js');
   const { db, channels, saveWebhook, cleanup } = setup();
   db.exec("INSERT INTO monitors(id,name) VALUES(1,'Probe')");
   saveWebhook('Hook', 'https://hooks.example/retry');

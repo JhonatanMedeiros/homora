@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { AGENT_SCOPES } from '@homora/contracts';
 import { copyHeadersToRaw } from '../../../core/http/security-headers.js';
-import { createMcp } from './index.js';
+import { createMcp } from './create-mcp.js';
 import type { createIntegrationConnections } from '../../integrations/index.js';
 import type { createProposalService } from '../proposals/index.js';
 import type { createVault } from '../../../core/vault.js';

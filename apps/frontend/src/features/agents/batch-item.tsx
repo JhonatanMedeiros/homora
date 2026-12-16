@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Service } from '@homora/shared';
 import { Collapsible, CollapsibleContent } from '@homora/ui/collapsible';
-import { parseDiff, proposalSummary, type Proposal } from './agent-model';
-import { ChangedFields, ChangesToggle, ProposalBody } from './proposal-card-parts';
-import { diffRisk } from './proposal-risk';
-import { RiskLabel } from './risk-label';
+import { parseDiff, proposalSummary, type Proposal } from './identities/index';
+import { ChangedFields, ChangesToggle, ProposalBody } from './proposal-cards/index';
+import { diffRisk } from './proposal-cards/index';
+import { RiskLabel } from './proposal-cards/index';
 
 /** One change of a batch: its own summary and changes, decided together with the rest. */
 export function BatchItem({

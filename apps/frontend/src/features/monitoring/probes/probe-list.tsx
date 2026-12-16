@@ -8,7 +8,7 @@ import { isPrivateHost } from '@/lib/services';
 import { describeStatus } from '@/lib/status-text';
 import { draftOf, type ProbeDraft } from './probe-model';
 import type { useProbes } from './use-probes';
-import type { useUptime } from '../use-uptime';
+import type { useUptime } from '../uptime/index';
 
 /** What a probe checks: its address, or the remote agent that checks it without one here. */
 function ProbeTarget({ probe }: { probe: Probe }) {

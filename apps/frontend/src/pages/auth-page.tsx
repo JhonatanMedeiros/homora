@@ -3,11 +3,11 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { VersionFooter } from '@/components/version-footer';
 import { BrandMark } from '@/components/brand-mark';
 import { Card } from '@homora/ui/card';
-import { ConnectingCard, RedirectingCard } from '@/features/shell/auth/auth-cards';
-import { AuthPreviewStrip, AuthShowcase } from '@/features/shell/auth/auth-showcase';
-import { SignInForm } from '@/features/shell/auth/sign-in-form';
-import { TwoFactorChallenge } from '@/features/shell/auth/two-factor-challenge';
-import { useAuthPage, type Props } from '@/features/shell/auth/use-auth-page';
+import { ConnectingCard, RedirectingCard } from '@/features/shell/auth/index';
+import { AuthPreviewStrip, AuthShowcase } from '@/features/shell/auth/index';
+import { SignInForm } from '@/features/shell/auth/index';
+import { TwoFactorChallenge } from '@/features/shell/auth/index';
+import { useAuthPage, type Props } from '@/features/shell/auth/index';
 
 export function AuthPage(props: Props) {
   const auth = useAuthPage(props);

@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ResourceStateBadge } from './resource-state';
 import { t } from '@/i18n';
 import { RowMenu } from './row-menu';
-import type { CardRef } from './connection-model';
+import type { CardRef } from './connections/index';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
 
 type Props = {

@@ -10,7 +10,7 @@ import {
   statusBucket,
   STATUS_FILTERS,
   type StatusFilter,
-} from '@/features/workspace/status-filter-model';
+} from '@/features/workspace/filters/index';
 import { t } from '@/i18n';
 
 type ServicesData = ReturnType<typeof useServices>;

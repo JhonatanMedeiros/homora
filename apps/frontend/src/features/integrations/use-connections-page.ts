@@ -8,9 +8,9 @@ import {
   type ConnectionFormState,
   type IntegrationWidget,
   type Kind,
-} from '@/features/integrations/connection-model';
+} from '@/features/integrations/connections/index';
 import { integrations } from '@homora/contracts';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { api } from '@/lib/api-client';
 import { readConnection } from '@/lib/connection-reading';
 import { useIntegrationWidgets } from './use-integration-widgets';

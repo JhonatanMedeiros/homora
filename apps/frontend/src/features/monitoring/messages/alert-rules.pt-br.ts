@@ -1,5 +1,5 @@
 import type { en } from './alert-rules.en';
-import { ptBR as transferPortuguese } from './alert-transfer.pt-br';
+import { alertTransferPtBR as transferPortuguese } from './portuguese/index';
 
 export const ptBR: Record<keyof typeof en, string> = {
   ...transferPortuguese,

@@ -12,11 +12,11 @@ import {
   createNotificationDelivery,
   DEFAULT_ALERT_RETENTION,
   type NotificationDeliveryOptions,
-} from './notification-delivery.js';
-import { createSmtpSettings, sendEmail } from './smtp.js';
-import { createNotificationChannels } from './notification-channels.js';
+} from './transport/index.js';
+import { createSmtpSettings, sendEmail } from './smtp/index.js';
+import { createNotificationChannels } from './channels/index.js';
 import { createHeartbeatAnnouncement } from './notification-heartbeats.js';
-import { cancelIncidentFollowUps, cancelMeasurementFollowUps } from './alert-follow-up-cancel.js';
+import { cancelIncidentFollowUps, cancelMeasurementFollowUps } from './follow-ups/index.js';
 
 type Vault = ReturnType<typeof createVault>;
 

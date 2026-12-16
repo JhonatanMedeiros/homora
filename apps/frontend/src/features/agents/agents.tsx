@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import type { Service } from '@homora/shared';
 import { Tabs, TabsContent } from '@homora/ui/tabs';
-import { ProposalWorkspace } from './proposal-workspace';
+import { ProposalWorkspace } from './review/index';
 import { AgentsHeader, AgentsNotices, AgentsOverview, AgentsTabList } from './agents-chrome';
-import { useProposalViews } from './use-proposal-views';
-import { AgentIdentityWorkspace } from './agent-identity-workspace';
-import { useAgentActivity } from './use-agent-activity';
+import { useProposalViews } from './review/index';
+import { AgentIdentityWorkspace } from './identities/index';
+import { useAgentActivity } from './activity/index';
 import { t } from '@/i18n';
 import { useAgentWorkspace } from './use-agent-workspace';
 

@@ -2,12 +2,11 @@ import { LoadErrorAlert } from '@/components/load-error-alert';
 import { SectionSkeleton } from '@/components/skeletons';
 import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
-import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
-import { t } from '@/i18n';
+import { OnboardingCard } from '@/features/settings/onboarding/index';
+import { t } from '@/i18n/index';
 import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
-import { HealthPill } from '@/features/workspace/health-pill';
-import { AwaySummary } from '@/features/workspace/summary/away-summary';
-import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
+import { HealthPill } from '@/features/workspace/health/index';
+import { AwaySummary, CapacitySummary } from '@/features/workspace/summary/index';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
 

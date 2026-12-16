@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import type { TvView } from '../privacy';
+import type { TvView } from '../profiles/index';
 
 /**
  * The one sentence about health. Nothing is called healthy while something is unknown, or when

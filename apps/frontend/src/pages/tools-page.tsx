@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router';
 import { Button } from '@homora/ui/button';
-import { ToolCatalog } from '@/features/workspace/toolbox/catalog';
+import { ToolCatalog } from '@/features/workspace/toolbox/index';
 import { findTool, toolsPath } from '@/features/workspace/toolbox/registry';
-import { ToolServicesProvider } from '@/features/workspace/toolbox/tool-services';
-import { ToolSlot } from '@/features/workspace/toolbox/tool-slot';
+import { ToolServicesProvider } from '@/features/workspace/toolbox/index';
+import { ToolSlot } from '@/features/workspace/toolbox/index';
 import { t } from '@/i18n';
 import { useShell } from '@/pages/shell-context';
 

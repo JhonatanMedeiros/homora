@@ -3,14 +3,12 @@ import type { DatabaseSync } from 'node:sqlite';
 import { alertControls, alertDecisions, alertFollowUps } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createAuth } from '../auth/index.js';
-import type { AlertRetentionPolicy } from './alert-retention.js';
+import type { AlertRetentionPolicy } from './recovery/index.js';
 import { registerAlertManagementRoutes } from './alert-management.routes.js';
-import { createAlertDecisionReader, createAlertFollowUpReader } from './alert-decisions.js';
-import {
-  createAlertStores,
-  describeAlertRestorePause,
-  resolveAlertRestorePause,
-} from './alert-stores.js';
+import { createAlertDecisionReader } from './alert-decisions.js';
+import { createAlertFollowUpReader } from './follow-ups/index.js';
+import { createAlertStores } from './alert-stores.js';
+import { describeAlertRestorePause, resolveAlertRestorePause } from './recovery/index.js';
 
 export function registerAlertRoutes(
   app: FastifyInstance,

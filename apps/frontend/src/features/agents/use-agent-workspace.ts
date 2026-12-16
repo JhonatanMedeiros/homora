@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { agents as agentRoutes, proposals as proposalRoutes } from '@homora/contracts';
-import { byNewest, parseDiff, type Agent, type AgentScope } from './agent-model';
+import { byNewest, parseDiff, type Agent, type AgentScope } from './identities/index';
 import { t } from '@/i18n';
 import {
   pauseProposalPolling,

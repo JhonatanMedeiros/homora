@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
 import type { Profile } from './account-model';
-import { OidcPanel } from './oidc-panel';
-import { PasskeysForm } from './passkeys-form';
+import { OidcPanel } from './oidc/index';
+import { PasskeysForm } from './passkeys/index';
 import { PasswordForm } from './password-form';
 import { ProfileForm } from './profile-form';
-import { TwoFactorForm } from './two-factor-form';
+import { TwoFactorForm } from './two-factor/index';
 import type { useOidcAccount } from './use-oidc';
 
 export type AccountPanel = 'profile' | 'password' | 'twoFactor' | 'passkeys' | 'oidc';

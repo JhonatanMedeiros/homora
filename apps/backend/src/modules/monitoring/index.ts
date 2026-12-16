@@ -19,15 +19,15 @@ export {
 } from './monitor.js';
 export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
-export { createIncidentStore, type IncidentTransition } from './incidents.js';
+export { createIncidentStore, type IncidentTransition } from './incidents/index.js';
+export { createIncidentUpdateStore } from './incident-updates.js';
 export {
-  createIncidentUpdateStore,
   IncidentUpdateError,
   incidentMessageSchema,
   type IncidentAudit,
   type IncidentAuthor,
   type UpdateInput,
-} from './incident-updates.js';
+} from './incident-update-rows.js';
 export {
   AGENT_SILENT,
   createMeasurementGuard,
@@ -35,10 +35,10 @@ export {
   type MeasurementTransition,
 } from './measurement.js';
 export { createMeasurers, type AgentMeasurer } from './measurers.js';
-export { createMaintenanceStore, MaintenanceError } from './maintenance.js';
-export { maintenanceSummary } from './maintenance-summary.js';
+export { createMaintenanceStore, MaintenanceError } from './maintenance/index.js';
+export { maintenanceSummary } from './maintenance/index.js';
 export { serviceSignature } from './signature.js';
-export { createMonitoringTrustStore } from './trust.js';
+export { createMonitoringTrustStore } from './trust/index.js';
 export {
   createMonitoringSource,
   toMonitoringService,
@@ -56,18 +56,18 @@ export {
 export { resolveCheckTarget } from './target.js';
 export { UPTIME_MIN_CHECKS, uptimeSummarizerOf } from './uptime.js';
 export { certificateReading } from './certificate-reading.js';
-export { operationalSummary } from './operational-summary.js';
-export { monitoringCoverage } from './coverage.js';
-export { investigateIncident } from './incident-investigation.js';
-export { readIncidentFacts, readResolvedIncidents, type IncidentFacts } from './incident-facts.js';
-export { createProbeStore, type ProbeStore } from './probes.js';
+export { operationalSummary } from './operational/index.js';
+export { monitoringCoverage } from './coverage/index.js';
+export { investigateIncident } from './incidents/index.js';
+export { readIncidentFacts, readResolvedIncidents, type IncidentFacts } from './incidents/index.js';
+export { createProbeStore, type ProbeStore } from './probes/index.js';
 export {
   createPublicStatus,
   PUBLIC_DAYS,
   setMonitorPublic,
   type PublicMonitoring,
   type PublicState,
-} from './public-status.js';
+} from './public-status/index.js';
 export {
   incidentQuerySchema,
   incidentReportSchema,
@@ -79,19 +79,19 @@ export {
   publicStatusSettingsSchema,
   servicePublicSchema,
 } from '@homora/contracts';
-export { registerIncidentUpdateRoutes } from './incident-updates.routes.js';
-export { registerServiceMaintenanceRoutes } from './maintenance.routes.js';
-export { registerPublicStatusRoutes } from './public-status.routes.js';
-export { registerServiceIncidentRoutes } from './incidents.routes.js';
-export { registerIncidentInvestigationRoutes } from './incident-investigation.routes.js';
-export { registerOperationalSummaryRoutes } from './operational-summary.routes.js';
-export { registerMonitoringCoverageRoutes } from './coverage.routes.js';
-export { registerProbeRoutes } from './probes.routes.js';
-export { registerMonitoringTrustRoutes } from './trust.routes.js';
+export { registerIncidentUpdateRoutes } from './incidents/index.js';
+export { registerServiceMaintenanceRoutes } from './maintenance/index.js';
+export { registerPublicStatusRoutes } from './public-status/index.js';
+export { registerServiceIncidentRoutes } from './incidents/index.js';
+export { registerIncidentInvestigationRoutes } from './incidents/index.js';
+export { registerOperationalSummaryRoutes } from './operational/index.js';
+export { registerMonitoringCoverageRoutes } from './coverage/index.js';
+export { registerProbeRoutes } from './probes/index.js';
+export { registerMonitoringTrustRoutes } from './trust/index.js';
 export { registerMcpOperationalTools } from './monitoring.mcp.js';
 export { registerMcpMonitoringReadTools } from './monitoring-read.mcp.js';
 export { statusOverview } from './status-overview.js';
-export { pageWidgetRow } from './operational-rows.js';
+export { pageWidgetRow } from './operational/index.js';
 export {
   incidentReportChangeSchema,
   incidentReportProposal,
@@ -105,8 +105,8 @@ export {
   publicVisibilityProposal,
 } from './monitoring.proposals.js';
 export { registerMonitoringModule } from './monitoring.module.js';
-export { createHeartbeatEngine, heartbeatTokenMatches } from './heartbeat-engine.js';
-export { createHeartbeatConfig } from './heartbeat-config.js';
-export { startHeartbeatScheduler } from './heartbeat-scheduler.js';
-export { deviceHeartbeatStates, heartbeatMonitorRoster } from './heartbeat-projection.js';
-export { heartbeatTransferNames, importHeartbeats } from './heartbeat-transfer.js';
+export { createHeartbeatEngine, heartbeatTokenMatches } from './heartbeat-runtime/index.js';
+export { createHeartbeatConfig } from './heartbeat-config/index.js';
+export { startHeartbeatScheduler } from './heartbeat-runtime/index.js';
+export { deviceHeartbeatStates, heartbeatMonitorRoster } from './heartbeat-views/index.js';
+export { heartbeatTransferNames, importHeartbeats } from './heartbeat-transfer/index.js';

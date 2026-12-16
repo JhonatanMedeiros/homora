@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AuthStatus, Credentials } from '@/features/shell/auth/use-auth';
-import { passkeyAvailability } from '@/features/settings/account/use-passkeys';
+import { passkeyAvailability } from '@/features/settings/account/index';
 
 export type Props = {
   status: AuthStatus | null;

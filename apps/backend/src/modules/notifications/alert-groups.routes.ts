@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { DatabaseSync } from 'node:sqlite';
 import { alertGroups as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
-import { createAlertGroupReader } from './alert-group-reader.js';
+import { createAlertGroupReader } from './groups/index.js';
 
 export function registerAlertGroupRoutes(app: FastifyInstance, db: DatabaseSync) {
   const reader = createAlertGroupReader(db);

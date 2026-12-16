@@ -1,5 +1,5 @@
 import { IntegrationRowsLimitError } from '@homora/integrations/backend/manifest';
-import { BatchItemError } from '../proposals/proposal-batches.js';
+import { BatchItemError } from '../proposals/index.js';
 
 /**
  * Transport-independent MCP response helpers. They hold no state and never see

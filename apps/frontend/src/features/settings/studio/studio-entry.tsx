@@ -1,8 +1,8 @@
 import { Palette } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { themeLabel } from '../themes/catalog-entries';
-import { useAppearance } from '../use-appearance';
+import { themeLabel } from './theme-names';
+import { useAppearance } from '../appearance/index';
 import { openThemeStudio } from './studio-store';
 
 /** The way into the Theme Studio from Settings, with a warning while a theme is in use. */

@@ -4,7 +4,7 @@ import { isPortableWidget } from '@homora/widgets';
 import { resolveWidget } from '@homora/integrations';
 import { parse } from 'yaml';
 import { heartbeatInputSchema } from '@homora/contracts';
-import { MAX_GROUP_COLUMNS } from '../group-limits.js';
+import { MAX_GROUP_COLUMNS } from '../groups/index.js';
 import { parseInventory } from './inventory-parser.js';
 import { parseRunbooks } from './runbook-parser.js';
 import {

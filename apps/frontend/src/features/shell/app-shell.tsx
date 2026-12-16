@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 import { SkipLink } from './skip-link';
 import { AppHeader } from './app-header';
-import { AccountMenu } from './account-menu';
+import { AccountMenu } from './account/index';
 import { NavRail } from './nav-rail';
 import { MobileTabs } from './mobile-tabs';
 import { isHomeSection, navItems, type NavId, type Tab } from './app-nav';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { useIsMobile } from '@/hooks/use-mobile';
-import type { Profile } from '@/features/settings/account/account-model';
+import type { Profile } from '@/features/settings/account/index';
 import { t } from '@/i18n';
 
 type Props = {

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router';
 import type { AssetSummary, InventoryOverview } from '@homora/contracts';
 import { setLocale } from '@/i18n';
-import { fieldsFrom, fieldsText } from './category-fields';
+import { fieldsFrom, fieldsText } from './categories/category-fields';
 import { InventoryScreen } from './screen';
 
 const nas = {

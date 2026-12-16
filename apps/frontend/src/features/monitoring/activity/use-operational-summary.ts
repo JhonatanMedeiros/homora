@@ -3,7 +3,7 @@ import type { EvidenceBundle } from '@homora/shared';
 import { monitoring } from '@homora/contracts';
 import { useNow } from '@/hooks/use-now';
 import { api } from '@/lib/api-client';
-import { useMonitorNames } from '@/features/monitoring/investigation/use-monitor-names';
+import { useMonitorNames } from '@/features/monitoring/investigation/index';
 
 type Summary = {
   from: string;

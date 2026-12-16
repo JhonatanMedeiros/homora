@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDatabase } from '@homora/db';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createIntegrationConnections } from './integration-connections.js';
+import { createIntegrationConnections } from './connections/integration-connections.js';
 import { createVault } from '../../core/vault.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 

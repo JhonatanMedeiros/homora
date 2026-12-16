@@ -8,19 +8,20 @@ import {
   serviceGroups,
   syncDatabase,
 } from '@homora/db';
-import { createAlertRoutingStore } from './alert-routing-store.js';
-import { createAlertControlsStore } from './alert-controls-store.js';
-import { createAlertDeliveryStore, recordAlertSource } from './alert-delivery-store.js';
-import { enabledChannels } from './notification-channels.js';
+import { createAlertRoutingStore } from './routing/index.js';
+import { createAlertControlsStore } from './controls/index.js';
+import { createAlertDeliveryStore, recordAlertSource } from './delivery/index.js';
+import { enabledChannels } from './channels/index.js';
 import {
   matchesAlertSelector,
   routeAlert,
   type AlertRoutingEvent,
   type AlertRoutingRule,
-} from './alert-routing.js';
-import { nextNotificationWindow } from './alert-schedule.js';
+} from './routing/index.js';
+import { nextNotificationWindow } from './scheduling/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
-import { joinAlertGroup, scheduleAlertFollowUps } from './alert-groups.js';
+import { joinAlertGroup } from './groups/index.js';
+import { scheduleAlertFollowUps } from './alert-follow-ups.js';
 
 function eventContext(db: DatabaseSync, event: NotificationEvent): AlertRoutingEvent {
   const isAgent = 'agent' in event && event.agent !== undefined;

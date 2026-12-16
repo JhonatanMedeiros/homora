@@ -1,5 +1,5 @@
 import { isAlias, isMap, isScalar, isSeq } from 'yaml';
-import { readYamlDocuments, YAML_MAX_CHARS, type YamlFailure } from '../yaml/bounded-yaml';
+import { readYamlDocuments, YAML_MAX_CHARS, type YamlFailure } from '../yaml/index';
 
 export { YAML_MAX_CHARS };
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { chime, type ChimeKind } from './chime';
-import type { TvIncidentSettings } from './profile';
+import type { TvIncidentSettings } from './profiles/index';
 
 /** Sounds, off unless the profile turns them on, never closer together than the cooldown. */
 export function useIncidentSound(settings: TvIncidentSettings) {

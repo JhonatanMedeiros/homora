@@ -1,6 +1,6 @@
 import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
-import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/status-filter-model';
+import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/filters/index';
 import { t } from '@/i18n';
 
 const FILTER_DOT: Record<StatusFilter, string> = {

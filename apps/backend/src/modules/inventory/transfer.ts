@@ -7,8 +7,8 @@ import type { InventorySection } from '@homora/contracts';
 import type { ImportPlan } from '@homora/shared';
 import { atomically } from '../../core/atomically.js';
 import { importContext } from './transfer-context.js';
-import { readInventory } from './transfer-read.js';
-import { writeSection, type InventoryImport } from './transfer-write.js';
+import { readInventory } from './transfer-reads/index.js';
+import { writeSection, type InventoryImport } from './transfer-writes/index.js';
 
 export type { InventoryImport };
 

@@ -1,7 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** Shown wherever TV Mode is set up: the presentation is not a restricted account. */
 export function TrustedWarning() {

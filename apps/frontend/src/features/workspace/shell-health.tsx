@@ -1,6 +1,6 @@
-import { useBrowseState } from '@/features/workspace/use-browse-state';
+import { useBrowseState } from '@/features/workspace/filters/index';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
-import { HealthPill } from '@/features/workspace/health-pill';
+import { HealthPill } from '@/features/workspace/health/index';
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
 
