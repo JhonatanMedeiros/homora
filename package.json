@@ -14,7 +14,7 @@
     "test": "vitest run && node --test scripts/test/*.test.mjs",
     "db:generate": "pnpm --filter @homora/db db:generate",
     "test:watch": "vitest",
-    "test:e2e:build": "docker build --target homora -t homora-e2e:local .",
+    "test:e2e:build": "node e2e/support/build-image.ts",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:playground:e2e": "playwright test -c e2e/playwright.playground.config.ts",
     "playground:dev": "pnpm --filter @homora/playground^... build && pnpm --filter @homora/playground dev",

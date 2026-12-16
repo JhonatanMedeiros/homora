@@ -2,19 +2,36 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:net';
 import { promisify } from 'node:util';
+import { e2eImage } from './image.js';
 
 const run = promisify(execFile);
 
-/** Built by `pnpm test:e2e:build`; CI loads the image it has just built under this name. */
-export const IMAGE = process.env.HOMORA_E2E_IMAGE ?? 'homora-e2e:local';
+/** Built by `pnpm test:e2e:build`, one tag per checkout; CI names the image it has just built. */
+export const IMAGE = e2eImage();
 /** Marks everything the tests create, so an interrupted run can be cleaned up. */
 export const LABEL = 'homora.e2e=true';
+/** Names the run that created a resource: the process id of its Playwright runner. */
+export const RUN_LABEL = 'homora.e2e.run';
+
+/**
+ * Set by the global setup in the runner and inherited by its workers, so that two runs on one
+ * machine (another worktree's, say) neither share a network nor remove each other's containers.
+ */
+export function currentRun(): string {
+  const id = process.env.HOMORA_E2E_RUN;
+  if (!id) throw new Error('HOMORA_E2E_RUN is not set: run the tests through the global setup.');
+  return id;
+}
+
+/** The labels every container, volume and network of this run carries. */
+export const runLabels = (id = currentRun()) => ['--label', LABEL, '--label', `${RUN_LABEL}=${id}`];
+
 /**
  * One bridge for the whole run: creating or removing a Docker network while another worker's
  * browser is open changes host IPv4 addresses on Linux, making Chromium abort in-flight requests
  * with net::ERR_NETWORK_CHANGED.
  */
-export const NETWORK = 'homora-e2e';
+export const runNetwork = (id = currentRun()) => `homora-e2e-${id}`;
 
 export async function docker(...args: string[]) {
   return (await run('docker', args)).stdout.trim();
@@ -69,7 +86,8 @@ type Names = { name: string; targetHost: string; port: number; url: string };
 
 /** The target answers HTTP on port 8000; Homora reaches it by container name on the network. */
 async function startContainers({ name, targetHost, port, url }: Names, monitoringTarget: boolean) {
-  const label = ['--label', LABEL];
+  const label = runLabels();
+  const network = runNetwork();
   await docker('volume', 'create', ...label, name);
   if (monitoringTarget)
     await docker(
@@ -79,7 +97,7 @@ async function startContainers({ name, targetHost, port, url }: Names, monitorin
       '--name',
       targetHost,
       '--network',
-      NETWORK,
+      network,
       IMAGE,
       'node',
       '-e',
@@ -92,7 +110,7 @@ async function startContainers({ name, targetHost, port, url }: Names, monitorin
     '--name',
     name,
     '--network',
-    NETWORK,
+    network,
     '-p',
     `127.0.0.1:${port}:8080`,
     '-e',
