@@ -69,3 +69,8 @@ test('the deps stage copies every workspace package manifest including packages/
     assert.ok(deps.includes(line), `deps stage missing: ${line}`);
   }
 });
+
+test('the combined image configures the backend to trust only its loopback proxy', async () => {
+  const source = await readFile('docker/start.mjs', 'utf8');
+  assert.match(source, /HOMORA_TRUST_PROXY:\s*'127\.0\.0\.1'/u);
+});

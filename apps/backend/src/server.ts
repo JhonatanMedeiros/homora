@@ -14,6 +14,10 @@ const config = loadConfig();
 // problems (migrations, configuration) are logged too.
 const log = createLogger({ level: config.logLevel });
 const build = buildInfo();
+if (config.trustProxy === true && config.bindHost !== '127.0.0.1')
+  log.warn(
+    'HOMORA_TRUST_PROXY=true allows any client to set its own address; configure the proxy address instead.',
+  );
 // Replaced once the application exists; before that there is nothing to drain.
 let closeApp: () => Promise<void> = async () => {};
 const shutdown = createShutdownHandler({
@@ -97,7 +101,7 @@ log.info(
     schemaMigrations: database.migrations.known,
     flags: {
       docker: config.dockerHost !== undefined,
-      trustProxy: config.trustProxy,
+      trustProxy: config.trustProxy === true ? 'all' : config.trustProxy === false ? 'off' : 'list',
       oidc: config.oidc !== undefined,
       developmentMocks: config.developmentMocks,
       allowedOrigins: config.allowedOrigins.length,

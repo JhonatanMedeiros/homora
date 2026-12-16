@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { isIP } from 'node:net';
+import { isValidTrustedProxy } from '../apps/backend/node_modules/@homora/utils/src/trusted-proxy.mjs';
+export { isValidTrustedProxy };
 import { resolve } from 'node:path';
 
 export const CONTENT_SECURITY_POLICY = "frame-ancestors 'none'";
@@ -17,17 +18,6 @@ export const SHUTDOWN_SIGNALS = {
   node: 'SIGTERM',
   nginx: 'SIGQUIT',
 };
-
-/** Validates HOMORA_TRUSTED_PROXY: nginx accepts a single IP or CIDR, never arbitrary config text. */
-export function isValidTrustedProxy(proxy) {
-  const [address, prefix, ...extra] = proxy.split('/');
-  const family = isIP(address);
-  return !(
-    !family ||
-    extra.length > 0 ||
-    (prefix !== undefined && (!/^\d+$/u.test(prefix) || Number(prefix) > (family === 4 ? 32 : 128)))
-  );
-}
 
 const formatSecurityHeaders = (indent) =>
   SECURITY_HEADERS.map(([name, value]) => `${indent}add_header ${name} ${value} always;`).join(
@@ -161,7 +151,7 @@ function main() {
     HOMORA_BIND_HOST: '127.0.0.1',
     HOMORA_API_PORT: '3000',
     HOMORA_WEB_PORT: '8080',
-    HOMORA_TRUST_PROXY: 'true',
+    HOMORA_TRUST_PROXY: '127.0.0.1',
   };
   const processes = [
     {

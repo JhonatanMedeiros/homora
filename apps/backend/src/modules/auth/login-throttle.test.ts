@@ -12,12 +12,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-async function setup(trustProxy: boolean) {
+async function setup(trustProxy: boolean | string[], remoteAddress?: string) {
   const db = createDatabase(':memory:');
   const { auth } = await createTestAuth(db.db);
   const app = createApp(db.db, 5173, auth, undefined, [], undefined, { trustProxy });
   const login = (password: string, forwardedFor?: string, extra: Record<string, string> = {}) =>
     app.inject({
+      remoteAddress,
       method: 'POST',
       url: '/api/auth/sign-in/email',
       headers: {
@@ -64,6 +65,29 @@ it('without trusted proxy the forwarded header is ignored, so spoofing it does n
   }
 });
 
+it('ignores spoofed forwarded addresses from an untrusted peer when a proxy list is configured', async () => {
+  const { login, done } = await setup(['10.0.0.0/8'], '192.0.2.1');
+  try {
+    for (let i = 0; i < ATTEMPTS; i++)
+      expect((await login('wrong', `203.0.113.${i}`)).statusCode).toBe(401);
+    expect((await login(TEST_PASSWORD, '198.51.100.9')).statusCode).toBe(429);
+  } finally {
+    await done();
+  }
+});
+
+it('uses forwarded addresses from a listed proxy for sign-in limits', async () => {
+  const { login, done } = await setup(['10.0.0.0/8'], '10.0.0.2');
+  try {
+    for (let i = 0; i < ATTEMPTS; i++)
+      expect((await login('wrong', '203.0.113.7')).statusCode).toBe(401);
+    expect((await login(TEST_PASSWORD, '203.0.113.7')).statusCode).toBe(429);
+    expect((await login(TEST_PASSWORD, '198.51.100.9')).statusCode).toBe(200);
+  } finally {
+    await done();
+  }
+});
+
 it('a client cannot choose its own address through the internal client header', async () => {
   const { login, done } = await setup(true);
   try {
@@ -83,7 +107,13 @@ it('reads HOMORA_TRUST_PROXY and rejects ambiguous values', () => {
   expect(loadConfig({}).trustProxy).toBe(false);
   expect(loadConfig({ HOMORA_TRUST_PROXY: 'false' }).trustProxy).toBe(false);
   expect(loadConfig({ HOMORA_TRUST_PROXY: 'true' }).trustProxy).toBe(true);
-  expect(() => loadConfig({ HOMORA_TRUST_PROXY: '1' })).toThrow('HOMORA_TRUST_PROXY');
+  expect(loadConfig({ HOMORA_TRUST_PROXY: '' }).trustProxy).toBe(false);
+  expect(loadConfig({ HOMORA_TRUST_PROXY: '127.0.0.1, 2001:db8::/32' }).trustProxy).toEqual([
+    '127.0.0.1',
+    '2001:db8::/32',
+  ]);
+  for (const value of ['1', 'localhost', '10.0.0.0/33', '::1/129', '127.0.0.1,', 'true,127.0.0.1'])
+    expect(() => loadConfig({ HOMORA_TRUST_PROXY: value })).toThrow('HOMORA_TRUST_PROXY');
 });
 
 it('reads HOMORA_SESSION_SECRET and rejects short values', () => {

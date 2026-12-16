@@ -114,6 +114,8 @@ Atualizações de incidente marcadas **Mostrar na página de status pública** a
 
 A página anônima não torna a aplicação adequada para exposição direta à internet. Veja [instalação e atualizações](deployment.md).
 
+Para limites por cliente atrás de um proxy, configure os endereços de proxies confiáveis e garanta que eles definam `X-Forwarded-For` com segurança (veja [Implantação](deployment.md#rede-privada)).
+
 [Leia os detalhes e limites em inglês](/user-guide/notifications-and-status-page).
 
 ## E-mail

@@ -62,11 +62,10 @@ export function createApp(
   dockerSource?: DockerSource,
   /**
    * `trustProxy` extracts client IP from `X-Forwarded-For` (used for login rate limiting).
-   * Enable only when all traffic traverses a reverse proxy that OVERWRITES this header,
-   * such as Compose's nginx; otherwise any client could spoof it.
+   * Restrict trust to proxy addresses whose forwarded headers are safe.
    */
   options: {
-    trustProxy?: boolean;
+    trustProxy?: boolean | string[];
     alertRestoreMode?: boolean;
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
@@ -85,7 +84,7 @@ export function createApp(
 ) {
   const serverOptions: FastifyServerOptions = {
     bodyLimit: 100_000,
-    trustProxy: options.trustProxy === true,
+    trustProxy: options.trustProxy ?? false,
     ...(options.logger
       ? {
           loggerInstance: options.logger,
