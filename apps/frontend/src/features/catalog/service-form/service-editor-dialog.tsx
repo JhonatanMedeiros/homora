@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from '@homora/ui/dialog';
 import { ServiceForm } from './service-form';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 type ServiceFormProps = ComponentProps<typeof ServiceForm>;
 

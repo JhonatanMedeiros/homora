@@ -3,10 +3,10 @@ import { flushSync } from 'react-dom';
 import { SERVICE_LINKS_MAX } from '@homora/shared';
 import { Collapsible, CollapsibleContent } from '@homora/ui/collapsible';
 import { FieldDescription } from '@homora/ui/field';
-import type { LinkTypesApi } from './use-link-types';
+import type { LinkTypesApi } from '../use-link-types';
 import { emptyLinkDraft, type LinkDraft } from '@/lib/service-links';
-import { t } from '@/i18n';
-import { ServiceLinkRow, ServiceLinksFooter, ServiceLinksTrigger } from './service-link-parts';
+import { t } from '@/i18n/index';
+import { ServiceLinkRow, ServiceLinksFooter, ServiceLinksTrigger } from '../service-link-parts';
 
 /** Extra addresses of the service being edited, as the form holds them. */
 export type FormLinks = {

@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { CopyButton } from '@/components/copy-button';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** The short name that opens the service at /go/<alias>, with a copy button once it is saved. */
 export function ServiceAliasField({

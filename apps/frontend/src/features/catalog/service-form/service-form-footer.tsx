@@ -1,7 +1,7 @@
 import { Button } from '@homora/ui/button';
 import { DialogFooter } from '@homora/ui/dialog';
 import { Spinner } from '@homora/ui/spinner';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** Cancel and save, fixed at the bottom of the service form. */
 export function ServiceFormFooter({

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { HostLink, ServiceInput } from '@homora/shared';
-import { completeAddress, isServiceAddress } from './service-address';
+import { completeAddress, isServiceAddress } from '../service-address';
 import { FormError } from '@/components/form-error';
 import type { FormMonitoring } from './service-form-monitoring';
 import type { FormLinks } from './service-form-links';
@@ -12,7 +12,7 @@ import type { Section } from './service-form-summary';
 import { ServiceIcon } from '@/components/service-icon';
 import { DependencyPicker } from '@/features/topology/dependency-picker';
 import type { HostConnection, HostInventories } from '@/features/topology/hosts';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** Host inventory data for the "Runs on" section; omitted when the form is used without hosts. */
 export type FormHosts = {

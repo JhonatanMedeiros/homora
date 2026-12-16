@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import type { ServiceInput } from '@homora/shared';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@homora/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@homora/ui/tabs';
-import { AccessPanel } from './service-access-panel';
-import { LinksPanel } from './service-links-panel';
+import { AccessPanel } from '../service-access-panel';
+import { LinksPanel } from '../service-links-panel';
 import { LookPanel } from './service-form-look';
 import { MonitoringPanel, type FormMonitoring } from './service-form-monitoring';
 import { sectionSummary, type Section } from './service-form-summary';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { FormDependencies, FormHosts } from './service-form';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 export type SectionsProps = {
   value: ServiceInput;

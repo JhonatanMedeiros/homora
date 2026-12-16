@@ -5,9 +5,9 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@ho
 import { Input } from '@homora/ui/input';
 import { sameUrl } from '@homora/utils';
 import { ServiceIcon } from '@/components/service-icon';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { suggestBrandIcon } from '@/lib/icons';
-import { completeAddress } from './service-address';
+import { completeAddress } from '../service-address';
 import { ServiceAliasField } from './service-alias-field';
 import { ServiceFormLinks, type FormLinks } from './service-form-links';
 

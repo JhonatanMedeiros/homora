@@ -1,6 +1,6 @@
 import { DEFAULT_MONITOR_SETTINGS, type ServiceInput } from '@homora/shared';
 import type { FormMonitoring } from './service-form-monitoring';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 export type Section = 'look' | 'monitoring' | 'links' | 'access';
 

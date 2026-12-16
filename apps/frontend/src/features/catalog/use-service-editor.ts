@@ -10,7 +10,7 @@ import type { useDependencies } from '@/features/topology/use-dependencies';
 import { useLinkTypes } from './use-link-types';
 import type { useServices } from './use-services';
 import { clearDraft, readDraft, seed, serviceDraft, writeDraft } from './service-draft';
-import type { Section } from './service-form-summary';
+import type { Section } from './service-form/index';
 import { services as serviceRoutes } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 import { emptyService } from '@/lib/services';

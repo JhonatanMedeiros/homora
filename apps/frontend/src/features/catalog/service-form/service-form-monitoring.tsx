@@ -15,7 +15,7 @@ import { CheckTypePicker } from '@/components/check-type-picker';
 import { addressForCheckType, checkAddressPattern } from '@/lib/check-address';
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** Alert settings of the service, saved separately from the card; omitted where there is nothing to save to. */
 export type FormMonitoring = {

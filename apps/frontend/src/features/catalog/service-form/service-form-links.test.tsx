@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { LinkColor } from '@homora/shared';
-import { setLocale } from '@/i18n';
-import type { LinkTypesApi } from './use-link-types';
+import { setLocale } from '@/i18n/index';
+import type { LinkTypesApi } from '../use-link-types';
 import { emptyLinkDraft, type LinkDraft, type LinkTypeWithUses } from '@/lib/service-links';
 import { ServiceFormLinks } from './service-form-links';
 
