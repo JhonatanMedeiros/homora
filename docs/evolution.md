@@ -802,7 +802,7 @@ release page, widgets and the watch after changing servers, physical devices and
 
 - Android widgets set up one by one and refreshed in place, launcher shortcuts, seven days of offline history, three
   more watch face complications and a discreet mode, all kept apart by pairing. See [the
-  guide](user-guide/phone-and-watch.md) and [ADR 0058](decisions/0058-native-home-screen-surfaces.md).
+  guide](user-guide/phone-and-watch.md) and [ADR 0059](decisions/0059-native-home-screen-surfaces.md).
 - Validated with JVM tests of the widget, shortcut and watch rules, phone tests of pairing and history, and checks on an
   Android 17 phone emulator (Pixel Launcher) and a Wear OS 5 emulator against local synthetic servers, including
   updating over widgets and a complication placed by the previous build.
