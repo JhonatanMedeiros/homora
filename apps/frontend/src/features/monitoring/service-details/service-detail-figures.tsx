@@ -1,5 +1,5 @@
 import { formatNumber, t } from '@/i18n/index';
-import { deltaPoints } from '@/features/monitoring/service-details/detail-view';
+import { deltaPoints } from '@/features/monitoring/uptime/index';
 import { formatDuration } from '@/lib/failure-text';
 import { Kpi } from '@/features/monitoring/service-details/detail-parts';
 import { DAY, pct, deltaNote } from '@/features/monitoring/service-details/detail-format';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LatencySeries } from '@homora/shared';
+import { deltaPoints } from '../uptime/uptime-view';
 import {
-  deltaPoints,
   heatDays,
   heatLevel,
   heatUptime,

@@ -165,9 +165,3 @@ export function longestClean(
   longest = Math.max(longest, now - cursor);
   return { longest, current: now - cursor };
 }
-
-/** Change in percentage points, two decimals; null when either side is unknown. */
-export function deltaPoints(current: number | null, previous?: number | null) {
-  if (current === null || typeof previous !== 'number') return null;
-  return Math.round((current - previous) * 100) / 100;
-}

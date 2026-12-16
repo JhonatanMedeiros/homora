@@ -1,8 +1,7 @@
 import type { UptimeRange, UptimeSummary } from '@homora/shared';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
-import { deltaText, sparklinePaths } from './uptime-view';
-import { deltaPoints } from '../service-details/index';
+import { deltaPoints, deltaText, sparklinePaths } from './uptime-view';
 import { formatPct, rangeLabel } from './uptime-format';
 
 /** Latency of the period as a line; gaps without checks break it. */
