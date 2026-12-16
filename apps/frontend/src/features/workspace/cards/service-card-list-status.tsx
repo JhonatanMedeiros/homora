@@ -1,5 +1,5 @@
 import { StatusLight } from '@/components/status-light';
-import { UptimePercent } from '@/features/monitoring/uptime-bars';
+import { UptimePercent } from '@/features/monitoring/uptime/index';
 import { StatusMeta } from './service-card-common';
 import type { ServiceCardLayoutProps } from './service-card.types';
 

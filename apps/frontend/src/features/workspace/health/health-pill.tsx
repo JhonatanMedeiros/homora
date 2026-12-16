@@ -2,7 +2,7 @@ import type { Service, UptimeRange } from '@homora/shared';
 import { HeaderStatusPortal } from '@/components/header-status-slot';
 import { HomeStatusPill } from './home-status-pill';
 import { StatusBanner } from '../status-banner';
-import { ProbableCauses } from '@/features/monitoring/probable-causes';
+import { ProbableCauses } from '@/features/monitoring/failure-analysis/index';
 import type { Health } from '@/features/workspace/health/health';
 import type { HealthSources } from '@/features/workspace/health/use-health-sources';
 import type { Impact } from '@/features/topology/hosts';

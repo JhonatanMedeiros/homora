@@ -8,10 +8,10 @@ import {
   DecisionHistory,
   GroupHistory,
   FollowUpHistory,
-} from '@/features/monitoring/alerts/alert-history';
+} from '@/features/monitoring/alerts/history/index';
 import { t } from '@/i18n';
-import { IncidentHistory } from '@/features/monitoring/alerts/incident-history';
-import { SilenceHistory } from '@/features/monitoring/alerts/silence-history';
+import { IncidentHistory } from '@/features/monitoring/alerts/history/index';
+import { SilenceHistory } from '@/features/monitoring/alerts/silences/index';
 import { RuleManagement } from '@/features/monitoring/alerts/rule-management';
 
 type View =

@@ -5,7 +5,7 @@ import {
   HeartbeatCardIndicator,
 } from '@/features/workspace/cards/service-card-content';
 import { ResourceLine } from '@/features/integrations/resource-line';
-import { ServiceUptime } from '@/features/monitoring/service-uptime';
+import { ServiceUptime } from '@/features/monitoring/uptime/index';
 import { cn } from '@homora/ui/lib/utils';
 import { SERVICE_CARD_LI } from '@/features/workspace/cards/service-card-utils';
 import { ServiceTileFooter } from '@/features/workspace/cards/service-card-footer';

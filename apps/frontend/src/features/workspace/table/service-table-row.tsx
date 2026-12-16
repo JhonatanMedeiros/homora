@@ -1,6 +1,6 @@
 import { TableCell, TableRow } from '@homora/ui/table';
 import { StatusLight } from '@/components/status-light';
-import { formatPct } from '@/features/monitoring/uptime-format';
+import { formatPct } from '@/features/monitoring/uptime/index';
 import { formatDateTime, t } from '@/i18n';
 import { ServiceCardIcon } from '../cards/index';
 import { CompactActions } from '../cards/index';

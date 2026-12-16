@@ -13,7 +13,7 @@ import {
 } from '@/features/monitoring/probes/probe-parts';
 import { ProbeList } from '@/features/monitoring/probes/probe-list';
 import { useProbes } from '@/features/monitoring/probes/use-probes';
-import { useUptime } from '@/features/monitoring/use-uptime';
+import { useUptime } from '@/features/monitoring/uptime/index';
 import { t } from '@/i18n';
 
 /** Manage › Probes: what Homora checks without a card in Services. */

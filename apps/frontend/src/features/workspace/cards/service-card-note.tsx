@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
-import { ServiceFailureDetails } from '@/features/monitoring/service-failure-details';
+import { ServiceFailureDetails } from '@/features/monitoring/failure-analysis/index';
 import { t } from '@/i18n/index';
 import type { ServiceCardLayoutProps } from './service-card.types';
 

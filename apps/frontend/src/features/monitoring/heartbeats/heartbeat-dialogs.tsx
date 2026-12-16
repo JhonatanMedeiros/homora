@@ -1,4 +1,4 @@
-import { MaintenanceDialog } from '@/features/monitoring/maintenance-dialog';
+import { MaintenanceDialog } from '@/features/monitoring/maintenance/index';
 import { MonitorIncidentsDialog } from '@/features/monitoring/incidents/monitor-incidents-dialog';
 import { HeartbeatDialog } from './heartbeat-dialog';
 import { HeartbeatConfirmDialog } from './heartbeat-confirm-dialog';

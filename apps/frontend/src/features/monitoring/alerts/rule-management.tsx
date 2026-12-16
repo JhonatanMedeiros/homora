@@ -4,7 +4,7 @@ import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { RuleManagementContent } from './rule-management-content';
-import { useSilenceReferences } from './use-silence-references';
+import { useSilenceReferences } from './silences/index';
 
 export function RuleManagement() {
   const rules = useApiQuery(alertRouting.list);

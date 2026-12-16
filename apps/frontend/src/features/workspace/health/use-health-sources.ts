@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { UptimeRange } from '@homora/shared';
 import { useNow } from '@/hooks/use-now';
 import { useStatusOverview } from '@/hooks/use-status-overview';
-import { activeWindows, useMaintenance } from '@/features/monitoring/use-maintenance';
+import { activeWindows, useMaintenance } from '@/features/monitoring/maintenance/index';
 import { useProbeList } from '@/features/monitoring/probes/use-probes';
-import { useUptime } from '@/features/monitoring/use-uptime';
+import { useUptime } from '@/features/monitoring/uptime/index';
 import { useAcknowledgements } from '../use-acknowledgements';
 
 /** Everything the server says about health, beyond the services and their statuses. */

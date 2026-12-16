@@ -6,7 +6,7 @@ import {
   HeartbeatCardIndicator,
 } from '@/features/workspace/cards/service-card-content';
 import { StatusLight } from '@/components/status-light';
-import { UptimeMiniBar } from '@/features/monitoring/uptime-bars';
+import { UptimeMiniBar } from '@/features/monitoring/uptime/index';
 import { cn } from '@homora/ui/lib/utils';
 import {
   HostLine,

@@ -2,9 +2,9 @@ import { Button } from '@homora/ui/button';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import { PageHeader } from '@/components/page-header';
 import { useNow } from '@/hooks/use-now';
-import { useMaintenance } from '@/features/monitoring/use-maintenance';
-import { MaintenanceScheduler } from '@/features/monitoring/maintenance-scheduler';
-import { MaintenanceWindows } from '@/features/monitoring/maintenance-windows';
+import { useMaintenance } from '@/features/monitoring/maintenance/index';
+import { MaintenanceScheduler } from '@/features/monitoring/maintenance/index';
+import { MaintenanceWindows } from '@/features/monitoring/maintenance/index';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
 

@@ -5,8 +5,8 @@ import { Button } from '@homora/ui/button';
 import { formatDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { alertEventLabel } from './alert-labels';
-import { HistoryFrame } from './history-frame';
-import { useHistoryCursor } from './use-history-cursor';
+import { HistoryFrame } from './history/index';
+import { useHistoryCursor } from './history/index';
 
 function GroupMembers({ id }: { id: number }) {
   const cursor = useHistoryCursor();

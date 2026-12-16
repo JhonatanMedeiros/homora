@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { ServicesSkeleton } from '@/components/skeletons';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
-import { ServiceUptime } from '@/features/monitoring/service-uptime';
+import { ServiceUptime } from '@/features/monitoring/uptime/index';
 import { t } from '@/i18n';
 
 const HostView = lazy(() =>
