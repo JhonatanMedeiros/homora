@@ -4,6 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm docs:build",
   "outputDirectory": "docs/.vitepress/dist",
+  "ignoreCommand": "node scripts/ci/vercel-ignore-build.mjs",
   "build": {
     "env": {
       "ENABLE_EXPERIMENTAL_COREPACK": "1"
