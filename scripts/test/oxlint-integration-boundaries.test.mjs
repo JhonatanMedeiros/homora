@@ -16,6 +16,12 @@ let sandbox;
 before(async () => {
   sandbox = await mkdtemp(join(tmpdir(), 'homora-oxlint-boundaries-'));
   await cp(join(repo, 'oxlint.config.ts'), join(sandbox, 'oxlint.config.ts'));
+  // The config reads the import-cycle baseline next to it.
+  await mkdir(join(sandbox, 'scripts/ci'), { recursive: true });
+  await cp(
+    join(repo, 'scripts/ci/import-cycle-baseline.json'),
+    join(sandbox, 'scripts/ci/import-cycle-baseline.json'),
+  );
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
   const integrationRoot = join(sandbox, 'packages/integrations/src/integrations');
