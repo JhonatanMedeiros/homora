@@ -2,7 +2,7 @@ import { en as transferEnglish } from './alert-transfer.en';
 
 export const en = {
   ...transferEnglish,
-  'alertRules.tab': 'Routing rules',
+  'alertRules.tab': 'Rules',
   'alertRules.title': 'Routing rules',
   'alertRules.hint':
     'Enabled rules are evaluated by increasing priority; the first match wins. If none matches, enabled channels receive the alert, except new measurement and future source events, which require a matching rule. Every decision is recorded.',

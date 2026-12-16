@@ -260,9 +260,10 @@ function CellBody({
       onScroll={check}
       {...(overflows && !editing ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})}
       className={cn(
-        'flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring [&>*]:shrink-0 [&>*:last-child]:grow',
-        // Size containment: a scrolling widget does not stretch the rows it sits in.
-        !fit && '[contain:size]',
+        'flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring [&>*]:shrink-0',
+        // Size containment and fill: fixed-height scrollable widgets fill their cell without
+        // stretching auto-fit stacked cards (like Slow right now) into empty space.
+        !fit && '[contain:size] [&>*:last-child]:grow',
         editing && 'opacity-60',
         more && '[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]',
       )}

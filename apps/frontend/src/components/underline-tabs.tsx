@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -26,9 +26,17 @@ const TAB_BASE =
 
 const TAB_ACTIVE = 'border-primary text-foreground';
 
+const maskClass = (left: boolean, right: boolean) => {
+  if (left && right)
+    return '[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]';
+  if (left) return '[mask-image:linear-gradient(to_right,transparent,black_1.5rem)]';
+  if (right) return '[mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]';
+  return '';
+};
+
 /**
  * Canonical page-level horizontal tabs: one scrollable row with a 2px ember active underline.
- * Used across management screens so sub-navigation stays consistent and never wraps into walls.
+ * Fades overflowing edges so hidden tabs stay discoverable on narrow viewports.
  */
 export function UnderlineTabs<T extends string>({
   label,
@@ -40,12 +48,36 @@ export function UnderlineTabs<T extends string>({
 }: Props<T>) {
   const isButtonMode = items.every((item) => !item.to);
   const Wrapper = label ? 'nav' : 'div';
+  const scroller = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const left = node.scrollLeft > 1;
+    const right = node.scrollLeft + node.clientWidth < node.scrollWidth - 1;
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    measure();
+    if (typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    for (const child of node.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [measure]);
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-3 border-b', className)}>
       <Wrapper aria-label={label} className="min-w-0 flex-1">
         <div
+          ref={scroller}
           role={isButtonMode ? 'tablist' : undefined}
-          className="flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={measure}
+          className={cn(
+            'flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            maskClass(edges.left, edges.right),
+          )}
         >
           {items.map((item) => {
             const current = item.id === active;

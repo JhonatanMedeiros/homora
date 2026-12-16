@@ -29,7 +29,9 @@ export function ServicesRail({ screen, body }: { screen: ServicesScreen; body: R
         onShowHosts={() => setArrange('host')}
         onProbes={() => navigate('/manage/probes')}
         organizing={organizing}
-        widgets={{ shown: widgetRail, onToggle: () => setWidgetRail(!widgetRail) }}
+        widgets={
+          panelled ? { shown: widgetRail, onToggle: () => setWidgetRail(!widgetRail) } : undefined
+        }
       />
       {body}
       {widgets.dialogs}

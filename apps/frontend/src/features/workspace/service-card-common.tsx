@@ -23,19 +23,13 @@ const IMPACT_TEXT = {
 
 export function HostLine({ host, impact }: { host: HostLabel; impact: Impact }) {
   const key = impact in IMPACT_TEXT ? IMPACT_TEXT[impact as keyof typeof IMPACT_TEXT] : null;
+  if (!key) return <span className="truncate text-xs text-muted-foreground">{hostText(host)}</span>;
   return (
-    <span className="truncate text-xs text-muted-foreground">
-      {hostText(host)}
-      {key && (
-        <>
-          {' · '}
-          <strong
-            className={impact === 'unknown' ? 'font-medium' : 'font-semibold text-destructive'}
-          >
-            {t(key)}
-          </strong>
-        </>
-      )}
+    <span className="flex min-w-0 flex-col gap-0.5 text-xs text-muted-foreground">
+      <span className="truncate">{hostText(host)}</span>
+      <strong className={impact === 'unknown' ? 'font-medium' : 'font-semibold text-destructive'}>
+        {t(key)}
+      </strong>
     </span>
   );
 }
