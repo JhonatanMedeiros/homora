@@ -9,8 +9,18 @@ export function headline(status: DeviceStatus, t: Translate) {
   return unknown > 0 ? t('someUnknown') : t('allOnline');
 }
 
-/** The state in words: the light is never alone. */
+/** The state in words: the light is never alone. A `stale` one says it was seen, not that it is. */
 export function stateText(
+  service: DeviceServiceStatus,
+  t: Translate,
+  formatTime: (iso: string) => string,
+  stale = false,
+) {
+  const state = currentState(service, t, formatTime);
+  return stale ? t('lastSeen', { state }) : state;
+}
+
+function currentState(
   service: DeviceServiceStatus,
   t: Translate,
   formatTime: (iso: string) => string,

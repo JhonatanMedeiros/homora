@@ -7,6 +7,7 @@ import {
 } from '../features/widgets/background';
 import { showAppearance, showPairing } from '../features/widgets/home-screen';
 import type { Connection } from './api';
+import { history } from './offline-history';
 import { forgetPairing } from './pairing-data';
 
 /** Optional steps must not keep the person from connecting or disconnecting. */
@@ -21,6 +22,7 @@ export function beginBackgroundRefresh() {
 export function showStored(servers: readonly Connection[]) {
   showAppearance();
   showPairing(servers);
+  history.keepOnly(servers[0]?.id ?? null);
 }
 
 /** Forgets the pairings removed, pushed out by a new one or given another token. */

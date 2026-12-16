@@ -14,6 +14,8 @@ export type Preferences = {
   notifications: NotificationChoice;
   /** Generic labels instead of names on widgets, shortcuts, notifications and the watch. */
   discreet: boolean;
+  /** Whether answers of the server are kept to be read without a connection. */
+  offlineHistory: boolean;
 };
 
 const ALL: WidgetScope = { kind: 'all' };
@@ -35,6 +37,7 @@ export function parsePreferences(text: string | null): Preferences {
     widgets?: unknown;
     notifications?: unknown;
     discreet?: unknown;
+    offlineHistory?: unknown;
   } | null;
   let stored: Stored = null;
   try {
@@ -47,5 +50,6 @@ export function parsePreferences(text: string | null): Preferences {
     widgets: readScope(stored?.widgets),
     notifications: NOTIFICATION_CHOICES.find((item) => item === stored?.notifications) ?? 'off',
     discreet: stored?.discreet === true,
+    offlineHistory: stored?.offlineHistory !== false,
   };
 }

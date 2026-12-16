@@ -26,7 +26,7 @@ export function ServicesScreen({
   /** What a shortcut asked to see. */
   initialFilter?: Filter;
 }) {
-  const { connection, status, failure, favorites, refresh } = useServer();
+  const { connection, status, failure, stale, favorites, refresh } = useServer();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
@@ -97,7 +97,12 @@ export function ServicesScreen({
             serviceName={services.find((service) => service.id === item.item.serviceId)?.name}
           />
         ) : (
-          <ServicesRow row={item.items} columns={columns} serverUrl={connection?.url ?? ''} />
+          <ServicesRow
+            row={item.items}
+            columns={columns}
+            serverUrl={connection?.url ?? ''}
+            stale={stale}
+          />
         )
       }
       renderSectionHeader={({ section }) =>
@@ -112,6 +117,7 @@ export function ServicesScreen({
           notice={otherServer ? t('otherServerLink') : ''}
           status={status}
           error={error}
+          stale={stale}
           query={query}
           filter={filter}
           onQuery={setQuery}

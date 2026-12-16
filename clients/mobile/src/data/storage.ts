@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { Connection } from './api';
 import { identify, parseConnections, serializeConnections } from './connections';
 import { adoptFavorites } from './favorites';
+import { adoptLastAnswer } from './offline-history';
 import { adoptWatched } from './watched';
 
 const KEY = 'homora-connection';
@@ -13,6 +14,7 @@ async function read(): Promise<Connection[]> {
       await SecureStore.setItemAsync(KEY, serializeConnections(connections));
       for (const { url, id } of added) {
         adoptFavorites(url, id);
+        adoptLastAnswer(url, id);
         adoptWatched(url, id);
       }
     }

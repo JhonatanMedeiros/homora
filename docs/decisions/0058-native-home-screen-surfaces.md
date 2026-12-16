@@ -39,6 +39,13 @@ Two placed instances rendered the same data, and nothing in the library's surfac
   place.
 - **Links start the app's screens over.** A link delivered to a task whose process Android had ended was lost, for
   widgets and shortcuts alike.
+- **Offline history replaces the single stored answer** of [ADR 0038](0038-phone-app-architecture.md). One file of the
+  app, excluded from backup, holds the last status, the incident timeline and the 24-hour and 7-day detail of the
+  services the person opened, for the pairing in use only. Nothing is fetched just to fill it. Anything older than seven
+  days is dropped on read, on write and at start-up, and the file is at most 1 MiB, giving up the oldest detail and
+  incidents before the status. The 30-day range is not kept, because it reaches further back than what may be stored.
+- **History is removed** on a switch, a removal, a refused token and on request, and keeping it can be turned off. Saved
+  data is shown with the time it was read and never raises a notification.
 - **Discreet mode** is one preference of the phone that replaces names with numbers on the surfaces seen without opening
   the app.
 

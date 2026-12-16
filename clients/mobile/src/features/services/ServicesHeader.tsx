@@ -22,6 +22,7 @@ export function ServicesHeader({
   notice,
   status,
   error,
+  stale,
   query,
   filter,
   onQuery,
@@ -31,6 +32,8 @@ export function ServicesHeader({
   notice: string;
   status: DeviceStatus | null;
   error: string;
+  /** True while `status` is how things were. */
+  stale: boolean;
   query: string;
   filter: Filter;
   onQuery: (query: string) => void;
@@ -70,15 +73,16 @@ export function ServicesHeader({
           {notice}
         </Text>
       ) : null}
-      {error ? (
-        <Text accessibilityLiveRegion="polite" style={styles.error}>
-          {error}
-          {status ? ` ${t('stale', { time: formatTime(status.generatedAt) })}` : ''}
+      {error || stale ? (
+        <Text accessibilityLiveRegion="polite" style={error ? styles.error : styles.muted}>
+          {[error, status && t('stale', { time: formatTime(status.generatedAt) })]
+            .filter(Boolean)
+            .join(' ')}
         </Text>
       ) : null}
       {status ? (
         <>
-          <StatusSummary status={status} failed={Boolean(error)} />
+          <StatusSummary status={status} failed={Boolean(error)} stale={stale} />
           {status.heartbeatsTruncated ? (
             <Text style={styles.muted}>{t('heartbeatTruncated')}</Text>
           ) : null}

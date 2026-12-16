@@ -2,7 +2,7 @@ import { layout, type NativeColors } from '@homora/design-tokens';
 import type { DeviceStatus } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { t } from '../../i18n/i18n';
+import { formatTime, t } from '../../i18n/i18n';
 import { useStyles, useTheme } from '../../ui/theme';
 import { headline } from './view';
 import { capacityAnswerStale } from './capacity';
@@ -12,9 +12,12 @@ import { CapacitySummary } from './CapacitySummary';
 export function StatusSummary({
   status,
   failed = false,
+  stale = false,
 }: {
   status: DeviceStatus;
   failed?: boolean;
+  /** How things were, which the headline says. */
+  stale?: boolean;
 }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -34,7 +37,14 @@ export function StatusSummary({
   return (
     <>
       <View style={styles.card}>
-        <Text style={styles.headline}>{headline(status, t)}</Text>
+        <Text style={styles.headline}>
+          {stale
+            ? t('headlineAt', {
+                time: formatTime(status.generatedAt),
+                headline: headline(status, t),
+              })
+            : headline(status, t)}
+        </Text>
         <View style={styles.figures}>
           {figures.map(([key, value, color]) => (
             <View accessible key={key} style={styles.figure}>

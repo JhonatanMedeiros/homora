@@ -10,7 +10,14 @@ import { availabilitySummary, latencyPath } from './detail-view';
 const CHART_HEIGHT = 56;
 
 /** Availability and latency of one period. */
-export function Availability({ detail }: { detail: DeviceServiceDetail }) {
+export function Availability({
+  detail,
+  savedAt,
+}: {
+  detail: DeviceServiceDetail;
+  /** When a saved answer was received; its period ends there, not now. */
+  savedAt: number | null;
+}) {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [width, setWidth] = useState(0);
@@ -60,7 +67,9 @@ export function Availability({ detail }: { detail: DeviceServiceDetail }) {
         <Text style={styles.label}>{availabilitySummary(detail.slots, t)}</Text>
         <View style={styles.line}>
           <Text style={styles.label}>{t('periodStart', { time: formatTime(detail.start) })}</Text>
-          <Text style={styles.label}>{t('now')}</Text>
+          <Text style={styles.label}>
+            {savedAt === null ? t('now') : formatTime(new Date(savedAt).toISOString())}
+          </Text>
         </View>
       </View>
       <View style={styles.card}>

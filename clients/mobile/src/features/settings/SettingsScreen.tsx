@@ -7,7 +7,7 @@ import { AppearanceSettings } from './AppearanceSettings';
 import { NotificationSettingsSection } from './NotificationSettingsSection';
 import { ServerSettingsSection } from './ServerSettingsSection';
 import { WatchSettings } from './WatchSettings';
-import { HomeScreenSettings } from './HomeScreenSettings';
+import { DeviceSettings } from './DeviceSettings';
 
 export function SettingsScreen() {
   const styles = useStyles(makeStyles);
@@ -19,7 +19,7 @@ export function SettingsScreen() {
       <ServerSettingsSection />
       <WatchSettings />
       <AppearanceSettings />
-      <HomeScreenSettings />
+      <DeviceSettings />
       <NotificationSettingsSection />
       <AboutSettings />
     </ScrollView>

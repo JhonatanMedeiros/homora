@@ -10,10 +10,12 @@ export function ServicesRow({
   row,
   columns,
   serverUrl,
+  stale,
 }: {
   row: DeviceServiceStatus[];
   columns: number;
   serverUrl: string;
+  stale: boolean;
 }) {
   const router = useRouter();
   return (
@@ -23,6 +25,7 @@ export function ServicesRow({
           key={service.id}
           serverUrl={serverUrl}
           service={service}
+          stale={stale}
           onShow={() => router.push(`/service/${service.id}`)}
         />
       ))}

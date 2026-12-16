@@ -14,7 +14,9 @@ import { stateText } from './view';
 export function ServiceDetailIdentity({
   service,
   serverUrl,
+  stale,
 }: {
+  stale: boolean;
   service: DeviceServiceStatus;
   /** The Homora address the icon is fetched from. */
   serverUrl: string;
@@ -33,7 +35,7 @@ export function ServiceDetailIdentity({
             {service.name}
           </Text>
           <Text style={[styles.state, { color: statusColor(colors, service) }]}>
-            {stateText(service, t, formatTime)}
+            {stateText(service, t, formatTime, stale)}
           </Text>
         </View>
       </View>

@@ -20,14 +20,17 @@ const RANGE_LABELS: Record<DeviceRange, MessageKey> = {
   '30d': 'range30d',
 };
 
-function Outage({ incident }: { incident: DeviceIncident }) {
+/** An outage open in a saved answer was open then, and may be over since. */
+function Outage({ incident, saved }: { incident: DeviceIncident; saved: boolean }) {
   const styles = useStyles(makeStyles);
   const { startedAt, endedAt } = incident;
   return (
     <View accessible style={[styles.outage, endedAt === null && styles.openOutage]}>
       <Text style={styles.text}>{formatTime(startedAt)}</Text>
       <Text style={endedAt === null ? styles.error : styles.muted}>
-        {endedAt === null ? t('ongoing') : duration(Date.parse(endedAt) - Date.parse(startedAt), t)}
+        {endedAt === null
+          ? t(saved ? 'openThen' : 'ongoing')
+          : duration(Date.parse(endedAt) - Date.parse(startedAt), t)}
       </Text>
     </View>
   );
@@ -60,9 +63,14 @@ export function ServiceDetailHistory({
           <Button variant="outline" label={t('refresh')} onPress={detail.retry} />
         </View>
       ) : null}
+      {detail.savedAt === null ? null : (
+        <Text accessibilityLiveRegion="polite" style={styles.saved}>
+          {t('savedHistory', { time: formatTime(new Date(detail.savedAt).toISOString()) })}
+        </Text>
+      )}
       {detail.value ? (
         <>
-          <Availability detail={detail.value} />
+          <Availability detail={detail.value} savedAt={detail.savedAt} />
           <View style={styles.section}>
             <Text accessibilityRole="header" style={styles.heading}>
               {t('incidents')}
@@ -71,12 +79,14 @@ export function ServiceDetailHistory({
               <Text style={styles.muted}>{t('noIncidents')}</Text>
             ) : (
               detail.value.incidents.map((incident) => (
-                <Outage incident={incident} key={incident.id} />
+                <Outage incident={incident} key={incident.id} saved={detail.savedAt !== null} />
               ))
             )}
           </View>
         </>
-      ) : detail.failure ? null : (
+      ) : detail.failure ? (
+        <Text style={styles.muted}>{t(range === '30d' ? 'monthNotKept' : 'nothingSaved')}</Text>
+      ) : (
         <Text style={styles.muted}>{t('loading')}</Text>
       )}
     </>
@@ -90,6 +100,7 @@ const makeStyles = (colors: NativeColors) =>
     text: { color: colors.ink, fontSize: layout.type.body },
     muted: { color: colors.muted, fontSize: 13 },
     error: { color: colors.down, fontSize: 14 },
+    saved: { color: colors.warn, fontSize: 14 },
     outage: {
       flexDirection: 'row',
       justifyContent: 'space-between',

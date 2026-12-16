@@ -5,13 +5,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
 import { recordSeen } from '../features/notifications/alerts';
 import type { Connection, FetchFailure, Server as NewServer } from './api';
-import { clearAnswer, loadAnswer } from './cache';
+import { isExpired } from './history';
+import { history, purgeHistory } from './offline-history';
 import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
 import {
   addConnection,
@@ -33,6 +35,10 @@ type Server = {
   status: DeviceStatus | null;
   /** Why the latest attempt failed, if it did. */
   failure: FetchFailure | null;
+  /** True while `status` is how things were, not how they are. */
+  stale: boolean;
+  /** Erases the offline history, and drops it from the screen. */
+  clearHistory: () => void;
   /** Favorites chosen on this phone; null while the pins of the web are used. */
   favorites: readonly number[] | null;
   setFavorites: (ids: number[]) => void;
@@ -63,17 +69,20 @@ export function ServerProvider({ children }: { children: ReactNode }) {
   const [failure, setFailure] = useState<FetchFailure | null>(null);
   const [favorites, setChosenFavorites] = useState<readonly number[] | null>(null);
   const connection = servers && (servers[0] ?? null);
+  /** When the phone received `status`, and whether it did in this run of the app. */
+  const received = useRef(0);
+  const [fresh, setFresh] = useState(false);
 
   useEffect(() => {
     void loadConnections().then((stored) => {
       const [active] = stored;
-      setStatus(active ? loadAnswer(active.url) : null);
+      const saved = active ? history.load(active.id).status : undefined;
+      received.current = saved?.at ?? 0;
+      setStatus(saved?.value ?? null);
       setChosenFavorites(active ? loadFavorites(active.id) : null);
       setServers(stored);
       showStored(stored);
       if (active) beginBackgroundRefresh();
-      // Nothing read with an earlier connection stays behind.
-      else clearAnswer();
       return null;
     });
   }, []);
@@ -85,8 +94,14 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     if (result.ok && AppState.currentState === 'active') recordSeen(connection, result.status);
     // A revoked token also erased the favorites.
     if (!result.ok && result.revoked) setChosenFavorites(null);
-    if (result.ok) setStatus(result.status);
-    else if (result.failure === 'unauthorized') setStatus(null);
+    if (result.ok) {
+      received.current = Date.now();
+      setStatus(result.status);
+    }
+    // What passed the age limit leaves the screen too.
+    else if (result.failure === 'unauthorized' || isExpired(received.current, Date.now()))
+      setStatus(null);
+    setFresh(result.ok);
     setFailure(result.ok ? null : result.failure);
   }, [connection]);
 
@@ -115,17 +130,14 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     async (next: Connection[]) => {
       const [active] = next;
       const changed = !active || !connection || !sameConnection(active, connection);
-      if (changed) {
-        connectionChanged();
-        clearAnswer();
-      }
+      if (changed) connectionChanged();
       await saveConnections(next);
       forgetLeft(servers ?? [], next);
       if (changed) {
         // After the list, so that an answer still arriving cannot write it again.
         connectionChanged();
-        clearAnswer();
         setStatus(null);
+        setFresh(false);
         setFailure(null);
         setChosenFavorites(active ? loadFavorites(active.id) : null);
         await leaveServer(next);
@@ -167,11 +179,19 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     [connection],
   );
 
+  const clearHistory = useCallback(() => {
+    purgeHistory();
+    if (!fresh) setStatus(null);
+  }, [fresh]);
+
+  const stale = status !== null && (failure !== null || !fresh);
   const value = useMemo(
     () => ({
       connection,
       status,
       failure,
+      stale,
+      clearHistory,
       favorites,
       setFavorites,
       refresh,
@@ -185,6 +205,8 @@ export function ServerProvider({ children }: { children: ReactNode }) {
       connection,
       status,
       failure,
+      stale,
+      clearHistory,
       favorites,
       setFavorites,
       refresh,
