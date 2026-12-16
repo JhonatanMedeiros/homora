@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback } from '@homora/ui/avatar';
 import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { initials, type Profile } from '@/features/settings/account/account-model';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** The avatar that opens the account menu, showing the name beside it in an expanded sidebar. */
 export function AccountMenuTrigger({

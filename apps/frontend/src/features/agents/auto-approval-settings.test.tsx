@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AutoApprovalSettings } from './auto-approval-settings';
-import { AutoApprovalRow } from '@/features/shell/auto-approval-row';
+import { AutoApprovalRow } from '@/features/shell/alerts/auto-approval-row';
 
 afterEach(() => {
   cleanup();

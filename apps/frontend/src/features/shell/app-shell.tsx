@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 import { SkipLink } from './skip-link';
 import { AppHeader } from './app-header';
-import { AccountMenu } from './account-menu';
+import { AccountMenu } from './account/index';
 import { NavRail } from './nav-rail';
 import { MobileTabs } from './mobile-tabs';
 import { isHomeSection, navItems, type NavId, type Tab } from './app-nav';

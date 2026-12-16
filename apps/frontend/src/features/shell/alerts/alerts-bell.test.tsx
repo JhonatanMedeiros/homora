@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AlertsBell } from './alerts-bell';
-import { setLocale } from '@/i18n';
+import { setLocale } from '@/i18n/index';
 import { proposalSummary } from '@/test-api-responses';
 
 afterEach(() => {

@@ -14,15 +14,15 @@ import {
   Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
-import { navItems, navPath, offered } from './app-nav';
-import { NavShortcutHint } from './nav-shortcut-hint';
+import { navItems, navPath, offered } from '../app-nav';
+import { NavShortcutHint } from '../nav-shortcut-hint';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { StudioCommand } from '@/features/settings/studio/studio-command';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
 import type { View } from '@/hooks/use-view-preferences';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 type Props = {
   state: {

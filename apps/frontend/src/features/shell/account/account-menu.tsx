@@ -12,10 +12,10 @@ import {
 import type { Profile } from '@/features/settings/account/account-model';
 import { AccountMenuTrigger } from './account-menu-trigger';
 import { useAccountMenu } from './use-account-menu';
-import { VersionMenuItem } from './version-menu-item';
+import { VersionMenuItem } from '../version-menu-item';
 import { ReleasesDialog } from '@/features/shell/releases/releases-dialog';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 type Props = {
   profile: Profile | null;

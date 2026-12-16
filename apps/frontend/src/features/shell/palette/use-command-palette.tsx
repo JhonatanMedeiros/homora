@@ -4,7 +4,7 @@ import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
 import { buildSearchUrl, parseBang } from '@/lib/web-search';
 import { PaletteLinkItems, PaletteServiceItem } from './palette-service-items';
-import { useRecentServices } from './use-recent-services';
+import { useRecentServices } from '../use-recent-services';
 import type { View } from '@/hooks/use-view-preferences';
 import { filterServices, parseQuery, sortServices, type PaletteSort } from './palette-search';
 import type { ServiceStatus } from '@/lib/services';

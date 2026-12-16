@@ -1,5 +1,5 @@
 import type { NavigateFunction } from 'react-router';
-import { AlertsBell } from '@/features/shell/alerts-bell';
+import { AlertsBell } from '@/features/shell/alerts/index';
 import { PageTabs } from '@/features/workspace/home-pages/page-tabs';
 import { SafeModeBanner } from '@/features/settings/safe-mode-banner';
 import { settingsPath } from '@/features/settings/sections';

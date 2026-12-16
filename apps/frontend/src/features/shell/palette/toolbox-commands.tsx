@@ -1,6 +1,6 @@
 import { Wrench } from 'lucide-react';
 import { CommandGroup, CommandItem } from '@homora/ui/command';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { toolPath, toolbox } from '@/features/workspace/toolbox/registry';
 
 /** One palette row per tool, matched by its localized name and aliases. */

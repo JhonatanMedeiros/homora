@@ -3,7 +3,7 @@ import { Check, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { cn } from '@homora/ui/lib/utils';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { inbox, proposals } from '@homora/contracts';
 import { api, apiErrorText } from '@/lib/api-client';
 import { managedTitle } from '@/features/agents/identities/index';

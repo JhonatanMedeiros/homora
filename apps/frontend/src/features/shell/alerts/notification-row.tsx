@@ -5,7 +5,7 @@ import { Spinner } from '@homora/ui/spinner';
 import { cn } from '@homora/ui/lib/utils';
 import type { InboxItem as Item } from '@homora/contracts';
 import { StatusLight } from '@/components/status-light';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { formatWhen } from './notification-time';
 import { formatDuration, reasonText } from '@/lib/failure-text';
 

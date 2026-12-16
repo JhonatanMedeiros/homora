@@ -1,7 +1,7 @@
 import { useBuildVersion } from '@/hooks/use-build-version';
 import { useTheme } from '@/hooks/use-theme';
-import { hasUpdate } from './releases/release-feed';
-import { useReleaseFeed } from './releases/use-release-feed';
+import { hasUpdate } from '../releases/release-feed';
+import { useReleaseFeed } from '../releases/use-release-feed';
 
 /** The theme switch and what the release feed says about the installed version. */
 export function useAccountMenu() {

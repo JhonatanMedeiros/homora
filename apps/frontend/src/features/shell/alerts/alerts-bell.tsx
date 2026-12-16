@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bell, ChevronRight } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { AlertsEmpty, AlertsError, AlertsHeader } from './alerts-bell-parts';
 import { AlertsList } from './alerts-bell-list';
 import { useAlertsInbox } from './use-alerts-inbox';

@@ -2,7 +2,7 @@
 import type { Service } from '@homora/shared';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { setLocale } from '@/i18n';
+import { setLocale } from '@/i18n/index';
 import { CommandPalette } from './command-palette';
 import type { View } from '@/hooks/use-view-preferences';
 

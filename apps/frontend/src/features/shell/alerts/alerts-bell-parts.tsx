@@ -6,7 +6,7 @@ import { Button } from '@homora/ui/button';
 import { Empty, EmptyDescription, EmptyHeader } from '@homora/ui/empty';
 import { Spinner } from '@homora/ui/spinner';
 import { RowListSkeleton } from '@/components/skeletons';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 /** The title with the number of unread notifications, and the button that reads them all. */
 export function AlertsHeader({

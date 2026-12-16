@@ -9,7 +9,7 @@ import { Kbd } from '@homora/ui/kbd';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { AI_DESTINATIONS } from '@/hooks/use-ai-search-preferences';
 import { buildSearchUrl } from '@/lib/web-search';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { parseQuery, score } from './palette-search';
 import { CommandPaletteCommands } from './command-palette-commands';
 

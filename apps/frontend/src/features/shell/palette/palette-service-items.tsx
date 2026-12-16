@@ -4,7 +4,7 @@ import { Button } from '@homora/ui/button';
 import { CommandItem } from '@homora/ui/command';
 import { cn } from '@homora/ui/lib/utils';
 import { StatusLight } from '@/components/status-light';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { LINK_COLOR_CLASS } from '@/lib/service-links';
 import { hostOf, type ServiceStatus } from '@/lib/services';
 import { searchFields } from './palette-search';
