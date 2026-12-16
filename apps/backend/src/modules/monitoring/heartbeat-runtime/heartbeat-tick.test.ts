@@ -8,7 +8,7 @@ import {
   syncDatabase,
 } from '@homora/db';
 import { advanceHeartbeat } from './heartbeat-tick.js';
-import { readHeartbeatState } from '../heartbeat-ingestion/heartbeat-persistence.js';
+import { readHeartbeatState } from './heartbeat-persistence.js';
 
 it('opens the first deadline, suspends during maintenance and starts a new schedule afterwards', () => {
   const database = createDatabase(':memory:');

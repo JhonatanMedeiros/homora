@@ -2,13 +2,13 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { HeartbeatEventInput } from '@homora/contracts';
 import type { IncidentTransition } from '../incidents/index.js';
 import { advanceHeartbeat } from './heartbeat-tick.js';
-import { heartbeatTransaction } from '../heartbeat-config/index.js';
-import { pruneHeartbeatHistory } from '../heartbeat-ingestion/index.js';
-import { ingestHeartbeat, type HeartbeatResult } from '../heartbeat-ingestion/index.js';
+import { heartbeatTransaction } from './heartbeat-transaction.js';
+import { pruneHeartbeatHistory } from './heartbeat-retention.js';
+import { ingestHeartbeat, type HeartbeatResult } from './heartbeat-ingestion.js';
 
-export { heartbeatTokenHash, heartbeatTokenMatches } from '../heartbeat-config/index.js';
-export { HeartbeatIdempotencyConflict } from '../heartbeat-ingestion/index.js';
-export type { HeartbeatResult } from '../heartbeat-ingestion/index.js';
+export { heartbeatTokenHash, heartbeatTokenMatches } from './heartbeat-auth.js';
+export { HeartbeatIdempotencyConflict } from './heartbeat-ingestion.js';
+export type { HeartbeatResult } from './heartbeat-ingestion.js';
 type TransitionHandler = (transition: IncidentTransition) => void;
 
 /** A transition callback writes inbox data inside the transaction; delivery runs after commit. */

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { heartbeats, syncDatabase } from '@homora/db';
-import { applyHeartbeatEvent, heartbeatOccurrenceForEvent } from '../heartbeat-scheduling/index.js';
+import { applyHeartbeatEvent, heartbeatOccurrenceForEvent } from './heartbeat-state.js';
 import { readHeartbeatState, writeHeartbeatState } from './heartbeat-persistence.js';
 import { reconcileHeartbeatIncident } from './heartbeat-incidents.js';
 import type { HeartbeatIngestionInput } from './heartbeat-ingestion-types.js';

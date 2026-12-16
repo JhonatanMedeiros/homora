@@ -2,12 +2,12 @@ import type { DatabaseSync } from 'node:sqlite';
 import { eq } from 'drizzle-orm';
 import { heartbeats, monitors, syncDatabase } from '@homora/db';
 import { heartbeatScheduleSchema } from '@homora/contracts';
-import { heartbeatTokenHash, makeHeartbeatToken } from './heartbeat-auth.js';
-import { heartbeatTransaction } from './heartbeat-transaction.js';
+import { heartbeatTokenHash, makeHeartbeatToken } from '../heartbeat-runtime/index.js';
+import { heartbeatTransaction } from '../heartbeat-runtime/index.js';
 import { checkedHeartbeatNext } from './heartbeat-config-schedule.js';
 import { heartbeatDetails } from '../heartbeat-views/index.js';
 import { bumpConfigVersion } from '../../../core/config-version.js';
-import { shiftHeartbeatRuns } from '../heartbeat-ingestion/index.js';
+import { shiftHeartbeatRuns } from '../heartbeat-runtime/index.js';
 
 export class HeartbeatCredentialMissing extends Error {}
 

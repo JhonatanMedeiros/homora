@@ -1,5 +1,5 @@
 import { errorBody, InputError } from '../../../core/http/index.js';
-import { InvalidHeartbeatSchedule } from '../heartbeat-scheduling/index.js';
+import { InvalidHeartbeatSchedule } from '../heartbeat-runtime/index.js';
 
 export const notFound = () => errorBody('heartbeat-not-found');
 export const safeSchedule = <T>(work: () => T) => {

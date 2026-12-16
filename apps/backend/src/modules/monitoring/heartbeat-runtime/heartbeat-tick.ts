@@ -3,14 +3,14 @@ import { and, asc, eq, gt, lte } from 'drizzle-orm';
 import { heartbeats, serviceMaintenance, syncDatabase } from '@homora/db';
 import { heartbeatScheduleSchema } from '@homora/contracts';
 import { nextHeartbeatOccurrence } from './heartbeat-schedule.js';
-import { materializeHeartbeatOccurrences } from '../heartbeat-ingestion/index.js';
+import { materializeHeartbeatOccurrences } from './heartbeat-occurrences.js';
 import {
   readHeartbeatState,
   shiftHeartbeatRuns,
   writeHeartbeatState,
-} from '../heartbeat-ingestion/index.js';
+} from './heartbeat-persistence.js';
 import { expireHeartbeat } from './heartbeat-state.js';
-import { reconcileHeartbeatIncident } from '../heartbeat-ingestion/index.js';
+import { reconcileHeartbeatIncident } from './heartbeat-incidents.js';
 import type { IncidentTransition } from '../incidents/index.js';
 
 type Config = typeof heartbeats.$inferSelect;

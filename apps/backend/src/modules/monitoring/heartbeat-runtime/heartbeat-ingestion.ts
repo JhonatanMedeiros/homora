@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm';
 import { heartbeatEvents, heartbeats, syncDatabase } from '@homora/db';
-import { heartbeatTokenHash, heartbeatTokenMatches } from '../heartbeat-config/index.js';
-import { HeartbeatConflict } from '../heartbeat-scheduling/index.js';
-import { advanceHeartbeat } from '../heartbeat-scheduling/index.js';
+import { heartbeatTokenHash, heartbeatTokenMatches } from './heartbeat-auth.js';
+import { HeartbeatConflict } from './heartbeat-state.js';
+import { advanceHeartbeat } from './heartbeat-tick.js';
 import { pruneHeartbeatHistory } from './heartbeat-retention.js';
 import { heartbeatEventOrderOf, rememberHeartbeatEventOrder } from './heartbeat-order.js';
 import { applyHeartbeatIngestionEvent } from './heartbeat-ingestion-state.js';

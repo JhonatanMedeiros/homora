@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { HeartbeatInput } from '@homora/contracts';
-import { heartbeatTransaction } from './heartbeat-transaction.js';
-import { resolveHeartbeatIncident } from '../heartbeat-ingestion/index.js';
+import { heartbeatTransaction } from '../heartbeat-runtime/index.js';
+import { resolveHeartbeatIncident } from '../heartbeat-runtime/index.js';
 import { previewHeartbeat } from './heartbeat-config-schedule.js';
 import { heartbeatLinks } from '../heartbeat-views/index.js';
 import {
@@ -17,7 +17,7 @@ import {
   rotateHeartbeatToken,
 } from './heartbeat-config-lifecycle.js';
 
-export { InvalidHeartbeatSchedule } from '../heartbeat-scheduling/index.js';
+export { InvalidHeartbeatSchedule } from '../heartbeat-runtime/index.js';
 export { HeartbeatCredentialMissing } from './heartbeat-config-lifecycle.js';
 
 /** Administrator-only configuration. Tokens are returned only by create and rotate. */

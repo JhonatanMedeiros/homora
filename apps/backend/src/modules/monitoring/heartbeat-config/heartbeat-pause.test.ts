@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle, serviceMaintenance, syncDatabase } from '@homora/db';
-import { createHeartbeatConfig } from '../heartbeat-config/heartbeat-config.js';
-import { createHeartbeatEngine } from './heartbeat-engine.js';
+import { createHeartbeatConfig } from './heartbeat-config.js';
+import { createHeartbeatEngine } from '../heartbeat-runtime/heartbeat-engine.js';
 
 const databases: ReturnType<typeof createDatabase>[] = [];
 afterEach(() => {

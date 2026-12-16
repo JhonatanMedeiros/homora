@@ -2,10 +2,14 @@ import type { FastifyInstance } from 'fastify';
 import { heartbeatRoutes as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../../core/http/index.js';
 import type { MonitoringModuleDependencies } from '../monitoring.module.js';
-import { HeartbeatIdempotencyConflict } from './heartbeat-ingestion.js';
-import { HeartbeatCapacity, HeartbeatConflict } from '../heartbeat-scheduling/index.js';
-import { heartbeatBearer, heartbeatEventOptions } from './heartbeat-event-guard.js';
-import { HeartbeatTimestampInvalid } from './heartbeat-order.js';
+import {
+  HeartbeatCapacity,
+  HeartbeatConflict,
+  HeartbeatIdempotencyConflict,
+  HeartbeatTimestampInvalid,
+  heartbeatBearer,
+  heartbeatEventOptions,
+} from '../heartbeat-runtime/index.js';
 
 export function registerHeartbeatEventRoute(
   app: FastifyInstance,

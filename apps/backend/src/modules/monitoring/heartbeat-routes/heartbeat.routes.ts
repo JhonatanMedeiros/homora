@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { MonitoringModuleDependencies } from '../monitoring.module.js';
 import type { createHeartbeatConfig } from '../heartbeat-config/index.js';
-import type { createHeartbeatEngine } from '../heartbeat-scheduling/index.js';
+import type { createHeartbeatEngine } from '../heartbeat-runtime/index.js';
 
 export type HeartbeatModuleServices = {
   heartbeatConfig: ReturnType<typeof createHeartbeatConfig>;
@@ -10,7 +10,7 @@ export type HeartbeatModuleServices = {
 import { registerHeartbeatReadRoutes } from './heartbeat-read.routes.js';
 import { registerHeartbeatEditRoutes } from './heartbeat-edit.routes.js';
 import { registerHeartbeatActionRoutes } from './heartbeat-action.routes.js';
-import { registerHeartbeatEventRoute } from '../heartbeat-ingestion/index.js';
+import { registerHeartbeatEventRoute } from './heartbeat-event.routes.js';
 
 export function registerHeartbeatRoutes(app: FastifyInstance, deps: MonitoringModuleDependencies) {
   registerHeartbeatReadRoutes(app, deps);

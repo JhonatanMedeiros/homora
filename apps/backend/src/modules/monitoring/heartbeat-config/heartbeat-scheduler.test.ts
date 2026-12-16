@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { createDatabase, getSqliteHandle, heartbeatEvents, syncDatabase } from '@homora/db';
-import { createHeartbeatConfig } from '../heartbeat-config/heartbeat-config.js';
-import { createHeartbeatEngine } from './heartbeat-engine.js';
-import { startHeartbeatScheduler } from './heartbeat-scheduler.js';
+import { createHeartbeatConfig } from './heartbeat-config.js';
+import { createHeartbeatEngine } from '../heartbeat-runtime/heartbeat-engine.js';
+import { startHeartbeatScheduler } from '../heartbeat-runtime/heartbeat-scheduler.js';
 import { noopLog } from '../../../core/logger.js';
 
 it('prunes expired event history for paused heartbeats without publishing a state change', () => {

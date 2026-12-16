@@ -9,7 +9,7 @@ import {
 } from '@homora/db';
 import { materializeHeartbeatOccurrences } from './heartbeat-occurrences.js';
 import { readHeartbeatState, writeHeartbeatState } from './heartbeat-persistence.js';
-import { applyHeartbeatEvent, expireHeartbeat } from '../heartbeat-scheduling/heartbeat-state.js';
+import { applyHeartbeatEvent, expireHeartbeat } from './heartbeat-state.js';
 
 const databases: ReturnType<typeof createDatabase>[] = [];
 afterEach(() => {

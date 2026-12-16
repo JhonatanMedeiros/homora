@@ -1,6 +1,6 @@
 import { heartbeatDeadlinePassed, selectHeartbeatOccurrence } from './heartbeat-schedule.js';
-import { HeartbeatCapacity } from '../heartbeat-ingestion/index.js';
-export { HeartbeatCapacity } from '../heartbeat-ingestion/index.js';
+import { HeartbeatCapacity } from './heartbeat-throttle.js';
+export { HeartbeatCapacity } from './heartbeat-throttle.js';
 
 export type HeartbeatRun = {
   id: string;

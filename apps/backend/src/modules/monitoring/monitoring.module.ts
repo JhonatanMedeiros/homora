@@ -4,7 +4,7 @@ import { registerIncidentRoutes, type IncidentsModuleDependencies } from './inci
 import { registerServiceMaintenanceRoutes } from './maintenance/index.js';
 import { registerOperationalSummaryRoutes } from './operational/index.js';
 import { createProbeStore } from './probes/index.js';
-import { registerHeartbeatRoutes, type HeartbeatModuleServices } from './heartbeat-views/index.js';
+import { registerHeartbeatRoutes, type HeartbeatModuleServices } from './heartbeat-routes/index.js';
 import { registerProbeRoutes } from './probes/index.js';
 import { registerPublicStatusRoutes } from './public-status/index.js';
 import { registerMonitoringTrustRoutes } from './trust/index.js';

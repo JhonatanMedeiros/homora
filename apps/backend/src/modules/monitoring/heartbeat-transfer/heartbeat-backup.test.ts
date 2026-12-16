@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { createDatabase, getSqliteHandle, heartbeats, syncDatabase } from '@homora/db';
 import { expect, it } from 'vitest';
 import { createHeartbeatConfig } from '../heartbeat-config/heartbeat-config.js';
-import { createHeartbeatEngine } from '../heartbeat-scheduling/heartbeat-engine.js';
+import { createHeartbeatEngine } from '../heartbeat-runtime/heartbeat-engine.js';
 
 it('restores heartbeat credentials, incident state and deadlines from a database backup', () => {
   const directory = mkdtempSync(join(tmpdir(), 'homora-heartbeat-backup-'));

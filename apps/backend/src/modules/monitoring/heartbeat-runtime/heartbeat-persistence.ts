@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { heartbeatConditions, heartbeatOccurrences, heartbeatRuns, syncDatabase } from '@homora/db';
 import { z } from 'zod';
-import type { HeartbeatState } from '../heartbeat-scheduling/index.js';
+import type { HeartbeatState } from './heartbeat-state.js';
 
 const runOutcome = z.enum(['success', 'failure']).nullable();
 const conditionKind = z.enum(['missed', 'runtime', 'failure']);

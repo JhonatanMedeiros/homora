@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { asc } from 'drizzle-orm';
-import { HeartbeatTimestampInvalid } from '../heartbeat-ingestion/heartbeat-order.js';
-import { createHeartbeatConfig } from '../heartbeat-config/heartbeat-config.js';
+import { HeartbeatTimestampInvalid } from '../heartbeat-runtime/heartbeat-order.js';
+import { createHeartbeatConfig } from './heartbeat-config.js';
 import {
   createDatabase,
   getSqliteHandle,
@@ -15,7 +15,7 @@ import {
   createHeartbeatEngine,
   heartbeatTokenHash,
   HeartbeatIdempotencyConflict,
-} from './heartbeat-engine.js';
+} from '../heartbeat-runtime/heartbeat-engine.js';
 
 function engineFixture() {
   const database = createDatabase(':memory:');

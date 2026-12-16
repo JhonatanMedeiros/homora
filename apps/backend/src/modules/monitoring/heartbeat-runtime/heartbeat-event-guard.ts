@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { heartbeats, syncDatabase } from '@homora/db';
 import { heartbeatRoutes as routes } from '@homora/contracts';
 import { errorBody, type ContractRouteOptions } from '../../../core/http/index.js';
-import { heartbeatTokenMatches } from '../heartbeat-config/index.js';
+import { heartbeatTokenMatches } from './heartbeat-auth.js';
 import { createHeartbeatThrottle } from './heartbeat-throttle.js';
 
 export function heartbeatBearer(request: FastifyRequest): string {

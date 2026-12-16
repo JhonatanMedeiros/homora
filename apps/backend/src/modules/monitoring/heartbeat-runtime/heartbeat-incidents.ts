@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { and, eq, isNull } from 'drizzle-orm';
 import { heartbeatEpisodes, serviceIncidents, syncDatabase } from '@homora/db';
-import type { HeartbeatCondition } from '../heartbeat-scheduling/index.js';
+import type { HeartbeatCondition } from './heartbeat-state.js';
 import type { IncidentTransition } from '../incidents/index.js';
 
 const reasonOf = (condition: HeartbeatCondition): string =>

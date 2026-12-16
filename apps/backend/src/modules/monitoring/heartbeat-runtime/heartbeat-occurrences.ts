@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { eq } from 'drizzle-orm';
 import { heartbeatOccurrences, heartbeats, syncDatabase } from '@homora/db';
 import { heartbeatScheduleSchema } from '@homora/contracts';
-import { nextHeartbeatOccurrence } from '../heartbeat-scheduling/index.js';
+import { nextHeartbeatOccurrence } from './heartbeat-schedule.js';
 
 type Configuration = typeof heartbeats.$inferSelect;
 const BATCH_SIZE = 500;

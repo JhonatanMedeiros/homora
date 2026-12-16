@@ -105,8 +105,8 @@ export {
   publicVisibilityProposal,
 } from './monitoring.proposals.js';
 export { registerMonitoringModule } from './monitoring.module.js';
-export { createHeartbeatEngine, heartbeatTokenMatches } from './heartbeat-scheduling/index.js';
+export { createHeartbeatEngine, heartbeatTokenMatches } from './heartbeat-runtime/index.js';
 export { createHeartbeatConfig } from './heartbeat-config/index.js';
-export { startHeartbeatScheduler } from './heartbeat-scheduling/index.js';
+export { startHeartbeatScheduler } from './heartbeat-runtime/index.js';
 export { deviceHeartbeatStates, heartbeatMonitorRoster } from './heartbeat-views/index.js';
 export { heartbeatTransferNames, importHeartbeats } from './heartbeat-transfer/index.js';

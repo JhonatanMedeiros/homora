@@ -1,8 +1,5 @@
 import type { HeartbeatInput } from '@homora/contracts';
-import {
-  InvalidHeartbeatSchedule,
-  nextHeartbeatOccurrence,
-} from '../heartbeat-scheduling/index.js';
+import { InvalidHeartbeatSchedule, nextHeartbeatOccurrence } from '../heartbeat-runtime/index.js';
 
 export function checkedHeartbeatNext(schedule: HeartbeatInput['schedule'], now: number) {
   try {
