@@ -12,7 +12,8 @@ export function ServiceDetailScreen({ id }: { id: number }) {
   const view = useServiceDetail(id);
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
-  const { connection, status, failure, service, supported, detail, range, setRange } = view;
+  const { connection, status, failure, stale, service, supported } = view;
+  const { detail, range, setRange } = view;
   const { favorite, toggle, back, refreshing, pull } = view;
   return (
     <ScrollView
@@ -39,9 +40,16 @@ export function ServiceDetailScreen({ id }: { id: number }) {
           {status ? ` ${t('stale', { time: formatTime(status.generatedAt) })}` : ''}
         </Text>
       ) : null}
+      {stale && !failure && status ? (
+        <Text style={styles.muted}>{t('stale', { time: formatTime(status.generatedAt) })}</Text>
+      ) : null}
       {service ? (
         <>
-          <ServiceDetailIdentity service={service} serverUrl={connection?.url ?? ''} />
+          <ServiceDetailIdentity
+            service={service}
+            serverUrl={connection?.url ?? ''}
+            stale={stale}
+          />
           {supported ? (
             <ServiceDetailHistory range={range} onRange={setRange} detail={detail} />
           ) : (
@@ -49,7 +57,9 @@ export function ServiceDetailScreen({ id }: { id: number }) {
           )}
         </>
       ) : (
-        <Text style={styles.muted}>{t(status ? 'serviceGone' : 'loading')}</Text>
+        <Text style={styles.muted}>
+          {t(status ? 'serviceGone' : failure ? 'nothingSaved' : 'loading')}
+        </Text>
       )}
     </ScrollView>
   );

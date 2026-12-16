@@ -3,10 +3,10 @@
 Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in
 any store: you install their APK files yourself.
 
-| App                        | Shows                                                               |
-| -------------------------- | ------------------------------------------------------------------- |
-| Phone (Android)            | Service cards that open each service, and three home screen widgets |
-| Watch (Wear OS 3 or newer) | Service list, a tile and a watch face complication                  |
+| App                        | Shows                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| Phone (Android)            | Service cards that open each service, four home screen widgets and shortcuts |
+| Watch (Wear OS 3 or newer) | Service list, a tile and four watch face complications                       |
 
 ## Before you start
 
@@ -59,11 +59,12 @@ does the watch app.
    again. You can also type both values on the watch.
 
 The phone app has these sections at the bottom: **Services**, **Incidents**, **Hosts** (only when the server has a
-source of them) and **Settings**. Settings has the servers, **Send to watch**, the theme, the widgets, the notifications
-and the app version.
+source of them) and **Settings**. Settings has the servers, **Send to watch**, the theme, the widgets, the launcher
+shortcuts, privacy, offline history, the notifications and the app version.
 
-**Disconnect** on the phone erases the connection, the last answer, your favorites and the notifications from the phone
-and the connection from the watch; a watch out of reach receives it when it reconnects to the phone. To cut access of a
+**Disconnect** on the phone erases the connection, the offline history, your favorites, widget choices and shortcuts and
+the notifications from the phone, and the connection from the watch; a watch out of reach receives it when it reconnects
+to the phone. To cut access of a
 lost device, revoke its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
@@ -76,10 +77,13 @@ server to use it, and give it a name in the field below; otherwise it is called 
 the notifications and the watch all follow the server **in use**: there is no separate choice for the widgets or the
 watch.
 
-Each server keeps its own token and your favorites on the phone. Switching removes the notifications shown, takes a new
-starting point for the next ones and, if the widgets showed a group, shows all services. Only the server in use is
+Each server keeps its own token, favorites, widget choices and shortcuts on the phone; returning to it brings them back.
+Switching removes the notifications shown, takes a new starting point for the next ones and deletes the offline history
+of the server you left. A widget never set up for the new server shows all services, and the one-service widget asks for a
+choice. Only the server in use is
 checked. The watch's own favorites start again when it receives another server. **Remove this server** erases the one in
-use and moves to the next.
+use and moves to the next. Adding a stored address again with **another token** counts as a new server: its favorites,
+widget choices and shortcuts start over.
 
 ## Services on the phone
 
@@ -113,7 +117,7 @@ cannot be read or is outdated is named, and nothing is assumed about it. Nothing
 
 The watch lists your favorites first, then the groups of the web. Tap a service to see its state, latency and the
 availability of the last 24 hours. **Open on phone** shows the same service in Homora on the connected phone; the phone
-must have the app, and only the number of the service is sent. **Add to favorites** changes only the watch: until you
+must have the app, and only the number of the service and an identifier of the connection are sent. **Add to favorites** changes only the watch: until you
 change one there, the favorites are the services pinned in the web. Swipe right to return to the list.
 
 ## Incidents and maintenance
@@ -143,32 +147,81 @@ Under **Settings › Appearance** the phone app can follow the **System** theme 
 use the same choice. With **System**, a widget may keep the previous colors until its next refresh. The watch app is
 always dark.
 
-## Use the widgets
+## Widgets
 
-Tap a service in the list widget to open its details; tap anywhere else on a widget to open the app, which also updates
-the widgets. Under **Settings › Widgets** choose what they show: all services, your favorites or one group. The choice
-applies to every widget on the phone. Widgets have no refresh button of their own.
+Long-press the phone's home screen, open Widgets, choose Homora and pick one:
 
-## Add the widgets, tile and complication
+| Widget        | Shows                                             |
+| ------------- | ------------------------------------------------- |
+| Services list | A list of services with their state               |
+| Summary       | How many are online and which one needs attention |
+| Compact       | The count in a single cell                        |
+| One service   | The state of one service                          |
 
-- **Widgets:** long-press the phone's home screen, open Widgets and choose Homora. The compact one fits a
-  single cell; hold a placed widget to resize it. Smaller sizes show less.
+Each placed widget has its own choice: **all services**, **favorites**, **one group** or **chosen services**, and for
+**One service**, which one. Choose it when adding the widget, later from the widget's long-press menu where the launcher
+offers it, or under **Settings › Widgets**. Hold a widget to resize it; smaller sizes show less.
+
+The refresh button asks the server again without opening the app; Android may delay it, mostly before Android 12. A tap
+on a service opens its details, and a tap elsewhere opens the app. When the server cannot be reached, a widget says so
+with the time of its last data instead of showing old numbers as current ones. Widgets placed by an earlier version stay
+where they are and keep the choice they used to share.
+
+## Shortcuts
+
+Long-press the Homora icon to open **Favorites**, **Incidents** or a service directly. Under **Settings › Launcher
+shortcuts** choose and order them, or add one to the home screen. Each server has its own set. The first four are
+published, and some launchers show fewer. A shortcut pinned to the home screen is disabled while its server is not in
+use, or once its service is gone.
+
+## Privacy
+
+**Settings › Privacy › Discreet mode** replaces the names of services and groups with numbers on widgets, launcher
+shortcuts, notifications and the watch face and tile. State and counts stay. Screens you open in the app keep the names.
+The watch app also has **Hide names on the watch face**, for a watch used on its own; names stay hidden while either the
+phone or the watch asks for it. A notification already on screen is removed when you turn the mode on.
+
+## Offline history
+
+So that you can still look when the server is out of reach, the phone keeps the last status, the incident timeline and
+the availability (24 hours and 7 days) **of the services you opened**. Nothing is downloaded just to fill it.
+
+- Only for the server in use, for **at most 7 days** and at most **1 MB**; the oldest details and incidents go first.
+  The 30-day period is not saved.
+- Saved data is shown with the time it was read, marked as how things were then, and never raises a notification.
+- It is deleted when you switch or remove a server, when the token is refused, and with **Clear saved history**.
+  **Do not keep** under **Settings › Offline history** deletes it and stops saving.
+
+It is stored in the app's private files, excluded from Android backup, without the token. An uninstall removes it.
+
+## Watch tile and complications
+
 - **Tile:** on the watch, add a tile and choose Homora. Under the number of services online it names the main problem
   and since when, and counts the others offline.
-- **Complication:** edit the watch face, pick a slot and choose **Services offline**. It shows the number offline and,
-  where the shape has room, the name of the main problem; the watch face may cut a long name. The watch face decides
-  which slots and shapes exist.
+- **Complications:** edit the watch face, pick a slot and choose one of Homora's. The watch face decides which slots and
+  shapes exist, and may cut long text.
+
+| Complication     | Shows                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| Services offline | The number offline and, where there is room, the main problem                                 |
+| Services online  | Online out of all; the longer form also counts unknown and maintenance                        |
+| Slow services    | How many answer slowly; a dash when that is not known, for example with an older server       |
+| Favorite service | The state of the favorite you chose for that slot: up, slow, down, ? (unknown) or maintenance |
+
+For **Favorite service**, choose the favorite when adding it; two slots can follow two services. If the server stops
+listing it, or the watch moves to a server without a choice, the slot asks you to choose again and never shows another
+service in its place. Tapping a complication opens the app, on the service for a favorite.
 
 The main problem is a service offline before a slow one, a favorite of the watch before the others, and then the longest
 outage. Services in maintenance are never named.
 
 ## How fresh is the data
 
-The apps refresh every 30 seconds while open. The phone keeps the last answer and shows it, with its time, when the
-server cannot be reached. Widgets are refreshed about every 15 minutes in the background, and Android
-may delay that to save battery, so each widget shows the time of its data. The tile and the complication ask the server
-when the system redraws them and show no numbers older than 20 minutes. For immediate alerts, use the server
-[notification channels](notifications-and-status-page.md).
+The apps refresh every 30 seconds while open. The phone shows saved data with its time when the server cannot be
+reached. Widgets are refreshed about every 15 minutes in the background, and Android may delay that to save battery, so
+each widget shows the time of its data. The tile and the complications ask the server when the system redraws them, about
+every 15 minutes at most, and show no numbers older than 20 minutes: they show a dash instead, which is not an outage.
+For immediate alerts, use the server [notification channels](notifications-and-status-page.md).
 
 ## Problems
 

@@ -52,13 +52,16 @@ export function Entry({
   );
 }
 
-export function Outage({ incident }: { incident: DeviceTimelineIncident }) {
+export function Outage({ incident, saved }: { incident: DeviceTimelineIncident; saved: boolean }) {
   const { serviceId, serviceName, startedAt, endedAt } = incident;
+  const since = t('downSince', { time: formatTime(startedAt) });
   return (
     <Entry
       detail={
         endedAt === null
-          ? t('downSince', { time: formatTime(startedAt) })
+          ? saved
+            ? t('lastSeen', { state: since })
+            : since
           : `${formatTime(startedAt)} · ${duration(Date.parse(endedAt) - Date.parse(startedAt), t)}`
       }
       name={serviceName}

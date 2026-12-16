@@ -1,7 +1,7 @@
 import { isTokenShaped } from '@homora/device-contract';
 import { useState } from 'react';
 import { qrScanner } from '../../../modules/qr-scanner';
-import { fetchStatus, normalizeServerUrl, type Connection } from '../../data/api';
+import { fetchStatus, normalizeServerUrl, type Server } from '../../data/api';
 import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
 import { failureKey } from '../../i18n/messages';
@@ -16,7 +16,7 @@ export function useConnectForm(onDone?: () => void) {
   const [busy, setBusy] = useState(false);
 
   // Saved only after the server accepts it, so a typo never becomes the stored connection.
-  async function verify(connection: Connection) {
+  async function verify(connection: Server) {
     setError('');
     setBusy(true);
     const result = await fetchStatus(connection);

@@ -1,17 +1,38 @@
 import * as SecureStore from 'expo-secure-store';
 import type { Connection } from './api';
-import { parseConnections, serializeConnections } from './connections';
+import { identify, parseConnections, serializeConnections } from './connections';
+import { adoptFavorites } from './favorites';
+import { adoptLastAnswer } from './offline-history';
+import { adoptWatched } from './watched';
 
 const KEY = 'homora-connection';
 
-/** The first one is in use. */
-export async function loadConnections(): Promise<Connection[]> {
+async function read(): Promise<Connection[]> {
   try {
-    return parseConnections(await SecureStore.getItemAsync(KEY));
+    const { connections, added } = identify(parseConnections(await SecureStore.getItemAsync(KEY)));
+    if (added.length > 0) {
+      await SecureStore.setItemAsync(KEY, serializeConnections(connections));
+      for (const { url, id } of added) {
+        adoptFavorites(url, id);
+        adoptLastAnswer(url, id);
+        adoptWatched(url, id);
+      }
+    }
+    return connections;
   } catch {
     // An unreadable entry (for example after restoring the phone) asks to connect again.
     return [];
   }
+}
+
+let reading: Promise<Connection[]> | null = null;
+
+/** The first one is in use. Readers share one read, so no entry is given two ids. */
+export function loadConnections(): Promise<Connection[]> {
+  reading ??= read().finally(() => {
+    reading = null;
+  });
+  return reading;
 }
 
 export const loadConnection = async (): Promise<Connection | null> =>

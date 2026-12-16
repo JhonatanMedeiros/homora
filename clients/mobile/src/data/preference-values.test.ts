@@ -10,6 +10,8 @@ test('keeps a stored theme and widget choice', () => {
       theme,
       widgets: all,
       notifications: 'off',
+      discreet: false,
+      offlineHistory: true,
     });
   for (const widgets of [all, { kind: 'favorites' }, { kind: 'group', id: 3 }])
     assert.deepEqual(parsePreferences(JSON.stringify({ widgets })).widgets, widgets);
@@ -28,7 +30,12 @@ test('follows the system and shows everything without a readable choice', () => 
   for (const text of [null, '', '{', 'null', '{"theme":"blue","widgets":{"kind":"group"}}'])
     assert.deepEqual(
       parsePreferences(text),
-      { theme: 'system', widgets: all, notifications: 'off' },
+      { theme: 'system', widgets: all, notifications: 'off', discreet: false, offlineHistory: true },
       String(text),
     );
+});
+
+test('keeps history offline unless it was turned off', () => {
+  assert.equal(parsePreferences('{"offlineHistory":false}').offlineHistory, false);
+  assert.equal(parsePreferences('{"offlineHistory":"no"}').offlineHistory, true);
 });

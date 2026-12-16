@@ -797,3 +797,14 @@ release page, widgets and the watch after changing servers, physical devices and
 - Validated with migration and backup tests, backend and frontend tests, the end-to-end suite against the built image
   and a browser check with synthetic data. Not verified: a physical TV or phone, other browsers, screen readers and
   weather rules against a live provider.
+
+### Mobile Evolution (issues #415, #521, #523 and #525)
+
+- Android widgets set up one by one and refreshed in place, launcher shortcuts, seven days of offline history, three
+  more watch face complications and a discreet mode, all kept apart by pairing. See [the
+  guide](user-guide/phone-and-watch.md) and [ADR 0059](decisions/0059-native-home-screen-surfaces.md).
+- Validated with JVM tests of the widget, shortcut and watch rules, phone tests of pairing and history, and checks on an
+  Android 17 phone emulator (Pixel Launcher) and a Wear OS 5 emulator against local synthetic servers, including
+  updating over widgets and a complication placed by the previous build.
+- **Pending:** validation on a physical phone, required to close #415. Also not verified: a physical watch (#417),
+  delivery from phone to watch over the Data Layer, other launchers and watch faces, and screen readers.

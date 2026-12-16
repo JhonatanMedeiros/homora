@@ -10,7 +10,7 @@ import { useIncidents } from './useIncidents';
 export function IncidentsScreen() {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
-  const { status, supported, value, failure, retry, refreshing, pull } = useIncidents();
+  const { status, supported, value, savedAt, failure, retry, refreshing, pull } = useIncidents();
 
   return (
     <ScrollView
@@ -32,16 +32,22 @@ export function IncidentsScreen() {
         <View style={styles.section}>
           <Text accessibilityLiveRegion="polite" style={styles.error}>
             {t(failure === 'not-found' ? 'incidentsUnavailable' : failureKey[failure])}
-            {value ? ` ${t('stale', { time: formatTime(value.generatedAt) })}` : ''}
           </Text>
           <Button variant="outline" label={t('refresh')} onPress={retry} />
         </View>
       ) : null}
+      {savedAt === null ? null : (
+        <Text accessibilityLiveRegion="polite" style={styles.saved}>
+          {t('savedHistory', { time: formatTime(new Date(savedAt).toISOString()) })}
+        </Text>
+      )}
       {status && !supported ? (
         <Text style={styles.muted}>{t('incidentsUnavailable')}</Text>
       ) : value ? (
-        <IncidentTimeline value={value} />
-      ) : failure ? null : (
+        <IncidentTimeline value={value} saved={savedAt !== null} />
+      ) : failure ? (
+        <Text style={styles.muted}>{t('nothingSaved')}</Text>
+      ) : (
         <Text style={styles.muted}>{t('loading')}</Text>
       )}
     </ScrollView>
@@ -55,4 +61,5 @@ const makeStyles = (colors: NativeColors) =>
     section: { gap: layout.spacing.sm },
     muted: { color: colors.muted, fontSize: 14 },
     error: { color: colors.down, fontSize: 14 },
+    saved: { color: colors.warn, fontSize: 14 },
   });

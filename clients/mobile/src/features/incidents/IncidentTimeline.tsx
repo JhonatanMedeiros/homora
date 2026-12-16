@@ -7,7 +7,7 @@ import { Entry, Outage, Section } from './IncidentEntries';
 import { timeline } from './timeline';
 
 /** Open outages, maintenance and the days that had outages, newest first. */
-export function IncidentTimeline({ value }: { value: DeviceIncidents }) {
+export function IncidentTimeline({ value, saved }: { value: DeviceIncidents; saved: boolean }) {
   const styles = useStyles(makeStyles);
   const view = timeline(value);
   const empty =
@@ -17,7 +17,7 @@ export function IncidentTimeline({ value }: { value: DeviceIncidents }) {
       {view.open.length > 0 ? (
         <Section title={t('openOutages')}>
           {view.open.map((incident) => (
-            <Outage incident={incident} key={incident.id} />
+            <Outage incident={incident} key={incident.id} saved={saved} />
           ))}
         </Section>
       ) : null}
@@ -50,7 +50,7 @@ export function IncidentTimeline({ value }: { value: DeviceIncidents }) {
       {view.days.map(({ day, incidents }) => (
         <Section key={day} title={formatDay(day)}>
           {incidents.map((incident) => (
-            <Outage incident={incident} key={incident.id} />
+            <Outage incident={incident} key={incident.id} saved={saved} />
           ))}
         </Section>
       ))}

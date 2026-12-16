@@ -1,6 +1,7 @@
 # ADR 0038: Architecture of the phone app
 
-**Status:** Accepted
+**Status:** Accepted. What it says about widgets and the stored answer is replaced by
+[ADR 0059](0059-native-home-screen-surfaces.md).
 
 ## Context
 

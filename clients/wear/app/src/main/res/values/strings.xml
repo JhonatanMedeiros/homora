@@ -67,4 +67,27 @@
     <string name="heartbeat_manual">Resolved manually; condition still active</string>
     <string name="heartbeats_truncated">Only part of the list is shown</string>
     <string name="heartbeat_service">Service: %1$s</string>
+    <string name="summary_label">Services online</string>
+    <string name="slow_label">Slow services</string>
+    <string name="favorite_label">Favorite service</string>
+    <string name="service_number">Service %1$d</string>
+    <string name="heading_at">Homora · %1$s</string>
+    <string name="no_data_since">No current data · last read %1$s</string>
+    <string name="in_maintenance">%1$d in maintenance</string>
+    <string name="slow_count">%1$d slow</string>
+    <string name="slow_unknown">Slow services not reported</string>
+    <string name="choose">choose</string>
+    <string name="choose_favorite">Choose a favorite</string>
+    <string name="favorite_gone">Service no longer listed. Choose another.</string>
+    <string name="no_favorites">Add a favorite in Homora first.</string>
+    <string name="connect_first">Open Homora to connect first.</string>
+    <string name="preview_favorite">NAS · online</string>
+    <string name="state_up">up</string>
+    <string name="state_slow">slow</string>
+    <string name="state_down">down</string>
+    <string name="state_unknown">?</string>
+    <string name="state_maintenance">maint.</string>
+    <string name="hide_names">Hide names on the watch face</string>
+    <string name="show_names">Show names on the watch face</string>
+    <string name="names_hidden_by_phone">Names are hidden by discreet mode on the phone.</string>
 </resources>

@@ -9,8 +9,13 @@ export type NotificationChoice = (typeof NOTIFICATION_CHOICES)[number];
 
 export type Preferences = {
   theme: ThemePreference;
+  /** The choice every widget shared before each one had its own; read once, after updating. */
   widgets: WidgetScope;
   notifications: NotificationChoice;
+  /** Generic labels instead of names on widgets, shortcuts, notifications and the watch. */
+  discreet: boolean;
+  /** Whether answers of the server are kept to be read without a connection. */
+  offlineHistory: boolean;
 };
 
 const ALL: WidgetScope = { kind: 'all' };
@@ -27,7 +32,13 @@ const readScope = (value: unknown): WidgetScope => {
 };
 
 export function parsePreferences(text: string | null): Preferences {
-  type Stored = { theme?: unknown; widgets?: unknown; notifications?: unknown } | null;
+  type Stored = {
+    theme?: unknown;
+    widgets?: unknown;
+    notifications?: unknown;
+    discreet?: unknown;
+    offlineHistory?: unknown;
+  } | null;
   let stored: Stored = null;
   try {
     stored = JSON.parse(text ?? 'null') as Stored;
@@ -38,5 +49,7 @@ export function parsePreferences(text: string | null): Preferences {
     theme: THEMES.find((item) => item === stored?.theme) ?? 'system',
     widgets: readScope(stored?.widgets),
     notifications: NOTIFICATION_CHOICES.find((item) => item === stored?.notifications) ?? 'off',
+    discreet: stored?.discreet === true,
+    offlineHistory: stored?.offlineHistory !== false,
   };
 }

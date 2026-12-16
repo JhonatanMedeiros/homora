@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { wearSync } from '../../../modules/wear-sync';
 import { useServer } from '../../data/ServerProvider';
+import { loadPreferences } from '../../data/preferences';
 import { t } from '../../i18n/i18n';
 import { Button } from '../../ui/components';
 import { useStyles } from '../../ui/theme';
@@ -17,7 +18,8 @@ export function WatchSettings() {
   async function sendToWatch() {
     if (!connection) return;
     try {
-      await wearSync?.send(connection.url, connection.token);
+      await wearSync?.setDiscreet(loadPreferences().discreet);
+      await wearSync?.send(connection.url, connection.token, connection.id);
       setNotice(t('sentToWatch'));
     } catch {
       setNotice(t('watchFailed'));

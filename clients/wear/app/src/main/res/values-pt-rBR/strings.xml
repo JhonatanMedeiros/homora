@@ -67,4 +67,27 @@
     <string name="heartbeat_manual">Resolvido manualmente; condição ainda ativa</string>
     <string name="heartbeats_truncated">Apenas parte da lista é exibida</string>
     <string name="heartbeat_service">Serviço: %1$s</string>
+    <string name="summary_label">Serviços no ar</string>
+    <string name="slow_label">Serviços lentos</string>
+    <string name="favorite_label">Serviço favorito</string>
+    <string name="service_number">Serviço %1$d</string>
+    <string name="heading_at">Homora · %1$s</string>
+    <string name="no_data_since">Sem dados atuais · lido às %1$s</string>
+    <string name="in_maintenance">%1$d em manutenção</string>
+    <string name="slow_count">Lentos: %1$d</string>
+    <string name="slow_unknown">Lentidão não informada</string>
+    <string name="choose">escolher</string>
+    <string name="choose_favorite">Escolha um favorito</string>
+    <string name="favorite_gone">Serviço não listado. Escolha outro.</string>
+    <string name="no_favorites">Adicione um favorito no Homora antes.</string>
+    <string name="connect_first">Abra o Homora para conectar antes.</string>
+    <string name="preview_favorite">NAS · no ar</string>
+    <string name="state_up">ok</string>
+    <string name="state_slow">lento</string>
+    <string name="state_down">fora</string>
+    <string name="state_unknown">?</string>
+    <string name="state_maintenance">manut.</string>
+    <string name="hide_names">Ocultar nomes no mostrador</string>
+    <string name="show_names">Mostrar nomes no mostrador</string>
+    <string name="names_hidden_by_phone">Nomes ocultos pelo modo discreto do celular.</string>
 </resources>

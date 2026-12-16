@@ -1,0 +1,61 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- The launcher opens it when a widget is placed or reconfigured. -->
+    <activity
+      android:name="expo.modules.homescreen.ConfigureWidgetActivity"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:label="@string/homora_configure_title"
+      android:theme="@style/HomoraConfigure">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+      </intent-filter>
+    </activity>
+
+    <receiver
+      android:name="expo.modules.homescreen.WidgetActionReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- The first three class names are the ones of earlier versions: see Widgets.providers. -->
+    <receiver
+      android:name="dev.homora.app.HomoraServicesProvider"
+      android:exported="true"
+      android:label="@string/homora_services_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/homora_services_info" />
+    </receiver>
+    <receiver
+      android:name="dev.homora.app.HomoraSummaryProvider"
+      android:exported="true"
+      android:label="@string/homora_summary_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/homora_summary_info" />
+    </receiver>
+    <receiver
+      android:name="dev.homora.app.HomoraCompactProvider"
+      android:exported="true"
+      android:label="@string/homora_compact_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/homora_compact_info" />
+    </receiver>
+    <receiver
+      android:name="dev.homora.app.HomoraSingleServiceProvider"
+      android:exported="true"
+      android:label="@string/homora_single_service_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/homora_single_service_info" />
+    </receiver>
+  </application>
+</manifest>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseFavorites, serializeFavorites } from './favorite-ids.ts';
+import { parseFavorites, rekeyFavorites, serializeFavorites } from './favorite-ids.ts';
 
 const url = 'https://homora.example.com';
 const other = 'https://other.example.com';
@@ -25,4 +25,13 @@ test('ignores unknown servers and unreadable files', () => {
   assert.equal(parseFavorites(serializeFavorites(null, url, [1]), other), null);
   for (const text of ['not json', null, '{"servers":{"x":1}}'])
     assert.equal(parseFavorites(text, url), null);
+});
+
+test('moves the choice kept by address to its pairing', () => {
+  const stored = serializeFavorites(serializeFavorites(null, url, [4]), other, [5]);
+  const moved = rekeyFavorites(stored, url, 'pairing-1');
+  assert.deepEqual(parseFavorites(moved, 'pairing-1'), [4]);
+  assert.equal(parseFavorites(moved, url), null);
+  assert.deepEqual(parseFavorites(moved, other), [5]);
+  assert.equal(rekeyFavorites(stored, 'https://unknown.example.com', 'pairing-2'), null);
 });

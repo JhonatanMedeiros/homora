@@ -18,17 +18,26 @@ export const MAX_RESPONSE_BYTES = DEVICE_STATUS_MAX_BYTES + 100_000;
 /** The computer that runs the Android emulator, and the device itself. */
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
 
-/** `name` is what the person calls the server; it never travels. */
-export type Connection = { url: string; token: string; name?: string };
+/** A server as typed or scanned. `name` is what the person calls it; it never travels. */
+export type Server = { url: string; token: string; name?: string };
+
+/**
+ * A stored server. `id` names the pairing: what the phone keeps about a server is filed under it,
+ * never under the address, which another installation may take over.
+ */
+export type Connection = Server & { id: string };
 
 export type FetchFailure = 'unauthorized' | 'unreachable' | 'invalid-answer' | 'rate-limited';
 
-export type FetchResult = { ok: true; status: DeviceStatus } | { ok: false; failure: FetchFailure };
+/** `revoked`: the server itself said the token is no longer accepted. */
+export type FetchResult =
+  | { ok: true; status: DeviceStatus }
+  | { ok: false; failure: FetchFailure; revoked?: true };
 
 /** The answer of a read besides the status. `not-found`: the server has nothing at that address. */
 export type DeviceAnswer<T> =
   | { ok: true; value: T }
-  | { ok: false; failure: FetchFailure | 'not-found' };
+  | { ok: false; failure: FetchFailure | 'not-found'; revoked?: true };
 
 /**
  * Turns what a person typed into the server's base address, or null when it cannot be used.
@@ -107,8 +116,19 @@ async function readJsonCapped(response: Response): Promise<unknown> {
   }
 }
 
+/**
+ * A 401 alone may come from something in front of Homora, such as a proxy asking for a password.
+ * Only the answer of the server itself confirms that the token was revoked.
+ */
+async function refusal(response: Response): Promise<DeviceAnswer<never>> {
+  const body = (await readJsonCapped(response).catch(() => null)) as { code?: unknown } | null;
+  return body?.code === 'auth-required'
+    ? { ok: false, failure: 'unauthorized', revoked: true }
+    : { ok: false, failure: 'unauthorized' };
+}
+
 async function ask<T>(
-  connection: Connection,
+  connection: Server,
   path: string,
   parse: (body: unknown) => T | null,
   request: typeof fetch,
@@ -125,7 +145,7 @@ async function ask<T>(
     if (response.redirected || response.type === 'opaqueredirect') {
       return { ok: false, failure: 'unreachable' };
     }
-    if (response.status === 401) return { ok: false, failure: 'unauthorized' };
+    if (response.status === 401) return await refusal(response);
     if (response.status === 404) return { ok: false, failure: 'not-found' };
     if (response.status === 429) return { ok: false, failure: 'rate-limited' };
     if (!response.ok) return { ok: false, failure: 'unreachable' };
@@ -139,27 +159,25 @@ async function ask<T>(
 }
 
 export async function fetchStatus(
-  connection: Connection,
+  connection: Server,
   request: typeof fetch = fetch,
 ): Promise<FetchResult> {
   const answer = await ask(connection, DEVICE_STATUS_PATH, parseDeviceStatus, request);
   if (answer.ok) return { ok: true, status: answer.value };
   // Without the status route there is no Homora behind the address.
-  return {
-    ok: false,
-    failure: answer.failure === 'not-found' ? 'unreachable' : answer.failure,
-  };
+  const failure = answer.failure === 'not-found' ? 'unreachable' : answer.failure;
+  return answer.revoked ? { ok: false, failure, revoked: true } : { ok: false, failure };
 }
 
 export const fetchServiceDetail = (
-  connection: Connection,
+  connection: Server,
   id: number,
   range: DeviceRange,
   request: typeof fetch = fetch,
 ) => ask(connection, deviceServicePath(id, range), parseDeviceServiceDetail, request);
 
-export const fetchIncidents = (connection: Connection, request: typeof fetch = fetch) =>
+export const fetchIncidents = (connection: Server, request: typeof fetch = fetch) =>
   ask(connection, DEVICE_INCIDENTS_PATH, parseDeviceIncidents, request);
 
-export const fetchHosts = (connection: Connection, request: typeof fetch = fetch) =>
+export const fetchHosts = (connection: Server, request: typeof fetch = fetch) =>
   ask(connection, DEVICE_HOSTS_PATH, parseDeviceHosts, request);

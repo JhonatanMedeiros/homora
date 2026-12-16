@@ -14,15 +14,17 @@ export function ServiceCard({
   service,
   serverUrl,
   onShow,
+  stale = false,
 }: {
   service: DeviceServiceStatus;
   serverUrl: string;
   onShow: () => void;
+  stale?: boolean;
 }) {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const color = statusColor(colors, service);
-  const state = stateText(service, t, formatTime);
+  const state = stateText(service, t, formatTime, stale);
   const latency = service.latencyMs === null ? null : `${service.latencyMs} ms`;
   const { url } = service;
   return (

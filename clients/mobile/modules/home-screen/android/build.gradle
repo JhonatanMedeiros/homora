@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.homescreen'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.homescreen'
+}
+
+// Expo ships some of its modules prebuilt, so there is no project to depend on by name.
+def backgroundTaskManifest = providers.exec {
+  workingDir rootDir
+  commandLine 'node', '--print', "require.resolve('expo-background-task/package.json')"
+}.standardOutput.asText.get().trim()
+def backgroundTaskVersion = new groovy.json.JsonSlurper().parse(new File(backgroundTaskManifest)).version
+
+dependencies {
+  // The refresh button runs the background check the app already registers.
+  implementation findProject(':expo-background-task') ?:
+      "host.exp.exponent:expo.modules.backgroundtask:${backgroundTaskVersion}"
+  implementation 'androidx.work:work-runtime-ktx:2.11.2'
+  implementation 'androidx.core:core-ktx:1.17.0'
+
+  testImplementation 'junit:junit:4.13.2'
+  // The unit tests run on the JVM, where Android's own org.json is only a stub.
+  testImplementation 'org.json:json:20260814'
+}

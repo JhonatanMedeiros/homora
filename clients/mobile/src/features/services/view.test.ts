@@ -34,3 +34,7 @@ test('keeps the same placeholders in both languages', () => {
   for (const [key, text] of Object.entries(catalogs.en))
     assert.deepEqual(slots(catalogs['pt-BR'][key as keyof typeof catalogs.en]), slots(text), key);
 });
+
+test('says a saved state was seen, not that it still holds', () => {
+  assert.equal(stateText(service(1), t, time, true), 'Last seen: online');
+});

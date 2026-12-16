@@ -13,8 +13,14 @@ export function useNotificationLink(connected: boolean) {
 
   useEffect(() => {
     if (!connected || !response) return;
-    const id = serviceId(String(response.notification.request.content.data?.serviceId));
-    router.push(id === null ? '/incidents' : `/service/${id}`);
+    const { serviceId: target, pairing } = response.notification.request.content.data ?? {};
+    const id = serviceId(String(target));
+    if (id === null) router.push('/incidents');
+    else
+      router.push({
+        pathname: '/service/[id]',
+        params: typeof pairing === 'string' ? { id, pairing } : { id },
+      });
     Notifications.clearLastNotificationResponse();
   }, [connected, response, router]);
 }

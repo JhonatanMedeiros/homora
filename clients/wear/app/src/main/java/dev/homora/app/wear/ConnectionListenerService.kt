@@ -8,6 +8,6 @@ import com.google.android.gms.wearable.WearableListenerService
 class ConnectionListenerService : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         events.filter { it.type == DataEvent.TYPE_CHANGED }
-            .forEach { applyPhoneConnection(this, it.dataItem) }
+            .forEach { applyPhoneItem(this, it.dataItem) }
     }
 }

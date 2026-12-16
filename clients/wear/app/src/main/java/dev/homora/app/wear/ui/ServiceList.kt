@@ -34,6 +34,9 @@ fun ServiceList(
     list: TransformingLazyColumnState,
     onShow: (Service) -> Unit,
     onRefresh: () -> Unit,
+    hidden: Boolean,
+    hiddenByPhone: Boolean,
+    onHide: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
 ) {
     var confirming by remember { mutableStateOf(false) }
@@ -88,6 +91,18 @@ fun ServiceList(
             item {
                 Button(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.refresh))
+                }
+            }
+            item {
+                if (hiddenByPhone) {
+                    Note(stringResource(R.string.names_hidden_by_phone))
+                } else {
+                    FilledTonalButton(
+                        onClick = { onHide(!hidden) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(if (hidden) R.string.show_names else R.string.hide_names))
+                    }
                 }
             }
             item {
