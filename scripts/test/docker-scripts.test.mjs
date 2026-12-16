@@ -74,3 +74,13 @@ test('the combined image configures the backend to trust only its loopback proxy
   const source = await readFile('docker/start.mjs', 'utf8');
   assert.match(source, /HOMORA_TRUST_PROXY:\s*'127\.0\.0\.1'/u);
 });
+
+test('the database package excludes snapshots and the production deploy checks for them', async () => {
+  const ignore = await readFile('packages/db/.npmignore', 'utf8');
+  assert.match(ignore, /^migrations\/meta\/\*_snapshot\.json$/mu);
+  const dockerfile = await readFile('Dockerfile', 'utf8');
+  assert.match(
+    dockerfile,
+    /find \/prod -path '\*\/migrations\/meta\/\*_snapshot\.json' -print -quit/u,
+  );
+});
