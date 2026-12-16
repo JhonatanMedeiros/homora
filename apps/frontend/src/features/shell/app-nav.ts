@@ -72,7 +72,7 @@ export type SidebarHub = {
  * Sub-sections inside Monitoring and Infrastructure switch cleanly in the top header bar.
  */
 export const sidebarPrimaryHubs: SidebarHub[] = [
-  { id: 'home', label: 'nav.home', icon: House, target: 'home', matches: ['home', 'maintenance'] },
+  { id: 'home', label: 'nav.home', icon: House, target: 'home', matches: ['home'] },
   {
     id: 'services',
     label: 'nav.services',
@@ -88,7 +88,7 @@ export const sidebarOpsHubs: SidebarHub[] = [
     label: 'nav.monitoring',
     icon: Activity,
     target: 'alerts',
-    matches: ['alerts', 'probes', 'heartbeats', 'activity', 'knowledge'],
+    matches: ['alerts', 'probes', 'heartbeats', 'maintenance', 'activity', 'knowledge'],
   },
   {
     id: 'infrastructure',
@@ -128,10 +128,10 @@ export const moreNavItems = pick([
 export type MoreNavGroup = { label: MessageKey; items: NavItem[] };
 
 export const moreNavGroups: MoreNavGroup[] = [
-  { label: 'nav.home', items: pick(['maintenance', 'map']) },
+  { label: 'nav.services', items: pick(['map']) },
   {
     label: 'nav.monitoring',
-    items: pick(['alerts', 'probes', 'heartbeats', 'activity', 'knowledge']),
+    items: pick(['alerts', 'probes', 'heartbeats', 'maintenance', 'activity', 'knowledge']),
   },
   { label: 'nav.infrastructure', items: pick(['integrations', 'inventory']) },
   { label: 'nav.system', items: pick(['tools', 'settings']) },
@@ -141,18 +141,25 @@ export const moreNavGroups: MoreNavGroup[] = [
 export const offered = (items: NavItem[]) =>
   isPlaygroundMode() ? items.filter((item) => item.id !== 'inventory') : items;
 
-/** The sections that share the Home sidebar and its tabs. */
-export const homeSections = pick(['home', 'services', 'maintenance']);
-export const monitoringSections = pick(['alerts', 'probes', 'heartbeats', 'activity', 'knowledge']);
+/** Sub-sections rendered in the top bar for multi-screen sidebar hubs. */
+export const monitoringSections = pick([
+  'alerts',
+  'probes',
+  'heartbeats',
+  'maintenance',
+  'activity',
+  'knowledge',
+]);
 export const infrastructureSections = pick(['integrations', 'inventory']);
 
-export const isHomeSection = (tab: Tab) =>
-  tab === 'home' || tab === 'services' || tab === 'maintenance';
+/** The two primary workspace views, which use the wide layout and render their own health pill. */
+export const isHomeSection = (tab: Tab) => tab === 'home' || tab === 'services';
 
 export const isMonitoringSection = (tab: Tab) =>
   tab === 'alerts' ||
   tab === 'probes' ||
   tab === 'heartbeats' ||
+  tab === 'maintenance' ||
   tab === 'activity' ||
   tab === 'knowledge';
 
@@ -160,8 +167,7 @@ export const isInfrastructureSection = (tab: Tab) => tab === 'integrations' || t
 
 export function headerSectionsFor(
   tab: Tab,
-): { hub: 'home' | 'monitoring' | 'infrastructure'; label: MessageKey; items: NavItem[] } | null {
-  if (isHomeSection(tab)) return { hub: 'home', label: 'nav.homeSections', items: homeSections };
+): { hub: 'monitoring' | 'infrastructure'; label: MessageKey; items: NavItem[] } | null {
   if (isMonitoringSection(tab))
     return { hub: 'monitoring', label: 'nav.monitoringSections', items: monitoringSections };
   if (isInfrastructureSection(tab)) {

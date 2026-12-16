@@ -1,10 +1,8 @@
 import { Button } from '@homora/ui/button';
-import type { BrowseState } from '@/features/workspace/use-browse-state';
 import { LoadErrorAlert } from '@/components/load-error-alert';
 import { PageHeader } from '@/components/page-header';
-import { useViewPreferences } from '@/hooks/use-view-preferences';
-import { HealthPill } from '@/features/workspace/health-pill';
-import { useHomeArea } from '@/features/workspace/use-home-area';
+import { useNow } from '@/hooks/use-now';
+import { useMaintenance } from '@/features/monitoring/use-maintenance';
 import { MaintenanceScheduler } from '@/features/monitoring/maintenance-scheduler';
 import { MaintenanceWindows } from '@/features/monitoring/maintenance-windows';
 import type { useServices } from '@/features/catalog/use-services';
@@ -12,33 +10,19 @@ import { t } from '@/i18n';
 
 type Props = {
   data: ReturnType<typeof useServices>;
-  browse: BrowseState;
   navigate: (path: string, replace?: boolean) => void;
 };
 
 /** Every maintenance window that is open or ahead, and the way to schedule one. */
-export function MaintenancePage({ data, browse, navigate }: Props) {
+export function MaintenancePage({ data, navigate }: Props) {
   const { services } = data;
-  const { uptimeRange } = useViewPreferences();
-  const { sources, model, health, actions } = useHomeArea(data, browse, uptimeRange);
-  const { windows, loaded, failed, reload } = sources.maintenance;
-  const { clock } = sources;
+  const { windows, loaded, failed, reload } = useMaintenance();
+  const clock = useNow();
   return (
     <section
       aria-label={t('maintview.title')}
       className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6"
     >
-      <HealthPill
-        data={data}
-        sources={sources}
-        health={health}
-        impacts={model.impacts}
-        range={uptimeRange}
-        onService={(id) => navigate(`/services/${id}`)}
-        onProbes={() => navigate('/manage/probes')}
-        onConnections={() => navigate('/manage/integrations')}
-        onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
-      />
       <PageHeader title={t('maintview.title')} description={t('maintview.description')} />
       <div className="rounded-xl border bg-card p-4">
         {data.loadError ? (

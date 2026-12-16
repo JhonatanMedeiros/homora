@@ -98,7 +98,7 @@ By default, the Summary starts with pins, state counts and what needs attention.
 
 ## Maintenance
 
-Choose a service and press **Schedule maintenance**. Windows are listed under **Open now** and **Scheduled**, where you
+Open **Monitoring → Maintenance** (`/maintenance`), choose a service and press **Schedule maintenance**. Windows are listed under **Open now** and **Scheduled**, where you
 can end or cancel them. While a window is open, checks keep running but the service opens no incident and sends no
 alert.
 
@@ -150,7 +150,7 @@ group opens Services with that filter. The view counts also include probes, and 
 screens Services shows the views as chips (or inside **Options** on a phone). Counts are live. **Degraded** means online
 but slower than the limit you set (see [Services and monitoring](services-and-monitoring.md#alerts-and-states)). The
 page and the filters (view, favorites, host and tag) are part of the address, so a bookmark or a shared link opens
-the same cards, and they stay chosen while you move between the Summary, Services and Maintenance.
+the same cards, and they stay chosen while you move between Home and Services.
 
 ## Alerts bell
 

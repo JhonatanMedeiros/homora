@@ -77,19 +77,28 @@ it('opens the map as an arrangement of Services, and leaves it from Services', a
   localStorage.clear();
 });
 
-it('switches between Summary, Services and Maintenance from the Home tabs', async () => {
+it('shows breadcrumbs on Home and Services and switches Monitoring tabs including Maintenance without jumping sidebar hubs', async () => {
   stubSignedIn();
   render(<App />);
-  const tabs = await screen.findByRole('navigation', { name: 'Seções do início' });
+  await screen.findByRole('heading', { name: 'Tudo em seu lugar.' });
+  expect(current()).toEqual(['Início']);
+  expect(screen.queryByRole('navigation', { name: 'Seções de monitoramento' })).toBeNull();
+  expect(screen.getByRole('navigation', { name: 'Você está em' }).textContent).toContain('Início');
+
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
+  expect(window.location.pathname).toBe('/services');
+  expect(current()).toEqual(['Serviços']);
+  expect(screen.getByRole('navigation', { name: 'Você está em' }).textContent).toContain(
+    'Serviços',
+  );
+
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Monitoramento' }));
+  expect(current()).toEqual(['Monitoramento']);
+  const tabs = await screen.findByRole('navigation', { name: 'Seções de monitoramento' });
   fireEvent.click(within(tabs).getByRole('link', { name: 'Manutenção' }));
   expect(window.location.pathname).toBe('/maintenance');
   expect(await screen.findByRole('heading', { name: 'Manutenção' })).toBeTruthy();
-  fireEvent.click(
-    within(screen.getByRole('navigation', { name: 'Seções do início' })).getByRole('link', {
-      name: 'Resumo',
-    }),
-  );
-  expect(window.location.pathname).toBe('/');
+  expect(current()).toEqual(['Monitoramento']);
 });
 
 it('opens a management route directly and responds to browser history', async () => {
@@ -214,9 +223,9 @@ it('opens the account from the account menu as its own page', async () => {
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Conta' }));
   expect(await screen.findByRole('heading', { name: 'Conta' })).toBeTruthy();
   expect(window.location.pathname).toBe('/account');
-  // The account is no section of its own in the rail, and the Home tabs give way.
+  // The account is no section of its own in the rail, and shows its own breadcrumb.
   expect(current()).toEqual([]);
-  expect(screen.queryByRole('navigation', { name: 'Seções do início' })).toBeNull();
+  expect(screen.getByRole('navigation', { name: 'Você está em' }).textContent).toContain('Conta');
   fireEvent.click(within(rail()).getByRole('button', { name: 'Início' }));
   expect(window.location.pathname).toBe('/');
 });

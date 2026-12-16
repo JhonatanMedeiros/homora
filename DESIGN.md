@@ -112,10 +112,12 @@ Geist Variable for interface and headings, Geist Mono Variable for hosts, counts
 Content up to 72rem (90rem when side columns are shown), 16px side margins (32px from `md`). **One shell for every
 page** (`AppShell`). From 768px a collapsible **sidebar** (`NavRail`, 224px expanded with labels on `lg+`, 64px collapsed
 icon rail with tooltips) groups navigation into six focused hubs — Home and Services; Monitoring (Alerts, Probes,
-Heartbeats, Activity, Knowledge), Infrastructure (Integrations, Inventory), Agents and Tools — with Settings, the theme
-toggle and the account menu at its end. The header holds the active hub's section links (`SectionTabs`, links with
-`aria-current`) on multi-section hubs and a breadcrumb elsewhere, then the command palette, the status pill, the alerts
-and New service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages
+Heartbeats, Maintenance, Activity, Knowledge), Infrastructure (Integrations, Inventory), Agents and Tools — with Settings,
+the theme toggle and the account menu at its end. Every sidebar hub owns a disjoint set of routes so switching top tabs
+never jumps between sidebar items: the header shows section links (`SectionTabs`, links with `aria-current`) only for
+multi-section hubs (Monitoring and Infrastructure) and a clean breadcrumb (`Homora / <Section>`) for single-screen hubs
+(Home, Services, Agents, Tools, Settings, Account), followed by the command palette, the status pill, the alerts and New
+service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages
 have their own bar below it only when more than one page exists. Management pages share one canonical underline tab strip
 (`UnderlineTabs`) and one-line summary ledger (`SummaryStrip`). On phones the floating bottom bar (`MobileTabs` over
 `FloatingNav`: a 60px capsule inset 14px from the edges, separated by a 1px line, no shadow, with a fade behind it; only
@@ -124,7 +126,7 @@ on every page with Home, Services, Agents and a grouped More sheet; the header k
 account menu. **Ctrl or Cmd K** opens the command palette (`CommandPalette`). A skip link (`SkipLink`) is the first tab
 stop.
 
-### Home: Summary, Services and Maintenance
+### Home and Services
 
 **The Home opens with health; the cards are one click away.** The Summary (`/`) is a grid of widgets (`SummaryBoard`).
 Twelve are its own (`summaryOnly` definitions, drawn by the application from the services and their health in
@@ -146,7 +148,7 @@ column in its own order, with 44px edit (where there are options), up, down and 
 removals and additions happen on Done, the toolbar says removed widgets will be deleted, and deleting one with its own
 settings asks first. Restore default also brings back the Summary's own widgets. The Add widget gallery lists them first,
 marked "On this page" when present. Only Services shows the left column (`HomeSidebar`).
-Maintenance (`/maintenance`) schedules a window and lists the open and the scheduled ones.
+Maintenance (`/maintenance`, under the Monitoring hub) schedules a window and lists the open and the scheduled ones.
 
 Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host in mono, the state in words, a 6px bar of the period (`UptimeMiniBar`) and the latency, with an `i` button that opens the details drawer. **List** is one dense row per service, two columns from `lg`. **Cards** shows the three-column cards with descriptions. One "Display" button in the toolbar (`ViewOptions`, a popover) switches the layout and sets descriptions and the uptime period; the descriptions switch exists only in Cards. The same actions are in the command palette. The choice is stored in `homora-density` (`tiles`, `list` or `cards`; nothing stored means tiles, the older `comfortable` maps to cards and `compact` to list).
 
