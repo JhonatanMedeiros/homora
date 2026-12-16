@@ -6,6 +6,7 @@ export const en = {
   'tv.previous': 'Previous screen',
   'tv.next': 'Next screen',
   'tv.pause': 'Pause rotation',
+  'tv.paused': 'Paused',
   'tv.resume': 'Resume rotation',
   'tv.fullscreen': 'Full screen',
   'tv.fullscreenExit': 'Leave full screen',

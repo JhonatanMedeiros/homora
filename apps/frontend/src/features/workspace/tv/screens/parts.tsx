@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 import { StatusLight } from '@/components/status-light';
-import { STATE_LABEL } from '@/features/workspace/states';
-import { t } from '@/i18n';
+import { STATE_LABEL, STATE_ORDER } from '@/features/workspace/states';
+import { formatNumber, t } from '@/i18n';
 import type { TvMonitor, TvState } from '../profiles/index';
 import { reasonText } from '@/lib/failure-text';
 
@@ -15,8 +15,60 @@ const LIGHT: Record<TvState, 'available' | 'unavailable' | 'degraded' | 'mainten
     unknown: 'unknown',
   };
 
+const STATE_VALUE_TONE: Record<TvState, string> = {
+  ok: 'text-success',
+  down: 'text-destructive',
+  degraded: 'text-warning',
+  maintenance: 'text-primary',
+  unknown: 'text-foreground',
+};
+
+const STATE_DOT_TONE: Record<TvState, string> = {
+  ok: 'bg-success',
+  down: 'bg-destructive',
+  degraded: 'bg-warning',
+  maintenance: 'bg-primary',
+  unknown: 'bg-muted-foreground/50',
+};
+
+const ROW_ACCENT: Partial<Record<TvState, string>> = {
+  down: 'border-l-2 border-l-destructive',
+  degraded: 'border-l-2 border-l-warning',
+  maintenance: 'border-l-2 border-l-primary',
+};
+
 export function Light({ state }: { state: TvState }) {
   return <StatusLight state={LIGHT[state]} label={t(STATE_LABEL[state])} />;
+}
+
+/** Distance-readable state counts shared by the TV Overview and anonymous Services screens. */
+export function StateCountList({ counts }: { counts: Record<TvState, number> }) {
+  return (
+    <ul className="flex flex-wrap gap-x-8 gap-y-3">
+      {STATE_ORDER.map((state) => {
+        const value = counts[state];
+        return (
+          <li key={state} className="flex flex-col gap-0.5">
+            <span
+              className={cn(
+                'text-4xl font-semibold tabular-nums',
+                value > 0 ? STATE_VALUE_TONE[state] : 'text-muted-foreground',
+              )}
+            >
+              {formatNumber(value)}
+            </span>
+            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className={cn('size-2 rounded-full', STATE_DOT_TONE[state])}
+              />
+              {t(STATE_LABEL[state])}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /** A block that moves to the next page whole. */
@@ -41,7 +93,7 @@ export function MonitorRow({ monitor }: { monitor: TvMonitor }) {
     monitor.description,
   ].filter(Boolean);
   return (
-    <Panel className="flex flex-col gap-1 p-3">
+    <Panel className={cn('flex flex-col gap-1 p-3', ROW_ACCENT[monitor.state])}>
       <div className="flex items-center justify-between gap-3">
         {monitor.name !== null && (
           <span className="min-w-0 truncate font-medium">{monitor.name}</span>

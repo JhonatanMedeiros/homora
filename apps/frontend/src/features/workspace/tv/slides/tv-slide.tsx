@@ -33,8 +33,15 @@ export function TvSlide({ title, updatedAt, next, profile, playback, onMeasure, 
         ENTER[profile.transition],
       )}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="text-2xl">{title}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {playback.rotates && playback.paused && (
+            <span className="inline-flex items-center rounded-md border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+              {t('tv.paused')}
+            </span>
+          )}
+        </div>
         <p className="text-sm text-muted-foreground tabular-nums">
           {t('tv.updated', { time: formatTime(updatedAt) })}
           {next && ` · ${t('tv.next.change', { time: formatShortDateTime(next.at) })}`}
@@ -53,7 +60,10 @@ export function TvSlide({ title, updatedAt, next, profile, playback, onMeasure, 
         <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
           <div
             key={playback.key}
-            className="h-full origin-left bg-primary motion-reduce:hidden"
+            className={cn(
+              'h-full origin-left motion-reduce:hidden',
+              playback.paused ? 'bg-warning/70' : 'bg-primary',
+            )}
             style={{
               animation: `tv-progress ${playback.seconds}s linear both`,
               animationPlayState: playback.running ? 'running' : 'paused',

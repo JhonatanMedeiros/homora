@@ -93,6 +93,7 @@ it('moves equipment one unit with the arrow keys and by drag and drop', async ()
     </MemoryRouter>,
   );
   const handle = await screen.findByRole('button', { name: /Move Server, now at U2–U3/ });
+  expect(screen.getByText('50%')).toBeTruthy();
   expect(screen.getByText(/Free: U1, U4\. Largest contiguous space: 1 U\./)).toBeTruthy();
   fireEvent.keyDown(handle, { key: 'ArrowUp' });
   await waitFor(() => expect(sent).toHaveLength(1));
@@ -102,8 +103,11 @@ it('moves equipment one unit with the arrow keys and by drag and drop', async ()
   await waitFor(() => expect(handle.hasAttribute('disabled')).toBe(false));
   fireEvent.dragStart(handle.closest('li')!, { dataTransfer: data });
   await waitFor(() => expect(handle.closest('li')!.className).toContain('pointer-events-none'));
+  const topSlot = container.querySelector('[data-unit="4"]')!;
+  fireEvent.dragOver(topSlot);
+  expect(topSlot.className).toContain('border-primary');
   // Dropped on the top unit, a 2U item settles just below it rather than sticking out.
-  fireEvent.drop(container.querySelector('[data-unit="4"]')!);
+  fireEvent.drop(topSlot);
   await waitFor(() => expect(sent).toHaveLength(2));
   expect(sent[1]).toMatchObject({ startU: 3 });
 });

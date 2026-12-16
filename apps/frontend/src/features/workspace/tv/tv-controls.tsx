@@ -89,10 +89,16 @@ export function TvControls({
       )}
       {position && (
         // A phone has no room for it between the buttons: it takes a line of its own.
-        <span className="px-2 text-center text-sm tabular-nums max-sm:order-last max-sm:basis-full">
-          {position}
+        <span className="flex items-center justify-center gap-2 px-2 text-center text-sm tabular-nums max-sm:order-last max-sm:basis-full">
+          <span>{position}</span>
+          {rotation?.paused && (
+            <span className="rounded bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning">
+              {t('tv.paused')}
+            </span>
+          )}
         </span>
       )}
+      <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-border sm:block" />
       {fullscreen.supported && (
         <Action
           label={fullscreen.active ? t('tv.fullscreenExit') : t('tv.fullscreen')}

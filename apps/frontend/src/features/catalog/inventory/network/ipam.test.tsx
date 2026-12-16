@@ -55,4 +55,5 @@ it('calls a gap unrecorded and never says it is free', async () => {
   expect(await screen.findByText('Faixas não registradas')).toBeTruthy();
   expect(screen.getByText(/Isso não significa que os endereços estejam livres/)).toBeTruthy();
   expect(screen.getByText('192.0.2.1 – 192.0.2.254 (254)')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Copiar 192.0.2.0/24' })).toBeTruthy();
 });

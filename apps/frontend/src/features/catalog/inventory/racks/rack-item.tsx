@@ -22,12 +22,12 @@ export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
   const availability = useAvailability().get(item.assetUid);
   const units = unitsLabel(item.startU, item.heightU);
   return (
-    <div className="flex h-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-secondary px-2 py-1 text-secondary-foreground">
+    <div className="flex h-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-l-2 border-l-primary bg-card px-2 py-1.5 text-card-foreground">
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="cursor-grab aria-disabled:opacity-50"
+        className="cursor-grab text-muted-foreground aria-disabled:opacity-50"
         aria-label={t('inventory.racks.moveHandle', { name: item.name, units })}
         aria-keyshortcuts="ArrowUp ArrowDown"
         // Not `disabled`: that would drop the focus between two presses of an arrow.
@@ -41,15 +41,22 @@ export function RackItemCard({ rack, item, busy, onStep, onRemove }: Props) {
         <GripVertical />
       </Button>
       <div className="min-w-0 flex-1">
-        <Link
-          className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
-          to={assetPath(item.assetUid)}
-        >
-          {item.name}
-        </Link>
-        <span className="block text-sm text-muted-foreground">
-          {[units, item.manufacturer, item.model].filter(Boolean).join(' · ')}
-        </span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <Link
+            className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
+            to={assetPath(item.assetUid)}
+          >
+            {item.name}
+          </Link>
+          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+            {units}
+          </span>
+        </div>
+        {(item.manufacturer || item.model) && (
+          <span className="block text-xs text-muted-foreground">
+            {[item.manufacturer, item.model].filter(Boolean).join(' · ')}
+          </span>
+        )}
         <AvailabilityLine item={availability} />
       </div>
       <div className="flex flex-wrap gap-2">

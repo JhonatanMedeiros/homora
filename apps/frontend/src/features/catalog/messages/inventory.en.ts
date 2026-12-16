@@ -519,4 +519,6 @@ export const en = {
   'inventory.labels.print': 'Print ({count})',
   'inventory.labels.sheet': 'Labels to print',
   'inventory.labels.code': 'QR code for {name}',
+  'inventory.copyValue': 'Copy {label}',
+  'inventory.copied': 'Copied',
 } as const;

@@ -252,4 +252,10 @@ export const en = {
   'map.panel.tabs': 'Sections of the details',
   'map.panel.overview': 'Overview',
   'map.panel.dependencies': 'Dependencies',
+  'map.clearFilters': 'Clear filters',
+  'map.legend.label': 'Status legend',
+  'map.legend.ok': 'Available',
+  'map.legend.degraded': 'Degraded',
+  'map.legend.down': 'Down',
+  'map.legend.unknown': 'Unknown',
 } as const;

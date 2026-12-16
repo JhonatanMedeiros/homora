@@ -1,13 +1,12 @@
 import { inventoryNetworkRoutes } from '@homora/contracts';
 import { PageHeader } from '@/components/page-header';
 import { useApiQuery } from '@/lib/server-state';
-import { t } from '@/i18n/index';
 import { AddressDialog } from '../addresses/index';
 import { BackLink } from '../back-link';
 import { networkPath } from '../paths';
 import { Loaded } from '../section';
 import { SubnetAllocations } from './subnet-allocations';
-import { subnetUsage } from './subnet-usage';
+import { SubnetSummaryStrip } from './subnet-meta';
 
 export function SubnetScreen({ uid }: { uid: string }) {
   const query = useApiQuery(inventoryNetworkRoutes.subnet, { params: { uid } });
@@ -21,15 +20,10 @@ export function SubnetScreen({ uid }: { uid: string }) {
             <>
               <PageHeader
                 title={`${network.name} · ${subnet.name}`}
-                description={[
-                  subnet.cidr,
-                  subnet.gateway ? t('inventory.ipam.gatewayIs', { address: subnet.gateway }) : '',
-                  subnetUsage(subnet),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                description={subnet.note || undefined}
                 actions={<AddressDialog subnetUid={subnet.uid} />}
               />
+              <SubnetSummaryStrip subnet={subnet} />
               <SubnetAllocations {...detail} />
             </>
           );

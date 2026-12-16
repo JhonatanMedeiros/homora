@@ -1,45 +1,31 @@
 import { Badge } from '@homora/ui/badge';
 import { Link } from 'react-router';
-import { inventoryAddressRoutes, type InventoryAddress } from '@homora/contracts';
-import { api } from '@/lib/api-client';
+import type { InventoryAddress } from '@homora/contracts';
+import { CopyButton } from '@/components/copy-button';
 import { t } from '@/i18n/index';
 import { AddressDialog } from './address-dialog';
-import { ConfirmDialog } from '../confirm-dialog';
+import { ReleaseAddress } from './release-address';
 import { assetPath, subnetPath } from '../paths';
-import { useInventoryAction } from '../use-inventory';
 import { TOUCH_LINK } from '../link-class';
-
-function Release({ entry }: { entry: InventoryAddress }) {
-  const release = useInventoryAction(
-    () =>
-      api.request(inventoryAddressRoutes.release, {
-        params: { uid: entry.uid },
-        body: { version: entry.version },
-      }),
-    { success: t('inventory.saved') },
-  );
-  const label = t('inventory.ipam.releaseNamed', { address: entry.address });
-  return (
-    <ConfirmDialog
-      trigger={t('inventory.ipam.release')}
-      triggerLabel={label}
-      title={label}
-      description={t('inventory.ipam.releaseHint')}
-      confirm={t('inventory.ipam.release')}
-      action={{ ...release, mutate: (done) => release.mutate(null, { onSuccess: done }) }}
-    />
-  );
-}
 
 export function AddressList({ entries }: { entries: readonly InventoryAddress[] }) {
   return (
     <ul className="flex flex-col divide-y">
       {entries.map((entry) => (
-        <li key={entry.uid} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <li key={entry.uid} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="font-mono break-all">{entry.address}</span>
-              <Badge variant="outline">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-sm font-medium break-all tabular-nums">
+                {entry.address}
+              </span>
+              <CopyButton
+                iconOnly
+                text={entry.address}
+                label={t('inventory.copyValue', { label: entry.address })}
+                doneLabel={t('inventory.copied')}
+                className="size-6 p-0"
+              />
+              <Badge variant={entry.status === 'assigned' ? 'secondary' : 'outline'}>
                 {t(
                   entry.status === 'assigned'
                     ? 'inventory.ipam.assigned'
@@ -68,7 +54,7 @@ export function AddressList({ entries }: { entries: readonly InventoryAddress[] 
           {entry.releasedAt === null ? (
             <div className="flex gap-2">
               <AddressDialog entry={entry} />
-              <Release entry={entry} />
+              <ReleaseAddress entry={entry} />
             </div>
           ) : null}
         </li>

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
+import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
 import { HostMapControls } from '../map-controls/index';
 import { HostMapDiagram } from './host-map-diagram';
-import { impactText } from '../map-state/index';
+import { impactText, type HostMapScreen } from '../map-state/index';
 import { HostMapSelectionPanel } from '../map-panels/index';
 import { HostPicker } from '../host-picker/index';
-import type { HostMapScreen } from '../map-state/index';
 
 /** The pannable canvas with the diagram, its zoom controls and the panel of the selection. */
 export function HostMapCanvas({
@@ -55,14 +55,29 @@ export function HostMapCanvas({
         {/* Extra room around an arranged map, to drag containers further out. */}
         <div className={cn('w-max min-w-full p-6 pb-28', arranged && 'pr-[40vw] pb-[40vh]')}>
           {nothingToShow && (
-            <p
+            <div
               role="status"
-              className="mb-4 rounded-lg border bg-card p-3 text-sm text-muted-foreground"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground"
             >
-              {filter === 'problems' && view.counts.problems === 0
-                ? t('map.noProblems')
-                : t('map.noMatches', { query: query.trim() })}
-            </p>
+              <span>
+                {filter === 'problems' && view.counts.problems === 0
+                  ? t('map.noProblems')
+                  : t('map.noMatches', { query: query.trim() })}
+              </span>
+              {(query.trim().length > 0 || filter !== 'all') && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    screen.setQuery('');
+                    screen.setFilter('all');
+                  }}
+                >
+                  {t('map.clearFilters')}
+                </Button>
+              )}
+            </div>
           )}
           <div ref={content} className={cn('w-fit', !arranged && 'mx-auto')}>
             <HostMapDiagram
