@@ -6,6 +6,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@h
 import { RowListSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
 import { MaintenanceList } from './maintenance-panel';
+import { MaintenanceRuler } from './maintenance-ruler';
 
 /** The windows that are open or ahead, with the loading, failure and empty states around them. */
 export function MaintenanceWindows({
@@ -64,6 +65,9 @@ export function MaintenanceWindows({
             <EmptyDescription>{t('maintview.noneHint')}</EmptyDescription>
           </EmptyHeader>
         </Empty>
+      )}
+      {loaded && open.length + ahead.length > 0 && (
+        <MaintenanceRuler windows={windows} now={clock} services={services} navigate={navigate} />
       )}
       {(
         [

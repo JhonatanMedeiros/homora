@@ -10,28 +10,21 @@ export function niceMax(value: number): number {
   return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * power;
 }
 
-type Line = (number | null)[];
-
-/** Path pieces of a series on the chart; a missing point ends the piece, so gaps stay gaps. */
-export function linePaths(values: Line, x: (index: number) => number, y: (v: number) => number) {
-  const paths: string[] = [];
-  let piece: string[] = [];
-  const flush = () => {
-    if (piece.length > 1) paths.push(piece.join(' '));
-    else if (piece.length === 1) paths.push(`${piece[0]} h0.01`);
-    piece = [];
-  };
-  values.forEach((value, index) => {
-    if (value === null) return flush();
-    piece.push(`${piece.length > 0 ? 'L' : 'M'}${x(index).toFixed(1)} ${y(value).toFixed(1)}`);
-  });
-  flush();
-  return paths;
-}
+/** One period as a range: from its median (bottom) to its 95th percentile (top). */
+export type LatencyBar = {
+  /** Position of the period in the series. */
+  index: number;
+  x: number;
+  p50Y: number;
+  p95Y: number;
+  /** Bottom of the part above the "degraded" limit, or null when the period stayed within it. */
+  overY: number | null;
+  medianOver: boolean;
+};
 
 export type LatencyGeometry = {
-  p50: string[];
-  p95: string[];
+  bars: LatencyBar[];
+  halfWidth: number;
   ticks: { y: number; ms: number }[];
   thresholdY: number | null;
   incidents: { x: number; width: number }[];
@@ -40,8 +33,9 @@ export type LatencyGeometry = {
 };
 
 /**
- * Everything the latency chart draws, in SVG units: both percentile lines, round gridlines, the
- * "degraded" limit when it fits, the stretches an incident covered and the time labels.
+ * Everything the latency chart draws, in SVG units: the p50–p95 range of each measured period, round
+ * gridlines, the "degraded" limit when it fits, the stretches an incident covered and the time
+ * labels. A period without both percentiles is left as a gap.
  */
 export function latencyGeometry(
   series: LatencySeries,
@@ -60,13 +54,22 @@ export function latencyGeometry(
   const limit = degradedLatencyMs !== null && degradedLatencyMs <= peak * 3 ? degradedLatencyMs : 0;
   const maxMs = niceMax(Math.max(peak, limit * 1.2));
   const y = (ms: number) => bottom - (Math.min(ms, maxMs) / maxMs) * (bottom - top);
-  const x = (index: number) => left + ((index + 0.5) / count) * (width - left);
-  const lines = (pick: 'p50' | 'p95') =>
-    linePaths(
-      series.points.map((point) => point[pick]),
-      x,
-      y,
-    );
+  const slot = (width - left) / count;
+  const bars = series.points.flatMap((point, index): LatencyBar[] => {
+    const { p50, p95 } = point;
+    if (p50 === null || p95 === null) return [];
+    const over = degradedLatencyMs !== null && p95 > degradedLatencyMs;
+    return [
+      {
+        index,
+        x: left + (index + 0.5) * slot,
+        p50Y: y(p50),
+        p95Y: y(p95),
+        overY: over ? y(Math.max(p50, degradedLatencyMs)) : null,
+        medianOver: degradedLatencyMs !== null && p50 > degradedLatencyMs,
+      },
+    ];
+  });
   const covering = incidents
     .filter((item) => item.startedAt < end && (item.endedAt ?? now) > series.start)
     .map((item) => {
@@ -74,8 +77,8 @@ export function latencyGeometry(
       return { x: from, width: Math.max(3, xOfTime(item.endedAt ?? now) - from) };
     });
   return {
-    p50: lines('p50'),
-    p95: lines('p95'),
+    bars,
+    halfWidth: Math.min(6, slot * 0.35),
     ticks: [0, 1, 2, 3, 4].map((step) => ({ ms: (maxMs / 4) * step, y: y((maxMs / 4) * step) })),
     thresholdY: limit ? y(limit) : null,
     incidents: covering,

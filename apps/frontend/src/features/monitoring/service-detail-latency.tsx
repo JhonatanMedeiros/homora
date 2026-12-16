@@ -2,7 +2,8 @@ import { UPTIME_RANGES } from '@homora/shared';
 import { Skeleton } from '@homora/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { t } from '@/i18n';
-import { Panel, LatencyChart, Legend, Swatch } from '@/features/monitoring/detail-parts';
+import { Panel, Legend, Swatch } from '@/features/monitoring/detail-parts';
+import { LatencyRangeChart } from '@/features/monitoring/latency-range-chart';
 import { ms } from '@/features/monitoring/detail-format';
 
 import { MIN_CHART_POINTS, type ServiceDetailView } from './service-detail-model';
@@ -83,7 +84,7 @@ export function DetailLatency({ screen }: { screen: ServiceDetailView }) {
           {measured < MIN_CHART_POINTS ? (
             <p className="text-muted-foreground">{t('detail.latency.collecting')}</p>
           ) : (
-            <LatencyChart
+            <LatencyRangeChart
               series={latencySeries}
               incidents={incidents ?? []}
               limit={monitor?.degradedLatencyMs ?? null}

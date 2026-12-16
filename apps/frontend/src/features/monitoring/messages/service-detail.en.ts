@@ -32,7 +32,11 @@ export const en = {
   'detail.latency.p95': 'p95',
   'detail.latency.limit': 'degraded above {ms} ms',
   'detail.latency.incident': 'incident',
-  'detail.latency.chart': 'Median and 95th percentile latency over {range}.',
+  'detail.latency.chart': 'Latency range of each period, from median to p95, over {range}.',
+  'detail.latency.reader': 'Latency by period; use the arrow keys',
+  'detail.latency.period':
+    '{time}: p50 {p50} ms · p95 {p95} ms · slowest {max} ms · checks: {checks}',
+  'detail.latency.above': 'above the degraded limit',
   'detail.collecting': 'Still collecting data. Percentages appear after more checks.',
   'detail.latency.collecting': 'Not enough checks to draw a chart yet.',
   'detail.latency.none': 'No successful checks in this period yet.',

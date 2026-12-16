@@ -6,7 +6,6 @@ import {
   heatLevel,
   heatUptime,
   latencyGeometry,
-  linePaths,
   longestClean,
   niceMax,
   reasonShares,
@@ -25,17 +24,6 @@ describe('niceMax', () => {
       niceMax(1500),
       niceMax(2001),
     ]).toEqual([100, 50, 200, 1000, 2000, 5000]);
-  });
-});
-
-describe('linePaths', () => {
-  it('splits at gaps and keeps lone points visible', () => {
-    const paths = linePaths(
-      [1, 2, null, 3, null, 4, 5],
-      (i) => i * 10,
-      (v) => v,
-    );
-    expect(paths).toEqual(['M0.0 1.0 L10.0 2.0', 'M30.0 3.0 h0.01', 'M50.0 4.0 L60.0 5.0']);
   });
 });
 
@@ -67,10 +55,25 @@ describe('latencyGeometry', () => {
     );
     expect(geometry.maxMs).toBe(1000);
     expect(geometry.thresholdY).not.toBeNull();
-    expect(geometry.p50).toHaveLength(2);
+    // The period without checks stays a gap.
+    expect(geometry.bars.map((bar) => bar.index)).not.toContain(5);
+    expect(geometry.bars).toHaveLength(23);
     expect(geometry.incidents).toHaveLength(1);
     expect(geometry.incidents[0]?.x).toBeGreaterThan(900);
     expect(geometry.axis).toHaveLength(5);
+  });
+  it('marks only the part of a range that is above the limit', () => {
+    const [atHalf, below, atPeak, unset] = [500, 50, 900, null].map(
+      (limit) => latencyGeometry(series, [], limit, 24 * HOUR).bars[0]!,
+    );
+    // Median 100 ms and p95 900 ms: the highlight starts at the limit, or at the median above it.
+    expect(atHalf!.overY).toBeGreaterThan(atHalf!.p95Y);
+    expect(atHalf!.overY).toBeLessThan(atHalf!.p50Y);
+    expect(atHalf!.medianOver).toBe(false);
+    expect(below!.overY).toBe(below!.p50Y);
+    expect(below!.medianOver).toBe(true);
+    expect(atPeak!.overY).toBeNull();
+    expect(unset!.overY).toBeNull();
   });
   it('leaves the limit out when it would flatten the lines', () => {
     expect(latencyGeometry(series, [], 60_000, 24 * HOUR).thresholdY).toBeNull();

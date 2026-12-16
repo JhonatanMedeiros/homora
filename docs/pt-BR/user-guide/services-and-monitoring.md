@@ -152,6 +152,12 @@ Também é possível registrar onde um serviço roda e suas dependências, para 
 
 [Leia a referência completa de serviços e monitoramento em inglês](/user-guide/services-and-monitoring).
 
+## Gráfico de latência
+
+Nos detalhes do serviço, o gráfico desenha uma faixa por período, da mediana (p50) ao percentil 95 (p95). A parte acima
+do limite de "degradado" do serviço aparece destacada, e períodos sem checagens bem-sucedidas ficam vazios. Passe o
+ponteiro ou toque em um período para lê-lo; pelo teclado, foque o gráfico e use as setas.
+
 ## Investigar um incidente
 
 Escolha **Investigar incidente** nos detalhes do serviço ou em **Atividade**.

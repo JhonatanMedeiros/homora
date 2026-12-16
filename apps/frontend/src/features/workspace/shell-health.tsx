@@ -25,6 +25,7 @@ export function ShellHealth({
       sources={sources}
       health={health}
       impacts={model.impacts}
+      hostPaths={model.hostPaths}
       range={uptimeRange}
       onService={(id) => navigate(`/services/${id}`)}
       onProbes={() => navigate('/manage/probes')}

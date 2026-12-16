@@ -33,7 +33,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'detail.latency.p95': 'p95',
   'detail.latency.limit': 'degradado acima de {ms} ms',
   'detail.latency.incident': 'incidente',
-  'detail.latency.chart': 'Latência mediana e do percentil 95 em {range}.',
+  'detail.latency.chart': 'Faixa de latência de cada período, da mediana ao p95, em {range}.',
+  'detail.latency.reader': 'Latência por período; use as setas',
+  'detail.latency.period':
+    '{time}: p50 {p50} ms · p95 {p95} ms · mais lenta {max} ms · checagens: {checks}',
+  'detail.latency.above': 'acima do limite degradado',
   'detail.collecting': 'Ainda coletando dados. As porcentagens aparecem depois de mais checagens.',
   'detail.latency.collecting': 'Ainda não há checagens suficientes para desenhar o gráfico.',
   'detail.latency.none': 'Ainda sem checagens bem-sucedidas neste período.',

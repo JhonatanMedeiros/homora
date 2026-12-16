@@ -47,6 +47,10 @@ export const en = {
   'alertRules.end': 'End (HH:MM)',
   'alertRules.windowHint':
     'Use 24:00 for midnight at the end of a day. An end before the start crosses midnight.',
+  'alertRules.ruler.inside': 'It is {time} in {zone}: inside these hours.',
+  'alertRules.ruler.outside': 'It is {time} in {zone}: outside these hours.',
+  'alertRules.ruler.zone': 'Enter a valid time zone to see where now falls.',
+  'alertRules.ruler.none': 'no notification hours',
   'alertRules.addWindow': 'Add window',
   'alertRules.removeWindow': 'Remove window {number}',
   'alertRules.stepTitle': 'Reminders and escalations',

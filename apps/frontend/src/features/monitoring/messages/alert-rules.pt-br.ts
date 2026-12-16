@@ -49,6 +49,10 @@ export const ptBR: Record<keyof typeof en, string> = {
   'alertRules.end': 'Fim (HH:MM)',
   'alertRules.windowHint':
     'Use 24:00 para a meia-noite no fim do dia. Um fim anterior ao início atravessa a meia-noite.',
+  'alertRules.ruler.inside': 'São {time} em {zone}: dentro destes horários.',
+  'alertRules.ruler.outside': 'São {time} em {zone}: fora destes horários.',
+  'alertRules.ruler.zone': 'Informe um fuso horário válido para ver onde cai o momento atual.',
+  'alertRules.ruler.none': 'sem horário de notificação',
   'alertRules.addWindow': 'Adicionar janela',
   'alertRules.removeWindow': 'Remover janela {number}',
   'alertRules.stepTitle': 'Lembretes e escalonamentos',

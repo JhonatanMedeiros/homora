@@ -46,6 +46,7 @@ export function HomeHeader({
         sources={sources}
         health={health}
         impacts={model.impacts}
+        hostPaths={model.hostPaths}
         range={range}
         onService={onService}
         onProbes={onProbes}
