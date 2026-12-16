@@ -1,7 +1,7 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
 import { retryAlertDelivery } from './alert-retry.js';
-import { retryIsCurrent } from '../state/alert-current-state.js';
+import { retryIsCurrent } from './state/index.js';
 
 const groupEvent = (id: number) => ({
   event: 'down',

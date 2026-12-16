@@ -17,9 +17,9 @@ import {
   createAlertDeliveryStore,
   notificationEventSchema,
   readAlertRestorePause,
-} from '../delivery/index.js';
-import { retryIsCurrent } from '../state/index.js';
-import { nextNotificationWindow } from '../scheduling/index.js';
+} from './delivery/index.js';
+import { retryIsCurrent } from './state/index.js';
+import { nextNotificationWindow } from './scheduling/index.js';
 
 const rowSchema = z.object({
   channelId: z.number(),

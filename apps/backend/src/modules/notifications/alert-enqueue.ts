@@ -20,7 +20,8 @@ import {
 } from './routing/index.js';
 import { nextNotificationWindow } from './scheduling/index.js';
 import type { NotificationEvent } from './notification-transitions.js';
-import { joinAlertGroup, scheduleAlertFollowUps } from './groups/index.js';
+import { joinAlertGroup } from './groups/index.js';
+import { scheduleAlertFollowUps } from './alert-follow-ups.js';
 
 function eventContext(db: DatabaseSync, event: NotificationEvent): AlertRoutingEvent {
   const isAgent = 'agent' in event && event.agent !== undefined;

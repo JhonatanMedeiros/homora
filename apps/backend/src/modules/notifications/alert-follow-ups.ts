@@ -14,13 +14,13 @@ import {
   syncDatabase,
 } from '@homora/db';
 import { alertScheduleSchema, type AlertRoutingRule } from '@homora/contracts';
-import type { AlertRoutingEvent } from '../routing/index.js';
-import { matchesAlertSelector } from '../routing/index.js';
-import type { NotificationEvent } from '../notification-transitions.js';
-import { notificationEventSchema } from '../state/index.js';
-import { createAlertControlsStore } from '../controls/index.js';
-import { createAlertDeliveryStore } from '../delivery/index.js';
-import { nextNotificationWindow } from '../scheduling/index.js';
+import type { AlertRoutingEvent } from './routing/index.js';
+import { matchesAlertSelector } from './routing/index.js';
+import type { NotificationEvent } from './notification-transitions.js';
+import { notificationEventSchema } from './state/index.js';
+import { createAlertControlsStore } from './controls/index.js';
+import { createAlertDeliveryStore } from './delivery/index.js';
+import { nextNotificationWindow } from './scheduling/index.js';
 
 const followUpRow = z.object({
   id: z.number(),

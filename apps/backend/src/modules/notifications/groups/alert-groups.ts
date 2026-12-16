@@ -189,5 +189,3 @@ export function groupSilence(db: DatabaseSync, groupId: number, now: number) {
   }
   return null;
 }
-
-export { scheduleAlertFollowUps } from '../follow-ups/index.js';

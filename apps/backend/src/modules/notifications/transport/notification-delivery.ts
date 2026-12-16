@@ -11,12 +11,8 @@ import {
   createNotificationTransport,
   type NotificationCredentials,
 } from './notification-transport.js';
-import {
-  nextSilenceReconciliation,
-  reconcileSilencedAlerts,
-  nextAlertFollowUp,
-  reconcileAlertFollowUps,
-} from '../scheduling/index.js';
+import { nextSilenceReconciliation, reconcileSilencedAlerts } from '../alert-silence-reconcile.js';
+import { nextAlertFollowUp, reconcileAlertFollowUps } from '../alert-follow-ups.js';
 import {
   createAlertDeliveryStore,
   readAlertRestorePause,

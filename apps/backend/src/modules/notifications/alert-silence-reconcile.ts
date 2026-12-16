@@ -11,13 +11,13 @@ import {
   serviceIncidents,
   syncDatabase,
 } from '@homora/db';
-import { createAlertControlsStore } from '../controls/index.js';
-import { createAlertRoutingStore } from '../routing/index.js';
-import { createAlertDeliveryStore, notificationEventSchema } from '../delivery/index.js';
-import { enabledChannels } from '../channels/index.js';
-import { matchesAlertSelector, routeAlert } from '../routing/index.js';
-import { nextNotificationWindow } from './alert-schedule.js';
-import { groupSilence, joinAlertGroup } from '../groups/index.js';
+import { createAlertControlsStore } from './controls/index.js';
+import { createAlertRoutingStore } from './routing/index.js';
+import { createAlertDeliveryStore, notificationEventSchema } from './delivery/index.js';
+import { enabledChannels } from './channels/index.js';
+import { matchesAlertSelector, routeAlert } from './routing/index.js';
+import { nextNotificationWindow } from './scheduling/index.js';
+import { groupSilence, joinAlertGroup } from './groups/index.js';
 
 const decisionRow = z.object({
   id: z.number(),
@@ -357,5 +357,3 @@ export function nextSilenceReconciliation(db: DatabaseSync): number | undefined 
   );
   return times.length > 0 ? Math.min(...times) : undefined;
 }
-
-export { nextAlertFollowUp, reconcileAlertFollowUps } from '../follow-ups/index.js';

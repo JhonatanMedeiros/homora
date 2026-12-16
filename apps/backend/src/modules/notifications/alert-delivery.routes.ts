@@ -9,7 +9,7 @@ import {
 } from './recovery/index.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { createAuth } from '../auth/index.js';
-import { retryAlertDelivery } from './recovery/index.js';
+import { retryAlertDelivery } from './alert-retry.js';
 
 export function registerAlertDeliveryRoutes(
   app: FastifyInstance,
