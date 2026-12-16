@@ -8,7 +8,7 @@ import { MobileTabs } from './mobile-tabs';
 import { isHomeSection, navItems, type NavId, type Tab } from './app-nav';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { useIsMobile } from '@/hooks/use-mobile';
-import type { Profile } from '@/features/settings/account/account-model';
+import type { Profile } from '@/features/settings/account/index';
 import { t } from '@/i18n';
 
 type Props = {

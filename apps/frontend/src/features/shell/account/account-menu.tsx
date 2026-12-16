@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@homora/ui/dropdown-menu';
-import type { Profile } from '@/features/settings/account/account-model';
+import type { Profile } from '@/features/settings/account/index';
 import { AccountMenuTrigger } from './account-menu-trigger';
 import { useAccountMenu } from './use-account-menu';
 import { VersionMenuItem } from '../version-menu-item';

@@ -7,7 +7,7 @@ import {
   oidcReturnMessage,
   signInWithOidc,
   takeOidcReturn,
-} from '@/features/settings/account/use-oidc';
+} from '@/features/settings/account/index';
 import { api } from '@/lib/api-client';
 import { anyAnswer, authRequest } from '@/lib/auth-request';
 import { endSession, passkeySignIn } from './auth-actions';
