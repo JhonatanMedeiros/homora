@@ -52,7 +52,7 @@ The phone pins `react-dom` as a development peer for Expo tooling, matching its 
 though the app itself renders native views.
 
 The home-screen widgets are a local module, `mobile/modules/home-screen`, described in
-[ADR 0059](../docs/decisions/0059-native-home-screen-surfaces.md). Its logic has no Android types and
+[ADR 0060](../docs/decisions/0060-native-home-screen-surfaces.md). Its logic has no Android types and
 is tested on the JVM, after the prebuild above:
 
 ```sh

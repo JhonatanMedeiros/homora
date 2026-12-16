@@ -1,4 +1,4 @@
-# ADR 0059: Native home-screen and watch face surfaces in the device apps
+# ADR 0060: Native home-screen and watch face surfaces in the device apps
 
 **Status:** Accepted
 
