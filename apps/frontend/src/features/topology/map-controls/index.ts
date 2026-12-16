@@ -1,4 +1,5 @@
 export * from './host-map-controls';
+export * from './host-map-minimap';
 export * from './host-map-editing-banner';
 export * from './host-map-header';
 export * from './host-map-phone-notice';

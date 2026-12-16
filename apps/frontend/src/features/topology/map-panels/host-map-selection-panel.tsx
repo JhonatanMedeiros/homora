@@ -6,7 +6,7 @@ import { Button } from '@homora/ui/button';
 import { StatusLight } from '@/components/status-light';
 import { describeStatus } from '@/lib/status-text';
 import type { ServiceStatus } from '@/lib/services';
-import { LoadMeters } from '@/features/topology/map-canvas/index';
+import { LoadMeters } from '../host-map-parts';
 import { guestSummary, type HealthOf } from '@/features/topology/host-health';
 import type { MapGuest } from '@/features/topology/map-layout/index';
 import { t } from '@/i18n/index';

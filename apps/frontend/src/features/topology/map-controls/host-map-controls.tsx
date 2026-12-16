@@ -1,6 +1,6 @@
 import { LayoutGrid, Minus, Plus, RotateCcw, Scan, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
-import { HostMapMinimap } from '@/features/topology/map-canvas/index';
+import { HostMapMinimap } from './host-map-minimap';
 import { ZOOM, clampZoom, type MapLayout } from '@/features/topology/map-layout/index';
 import type { VisibleRect } from '@/features/topology/map-controls/use-host-map-viewport';
 import { t } from '@/i18n/index';

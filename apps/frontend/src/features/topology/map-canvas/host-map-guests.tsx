@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Container, Server } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { MAP, type MapGuest } from '@/features/topology/map-layout/index';
 import { guestSummary } from '@/features/topology/host-health';
-import { HealthSummary, LoadMeters } from '@/features/topology/map-canvas/host-map-parts';
+import { HealthSummary, LoadMeters } from '../host-map-parts';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
 

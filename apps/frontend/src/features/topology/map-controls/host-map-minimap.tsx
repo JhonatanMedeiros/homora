@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { MapLayout } from '@/features/topology/map-layout/index';
-import type { VisibleRect } from '@/features/topology/map-controls/index';
+import type { VisibleRect } from './use-host-map-viewport';
 import { cn } from '@homora/ui/lib/utils';
 
 const WIDTH = 176;
