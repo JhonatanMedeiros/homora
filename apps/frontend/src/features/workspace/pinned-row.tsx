@@ -27,7 +27,7 @@ export function PinnedRow({ services, statuses, blockedIds, onDetails }: Props) 
         <Star aria-hidden="true" className="size-3.5" />
         {t('pinned.title')}
       </h2>
-      <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
+      <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
         {services.map((service) => {
           const view = describeStatus(statuses[service.id], blockedIds.has(service.id), {
             checkType: service.checkType,

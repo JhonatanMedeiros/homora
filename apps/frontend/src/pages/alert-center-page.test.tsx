@@ -188,12 +188,12 @@ it('shows the provider outcome, attempt history, paged results and routing decis
   expect(screen.getByText('Outcome unknown')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
   expect(await screen.findByText('Service unavailable · Storage')).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: 'Routing decisions' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Decisions' }));
   const item = (await screen.findByText('Service unavailable · Storage')).closest('li')!;
   expect(within(item).getByText('Routed')).toBeTruthy();
   expect(within(item).getByText('Critical')).toBeTruthy();
   expect(within(item).getByText(/Default routing/u)).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: 'Related notifications' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Related' }));
   expect(screen.getByText(/Grouping does not establish a cause/u)).toBeTruthy();
   fireEvent.click(await screen.findByRole('button', { name: 'Show related events' }));
   expect(await screen.findByText(/Service unavailable · Storage/u)).toBeTruthy();

@@ -10,7 +10,9 @@ function Stat({ label, value, note }: { label: string; value: ReactNode; note: R
   return (
     <div className="flex min-w-0 flex-col gap-0.5 px-3.5 py-2.5">
       <dt className="text-xs leading-snug text-muted-foreground">{label}</dt>
-      <dd className="m-0 font-mono text-lg leading-tight font-semibold tabular-nums">{value}</dd>
+      <dd className="m-0 text-lg leading-tight font-semibold tracking-tight tabular-nums">
+        {value}
+      </dd>
       {/* The note repeats what the number says; it only earns its height on wide screens. */}
       <dd className="m-0 hidden text-xs text-muted-foreground lg:block">{note}</dd>
     </div>

@@ -20,8 +20,8 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
   return {
     fit: true,
     title,
-    // About a row per thing to say; the widget grows if that is not enough.
-    rows: calm ? 2 : downNow.length + (summary.slow.length > 0 ? 2 : 0) + 2,
+    // Fit grows with the real content, so cap the reserved span to keep below-card gaps tight.
+    rows: calm ? 2 : Math.min(4, Math.ceil(downNow.length / 2) + (summary.slow.length > 0 ? 2 : 1)),
     node: summary.measurement ? (
       <Empty
         title={title}

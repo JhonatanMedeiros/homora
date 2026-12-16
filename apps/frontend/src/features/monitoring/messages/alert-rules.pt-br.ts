@@ -3,7 +3,7 @@ import { ptBR as transferPortuguese } from './alert-transfer.pt-br';
 
 export const ptBR: Record<keyof typeof en, string> = {
   ...transferPortuguese,
-  'alertRules.tab': 'Regras de encaminhamento',
+  'alertRules.tab': 'Regras',
   'alertRules.title': 'Regras de encaminhamento',
   'alertRules.hint':
     'As regras habilitadas são avaliadas por prioridade crescente; a primeira correspondência vence. Sem correspondência, os canais habilitados recebem o alerta, exceto eventos novos de medição e de fontes futuras, que exigem uma regra correspondente. Toda decisão é registrada.',
