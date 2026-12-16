@@ -7,7 +7,7 @@ import type { Proposal, Service } from '../identities/index';
 import { BatchDetail } from '../batch-detail';
 import { ReviewQueue } from './review-queue';
 import { matches, reviewEntries, type Filter, type ReviewEntry } from './review-model';
-import { shortcutAllowed } from './review-shortcuts';
+import { shortcutAllowed } from '../review-shortcuts';
 import { ReviewShortcutHint } from './review-shortcut-hint';
 
 type Props = {

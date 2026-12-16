@@ -13,7 +13,7 @@ import { Button } from '@homora/ui/button';
 import { Kbd } from '@homora/ui/kbd';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
-import { shortcutAllowed } from './review/index';
+import { shortcutAllowed } from '../review-shortcuts';
 
 /** How long a risky approval must be held. */
 export const HOLD_MS = 900;

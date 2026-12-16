@@ -15,8 +15,8 @@ import { cn } from '@homora/ui/lib/utils';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { t } from '@/i18n/index';
 import { parseDiff, proposalSummary, type Proposal, type Service } from '../identities/index';
-import { validity, type Filter, type ReviewEntry } from './review-model';
-import { RiskLabel } from '../proposal-cards/index';
+import { type Filter, type ReviewEntry } from './review-model';
+import { RiskLabel, validity } from '../proposal-cards/index';
 
 /** The waiting proposals as a list: filtered by risk, with a button for the routine ones. */
 export function ReviewQueue({
