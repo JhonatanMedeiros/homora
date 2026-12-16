@@ -48,10 +48,11 @@ test at least five times, and with two workers, before trusting it.
   console errors and the DOM at the failing step). A person can open it with
   `pnpm exec playwright show-trace e2e/test-results/<test>/trace.zip`. The container log is attached
   as `homora.log`.
-- In CI, download the `e2e-report` artifact from the failed `docker (homora)` job.
+- In CI, download the `e2e-report-<shard>` artifact from the failed `e2e (N/2)` job.
 - A container that does not become ready: `docker logs` of the `homora-e2e-*` container. nginx answers
   before the API, so a 502 only means the API has not started yet.
-- Leftovers from an interrupted run carry the label `homora.e2e=true`; the next run removes them.
+- Leftovers from an interrupted run carry the label `homora.e2e=true`; the next run removes them
+  once their runner has exited (the `homora.e2e.run` label holds its process id).
 - Find the cause: a race in the test, state shared between tests, or a real bug. If a timing budget in
   CI has to change, say what was measured.
 

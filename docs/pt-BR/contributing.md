@@ -10,6 +10,8 @@ Você pode contribuir relatando problemas, sugerindo melhorias, escrevendo docum
 
 Se você usa um agente de código, o repositório inclui skills opcionais para pull requests, integrações, widgets, migrações do banco e releases. Veja a [lista de skills no guia de contribuição](https://github.com/JhonatanMedeiros/homora/blob/main/CONTRIBUTING.md#ai-agent-skills), em inglês.
 
+Após instalar as dependências, execute `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm skills:check` para verificar as skills de terceiros registradas em `skills-lock.json`. Para atualizá-las, use `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm exec skills update -p -y`; inclua nomes antes de `-p` para selecionar skills específicas. Revise as alterações e preserve instruções do Homora: a atualização da `shadcn` sobrescreve a nota do projeto, que deve ser restaurada e pode aparecer como alteração local. O guia de contribuição também explica, em inglês, como adicionar skills e gerenciar as que ficam fora do lockfile.
+
 Respeite o [código de conduta](https://github.com/JhonatanMedeiros/homora/blob/main/CODE_OF_CONDUCT.md). Para relatar uma vulnerabilidade, use o canal privado indicado na [política de segurança](https://github.com/JhonatanMedeiros/homora/blob/main/SECURITY.md).
 
 ## Interface web e Android

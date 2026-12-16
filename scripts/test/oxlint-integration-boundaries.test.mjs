@@ -22,6 +22,7 @@ before(async () => {
     join(repo, 'scripts/ci/import-cycle-baseline.json'),
     join(sandbox, 'scripts/ci/import-cycle-baseline.json'),
   );
+  await cp(join(repo, 'scripts/lint'), join(sandbox, 'scripts/lint'), { recursive: true });
   await symlink(join(repo, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
   const source = join(repo, 'packages/integrations/src/integrations');
   const integrationRoot = join(sandbox, 'packages/integrations/src/integrations');
@@ -44,7 +45,7 @@ before(async () => {
 after(() => rm(sandbox, { recursive: true, force: true }));
 
 let probe = 0;
-async function restricted(file, source) {
+async function lint(file, source) {
   const target = join(sandbox, file.replace(/boundary-probe/, `boundary-probe-${probe++}`));
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, source);
@@ -52,8 +53,37 @@ async function restricted(file, source) {
     cwd: sandbox,
     maxBuffer: 1 << 24,
   }).catch((error) => error);
-  return JSON.parse(stdout).diagnostics.filter((d) => d.code === 'eslint(no-restricted-imports)');
+  return JSON.parse(stdout).diagnostics;
 }
+
+async function restricted(file, source) {
+  return (await lint(file, source)).filter((d) => d.code === 'eslint(no-restricted-imports)');
+}
+
+test('oxlint requires shared JSX controls in product code and permits native exceptions', async () => {
+  const source = 'export const controls = <><button /><input /><select /><textarea /></>;';
+  const diagnostics = async (file, code = source) =>
+    (await lint(file, code)).filter((d) => d.code === 'homora(shared-controls)');
+  assert.equal((await diagnostics('apps/frontend/src/boundary-probe.tsx')).length, 4);
+  assert.equal((await diagnostics('packages/widgets/src/boundary-probe.tsx')).length, 4);
+  assert.equal((await diagnostics('apps/frontend/src/boundary-probe.test.tsx')).length, 0);
+  assert.equal((await diagnostics('apps/frontend/src/fixtures/boundary-probe.tsx')).length, 0);
+  assert.equal((await diagnostics('packages/ui/src/components/boundary-probe.tsx')).length, 0);
+  assert.equal(
+    (
+      await diagnostics(
+        'apps/frontend/src/boundary-probe.tsx',
+        [
+          'export const control = (',
+          '  // oxlint-disable-next-line homora/shared-controls -- Documented native exception.',
+          '  <input type="file" />',
+          ');',
+        ].join('\n'),
+      )
+    ).length,
+    0,
+  );
+});
 
 test('oxlint enforces integration imports without blocking test helpers or capability rules', async () => {
   const sdk = 'packages/integrations/src/boundary-probe.ts';

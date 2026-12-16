@@ -49,11 +49,16 @@ Third-party skills:
 
 - `shadcn`, `improve-codebase-architecture` and the official Expo skills for the phone app
   (`expo-overview`, `expo-router`, `expo-ui`, `expo-data-fetching`, `expo-module`, `expo-upgrade`)
-  come from `npx skills` and are recorded in `skills-lock.json`. Add or update them with telemetry off
-  and for every agent:
-  `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 npx skills add <source> -s <skill> -a codex -a claude-code -a antigravity -a hermes-agent`.
-  `shadcn` carries a Homora note, so its lock entry has no hash and an update overwrites the note;
-  add it back. The Expo skills defer to [the phone app's rules](clients/mobile/AGENTS.md).
+  are managed by the project-pinned `skills` CLI and recorded in `skills-lock.json`. After `pnpm install`,
+  run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm skills:check` to check for updates and local changes.
+  To update project skills, run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm exec skills update -p -y`;
+  name skills before `-p` to update only those skills. Check the diff and preserve project-specific
+  instructions: `shadcn` carries a Homora note that updates overwrite, so restore it after updating.
+  The restored note intentionally differs from the upstream hash and may be reported as a local change.
+  Add a skill for every agent with
+  `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm exec skills add <source> -s <skill> -a codex -a claude-code -a antigravity -a hermes-agent`.
+  Review the changed files, links and lockfile. Update the pinned CLI with pnpm separately when needed.
+  The Expo skills defer to [the phone app's rules](clients/mobile/AGENTS.md).
 - `playwright-trace` comes from Playwright; see [maintaining the end-to-end tests](docs/maintainers/e2e.md).
 - `impeccable` writes a different copy for each agent, because the commands differ (`/impeccable` in
   Claude Code, `$impeccable` in Codex): `.claude/`, `.agents/` (Codex), `.agent/` (Antigravity),

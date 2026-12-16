@@ -416,7 +416,20 @@ export default defineConfig({
     'eslint/prefer-spread': 'error',
     'react/only-export-components': ['error', { allowConstantExport: true }],
   },
+  jsPlugins: ['./scripts/lint/homora.mjs'],
   overrides: [
+    {
+      files: ['apps/frontend/src/**/*.{jsx,tsx}', 'packages/widgets/src/**/*.{jsx,tsx}'],
+      rules: { 'homora/shared-controls': 'error' },
+    },
+    {
+      files: [
+        '**/*.{test,spec}.{jsx,tsx}',
+        '**/{test-support,fixtures,__fixtures__}/**',
+        '**/*.fixture.{jsx,tsx}',
+      ],
+      rules: { 'homora/shared-controls': 'off' },
+    },
     {
       // These files exist to wire many modules together: tests drive several layers at once,
       // and the roots and registries list every piece they compose. Splitting them only moves

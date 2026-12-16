@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import type { Locator, Page } from '@playwright/test';
 import { account, addService, createAccount, signIn } from '../support/actions.js';
-import { docker, IMAGE, LABEL, type Instance } from '../support/docker.js';
+import { docker, IMAGE, runLabels, type Instance } from '../support/docker.js';
 import { expect, test } from '../support/fixtures.js';
 
 // The decoder the interface itself ships, run in the page against the printed code.
@@ -200,8 +200,7 @@ async function restoreInto(source: Instance, target: Instance) {
   await docker(
     'run',
     '--rm',
-    '--label',
-    LABEL,
+    ...runLabels(),
     '-v',
     `${source.name}:/from:ro`,
     '-v',

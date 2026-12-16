@@ -71,8 +71,8 @@ jobs:
       - run: node scripts/ci/budget.mjs 40 docs-build -- pnpm docs:build
 
   # The two image targets build in parallel; each has its own layer cache. On pull requests the
-  # `homora` image is also loaded into the runner and the end-to-end tests run against it, so the
-  # image is built once and what ships is what is tested.
+  # `homora` image is also saved as an artifact for the end-to-end jobs, so the image is built once
+  # and what ships is what is tested.
   docker:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -91,32 +91,59 @@ jobs:
           context: .
           target: ${{ matrix.target }}
           push: false
-          load: ${{ env.E2E == 'true' }}
-          tags: homora-e2e:local
+          tags: homora-e2e:ci
+          outputs: ${{ env.E2E == 'true' && format('type=docker,dest={0}/homora-e2e.tar', runner.temp) || '' }}
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,scope=${{ matrix.target }},mode=max
+      # The exporter writes the layers gzip-compressed already; zipping them again costs time.
       - if: env.E2E == 'true'
-        uses: ./.github/actions/setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homora-e2e-image
+          path: ${{ runner.temp }}/homora-e2e.tar
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  # The suite is split across two runners, each starting its own containers, so the time it takes
+  # stays within budget as tests are added; more shards are added the same way.
+  e2e:
+    if: github.event_name != 'push'
+    needs: docker
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: e2e (${{ matrix.shard }}/2)
+    env:
+      HOMORA_E2E_IMAGE: homora-e2e:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: homora-e2e-image
+          path: ${{ runner.temp }}
+      - run: docker load --input "$RUNNER_TEMP/homora-e2e.tar"
+      - uses: ./.github/actions/setup
       # The browser is downloaded on every run: restoring a cache takes as long as the download.
       # No --with-deps: the runner already has the libraries the headless shell needs, and that
       # option only added fonts through apt, whose mirror once took over 7 minutes for them.
-      - if: env.E2E == 'true'
-        run: pnpm exec playwright install chromium --only-shell
+      - run: pnpm exec playwright install chromium --only-shell
       # Starting and stopping containers adds and removes host veth interfaces. Unless IPv6 is
       # disabled for new interfaces, Linux assigns each veth a link-local fe80:: address and emits
       # RTM_NEWADDR/RTM_DELADDR, which makes Chromium abort in-flight localhost fetches with
       # net::ERR_NETWORK_CHANGED across parallel workers.
-      - if: env.E2E == 'true'
-        run: sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+      - run: sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
       # Most of a test is waiting for its own container, so three fit on the runner's four cores.
-      - if: env.E2E == 'true'
-        run: node scripts/ci/budget.mjs 120 e2e -- pnpm test:e2e
+      - run: node scripts/ci/budget.mjs 120 e2e -- pnpm test:e2e --shard=${{ matrix.shard }}/2
         env:
           HOMORA_E2E_WORKERS: 3
-      - if: ${{ failure() && env.E2E == 'true' }}
+      - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.shard }}
           path: |
             e2e/playwright-report
             e2e/test-results
@@ -154,7 +181,7 @@ jobs:
   # The one check to require in branch protection: it passes only when everything above passed.
   validate:
     if: ${{ always() && github.event_name != 'push' }}
-    needs: [static, test, build, docker, changes, apps]
+    needs: [static, test, build, docker, e2e, changes, apps]
     runs-on: ubuntu-26.04
     steps:
       - env:
@@ -163,6 +190,6 @@ jobs:
             ${{ needs.apps.result == 'success' ||
             (needs.apps.result == 'skipped' && needs.changes.outputs.apps == 'false') }}
         run: |
-          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }} changes=${{ needs.changes.result }} apps=${{ needs.apps.result }}"
-          test "${{ needs.static.result }}${{ needs.test.result }}${{ needs.build.result }}${{ needs.docker.result }}${{ needs.changes.result }}" = "successsuccesssuccesssuccesssuccess"
+          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }} e2e=${{ needs.e2e.result }} changes=${{ needs.changes.result }} apps=${{ needs.apps.result }}"
+          test "${{ needs.static.result }}${{ needs.test.result }}${{ needs.build.result }}${{ needs.docker.result }}${{ needs.e2e.result }}${{ needs.changes.result }}" = "successsuccesssuccesssuccesssuccesssuccess"
           test "$APPS_OK" = "true"

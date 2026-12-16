@@ -17,6 +17,8 @@ The [product vision](product.md) and [evolution plan](evolution.md) provide cont
 
 If you work with a coding agent, the repository includes optional skills for pull requests, integrations, widgets, database migrations and releases. See the [skill list in the contribution guide](https://github.com/JhonatanMedeiros/homora/blob/main/CONTRIBUTING.md#ai-agent-skills).
 
+After installing dependencies, run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm skills:check` to check the third-party skills recorded in `skills-lock.json`. The contribution guide explains how to update them, preserve Homora-specific instructions and manage skills maintained outside that lockfile.
+
 ## Local widget contributions
 
 Use `pnpm widget:create <type>` and follow the [widget creation guide](create-widget.md). Keep definition, logic, translations, tests and UI in the module; do not add widget-specific host branches. Future widget issues must account for the scaffold, module structure, compatibility and validation.
