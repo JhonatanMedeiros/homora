@@ -3,6 +3,7 @@ import type { createProposalService } from '../proposals/index.js';
 import type { createIntegrationConnections } from '../../integrations/index.js';
 import type { createDockerPush, DockerSource } from '../../discovery/index.js';
 import type { createServiceConfiguration } from '../../services/index.js';
+import type { McpToolSurface } from './tool-surface.js';
 
 export type McpToolContext = {
   database: DatabaseSync;
@@ -28,6 +29,7 @@ export type McpOptions = {
   connections?: ReturnType<typeof createIntegrationConnections>;
   docker?: DockerSource;
   token?: string;
+  toolSurface?: McpToolSurface;
 };
 
 export type McpRuntimeContext = McpToolContext & {

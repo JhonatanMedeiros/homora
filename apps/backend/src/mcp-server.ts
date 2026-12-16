@@ -11,5 +11,6 @@ const vault = createVault(config.databasePath);
 const server = createMcp(getSqliteHandle(storage.db), {
   connections: createIntegrationConnections(storage.db, vault),
   docker: config.dockerHost ? createDockerSource(config.dockerHost) : undefined,
+  toolSurface: config.mcpToolSurface,
 });
 await server.connect(new StdioServerTransport());

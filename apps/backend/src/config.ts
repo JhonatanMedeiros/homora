@@ -6,6 +6,7 @@ import { loadEnvFile } from 'node:process';
 import { parseDockerHost } from './modules/discovery/index.js';
 import { parseLogLevel } from './core/logger.js';
 import { DEFAULT_ALERT_RETENTION } from './modules/notifications/index.js';
+import { parseMcpToolSurface } from './modules/agents/index.js';
 import {
   parseOidcConfig,
   resolveOidcRedirectOrigin,
@@ -103,6 +104,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   if (!['true', 'false', undefined, ''].includes(env.HOMORA_ALERT_RESTORE_MODE))
     throw new Error('HOMORA_ALERT_RESTORE_MODE must be true or false.');
   const sessionSecret = env.HOMORA_SESSION_SECRET || undefined;
+  const mcpToolSurface = parseMcpToolSurface(env.HOMORA_MCP_TOOLS);
+  if (mcpToolSurface === undefined) throw new Error('HOMORA_MCP_TOOLS must be compact or unset.');
   if (sessionSecret !== undefined && sessionSecret.length < 32)
     throw new Error('HOMORA_SESSION_SECRET must have at least 32 characters.');
   return {
@@ -120,6 +123,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     alertRetention: alertRetention(env),
     developmentMocks: env.HOMORA_DEV_MOCKS === 'true',
     dockerHost: parseDockerHost(env.HOMORA_DOCKER_HOST),
+    mcpToolSurface,
     databasePath: resolve(root, env.HOMORA_DATABASE_PATH || 'data/homora.sqlite'),
   };
 }
