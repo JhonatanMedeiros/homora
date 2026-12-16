@@ -74,7 +74,7 @@ export const en = {
   'banner.incidents.same': 'Same as the week before',
   'banner.incidents.fewer': '{count} fewer than the week before',
   'banner.incidents.more': '{count} more than the week before',
-  'banner.stat.mttr': 'Mean time to recover · 30 d',
+  'banner.stat.mttr': 'Recovery · 30 d',
   'banner.mttr.none': 'No recovered incidents',
   'banner.mttr.longest': 'longest stretch without an outage: {duration}',
   'banner.sla.title': '30-day availability target · {target}%',

@@ -8,9 +8,9 @@ import { pct } from './availability-figures';
 
 function Stat({ label, value, note }: { label: string; value: ReactNode; note: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-md bg-muted px-3 py-2">
-      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-      <dd className="m-0 font-mono text-lg leading-tight font-medium tabular-nums">{value}</dd>
+    <div className="flex min-w-0 flex-col gap-0.5 px-3.5 py-2.5">
+      <dt className="text-xs leading-snug text-muted-foreground">{label}</dt>
+      <dd className="m-0 font-mono text-lg leading-tight font-semibold tabular-nums">{value}</dd>
       {/* The note repeats what the number says; it only earns its height on wide screens. */}
       <dd className="m-0 hidden text-xs text-muted-foreground lg:block">{note}</dd>
     </div>
@@ -73,7 +73,7 @@ export function HealthFigures({
   return (
     <dl
       className={cn(
-        'm-0 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2',
+        'm-0 grid min-w-0 grid-cols-2 divide-y divide-border/60 overflow-hidden rounded-lg border bg-card sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:divide-x sm:divide-y-0',
         className,
       )}
     >

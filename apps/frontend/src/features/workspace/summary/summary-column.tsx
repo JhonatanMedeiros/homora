@@ -110,6 +110,7 @@ export function SummaryColumn({ entries, items, editing, onChange }: PhoneProps)
             data-widget-type={entry.type}
             className={cn(
               'flex min-w-0 flex-col gap-2',
+              !editing && '[&:has([data-homora=capacity-empty])]:hidden',
               editing && 'rounded-xl border border-dashed border-primary/60 p-2',
             )}
           >

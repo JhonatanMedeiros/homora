@@ -23,7 +23,7 @@ type Props = {
   profile: Profile | null;
   /** The alerts bell, when the dashboard has data to count. */
   alerts?: ReactNode;
-  /** The Home's page switcher, shown under the top bar where pages apply. */
+  /** The Home's page switcher, shown under the top bar when multiple pages exist. */
   pagesNav?: ReactNode;
   /** The page's heading for screen readers, when the page shows none of its own. */
   title?: string;
@@ -33,8 +33,8 @@ type Props = {
 };
 
 /**
- * The frame of the signed-in app: a navigation rail on wide screens, a top bar everywhere, and a
- * bottom bar on phones. Every section lives inside it.
+ * The frame of the signed-in app: a collapsible sidebar on wide screens, a top bar everywhere, and
+ * a bottom bar on phones. Every section lives inside it.
  */
 export function AppShell({
   tab,
@@ -54,14 +54,14 @@ export function AppShell({
   const mobile = useIsMobile();
   const pending = usePendingProposals(tab, true);
   const wide = isHomeSection(tab);
-  const sections = wide && !detail;
   const current =
     tab === 'account' ? t('nav.account') : t(navItems.find((item) => item.id === active)!.label);
   const width = wide ? 'max-w-[100rem]' : 'max-w-6xl';
-  const account = (placement: 'rail' | 'header') => (
+  const account = (placement: 'rail' | 'header', expanded = false) => (
     <AccountMenu
       profile={profile}
       placement={placement}
+      expanded={expanded}
       onAccount={() => onNavigate('account')}
       onTvMode={onTvMode}
       onLogout={onLogout}
@@ -74,13 +74,13 @@ export function AppShell({
         active={active}
         onNavigate={onNavigate}
         pending={pending}
-        account={mobile ? null : account('rail')}
+        renderAccount={(expanded) => (mobile ? null : account('rail', expanded))}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader
           tab={tab}
           mobile={mobile}
-          sections={sections}
+          detail={detail}
           current={current}
           alerts={alerts}
           pagesNav={pagesNav}
@@ -93,7 +93,7 @@ export function AppShell({
           id="content"
           tabIndex={-1}
           className={cn(
-            'mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 px-4 py-5 pb-28 md:px-6 md:py-8 md:pb-8',
+            'mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 px-4 py-5 pb-28 md:px-6 md:py-7 md:pb-10',
             width,
           )}
         >

@@ -4,7 +4,7 @@ import { expect, test } from '../support/fixtures.js';
 test('previews and imports an alert rule only after confirmation', async ({ page }) => {
   await createAccount(page);
   await page.goto('/manage/alerts');
-  await page.getByRole('radio', { name: 'Routing rules' }).click();
+  await page.getByRole('tab', { name: 'Routing rules' }).click();
   await page.getByLabel('Paste alert rules JSON').fill(
     JSON.stringify({
       version: 1,
@@ -19,6 +19,6 @@ test('previews and imports an alert rule only after confirmation', async ({ page
   await dialog.getByRole('button', { name: 'Import ready rules' }).click();
   await expect(page.getByRole('status')).toHaveText('Imported 1 rules.');
   await page.reload();
-  await page.getByRole('radio', { name: 'Routing rules' }).click();
+  await page.getByRole('tab', { name: 'Routing rules' }).click();
   await expect(page.getByRole('button', { name: 'Edit rule at priority 23' })).toBeVisible();
 });

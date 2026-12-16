@@ -33,7 +33,7 @@ test('never invents the time of an answer', () => {
 test('carries both palettes, the theme and the discreet choice', () => {
   const look = homeAppearance('light', true);
   assert.deepEqual([look.theme, look.discreet], ['light', true]);
-  assert.equal(look.dark.card, '#181513');
+  assert.equal(look.dark.card, '#191714');
   assert.equal(look.light.card, '#ffffff');
 });
 

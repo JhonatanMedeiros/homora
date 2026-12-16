@@ -1,8 +1,8 @@
 {
   "light": {
-    "background": "#fbfaf7",
+    "background": "#f7f4f0",
     "card": "#ffffff",
-    "border": "#e0deda",
+    "border": "#dcd9d4",
     "ink": "#1a1512",
     "muted": "#635c57",
     "ember": "#ed8725",
@@ -13,8 +13,8 @@
   },
   "dark": {
     "background": "#100e0c",
-    "card": "#181513",
-    "border": "#2e2b28",
+    "card": "#191714",
+    "border": "#252220",
     "ink": "#f1eeea",
     "muted": "#a39d98",
     "ember": "#fb9f44",

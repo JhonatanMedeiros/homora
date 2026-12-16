@@ -6,8 +6,8 @@ import {
   alertFollowUps,
   type AlertIncident,
 } from '@homora/contracts';
-import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
+import { StatusLight } from '@/components/status-light';
 import { formatDateTime, t } from '@/i18n';
 import { api } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
@@ -63,32 +63,40 @@ export function AcknowledgeButton({
 export function IncidentRow({ entry }: { entry: AlertIncident }) {
   const status =
     entry.endedAt === null ? (entry.acknowledgement ? 'acknowledged' : 'open') : 'resolved';
+  const lightState =
+    status === 'open' ? 'unavailable' : status === 'acknowledged' ? 'degraded' : 'available';
   return (
-    <li className="flex flex-col gap-2 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-medium">{entry.monitorName}</p>
-        <Badge variant="outline">{t(`alertCenter.incident.${status}`)}</Badge>
+    <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <p className="font-medium">{entry.monitorName}</p>
+          <StatusLight
+            state={lightState}
+            label={t(`alertCenter.incident.${status}`)}
+            className="text-xs"
+          />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {t(`alertCenter.incident.${entry.origin}`)} ·{' '}
+          {t('alertCenter.incident.started', { date: formatDateTime(entry.startedAt) })}
+        </p>
+        {entry.endedAt !== null && (
+          <p className="text-xs text-muted-foreground">
+            {t('alertCenter.incident.ended', { date: formatDateTime(entry.endedAt) })}
+          </p>
+        )}
+        {entry.acknowledgement && (
+          <p className="text-xs text-muted-foreground">
+            {t('alertCenter.incident.acknowledgedAt', {
+              actor: entry.acknowledgement.actor,
+              date: formatDateTime(entry.acknowledgement.acknowledgedAt),
+            })}
+          </p>
+        )}
       </div>
-      <p className="text-sm text-muted-foreground">
-        {t(`alertCenter.incident.${entry.origin}`)} ·{' '}
-        {t('alertCenter.incident.started', { date: formatDateTime(entry.startedAt) })}
-      </p>
-      {entry.endedAt !== null && (
-        <p className="text-sm text-muted-foreground">
-          {t('alertCenter.incident.ended', { date: formatDateTime(entry.endedAt) })}
-        </p>
-      )}
-      {entry.acknowledgement && (
-        <p className="text-sm text-muted-foreground">
-          {t('alertCenter.incident.acknowledgedAt', {
-            actor: entry.acknowledgement.actor,
-            date: formatDateTime(entry.acknowledgement.acknowledgedAt),
-          })}
-        </p>
-      )}
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         {status === 'open' && <AcknowledgeButton id={entry.id} />}
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="ghost" size="sm">
           <KnowledgeLink
             to={incidentPath(entry.id)}
             aria-label={t('knowledge.incidentLinkFor', { id: entry.id })}

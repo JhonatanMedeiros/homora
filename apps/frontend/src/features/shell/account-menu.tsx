@@ -24,10 +24,19 @@ type Props = {
   onLogout: () => void;
   /** Where the menu opens from: the bottom of the rail, or the right of the top bar. */
   placement: 'rail' | 'header';
+  /** Show the person's name beside the avatar in an expanded sidebar. */
+  expanded?: boolean;
 };
 
 /** The person's menu: account, theme, what is new and signing out. */
-export function AccountMenu({ profile, onAccount, onTvMode, onLogout, placement }: Props) {
+export function AccountMenu({
+  profile,
+  onAccount,
+  onTvMode,
+  onLogout,
+  placement,
+  expanded = false,
+}: Props) {
   const [releasesOpen, setReleasesOpen] = useState(false);
   const { toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
   const playground = isPlaygroundMode();
@@ -35,7 +44,11 @@ export function AccountMenu({ profile, onAccount, onTvMode, onLogout, placement 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <AccountMenuTrigger profile={profile} updateAvailable={!playground && updateAvailable} />
+          <AccountMenuTrigger
+            profile={profile}
+            updateAvailable={!playground && updateAvailable}
+            expanded={expanded}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side={placement === 'rail' ? 'right' : 'bottom'}

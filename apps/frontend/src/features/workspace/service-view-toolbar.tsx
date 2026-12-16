@@ -1,4 +1,4 @@
-import { LayoutGrid, Map as MapIcon, Server, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Compass, LayoutGrid, Map as MapIcon, Server, SlidersHorizontal } from 'lucide-react';
 import type { UptimeRange } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
@@ -47,7 +47,7 @@ export function ServiceViewToolbar({
           className="pointer-coarse:h-11"
           onClick={onHostSuggestions}
         >
-          <Sparkles aria-hidden="true" />
+          <Compass aria-hidden="true" />
           {t('hosts.suggest.open')}
         </Button>
       )}

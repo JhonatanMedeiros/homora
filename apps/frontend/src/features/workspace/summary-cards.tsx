@@ -150,7 +150,7 @@ export function LatencyCard({
                           limit: row.limit,
                         })
                   }
-                  className="grid min-h-8 w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                  className="grid min-h-8 w-full grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                 >
                   <span className="truncate">{row.name}</span>
                   <span className="relative h-2 rounded-full bg-muted">

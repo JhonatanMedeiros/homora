@@ -1,5 +1,5 @@
 import { alertControls, type AlertMeasurementIncident } from '@homora/contracts';
-import { Badge } from '@homora/ui/badge';
+import { StatusLight } from '@/components/status-light';
 import { formatDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
 import { AcknowledgeButton } from './incident-row';
@@ -13,30 +13,42 @@ function MeasurementRow({ entry }: { entry: AlertMeasurementIncident }) {
     entry.source === 'local'
       ? t('alertCenter.measurement.local')
       : (entry.sourceName ?? t('alertCenter.measurement.remote'));
+  const lightState =
+    status === 'open' ? 'unavailable' : status === 'acknowledged' ? 'degraded' : 'available';
   return (
-    <li className="flex flex-col gap-2 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-medium">{source}</p>
-        <Badge variant="outline">{t(`alertCenter.incident.${status}`)}</Badge>
+    <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <p className="font-medium">{source}</p>
+          <StatusLight
+            state={lightState}
+            label={t(`alertCenter.incident.${status}`)}
+            className="text-xs"
+          />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {t('alertCenter.measurement.count', { failing: entry.failing, measured: entry.measured })}{' '}
+          · {t('alertCenter.incident.started', { date: formatDateTime(entry.startedAt) })}
+        </p>
+        {entry.endedAt !== null && (
+          <p className="text-xs text-muted-foreground">
+            {t('alertCenter.incident.ended', { date: formatDateTime(entry.endedAt) })}
+          </p>
+        )}
+        {entry.acknowledgement && (
+          <p className="text-xs text-muted-foreground">
+            {t('alertCenter.incident.acknowledgedAt', {
+              actor: entry.acknowledgement.actor,
+              date: formatDateTime(entry.acknowledgement.acknowledgedAt),
+            })}
+          </p>
+        )}
       </div>
-      <p className="text-sm text-muted-foreground">
-        {t('alertCenter.measurement.count', { failing: entry.failing, measured: entry.measured })} ·{' '}
-        {t('alertCenter.incident.started', { date: formatDateTime(entry.startedAt) })}
-      </p>
-      {entry.endedAt !== null && (
-        <p className="text-sm text-muted-foreground">
-          {t('alertCenter.incident.ended', { date: formatDateTime(entry.endedAt) })}
-        </p>
+      {status === 'open' && (
+        <div className="shrink-0">
+          <AcknowledgeButton id={entry.id} measurement />
+        </div>
       )}
-      {entry.acknowledgement && (
-        <p className="text-sm text-muted-foreground">
-          {t('alertCenter.incident.acknowledgedAt', {
-            actor: entry.acknowledgement.actor,
-            date: formatDateTime(entry.acknowledgement.acknowledgedAt),
-          })}
-        </p>
-      )}
-      {status === 'open' && <AcknowledgeButton id={entry.id} measurement />}
     </li>
   );
 }
@@ -52,9 +64,9 @@ export function MeasurementIncidentHistory({
   });
   return (
     <section aria-labelledby="measurement-incidents-title" className="flex flex-col gap-3">
-      <h3 id="measurement-incidents-title" className="text-base font-semibold">
+      <h2 id="measurement-incidents-title" className="text-base font-semibold">
         {t('alertCenter.measurement.title')}
-      </h3>
+      </h2>
       <p className="text-sm text-muted-foreground">{t('alertCenter.measurement.hint')}</p>
       <HistoryFrame
         cursor={cursor}

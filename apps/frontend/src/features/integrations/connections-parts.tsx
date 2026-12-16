@@ -34,21 +34,23 @@ export function ConnectionsTabBar({
   onAdd: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <TabsList variant="line">
-        <TabsTrigger value="connections">
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b">
+      <TabsList variant="line" className="rounded-none p-0">
+        <TabsTrigger value="connections" className="min-h-10 flex-none rounded-none px-3">
           {t('connections.tab')}
           {connections !== null && (
-            <span className="font-mono text-xs opacity-70">{connections}</span>
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {connections}
+            </span>
           )}
         </TabsTrigger>
-        <TabsTrigger value="widgets">
+        <TabsTrigger value="widgets" className="min-h-10 flex-none rounded-none px-3">
           {t('widgets.tab')}
-          <span className="font-mono text-xs opacity-70">{widgets}</span>
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">{widgets}</span>
         </TabsTrigger>
       </TabsList>
       {!isPlaygroundMode() && tab === 'connections' && connections !== null && (
-        <Button type="button" onClick={onAdd}>
+        <Button type="button" size="sm" className="mb-1.5" onClick={onAdd}>
           <Plus data-icon="inline-start" />
           {t('connections.add')}
         </Button>

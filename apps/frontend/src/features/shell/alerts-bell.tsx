@@ -46,7 +46,7 @@ export function AlertsBell({
           {total > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-1 right-0.5 min-w-4 rounded-full bg-destructive px-1 text-center font-mono text-[0.625rem] leading-4 text-white"
+              className="absolute top-1 right-0.5 min-w-4 rounded-full bg-primary px-1 text-center font-mono text-[11px] leading-4 font-semibold text-primary-foreground tabular-nums"
             >
               {total}
             </span>

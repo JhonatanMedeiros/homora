@@ -33,9 +33,9 @@ function ProbeActions({
   onDelete: (probe: Probe) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
         aria-label={t('probes.incidents', { name: probe.name })}
         onClick={() => onIncidents(probe)}
@@ -51,8 +51,9 @@ function ProbeActions({
         {t('common.edit')}
       </Button>
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
+        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         aria-label={t('probes.remove', { name: probe.name })}
         onClick={() => onDelete(probe)}
       >

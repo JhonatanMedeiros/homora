@@ -51,6 +51,7 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
     };
   },
   'summary-services': ({ health, openEntry }) => ({
+    fit: true,
     title: t('summaryWidgets.services'),
     node: <ServiceWindows windows={health.summary.windows} onSelect={openEntry} />,
   }),
@@ -90,11 +91,13 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
   'summary-maintenance': ({ sources, health, scoped, navigate }) => {
     const known = new Set(health.entries.map((entry) => entry.id));
     const { windows } = sources.maintenance;
+    const shown = scoped ? windows?.filter((window) => known.has(window.serviceId)) : windows;
     return {
       title: t('homeview.maintenance'),
+      absent: shown !== undefined && shown.length === 0,
       node: (
         <UpcomingMaintenance
-          windows={scoped ? windows?.filter((window) => known.has(window.serviceId)) : windows}
+          windows={shown}
           now={sources.clock}
           nameOf={(id) =>
             health.entries.find((entry) => entry.id === id)?.name ?? t('maintview.unknownService')

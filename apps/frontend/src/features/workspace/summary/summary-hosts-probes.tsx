@@ -7,8 +7,12 @@ import type { Drawing } from './summary-drawing';
 import { Empty } from './summary-empty';
 import { CapacitySummary } from './capacity-summary';
 
-export const renderCapacity: (drawing: Drawing) => SummaryView = ({ navigate }) => ({
+export const renderCapacity: (drawing: Drawing) => SummaryView = ({
+  hasCapacity = true,
+  navigate,
+}) => ({
   title: t('summaryWidgets.capacity'),
+  absent: !hasCapacity,
   node: <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />,
 });
 

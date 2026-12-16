@@ -3,8 +3,8 @@ name: Homora
 description: Self-hosted homelab dashboard as a house at night. Warm dark neutrals, one ember accent, and a lit window for every service that is up.
 colors:
   background-dark: 'oklch(0.165 0.006 60)'
-  card-dark: 'oklch(0.2 0.006 60)'
-  border-dark: 'oklch(0.29 0.006 60)'
+  card-dark: 'oklch(0.205 0.006 60)'
+  border-dark: 'oklch(0.255 0.006 60)'
   ink-dark: 'oklch(0.95 0.006 80)'
   muted-ink-dark: 'oklch(0.7 0.01 70)'
   ember-dark: 'oklch(0.78 0.15 62)'
@@ -12,9 +12,9 @@ colors:
   warning-dark: 'oklch(0.85 0.15 95)'
   info-dark: 'oklch(0.76 0.11 245)'
   down-dark: 'oklch(0.7 0.19 25)'
-  background-light: 'oklch(0.985 0.004 80)'
+  background-light: 'oklch(0.968 0.006 78)'
   card-light: 'oklch(1 0 0)'
-  border-light: 'oklch(0.9 0.006 80)'
+  border-light: 'oklch(0.885 0.007 78)'
   ink-light: 'oklch(0.2 0.01 60)'
   muted-ink-light: 'oklch(0.48 0.012 65)'
   ember-light: 'oklch(0.72 0.16 58)'
@@ -110,15 +110,19 @@ Geist Variable for interface and headings, Geist Mono Variable for hosts, counts
 ## Layout
 
 Content up to 72rem (90rem when side columns are shown), 16px side margins (32px from `md`). **One shell for every
-page** (`AppShell`). From 768px an icon **rail** (`NavRail`, 64px, each icon named by a tooltip and an accessible name)
-lists Home, Services, Map, Probes, Integrations, Agents, Activity and Settings, with the theme and the account menu at
-its end. The header holds the section links Summary, Services and Maintenance (`SectionTabs`, links with
-`aria-current`) on those views and a breadcrumb elsewhere, then the command palette, the status pill, the alerts and New
-service. Pages have their own bar below it on the Summary and Services. On phones the floating bottom bar (`MobileTabs`
-over `FloatingNav`: a 60px capsule inset 14px from the edges, separated by a 1px line, no shadow, with a fade behind it;
-only the active item shows its name, on an ember 16% pill, the rest are icons with a 48px target and a screen-reader
-name) is on every page with Home, Services, Agents and More; the header keeps search, status, alerts and the account
-menu. **Ctrl or Cmd K** opens the command palette (`CommandPalette`). A skip link (`SkipLink`) is the first tab stop.
+page** (`AppShell`). From 768px a collapsible **sidebar** (`NavRail`, 224px expanded with labels on `lg+`, 64px collapsed
+icon rail with tooltips) groups navigation into six focused hubs — Home and Services; Monitoring (Alerts, Probes,
+Heartbeats, Activity, Knowledge), Infrastructure (Integrations, Inventory), Agents and Tools — with Settings, the theme
+toggle and the account menu at its end. The header holds the active hub's section links (`SectionTabs`, links with
+`aria-current`) on multi-section hubs and a breadcrumb elsewhere, then the command palette, the status pill, the alerts
+and New service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages
+have their own bar below it only when more than one page exists. Management pages share one canonical underline tab strip
+(`UnderlineTabs`) and one-line summary ledger (`SummaryStrip`). On phones the floating bottom bar (`MobileTabs` over
+`FloatingNav`: a 60px capsule inset 14px from the edges, separated by a 1px line, no shadow, with a fade behind it; only
+the active item shows its name, on an ember 16% pill, the rest are icons with a 48px target and a screen-reader name) is
+on every page with Home, Services, Agents and a grouped More sheet; the header keeps search, status, alerts and the
+account menu. **Ctrl or Cmd K** opens the command palette (`CommandPalette`). A skip link (`SkipLink`) is the first tab
+stop.
 
 ### Home: Summary, Services and Maintenance
 
@@ -146,8 +150,8 @@ Maintenance (`/maintenance`) schedules a window and lists the open and the sched
 
 Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host in mono, the state in words, a 6px bar of the period (`UptimeMiniBar`) and the latency, with an `i` button that opens the details drawer. **List** is one dense row per service, two columns from `lg`. **Cards** shows the three-column cards with descriptions. One "Display" button in the toolbar (`ViewOptions`, a popover) switches the layout and sets descriptions and the uptime period; the descriptions switch exists only in Cards. The same actions are in the command palette. The choice is stored in `homora-density` (`tiles`, `list` or `cards`; nothing stored means tiles, the older `comfortable` maps to cards and `compact` to list).
 
-On Services, from 1280px the page widgets other than the Summary's own (`PageWidgetList layout="rail"`) are at the top of the right column
-(`ServicePanel`), above the service windows; choosing a service shows its details in their place with **Back to widgets**.
+On Services, from 1536px the page widgets other than the Summary's own (`PageWidgetList layout="rail"`) are at the top of the sticky right column
+(`ServicePanel`), above the service windows; choosing a service shows its details in their place with **Back to widgets**. Below 1536px, Services gives service cards the full width beside `HomeSidebar` and opens `ServiceDrawer` when a service is chosen.
 A page without widgets shows the details of one service there, the first problem first. Without the column, widgets sit
 above the groups in a collapsible section (`WidgetsSection`), folded until opened. On phones the Add widget tile shows only
 in Organize. The **status pill** (`HealthPill`, `HomeStatusPill`) is in the header of every page: an 8px status light and

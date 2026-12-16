@@ -7,7 +7,8 @@ test('creates, pauses and removes a heartbeat through the web interface', async 
 }) => {
   await createAccount(page);
   await addService(page, { name: 'Archive', url: 'https://archive.homora.test', category: 'Lab' });
-  await page.getByRole('button', { name: 'Heartbeats', exact: true }).click();
+  await page.getByRole('button', { name: 'Monitoring', exact: true }).click();
+  await page.getByRole('link', { name: 'Heartbeats', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Heartbeats', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add heartbeat' }).click();
   const form = page.getByRole('dialog', { name: 'Add heartbeat' });

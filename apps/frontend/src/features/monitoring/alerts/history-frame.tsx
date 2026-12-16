@@ -72,7 +72,9 @@ export function HistoryFrame({
         ) : (
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">{children}</ul>
         ))}
-      <HistoryPagination cursor={cursor} next={error ? null : next} disabled={pending} />
+      {(cursor.hasPrevious || (!error && next !== null)) && (
+        <HistoryPagination cursor={cursor} next={error ? null : next} disabled={pending} />
+      )}
     </div>
   );
 }

@@ -59,7 +59,6 @@ export function AuthShowcase() {
       data-slot="auth-showcase"
       className="relative hidden items-center justify-center overflow-hidden border-r bg-card/40 p-10 lg:flex xl:p-14"
     >
-      <div aria-hidden="true" className="auth-glow pointer-events-none absolute" />
       <div className="relative flex w-full max-w-md flex-col gap-10 xl:max-w-lg 2xl:max-w-xl">
         <div className="flex flex-col gap-3">
           <p className="text-4xl leading-tight font-semibold tracking-tight text-balance xl:text-5xl 2xl:text-6xl">

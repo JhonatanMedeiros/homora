@@ -38,7 +38,7 @@ export function PaletteLinkItems({
           {link.type ? (
             <span
               className={cn(
-                'w-14 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center text-[0.625rem] font-semibold tracking-wider uppercase',
+                'w-14 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center text-[11px] font-semibold tracking-wider uppercase',
                 LINK_COLOR_CLASS[link.type.color],
               )}
             >

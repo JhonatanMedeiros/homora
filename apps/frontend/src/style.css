@@ -102,7 +102,7 @@
   --sidebar-primary-foreground: var(--ap-primary-foreground-dark, var(--homora-on-ember));
   --sidebar-accent: oklch(0.255 0.008 60);
   --sidebar-accent-foreground: oklch(0.97 0.006 80);
-  --sidebar-border: var(--ap-border-dark, oklch(0.27 0.006 60));
+  --sidebar-border: var(--ap-border-dark, oklch(0.245 0.006 60));
   --sidebar-ring: var(--ap-ring-dark, var(--homora-ember));
   color-scheme: dark;
 }
@@ -267,6 +267,9 @@
   h3 {
     @apply font-label font-semibold tracking-tight text-balance;
   }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
@@ -291,19 +294,6 @@
   animation:
     auth-loading-in 200ms ease 400ms forwards,
     auth-loading-spin 900ms linear infinite;
-}
-
-.auth-glow {
-  left: 50%;
-  top: 50%;
-  translate: -50% -35%;
-  width: min(90%, 52rem);
-  aspect-ratio: 1;
-  background: radial-gradient(
-    circle,
-    color-mix(in oklch, var(--primary) 28%, transparent),
-    transparent 65%
-  );
 }
 
 /* Motion stays close to the action: a lit service responds to focus, while
@@ -369,10 +359,6 @@
     animation-delay: calc(var(--auth-row, 0) * 70ms + 120ms);
   }
 
-  .auth-glow {
-    animation: auth-glow 7s ease-in-out infinite;
-  }
-
   .motion-popover {
     transform-origin: top center;
     animation: popover-arrive 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -415,13 +401,6 @@
   from {
     opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-@keyframes auth-glow {
-  50% {
-    opacity: 0.55;
-    transform: scale(1.12);
   }
 }
 

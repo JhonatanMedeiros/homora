@@ -22,6 +22,8 @@ export type SummaryView = {
 export type Context = ScopeSources & {
   range: Parameters<typeof HealthFigures>[0]['range'];
   pending: number;
+  /** False hides the Capacity widget until a source is configured (still shown while arranging). */
+  hasCapacity?: boolean;
   openService: (id: number) => void;
   openEntry: (id: number) => void;
   navigate: (path: string) => void;

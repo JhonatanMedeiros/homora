@@ -125,7 +125,7 @@ export function AppearanceColors({
               key={id}
               value={id}
               title={t(`appearance.background.${id}` as MessageKey)}
-              className="h-11 w-16 min-w-16 p-1 data-[state=on]:ring-2 data-[state=on]:ring-foreground"
+              className="h-11 w-12 min-w-12 p-1 data-[state=on]:ring-2 data-[state=on]:ring-foreground"
             >
               <span
                 aria-hidden="true"

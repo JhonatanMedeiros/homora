@@ -1,6 +1,7 @@
 import { Button } from '@homora/ui/button';
 import type { BrowseState } from '@/features/workspace/use-browse-state';
 import { LoadErrorAlert } from '@/components/load-error-alert';
+import { PageHeader } from '@/components/page-header';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { HealthPill } from '@/features/workspace/health-pill';
 import { useHomeArea } from '@/features/workspace/use-home-area';
@@ -24,8 +25,8 @@ export function MaintenancePage({ data, browse, navigate }: Props) {
   const { clock } = sources;
   return (
     <section
-      aria-labelledby="maintenance-title"
-      className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6"
+      aria-label={t('maintview.title')}
+      className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6"
     >
       <HealthPill
         data={data}
@@ -38,12 +39,7 @@ export function MaintenancePage({ data, browse, navigate }: Props) {
         onConnections={() => navigate('/manage/integrations')}
         onAcknowledge={(members, minutes) => void actions.acknowledge(members, minutes)}
       />
-      <header className="flex flex-col gap-1">
-        <h1 id="maintenance-title" className="text-2xl md:text-3xl">
-          {t('maintview.title')}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">{t('maintview.description')}</p>
-      </header>
+      <PageHeader title={t('maintview.title')} description={t('maintview.description')} />
       <div className="rounded-xl border bg-card p-4">
         {data.loadError ? (
           <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />

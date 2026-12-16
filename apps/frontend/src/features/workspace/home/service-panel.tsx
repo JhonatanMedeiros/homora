@@ -39,7 +39,10 @@ export function ServicePanel({
 }: Props) {
   const pending = usePendingProposals('panel', true);
   return (
-    <div data-homora="service-panel" className="flex min-w-0 flex-col gap-4">
+    <div
+      data-homora="service-panel"
+      className="sticky top-4 flex min-w-0 flex-col gap-4 self-start"
+    >
       {top}
       {!onBack && (
         <ServiceWindows windows={windows} selectedId={details?.service.id} onSelect={onSelect} />

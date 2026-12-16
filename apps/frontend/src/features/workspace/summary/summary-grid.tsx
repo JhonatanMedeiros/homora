@@ -94,6 +94,7 @@ export function SummaryGrid(props: WideProps) {
               }
               className={cn(
                 'relative flex min-w-0 flex-col [grid-column:span_var(--wm)] [grid-row:span_var(--h)] lg:[grid-column:span_var(--w)]',
+                !editing && '[&:has([data-homora=capacity-empty])]:hidden',
                 // An outline takes no room, so arranging shows the widgets at their real size.
                 editing &&
                   'cursor-grab rounded-xl outline-1 outline-offset-2 outline-primary/70 outline-dashed',

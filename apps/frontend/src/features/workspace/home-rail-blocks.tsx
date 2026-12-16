@@ -1,4 +1,5 @@
 import { PROBE_DOT } from './probe-dot';
+import { HostAddress } from '@/components/host-address';
 import type { HostRailItem } from '@/features/topology/hosts';
 import type { LightState } from '@/lib/services';
 import type { CheckType } from '@homora/shared';
@@ -102,19 +103,13 @@ export function HostsBlock({
 /** "Rental Manager — origem" reads as a name and a detail; without a dash the detail is the host. */
 function splitProbeName(probe: RailProbe) {
   const [head, ...rest] = probe.name.split(' — ');
-  if (rest.length > 0) return { title: head, detail: rest.join(' — ') };
-  let host = probe.address;
-  try {
-    host = new URL(probe.address).host;
-  } catch {
-    // keep the address as written
-  }
-  return { title: probe.name, detail: host };
+  if (rest.length > 0) return { title: head, detail: rest.join(' — '), isHost: false };
+  return { title: probe.name, detail: probe.address, isHost: true };
 }
 
 /** A probe with its state, protocol and latency; any of them opens Probes. */
 function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
-  const { title, detail } = splitProbeName(probe);
+  const { title, detail, isHost } = splitProbeName(probe);
   const bad = probe.state === 'unavailable';
   return (
     <button
@@ -133,10 +128,10 @@ function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium text-foreground">{title}</span>
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="shrink-0 rounded border px-1 font-mono text-[10px] leading-4">
+          <span className="shrink-0 rounded border px-1 font-mono text-[11px] leading-4">
             {CHECK_BADGE[probe.checkType]}
           </span>
-          <span className="truncate">{detail}</span>
+          {isHost ? <HostAddress url={detail} /> : <span className="truncate">{detail}</span>}
         </span>
       </span>
       <span

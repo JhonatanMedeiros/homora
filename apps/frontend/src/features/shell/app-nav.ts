@@ -59,38 +59,83 @@ export const navItems: NavItem[] = [
 
 const pick = (ids: NavItem['id'][]) => ids.map((id) => navItems.find((item) => item.id === id)!);
 
-/** The desktop rail. Maintenance is a section of the Home, reached from its own tabs. */
-export const railItems = pick([
-  'home',
-  'services',
-  'map',
-  'inventory',
-  'probes',
-  'heartbeats',
-  'integrations',
-  'agents',
-  'activity',
-  'alerts',
-  'knowledge',
-  'tools',
-  'settings',
-]);
+export type SidebarHub = {
+  id: string;
+  label: MessageKey;
+  icon: LucideIcon;
+  target: NavId;
+  matches: NavId[];
+};
 
-/** The phone's bottom bar; everything else is under "More". */
+/**
+ * The desktop sidebar hubs: 6 focused destinations in two groups, plus Settings pinned at the end.
+ * Sub-sections inside Monitoring and Infrastructure switch cleanly in the top header bar.
+ */
+export const sidebarPrimaryHubs: SidebarHub[] = [
+  { id: 'home', label: 'nav.home', icon: House, target: 'home', matches: ['home', 'maintenance'] },
+  {
+    id: 'services',
+    label: 'nav.services',
+    icon: LayoutGrid,
+    target: 'services',
+    matches: ['services', 'map'],
+  },
+];
+
+export const sidebarOpsHubs: SidebarHub[] = [
+  {
+    id: 'monitoring',
+    label: 'nav.monitoring',
+    icon: Activity,
+    target: 'alerts',
+    matches: ['alerts', 'probes', 'heartbeats', 'activity', 'knowledge'],
+  },
+  {
+    id: 'infrastructure',
+    label: 'nav.infrastructure',
+    icon: Server,
+    target: 'integrations',
+    matches: ['integrations', 'inventory'],
+  },
+  { id: 'agents', label: 'nav.agents', icon: Bot, target: 'agents', matches: ['agents'] },
+  { id: 'tools', label: 'nav.tools', icon: Wrench, target: 'tools', matches: ['tools'] },
+];
+
+export const sidebarSettingsHub: SidebarHub = {
+  id: 'settings',
+  label: 'nav.settings',
+  icon: Settings,
+  target: 'settings',
+  matches: ['settings'],
+};
+
+/** The phone's bottom bar; everything else is grouped under "More". */
 export const primaryNavItems = pick(['home', 'services', 'agents']);
 export const moreNavItems = pick([
   'maintenance',
   'map',
-  'inventory',
+  'alerts',
   'probes',
   'heartbeats',
-  'integrations',
   'activity',
-  'alerts',
   'knowledge',
+  'integrations',
+  'inventory',
   'tools',
   'settings',
 ]);
+
+export type MoreNavGroup = { label: MessageKey; items: NavItem[] };
+
+export const moreNavGroups: MoreNavGroup[] = [
+  { label: 'nav.home', items: pick(['maintenance', 'map']) },
+  {
+    label: 'nav.monitoring',
+    items: pick(['alerts', 'probes', 'heartbeats', 'activity', 'knowledge']),
+  },
+  { label: 'nav.infrastructure', items: pick(['integrations', 'inventory']) },
+  { label: 'nav.system', items: pick(['tools', 'settings']) },
+];
 
 /** The static Playground simulates no inventory API, so it offers no way in. */
 export const offered = (items: NavItem[]) =>
@@ -98,8 +143,34 @@ export const offered = (items: NavItem[]) =>
 
 /** The sections that share the Home sidebar and its tabs. */
 export const homeSections = pick(['home', 'services', 'maintenance']);
+export const monitoringSections = pick(['alerts', 'probes', 'heartbeats', 'activity', 'knowledge']);
+export const infrastructureSections = pick(['integrations', 'inventory']);
+
 export const isHomeSection = (tab: Tab) =>
   tab === 'home' || tab === 'services' || tab === 'maintenance';
+
+export const isMonitoringSection = (tab: Tab) =>
+  tab === 'alerts' ||
+  tab === 'probes' ||
+  tab === 'heartbeats' ||
+  tab === 'activity' ||
+  tab === 'knowledge';
+
+export const isInfrastructureSection = (tab: Tab) => tab === 'integrations' || tab === 'inventory';
+
+export function headerSectionsFor(
+  tab: Tab,
+): { hub: 'home' | 'monitoring' | 'infrastructure'; label: MessageKey; items: NavItem[] } | null {
+  if (isHomeSection(tab)) return { hub: 'home', label: 'nav.homeSections', items: homeSections };
+  if (isMonitoringSection(tab))
+    return { hub: 'monitoring', label: 'nav.monitoringSections', items: monitoringSections };
+  if (isInfrastructureSection(tab)) {
+    const items = offered(infrastructureSections);
+    if (items.length <= 1) return null;
+    return { hub: 'infrastructure', label: 'nav.infrastructureSections', items };
+  }
+  return null;
+}
 
 /** Router path of a destination. The map shares the Services path. */
 export function navPath(id: NavId): string {

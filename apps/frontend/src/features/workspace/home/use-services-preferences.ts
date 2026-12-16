@@ -17,6 +17,7 @@ export function useServicesPreferences() {
   const mobile = useIsMobile();
   const viewPrefs = useViewPreferences();
   const wide = useMinWidth(1280);
+  const extraWide = useMinWidth(1536);
   const { tags: tagMap, reload: reloadTags } = useTags();
   // The tag lives in the URL with the other filters, so a link opens the same cards.
   const [tagFilter, setTagParam] = useSearchParam('tag');
@@ -31,6 +32,7 @@ export function useServicesPreferences() {
     mobile,
     viewPrefs,
     wide,
+    extraWide,
     tagMap,
     reloadTags,
     tagFilter,

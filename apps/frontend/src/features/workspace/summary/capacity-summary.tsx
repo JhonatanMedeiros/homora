@@ -92,6 +92,9 @@ function CapacityRow({ item, error }: { item: Series; error: boolean }) {
 export function CapacitySummary({ onManage }: { onManage: () => void }) {
   const query = useApiQuery(capacity.list, undefined, { refetchInterval: 60_000 });
   const items = topCapacity(query.data?.series ?? []);
+  if (!query.isPending && !query.isError && items.length === 0) {
+    return <div data-homora="capacity-empty" />;
+  }
   return (
     <SummaryCard title={t('summaryWidgets.capacity')}>
       {query.isPending && !query.data ? (

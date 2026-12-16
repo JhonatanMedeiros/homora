@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@homora/ui/card';
 import { Link } from 'react-router';
 import { inventoryAssetRoutes, type InventoryOverview } from '@homora/contracts';
+import { SummaryStrip } from '@/components/summary-strip';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 import { formatDay, localToday } from './labels';
@@ -60,26 +61,30 @@ export function Overview() {
   const overview = useApiQuery(inventoryAssetRoutes.overview, { query: { today: localToday() } });
   return (
     <Loaded query={overview} failure={t('inventory.overview.loadError')}>
-      {(data) => (
-        <div className="flex flex-col gap-3">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {COUNTS.map((count) => (
-              <li key={count.key}>
-                <Card className="h-full py-0">
+      {(data) => {
+        const total = data.equipment + data.components + data.spares + data.archived;
+        const hasAttention = LISTS.some((list) => data[list.key].count > 0);
+        if (total === 0 && !hasAttention) return null;
+        return (
+          <div className="flex flex-col gap-3">
+            <SummaryStrip
+              items={COUNTS.map((count) => ({
+                label: t(count.label),
+                value: (
                   <Link
                     to={`${inventoryPath}?${count.filter}`}
-                    className={`flex min-h-11 flex-col rounded-xl p-4 hover:bg-muted/50 ${TOUCH_LINK}`}
+                    className="underline-offset-4 hover:underline"
                   >
-                    <span className="text-2xl">{data[count.key]}</span>
-                    <span className="text-sm text-muted-foreground">{t(count.label)}</span>
+                    {data[count.key]}
                   </Link>
-                </Card>
-              </li>
-            ))}
-          </ul>
-          <Attention data={data} />
-        </div>
-      )}
+                ),
+                tone: data[count.key] === 0 ? 'muted' : 'default',
+              }))}
+            />
+            <Attention data={data} />
+          </div>
+        );
+      }}
     </Loaded>
   );
 }

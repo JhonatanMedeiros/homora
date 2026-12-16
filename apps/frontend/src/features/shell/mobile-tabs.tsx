@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Ellipsis, Plus } from 'lucide-react';
-import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Separator } from '@homora/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
 import { FloatingNav, FloatingNavItem } from './floating-nav';
-import { moreNavItems, offered, primaryNavItems, type NavId } from './app-nav';
+import { moreNavGroups, moreNavItems, offered, primaryNavItems, type NavId } from './app-nav';
 import { t } from '@/i18n';
 
 type Props = {
@@ -16,7 +15,7 @@ type Props = {
   pending: number;
 };
 
-/** Bottom navigation on phones: the main sections plus "More", in a floating capsule. */
+/** Bottom navigation on phones: the main sections plus a grouped "More" sheet. */
 export function MobileTabs({ active, onNavigate, onNewService, pending }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = moreNavItems.some((item) => item.id === active);
@@ -52,26 +51,34 @@ export function MobileTabs({ active, onNavigate, onNewService, pending }: Props)
             <SheetTitle>{t('nav.moreSections')}</SheetTitle>
             <SheetDescription className="sr-only">{t('nav.moreSections')}</SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-0.5 px-3">
-            {offered(moreNavItems).map((item) => (
-              <Button
-                key={item.id}
-                type="button"
-                variant="ghost"
-                aria-current={active === item.id ? 'page' : undefined}
-                onClick={() => {
-                  setMoreOpen(false);
-                  onNavigate(item.id);
-                }}
-                className="h-13 w-full justify-start gap-3.5 px-3.5 text-base font-medium aria-[current=page]:text-accent-text [&_svg]:size-5.5"
-              >
-                <item.icon aria-hidden="true" />
-                {t(item.label)}
-                {item.id === 'agents' && pending > 0 && (
-                  <Badge className="ml-auto">{pending}</Badge>
-                )}
-              </Button>
-            ))}
+          <div className="flex flex-col gap-3 px-3">
+            {moreNavGroups.map((group) => {
+              const items = offered(group.items);
+              if (items.length === 0) return null;
+              return (
+                <div key={group.label} className="flex flex-col gap-0.5">
+                  <p className="px-3.5 pt-1 pb-0.5 font-mono text-xs text-muted-foreground">
+                    {t(group.label)}
+                  </p>
+                  {items.map((item) => (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      variant="ghost"
+                      aria-current={active === item.id ? 'page' : undefined}
+                      onClick={() => {
+                        setMoreOpen(false);
+                        onNavigate(item.id);
+                      }}
+                      className="h-12 w-full justify-start gap-3.5 px-3.5 text-base font-medium aria-[current=page]:bg-primary/14 aria-[current=page]:text-accent-text [&_svg]:size-5"
+                    >
+                      <item.icon aria-hidden="true" />
+                      {t(item.label)}
+                    </Button>
+                  ))}
+                </div>
+              );
+            })}
             <Separator className="my-1" />
             <Button
               type="button"
@@ -80,7 +87,7 @@ export function MobileTabs({ active, onNavigate, onNewService, pending }: Props)
                 setMoreOpen(false);
                 onNewService();
               }}
-              className="h-13 w-full justify-start gap-3.5 px-3.5 text-base font-semibold text-accent-text [&_svg]:size-5.5"
+              className="h-12 w-full justify-start gap-3.5 px-3.5 text-base font-semibold text-accent-text [&_svg]:size-5"
             >
               <Plus aria-hidden="true" />
               {t('nav.newService')}

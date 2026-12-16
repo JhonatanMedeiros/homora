@@ -214,7 +214,7 @@ export function seedDevelopmentFeatures(sqlite: DatabaseSync) {
     widget.run(
       page,
       defaultWidget.type,
-      'Clock',
+      '',
       JSON.stringify({
         ...defaultWidget.defaultConfig,
         hourFormat: '24h',

@@ -177,7 +177,7 @@ it('shows the provider outcome, attempt history, paged results and routing decis
       <AlertCenterPage />
     </MemoryRouter>,
   );
-  fireEvent.click(screen.getByRole('radio', { name: 'Deliveries' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Deliveries' }));
   expect(await screen.findByText('Service unavailable · Storage')).toBeTruthy();
   expect(screen.getByText('Accepted by provider')).toBeTruthy();
   expect(screen.getByText('Provider acceptance does not confirm final delivery.')).toBeTruthy();
@@ -188,16 +188,16 @@ it('shows the provider outcome, attempt history, paged results and routing decis
   expect(screen.getByText('Outcome unknown')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
   expect(await screen.findByText('Service unavailable · Storage')).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: 'Routing decisions' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Routing decisions' }));
   const item = (await screen.findByText('Service unavailable · Storage')).closest('li')!;
   expect(within(item).getByText('Routed')).toBeTruthy();
   expect(within(item).getByText('Critical')).toBeTruthy();
   expect(within(item).getByText(/Default routing/u)).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: 'Related notifications' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Related notifications' }));
   expect(screen.getByText(/Grouping does not establish a cause/u)).toBeTruthy();
   fireEvent.click(await screen.findByRole('button', { name: 'Show related events' }));
   expect(await screen.findByText(/Service unavailable · Storage/u)).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: 'Follow-ups' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Follow-ups' }));
   expect(await screen.findByText('Reminder · Storage')).toBeTruthy();
   expect(screen.getByText('Accepted by provider')).toBeTruthy();
 });

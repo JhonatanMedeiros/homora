@@ -14,14 +14,23 @@ export function useServicesScreen(props: ServicesScreenProps) {
   const base = useServicesBase(props);
   const { data, navigate, services, groupRows, pages, activePageId, mobile, view, setView } = base;
   const { arrange, setArrange, showDescriptions, setShowDescriptions, uptimeRange } = base;
-  const { setUptimeRange, problemsFirst, widgetRail, wide, sources, overview, statusFilter } = base;
+  const {
+    setUptimeRange,
+    problemsFirst,
+    widgetRail,
+    wide,
+    extraWide,
+    sources,
+    overview,
+    statusFilter,
+  } = base;
   const { favoritesOnly, organizing, setOrganizing, hostView, openForm, hostData } = base;
   const { cancelRename, setSuggestOpen, onPage, isDown, groups, statusCounts, impacts } = base;
   const { setConfirming } = base;
   // Wide Home: views and groups on the left, page widgets on the right.
   const railed = wide && !mobile && !hostView && services.length > 0;
-  // The right column shows the selected service; Organize needs the width for its rows.
-  const panelled = railed && !organizing;
+  // The right detail/widget column docks only on ultrawide viewports so 1280px keeps cards roomy.
+  const panelled = railed && extraWide && !organizing;
   const widgetsInRail = panelled && widgetRail;
   const details = useDetailsSelection(panelled);
   const selectedService = services.find((item) => item.id === details.selectedId) ?? null;
