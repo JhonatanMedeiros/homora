@@ -1,6 +1,6 @@
 import { OFFICIAL_THEMES, type AppearanceStudio, type ThemeSettings } from '@homora/shared';
 import { t, type MessageKey } from '@/i18n';
-import { OWN } from '../studio/studio-session';
+import { OWN } from '../studio/index';
 
 export type CatalogEntry = {
   /** `own` for the installation's own look. */

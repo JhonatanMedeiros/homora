@@ -11,7 +11,7 @@ import {
 import { Label } from '@homora/ui/label';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
-import { OWN } from '../studio/studio-session';
+import { OWN } from '../studio/index';
 import type { CatalogEntry } from './catalog-entries';
 
 type Props = {

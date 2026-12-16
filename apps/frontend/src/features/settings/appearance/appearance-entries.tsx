@@ -1,6 +1,6 @@
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { IconLibraryEntry } from '@/features/catalog/icons/index';
-import { StudioEntry } from '../studio/studio-entry';
+import { StudioEntry } from '../studio/index';
 import { WallpaperEntry } from '../wallpapers/index';
 
 /** The wider editors of the appearance: the Theme Studio, wallpapers and icons. */

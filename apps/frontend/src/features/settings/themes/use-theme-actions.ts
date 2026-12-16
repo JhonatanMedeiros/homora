@@ -1,6 +1,6 @@
 import type { ThemeSettings } from '@homora/shared';
-import { OWN } from '../studio/studio-session';
-import type { Studio } from '../studio/use-studio';
+import { OWN } from '../studio/index';
+import type { Studio } from '../studio/index';
 import { newThemeId, type CatalogEntry } from './catalog-entries';
 
 /** The catalog's writes. They take effect at once and keep the draft of whatever else is open. */
