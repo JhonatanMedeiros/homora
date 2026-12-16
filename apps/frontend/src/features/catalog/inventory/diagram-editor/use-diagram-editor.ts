@@ -2,13 +2,7 @@ import { useEffect, useReducer } from 'react';
 import { inventoryDiagramRoutes, type Diagram, type DiagramNode } from '@homora/contracts';
 import { api } from '@/lib/api-client';
 import { t } from '@/i18n/index';
-import {
-  editDrawing,
-  inputOf,
-  openDrawing,
-  type Change,
-  type Drawing,
-} from '../diagram-editor/index';
+import { editDrawing, inputOf, openDrawing, type Change, type Drawing } from './diagram-model';
 import { useInventoryAction } from '../use-inventory';
 
 /** What the server knows now about the references, shown over the drawing being edited. */

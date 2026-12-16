@@ -3,8 +3,8 @@ import { inventoryDiagramRoutes } from '@homora/contracts';
 import { PageHeader } from '@/components/page-header';
 import { useApiQuery } from '@/lib/server-state';
 import { BackLink } from '../back-link';
-import { RemoveDiagram } from '../diagram-editor/index';
-import { DiagramEditor } from '../diagram-editor/index';
+import { RemoveDiagram } from './diagram-actions';
+import { DiagramEditor } from './diagram-editor';
 import { diagramsPath } from '../paths';
 import { Loaded } from '../section';
 

@@ -8,7 +8,7 @@ import { moveNode, removeNode } from './diagram-model';
 import { DiagramOutline } from '../diagram-views/index';
 import { DiagramStatus } from '../diagram-views/index';
 import { useViewBox } from '../diagram-views/index';
-import { useDiagramEditor } from '../diagram-views/index';
+import { useDiagramEditor } from './use-diagram-editor';
 
 export function DiagramEditor({ diagram }: { diagram: Diagram }) {
   const editing = useDiagramEditor(diagram);

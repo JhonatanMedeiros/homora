@@ -3,14 +3,8 @@ import { Link } from 'react-router';
 import type { DiagramNode } from '@homora/contracts';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n/index';
-import {
-  addEdge,
-  removeNode,
-  resizeNode,
-  type Change,
-  type Drawing,
-} from '../diagram-editor/index';
-import { nodeTitle } from './diagram-text';
+import { addEdge, removeNode, resizeNode, type Change, type Drawing } from './diagram-model';
+import { nodeTitle } from '../diagram-views/index';
 import { assetPath } from '../paths';
 import { TOUCH_LINK } from '../link-class';
 

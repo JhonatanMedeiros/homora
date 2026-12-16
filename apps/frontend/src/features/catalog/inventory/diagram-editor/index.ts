@@ -6,3 +6,7 @@ export * from './diagram-editor';
 export * from './diagram-inspector';
 export * from './diagram-lines';
 export * from './diagram-model';
+export * from './diagram-node-controls';
+export * from './diagram-screen';
+export * from './diagrams-view';
+export * from './use-diagram-editor';

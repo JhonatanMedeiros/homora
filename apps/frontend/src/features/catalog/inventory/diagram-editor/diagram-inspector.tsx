@@ -7,7 +7,7 @@ import type { DiagramNode } from '@homora/contracts';
 import { t } from '@/i18n/index';
 import type { Selection } from './diagram-canvas';
 import { removeEdge, relabelEdge, relabelNode, type Change, type Drawing } from './diagram-model';
-import { NodeControls } from '../diagram-views/index';
+import { NodeControls } from './diagram-node-controls';
 import { nodeTitle } from '../diagram-views/index';
 
 type Props = {

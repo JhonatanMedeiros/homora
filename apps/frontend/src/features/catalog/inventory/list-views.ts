@@ -1,5 +1,5 @@
 import { CategoriesView } from './categories/index';
-import { DiagramsView } from './diagram-views/index';
+import { DiagramsView } from './diagram-editor/index';
 import { EnergyView } from './energy/index';
 import { InventoryHome } from './home';
 import { LocationsView } from './locations/index';

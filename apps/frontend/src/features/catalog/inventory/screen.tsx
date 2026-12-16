@@ -1,6 +1,6 @@
 import type { NavigateFunction, Params } from 'react-router';
 import { AssetScreen } from './assets/index';
-import { DiagramScreen } from './diagram-views/index';
+import { DiagramScreen } from './diagram-editor/index';
 import { EditAssetScreen } from './assets/index';
 import { ImportScreen } from './importing/index';
 import { LabelsScreen } from './labels-ui/index';

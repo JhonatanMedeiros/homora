@@ -3,7 +3,7 @@ import { inventoryDiagramRoutes } from '@homora/contracts';
 import { EmptyNote } from '@/components/empty-note';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n/index';
-import { AddDiagram } from '../diagram-editor/index';
+import { AddDiagram } from './diagram-actions';
 import { diagramPath } from '../paths';
 import { Loaded, Section } from '../section';
 import { TOUCH_LINK } from '../link-class';
