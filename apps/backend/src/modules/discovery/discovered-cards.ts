@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { parseDocker } from './labels.js';
@@ -76,9 +77,11 @@ async function resolveCards(
 /** Several discovered containers become cards through one human review, all or nothing. */
 export function registerMcpDiscoveredCardsTool(server: McpServer, context: Context) {
   const { authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_discovered_cards',
     {
+      scopes: ['discovery:read', 'proposals:create'],
       title: 'Propose discovered cards',
       description:
         'Proposes up to 20 cards from Docker suggestions in one review. Give id alone for the local Docker scan, or sourceId and inventoryVersion for a push source, as listed by list_discovery_suggestions and list_docker_push_suggestions. If any item no longer matches, nothing is proposed.',

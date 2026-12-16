@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { runbookContentInputSchema } from '@homora/contracts';
@@ -32,9 +33,11 @@ function registerReadTools(server: McpServer, context: Context) {
       return failed(error);
     }
   };
-  server.registerTool(
+  registerMcpTool(
+    server,
     'search_knowledge',
     {
+      scopes: ['knowledge:read'],
       description: `Searches recorded solutions and runbooks, a page at a time.${UNTRUSTED}`,
       inputSchema: {
         query: z.string().max(KNOWLEDGE_LIMITS.search).optional(),
@@ -54,27 +57,33 @@ function registerReadTools(server: McpServer, context: Context) {
     },
     (input) => read((incidents) => views.search(input, incidents)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_knowledge_resolution',
     {
+      scopes: ['knowledge:read'],
       description: `One recorded solution by id.${UNTRUSTED}`,
       inputSchema: { id },
       annotations: reads,
     },
     (input) => read((incidents) => views.resolution(input.id, incidents)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_runbook',
     {
+      scopes: ['knowledge:read'],
       description: `One runbook with its current version, or an older revision, and its history.${UNTRUSTED}`,
       inputSchema: { id, revision: id.optional() },
       annotations: reads,
     },
     (input) => read(() => views.runbook(input.id, input.revision)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_runbook_runs',
     {
+      scopes: ['knowledge:read'],
       description: `The checklist runs of a runbook with their private notes, newest first.${UNTRUSTED}`,
       inputSchema: {
         runbookId: id,
@@ -87,18 +96,22 @@ function registerReadTools(server: McpServer, context: Context) {
     },
     (input) => read((incidents) => views.runs(input.runbookId, input.cursor, incidents)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_similar_incidents',
     {
+      scopes: ['knowledge:read', 'incidents:read'],
       description: `Documented earlier incidents sharing recorded facts with this one; a match is not a diagnosis.${UNTRUSTED}`,
       inputSchema: { incidentId: id },
       annotations: reads,
     },
     (input) => read(() => views.similar(input.incidentId), true),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_knowledge_insights',
     {
+      scopes: ['knowledge:read', 'incidents:read'],
       description: `Documentation coverage, recurring failures, run outcomes and durations over ${INSIGHT_WINDOWS.join(', ')} days.${UNTRUSTED}`,
       inputSchema: {
         days: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional(),
@@ -117,9 +130,11 @@ const refused = (error: KnowledgeError) => ({
 
 function registerProposalTool(server: McpServer, context: Context) {
   const { authorize, unauthorized, failed, result, proposalService } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_runbook',
     {
+      scopes: ['knowledge:propose'],
       description:
         'Proposes a new runbook (op "create") or a new revision (op "revise", with runbookId and the version from get_runbook as baseVersion) for a person to review. Nothing changes until approved, and nothing is ever executed.',
       inputSchema: {

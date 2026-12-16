@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { monitoringCoverage } from './coverage.js';
@@ -26,9 +27,11 @@ export function registerMcpMonitoringReadTools(server: McpServer, context: Conte
 
 function registerOperationalSummary(server: McpServer, context: Context) {
   const { database: db, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_operational_summary',
     {
+      scopes: ['incidents:read'],
       description:
         'Incidents opened and recovered in the last 24 hours or 7 days, with counts per monitor. Never claims complete coverage.',
       inputSchema: { range: z.enum(['24h', '7d']).optional() },
@@ -47,9 +50,11 @@ function registerOperationalSummary(server: McpServer, context: Context) {
 
 function registerCoverage(server: McpServer, context: Context) {
   const { database: db, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_monitoring_coverage',
     {
+      scopes: ['services:read'],
       description:
         'Monitors whose state cannot be trusted right now: no target, stale, unknown, blocked destination or in maintenance. Use it to find what needs a check.',
       annotations: readOnly,
@@ -103,9 +108,11 @@ function insightsOf(db: Context['database'], serviceId: number, range: '24h' | '
 
 function registerInsights(server: McpServer, context: Context) {
   const { database: db, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_service_insights',
     {
+      scopes: ['services:read'],
       description:
         'Availability, latency percentiles, failure reasons, current failing streak and alert thresholds of one service or probe for 24h, 7d or 30d.',
       inputSchema: {
@@ -129,9 +136,11 @@ function registerInsights(server: McpServer, context: Context) {
 
 function registerAcknowledgements(server: McpServer, context: Context) {
   const { database: db, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_acknowledgements',
     {
+      scopes: ['incidents:read'],
       description:
         'Monitors whose alert a person acknowledged or muted, with the incident and mute end (epoch milliseconds).',
       annotations: readOnly,

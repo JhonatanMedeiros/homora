@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { ASSET_KINDS, ASSET_LIFECYCLES, INVENTORY_LIMITS } from '@homora/shared';
@@ -61,9 +62,11 @@ function registerReadTools(server: McpServer, context: Context) {
       return error instanceof InventoryError ? refused(error) : failed(error);
     }
   };
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_inventory',
     {
+      scopes: ['inventory:read'],
       description: `Equipment and components of the physical inventory, a page at a time. The query matches name, manufacturer and model only.${UNTRUSTED}`,
       inputSchema: {
         query: z.string().max(INVENTORY_LIMITS.search).optional(),
@@ -76,18 +79,25 @@ function registerReadTools(server: McpServer, context: Context) {
     },
     (input) => read(() => views.list(input)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_inventory_item',
     {
+      scopes: ['inventory:read'],
       description: `One record by reference, with what it is installed in and its parts.${UNTRUSTED}`,
       inputSchema: { ref },
       annotations: reads,
     },
     (input) => read(() => views.get(input.ref)),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_inventory_categories',
-    { description: `Categories to propose records in.${UNTRUSTED}`, annotations: reads },
+    {
+      scopes: ['inventory:read'],
+      description: `Categories to propose records in.${UNTRUSTED}`,
+      annotations: reads,
+    },
     () => read(views.categories),
   );
 }
@@ -105,9 +115,11 @@ function mayPropose(context: Context, author: string, change: InventoryChange) {
 
 function registerProposalTool(server: McpServer, context: Context) {
   const { authorize, unauthorized, failed, result, proposalService } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_inventory_change',
     {
+      scopes: ['inventory:propose'],
       description:
         'Proposes, for a person to review, a new record (op "create"), new basic fields of one (op "update", with assetUid) or a link to a monitor (op "link-monitor", with assetUid, monitorId and primary). Nothing changes until approved; nothing is deleted or imported in bulk.',
       inputSchema: {

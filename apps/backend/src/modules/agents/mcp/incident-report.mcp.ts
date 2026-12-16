@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
@@ -15,9 +16,11 @@ export function registerMcpIncidentReportTool(
     result,
   }: Pick<McpToolContext, 'proposalService' | 'authorize' | 'unauthorized' | 'failed' | 'result'>,
 ) {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_incident_report',
     {
+      scopes: ['incidents:report'],
       description:
         "Proposes opening an incident by hand on a card or probe, with its first note, for something the checks do not see (an ISP outage, planned work running long). Once approved it notifies the configured channels, like a person's report. One reported incident may be open per monitor. Private unless isPublic is true, which needs public-status:propose.",
       // Advertised flat; managed-proposals.ts re-validates (trimming, control characters) on every call.
