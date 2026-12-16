@@ -51,7 +51,7 @@ desatualizadas ou expiradas precisam ser refeitas e revisadas novamente.
 
 ![Revisão de uma proposta](../../screenshots/proposal-review.png)
 
-O MCP oferece transporte local por `stdio` e HTTP sem estado. Ambos autenticam o token do agente e não dependem da sessão web. O processo `stdio` acessa diretamente o banco e o cofre; use-o somente com um cliente e usuário de sistema confiáveis. Para acesso por outro dispositivo, siga a configuração HTTPS de rede privada em [instalação e atualizações](deployment.md).
+O MCP oferece transporte local por `stdio` e HTTP sem estado. Ambos autenticam o token do agente e não dependem da sessão web. O processo `stdio` acessa diretamente o banco e o cofre; use-o somente com um cliente e usuário de sistema confiáveis. Para acesso por outro dispositivo, siga a configuração HTTPS de rede privada em [instalação e atualizações](deployment.md). Para um cliente com contexto pequeno, use `/mcp?tools=compact` no HTTP ou `HOMORA_MCP_TOOLS=compact` no `stdio` (veja [lista compacta](#lista-compacta-de-ferramentas)); qualquer outro valor de `HOMORA_MCP_TOOLS` impede o processo de iniciar, e outro valor de `tools` recebe `invalid-query`.
 
 Um lote (`propose_batch`) é tudo ou nada: os itens são validados em ordem, então é possível mover grupos para uma página junto com seus widgets. Se um item for inválido, o lote inteiro é rejeitado, nada é alterado e o erro indica o item (`items[n]`), o tipo e o motivo.
 
@@ -98,13 +98,28 @@ valores dos campos.
 
 ## Ferramentas visíveis por escopo
 
-`tools/list` devolve só as ferramentas que os escopos do token permitem. Um token só com `services:read` não vê nenhuma
+`tools/list` devolve só as ferramentas que os escopos do token permitem, a menos que a [lista compacta](#lista-compacta-de-ferramentas) esteja ativa. Um token só com `services:read` não vê nenhuma
 `propose_*`; um token com todos os escopos vê todas, como antes. Uma ferramenta que exige vários escopos aparece só
 quando o token tem todos eles; uma que aceita qualquer escopo de proposta (como `list_proposals`) aparece quando o token
 tem um deles. A lista é montada a cada pedido, então uma revogação ou rotação deixa de mostrar o que o token não tem mais
 já na chamada seguinte. Chamar por nome uma ferramenta que o token não pode usar continua recebendo a mesma recusa, pois
 cada ferramenta confere seus escopos novamente. `get_homora_capabilities` informa as mesmas ferramentas, com os escopos
 exigidos por cada uma e se ela está disponível. Veja a [ADR 0058](../../decisions/0058-token-scoped-tool-listing.md).
+
+### Lista compacta de ferramentas
+
+Alguns clientes funcionam melhor com uma lista curta. No modo compacto (`/mcp?tools=compact` no HTTP, `HOMORA_MCP_TOOLS=compact`
+no `stdio`), `tools/list` devolve só duas ferramentas:
+
+- `find_tools` recebe um `query` opcional. Com `query`, devolve cada ferramenta que o token pode chamar cujo nome, título ou
+  descrição contém todas as palavras da busca, com título, tipo (`read` ou `propose`) e esquema de entrada. Sem `query`,
+  devolve nome e título de todas as ferramentas que o token pode chamar.
+- `call_tool` recebe `name` e `arguments` e executa a ferramenta exatamente como uma chamada direta: a mesma validação,
+  simulação e link de revisão, as mesmas linhas de auditoria e as mesmas recusas. Um token sem permissão para a ferramenta
+  recebe a mesma recusa de uma chamada direta. Nome desconhecido responde `Tool <nome> not found`.
+
+Os escopos, as regras de aprovação e as ferramentas não mudam; só a lista muda. Recursos e prompts são iguais nos dois modos.
+Um cliente que já conhece o nome de uma ferramenta ainda pode chamá-la diretamente.
 
 ## Conhecimento e procedimentos
 

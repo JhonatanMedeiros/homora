@@ -79,6 +79,8 @@ Point a compatible client at `http://localhost:8080/mcp` (in development, `http:
 
 - Every request is authenticated, so revocation and rotation take effect immediately.
 - The endpoint accepts the origins in `HOMORA_ALLOWED_ORIGINS` and limits requests per client.
+- For a client with a small context, use `http://localhost:8080/mcp?tools=compact` to see the [compact tool list](#compact-tool-list)
+  instead of every tool the token may call. Any other `tools` value is refused with `invalid-query`.
 - For another machine, use the private-network HTTPS reverse proxy. Do not expose Homora publicly.
 
 ### stdio
@@ -90,6 +92,8 @@ over stdio, and pass the one-time token as `HOMORA_AGENT_TOKEN`.
   `data/homora.sqlite`). A different database is a different instance; with Docker, use the same volume.
 - The process needs the matching `.key` file.
 - Start the backend at least once before relying on stdio for Proxmox data, so a legacy configuration is migrated.
+- Set `HOMORA_MCP_TOOLS=compact` for the [compact tool list](#compact-tool-list). Any other value stops the
+  process at start-up; leave it unset for the default list.
 
 The stdio process reads the local database and vault directly. Neither transport uses the web session, so use a trusted
 client and system user and grant minimum scopes. There are no infrastructure actions or integration writes.
@@ -132,13 +136,28 @@ Existing tokens do not gain new scopes automatically.
 
 ### What an agent sees
 
-`tools/list` returns only the tools the token's scopes allow. A token with only `services:read` sees no `propose_*`
+`tools/list` returns only the tools the token's scopes allow, unless the [compact tool list](#compact-tool-list) is on. A token with only `services:read` sees no `propose_*`
 tool; a token with every scope sees all of them, as before. A tool that needs several scopes is listed only when the
 token holds all of them. A tool open to any proposal scope (such as `list_proposals`) is listed when the token holds
 one. The list is built on each request, so a revoked or rotated token stops seeing what it no longer holds on its next
 call. Calling a tool the token cannot use by name still gets the same refusal, because every tool checks its scopes
 again. `get_homora_capabilities` reports the same tools, with the scopes each one needs and whether it is available.
 See [ADR 0058](../decisions/0058-token-scoped-tool-listing.md).
+
+### Compact tool list
+
+Some clients work better with a short list. In compact mode (`/mcp?tools=compact` over HTTP, `HOMORA_MCP_TOOLS=compact`
+over stdio), `tools/list` returns only two tools:
+
+- `find_tools` takes an optional `query`. With a query, it returns each tool the token may call whose name, title or
+  description contains every word of the query, with its title, kind (`read` or `propose`) and input schema. Without a
+  query, it returns the name and title of every tool the token may call.
+- `call_tool` takes a `name` and `arguments`, and runs that tool exactly as a direct call would: the same validation,
+  dry run and review URL, the same audit rows and the same refusals. A token that may not use the tool gets the same
+  refusal as a direct call. An unknown name answers `Tool <name> not found`.
+
+The scopes, the approval rules and the tools themselves do not change; only the list does. Resources and prompts are
+the same in both modes. A client that already knows a tool's name can still call it directly.
 
 ### Knowledge and runbooks
 
