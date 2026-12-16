@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { FileField } from '@homora/ui/file-field';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import type { ConnectionFormState } from './connection-model';
 
 /** The certificate authority a connection trusts, kept out of the way until it is needed. */

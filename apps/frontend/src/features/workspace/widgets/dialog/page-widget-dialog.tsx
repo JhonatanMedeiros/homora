@@ -6,7 +6,7 @@ import { WidgetDialogPreview } from './widget-dialog-preview';
 import { WidgetFields } from './widget-dialog-fields';
 import { WidgetHost } from '../widget-host';
 import { getWidgetUI } from '@/lib/widget-ui';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { Connection } from '@/features/integrations/connections/index';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t, tOr } from '@/i18n/index';
 import { resolveWidget } from '@homora/integrations';

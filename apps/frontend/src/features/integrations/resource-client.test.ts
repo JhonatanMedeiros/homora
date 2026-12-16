@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { widgetStats } from './connection-model';
+import { widgetStats } from './connections/connection-model';
 import {
   parseInventory,
   parseLinks,

@@ -1,7 +1,7 @@
 import { Button } from '@homora/ui/button';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { hasInventoryDomain } from '@homora/integrations';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { ConnectionDetail } from './connection-detail';
 import { ConnectionForm } from './connection-form';
 import { ConnectionPicker } from './connection-picker';

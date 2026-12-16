@@ -14,7 +14,7 @@ import {
 import { integrationDefinition, resolveWidget } from '@homora/integrations';
 import type { WidgetCategory, WidgetUI } from '@homora/widgets/ui';
 import { listWidgetUI } from '@/lib/widget-ui';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { Connection } from '@/features/integrations/connections/index';
 import { t, tOr } from '@/i18n/index';
 
 import { ConnectionLogo, GalleryOption } from './widget-gallery-options';

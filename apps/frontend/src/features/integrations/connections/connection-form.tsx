@@ -12,9 +12,9 @@ import {
   urlField,
   type ConnectionFormState,
 } from './connection-model';
-import { t, tOr } from '@/i18n';
+import { t, tOr } from '@/i18n/index';
 import { ConnectionAdvancedFields } from './connection-advanced-fields';
-import { NodePicker } from './node-picker';
+import { NodePicker } from '../node-picker';
 
 type Props = {
   form: ConnectionFormState;

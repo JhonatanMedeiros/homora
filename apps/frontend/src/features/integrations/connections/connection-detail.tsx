@@ -1,9 +1,9 @@
 import { Spinner } from '@homora/ui/spinner';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
-import { formatAgo, formatDateTime, t } from '@/i18n';
+import { formatAgo, formatDateTime, t } from '@/i18n/index';
 import { hasInventoryDomain } from '@homora/integrations';
-import { HealthLight } from './health-light';
+import { HealthLight } from '../health-light';
 import { describeData, healthOf, hostOf, reasonKey, type Connection } from './connection-model';
 
 type Props = {

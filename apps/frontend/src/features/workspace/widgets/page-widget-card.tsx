@@ -8,7 +8,7 @@ import { useWidgetMonitoring } from './readings/index';
 import { getWidgetUI } from '@/lib/widget-ui';
 import type { WidgetDraft } from './dialog/index';
 import type { PageWidget } from './readings/index';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { Connection } from '@/features/integrations/connections/index';
 import type { CardWidgetState } from './use-card-widgets';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t, tOr } from '@/i18n';

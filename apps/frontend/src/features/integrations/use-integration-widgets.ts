@@ -4,7 +4,7 @@ import {
   connectionCall,
   type Connection,
   type IntegrationWidget,
-} from '@/features/integrations/connection-model';
+} from '@/features/integrations/connections/index';
 import { integrations, services } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api } from '@/lib/api-client';

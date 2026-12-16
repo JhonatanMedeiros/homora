@@ -1,7 +1,7 @@
 import type { Service } from '@homora/shared';
 import { resourceLinks, services } from '@homora/contracts';
 import type { ResourceType } from '@homora/integrations';
-import { connectionCall } from './connection-model';
+import { connectionCall } from './connections/index';
 import { api } from '@/lib/api-client';
 
 export type LinkTarget = {

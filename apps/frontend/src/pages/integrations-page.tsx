@@ -1,10 +1,10 @@
 import { PageHeader } from '@/components/page-header';
 import { Discovery } from '@/features/catalog/discovery/discovery';
-import { Connections } from '@/features/integrations/connections';
+import { Connections } from '@/features/integrations/connections/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 import { useLocation } from 'react-router';
-import { connectionDraft } from '@/features/integrations/connection-model';
+import { connectionDraft } from '@/features/integrations/connections/index';
 
 export function IntegrationsPage({ onImported }: { onImported: () => void | Promise<void> }) {
   const location = useLocation();

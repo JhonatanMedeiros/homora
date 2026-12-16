@@ -1,6 +1,6 @@
 import { getWidget } from '@homora/widgets/registry';
 import type { Connection, PageWidget } from '@homora/contracts';
-import { widgetStats } from '@/features/integrations/connection-model';
+import { widgetStats } from '@/features/integrations/connections/index';
 import { readConnection } from '@/lib/connection-reading';
 import type { CardWidgetState } from '../use-card-widgets';
 import { getWidgetUI } from '@/lib/widget-ui';

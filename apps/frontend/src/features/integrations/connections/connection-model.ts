@@ -1,5 +1,5 @@
 import { hostOf, isRecord, parseHttpUrl } from '@homora/utils';
-import { t, tOr, type MessageKey } from '@/i18n';
+import { t, tOr, type MessageKey } from '@/i18n/index';
 import { explained } from '@/lib/api-client';
 import { createWidgetRenderer } from '@homora/integrations/frontend/catalog';
 import {

@@ -1,6 +1,6 @@
 import { integrationWidgetDefinition } from '@homora/integrations';
 import { supportsSource } from '@homora/widgets';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { Connection } from '@/features/integrations/connections/index';
 
 type Source = Parameters<typeof supportsSource>[0];
 

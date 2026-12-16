@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { TopBar } from './top-bar';
-import { widgetStats } from '@/features/integrations/connection-model';
+import { widgetStats } from '@/features/integrations/connections/connection-model';
 import { connection } from '@/test-api-responses';
 
 afterEach(() => {

@@ -6,7 +6,7 @@ import { Input } from '@homora/ui/input';
 import { ScrollArea } from '@homora/ui/scroll-area';
 import { ConnectionMark } from './connection-mark';
 import { labels, type Kind } from './connection-model';
-import { t, tOr } from '@/i18n';
+import { t, tOr } from '@/i18n/index';
 import { integrationDefinitions } from '@homora/integrations';
 
 type Props = {

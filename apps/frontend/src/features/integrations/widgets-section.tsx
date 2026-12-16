@@ -9,14 +9,14 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@homora/ui/item';
-import { ConnectionMark } from './connection-mark';
+import { ConnectionMark } from './connections/index';
 import { RowMenu } from './row-menu';
 import {
   describeData,
   widgetLabels,
   type Connection,
   type IntegrationWidget,
-} from './connection-model';
+} from './connections/index';
 import { EmptyNote } from '@/components/empty-note';
 import { t } from '@/i18n';
 

@@ -1,14 +1,14 @@
 import { Tabs, TabsContent } from '@homora/ui/tabs';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ConnectionDialog } from './connection-dialog';
 import type { ConnectionFormState } from './connection-model';
 import { ConnectionsList, ConnectionsTabBar, RemoveWidgetDialog } from './connections-parts';
 import { ConnectionsSummary } from './connections-summary';
-import { ResourceInventoryPanel } from './resource-inventory';
+import { ResourceInventoryPanel } from '../resource-inventory';
 import { useConnectionsPage } from './use-connections-page';
-import { WidgetDialog } from './widget-dialog';
-import { WidgetsSection } from './widgets-section';
+import { WidgetDialog } from '../widget-dialog';
+import { WidgetsSection } from '../widgets-section';
 
 export function Connections({ initialDraft }: { initialDraft?: ConnectionFormState | null } = {}) {
   const playground = isPlaygroundMode();

@@ -1,6 +1,6 @@
 import { StatusLight } from '@/components/status-light';
 import { t } from '@/i18n';
-import type { Health } from './connection-model';
+import type { Health } from './connections/index';
 
 const STATE = { ok: 'available', failed: 'unavailable', untested: 'unknown' } as const;
 

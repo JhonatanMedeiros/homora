@@ -5,7 +5,7 @@ import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n';
-import type { Connection } from './connection-model';
+import type { Connection } from './connections/index';
 import type { WidgetFormState } from '@/features/integrations/use-integration-widgets';
 
 type Props = {

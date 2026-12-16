@@ -10,7 +10,7 @@ import { api } from '@/lib/api-client';
 
 const hasSystemTelemetry = (type: string) =>
   supportsSource(systemTelemetryWidget.source, integrationTelemetrySource(type));
-import { widgetStats, type WidgetStat } from '@/features/integrations/connection-model';
+import { widgetStats, type WidgetStat } from '@/features/integrations/connections/index';
 
 export type SystemStats =
   | { status: 'loading' }

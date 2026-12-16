@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Card } from '@homora/ui/card';
-import { formatAgo, t } from '@/i18n';
+import { formatAgo, t } from '@/i18n/index';
 import { cn } from '@homora/ui/lib/utils';
 import { ConnectionMark } from './connection-mark';
-import { HealthLight } from './health-light';
+import { HealthLight } from '../health-light';
 import { healthOf, hostOf, labels, reasonKey, type Connection } from './connection-model';
 
 /** One connection. The whole card opens its details; the name is the control that carries it. */

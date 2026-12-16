@@ -5,7 +5,7 @@ import { WidgetGallery } from './widget-gallery';
 import { listWidgetUI } from '@/lib/widget-ui';
 import { WidgetHost } from '../widget-host';
 import { setLocale } from '@/i18n/index';
-import type { Connection } from '@/features/integrations/connection-model';
+import type { Connection } from '@/features/integrations/connections/connection-model';
 
 const sampleConnections: Connection[] = [
   {

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '@/App';
-import { widgetStats } from '@/features/integrations/connection-model';
+import { widgetStats } from '@/features/integrations/connections/connection-model';
 import { authStatus } from '@/test-api-responses';
 
 // The cards live in the Services view.

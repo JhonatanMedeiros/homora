@@ -13,7 +13,7 @@ import { Button } from '@homora/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@homora/ui/empty';
 import { TabsList, TabsTrigger } from '@homora/ui/tabs';
 import { CardGridSkeleton } from '@/components/skeletons';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ConnectionCard } from './connection-card';
 import type { Connection } from './connection-model';

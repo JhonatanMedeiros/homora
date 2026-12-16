@@ -2,7 +2,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { formatDateTime, t } from '@/i18n';
-import type { Connection } from './connection-model';
+import type { Connection } from './connections/index';
 import { ResourceDiscovery } from './resource-discovery';
 import { ResourceFilters } from './resource-filters';
 import { ResourceInventoryState } from './resource-inventory-state';
