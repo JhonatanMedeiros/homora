@@ -18,7 +18,7 @@ const input = {
 afterEach(() => vi.restoreAllMocks());
 
 it('records measurement events without broadcasting by default and delivers an explicitly routed incident and recovery', async () => {
-  const { createAlertRoutingStore } = await import('./alert-routing-store.js');
+  const { createAlertRoutingStore } = await import('./routing/alert-routing-store.js');
   const dir = mkdtempSync(join(tmpdir(), 'homora-measurement-routing-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);
@@ -63,7 +63,7 @@ it('records measurement events without broadcasting by default and delivers an e
 });
 
 async function checkAgentSilence(stillOpen: boolean) {
-  const { createAlertControlsStore } = await import('./alert-controls-store.js');
+  const { createAlertControlsStore } = await import('./controls/alert-controls-store.js');
   const dir = mkdtempSync(join(tmpdir(), 'homora-agent-silence-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);

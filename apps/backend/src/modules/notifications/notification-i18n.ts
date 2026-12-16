@@ -3,7 +3,7 @@ import { createInstance } from 'i18next';
 import type { Locale } from '@homora/i18n';
 import { notificationEnglish, notificationPortuguese } from '@homora/i18n/notifications';
 import type { NotificationEvent, TransportNotificationEvent } from './notification-transitions.js';
-import type { AlertGroupSummary } from './alert-group-summary.js';
+import type { AlertGroupSummary } from './groups/index.js';
 
 const i18n = createInstance();
 void i18n.init({

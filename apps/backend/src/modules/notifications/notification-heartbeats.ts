@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { eq } from 'drizzle-orm';
 import { monitors, syncDatabase } from '@homora/db';
 import type { IncidentTransition } from '../monitoring/index.js';
-import type { createNotificationDelivery } from './notification-delivery.js';
+import type { createNotificationDelivery } from './transport/index.js';
 
 /** Deliver a judged heartbeat transition without feeding it through the probe tracker. */
 export function createHeartbeatAnnouncement(

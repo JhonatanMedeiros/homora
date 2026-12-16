@@ -1,4 +1,4 @@
-import type { NotificationChannel } from './notification-channels.js';
+import type { NotificationChannel } from './channels/index.js';
 import type {
   CapacityNotificationEvent,
   TransportNotificationEvent,
