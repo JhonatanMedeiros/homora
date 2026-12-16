@@ -15,7 +15,7 @@ import {
   type Appearance,
   type ThemeName,
 } from '@homora/shared';
-import { imageUrl } from '../backgrounds/index';
+import { imageUrl } from '../background-url';
 
 /** CSS custom properties consumed by the frontend appearance stylesheet. */
 export type AppearanceTokens = {

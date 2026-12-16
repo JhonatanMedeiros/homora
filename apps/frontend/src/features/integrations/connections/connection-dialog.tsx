@@ -6,7 +6,7 @@ import { ConnectionDetail } from './connection-detail';
 import { ConnectionForm } from './connection-form';
 import { ConnectionPicker } from './connection-picker';
 import { hostOf, labels, newForm as newFormOf, type Connection } from './connection-model';
-import type { useConnectionsPage } from './use-connections-page';
+import type { useConnectionsPage } from '../use-connections-page';
 
 type State = ReturnType<typeof useConnectionsPage>;
 

@@ -3,7 +3,7 @@ import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { FormError } from '@/components/form-error';
 import { t } from '@/i18n/index';
-import type { DiagramEditing } from './use-diagram-editor';
+import type { DiagramEditing } from '../diagram-editor/index';
 
 /** Whether the drawing is stored, and what to do when somebody else stored theirs first. */
 export function DiagramStatus({ editing }: { editing: DiagramEditing }) {

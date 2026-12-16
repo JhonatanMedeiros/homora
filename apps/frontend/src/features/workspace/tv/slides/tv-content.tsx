@@ -6,7 +6,7 @@ import { TvScreen } from '../screens/index';
 import type { Change } from '../scheduling/index';
 import { slideTitle } from './slide-title';
 import { TvSlide } from './tv-slide';
-import type { TvIncidentsNow } from '../data/index';
+import type { TvIncidentsNow } from '../use-incidents';
 import type { usePlayback } from '../playback/index';
 import type { TvPresentation } from '../use-tv-view';
 

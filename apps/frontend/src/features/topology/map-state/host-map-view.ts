@@ -1,6 +1,6 @@
 import type { Service } from '@homora/shared';
 import { dependsOn, upstreamChain, usedBy } from '@/features/topology/dependencies';
-import { type TileNote } from '@/features/topology/map-layout/index';
+import { type TileNote } from '@/features/topology/map-editing/index';
 import { hostOf } from '@/lib/services';
 import { isProblem, nodeSummary } from '@/features/topology/host-health';
 import { t } from '@/i18n/index';

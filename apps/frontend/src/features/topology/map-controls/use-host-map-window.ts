@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { PANEL_WIDTH } from '../map-panels/index';
-import type { HostMapSelection } from '../map-layout/index';
+import type { HostMapSelection } from '../map-editing/index';
 import type { useHostMapViewport } from './use-host-map-viewport';
 
 type Viewport = ReturnType<typeof useHostMapViewport>;

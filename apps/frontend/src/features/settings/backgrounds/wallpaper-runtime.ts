@@ -14,7 +14,7 @@ import {
   type WallpaperChoice,
   type WallpaperSchedules,
 } from '@homora/shared';
-import { wallpaperUrl } from './background-url';
+import { wallpaperUrl } from '../background-url';
 
 /** Only the picture about to be shown is loaded ahead of time. */
 const PRELOAD_AHEAD_MS = 10 * 60_000;

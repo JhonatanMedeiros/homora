@@ -11,7 +11,7 @@ import { describeStatus } from '@/lib/status-text';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 
-import { type DiagramBase } from './map-layout/index';
+import { type DiagramBase } from './map-editing/index';
 
 /** Draws a service tile, with its links, dependencies and drop target. */
 export function renderService(

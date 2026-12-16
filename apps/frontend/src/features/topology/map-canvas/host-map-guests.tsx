@@ -7,7 +7,7 @@ import { HealthSummary, LoadMeters } from '../host-map-parts';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
 
-import { type DiagramBase } from '../map-layout/index';
+import { type DiagramBase } from '../map-editing/index';
 
 /** The guest's power state in words. */
 const guestState = (status: string) =>

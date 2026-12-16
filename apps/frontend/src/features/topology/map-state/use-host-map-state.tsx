@@ -11,7 +11,7 @@ import { useHostMapSuggestions } from '../suggestions/index';
 import { useHostMapView } from './use-host-map-view';
 import { useHostMapViewport } from '../map-controls/index';
 import { useHostMapWindow } from '../map-controls/index';
-import type { HostMapSelection } from '../map-layout/index';
+import type { HostMapSelection } from '../map-editing/index';
 
 /** What HostMap keeps between renders. */
 export function useHostMapState({

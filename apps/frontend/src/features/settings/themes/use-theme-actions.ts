@@ -1,7 +1,8 @@
 import type { ThemeSettings } from '@homora/shared';
 import { OWN } from '../studio/index';
 import type { Studio } from '../studio/index';
-import { newThemeId, type CatalogEntry } from './catalog-entries';
+import type { CatalogEntry } from './catalog-entries';
+import { newThemeId } from '../studio/index';
 
 /** The catalog's writes. They take effect at once and keep the draft of whatever else is open. */
 export function useThemeActions({ write, target }: Studio) {

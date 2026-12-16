@@ -2,7 +2,7 @@ import { DiagramAdd } from './diagram-add';
 import { addNode } from './diagram-model';
 import { DiagramToolbar } from '../diagram-views/index';
 import type { ViewBox } from '../diagram-views/index';
-import type { DiagramEditing } from '../diagram-views/index';
+import type { DiagramEditing } from './use-diagram-editor';
 
 /** Adding elements, history and zoom. */
 export function DiagramControls({

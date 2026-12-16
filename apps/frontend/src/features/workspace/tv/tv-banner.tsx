@@ -1,6 +1,6 @@
 import { IncidentBanner } from './incident-views';
 import { LinkStatus } from './link-status';
-import type { TvIncidentsNow } from './data/index';
+import type { TvIncidentsNow } from './use-incidents';
 import type { TvPresentation } from './use-tv-view';
 import { useWakeLock } from './presentation/index';
 

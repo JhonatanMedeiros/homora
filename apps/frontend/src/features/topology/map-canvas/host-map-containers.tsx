@@ -2,15 +2,11 @@ import { GripVertical } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { MAP, type MapContainer } from '@/features/topology/map-layout/index';
 import { nodeSummary, countHealth } from '@/features/topology/host-health';
-import {
-  HealthSummary,
-  LoadMeters,
-  NodeStateBadge,
-} from '@/features/topology/map-canvas/host-map-parts';
+import { HealthSummary, LoadMeters, NodeStateBadge } from '@/features/topology/host-map-parts';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n/index';
 
-import type { DiagramBase } from '../map-layout/index';
+import type { DiagramBase } from '../map-editing/index';
 import { renderService } from '../host-map-tiles';
 import { renderGuest } from './host-map-guests';
 

@@ -1,6 +1,6 @@
 import { groups, pages, pageWidgets, probes, services } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
-import type { Catalog } from '../profiles/index';
+import type { Catalog } from '../transfer';
 
 /** Names and ids of what exists, to choose from. Null while it is being read. */
 export function useTvCatalog(): Catalog | null {

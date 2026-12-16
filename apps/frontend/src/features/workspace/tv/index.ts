@@ -5,6 +5,7 @@ export * from './playback/index';
 export * from './profiles/index';
 export * from './scheduling/index';
 export * from './screens/index';
+export * from './skip-text';
 export * from './slides/index';
 export * from './store';
 export * from './transfer';
