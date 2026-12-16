@@ -9,9 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
-import { clearWidgets, showOnWidgets } from '../features/widgets/draw-widgets';
 import { recordSeen } from '../features/notifications/alerts';
-import type { Connection, FetchFailure } from './api';
+import type { Connection, FetchFailure, Server as NewServer } from './api';
 import { clearAnswer, loadAnswer } from './cache';
 import { clearFavorites, loadFavorites, saveFavorites } from './favorites';
 import {
@@ -21,9 +20,9 @@ import {
   sameConnection,
   selectConnection,
 } from './connections';
-import { beginBackgroundRefresh, leaveServer, redrawWidgets } from './server-effects';
+import { beginBackgroundRefresh, leaveServer, redrawWidgets, showStored, forgetLeft } from './server-effects';
 import { loadConnections, saveConnections } from './storage';
-import { syncStatus } from './sync';
+import { connectionChanged, syncStatus } from './sync';
 
 const POLL_MS = 30_000;
 
@@ -41,7 +40,7 @@ type Server = {
   /** Every stored server; the first one is in use. */
   servers: readonly Connection[];
   /** Adds a server and puts it in use. */
-  connect: (connection: Connection) => Promise<void>;
+  connect: (server: NewServer) => Promise<void>;
   select: (url: string) => Promise<void>;
   rename: (url: string, name: string) => Promise<void>;
   /** Removes the server in use; the next one takes its place. */
@@ -69,14 +68,12 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     void loadConnections().then((stored) => {
       const [active] = stored;
       setStatus(active ? loadAnswer(active.url) : null);
-      setChosenFavorites(active ? loadFavorites(active.url) : null);
+      setChosenFavorites(active ? loadFavorites(active.id) : null);
       setServers(stored);
+      showStored(stored);
       if (active) beginBackgroundRefresh();
-      else {
-        // Nothing read with an earlier connection stays behind.
-        clearAnswer();
-        clearWidgets();
-      }
+      // Nothing read with an earlier connection stays behind.
+      else clearAnswer();
       return null;
     });
   }, []);
@@ -85,8 +82,9 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     if (!connection) return;
     const result = await syncStatus(connection);
     if (!result) return;
-    showOnWidgets(result, connection.url);
-    if (result.ok && AppState.currentState === 'active') recordSeen(connection.url, result.status);
+    if (result.ok && AppState.currentState === 'active') recordSeen(connection, result.status);
+    // A revoked token also erased the favorites.
+    if (!result.ok && result.revoked) setChosenFavorites(null);
     if (result.ok) setStatus(result.status);
     else if (result.failure === 'unauthorized') setStatus(null);
     setFailure(result.ok ? null : result.failure);
@@ -117,23 +115,28 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     async (next: Connection[]) => {
       const [active] = next;
       const changed = !active || !connection || !sameConnection(active, connection);
-      if (changed) clearAnswer();
+      if (changed) {
+        connectionChanged();
+        clearAnswer();
+      }
       await saveConnections(next);
+      forgetLeft(servers ?? [], next);
       if (changed) {
         // After the list, so that an answer still arriving cannot write it again.
+        connectionChanged();
         clearAnswer();
         setStatus(null);
         setFailure(null);
-        setChosenFavorites(active ? loadFavorites(active.url) : null);
-        await leaveServer(active);
+        setChosenFavorites(active ? loadFavorites(active.id) : null);
+        await leaveServer(next);
       }
       setServers(next);
     },
-    [connection],
+    [connection, servers],
   );
 
   const connect = useCallback(
-    (added: Connection) => store(addConnection(servers ?? [], added)),
+    (added: NewServer) => store(addConnection(servers ?? [], added)),
     [servers, store],
   );
 
@@ -152,13 +155,12 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     const next = removeConnection(servers ?? [], connection.url);
     await store(next);
     if (next.length === 0) clearFavorites();
-    else saveFavorites(connection.url, null);
   }, [connection, servers, store]);
 
   const setFavorites = useCallback(
     (ids: number[]) => {
       if (!connection) return;
-      saveFavorites(connection.url, ids);
+      saveFavorites(connection.id, ids);
       setChosenFavorites(ids);
       redrawWidgets();
     },

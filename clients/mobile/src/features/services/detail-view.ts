@@ -5,6 +5,13 @@ import type { Translate } from '../../i18n/messages.ts';
 export const serviceId = (value: unknown): number | null =>
   typeof value === 'string' && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : null;
 
+/**
+ * Whether a link may be followed. Ids repeat across servers, so a link that names a pairing is good
+ * for that one only. Links without it come from the app itself and from earlier versions.
+ */
+export const sameLinkPairing = (value: unknown, current: string | undefined) =>
+  value === undefined || value === current;
+
 export function duration(milliseconds: number, t: Translate) {
   const minutes = Math.max(1, Math.round(milliseconds / 60_000));
   if (minutes < 60) return t('durationMinutes', { minutes });

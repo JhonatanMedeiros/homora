@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { translator } from '../../i18n/messages.ts';
-import { availabilitySummary, duration, latencyPath, serviceId } from './detail-view.ts';
+import {
+  availabilitySummary,
+  duration,
+  latencyPath,
+  serviceId,
+  sameLinkPairing,
+} from './detail-view.ts';
 
 const t = translator('en-US');
 const minute = 60_000;
@@ -31,4 +37,14 @@ test('breaks the latency line where there is no measurement', () => {
   const slots = [10, 20, null, 20].map((latencyMs) => ({ status: 'up' as const, latencyMs }));
   assert.equal(latencyPath(slots, 40, 20), 'M0 10L10 10L10 0L20 0M30 0L40 0');
   assert.equal(latencyPath([], 40, 20), '');
+});
+
+test('follows a link only for the pairing it names', () => {
+  // No pairing in the link, or none on this phone.
+  const [none]: string[] = [];
+  assert.equal(sameLinkPairing(none, 'a'), true);
+  assert.equal(sameLinkPairing('a', 'a'), true);
+  assert.equal(sameLinkPairing('b', 'a'), false);
+  assert.equal(sameLinkPairing(['a', 'b'], 'a'), false);
+  assert.equal(sameLinkPairing('a', none), false);
 });

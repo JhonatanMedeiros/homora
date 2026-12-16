@@ -42,62 +42,11 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      [
-        "expo-widgets",
-        {
-          "enableAndroid": true,
-          "widgets": [
-            {
-              "name": "HomoraServices",
-              "displayName": "Homora services",
-              "description": "Services that need attention, then the others.",
-              "supportedFamilies": ["systemMedium"],
-              "ios": null,
-              "android": {
-                "minWidth": 110,
-                "minHeight": 80,
-                "targetCellWidth": 4,
-                "targetCellHeight": 2,
-                "resizeMode": "both"
-              }
-            },
-            {
-              "name": "HomoraSummary",
-              "displayName": "Homora summary",
-              "description": "How many services are online and offline.",
-              "supportedFamilies": ["systemSmall"],
-              "ios": null,
-              "android": {
-                "minWidth": 80,
-                "minHeight": 80,
-                "targetCellWidth": 2,
-                "targetCellHeight": 2,
-                "resizeMode": "both"
-              }
-            },
-            {
-              "name": "HomoraCompact",
-              "displayName": "Homora compact",
-              "description": "Services online, in the smallest space.",
-              "supportedFamilies": ["systemSmall"],
-              "ios": null,
-              "android": {
-                "minWidth": 40,
-                "minHeight": 40,
-                "targetCellWidth": 1,
-                "targetCellHeight": 1,
-                "resizeMode": "both"
-              }
-            }
-          ]
-        }
-      ],
       "expo-router",
       "expo-secure-store",
       "expo-background-task",
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#f7a23f" }],
       "./plugins/with-shared-signing",
-      "./plugins/with-widget-previews",
       "./plugins/with-work-manager"
     ],
     "platforms": ["android"]

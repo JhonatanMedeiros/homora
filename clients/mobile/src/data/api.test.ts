@@ -175,3 +175,14 @@ test('rejects responses larger than MAX_RESPONSE_BYTES', async () => {
     { ok: false, failure: 'invalid-answer' },
   );
 });
+
+test('takes a token as revoked only when the server itself says so', async () => {
+  const revoked = await fetchStatus(connection, answer(401, { code: 'auth-required' }));
+  assert.deepEqual(revoked, { ok: false, failure: 'unauthorized', revoked: true });
+  // Something in front of Homora asking for a password is not a revocation.
+  for (const body of [null, { code: 'other' }, '<html>'])
+    assert.deepEqual(await fetchStatus(connection, answer(401, body)), {
+      ok: false,
+      failure: 'unauthorized',
+    });
+});

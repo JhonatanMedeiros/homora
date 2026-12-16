@@ -3,10 +3,10 @@
 Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
 [ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a pnpm workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
 
-| Folder    | App                                               | Stack                                                                           |
-| --------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, two local Kotlin modules (`qr-scanner`, `wear-sync`) |
-| `wear/`   | Watch app, tile, complication                     | Kotlin, Compose for Wear OS                                                     |
+| Folder    | App                                               | Stack                                                                                            |
+| --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, three local Kotlin modules (`home-screen`, `qr-scanner`, `wear-sync`) |
+| `wear/`   | Watch app, tile, complication                     | Kotlin, Compose for Wear OS                                                                      |
 
 CI tests and builds both apps when a pull request touches this folder, shared design tokens, or root workspace configuration. Releases attach signed APKs; see the
 [release guide](../docs/maintainers/releases.md#phone-and-watch-apps). The steps below build them yourself.
@@ -51,9 +51,16 @@ Add `-PreactNativeArchitectures=arm64-v8a` for a smaller APK for a current phone
 The phone pins `react-dom` as a development peer for Expo tooling, matching its React version even
 though the app itself renders native views.
 
-The workspace patches `expo-widgets` (`patches/`) so that a widget tap can open the app. When updating that package,
-redo the patch with `pnpm patch` or drop it if the library supports links
-([ADR 0038](../docs/decisions/0038-phone-app-architecture.md)).
+The home-screen widgets are a local module, `mobile/modules/home-screen`, described in
+[ADR 0058](../docs/decisions/0058-native-home-screen-surfaces.md). Its logic has no Android types and
+is tested on the JVM, after the prebuild above:
+
+```sh
+cd clients/mobile/android
+./gradlew :home-screen:testDebugUnitTest
+```
+
+The provider class names are what placed widgets are bound to: keep them.
 
 ## Watch
 

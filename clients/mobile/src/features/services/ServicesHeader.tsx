@@ -19,6 +19,7 @@ const FILTER_LABELS: Record<Filter, MessageKey> = {
 
 /** The title, the refresh button, notices, the summary, the search and the filters. */
 export function ServicesHeader({
+  notice,
   status,
   error,
   query,
@@ -27,6 +28,7 @@ export function ServicesHeader({
   onFilter,
   onRefresh,
 }: {
+  notice: string;
   status: DeviceStatus | null;
   error: string;
   query: string;
@@ -62,6 +64,11 @@ export function ServicesHeader({
       </View>
       {update.release && !update.dismissed ? (
         <UpdateNotice release={update.release} onClose={update.dismiss} />
+      ) : null}
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>
+          {notice}
+        </Text>
       ) : null}
       {error ? (
         <Text accessibilityLiveRegion="polite" style={styles.error}>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="homora_app_name">Homora</string>
+    <string name="homora_services_name">Homora services</string>
+    <string name="homora_services_description">Services that need attention, then the others.</string>
+    <string name="homora_summary_name">Homora summary</string>
+    <string name="homora_summary_description">How many services are online and offline.</string>
+    <string name="homora_compact_name">Homora compact</string>
+    <string name="homora_compact_description">Services online, in the smallest space.</string>
+    <string name="homora_single_service_name">Homora service</string>
+    <string name="homora_single_service_description">The state of one service you choose.</string>
+    <string name="homora_favorites">Favorites</string>
+    <string name="homora_selected">Selected</string>
+    <string name="homora_generic_service">Service %1$d</string>
+    <string name="homora_generic_group">Group %1$d</string>
+    <string name="homora_online">online</string>
+    <string name="homora_offline">offline</string>
+    <string name="homora_degraded">degraded</string>
+    <string name="homora_unknown">unknown</string>
+    <string name="homora_maintenance">maintenance</string>
+    <string name="homora_offline_count">%1$d offline</string>
+    <string name="homora_count_description">%1$d of %2$d services online</string>
+    <string name="homora_more">+ %1$d more</string>
+    <string name="homora_updated">Updated %1$s</string>
+    <string name="homora_last_update">Last update %1$s</string>
+    <string name="homora_refresh">Refresh</string>
+    <string name="homora_refreshing">Refreshing</string>
+    <string name="homora_notice_unpaired">Open Homora to connect</string>
+    <string name="homora_notice_loading">Waiting for data</string>
+    <string name="homora_notice_unauthorized">Access refused</string>
+    <string name="homora_notice_unreachable">Server not reachable</string>
+    <string name="homora_notice_invalid">Unexpected answer</string>
+    <string name="homora_notice_rate">Too many requests</string>
+    <string name="homora_notice_stale">Data is old</string>
+    <string name="homora_notice_empty">No services yet</string>
+    <string name="homora_notice_no_favorites">No favorites yet</string>
+    <string name="homora_notice_group_gone">Group not listed. Choose again.</string>
+    <string name="homora_notice_selection_gone">Chosen services not listed</string>
+    <string name="homora_notice_unset">Choose a service</string>
+    <string name="homora_notice_service_gone">Service not listed</string>
+    <string name="homora_configure_title">Widget content</string>
+    <string name="homora_configure_all">All services</string>
+    <string name="homora_configure_group">Group: %1$s</string>
+    <string name="homora_configure_services">Choose services</string>
+    <string name="homora_configure_save">Save</string>
+    <string name="homora_configure_cancel">Cancel</string>
+    <string name="homora_configure_unpaired">Connect Homora to a server, then choose what this widget shows.</string>
+    <string name="homora_configure_open">Open Homora</string>
+    <string name="homora_configure_add">Add widget</string>
+    <string name="homora_configure_none">Choose at least one service.</string>
+    <plurals name="homora_missing">
+        <item quantity="one">%1$d chosen service not listed</item>
+        <item quantity="other">%1$d chosen services not listed</item>
+    </plurals>
+</resources>

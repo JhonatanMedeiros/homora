@@ -1,15 +1,16 @@
 import * as Notifications from 'expo-notifications';
 import type { DeviceStatus } from '@homora/device-contract';
+import type { Connection } from '../../data/api';
 import { loadFavorites } from '../../data/favorites';
 import { readText, removeFile, writeText } from '../../data/files';
 import { loadPreferences, savePreferences } from '../../data/preferences';
+import { WATCHED_FILE as FILE } from '../../data/watched';
 import type { NotificationChoice } from '../../data/preference-values';
 import { formatTime, t } from '../../i18n/i18n';
 import { favoriteIds } from '../services/cards';
 import { parseWatched, serviceChanges } from './changes';
-import { noticesFor } from './notices';
+import { noticesFor, serviceLabel } from './notices';
 
-const FILE = 'watched.json';
 const CHANNEL = 'outages';
 
 Notifications.setNotificationHandler({
@@ -21,31 +22,32 @@ Notifications.setNotificationHandler({
   }),
 });
 
-const look = (url: string, status: DeviceStatus) =>
-  serviceChanges(parseWatched(readText(FILE)), url, status.services);
+const look = (pairing: string, status: DeviceStatus) =>
+  serviceChanges(parseWatched(readText(FILE)), pairing, status.services);
 
 /** Remembers what the person is seeing on screen, which needs no notification. */
-export function recordSeen(url: string, status: DeviceStatus) {
+export function recordSeen({ id }: Connection, status: DeviceStatus) {
   if (loadPreferences().notifications === 'off') return;
-  writeText(FILE, JSON.stringify(look(url, status).seen));
+  writeText(FILE, JSON.stringify(look(id, status).seen));
 }
 
 /** Notifies what changed since the last look. For the background check. */
-export async function notifyChanges(url: string, status: DeviceStatus) {
-  const { notifications } = loadPreferences();
+export async function notifyChanges({ id: pairing }: Connection, status: DeviceStatus) {
+  const { notifications, discreet } = loadPreferences();
   if (notifications === 'off') return;
-  const { seen, changes } = look(url, status);
-  const favorites = favoriteIds(status.services, loadFavorites(url));
+  const { seen, changes } = look(pairing, status);
+  const favorites = favoriteIds(status.services, loadFavorites(pairing));
   const wanted = changes.filter(
     (change) => notifications === 'all' || favorites.has(change.service.id),
   );
   await Promise.all(
-    noticesFor(wanted, t, formatTime).map(({ id, title, body, serviceId }) =>
-      Notifications.scheduleNotificationAsync({
-        identifier: id,
-        content: { title, body, data: { serviceId } },
-        trigger: { channelId: CHANNEL },
-      }),
+    noticesFor(wanted, t, formatTime, serviceLabel(t, discreet)).map(
+      ({ id, title, body, serviceId }) =>
+        Notifications.scheduleNotificationAsync({
+          identifier: id,
+          content: { title, body, data: { serviceId, pairing } },
+          trigger: { channelId: CHANNEL },
+        }),
     ),
   );
   // Written afterwards, so that a notification that failed is tried again.
@@ -66,7 +68,7 @@ export const notificationsAllowed = async () => (await Notifications.getPermissi
 /** Saves the choice. Returns false, changing nothing, when Android refuses notifications. */
 export async function chooseNotifications(
   choice: NotificationChoice,
-  current: { url: string; status: DeviceStatus } | null,
+  current: { connection: Connection; status: DeviceStatus } | null,
 ) {
   if (choice !== 'off' && !(await allowNotifications())) return false;
   const wasOff = loadPreferences().notifications === 'off';
@@ -74,10 +76,13 @@ export async function chooseNotifications(
   if (wasOff && choice !== 'off') {
     // What is already down when turning them on is not news.
     removeFile(FILE);
-    if (current) recordSeen(current.url, current.status);
+    if (current) recordSeen(current.connection, current.status);
   }
   return true;
 }
+
+/** Notifications already shown keep their words, so turning discreet mode on removes them. */
+export const dismissAlerts = () => Notifications.dismissAllNotificationsAsync();
 
 /** Erases what was seen and removes the notifications still shown. */
 export async function clearAlerts() {

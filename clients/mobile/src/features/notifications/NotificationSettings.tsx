@@ -28,7 +28,7 @@ export function NotificationSettings() {
   }, [choice]);
 
   async function choose(next: NotificationChoice) {
-    const current = connection && status ? { url: connection.url, status } : null;
+    const current = connection && status ? { connection, status } : null;
     const saved = await chooseNotifications(next, current);
     if (saved) setChoice(next);
     setBlocked(!saved);

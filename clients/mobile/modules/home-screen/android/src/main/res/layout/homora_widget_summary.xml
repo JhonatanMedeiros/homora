@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/homora_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/homora_background" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/homora_widget_background" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
+        <TextView android:id="@+id/homora_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="12sp" />
+        <TextView android:id="@+id/homora_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="26sp" android:textStyle="bold" />
+        <TextView android:id="@+id/homora_online" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp" />
+        <TextView android:id="@+id/homora_offline" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp" />
+        <TextView android:id="@+id/homora_updated" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="3" android:textSize="11sp" android:paddingEnd="28dp" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/homora_refresh" android:layout_width="36dp" android:layout_height="36dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/homora_refresh" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/homora_ic_refresh" android:layout_gravity="bottom|end" />
+</FrameLayout>

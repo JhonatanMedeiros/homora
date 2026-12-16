@@ -3,7 +3,7 @@ import { t } from '../../i18n/i18n';
 import type { MessageKey } from '../../i18n/messages';
 import { Choices } from '../../ui/components';
 import { useTheme } from '../../ui/theme';
-import { refreshWidgets } from '../widgets/background';
+import { showAppearance } from '../widgets/home-screen';
 import { SettingsSection } from './SettingsSection';
 
 const THEME_LABELS: Record<ThemePreference, MessageKey> = {
@@ -18,7 +18,7 @@ export function AppearanceSettings() {
 
   function choose(theme: ThemePreference) {
     setPreference(theme);
-    void refreshWidgets().catch((error: unknown) => console.warn(error));
+    showAppearance();
   }
 
   return (

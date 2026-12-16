@@ -17,7 +17,12 @@ type ScreenRow =
   | { kind: 'services'; items: DeviceServiceStatus[] }
   | { kind: 'heartbeat'; item: DeviceHeartbeat };
 
-export function ServicesScreen() {
+export function ServicesScreen({
+  otherServer = false,
+}: {
+  /** A widget, shortcut or notification of another server led here. */
+  otherServer?: boolean;
+}) {
   const { connection, status, failure, favorites, refresh } = useServer();
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
@@ -101,6 +106,7 @@ export function ServicesScreen() {
       }
       ListHeaderComponent={
         <ServicesHeader
+          notice={otherServer ? t('otherServerLink') : ''}
           status={status}
           error={error}
           query={query}

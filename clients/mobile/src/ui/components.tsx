@@ -8,8 +8,11 @@ export function Button({
   onPress,
   variant = 'default',
   disabled = false,
+  accessibilityLabel,
 }: {
   label: string;
+  /** What a screen reader says, when the words on the button are not enough on their own. */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -18,6 +21,7 @@ export function Button({
   const styles = useStyles(makeStyles);
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

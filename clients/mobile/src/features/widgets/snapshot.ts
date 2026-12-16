@@ -1,0 +1,49 @@
+import { nativeDark, nativeLight, type NativeColors } from '@homora/design-tokens';
+import type { DeviceStatus } from '@homora/device-contract';
+import type { ThemePreference, WidgetScope } from '../../data/preference-values.ts';
+
+/** What the home screen receives. Pure, so that it is tested without a device. */
+
+export function homeSnapshot(
+  pairing: string,
+  status: DeviceStatus,
+  favorites: ReadonlySet<number>,
+) {
+  const updatedAt = Date.parse(status.generatedAt);
+  return {
+    pairing,
+    updatedAt: Number.isFinite(updatedAt) ? updatedAt : null,
+    services: status.services.map(
+      ({ id, name, status: state, maintenance, degraded, groupId }) => ({
+        id,
+        name,
+        state,
+        maintenance,
+        degraded,
+        groupId,
+        favorite: favorites.has(id),
+      }),
+    ),
+    groups: status.groups.map(({ id, name }) => ({ id, name })),
+  };
+}
+
+const palette = ({ ink, muted, card, ok, down, warn }: NativeColors) => ({
+  ink,
+  muted,
+  card,
+  ok,
+  down,
+  warn,
+});
+
+export const homeAppearance = (theme: ThemePreference, discreet: boolean) => ({
+  theme,
+  discreet,
+  light: palette(nativeLight),
+  dark: palette(nativeDark),
+});
+
+/** The choice every widget shared before each one had its own, as the native side reads it. */
+export const sharedSelection = (scope: WidgetScope) =>
+  scope.kind === 'group' ? { scope: scope.kind, id: scope.id } : { scope: scope.kind };
