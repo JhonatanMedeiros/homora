@@ -1,10 +1,10 @@
-import { registerMcpTool } from '../../../core/mcp-registry.js';
+import { registerMcpTool } from '../../../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { RevertError } from '../proposals/index.js';
+import { RevertError } from '../../proposals/index.js';
 import { proposalScopeOf } from './proposal-scopes.js';
-import { PROPOSAL_SCOPES } from './identity.js';
-import type { McpToolContext } from './tool-context.js';
+import { PROPOSAL_SCOPES } from '../identity.js';
+import type { McpToolContext } from '../tool-context.js';
 
 /** Proposes undoing an approved proposal; the inverse is computed by Homora (ADR 0048). */
 export function registerMcpRevertTool(

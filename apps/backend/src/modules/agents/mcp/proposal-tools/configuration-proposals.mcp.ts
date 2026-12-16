@@ -8,10 +8,10 @@ import {
   summaryLayoutChangeSchema,
   widgetConfigChangeSchema,
   type ConfigurationChange,
-} from '../proposals/configuration-proposals.js';
-import { discoverySchema } from '../../discovery/index.js';
-import type { McpToolContext } from './tool-context.js';
-import { registerMcpTool } from '../../../core/mcp-registry.js';
+} from '../../proposals/configuration-proposals.js';
+import { discoverySchema } from '../../../discovery/index.js';
+import type { McpToolContext } from '../tool-context.js';
+import { registerMcpTool } from '../../../../core/mcp-registry.js';
 
 type Context = Pick<
   McpToolContext,

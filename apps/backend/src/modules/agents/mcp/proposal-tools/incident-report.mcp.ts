@@ -1,8 +1,8 @@
-import { registerMcpTool } from '../../../core/mcp-registry.js';
+import { registerMcpTool } from '../../../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
-import type { McpToolContext } from './tool-context.js';
+import type { McpToolContext } from '../tool-context.js';
 import { publishes } from './proposal-scopes.js';
 
 /** An agent proposes opening an incident by hand; approval notifies the channels (ADR 0048). */

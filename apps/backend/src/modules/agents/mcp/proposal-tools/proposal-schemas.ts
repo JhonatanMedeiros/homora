@@ -1,5 +1,5 @@
-import { serviceProposalSchema } from '../../services/index.js';
-import { discoverySchema } from '../../discovery/index.js';
+import { serviceProposalSchema } from '../../../services/index.js';
+import { discoverySchema } from '../../../discovery/index.js';
 import {
   cardOrderSchema,
   groupChangeSchema,
@@ -9,7 +9,7 @@ import {
   acknowledgementChangeSchema,
   resourceLinkChangeSchema,
   pinChangeSchema,
-} from '../proposals/managed-proposals.js';
+} from '../../proposals/managed-proposals.js';
 
 // The MCP SDK publishes an empty inputSchema for z.discriminatedUnion, so tools
 // advertise these flat object schemas for discovery. The strict discriminated

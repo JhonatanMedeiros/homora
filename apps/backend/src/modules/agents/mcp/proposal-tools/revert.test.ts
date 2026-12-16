@@ -2,8 +2,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { afterEach, expect, it } from 'vitest';
-import { createMcp } from './index.js';
-import { createProposalService } from '../proposals/index.js';
+import { createMcp } from '../index.js';
+import { createProposalService } from '../../proposals/index.js';
 
 const text = (response: unknown) => (response as { content: { text: string }[] }).content[0]!.text;
 const idOf = (response: unknown) => (JSON.parse(text(response)) as { id: string }).id;

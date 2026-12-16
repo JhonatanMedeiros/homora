@@ -11,7 +11,7 @@ import {
   registerMcpOperationalTools,
 } from '../../monitoring/index.js';
 import { registerMcpCapacityTools } from '../../capacity/index.js';
-import { registerMcpProposalTools } from './proposals.mcp.js';
+import { registerMcpProposalTools } from './proposal-tools/index.js';
 import { registerMcpCapabilitiesTool } from './capabilities.mcp.js';
 import {
   registerMcpIntegrationTools,
@@ -29,10 +29,10 @@ import {
 import { createMcpIdentity } from './identity.js';
 import { readSetting } from '../../../core/app-settings.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
-import { registerMcpConfigurationProposalTools } from './configuration-proposals.mcp.js';
-import { registerMcpIncidentReportTool } from './incident-report.mcp.js';
-import { registerMcpRevertTool } from './revert.mcp.js';
-import { reviewUrlOf, withProposalOptions } from './proposal-tool-options.js';
+import { registerMcpConfigurationProposalTools } from './proposal-tools/index.js';
+import { registerMcpIncidentReportTool } from './proposal-tools/index.js';
+import { registerMcpRevertTool } from './proposal-tools/index.js';
+import { reviewUrlOf, withProposalOptions } from './proposal-tools/index.js';
 import { registerMcpResources } from './resources.js';
 import { registerMcpPrompts } from './prompts.js';
 import { registerMcpAlertTools } from '../../notifications/index.js';

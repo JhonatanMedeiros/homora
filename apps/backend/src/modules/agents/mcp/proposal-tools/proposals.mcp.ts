@@ -1,4 +1,4 @@
-import { registerMcpTool } from '../../../core/mcp-registry.js';
+import { registerMcpTool } from '../../../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { INCIDENT_MESSAGE_MAX, INCIDENT_PHASES } from '@homora/shared';
 import { z } from 'zod';
@@ -14,15 +14,15 @@ import {
   resourceLinkDiscoverySchema,
   pinChangeDiscoverySchema,
 } from './proposal-schemas.js';
-import { createMaintenanceStore, MaintenanceError } from '../../monitoring/index.js';
+import { createMaintenanceStore, MaintenanceError } from '../../../monitoring/index.js';
 import {
   maintenanceChangeSchema,
   serviceTagsChangeSchema,
   publicVisibilityChangeSchema,
-} from '../proposals/managed-proposals.js';
-import type { McpToolContext } from './tool-context.js';
+} from '../../proposals/managed-proposals.js';
+import type { McpToolContext } from '../tool-context.js';
 import { extraScopeOf, proposalScopeOf, publishes } from './proposal-scopes.js';
-import { PROPOSAL_SCOPES } from './identity.js';
+import { PROPOSAL_SCOPES } from '../identity.js';
 
 export function registerMcpProposalTools(
   server: McpServer,
