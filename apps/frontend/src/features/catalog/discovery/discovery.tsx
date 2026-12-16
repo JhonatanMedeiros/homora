@@ -24,7 +24,6 @@ export function Discovery({ onImported }: { onImported: () => void | Promise<voi
           <TabsTrigger value="remote">{t('settings.discovery.tabRemote')}</TabsTrigger>
         </TabsList>
         <TabsContent value="local" className="flex flex-col gap-4 pt-2">
-          <p className="max-w-[65ch] text-sm text-muted-foreground">{t('discovery.hint')}</p>
           <LocalDiscovery onImported={onImported} />
           <LocalContainerState />
         </TabsContent>

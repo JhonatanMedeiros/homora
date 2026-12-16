@@ -37,7 +37,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'settings.ui.style': 'Estilo da interface',
   'settings.ui.styleHint': 'Escolha o formato e o acabamento para este navegador.',
   'settings.ui.styleClassic': 'Clássico',
-  'settings.ui.styleLinear': 'Linear',
+  'settings.ui.styleLinear': 'Reto',
   'settings.ui.language': 'Idioma',
   'settings.ui.languageHint': 'Menus, mensagens e formatos de data.',
   'settings.ui.home': 'Página inicial',

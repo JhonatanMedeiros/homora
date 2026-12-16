@@ -75,7 +75,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'banner.incidents.same': 'Igual à semana anterior',
   'banner.incidents.fewer': '{count} a menos que a semana anterior',
   'banner.incidents.more': '{count} a mais que a semana anterior',
-  'banner.stat.mttr': 'Tempo médio de recuperação · 30 d',
+  'banner.stat.mttr': 'Recuperação · 30 d',
   'banner.mttr.none': 'Nenhum incidente recuperado',
   'banner.mttr.longest': 'maior período sem queda: {duration}',
   'banner.sla.title': 'Meta de disponibilidade em 30 dias · {target}%',

@@ -1,31 +1,6 @@
-import type { ReactNode } from 'react';
 import { Button } from '@homora/ui/button';
-import { cn } from '@homora/ui/lib/utils';
+import { SummaryStrip } from '@/components/summary-strip';
 import { t } from '@/i18n';
-
-function Stat({
-  label,
-  value,
-  accent = false,
-}: {
-  label: string;
-  value: ReactNode;
-  accent?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <dd
-        className={cn(
-          'font-mono text-base font-semibold tabular-nums',
-          accent ? 'text-accent-text' : 'text-foreground',
-        )}
-      >
-        {value}
-      </dd>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-    </div>
-  );
-}
 
 const count = (value: number | null) => (value === null ? '–' : value);
 
@@ -44,29 +19,33 @@ export function AgentsSummary({
   onChangeTtl: () => void;
 }) {
   return (
-    <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border bg-card px-4 py-2.5">
-      <Stat
-        label={t('agents.summary.pending')}
-        value={count(pending)}
-        accent={(pending ?? 0) > 0}
-      />
-      <Stat label={t('agents.summary.active')} value={count(active)} />
-      <Stat label={t('agents.summary.approved')} value={count(approved)} />
-      <div className="flex items-center gap-2 sm:ml-auto">
-        <dt className="text-sm text-muted-foreground">{t('agents.summary.period')}</dt>
-        <dd className="flex items-center gap-2 font-mono text-sm tabular-nums">
-          {t('agents.minutes', { count: ttl })}
-          <Button
-            type="button"
-            variant="link"
-            size="sm"
-            className="h-auto p-0 font-sans"
-            onClick={onChangeTtl}
-          >
-            {t('agents.change')}
-          </Button>
-        </dd>
-      </div>
-    </dl>
+    <SummaryStrip
+      items={[
+        {
+          label: t('agents.summary.pending'),
+          value: count(pending),
+          tone: (pending ?? 0) > 0 ? 'accent' : 'default',
+        },
+        { label: t('agents.summary.active'), value: count(active) },
+        { label: t('agents.summary.approved'), value: count(approved) },
+      ]}
+      trailing={
+        <>
+          <dt className="text-sm text-muted-foreground">{t('agents.summary.period')}</dt>
+          <dd className="flex items-center gap-2 font-mono text-sm tabular-nums">
+            {t('agents.minutes', { count: ttl })}
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 font-sans"
+              onClick={onChangeTtl}
+            >
+              {t('agents.change')}
+            </Button>
+          </dd>
+        </>
+      }
+    />
   );
 }

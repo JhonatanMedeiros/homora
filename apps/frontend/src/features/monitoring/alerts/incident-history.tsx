@@ -56,9 +56,9 @@ export function IncidentHistory() {
         </FormSelect>
       </Field>
       <section className="flex flex-col gap-3" aria-labelledby="service-incidents-title">
-        <h3 id="service-incidents-title" className="text-base font-semibold">
+        <h2 id="service-incidents-title" className="text-base font-semibold">
           {t('alertCenter.measurement.services')}
-        </h3>
+        </h2>
         <IncidentPage key={state} state={state} />
       </section>
       <MeasurementIncidentHistory key={state} state={state} />

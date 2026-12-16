@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { buttonVariants } from '@homora/ui/button';
-import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { PageHeader } from '@/components/page-header';
+import { UnderlineTabs } from '@/components/underline-tabs';
 import {
   DeliveryHistory,
   DecisionHistory,
@@ -45,49 +45,40 @@ function HistoryView({ view }: { view: View }) {
 
 export function AlertCenterPage() {
   const [view, setView] = useState<View>('incidents');
+  const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
     <section aria-label={t('alertCenter.title')} className="flex flex-col gap-6">
       <PageHeader
         title={t('alertCenter.title')}
         description={t('alertCenter.description')}
         actions={
-          <Link className={buttonVariants({ variant: 'outline' })} to="/manage/settings/alerts">
+          <Link
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            to="/manage/settings/alerts"
+          >
             {t('alertCenter.settings')}
           </Link>
         }
       />
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        spacing={2}
-        value={view}
-        aria-label={t('alertCenter.views')}
-        className="max-w-full flex-wrap"
-        onValueChange={(value) => {
-          if (
-            value === 'incidents' ||
-            value === 'deliveries' ||
-            value === 'decisions' ||
-            value === 'groups' ||
-            value === 'followUps' ||
-            value === 'silences' ||
-            value === 'rules'
-          )
-            setView(value);
-        }}
-      >
-        <ToggleGroupItem value="incidents">{t('alertCenter.incidents')}</ToggleGroupItem>
-        <ToggleGroupItem value="deliveries">{t('alertCenter.deliveries')}</ToggleGroupItem>
-        <ToggleGroupItem value="decisions">{t('alertCenter.decisions')}</ToggleGroupItem>
-        <ToggleGroupItem value="groups">{t('alertCenter.groups')}</ToggleGroupItem>
-        <ToggleGroupItem value="followUps">{t('alertCenter.followUps')}</ToggleGroupItem>
-        <ToggleGroupItem value="silences">{t('alertCenter.silences')}</ToggleGroupItem>
-        <ToggleGroupItem value="rules">{t('alertRules.tab')}</ToggleGroupItem>
-      </ToggleGroup>
-      <p className="text-sm text-muted-foreground">
-        {t('alertCenter.timeZone', { zone: new Intl.DateTimeFormat().resolvedOptions().timeZone })}
-      </p>
+      <UnderlineTabs<View>
+        label={t('alertCenter.views')}
+        active={view}
+        onSelect={setView}
+        items={[
+          { id: 'incidents', label: t('alertCenter.incidents') },
+          { id: 'deliveries', label: t('alertCenter.deliveries') },
+          { id: 'decisions', label: t('alertCenter.decisions') },
+          { id: 'groups', label: t('alertCenter.groups') },
+          { id: 'followUps', label: t('alertCenter.followUps') },
+          { id: 'silences', label: t('alertCenter.silences') },
+          { id: 'rules', label: t('alertRules.tab') },
+        ]}
+        className="-mt-2"
+      />
       <HistoryView view={view} />
+      <p className="font-mono text-xs text-muted-foreground">
+        {t('alertCenter.timeZone', { zone: timeZone })}
+      </p>
     </section>
   );
 }

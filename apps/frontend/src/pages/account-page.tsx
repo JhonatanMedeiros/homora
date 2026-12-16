@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { FormError } from '@/components/form-error';
-import { IdentityCard, ProtectionSummary } from '@/features/settings/account/account-overview';
+import { IdentityCard } from '@/features/settings/account/account-overview';
 import { AccountDialogs, type AccountPanel } from '@/features/settings/account/account-dialogs';
 import { AccountSessions } from '@/features/settings/account/account-sessions';
 import { SecurityCards } from '@/features/settings/account/security-cards';
@@ -34,15 +34,12 @@ export function AccountPage({
   const sessionsChanged = useCallback(() => setSessionsVersion((value) => value + 1), []);
 
   return (
-    <section aria-label={t('account.title')} className="flex flex-col gap-8">
+    <section aria-label={t('account.title')} className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('account.title')} description={t('account.description')} />
       {profile ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <IdentityCard profile={profile} onEdit={() => open('profile')} />
-            <ProtectionSummary items={protections} />
-          </div>
-          <SecurityCards profile={profile} oidc={oidc} open={open} />
+          <IdentityCard profile={profile} onEdit={() => open('profile')} />
+          <SecurityCards profile={profile} protections={protections} oidc={oidc} open={open} />
         </>
       ) : (
         <FormError>{loadFailed ? t('account.loadFailed') : ''}</FormError>

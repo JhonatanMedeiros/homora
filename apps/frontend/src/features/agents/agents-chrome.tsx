@@ -106,13 +106,13 @@ export function AgentsNotices({
 export function AgentsTabList({ pending, active }: { pending: number; active: number }) {
   const playground = isPlaygroundMode();
   return (
-    <TabsList className="w-full sm:w-fit">
-      <TabsTrigger value="proposals" className="min-h-10">
+    <TabsList variant="line" className="w-full justify-start rounded-none border-b p-0">
+      <TabsTrigger value="proposals" className="min-h-10 flex-none rounded-none px-3">
         {t('agents.proposals')}
         {pending > 0 && <span className="font-mono text-xs tabular-nums">{pending}</span>}
       </TabsTrigger>
       {!playground && (
-        <TabsTrigger value="agents" className="min-h-10">
+        <TabsTrigger value="agents" className="min-h-10 flex-none rounded-none px-3">
           {t('agents.identities')}
           {active > 0 && <span className="font-mono text-xs tabular-nums">{active}</span>}
         </TabsTrigger>

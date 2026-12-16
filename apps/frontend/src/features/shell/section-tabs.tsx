@@ -1,24 +1,32 @@
 import { cn } from '@homora/ui/lib/utils';
-import { homeSections, navPath, type NavId, type Tab } from './app-nav';
-import { t } from '@/i18n';
+import { navPath, type NavId, type NavItem, type Tab } from './app-nav';
+import { t, type MessageKey } from '@/i18n';
 
 type Props = {
   active: Tab;
+  label: MessageKey;
+  items: NavItem[];
   onNavigate: (id: NavId) => void;
-  /** The tabs share the whole row, each in proportion to its name, as on phones. */
-  fill?: boolean;
+  /** Scroll horizontally in a single crisp row on narrow screens. */
+  scrollable?: boolean;
 };
 
 /**
- * Summary, Services and Maintenance: the three views of the Home. They are links, because each has
- * its own address.
+ * Hub sub-sections in the top header (e.g., Summary / Services / Maintenance, or Monitoring tools).
+ * Each item is a real link with `aria-current="page"`.
  */
-export function SectionTabs({ active, onNavigate, fill }: Props) {
+export function SectionTabs({ active, label, items, onNavigate, scrollable }: Props) {
   return (
-    <nav aria-label={t('nav.homeSections')} data-homora="section-tabs" className="min-w-0">
-      <ul className="m-0 flex list-none gap-1 p-0">
-        {homeSections.map((item) => (
-          <li key={item.id} className={cn('min-w-0', fill && 'flex-auto')}>
+    <nav aria-label={t(label)} data-homora="section-tabs" className="min-w-0">
+      <ul
+        className={cn(
+          'm-0 flex list-none gap-1 p-0',
+          scrollable &&
+            'flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        )}
+      >
+        {items.map((item) => (
+          <li key={item.id} className="shrink-0">
             <a
               href={navPath(item.id)}
               aria-current={active === item.id ? 'page' : undefined}
@@ -27,10 +35,14 @@ export function SectionTabs({ active, onNavigate, fill }: Props) {
                 event.preventDefault();
                 onNavigate(item.id);
               }}
-              className="flex min-h-9 items-center justify-center rounded-md px-2 text-sm font-medium text-sidebar-foreground/70 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground pointer-coarse:min-h-11"
+              className="flex min-h-9 items-center justify-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-sidebar-foreground/70 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground pointer-coarse:min-h-11"
             >
-              <span className="truncate">
-                {item.id === 'home' ? t('nav.summary') : t(item.label)}
+              <span>
+                {item.id === 'home'
+                  ? t('nav.summary')
+                  : item.id === 'alerts'
+                    ? t('nav.alertsShort')
+                    : t(item.label)}
               </span>
             </a>
           </li>

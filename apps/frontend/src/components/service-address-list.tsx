@@ -72,7 +72,7 @@ export function AddressList({ service, onOpen }: { service: Service; onOpen: () 
         target={fallback}
         onOpen={onOpen}
         badge={
-          <span className="w-16 shrink-0 rounded-sm bg-primary/15 px-1.5 py-0.5 text-center text-[0.625rem] font-semibold tracking-wider text-accent-text uppercase">
+          <span className="w-16 shrink-0 rounded-sm bg-primary/15 px-1.5 py-0.5 text-center text-[11px] font-semibold tracking-wider text-accent-text uppercase">
             {t('links.main')}
           </span>
         }
@@ -94,7 +94,7 @@ export function AddressList({ service, onOpen }: { service: Service; onOpen: () 
                 <span
                   title={linkLabel(link)}
                   className={cn(
-                    'w-16 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center text-[0.625rem] font-semibold tracking-wider uppercase',
+                    'w-16 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center text-[11px] font-semibold tracking-wider uppercase',
                     LINK_COLOR_CLASS[link.type.color],
                   )}
                 >

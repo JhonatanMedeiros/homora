@@ -67,9 +67,9 @@ export function GalleryOption({
           {children}
         </span>
         <div className="flex min-w-0 shrink-0 items-center gap-1.5">
-          {meta && <span className="truncate text-[10px] text-muted-foreground">{meta}</span>}
+          {meta && <span className="truncate text-[11px] text-muted-foreground">{meta}</span>}
           {badge && (
-            <Badge variant="outline" className="shrink-0 text-[10px]">
+            <Badge variant="outline" className="shrink-0 text-[11px]">
               {badge}
             </Badge>
           )}

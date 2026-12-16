@@ -93,7 +93,7 @@ export function renderGuest(
           <TypeIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{name}</span>
           {summary.counts.total > 0 && summary.problem && (
-            <span className="shrink-0 rounded-full bg-warning px-1.5 py-px text-[0.625rem] font-semibold text-warning-foreground">
+            <span className="shrink-0 rounded-full bg-warning/15 px-1.5 py-px text-[11px] font-semibold text-warning">
               {t('map.guest.online', {
                 online: summary.counts.ok,
                 total: summary.counts.total,

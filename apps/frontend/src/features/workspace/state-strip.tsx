@@ -11,38 +11,15 @@ const FILTER_DOT: Record<StatusFilter, string> = {
   unmeasured: 'bg-muted-foreground',
 };
 
-const RING: Record<StatusFilter, string> = {
-  all: 'text-accent-text',
-  down: 'text-destructive',
-  degraded: 'text-warning',
-  maintenance: 'text-info',
-  ok: 'text-success',
-  unmeasured: 'text-muted-foreground',
-};
+const BAR_STATES: Exclude<StatusFilter, 'all'>[] = [
+  'ok',
+  'degraded',
+  'maintenance',
+  'down',
+  'unmeasured',
+];
 
-/** The share of all services in one state; decoration beside the number that says it. */
-export function Ring({ share, className }: { share: number; className: string }) {
-  return (
-    <svg viewBox="0 0 36 36" aria-hidden="true" className="size-7 shrink-0 -rotate-90">
-      <circle cx="18" cy="18" r="15" fill="none" strokeWidth="4" className="stroke-muted" />
-      {share > 0 && (
-        <circle
-          cx="18"
-          cy="18"
-          r="15"
-          fill="none"
-          strokeWidth="4"
-          stroke="currentColor"
-          pathLength="100"
-          strokeDasharray={`${share * 100} 100`}
-          className={className}
-        />
-      )}
-    </svg>
-  );
-}
-
-/** One button per state: how many are in it, and the way to see them. */
+/** One calm architectural strip per state: how many are in each state, and one click to filter. */
 export function StateStrip({
   counts,
   onSelect,
@@ -50,42 +27,68 @@ export function StateStrip({
   counts: Record<StatusFilter, number>;
   onSelect: (filter: StatusFilter) => void;
 }) {
+  const total = counts.all;
   return (
-    <ul
-      aria-label={t('homeview.states')}
-      data-homora="state-strip"
-      className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 p-0"
-    >
-      {STATUS_FILTERS.map((filter) => (
-        <li key={filter} className="flex">
-          <button
-            type="button"
-            onClick={() => onSelect(filter)}
-            aria-label={t('homeview.states.show', {
-              state: t(`filter.status.${filter}`),
-              count: counts[filter],
-            })}
-            className="flex min-h-14 w-full items-center gap-2 rounded-lg border bg-card px-2 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Ring
-              share={counts.all > 0 ? counts[filter] / counts.all : 0}
-              className={RING[filter]}
-            />
-            <span className="flex min-w-0 flex-col">
-              <span className="font-mono text-lg leading-tight font-medium tabular-nums">
-                {counts[filter]}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+    <div data-homora="state-strip" className="overflow-hidden rounded-lg border bg-card">
+      <ul
+        aria-label={t('homeview.states')}
+        className="m-0 grid list-none grid-cols-2 divide-y divide-border/60 p-0 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0"
+      >
+        {STATUS_FILTERS.map((filter) => {
+          const count = counts[filter];
+          const muted = filter !== 'all' && count === 0;
+          return (
+            <li key={filter} className="flex">
+              <button
+                type="button"
+                onClick={() => onSelect(filter)}
+                aria-label={t('homeview.states.show', {
+                  state: t(`filter.status.${filter}`),
+                  count,
+                })}
+                className="flex min-h-14 w-full flex-col justify-center gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-2 shrink-0 rounded-full',
+                      FILTER_DOT[filter],
+                      muted && 'opacity-35',
+                    )}
+                  />
+                  <span className="truncate leading-tight">{t(`filter.status.${filter}`)}</span>
+                </span>
                 <span
-                  aria-hidden="true"
-                  className={cn('size-1.5 shrink-0 rounded-full', FILTER_DOT[filter])}
-                />
-                <span className="leading-tight">{t(`filter.status.${filter}`)}</span>
-              </span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+                  className={cn(
+                    'font-mono text-xl leading-tight font-semibold tabular-nums',
+                    muted && 'text-muted-foreground',
+                    filter === 'down' && count > 0 && 'text-destructive',
+                    filter === 'degraded' && count > 0 && 'text-warning',
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {total > 0 && (
+        <div aria-hidden="true" className="flex h-1 w-full bg-muted">
+          {BAR_STATES.map((state) => {
+            const count = counts[state];
+            if (count <= 0) return null;
+            return (
+              <span
+                key={state}
+                className={cn('h-full transition-[width] duration-300', FILTER_DOT[state])}
+                style={{ width: `${(count / total) * 100}%` }}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

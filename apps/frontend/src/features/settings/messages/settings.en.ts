@@ -35,7 +35,7 @@ export const en = {
   'settings.ui.style': 'Interface style',
   'settings.ui.styleHint': 'Choose the shape and surface treatment for this browser.',
   'settings.ui.styleClassic': 'Classic',
-  'settings.ui.styleLinear': 'Linear',
+  'settings.ui.styleLinear': 'Sharp',
   'settings.ui.language': 'Language',
   'settings.ui.languageHint': 'Menus, messages and date formats.',
   'settings.ui.home': 'Home page',

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { KnowledgeScreen, type KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
@@ -8,6 +8,7 @@ import {
   libraryPath,
   LISTING_VIEWS,
   memoryPath,
+  newRunbookPath,
   returnPath,
 } from '@/features/monitoring/knowledge/paths';
 import { t } from '@/i18n';
@@ -35,7 +36,20 @@ export function KnowledgePage({ view }: { view: KnowledgeViewName }) {
     <section aria-label={t('knowledge.title')} className="flex flex-col gap-6">
       {listing ? (
         <>
-          <PageHeader title={t('knowledge.title')} description={t('knowledge.description')} />
+          <PageHeader
+            title={t('knowledge.title')}
+            description={t('knowledge.description')}
+            actions={
+              view === 'library' ? (
+                <Button asChild size="sm">
+                  <Link to={newRunbookPath}>
+                    <Plus aria-hidden="true" />
+                    {t('knowledge.runbook.new')}
+                  </Link>
+                </Button>
+              ) : undefined
+            }
+          />
           <KnowledgeTabs />
         </>
       ) : (

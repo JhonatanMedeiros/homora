@@ -18,7 +18,7 @@ export function CustomizeButton({
 }) {
   return (
     <div className="-my-2 flex items-center justify-between gap-2">
-      <h1 className="text-xl">{t('nav.summary')}</h1>
+      <h2 className="text-2xl">{t('nav.summary')}</h2>
       <Button
         ref={buttonRef}
         type="button"

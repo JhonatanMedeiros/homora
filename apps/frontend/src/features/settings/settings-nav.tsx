@@ -10,6 +10,7 @@ import {
 } from '@homora/ui/item';
 import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
+import { UnderlineTabs } from '@/components/underline-tabs';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 import { settingsPath, settingsSections, type SettingsSection } from './sections';
@@ -59,22 +60,15 @@ export function SettingsNav({
           </Item>
         ))}
       </ItemGroup>
-      <ul className="-mt-2 hidden gap-1 overflow-x-auto border-b [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden">
-        {visible.map((section) => (
-          <li key={section.id}>
-            <Link
-              to={settingsPath(section.id)}
-              aria-current={open === section.id ? 'page' : undefined}
-              className={cn(
-                '-mb-px inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-                current === section.id && 'border-primary text-foreground',
-              )}
-            >
-              {t(section.title)}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <UnderlineTabs
+        active={current}
+        items={visible.map((section) => ({
+          id: section.id,
+          label: t(section.title),
+          to: settingsPath(section.id),
+        }))}
+        className="-mt-2 hidden md:flex"
+      />
     </nav>
   );
 }

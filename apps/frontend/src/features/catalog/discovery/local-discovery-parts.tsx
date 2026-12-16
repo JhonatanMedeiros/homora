@@ -12,9 +12,8 @@ export function LocalDiscoveryOff() {
           <Container aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>{t('discovery.localOffTitle')}</EmptyTitle>
-        <EmptyDescription>{t('discovery.localOffHint')}</EmptyDescription>
+        <EmptyDescription>{t('discovery.disabled')}</EmptyDescription>
       </EmptyHeader>
-      <p className="max-w-[60ch] text-sm text-muted-foreground">{t('discovery.disabled')}</p>
     </Empty>
   );
 }

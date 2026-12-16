@@ -44,9 +44,9 @@ it('moves between sections from the rail without reloading the services', async 
   const requests = () => fetchMock.mock.calls.filter(([url]) => url === '/api/services').length;
   const before = requests();
   expect(current()).toEqual(['Início']);
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Integrações' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Infraestrutura' }));
   expect(window.location.pathname).toBe('/manage/integrations');
-  expect(current()).toEqual(['Integrações']);
+  expect(current()).toEqual(['Infraestrutura']);
   fireEvent.click(within(rail()).getByRole('button', { name: 'Agentes' }));
   expect(window.location.pathname).toBe('/manage/agents');
   fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
@@ -59,12 +59,17 @@ it('moves between sections from the rail without reloading the services', async 
 
 it('opens the map as an arrangement of Services, and leaves it from Services', async () => {
   localStorage.clear();
-  stubSignedIn();
+  stubSignedIn({
+    '/api/services': [
+      { id: 1, name: 'Jellyfin', url: 'https://example.com/', category: 'Mídia', description: '' },
+    ],
+  });
   render(<App />);
   await screen.findByRole('heading', { name: 'Tudo em seu lugar.' });
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Mapa' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
   expect(window.location.pathname).toBe('/services');
-  expect(current()).toEqual(['Mapa']);
+  fireEvent.click(await screen.findByRole('radio', { name: 'Mapa' }));
+  expect(current()).toEqual(['Serviços']);
   expect(localStorage.getItem('homora-arrange')).toBe('map');
   fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
   expect(current()).toEqual(['Serviços']);
@@ -230,7 +235,7 @@ it('does not list the account among the sections', async () => {
   render(<App />);
   await screen.findByRole('heading', { name: 'Integrações' });
   expect(within(rail()).queryByRole('button', { name: 'Conta' })).toBeNull();
-  for (const name of ['Integrações', 'Agentes', 'Atividade', 'Configurações'])
+  for (const name of ['Monitoramento', 'Infraestrutura', 'Agentes', 'Ferramentas', 'Configurações'])
     expect(within(rail()).getByRole('button', { name })).toBeTruthy();
 });
 
@@ -423,7 +428,7 @@ it('keeps the browse filters in the URL, across the views and back from another 
   fireEvent.click(within(rail()).getByRole('button', { name: 'Início' }));
   expect(window.location.pathname).toBe('/');
   expect(window.location.search).toBe('?status=down&tag=media');
-  fireEvent.click(within(rail()).getByRole('button', { name: 'Integrações' }));
+  fireEvent.click(within(rail()).getByRole('button', { name: 'Infraestrutura' }));
   expect(window.location.search).toBe('');
   fireEvent.click(within(rail()).getByRole('button', { name: 'Serviços' }));
   expect(window.location.pathname).toBe('/services');

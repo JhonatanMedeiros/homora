@@ -55,15 +55,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       tab={tab}
       active={active}
       detail={detail}
-      title={
-        !valid || detail
-          ? undefined
-          : tab === 'home'
-            ? t('home.title')
-            : tab === 'services'
-              ? t('nav.services')
-              : undefined
-      }
+      title={!valid || detail ? undefined : tab === 'home' ? t('home.title') : undefined}
       onNavigate={go}
       onTvMode={openTv}
       onNewService={addService}
@@ -71,7 +63,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
       onOpenPalette={() => overlays.current?.openPalette()}
       profile={profile.profile}
       pagesNav={
-        paged && (data.pages.length > 0 || (!data.loaded && !data.loadError)) ? (
+        paged && data.pages.length > 1 ? (
           <ShellPageTabs data={data} viewPrefs={viewPrefs} />
         ) : undefined
       }

@@ -14,7 +14,7 @@ export function TypeChip({
   return (
     <span
       className={cn(
-        'inline-block max-w-full truncate rounded-sm px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider uppercase',
+        'inline-block max-w-full truncate rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-semibold tracking-wider uppercase',
         LINK_COLOR_CLASS[color],
         className,
       )}

@@ -1,5 +1,5 @@
-import { NavLink } from 'react-router';
-import { buttonVariants } from '@homora/ui/button';
+import { useLocation } from 'react-router';
+import { UnderlineTabs } from '@/components/underline-tabs';
 import { t } from '@/i18n';
 import { activityPath, insightsPath, libraryPath, memoryPath } from './paths';
 
@@ -11,20 +11,14 @@ const VIEWS = [
 ] as const;
 
 export function KnowledgeTabs() {
+  const { pathname } = useLocation();
+  const active = VIEWS.find((view) => view.to === pathname)?.to ?? libraryPath;
   return (
-    <nav aria-label={t('knowledge.views')} className="flex flex-wrap gap-2">
-      {VIEWS.map((view) => (
-        <NavLink
-          key={view.to}
-          to={view.to}
-          end
-          className={({ isActive }) =>
-            buttonVariants({ variant: isActive ? 'secondary' : 'ghost', size: 'sm' })
-          }
-        >
-          {t(view.label)}
-        </NavLink>
-      ))}
-    </nav>
+    <UnderlineTabs
+      label={t('knowledge.views')}
+      active={active}
+      items={VIEWS.map((view) => ({ id: view.to, label: t(view.label), to: view.to }))}
+      className="-mt-2"
+    />
   );
 }

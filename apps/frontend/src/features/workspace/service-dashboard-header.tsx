@@ -48,20 +48,25 @@ export function ServiceDashboardHeader({
           <TopBar />
         </WidgetErrorBoundary>
       )}
-      {!compact && (
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          {stateFilter ?? <span />}
-          {serviceCount > 0 ? (
-            <ServiceViewToolbar {...toolbar} />
-          ) : (
-            // Nothing to arrange yet, but groups and the first services are made in Organize.
-            toolbar.onToggleOrganizing && (
-              <OrganizeToggle
-                organizing={toolbar.organizing}
-                onToggle={toolbar.onToggleOrganizing}
-              />
-            )
-          )}
+      {compact ? (
+        <h1 className="sr-only">{t('nav.services')}</h1>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {stateFilter && <h1 className="text-2xl">{t('nav.services')}</h1>}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            {stateFilter ?? <h1 className="text-2xl">{t('nav.services')}</h1>}
+            {serviceCount > 0 ? (
+              <ServiceViewToolbar {...toolbar} />
+            ) : (
+              // Nothing to arrange yet, but groups and the first services are made in Organize.
+              toolbar.onToggleOrganizing && (
+                <OrganizeToggle
+                  organizing={toolbar.organizing}
+                  onToggle={toolbar.onToggleOrganizing}
+                />
+              )
+            )}
+          </div>
         </div>
       )}
       {showImpact && <HostImpactBanner {...impact} />}

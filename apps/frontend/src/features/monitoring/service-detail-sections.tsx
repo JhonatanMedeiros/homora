@@ -50,7 +50,7 @@ export function DetailHeading({ screen }: { screen: ServiceDetailView }) {
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-2 text-3xl leading-tight font-semibold tracking-tight">
             <span className="min-w-0 break-words">{service.name}</span>
-            <Badge variant="outline" className="font-mono text-[0.65rem] uppercase">
+            <Badge variant="outline" className="font-mono text-[11px] uppercase">
               {service.checkType ?? 'http'}
             </Badge>
           </h1>

@@ -41,7 +41,7 @@ test('holds a public service while its connectivity reference is down', async ({
   }).toPass({ intervals: [3_000], timeout: 60_000 });
 
   await page.getByRole('button', { name: 'Details of Library' }).click();
-  const selected = page.getByRole('region', { name: 'Selected service' });
+  const selected = page.getByRole('dialog', { name: 'Library' });
   await expect(selected.getByText('No incidents recorded yet.')).toBeVisible();
   await expect(selected.getByText('1 (0 failed, 1 unknown)')).toBeVisible();
 

@@ -5,14 +5,14 @@ import { Kbd } from '@homora/ui/kbd';
 import { BrandMark } from '@/components/brand-mark';
 import { HeaderStatusSlot } from '@/components/header-status-slot';
 import { t } from '@/i18n';
-import type { NavId, Tab } from './app-nav';
+import { headerSectionsFor, type NavId, type Tab } from './app-nav';
 import { SectionTabs } from './section-tabs';
 
-/** The top bar: where the person is, the palette, status, alerts and the main action. */
+/** The top bar: hub sections or breadcrumb, command palette, status, alerts and New service. */
 export function AppHeader({
   tab,
   mobile,
-  sections,
+  detail,
   current,
   alerts,
   pagesNav,
@@ -23,8 +23,8 @@ export function AppHeader({
 }: {
   tab: Tab;
   mobile: boolean;
-  /** Whether the Home's section tabs are shown instead of a breadcrumb. */
-  sections: boolean;
+  /** A single service detail page shows a breadcrumb instead of hub tabs. */
+  detail?: boolean;
   current: string;
   alerts?: ReactNode;
   pagesNav?: ReactNode;
@@ -33,8 +33,17 @@ export function AppHeader({
   onNewService: () => void;
   onOpenPalette: () => void;
 }) {
+  const hubSections = detail ? null : headerSectionsFor(tab);
+  // Reserve the solid ember fill for Home/Services so management pages keep one clear primary CTA.
+  const primaryNewService = tab === 'home' || tab === 'services';
+  // On phones, FloatingNav already carries Home and Services; show sub-tabs only for ops/infra hubs.
+  const showMobileSubTabs = Boolean(mobile && hubSections && hubSections.hub !== 'home');
+
   return (
-    <header data-homora="app-header" className="border-b bg-sidebar text-sidebar-foreground">
+    <header
+      data-homora="app-header"
+      className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground"
+    >
       <div className="flex min-h-16 items-center gap-1 px-3 sm:gap-2 sm:px-4 md:px-6">
         {mobile && (
           <BrandMark
@@ -44,8 +53,14 @@ export function AppHeader({
           />
         )}
         <div className="flex min-w-0 flex-1 items-center gap-4 max-md:hidden">
-          {sections ? (
-            <SectionTabs active={tab} onNavigate={onNavigate} />
+          {hubSections ? (
+            <SectionTabs
+              active={tab}
+              label={hubSections.label}
+              items={hubSections.items}
+              onNavigate={onNavigate}
+              scrollable
+            />
           ) : (
             <nav aria-label={t('nav.location')} className="min-w-0">
               <ol className="m-0 flex list-none items-center gap-2 p-0 text-sm">
@@ -67,10 +82,10 @@ export function AppHeader({
           aria-label={t('palette.button')}
           aria-keyshortcuts="Control+K Meta+K"
           onClick={onOpenPalette}
-          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-64 lg:px-3 xl:w-72"
+          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-48 lg:px-3 xl:w-56"
         >
           <Search aria-hidden="true" className="size-4 shrink-0 max-lg:size-5" />
-          <span className="truncate text-sm max-lg:sr-only">{t('palette.placeholder')}</span>
+          <span className="truncate text-sm max-lg:sr-only">{t('palette.trigger')}</span>
           <Kbd className="ml-auto bg-sidebar-accent text-sidebar-foreground max-lg:hidden">
             Ctrl K
           </Kbd>
@@ -80,15 +95,27 @@ export function AppHeader({
         {mobile ? (
           account
         ) : (
-          <Button type="button" onClick={onNewService} className="max-lg:size-11 max-lg:p-0">
+          <Button
+            type="button"
+            variant={primaryNewService ? 'default' : 'outline'}
+            size="sm"
+            onClick={onNewService}
+            className="h-9 max-lg:size-10 max-lg:p-0"
+          >
             <Plus aria-hidden="true" />
             <span className="max-lg:sr-only">{t('nav.newService')}</span>
           </Button>
         )}
       </div>
-      {sections && mobile && (
+      {showMobileSubTabs && hubSections && (
         <div className="border-t border-sidebar-border/60 px-3 py-1">
-          <SectionTabs active={tab} onNavigate={onNavigate} fill />
+          <SectionTabs
+            active={tab}
+            label={hubSections.label}
+            items={hubSections.items}
+            onNavigate={onNavigate}
+            scrollable
+          />
         </div>
       )}
       {pagesNav && (
