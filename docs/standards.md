@@ -61,6 +61,10 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   represented by the current primitive API, and cases where native behavior is a
   documented accessibility or platform requirement. Keep raw elements inside
   `packages/ui/src/components` implementations; do not edit those files as product call sites.
+- Oxlint's `homora/shared-controls` rule checks JSX in the frontend and widgets, excluding
+  test files and fixtures. For a documented native exception, use a line-scoped
+  `oxlint-disable-next-line homora/shared-controls -- <reason>` with the platform or
+  accessibility requirement. The shared primitives in `packages/ui` are outside the rule's scope.
 - For sets of a few mutually exclusive choices, compose shadcn `ToggleGroup` or
   `RadioGroup`; do not build option cards from custom labels and hidden native inputs.
   Form labels and descriptions use `Field`/`FieldLabel`/`FieldDescription` and controls

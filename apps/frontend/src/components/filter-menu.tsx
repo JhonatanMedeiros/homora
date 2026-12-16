@@ -122,11 +122,13 @@ export function FilterMenu({
                   const closed = !searching && Boolean(collapsed[group.id]);
                   return (
                     <div key={group.id} className="px-1 pt-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="xs"
                         type="button"
                         onClick={() => toggleGroup(group.id)}
                         aria-expanded={!closed}
-                        className="flex w-full cursor-pointer items-center gap-1 rounded px-2 py-1 text-left text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex h-auto w-full cursor-pointer items-center justify-start gap-1 rounded px-2 py-1 text-left text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {closed ? (
                           <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
@@ -134,7 +136,7 @@ export function FilterMenu({
                           <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span>{group.label}</span>
-                      </button>
+                      </Button>
                       {!closed && (
                         <CommandGroup className="p-0">
                           {group.options.map((option) => (
@@ -205,14 +207,16 @@ export function FilterMenu({
         >
           <span className="text-muted-foreground">{chip.groupLabel}:</span>
           <span className="font-medium">{chip.label}</span>
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             type="button"
             onClick={chip.onRemove}
             aria-label={removeLabel(`${chip.groupLabel}: ${chip.label}`)}
-            className="grid size-6 cursor-pointer place-items-center rounded text-muted-foreground outline-none transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
+            className="grid size-6 p-0 cursor-pointer place-items-center rounded text-muted-foreground outline-none transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
           >
             <X className="size-3.5" aria-hidden="true" />
-          </button>
+          </Button>
         </span>
       ))}
       {chips.length > 1 && (
