@@ -3,7 +3,7 @@ import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { locales, t, useI18n } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { AdvancedSettings } from '../advanced-settings';
-import { AppearanceSettings } from '../appearance/index';
+import { AppearanceSettings } from './appearance-settings';
 import { InterfaceStyleSettings } from './interface-style-settings';
 
 /** Theme, language, accent, background and custom CSS. */

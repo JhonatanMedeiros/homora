@@ -8,7 +8,7 @@ import {
 } from '@homora/shared';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t, type MessageKey } from '@/i18n';
-import { wallpaperUrl } from '../appearance/index';
+import { wallpaperUrl } from '../backgrounds/index';
 import { entryName } from './names';
 
 const DIMS = Array.from(

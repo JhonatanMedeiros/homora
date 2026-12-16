@@ -1,7 +1,7 @@
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
 import type { PageRow } from '@/features/workspace/home-pages/index';
-import { themeLabel } from '../themes/index';
+import { themeLabel } from './theme-names';
 import { pageTarget } from './studio-draft';
 import { inUse } from './studio-session';
 import type { Studio } from './use-studio';

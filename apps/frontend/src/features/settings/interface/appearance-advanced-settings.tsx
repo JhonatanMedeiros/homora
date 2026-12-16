@@ -7,7 +7,7 @@ import { t } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { BackgroundImageControls } from '../backgrounds/index';
 import { BackgroundImageRow } from '../backgrounds/index';
-import { CardAppearanceRows } from '../interface/index';
+import { CardAppearanceRows } from './card-appearance-rows';
 
 export function AppearanceAdvancedSettings({
   phone,

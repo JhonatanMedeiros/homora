@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DEFAULT_APPEARANCE, type Appearance, type BackgroundImage } from '@homora/shared';
 import { AppearanceSettings } from './appearance-settings';
-import { resetAppearanceStore } from './use-appearance';
+import { resetAppearanceStore } from '../appearance/use-appearance';
 import { setLocale } from '@/i18n/index';
 import { chooseSelectOption } from '@/test-select';
 

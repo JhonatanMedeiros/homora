@@ -1,3 +1,6 @@
+export * from './appearance-advanced-settings';
+export * from './appearance-entries';
+export * from './appearance-settings';
 export * from './card-appearance-rows';
 export * from './interface-settings';
 export * from './interface-style-settings';

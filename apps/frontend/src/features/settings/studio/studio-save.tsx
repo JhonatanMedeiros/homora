@@ -3,8 +3,8 @@ import { sameThemeName } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Spinner } from '@homora/ui/spinner';
 import { t, type MessageKey } from '@/i18n';
-import { newThemeId, themeLabel } from '../themes/index';
-import { ThemeNameDialog } from '../themes/index';
+import { ThemeNameDialog } from './theme-name-dialog';
+import { newThemeId, themeLabel } from './theme-names';
 import type { Studio } from './use-studio';
 
 function label({ official, pageId, inUse }: Studio): MessageKey {

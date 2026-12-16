@@ -10,9 +10,8 @@ import {
 import { FileField } from '@homora/ui/file-field';
 import { appearanceOf, contrastProblems, parseThemeName, type ThemeImport } from '@homora/shared';
 import { t } from '@/i18n';
-import { lookupIn } from '../studio/index';
+import { ThemeNameField, lookupIn } from '../studio/index';
 import { ThemeImportPreview } from './theme-import-preview';
-import { ThemeNameField } from './theme-name-field';
 import { useThemeImport } from './use-theme-import';
 
 type Props = {

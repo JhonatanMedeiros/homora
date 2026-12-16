@@ -1,13 +1,16 @@
 import { SettingsGroup } from '@/components/setting-row';
 import { t } from '@/i18n/index';
 import { AppearanceAdvancedSettings } from './appearance-advanced-settings';
-import { AppearanceColors } from './appearance-colors';
 import { AppearanceEntries } from './appearance-entries';
-import { AppearanceLoadFailed, ContrastProblems } from './appearance-notices';
-import { AppearancePreview } from './appearance-preview';
-import { AppearanceResetButton } from './appearance-reset-button';
-import { AppearanceSaveBar } from './appearance-save-bar';
-import { useAppearanceEditor } from './use-appearance-editor';
+import {
+  AppearanceColors,
+  AppearanceLoadFailed,
+  AppearancePreview,
+  AppearanceResetButton,
+  AppearanceSaveBar,
+  ContrastProblems,
+  useAppearanceEditor,
+} from '../appearance/index';
 
 /** Accent, page background and card translucency, saved on the server for every device. */
 export function AppearanceSettings() {
