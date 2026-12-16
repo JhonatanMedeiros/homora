@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Probe } from '@homora/shared';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
+import { CopyButton } from '@/components/copy-button';
 import { StatusLight } from '@/components/status-light';
 import { t } from '@/i18n';
 import { isPrivateHost } from '@/lib/services';
@@ -18,7 +19,19 @@ function ProbeTarget({ probe }: { probe: Probe }) {
         {t('probes.viaAgent', { name: probe.agent.name })}
       </p>
     );
-  return <p className="truncate font-mono text-sm text-muted-foreground">{probe.address}</p>;
+  return (
+    <div className="flex items-center gap-1">
+      <p className="truncate font-mono text-sm text-muted-foreground">{probe.address}</p>
+      <CopyButton
+        iconOnly
+        variant="ghost"
+        text={probe.address}
+        label={t('probes.copyAddress')}
+        doneLabel={t('probes.copyAddressDone')}
+        className="size-6 shrink-0"
+      />
+    </div>
+  );
 }
 
 function ProbeActions({

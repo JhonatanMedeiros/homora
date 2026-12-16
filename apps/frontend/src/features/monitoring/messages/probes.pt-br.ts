@@ -51,6 +51,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'probes.uptime24h': '{value} em 24 horas',
   'probes.shared': 'Pública',
   'probes.viaAgent': 'Verificada pelo agente {name}',
+  'probes.latency.title': 'Comparativo de latência',
+  'probes.latency.local': 'Local',
+  'probes.latency.agent': 'Agente: {name}',
+  'probes.copyAddress': 'Copiar endereço da sonda',
+  'probes.copyAddressDone': 'Endereço da sonda copiado',
   'probes.agentHint':
     'O agente {name} faz esta verificação a partir da própria rede. Tipo, endereço e intervalo são definidos naquele host.',
 };

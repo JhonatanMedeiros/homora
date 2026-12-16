@@ -1,4 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { Service } from '@homora/shared';
+import { CopyButton } from '@/components/copy-button';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
 import { Badge } from '@homora/ui/badge';
@@ -9,39 +11,86 @@ import { hostOf } from '@/lib/services';
 
 import { type ServiceDetailView } from './service-detail-model';
 
-/** Back to Services, and where the card sits. */
-function DetailBreadcrumb({ screen }: { screen: ServiceDetailView }) {
+/** Back to Services, where the card sits, and optional prev/next service stepping. */
+function DetailBreadcrumb({
+  screen,
+  services,
+}: {
+  screen: ServiceDetailView;
+  services: Service[];
+}) {
   const { service, navigate } = screen;
+  const index = services.findIndex((item) => item.id === service.id);
+  const previous = index > 0 ? services[index - 1] : null;
+  const next = index >= 0 && index < services.length - 1 ? services[index + 1] : null;
   return (
-    <nav
-      aria-label={t('detail.breadcrumb')}
-      className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground"
-    >
-      <a
-        href="/services"
-        onClick={(event) => {
-          event.preventDefault();
-          navigate('/services');
-        }}
-        className="inline-flex items-center gap-1 text-accent-text hover:underline"
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <nav
+        aria-label={t('detail.breadcrumb')}
+        className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground"
       >
-        <ArrowLeft aria-hidden="true" className="size-3.5" />
-        {t('detail.back')}
-      </a>
-      <span aria-hidden="true">/</span>
-      <span>{service.category}</span>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{service.name}</span>
-    </nav>
+        <a
+          href="/services"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate('/services');
+          }}
+          className="inline-flex items-center gap-1 text-accent-text hover:underline pointer-coarse:min-h-11 pointer-coarse:px-1"
+        >
+          <ArrowLeft aria-hidden="true" className="size-3.5" />
+          {t('detail.back')}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>{service.category}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{service.name}</span>
+      </nav>
+      {services.length > 1 && (
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            disabled={!previous}
+            aria-label={
+              previous ? t('detail.nav.previous', { name: previous.name }) : t('detail.back')
+            }
+            title={previous ? t('detail.nav.previous', { name: previous.name }) : undefined}
+            onClick={() => previous && navigate(`/services/${previous.id}`)}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            disabled={!next}
+            aria-label={next ? t('detail.nav.next', { name: next.name }) : t('detail.back')}
+            title={next ? t('detail.nav.next', { name: next.name }) : undefined}
+            onClick={() => next && navigate(`/services/${next.id}`)}
+          >
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
+const NO_SERVICES: Service[] = [];
+
 /** The breadcrumb and the heading: name, check, state and the actions. */
-export function DetailHeading({ screen }: { screen: ServiceDetailView }) {
+export function DetailHeading({
+  screen,
+  services = NO_SERVICES,
+}: {
+  screen: ServiceDetailView;
+  services?: Service[];
+}) {
   const { service, setScheduling, setReporting, monitor, view, state } = screen;
   return (
     <>
-      <DetailBreadcrumb screen={screen} />
+      <DetailBreadcrumb screen={screen} services={services} />
 
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="grid size-13 shrink-0 place-items-center rounded-xl bg-muted text-xl font-semibold text-accent-text [&_img]:size-7 [&_svg]:size-6">
@@ -54,12 +103,25 @@ export function DetailHeading({ screen }: { screen: ServiceDetailView }) {
               {service.checkType ?? 'http'}
             </Badge>
           </h1>
-          <p className="font-mono text-sm break-all text-muted-foreground">
-            {t('detail.meta', { host: hostOf(service.url), seconds: service.checkInterval ?? 60 })}
-            {monitor && monitor.failureThreshold > 1 && (
-              <> · {t('detail.meta.failures', { count: monitor.failureThreshold })}</>
-            )}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="font-mono text-sm break-all text-muted-foreground">
+              {t('detail.meta', {
+                host: hostOf(service.url),
+                seconds: service.checkInterval ?? 60,
+              })}
+              {monitor && monitor.failureThreshold > 1 && (
+                <> · {t('detail.meta.failures', { count: monitor.failureThreshold })}</>
+              )}
+            </p>
+            <CopyButton
+              iconOnly
+              variant="ghost"
+              text={service.url}
+              label={t('detail.copyUrl')}
+              doneLabel={t('detail.copyUrlDone')}
+              className="size-7 shrink-0"
+            />
+          </div>
         </div>
         <StatusLight state={state} blocked={view.blocked} label={view.label} />
         <div className="flex flex-wrap gap-2 sm:ml-auto">

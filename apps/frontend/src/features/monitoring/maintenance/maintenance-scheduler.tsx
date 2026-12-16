@@ -6,6 +6,7 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@homora/ui/select';
 import { t } from '@/i18n/index';
 import { MaintenanceDialog } from './maintenance-dialog';
+import { MaintenanceQuickPresets } from './maintenance-quick-presets';
 
 /** Picks a service and opens the dialog that schedules a window for it. */
 export function MaintenanceScheduler({
@@ -58,6 +59,7 @@ export function MaintenanceScheduler({
           {t('maintview.schedule')}
         </Button>
       </form>
+      {service && <MaintenanceQuickPresets service={service} onScheduled={onScheduled} />}
       {service && scheduling && (
         <MaintenanceDialog
           open

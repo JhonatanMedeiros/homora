@@ -50,6 +50,11 @@ export const en = {
   'probes.uptime24h': '{value} in 24 hours',
   'probes.shared': 'Public',
   'probes.viaAgent': 'Checked by the agent {name}',
+  'probes.latency.title': 'Latency comparison',
+  'probes.latency.local': 'Local',
+  'probes.latency.agent': 'Agent: {name}',
+  'probes.copyAddress': 'Copy probe address',
+  'probes.copyAddressDone': 'Probe address copied',
   'probes.agentHint':
     'The agent {name} runs this check from its own network. Its type, address and interval are set on that host.',
 } as const;

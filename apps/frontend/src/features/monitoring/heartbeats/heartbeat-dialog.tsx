@@ -5,12 +5,14 @@ import { HeartbeatForm } from './heartbeat-form';
 export function HeartbeatDialog({
   open,
   draft,
+  preset,
   onClose,
   onCloseAutoFocus,
   onSave,
 }: {
   open: boolean;
   draft: Heartbeat | null;
+  preset?: HeartbeatInput;
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
   onSave: (id: number | null, input: HeartbeatInput) => Promise<void>;
@@ -22,7 +24,13 @@ export function HeartbeatDialog({
         className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-xl"
       >
         {open && (
-          <HeartbeatForm key={draft?.id ?? 'new'} draft={draft} onClose={onClose} onSave={onSave} />
+          <HeartbeatForm
+            key={draft?.id ?? preset?.name ?? 'new'}
+            draft={draft}
+            preset={preset}
+            onClose={onClose}
+            onSave={onSave}
+          />
         )}
       </DialogContent>
     </Dialog>

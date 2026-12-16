@@ -2,6 +2,7 @@ import type { DragEvent } from 'react';
 import type { Service } from '@homora/shared';
 import { ArrowDown, ArrowUp, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
+import { Checkbox } from '@homora/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +39,8 @@ type Props = {
   confirmingRemoval: boolean;
   onRemove: () => void;
   onCancelRemoval: () => void;
+  selected?: boolean;
+  onToggleSelect?: () => void;
   dragProps: {
     onDragStart: (event: DragEvent) => void;
     onDragEnd: () => void;
@@ -65,6 +68,8 @@ export function OrganizeRow({
   confirmingRemoval,
   onRemove,
   onCancelRemoval,
+  selected = false,
+  onToggleSelect,
   dragProps,
 }: Props) {
   return (
@@ -76,9 +81,18 @@ export function OrganizeRow({
           'organize-surface w-full flex-row items-center gap-2 bg-card px-2 py-1.5',
           'cursor-grab pointer-coarse:cursor-default',
           dragging && 'opacity-50',
+          selected && 'border-primary/60 bg-primary/8',
           dropTarget && 'border-primary bg-primary/10',
         )}
       >
+        {onToggleSelect && (
+          <Checkbox
+            checked={selected}
+            aria-label={t('bulk.selectRow', { name: s.name })}
+            onCheckedChange={() => onToggleSelect()}
+            className="shrink-0"
+          />
+        )}
         <GripVertical
           aria-hidden="true"
           className="size-4 shrink-0 text-muted-foreground pointer-coarse:hidden"

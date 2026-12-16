@@ -7,6 +7,7 @@ import { SOURCES, type Source } from './transfer-model';
 import { FROM_FILE } from './use-config-transfer';
 
 /** Where the configuration comes from: the program it was exported from, and the file. */
+export { ImportStepper } from './import-stepper';
 export function ImportSourceFields({
   source,
   file,

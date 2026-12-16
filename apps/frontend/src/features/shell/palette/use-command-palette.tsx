@@ -4,6 +4,7 @@ import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
 import { buildSearchUrl, parseBang } from '@/lib/web-search';
 import { PaletteLinkItems, PaletteServiceItem } from './palette-service-items';
+import { copyPaletteServiceUrl } from './palette-copy';
 import { useRecentServices } from '../use-recent-services';
 import type { View } from '@/hooks/use-view-preferences';
 import { filterServices, parseQuery, sortServices, type PaletteSort } from './palette-search';
@@ -92,6 +93,14 @@ export function useCommandPalette({
   const showRecent = !search.trim() && recentServices.length > 0;
   // With a status or group prefix the person is listing services, not looking for commands.
   const showCommands = !parsed.filtered;
+  const firstDownService = useMemo(
+    () =>
+      services.find(
+        (item) => statuses[item.id]?.status === 'unavailable' && !blockedIds.has(item.id),
+      ) ?? null,
+    [services, statuses, blockedIds],
+  );
+  const copyServiceUrl = (service: Service) => run(() => copyPaletteServiceUrl(service));
 
   // Only the free text the person typed: prefixes (status:, group:) never leave the browser.
   const bang = webSearch.enabled ? parseBang(parsed.text) : null;
@@ -179,11 +188,13 @@ export function useCommandPalette({
     recentServices,
     showRecent,
     showCommands,
+    firstDownService,
     bang,
     searchUrl,
     changeOpen,
     run,
     goToCard,
+    copyServiceUrl,
     renderLinks,
     renderService,
   };

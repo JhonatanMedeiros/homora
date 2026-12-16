@@ -5,6 +5,7 @@ import { ServiceOptionsSheet } from '@/features/workspace/service-options-sheet'
 import { OrganizeToggle } from '@/features/workspace/service-view-toolbar';
 import { ServicesArrangements } from './services-arrangements';
 import { ServicesFilterBar } from './services-filter-bar';
+import { FilterPresetsBar } from '@/features/workspace/filters/index';
 import {
   ServicesCategoryFilter,
   ServicesHeader,
@@ -17,6 +18,8 @@ import type { ServicesScreen } from './use-services-screen';
 export function ServicesTop({ screen }: { screen: ServicesScreen }) {
   const { data, navigate, services, countsWithProbes, probeStatusItems, toolbar } = screen;
   const { mobile, organizing, hostView, statusFilter, setStatusFilter } = screen;
+  const { selected, setSelected, tagFilter, setTagFilter, favoritesOnly, setFavoritesOnly } =
+    screen;
   const { sources, health, impacts, hostPaths, uptimeRange, details, acknowledge, groupError } =
     screen;
   const categoryFilter = <ServicesCategoryFilter screen={screen} />;
@@ -41,6 +44,17 @@ export function ServicesTop({ screen }: { screen: ServicesScreen }) {
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 empty:hidden">
         <ServicesFilterBar screen={screen} />
+        {!organizing && !hostView && services.length > 0 && (
+          <FilterPresetsBar
+            active={{ statusFilter, category: selected, tag: tagFilter, favoritesOnly }}
+            onApply={(next) => {
+              setStatusFilter(next.statusFilter);
+              setSelected(next.category);
+              setTagFilter(next.tag);
+              setFavoritesOnly(next.favoritesOnly);
+            }}
+          />
+        )}
         <ServicesTagFilter screen={screen} />
       </div>
       {!organizing && mobile && services.length > 0 && (

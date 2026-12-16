@@ -83,4 +83,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'detail.chain.current': 'Este serviço',
   'detail.chain.failing': 'Falha acima na cadeia',
   'detail.chain.measurementPaused': 'Medição global pausada',
+  'detail.nav.previous': 'Serviço anterior: {name}',
+  'detail.nav.next': 'Próximo serviço: {name}',
+  'detail.copyUrl': 'Copiar endereço do serviço',
+  'detail.copyUrlDone': 'Endereço do serviço copiado',
 };

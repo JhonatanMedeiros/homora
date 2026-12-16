@@ -81,4 +81,8 @@ export const en = {
   'detail.chain.current': 'This service',
   'detail.chain.failing': 'Failing upstream',
   'detail.chain.measurementPaused': 'Global measurement paused',
+  'detail.nav.previous': 'Previous service: {name}',
+  'detail.nav.next': 'Next service: {name}',
+  'detail.copyUrl': 'Copy service address',
+  'detail.copyUrlDone': 'Service address copied',
 } as const;

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { deriveHealth } from '@/features/workspace/health/index';
 import { defaultSelection, detailsFor } from '@/features/workspace/home/details-props';
 import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
+import { useBulkSelection } from '@/features/workspace/organize/index';
 import { useHomeAttentionActions } from '@/features/workspace/use-home-attention-actions';
 
 import { useServicesBase, type ServicesScreenProps } from './use-services-base';
@@ -26,7 +27,14 @@ export function useServicesScreen(props: ServicesScreenProps) {
   } = base;
   const { favoritesOnly, organizing, setOrganizing, hostView, openForm, hostData } = base;
   const { cancelRename, setSuggestOpen, onPage, isDown, groups, statusCounts, impacts } = base;
-  const { setConfirming } = base;
+  const { setConfirming, tagMap, reloadTags, moveToGroup } = base;
+  const bulk = useBulkSelection({
+    services,
+    tagMap,
+    moveToGroup,
+    reloadTags,
+    reloadMaintenance: sources.maintenance.reload,
+  });
   // Wide Home: views and groups on the left, page widgets on the right.
   const railed = wide && !mobile && !hostView && services.length > 0;
   // The right detail/widget column docks only on ultrawide viewports so 1280px keeps cards roomy.
@@ -126,6 +134,7 @@ export function useServicesScreen(props: ServicesScreenProps) {
     onToggleOrganizing: () => {
       setOrganizing(!organizing);
       setConfirming(null);
+      bulk.clear();
     },
     showHostSuggestions:
       hostData.connections.length > 0 && services.some((service) => !service.host),
@@ -133,13 +142,25 @@ export function useServicesScreen(props: ServicesScreenProps) {
   };
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      cancelRename();
-      setConfirming(null);
+      if (event.key === 'Escape') {
+        cancelRename();
+        setConfirming(null);
+        bulk.clear();
+        return;
+      }
+      if (event.key !== ' ' || organizing || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.tagName !== 'A') return;
+      const card = target.closest<HTMLElement>('li[id^="service-"]');
+      if (!card) return;
+      const id = Number(card.id.slice('service-'.length));
+      if (!Number.isInteger(id) || id <= 0) return;
+      event.preventDefault();
+      details.open(id);
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [cancelRename, setConfirming]);
+  }, [cancelRename, setConfirming, bulk, organizing, details]);
 
   return {
     ...base,
@@ -150,6 +171,7 @@ export function useServicesScreen(props: ServicesScreenProps) {
     panelled,
     widgetsInRail,
     details,
+    bulk,
     selectedService,
     sheetService,
     widgets,

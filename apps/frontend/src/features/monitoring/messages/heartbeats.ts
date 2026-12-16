@@ -100,6 +100,13 @@ export const en = {
   'heartbeat.track.runLabel': 'Active run {id} progress against deadline',
   'heartbeat.track.remaining': '{duration} left',
   'heartbeat.track.late': '{duration} overdue',
+  'heartbeat.templates.hint': 'Or start from a template:',
+  'heartbeat.template.backup': 'Nightly backup (03:00)',
+  'heartbeat.template.backup.name': 'Nightly backup',
+  'heartbeat.template.hourly': 'Hourly sync (60 min)',
+  'heartbeat.template.hourly.name': 'Hourly sync',
+  'heartbeat.template.weekly': 'Weekly scrub (Sun 04:00)',
+  'heartbeat.template.weekly.name': 'Weekly scrub',
 } as const;
 
 export const ptBR: Record<keyof typeof en, string> = {
@@ -205,4 +212,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'heartbeat.track.runLabel': 'Andamento da execução {id} em relação ao prazo',
   'heartbeat.track.remaining': 'faltam {duration}',
   'heartbeat.track.late': 'atrasado em {duration}',
+  'heartbeat.templates.hint': 'Ou comece por um modelo:',
+  'heartbeat.template.backup': 'Backup noturno (03:00)',
+  'heartbeat.template.backup.name': 'Backup noturno',
+  'heartbeat.template.hourly': 'Sincronização horária (60 min)',
+  'heartbeat.template.hourly.name': 'Sincronização horária',
+  'heartbeat.template.weekly': 'Verificação semanal (dom 04:00)',
+  'heartbeat.template.weekly.name': 'Verificação semanal',
 };

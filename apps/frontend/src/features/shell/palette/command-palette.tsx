@@ -42,11 +42,13 @@ export function CommandPalette(props: Props) {
     recentServices,
     showRecent,
     showCommands,
+    firstDownService,
     bang,
     searchUrl,
     changeOpen,
     run,
     goToCard,
+    copyServiceUrl,
     renderLinks,
     renderService,
   } = useCommandPalette(props);
@@ -74,13 +76,14 @@ export function CommandPalette(props: Props) {
           return sort === 'relevance' || !found ? found : 1;
         },
         onKeyDown: (event) => {
-          if (event.key !== 'Enter' || !event.shiftKey) return;
+          if (event.key !== 'Enter' || (!event.shiftKey && !event.altKey)) return;
           const id = itemService(highlighted);
           const service = id && services.find((item) => item.id === Number(id));
           if (!service) return;
           // Stops cmdk from also running the item's default action (open the service).
           event.preventDefault();
-          goToCard(service);
+          if (event.altKey) copyServiceUrl(service);
+          else goToCard(service);
         },
       }}
     >
@@ -129,6 +132,7 @@ export function CommandPalette(props: Props) {
             <CommandPaletteCommands
               state={{
                 showCommands,
+                firstDownService,
                 shortcutsEnabled,
                 view,
                 showDescriptions,
@@ -178,6 +182,7 @@ export function CommandPalette(props: Props) {
         <span className="hidden items-center gap-1.5 md:flex">
           <Kbd>↵</Kbd> {t('palette.hintOpen')}
           <Kbd>⇧ ↵</Kbd> {t('palette.hintCard')}
+          <Kbd>Alt ↵</Kbd> {t('palette.hintCopy')}
         </span>
       </div>
     </CommandDialog>

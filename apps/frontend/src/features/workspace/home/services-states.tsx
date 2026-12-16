@@ -3,6 +3,7 @@ import { hostLabel } from '@/features/topology/hosts';
 import { ServicesSkeleton } from '@/components/skeletons';
 import { ServiceGroups } from '@/features/workspace/groups/index';
 import { KeepFocus } from '@/features/workspace/keep-focus';
+import { BulkActionBar } from '@/features/workspace/organize/index';
 import { ServiceTable } from '@/features/workspace/table/index';
 import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { t } from '@/i18n';
@@ -52,6 +53,7 @@ function groupActions(screen: ServicesScreen): GroupsProps['actions'] {
     hostOf: (service) => hostLabel(service, hostData.connections, hostData.inventories),
     onEditService: openForm,
     onDetails: (service) => details.open(service.id),
+    onToggleSelect: screen.bulk.toggle,
     onRemoveService: (service) => void remove(service),
     onCancelRemoval: (id) => setConfirming((current) => (current === id ? null : current)),
     onResource: setResourceReview,
@@ -90,6 +92,7 @@ export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
         revealServiceId: focusService?.id,
         revealNonce: focusNonce,
         confirming,
+        selectedIds: screen.bulk.selectedIds,
       }}
       actions={groupActions(screen)}
     />
@@ -139,12 +142,29 @@ function OrganizeBar({ screen }: { screen: ServicesScreen }) {
 export function ServicesStates({ screen }: { screen: ServicesScreen }) {
   const { data, onAddService, services, paged, tagFilter, setTagFilter, statusFilter } = screen;
   const { setStatusFilter, selected, setSelected, favoritesOnly, setFavoritesOnly, list } = screen;
-  const { organizing, hostView, categories, groups, probeViews, awaitingWidgets } = screen;
+  const { organizing, hostView, categories, groups, probeViews, awaitingWidgets, allCategories } =
+    screen;
+  const { bulk } = screen;
   const loading = !data.loadError && (!data.loaded || awaitingWidgets);
   const ready = !data.loadError && data.loaded && !awaitingWidgets;
   return (
     <>
-      {organizing && <OrganizeBar screen={screen} />}
+      {organizing && (
+        <>
+          <BulkActionBar
+            selected={bulk.selected}
+            totalCount={services.length}
+            categories={allCategories}
+            busy={bulk.busy}
+            onSelectAll={bulk.selectAll}
+            onClear={bulk.clear}
+            onMoveToGroup={(group) => void bulk.bulkMove(group)}
+            onAddTag={(tag) => void bulk.bulkAddTag(tag)}
+            onScheduleMaintenance={() => void bulk.bulkMaintenance1h()}
+          />
+          <OrganizeBar screen={screen} />
+        </>
+      )}
       {loading && <ServicesSkeleton label={t('common.loading')} list={list} />}
       {ready && paged && !hostView && categories.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('pages.empty')}</p>
