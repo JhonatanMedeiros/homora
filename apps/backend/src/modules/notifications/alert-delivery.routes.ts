@@ -1,15 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import { alertDelivery as routes } from '@homora/contracts';
-import { errorBody, registerRoute } from '../../../core/http/index.js';
-import type { createAlertDeliveryHistory } from './alert-delivery-history.js';
+import { errorBody, registerRoute } from '../../core/http/index.js';
+import type { createAlertDeliveryHistory } from './delivery/index.js';
 import {
   type AlertRetentionPolicy,
   removedAlertDeliveries,
   removedAlertHistory,
-} from '../recovery/index.js';
+} from './recovery/index.js';
 import type { DatabaseSync } from 'node:sqlite';
-import type { createAuth } from '../../auth/index.js';
-import { retryAlertDelivery } from '../recovery/index.js';
+import type { createAuth } from '../auth/index.js';
+import { retryAlertDelivery } from './recovery/index.js';
 
 export function registerAlertDeliveryRoutes(
   app: FastifyInstance,
@@ -46,5 +46,3 @@ export function registerAlertDeliveryRoutes(
       history.attempts(params.id) ?? reply.code(404).send(errorBody('not-found')),
   );
 }
-
-export { registerAlertGroupRoutes } from '../groups/index.js';

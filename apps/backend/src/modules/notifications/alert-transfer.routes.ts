@@ -2,10 +2,10 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { alertTransfer } from '@homora/contracts';
 import { MAX_TRANSFER_CHARS } from '@homora/shared';
-import { errorBody, registerRoute } from '../../../core/http/index.js';
-import type { createAuth } from '../../auth/index.js';
-import { exportPortableAlerts } from './alert-transfer.js';
-import { applyPortableAlerts, previewPortableAlerts } from './alert-transfer-import.js';
+import { errorBody, registerRoute } from '../../core/http/index.js';
+import type { createAuth } from '../auth/index.js';
+import { exportPortableAlerts } from './transfer/index.js';
+import { applyPortableAlerts, previewPortableAlerts } from './transfer/index.js';
 
 const transferLimit = { bodyLimit: MAX_TRANSFER_CHARS * 4 + 4096 };
 

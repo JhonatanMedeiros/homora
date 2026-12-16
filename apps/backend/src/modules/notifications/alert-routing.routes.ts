@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { alertRouting as routes } from '@homora/contracts';
-import { errorBody, registerRoute } from '../../../core/http/index.js';
-import { AlertRuleConflict, type createAlertRoutingStore } from './alert-routing-store.js';
-import type { createAuth } from '../../auth/index.js';
+import { errorBody, registerRoute } from '../../core/http/index.js';
+import { AlertRuleConflict, type createAlertRoutingStore } from './routing/index.js';
+import type { createAuth } from '../auth/index.js';
 
 type Store = ReturnType<typeof createAlertRoutingStore>;
 function createWriter(auth: ReturnType<typeof createAuth>) {
