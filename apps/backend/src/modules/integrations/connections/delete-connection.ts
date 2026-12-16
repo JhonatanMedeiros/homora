@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { markLegacyConnectionDeleted } from './legacy-integrations.js';
+import { markLegacyConnectionDeleted } from '../legacy-integrations.js';
 
 /** Caller owns the transaction. Safe to run inside a validation savepoint. */
 export function deleteConnectionRow(db: DatabaseSync, id: number) {

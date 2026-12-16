@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { integrations } from '@homora/contracts';
 import { registerRoute } from '../../core/http/index.js';
 import type { EventBus } from '../../core/events.js';
-import { registerConnectionRoutes } from './connections.routes.js';
+import { registerConnectionRoutes } from './connections/index.js';
 import { integrationRegistry } from './integration-registry.js';
 
 type ConnectionRoutes = Parameters<typeof registerConnectionRoutes>;

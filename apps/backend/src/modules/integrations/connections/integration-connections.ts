@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { createDatabase, getSqliteHandle, integrationInstances } from '@homora/db';
-import { createVault, hasSealedValues } from '../../core/vault.js';
-import { migrateLegacyConnections, isHiddenLegacyConnection } from './legacy-integrations.js';
+import { createVault, hasSealedValues } from '../../../core/vault.js';
+import { migrateLegacyConnections, isHiddenLegacyConnection } from '../legacy-integrations.js';
 import { deleteConnectionRow } from './delete-connection.js';
-import { createObservationCache, IntegrationInvalidatedError } from './observation-cache.js';
-import { integrationRegistry } from './integration-registry.js';
-import { createIntegrationWidgets } from './integration-widgets.js';
-import { createIntegrationTransport } from './integration-transport.js';
+import { createObservationCache, IntegrationInvalidatedError } from '../observation-cache.js';
+import { integrationRegistry } from '../integration-registry.js';
+import { createIntegrationWidgets } from '../integration-widgets.js';
+import { createIntegrationTransport } from '../integration-transport.js';
 import {
   parseConnectionData,
   prepareConnection,

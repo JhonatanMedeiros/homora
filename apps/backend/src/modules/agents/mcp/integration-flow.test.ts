@@ -6,7 +6,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it, vi } from 'vitest';
 import { getAuthorizedResponse } from '../../../core/network/index.js';
-import { createIntegrationConnections } from '../../integrations/integration-connections.js';
+import { createIntegrationConnections } from '../../integrations/connections/integration-connections.js';
 import { createProposalService } from '../proposals/index.js';
 import { createVault } from '../../../core/vault.js';
 import { createMcp } from './index.js';

@@ -9,7 +9,7 @@ import { createTestSession } from '../../../test-support/test-auth.js';
 import { createVault } from '../../../core/vault.js';
 import { createApp } from '../../../app.js';
 import { createMcp } from '../../agents/mcp/index.js';
-import { createIntegrationConnections } from '../../integrations/integration-connections.js';
+import { createIntegrationConnections } from '../../integrations/connections/integration-connections.js';
 import { createProposalService } from '../../agents/proposals/index.js';
 import { createServiceConfiguration } from '../service-configuration.js';
 import {

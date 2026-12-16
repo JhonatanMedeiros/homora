@@ -8,8 +8,13 @@ import type { FastifyInstance } from 'fastify';
 import type { createDatabase } from '@homora/db';
 import { integrations } from '@homora/contracts';
 import { isLegacyUnavailableCode } from '@homora/integrations';
-import type { createVault } from '../../core/vault.js';
-import { InputError, errorBody, registerRoute, type RouteContext } from '../../core/http/index.js';
+import type { createVault } from '../../../core/vault.js';
+import {
+  InputError,
+  errorBody,
+  registerRoute,
+  type RouteContext,
+} from '../../../core/http/index.js';
 import { createIntegrationConnections } from './integration-connections.js';
 
 type Db = ReturnType<typeof createDatabase>['db'];

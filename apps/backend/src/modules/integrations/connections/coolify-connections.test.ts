@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createDatabase } from '@homora/db';
-import { createTestSession } from '../../test-support/test-auth.js';
-import { createVault } from '../../core/vault.js';
-import { createApp } from '../../app.js';
+import { createTestSession } from '../../../test-support/test-auth.js';
+import { createVault } from '../../../core/vault.js';
+import { createApp } from '../../../app.js';
 import { createIntegrationConnections } from './integration-connections.js';
-import * as networkRequest from '../../core/network/network-request.js';
+import * as networkRequest from '../../../core/network/network-request.js';
 
 const token = '1|coolify-SECRET456';
 const resources = [

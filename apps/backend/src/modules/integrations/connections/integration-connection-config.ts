@@ -1,9 +1,9 @@
 import { isValidCaPem } from '@homora/utils/node';
 import { integrationInstances } from '@homora/db';
 import { z } from 'zod';
-import { InputError } from '../../core/http/errors.js';
-import { integrationRegistry } from './integration-registry.js';
-import { hasField, publicFieldShape, publicFieldsOf } from './integration-fields.js';
+import { InputError } from '../../../core/http/errors.js';
+import { integrationRegistry } from '../integration-registry.js';
+import { hasField, publicFieldShape, publicFieldsOf } from '../integration-fields.js';
 
 type Row = typeof integrationInstances.$inferSelect;
 export type ConnectionInput = {

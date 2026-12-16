@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { rootCertificates } from 'node:tls';
 import { expect, it } from 'vitest';
 import { createDatabase } from '@homora/db';
-import { createTestSession } from '../../test-support/test-auth.js';
-import { createVault } from '../../core/vault.js';
-import { createApp } from '../../app.js';
+import { createTestSession } from '../../../test-support/test-auth.js';
+import { createVault } from '../../../core/vault.js';
+import { createApp } from '../../../app.js';
 
 it('protects credentials of multiple integrations and preserves associations', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-connections-'));

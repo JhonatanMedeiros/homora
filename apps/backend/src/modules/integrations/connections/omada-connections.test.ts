@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createDatabase } from '@homora/db';
-import { createVault } from '../../core/vault.js';
+import { createVault } from '../../../core/vault.js';
 import { createIntegrationConnections } from './integration-connections.js';
-import * as network from '../../core/network/network-request.js';
+import * as network from '../../../core/network/network-request.js';
 
 // Synthetic values only: nothing here identifies a real Controller, site, device or client.
 const input = {
