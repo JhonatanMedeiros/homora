@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { agents as agentRoutes, proposals as proposalRoutes } from '@homora/contracts';
 import { byNewest, parseDiff, type Agent, type AgentScope } from './agent-model';
+import { byDecision } from './ledger';
 import { t } from '@/i18n';
 import {
   pauseProposalPolling,
@@ -266,10 +267,12 @@ export function useAgentWorkspace(
   const activeAgents = (agents ?? []).filter((agent) => !agent.revokedAt);
   const revokedAgents = (agents ?? []).filter((agent) => agent.revokedAt);
   const expired = effective.filter((proposal) => proposal.state === 'expired');
-  const history = effective.filter(
-    (proposal) =>
-      proposal.state !== 'pending' && proposal.state !== 'stale' && proposal.state !== 'expired',
-  );
+  const history = effective
+    .filter(
+      (proposal) =>
+        proposal.state !== 'pending' && proposal.state !== 'stale' && proposal.state !== 'expired',
+    )
+    .sort(byDecision);
 
   return {
     agents,

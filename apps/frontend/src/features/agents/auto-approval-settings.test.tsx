@@ -21,7 +21,7 @@ const policyServer = (_input: RequestInfo | URL, init?: RequestInit) =>
 it('starts off and saves a category a person turns on', async () => {
   const fetchMock = vi.fn<typeof fetch>(policyServer);
   vi.stubGlobal('fetch', fetchMock);
-  render(<AutoApprovalSettings agentId="a1" />);
+  render(<AutoApprovalSettings agentId="a1" scopes={['organization:propose']} />);
   const layout = await screen.findByRole('switch', { name: /^layout$/iu });
   await waitFor(() => expect(layout.hasAttribute('disabled')).toBe(false));
   expect(layout.getAttribute('aria-checked')).toBe('false');
@@ -66,4 +66,22 @@ it('undoes an auto-approved change, or says why it cannot', async () => {
   await screen.findByRole('status');
   expect(fetchMock).toHaveBeenCalledWith('/api/proposals/p1/revert', { method: 'POST' });
   expect(onDone).toHaveBeenCalled();
+});
+
+it('saves a stop of the dial and keeps high-risk changes locked', async () => {
+  const fetchMock = vi.fn<typeof fetch>(policyServer);
+  vi.stubGlobal('fetch', fetchMock);
+  render(<AutoApprovalSettings agentId="a2" scopes={['organization:propose']} />);
+  const low = await screen.findByRole('radio', { name: /low-risk|baixo risco/iu });
+  await waitFor(() => expect(low.hasAttribute('disabled')).toBe(false));
+  fireEvent.click(low);
+  await waitFor(() => expect(low.getAttribute('aria-checked')).toBe('true'));
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    '/api/agents/a2/auto-approval',
+    expect.objectContaining({
+      body: JSON.stringify({ categories: ['organization', 'layout'] }),
+    }),
+  );
+  expect(screen.getByText(/always asks you|sempre pergunta a você/iu)).toBeTruthy();
+  expect(screen.getAllByText(/not in this agent|fora dos escopos/iu)).toHaveLength(2);
 });

@@ -1,10 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { and, eq, sql } from 'drizzle-orm';
+import { serviceProposals, syncDatabase } from '@homora/db';
 import { createIncidentStore } from '../../monitoring/index.js';
 import { createSummaryLayouts } from '../../pages/index.js';
 import { createServiceConfiguration } from '../../services/index.js';
 import { managedChangeSchema, type ManagedChange } from './managed-proposals.js';
+import type { RevertPreview } from '@homora/contracts';
 
 /** Why an approved proposal cannot be reverted; stable codes the MCP and web answers use. */
 export class RevertError extends Error {
@@ -236,8 +239,9 @@ export function createProposalReverts(context: {
   transaction: <T>(work: () => T) => T;
   proposeManaged: (authorId: string, input: unknown, options?: { revertOf?: string }) => Proposed;
   decide: (id: string, accept: boolean, human: string) => unknown;
+  dryRun: <T>(work: () => T) => T;
 }) {
-  const { sqlite, transaction, proposeManaged, decide } = context;
+  const { sqlite, transaction, proposeManaged, decide, dryRun } = context;
   function approved(proposalId: string) {
     const row = approvedRow.parse(
       sqlite
@@ -274,5 +278,32 @@ export function createProposalReverts(context: {
       .run(human, 'review-revert', proposalId, 'ok', Date.now(), `revert:${proposal.id}`);
     return proposal.id;
   }
-  return { inverseOf, proposeRevert, revertNow };
+  /** The approved proposals that undid this one. */
+  const undoers = (proposalId: string) =>
+    syncDatabase(sqlite)
+      .select({ id: serviceProposals.id })
+      .from(serviceProposals)
+      .where(
+        and(
+          eq(serviceProposals.state, 'approved'),
+          sql`json_extract(${serviceProposals.diff}, '$.revertOf') = ${proposalId}`,
+        ),
+      )
+      .all();
+  /** A revert still in effect: approved, and not itself undone afterwards. */
+  const reverted = (proposalId: string) =>
+    undoers(proposalId).some((undo) => undoers(undo.id).length === 0);
+  /** What Undo would do now: the same steps as `revertNow`, rolled back. Nothing is saved. */
+  function previewRevert(proposalId: string, human: string): RevertPreview {
+    if (reverted(proposalId)) return 'reverted';
+    try {
+      dryRun(() => revertNow(proposalId, human));
+      return 'clean';
+    } catch (error) {
+      if (!(error instanceof RevertError)) return 'unavailable';
+      if (error.code === 'revert-superseded') return 'superseded';
+      return error.code === 'revert-unsupported' ? 'unsupported' : 'unavailable';
+    }
+  }
+  return { inverseOf, proposeRevert, revertNow, previewRevert };
 }

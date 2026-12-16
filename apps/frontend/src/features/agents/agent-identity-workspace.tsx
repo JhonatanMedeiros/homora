@@ -104,6 +104,7 @@ export function AgentIdentityWorkspace({
       <AgentDialog
         agent={opened}
         events={opened ? agentEvents(opened, events ?? [], proposals) : []}
+        proposals={proposals}
         onClose={() => setOpened(null)}
         onConnect={() => {
           setOpened(null);

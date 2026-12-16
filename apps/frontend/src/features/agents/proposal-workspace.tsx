@@ -97,7 +97,8 @@ export function ProposalWorkspace({
               />
             </Button>
           </CollapsibleTrigger>
-          <CollapsibleContent>
+          <CollapsibleContent className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">{t('ledger.hint')}</p>
             <ul className="flex flex-col gap-2">
               {history.map((proposal) => renderRow(proposal))}
             </ul>

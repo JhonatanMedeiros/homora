@@ -20,7 +20,23 @@ Se a proposta ficar desatualizada, crie outra para revisão.
 
 Desligado por padrão. Nos detalhes de um agente, **Aplicar sem revisão** faz as propostas das categorias escolhidas serem aplicadas assim que criadas: **Organização** (renomear páginas e grupos, ordenar cards, adicionar tags e favoritos), **Reconhecimentos** (reconhecer um incidente que ninguém reconheceu) e **Layout** (organizar o Resumo e as colunas dos grupos).
 
+Um seletor define as três escolhas usuais, e um interruptor por categoria, logo abaixo, permite qualquer outra combinação (mostrada como escolha personalizada):
+
+| Posição                    | O que é aplicado sozinho                                                |
+| -------------------------- | ----------------------------------------------------------------------- |
+| **Sempre perguntar**       | Nada.                                                                   |
+| **Baixo risco automático** | Organização e layout.                                                   |
+| **Confiar nos escopos**    | As três categorias, dentro do que os escopos do agente permitem propor. |
+
 Só valem mudanças que o Homora consegue desfazer exatamente. Exclusões (inclusive remover uma tag ou um favorito), credenciais, conexões, agentes, publicação, incidentes, configuração de widgets e manutenção sempre esperam por você, assim como reversões. Cada agente tem no máximo 20 por hora; depois disso, as propostas esperam normalmente. Toda mudança aplicada assim aparece nas suas notificações com **Desfazer**, que a reverte na hora, a menos que alguém tenha mudado a mesma coisa depois. A mudança da configuração fica registrada na Atividade.
+
+### Histórico e desfazer
+
+O **Histórico** da página Agentes lista as propostas encerradas, da decisão mais recente para a mais antiga, e marca as aplicadas automaticamente ou já revertidas. Uma mudança aprovada nas configurações do próprio Homora tem **Desfazer**. Ao passar o mouse ou focar o botão, o Homora pergunta ao servidor o que aconteceria, sem salvar nada: desfazer limpo, já revertida, bloqueada porque a mesma coisa mudou depois, ou sem inverso exato. A confirmação mostra a mesma resposta e só permite um desfazer limpo. Mudanças que adicionam, editam ou removem um card de serviço não têm desfazer aqui.
+
+### Acesso às ferramentas e uso
+
+Os detalhes de um agente listam todas as áreas de acesso, com os escopos concedidos e os não concedidos. **Uso** conta as propostas dele e as leituras REST entre os 100 eventos de agentes mais recentes. Leituras pelo MCP não são registradas.
 
 ## Testar antes, prompts e recursos
 

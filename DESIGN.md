@@ -227,6 +227,11 @@ shadcn/ui new-york, Radix, Lucide, Tailwind v4, tokens in `@theme inline`. Primi
 - **Don't** communicate status by color alone.
 - **Don't** reintroduce uppercase wide-tracking labels outside tiny mono captions.
 
+**Governance and trees.** The autonomy dial is three outlined options in one row (stacked on phones), the chosen one with
+an ember border, over one bordered list of category switches and a lock row for what always waits. Access areas are
+dashed outline chips when not granted, always with a word for screen readers. `TreeView` (`src/components/tree-view.tsx`)
+is a flat ARIA tree: 1px indent guides, a chevron, an ember 10% selected row and 44px rows.
+
 ## Motion
 
 Motion is brief and tied to use: management content and tabs enter when navigating, palette results appear as it opens, and expanding a group reveals its contents. Buttons acknowledge a press; service surfaces respond to pointer hover, and organize-mode drop targets transition as their state changes. Group creation, edits, and removal receive a visible confirmation. A status light gives one short pulse when its state changes, never a continuous blink. Reduced-motion preferences suppress movement while the status text and color continue to communicate the state.

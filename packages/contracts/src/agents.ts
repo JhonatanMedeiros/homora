@@ -49,7 +49,21 @@ export type ProposalSummary = {
   staleReason?: 'config-changed' | 'target-gone' | 'batch' | 'agent' | 'recreate';
   /** When the proposal was last re-based on the current configuration. */
   refreshedAt?: number | null;
+  /** When it was approved, rejected, withdrawn or expired. */
+  reviewedAt?: number | null;
+  /** Applied by the agent's auto-approval policy, without a person (ADR 0048). */
+  autoApproved?: boolean;
 };
+
+/** What Undo of an approved change would do now: `superseded` means a newer change is in the way. */
+export const REVERT_PREVIEWS = [
+  'clean',
+  'reverted',
+  'superseded',
+  'unsupported',
+  'unavailable',
+] as const;
+export type RevertPreview = (typeof REVERT_PREVIEWS)[number];
 
 const proposalSummary = shaped<ProposalSummary>()(
   z.object({
@@ -62,6 +76,8 @@ const proposalSummary = shaped<ProposalSummary>()(
     createdAt: z.number().optional(),
     staleReason: z.enum(['config-changed', 'target-gone', 'batch', 'agent', 'recreate']).optional(),
     refreshedAt: z.number().nullable().optional(),
+    reviewedAt: z.number().nullable().optional(),
+    autoApproved: z.boolean().optional(),
   }),
 );
 
@@ -224,6 +240,15 @@ export const proposals = {
     params: proposalParams,
     ...proposal,
     response: z.object({ state: z.literal('reverted'), proposalId: z.string() }),
+  }),
+  /** A read-only dry run of `revert`: nothing is saved. */
+  revertPreview: defineRoute({
+    method: 'GET',
+    path: '/api/proposals/:id/revert-preview',
+    access: 'session',
+    params: proposalParams,
+    ...proposal,
+    response: z.object({ status: z.enum(REVERT_PREVIEWS) }),
   }),
   undoBatch: defineRoute({
     method: 'POST',

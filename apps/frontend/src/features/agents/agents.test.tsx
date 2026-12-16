@@ -165,10 +165,8 @@ it('shows each agent as a card and confirms inside its dialog before rotating or
   expect(screen.getByText('Lê e sugere mudanças')).toBeTruthy();
   expect(screen.getByText('Lê: 1 · Sugere: 1')).toBeTruthy();
   const dialog = await open();
-  expect(within(dialog).getByText('Pode ler')).toBeTruthy();
-  expect(
-    within(dialog).getByText('Pode sugerir (você revisa, exceto o permitido abaixo)'),
-  ).toBeTruthy();
+  expect(within(dialog).getByRole('heading', { name: 'Acesso às ferramentas' })).toBeTruthy();
+  expect(within(dialog).getAllByText('Concedido:')).toHaveLength(2);
   expect(
     within(dialog).getByRole('link', { name: 'Ver toda a atividade' }).getAttribute('href'),
   ).toBe('/manage/activity');

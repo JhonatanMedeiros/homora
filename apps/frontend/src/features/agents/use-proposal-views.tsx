@@ -4,6 +4,7 @@ import type { Service } from '@homora/shared';
 import { t } from '@/i18n';
 import { parseDiff, type Proposal } from './agent-model';
 import { BatchItem } from './batch-item';
+import { revertedIds } from './ledger';
 import { ProposalCard } from './proposal-card';
 import { ProposalRow } from './proposal-row';
 import type { useAgentWorkspace } from './use-agent-workspace';
@@ -16,14 +17,18 @@ export function useProposalViews({
   services,
   sectionRef,
   onSetupConnection,
+  onApplied,
 }: {
   workspace: Workspace;
   services: Service[];
   sectionRef: RefObject<HTMLElement | null>;
   onSetupConnection: (draft: unknown) => void;
+  onApplied: () => void | Promise<void>;
 }) {
   const {
     agents,
+    proposals,
+    load,
     now,
     recreating,
     reviewing,
@@ -95,6 +100,10 @@ export function useProposalViews({
     );
   };
 
+  const reverted = revertedIds(proposals ?? []);
+  /** An undo changes the configuration, as an approval does. */
+  const onReverted = () => void load().then(onApplied);
+
   const renderRow = (proposal: Proposal) => {
     const diff = parseDiff(proposal.diff);
     return (
@@ -103,6 +112,8 @@ export function useProposalViews({
         proposal={proposal}
         agentName={agentName(proposal.author)}
         current={services.find((service) => service.id === diff?.id)}
+        reverted={reverted.has(proposal.id)}
+        onReverted={onReverted}
         onRecreate={
           proposal.state === 'expired' &&
           !recreating &&

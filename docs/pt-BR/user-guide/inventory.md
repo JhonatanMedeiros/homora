@@ -45,7 +45,10 @@ próxima. O Homora lista as revisões próximas e atrasadas no Inventário, mas 
 
 ## Locais e racks
 
-**Locais** são lugares aninhados, como casa, escritório ou armário. **Racks** têm de 1 a 100 unidades. Posicione o
+**Locais** são lugares aninhados, como casa, escritório ou armário, com até oito níveis, mostrados em árvore com os racks e
+itens de cada local. Escolha um local para editar, excluir ou listar o que há nele. Pelo teclado, as setas para cima e
+para baixo movem, a direita abre ou entra em um ramo, a esquerda fecha ou volta ao pai, Home e End saltam e Enter
+seleciona. **Racks** têm de 1 a 100 unidades. Posicione o
 equipamento pelo número da unidade, arraste-o, ou foque a alça e use as setas. O Homora recusa posições sobrepostas e
 mostra os trechos livres e o maior espaço contínuo. Um equipamento não precisa de rack.
 

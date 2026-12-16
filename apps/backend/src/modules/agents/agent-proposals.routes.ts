@@ -159,6 +159,12 @@ export function registerAgentProposalRoutes(
       return reply.code(409).send(errorBody(revertError(error)));
     }
   });
+  registerRoute(app, routes.revertPreview, async ({ params, request, reply }) => {
+    const who = await reviewer(request, reply);
+    if (!who) return reply;
+    noStore(reply);
+    return { status: proposals.previewRevert(params.id, who) };
+  });
   registerRoute(app, routes.review, async ({ params, body, request, reply }) => {
     try {
       const who = await reviewer(request, reply);
