@@ -35,7 +35,7 @@ export type Probe = Required<Omit<ProbeInput, 'checkType'>> & {
   isPublic: boolean;
   /**
    * When set, a failure of this probe can hold alerts for other monitors Homora checks itself
-   * (ADR 0056). Not part of `ProbeInput`: imports and agent proposals never write it.
+   * (ADR 0059). Not part of `ProbeInput`: imports and agent proposals never write it.
    */
   connectivityReference: boolean;
   /**
@@ -63,7 +63,7 @@ export class ProbeValidationError extends Error {
   }
 }
 
-/** A connectivity reference was asked of a monitor that cannot be one (ADR 0056). */
+/** A connectivity reference was asked of a monitor that cannot be one (ADR 0059). */
 export class ConnectivityReferenceError extends Error {
   readonly code = 'invalid-reference' as const;
   constructor() {

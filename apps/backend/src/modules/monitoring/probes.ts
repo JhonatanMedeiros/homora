@@ -10,7 +10,7 @@ import {
   type ProbeInput,
 } from '@homora/shared';
 
-/** A probe form plus the reference flag, which is not part of `ProbeInput` (ADR 0056). */
+/** A probe form plus the reference flag, which is not part of `ProbeInput` (ADR 0059). */
 export type ProbeWrite = Partial<ProbeInput> & { connectivityReference?: boolean };
 
 const probeRow = z

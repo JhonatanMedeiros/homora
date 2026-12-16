@@ -4,7 +4,7 @@ import { isPrivateHost } from '@homora/utils';
 export type ReferenceKind = 'public' | 'private';
 
 /**
- * A reference is a probe the operator marked that Homora dials itself (ADR 0056). A card, a
+ * A reference is a probe the operator marked that Homora dials itself (ADR 0059). A card, a
  * heartbeat and an agent-fed probe never qualify, even if the column was set by hand.
  */
 export function isConnectivityReference(service: {

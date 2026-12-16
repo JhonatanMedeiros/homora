@@ -2,7 +2,7 @@ import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
 import { systemicFailureWithoutReference, type FailureReading } from './connectivity-hint';
 
-/** Shown when most checks fail alike and the operator has not marked a reference (ADR 0056). */
+/** Shown when most checks fail alike and the operator has not marked a reference (ADR 0059). */
 export function ConnectivityReferenceHint({
   statuses,
   probes,

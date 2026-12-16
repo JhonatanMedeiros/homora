@@ -2,7 +2,7 @@ import type { Probe, ProbeInput } from '@homora/shared';
 
 /**
  * The web form body. The reference flag stays off `ProbeInput`, so an agent proposal cannot
- * mark or clear one (ADR 0056).
+ * mark or clear one (ADR 0059).
  */
 export type ProbeSave = ProbeInput & { connectivityReference?: boolean };
 
