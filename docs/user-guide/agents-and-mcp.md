@@ -130,6 +130,16 @@ sanitized URL; create a new proposal if the original becomes stale.
 
 Existing tokens do not gain new scopes automatically.
 
+### What an agent sees
+
+`tools/list` returns only the tools the token's scopes allow. A token with only `services:read` sees no `propose_*`
+tool; a token with every scope sees all of them, as before. A tool that needs several scopes is listed only when the
+token holds all of them. A tool open to any proposal scope (such as `list_proposals`) is listed when the token holds
+one. The list is built on each request, so a revoked or rotated token stops seeing what it no longer holds on its next
+call. Calling a tool the token cannot use by name still gets the same refusal, because every tool checks its scopes
+again. `get_homora_capabilities` reports the same tools, with the scopes each one needs and whether it is available.
+See [ADR 0058](../decisions/0058-token-scoped-tool-listing.md).
+
 ### Knowledge and runbooks
 
 `knowledge:read` is all or nothing: the agent reads **every** recorded solution, runbook, revision and checklist note,

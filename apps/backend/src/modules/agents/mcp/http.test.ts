@@ -74,6 +74,10 @@ it('authenticates each HTTP request, enforces scopes and revocation, and rejects
       requestInit: { headers: { authorization: `Bearer ${token}`, host: `127.0.0.1:${port}` } },
     });
     await client.connect(transport);
+    // The reader token sees its read tools only; the proposal tools are not listed to it.
+    const listed = (await client.listTools()).tools.map((tool) => tool.name);
+    expect(listed).toContain('list_services');
+    expect(listed.filter((name) => name.startsWith('propose_'))).toEqual([]);
     expect((await client.callTool({ name: 'list_services' })).isError).not.toBe(true);
     expect(
       (

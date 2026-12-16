@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { integrationTools, type RegisteredIntegrationTool } from '@homora/integrations/backend/mcp';
 import type { McpRuntimeContext } from '../agents/index.js';
+import { registerMcpTool } from '../../core/mcp-registry.js';
 
 export async function executeIntegrationTool(
   tool: RegisteredIntegrationTool,
@@ -39,9 +40,11 @@ export function registerIntegrationTools(
   context: Pick<McpRuntimeContext, 'options' | 'authorize' | 'result' | 'failed'>,
 ) {
   for (const tool of integrationTools()) {
-    server.registerTool(
+    registerMcpTool(
+      server,
       tool.name,
       {
+        scopes: [...tool.scopes],
         title: tool.title,
         description: tool.description,
         annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },

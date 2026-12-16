@@ -21,7 +21,11 @@ import {
 } from '../../integrations/index.js';
 import { registerMcpDiscoveryTools, createDockerPush } from '../../discovery/index.js';
 import type { McpOptions, McpRuntimeContext } from './tool-context.js';
-import { defineMcpTools, registerMcpModules } from '../../../core/mcp-registry.js';
+import {
+  defineMcpTools,
+  listTokenScopedTools,
+  registerMcpModules,
+} from '../../../core/mcp-registry.js';
 import { createMcpIdentity } from './identity.js';
 import { readSetting } from '../../../core/app-settings.js';
 import { failed, publicUrl, result, unauthorized } from './responses.js';
@@ -99,6 +103,8 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('knowledge', registerMcpKnowledgeTools),
     defineMcpTools('inventory', registerMcpInventoryTools),
   ]);
+  // Listed after every module registered its tools: a token sees only the tools its scopes allow.
+  listTokenScopedTools(server, (scope) => Boolean(authorize(scope)));
   registerMcpResources(server, context);
   registerMcpPrompts(server);
   return server;

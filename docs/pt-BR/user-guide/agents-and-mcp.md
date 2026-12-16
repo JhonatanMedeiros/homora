@@ -96,6 +96,16 @@ proposta já foi decidida. Agentes não arquivam, excluem, importam, posicionam 
 nem tocam em infraestrutura real. A auditoria registra quem agiu, a ação, a referência do registro e o resultado, sem
 valores dos campos.
 
+## Ferramentas visíveis por escopo
+
+`tools/list` devolve só as ferramentas que os escopos do token permitem. Um token só com `services:read` não vê nenhuma
+`propose_*`; um token com todos os escopos vê todas, como antes. Uma ferramenta que exige vários escopos aparece só
+quando o token tem todos eles; uma que aceita qualquer escopo de proposta (como `list_proposals`) aparece quando o token
+tem um deles. A lista é montada a cada pedido, então uma revogação ou rotação deixa de mostrar o que o token não tem mais
+já na chamada seguinte. Chamar por nome uma ferramenta que o token não pode usar continua recebendo a mesma recusa, pois
+cada ferramenta confere seus escopos novamente. `get_homora_capabilities` informa as mesmas ferramentas, com os escopos
+exigidos por cada uma e se ela está disponível. Veja a [ADR 0058](../../decisions/0058-token-scoped-tool-listing.md).
+
 ## Conhecimento e procedimentos
 
 `knowledge:read` é tudo ou nada: o agente lê **todas** as soluções, procedimentos, revisões e anotações de execução,

@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { desc, lt } from 'drizzle-orm';
@@ -10,9 +11,11 @@ export function registerMcpAlertTools(
   context: Pick<McpToolContext, 'database' | 'authorize' | 'unauthorized' | 'failed' | 'result'>,
 ) {
   const { database, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_alert_decisions',
     {
+      scopes: ['incidents:read'],
       description:
         'Lists sanitized alert routing decisions; outcomes do not establish delivery or causation.',
       inputSchema: {

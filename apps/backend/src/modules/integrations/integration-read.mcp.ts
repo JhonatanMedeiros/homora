@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { monitoringSources } from '@homora/widgets';
@@ -70,9 +71,11 @@ function findPageWidget(db: Context['database'], id: number) {
 
 function registerWidgetData(server: McpServer, context: Context) {
   const { database: db, options, authorize, unauthorized, failed, result } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_widget_data',
     {
+      scopes: ['widgets:read'],
       description:
         'What a page widget shows, with its configuration (addresses reduced to their origin). Integration widgets return their connection data, like get_integration_status (needs integrations:read); monitoring widgets name the tools that return the same data; widgets that read external sources (weather, feeds, public IP) are not fetched for agents.',
       inputSchema: { pageWidgetId: z.number().int().safe().positive() },
@@ -110,27 +113,33 @@ function registerSetupReads(server: McpServer, context: Context) {
       return failed(error);
     }
   };
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_integration_catalog',
     {
+      scopes: ['integrations:read'],
       description:
         'Integration types Homora supports, with the setup fields each one needs. Use it before propose_connection_setup.',
       annotations: readOnly,
     },
     read('integrations:read', () => integrationRegistry.describe()),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_onboarding_status',
     {
+      scopes: ['services:read'],
       description:
         'The Getting started checklist: each step, whether it is done (derived from real state) or skipped, and whether the person dismissed it.',
       annotations: readOnly,
     },
     read('services:read', () => createOnboarding(db).get()),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'get_homora_version',
     {
+      scopes: ['services:read'],
       description:
         'The running Homora version, build commit and release tag. Release notes are not fetched for agents.',
       annotations: readOnly,

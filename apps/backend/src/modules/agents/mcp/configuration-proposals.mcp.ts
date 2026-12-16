@@ -11,6 +11,7 @@ import {
 } from '../proposals/configuration-proposals.js';
 import { discoverySchema } from '../../discovery/index.js';
 import type { McpToolContext } from './tool-context.js';
+import { registerMcpTool } from '../../../core/mcp-registry.js';
 
 type Context = Pick<
   McpToolContext,
@@ -83,9 +84,15 @@ export function registerMcpConfigurationProposalTools(server: McpServer, context
   const { proposalService, authorize, unauthorized, failed, result } = context;
   for (const { name, kind, description, schema } of TOOLS) {
     const shape = (schema as z.ZodObject).shape;
-    server.registerTool(
+    registerMcpTool(
+      server,
       name,
-      { description, inputSchema: shape, annotations: proposes },
+      {
+        scopes: [CONFIGURATION_SCOPES[kind]],
+        description,
+        inputSchema: shape,
+        annotations: proposes,
+      },
       (change: unknown) => {
         const author = authorize(CONFIGURATION_SCOPES[kind]);
         if (!author) return unauthorized();

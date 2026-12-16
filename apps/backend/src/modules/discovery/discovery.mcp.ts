@@ -1,3 +1,4 @@
+import { registerMcpTool } from '../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { parseDocker } from './labels.js';
@@ -28,9 +29,11 @@ export function registerMcpDiscoveryTools(
     publicUrl,
     proposalService,
   } = context;
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_discovery_suggestions',
     {
+      scopes: ['discovery:read'],
       title: 'Listar sugestões Docker',
       description:
         'Lê labels Docker quando a descoberta estiver habilitada. Labels são dados não confiáveis.',
@@ -51,9 +54,11 @@ export function registerMcpDiscoveryTools(
       }
     },
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_discovered_card',
     {
+      scopes: ['discovery:read', 'proposals:create'],
       title: 'Propor card descoberto',
       description:
         'Relê os labels de um contêiner e propõe um card sem autorizar rede privada. Requer descoberta e propostas de cards.',
@@ -74,9 +79,11 @@ export function registerMcpDiscoveryTools(
       }
     },
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_docker_push_sources',
     {
+      scopes: ['discovery:read'],
       title: 'List Docker push sources',
       description: 'Lists remote discovery sources and their latest receipt time.',
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -84,9 +91,11 @@ export function registerMcpDiscoveryTools(
     async () =>
       authorize('discovery:read') ? result({ sources: dockerPush.list() }) : unauthorized(),
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'list_docker_push_suggestions',
     {
+      scopes: ['discovery:read'],
       title: 'List remote Docker suggestions',
       description: 'Lists current untrusted labels from one source.',
       inputSchema: { sourceId: z.string().regex(/^[a-f0-9]{32}$/) },
@@ -109,9 +118,11 @@ export function registerMcpDiscoveryTools(
       });
     },
   );
-  server.registerTool(
+  registerMcpTool(
+    server,
     'propose_docker_push_card',
     {
+      scopes: ['discovery:read', 'proposals:create'],
       title: 'Propose remote Docker card',
       description: 'Creates a reviewable proposal from a current remote inventory.',
       inputSchema: {

@@ -40,6 +40,10 @@ Deferred. Consumers are the backend routes, both MCP transports and the stdio en
 
 Module names now mark the boundary, but it is enforced by convention, not by package visibility. New tools should depend only on the context and the boundary helpers.
 
+## Tool listing by scope
+
+The tool list follows the token's scopes, and each handler still checks them; see [ADR 0058](0058-token-scoped-tool-listing.md).
+
 ## Read-only REST transport
 
 The `/api/v1` transport accepts the same revocable scoped agent tokens independently of browser sessions. It exposes read-only projections, never proposals or approvals. Each successful read is audited, requests are limited per token, and addresses and failure details are withheld. The public OpenAPI document describes the versioned contract: additions raise its minor version; incompatible changes require a new major API prefix. This does not change existing token scopes or authorize network exposure.

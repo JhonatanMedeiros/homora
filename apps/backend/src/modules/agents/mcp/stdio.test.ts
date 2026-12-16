@@ -38,7 +38,9 @@ it('serves the MCP protocol over a separate stdio process with scoped authentica
   const client = new Client({ name: 'stdio-test', version: '1' });
   try {
     await client.connect(transport);
-    expect((await client.listTools()).tools.map((tool) => tool.name)).toContain('list_services');
+    const listed = (await client.listTools()).tools.map((tool) => tool.name);
+    expect(listed).toContain('list_services');
+    expect(listed.filter((name) => name.startsWith('propose_'))).toEqual([]);
     const result = await client.callTool({ name: 'list_services' });
     expect(result.isError).not.toBe(true);
     expect(JSON.stringify(result)).toContain('Cinema');
