@@ -1,13 +1,13 @@
 import { t } from '@/i18n';
-import { HostMapCanvas } from './host-map-canvas';
-import { HostMapEditingBanner } from './host-map-editing-banner';
-import { HostMapHeader } from '@/features/topology/host-map-header';
-import { HostMapPhoneNotice } from './host-map-phone-notice';
-import { HostMapToolbar } from '@/features/topology/host-map-toolbar';
-import { hostMapView } from './host-map-view';
-import type { Props } from './host-map-props';
-import { UnlinkedActions } from './host-map-unlinked-actions';
-import { useHostMapState } from './use-host-map-state';
+import { HostMapCanvas } from './map-canvas/index';
+import { HostMapEditingBanner } from './map-controls/index';
+import { HostMapHeader } from '@/features/topology/map-controls/index';
+import { HostMapPhoneNotice } from './map-controls/index';
+import { HostMapToolbar } from '@/features/topology/map-controls/index';
+import { hostMapView } from './map-state/index';
+import type { Props } from './map-state/index';
+import { UnlinkedActions } from './map-panels/index';
+import { useHostMapState } from './map-state/index';
 
 /**
  * Map of services by host. Nodes are containers, guests sit inside them, services are tiles. The
