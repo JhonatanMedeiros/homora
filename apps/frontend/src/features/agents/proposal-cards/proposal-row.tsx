@@ -7,17 +7,34 @@ import { t } from '@/i18n/index';
 import { formatDate, parseDiff, proposalSummary, STATES, type Proposal } from '../identities/index';
 import { ManagedProposalChange } from '../managed-proposal-change';
 import { ProposalChange } from './proposal-change';
+import { decidedAt, mayUndo } from './ledger';
+import { LedgerUndo } from './ledger-undo';
 
 type Props = {
   proposal: Proposal;
   agentName: string;
   current?: Service;
   onRecreate?: () => void;
+  /** An undo of this change is in effect. */
+  reverted?: boolean;
+  onReverted?: () => void;
 };
 
-/** Compact proposal for finished states (expired, approved, rejected): details open on demand. */
-export function ProposalRow({ proposal, agentName, current, onRecreate }: Props) {
+/**
+ * Compact proposal for finished states (expired, approved, rejected): details open on demand. An
+ * applied change is a ledger entry, with its undo.
+ */
+export function ProposalRow({
+  proposal,
+  agentName,
+  current,
+  onRecreate,
+  reverted,
+  onReverted,
+}: Props) {
   const diff = parseDiff(proposal.diff);
+  const summary = proposalSummary(diff, current);
+  const name = diff?.revertOf ? t('ledger.undoOf', { name: summary }) : summary;
   return (
     <li className="rounded-lg border bg-card">
       <Collapsible>
@@ -27,22 +44,27 @@ export function ProposalRow({ proposal, agentName, current, onRecreate }: Props)
               type="button"
               variant="ghost"
               size="sm"
-              className="group min-w-0 flex-1 justify-start gap-2 px-1 text-left"
-              aria-label={t('proposal.toggleDetails', { name: proposalSummary(diff, current) })}
+              className="group min-w-0 flex-1 basis-full justify-start gap-2 px-1 text-left sm:basis-0"
+              aria-label={t('proposal.toggleDetails', { name })}
             >
               <ChevronDown
                 data-icon="inline-start"
                 className="transition-transform group-data-[state=open]:rotate-180"
               />
-              <span className="truncate font-medium">{proposalSummary(diff, current)}</span>
+              <span className="truncate font-medium">{name}</span>
             </Button>
           </CollapsibleTrigger>
           <span className="text-xs text-muted-foreground">
-            {agentName} · {formatDate(proposal.expiresAt)}
+            {agentName} · {formatDate(decidedAt(proposal) || proposal.expiresAt)}
           </span>
           <Badge variant={proposal.state === 'approved' ? 'success' : 'secondary'}>
             {STATES[proposal.state] ? t(STATES[proposal.state]) : proposal.state}
           </Badge>
+          {proposal.autoApproved && <Badge variant="outline">{t('ledger.automatic')}</Badge>}
+          {reverted && <Badge variant="outline">{t('ledger.reverted')}</Badge>}
+          {onReverted && !reverted && mayUndo(proposal) && (
+            <LedgerUndo id={proposal.id} name={name} onUndone={onReverted} />
+          )}
           {onRecreate && (
             <Button type="button" variant="outline" size="sm" onClick={onRecreate}>
               {t(proposal.batchId ? 'proposal.recreateBatch' : 'proposal.recreate')}

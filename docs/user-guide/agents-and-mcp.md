@@ -54,7 +54,14 @@ recreating checks the original diff against the current configuration, may fail,
 ### Apply without review
 
 Off by default. In an agent's details, **Apply without review** lets its proposals in chosen categories apply as soon as
-they are made:
+they are made. A dial sets the three usual choices, and a switch per category below it allows any other combination
+(shown as a custom choice):
+
+| Stop                   | What applies on its own                                              |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Always ask**         | Nothing.                                                             |
+| **Low-risk automatic** | Organization and layout.                                             |
+| **Trusted by scope**   | All three categories, within what the agent's scopes let it propose. |
 
 - **Organization:** renaming pages and groups, ordering cards, adding tags and favorites.
 - **Acknowledgements:** acknowledging an incident nobody acknowledged yet.
@@ -65,6 +72,19 @@ connections, agents, publishing, incidents, widget settings and maintenance alwa
 Each agent gets at most 20 an hour; after that, proposals wait as usual. Every change applied this way appears in your
 notifications with **Undo**, which reverses it at once unless someone changed the same thing since. Changing the setting
 is recorded in Activity. See [ADR 0048](../decisions/0048-agent-reverts-auto-approval-and-incidents.md).
+
+### History and undo
+
+**History** on the Agents page lists finished proposals, latest decision first, and marks the ones applied automatically
+or already reverted. An approved change of Homora's own settings has **Undo**. Hovering or focusing it asks the server
+what would happen, without saving anything: a clean undo, already reverted, blocked because the same thing changed
+again later, or no exact undo. The confirmation shows the same answer and only allows a clean undo. Changes that add,
+edit or remove a service card have no undo here.
+
+### Tool access and usage
+
+An agent's details list every access area with the scopes it was and was not granted. **Usage** counts its proposals
+and its REST reads among the latest 100 agent events. Reads over MCP are not recorded.
 
 ## Connect a client
 

@@ -1,38 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { eventTitleKey, type ActivityEvent } from '@/features/monitoring/activity/index';
 import { formatAgo, t } from '@/i18n/index';
 import { AutoApprovalSettings } from '../auto-approval-settings';
-import { isWriteScope, parseScopes, scopeLabel, type Agent } from './agent-model';
+import { AccessMap } from './access-map-view';
+import { isWriteScope, parseScopes, type Agent, type Proposal } from './agent-model';
+import { AgentUsage } from './agent-usage';
 
 type Confirm = 'rotate' | 'revoke' | null;
-
-function Scopes({ title, scopes, empty }: { title: string; scopes: string[]; empty?: string }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      {scopes.length === 0 && empty ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
-      ) : (
-        <ul className="flex flex-wrap gap-1.5">
-          {scopes.map((scope) => (
-            <li key={scope}>
-              <Badge variant="secondary">{scopeLabel(scope)}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 /** What an agent can do, what it did lately, and the actions on it. */
 export function AgentDialog({
   agent,
   events,
+  proposals,
   onClose,
   onConnect,
   onRotate,
@@ -41,6 +24,7 @@ export function AgentDialog({
   agent: Agent | null;
   /** This agent's audited events, newest first. */
   events: ActivityEvent[];
+  proposals: Proposal[];
   onClose: () => void;
   onConnect: () => void;
   onRotate: (agent: Agent) => Promise<void>;
@@ -66,18 +50,11 @@ export function AgentDialog({
     >
       {agent && (
         <div className="flex flex-col gap-5">
-          <Scopes
-            title={t('agents.canRead')}
-            scopes={scopes.filter((scope) => !isWriteScope(scope))}
-          />
-          <Scopes
-            title={t('agents.canSuggest')}
-            scopes={scopes.filter((id) => isWriteScope(id))}
-            empty={t('agents.suggestNone')}
-          />
+          <AccessMap scopes={scopes} />
           {!agent.revokedAt && scopes.some((scope) => isWriteScope(scope)) && (
-            <AutoApprovalSettings agentId={agent.id} />
+            <AutoApprovalSettings agentId={agent.id} scopes={scopes} />
           )}
+          <AgentUsage agentId={agent.id} proposals={proposals} />
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">{t('agents.recentActivity')}</h3>
             {events.length === 0 ? (

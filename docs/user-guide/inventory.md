@@ -45,7 +45,9 @@ next one. Homora lists due and overdue reviews in Inventory but sends no reminde
 
 ## Locations and racks
 
-**Locations** are nested places such as home, office or cabinet. **Racks** have 1 to 100 units. Place equipment by unit
+**Locations** are nested places such as home, office or cabinet, up to eight levels, shown as a tree with the racks and
+items of each place. Choose a place to edit it, delete it or list what is in it. With the keyboard, Up and Down move,
+Right opens or enters a branch, Left closes it or goes to the parent, Home and End jump, and Enter selects. **Racks** have 1 to 100 units. Place equipment by unit
 number, drag it, or focus its handle and use the arrow keys. Homora refuses overlapping positions and shows the free
 runs and the largest contiguous space. Equipment does not need a rack.
 

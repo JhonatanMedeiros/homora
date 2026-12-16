@@ -8,3 +8,4 @@ export * from './proposal-row';
 export * from './proposal-text-diff';
 export * from './proposal-decision';
 export * from './risk-label';
+export * from './ledger';

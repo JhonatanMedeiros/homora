@@ -10,6 +10,8 @@ import { agents } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api, apiErrorText } from '@/lib/api-client';
 import { setApiData, useApiQuery } from '@/lib/server-state';
+import { canPropose } from './autonomy';
+import { AlwaysAsks, AutonomyDial } from './autonomy-dial';
 
 /** The agent's policy, loaded and saved through the server, which is the only source of truth. */
 function useAutoApprovalPolicy(agentId: string) {
@@ -18,11 +20,7 @@ function useAutoApprovalPolicy(agentId: string) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const categories: AutoApprovalCategory[] | null = policy.data?.categories ?? null;
-  async function toggle(category: AutoApprovalCategory, enabled: boolean) {
-    if (!categories) return;
-    const next = enabled
-      ? [...categories, category]
-      : categories.filter((value) => value !== category);
+  async function save(next: AutoApprovalCategory[]) {
     setSaving(true);
     setSaveError(null);
     try {
@@ -37,17 +35,18 @@ function useAutoApprovalPolicy(agentId: string) {
     setSaving(false);
   }
   const error = policy.isError ? t('agents.autoApprovalLoadError') : saveError;
-  return { categories, saving, error, toggle };
+  return { categories, saving, error, save };
 }
 
 /**
  * Off by default. A person picks which reversible kinds of this agent's proposals apply without
  * review; each one leaves an inbox entry with Undo (ADR 0048).
  */
-export function AutoApprovalSettings({ agentId }: { agentId: string }) {
-  const { categories, saving, error, toggle } = useAutoApprovalPolicy(agentId);
+export function AutoApprovalSettings({ agentId, scopes }: { agentId: string; scopes: string[] }) {
+  const { categories, saving, error, save } = useAutoApprovalPolicy(agentId);
+  const busy = categories === null || saving;
   return (
-    <section className="flex flex-col gap-2" aria-labelledby={`auto-approval-${agentId}`}>
+    <section className="flex flex-col gap-3" aria-labelledby={`auto-approval-${agentId}`}>
       <h3 id={`auto-approval-${agentId}`} className="text-sm font-semibold">
         {t('agents.autoApproval')}
       </h3>
@@ -59,24 +58,42 @@ export function AutoApprovalSettings({ agentId }: { agentId: string }) {
           {error}
         </p>
       )}
-      <FieldGroup>
-        {AUTO_APPROVAL_CATEGORIES.map((category) => (
-          <Field key={category} orientation="horizontal">
-            <div className="flex flex-1 flex-col gap-1">
-              <FieldLabel htmlFor={`auto-${agentId}-${category}`}>
-                {t(`agents.autoApproval.${category}`)}
-              </FieldLabel>
-              <FieldDescription>{t(`agents.autoApproval.${category}.hint`)}</FieldDescription>
-            </div>
-            <Switch
-              id={`auto-${agentId}-${category}`}
-              checked={categories?.includes(category) ?? false}
-              disabled={categories === null || saving}
-              onCheckedChange={(checked) => void toggle(category, checked)}
-            />
-          </Field>
-        ))}
+      <AutonomyDial categories={categories} disabled={busy} onChoose={(next) => void save(next)} />
+      <FieldGroup className="gap-0 divide-y rounded-lg border">
+        {AUTO_APPROVAL_CATEGORIES.map((category) => {
+          const on = categories?.includes(category) ?? false;
+          return (
+            <Field key={category} orientation="horizontal" className="p-3">
+              <div className="flex flex-1 flex-col gap-1">
+                <FieldLabel htmlFor={`auto-${agentId}-${category}`}>
+                  {t(`agents.autoApproval.${category}`)}
+                </FieldLabel>
+                <FieldDescription>{t(`agents.autoApproval.${category}.hint`)}</FieldDescription>
+                {categories !== null && (
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {canPropose(category, scopes)
+                      ? t(on ? 'agents.autonomy.runs' : 'agents.autonomy.asks')
+                      : t('agents.autonomy.noScope')}
+                  </span>
+                )}
+              </div>
+              <Switch
+                id={`auto-${agentId}-${category}`}
+                checked={on}
+                disabled={busy}
+                onCheckedChange={(checked) =>
+                  void save(
+                    checked
+                      ? [...(categories ?? []), category]
+                      : (categories ?? []).filter((value) => value !== category),
+                  )
+                }
+              />
+            </Field>
+          );
+        })}
       </FieldGroup>
+      <AlwaysAsks />
     </section>
   );
 }

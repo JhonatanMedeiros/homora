@@ -98,3 +98,60 @@ it('lists an auto-approval in the inbox and undoes it once', async () => {
     await f.close();
   }
 });
+
+it('previews an undo without saving anything, and says when it is done or blocked', async () => {
+  const f = await setup();
+  try {
+    await f.policy({ categories: ['organization'] });
+    const service = createProposalService(f.sqlite);
+    const rename = (name: string) =>
+      service.proposeManaged(f.agentId, { kind: 'group', change: { op: 'rename', id: 1, name } });
+    const first = rename('Movies');
+    const preview = async (id: string) =>
+      (
+        await f.app.inject({
+          method: 'GET',
+          url: `/api/proposals/${id}/revert-preview`,
+          headers: f.headers,
+        })
+      ).json<{ status: string }>().status;
+    const rows = () => f.sqlite.prepare('SELECT COUNT(*) AS n FROM service_proposals').get();
+    const before = rows();
+    expect(await preview(first.id)).toBe('clean');
+    expect(rows()).toEqual(before);
+    expect(f.sqlite.prepare('SELECT name FROM service_groups WHERE id=1').get()).toEqual({
+      name: 'Movies',
+    });
+    const second = rename('Films');
+    expect(await preview(first.id)).toBe('superseded');
+    await f.app.inject({
+      method: 'POST',
+      url: `/api/proposals/${second.id}/revert`,
+      headers: f.headers,
+    });
+    expect(await preview(second.id)).toBe('reverted');
+    expect(await preview('0'.repeat(32))).toBe('unavailable');
+    const listed = await f.app.inject({ method: 'GET', url: '/api/proposals', headers: f.headers });
+    const row = listed
+      .json<{ id: string; autoApproved: boolean; reviewedAt: number; reviewer?: string }[]>()
+      .find((item) => item.id === first.id)!;
+    expect(row.autoApproved).toBe(true);
+    expect(row.reviewedAt).toBeGreaterThan(0);
+    expect(row.reviewer).toBeUndefined();
+  } finally {
+    await f.close();
+  }
+});
+
+it('previews only for a signed-in person', async () => {
+  const f = await setup();
+  try {
+    const anonymous = await f.app.inject({
+      method: 'GET',
+      url: `/api/proposals/${'0'.repeat(32)}/revert-preview`,
+    });
+    expect(anonymous.statusCode).toBe(401);
+  } finally {
+    await f.close();
+  }
+});

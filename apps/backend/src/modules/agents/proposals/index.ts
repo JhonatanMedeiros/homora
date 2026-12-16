@@ -454,11 +454,12 @@ export function createProposalService(
     configHash,
     managedBaseHash,
   });
-  const { inverseOf, proposeRevert, revertNow } = createProposalReverts({
+  const { inverseOf, proposeRevert, revertNow, previewRevert } = createProposalReverts({
     sqlite,
     transaction,
     proposeManaged,
     decide,
+    dryRun,
   });
   const autoApprovals = createAutoApprovals({
     sqlite,
@@ -490,6 +491,7 @@ export function createProposalService(
     proposeRevert,
     revertInverse: inverseOf,
     revertNow,
+    previewRevert,
     dryRun,
     recreate,
     proposalTtlMinutes,

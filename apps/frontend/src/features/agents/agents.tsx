@@ -53,7 +53,7 @@ export function Agents({
   } = workspace;
   const events = useAgentActivity(proposals);
   const { review, approveMany, serviceFor, agentName, renderProposal, renderBatchItem, renderRow } =
-    useProposalViews({ workspace, services, sectionRef, onSetupConnection });
+    useProposalViews({ workspace, services, sectionRef, onSetupConnection, onApplied });
 
   return (
     <section ref={sectionRef} aria-label={t('agents.title')} className="flex flex-col gap-8">

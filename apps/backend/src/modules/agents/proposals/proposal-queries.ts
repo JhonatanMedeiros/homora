@@ -80,7 +80,11 @@ export function createProposalQueries({
     for (const row of rows) {
       if (row.batchId && row.state !== 'pending') nonPendingBatches.add(row.batchId);
     }
-    return rows.map((proposal) => {
+    // The reviewer is an account id: the browser only needs to know whether a policy applied it.
+    const listed = rows.map(({ reviewer, ...row }) =>
+      Object.assign(row, { autoApproved: reviewer?.startsWith('policy:') ?? false }),
+    );
+    return listed.map((proposal) => {
       if (proposal.state !== 'pending') return proposal;
       const decoded = JSON.parse(proposal.diff) as Record<string, unknown>;
       if (decoded.kind === 'agent') return proposal;
