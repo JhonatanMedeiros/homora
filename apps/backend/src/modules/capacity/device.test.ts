@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { deviceCapacity } from './device.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 
 it('projects bounded capacity for devices while preserving unknown values and last-read age', () => {
   const database = createDatabase(':memory:');

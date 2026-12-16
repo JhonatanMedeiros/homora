@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createInbox } from '../notifications/index.js';
-import { createCapacityStore } from './store.js';
+import { createInbox } from '../../notifications/index.js';
+import { createCapacityStore } from '../storage/store.js';
 import { createCapacityDeliveryWorker } from './delivery.js';
 
 function holdFirstEight(started: number, releases: (() => void)[]) {

@@ -10,10 +10,10 @@ import {
   type SyncDatabase,
 } from '@homora/db';
 import { capacityTransaction } from './transaction.js';
-import { recordCapacityTransition } from './incidents.js';
+import { recordCapacityTransition } from '../incidents.js';
 import { policySchema, stateSchema } from './store-validation.js';
-import { capacityMaintenance, evaluateSuppressed } from './maintenance.js';
-import { evaluateCapacity, type CapacityPolicy, type CapacityState } from './thresholds.js';
+import { capacityMaintenance, evaluateSuppressed } from '../maintenance.js';
+import { evaluateCapacity, type CapacityPolicy, type CapacityState } from '../thresholds.js';
 
 type Point = { observedAt: number; receivedAt: number; used: number; total: number };
 type Series = typeof capacitySeries.$inferSelect;

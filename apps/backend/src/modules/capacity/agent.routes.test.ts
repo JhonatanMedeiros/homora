@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createTestSession } from '../../test-support/test-auth.js';
 import { createApp } from '../../app.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 
 function seriesInput(sourceId: string, now: number) {
   return {

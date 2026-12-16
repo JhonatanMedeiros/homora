@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyRequest } from 'fastify';
 import { auditEvents, syncDatabase } from '@homora/db';
 import type { createAuth } from '../auth/index.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/index.js';
 
 /** Shared per-request identity and transactional audit for capacity settings. */
 export function createCapacityRouteContext(

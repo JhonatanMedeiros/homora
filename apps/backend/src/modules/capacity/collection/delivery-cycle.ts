@@ -8,8 +8,8 @@ import {
   capacityTransitions,
   syncDatabase,
 } from '@homora/db';
-import type { CapacityNotificationEvent } from '../notifications/index.js';
-import { capacityMaintenance } from './maintenance.js';
+import type { CapacityNotificationEvent } from '../../notifications/index.js';
+import { capacityMaintenance } from '../maintenance.js';
 
 export type SendCapacity = (
   channelId: number,

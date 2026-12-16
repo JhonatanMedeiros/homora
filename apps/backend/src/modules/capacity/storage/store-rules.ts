@@ -10,7 +10,7 @@ import {
 } from '@homora/db';
 import { capacityTransaction } from './transaction.js';
 import { initial, policySchema } from './store-validation.js';
-import type { CapacityPolicy } from './thresholds.js';
+import type { CapacityPolicy } from '../thresholds.js';
 
 export function cancelCapacityPending(sqlite: DatabaseSync, seriesId: string) {
   const db = syncDatabase(sqlite);

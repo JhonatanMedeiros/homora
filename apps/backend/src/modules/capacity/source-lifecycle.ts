@@ -7,8 +7,8 @@ import {
   capacitySeries,
   syncDatabase,
 } from '@homora/db';
-import { createCapacityStore } from './store.js';
-import { capacityTransaction } from './transaction.js';
+import { createCapacityStore } from './storage/index.js';
+import { capacityTransaction } from './storage/index.js';
 
 /** A replaced or revoked source closes its rules without fabricating a recovery. */
 export function retireCapacitySource(

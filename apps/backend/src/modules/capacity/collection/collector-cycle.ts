@@ -2,10 +2,10 @@ import type { DatabaseSync } from 'node:sqlite';
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { capacitySeries, dockerPushSources, integrationInstances, syncDatabase } from '@homora/db';
-import { inventoryReading } from './inventory.js';
-import { maintainCapacity } from './retention.js';
-import { retireCapacitySource } from './source-lifecycle.js';
-import { createCapacityStore } from './store.js';
+import { inventoryReading } from '../inventory.js';
+import { maintainCapacity } from '../storage/index.js';
+import { retireCapacitySource } from '../source-lifecycle.js';
+import { createCapacityStore } from '../storage/index.js';
 
 type Series = typeof capacitySeries.$inferSelect;
 export type CollectorCycle = {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from '../storage/store.js';
 import { createCapacityCollector } from './collector.js';
 
 type InventoryStatus = { now: number; available: boolean; calls: number };

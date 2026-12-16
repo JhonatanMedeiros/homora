@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { registerCapacitySeries, type CapacitySeriesInput } from './store-series.js';
 import { cancelCapacityPending, configureCapacityRule } from './store-rules.js';
 import { capacityHistory, markCapacityUnavailable, observeCapacity } from './store-observations.js';
-import type { CapacityPolicy } from './thresholds.js';
+import type { CapacityPolicy } from '../thresholds.js';
 
 /** All writes remain bound to the same SQLite connection and transactional stores. */
 export function createCapacityStore(sqlite: DatabaseSync) {

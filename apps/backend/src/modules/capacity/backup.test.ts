@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createVault } from '../../core/vault.js';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 
 function seedCapacity(path: string) {
   const database = createDatabase(path);

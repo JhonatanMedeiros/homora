@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validCapacityPolicy, type CapacityState } from './thresholds.js';
+import { validCapacityPolicy, type CapacityState } from '../thresholds.js';
 
 export const policySchema = z
   .object({

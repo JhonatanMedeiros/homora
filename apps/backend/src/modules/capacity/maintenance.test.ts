@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 import { deviceCapacity } from './device.js';
 
 function configuredStore(sqlite: DatabaseSync, monitorId: number, duration: number) {
@@ -94,7 +94,7 @@ it('keeps a missing maintenance binding suppressed instead of silently reactivat
 });
 
 it('defers pending notifications during maintenance and while the bound monitor is missing', async () => {
-  const { createCapacityDeliveryWorker } = await import('./delivery.js');
+  const { createCapacityDeliveryWorker } = await import('./collection/delivery.js');
   const database = createDatabase(':memory:');
   try {
     const sqlite = getSqliteHandle(database.db);
