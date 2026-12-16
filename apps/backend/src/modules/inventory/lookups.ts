@@ -2,7 +2,13 @@ import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { count, eq } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
-import { inventoryAssets, inventoryCategories, inventoryLocations, syncDatabase } from '@homora/db';
+import {
+  inventoryAssets,
+  inventoryCategories,
+  inventoryLocations,
+  inventoryRacks,
+  syncDatabase,
+} from '@homora/db';
 import { InventoryError } from './errors.js';
 
 /** Opaque, unguessable and never derived from anything about the record. */
@@ -55,3 +61,23 @@ export const assetUidOf = (db: DatabaseSync, id: number | undefined) =>
     .from(inventoryAssets)
     .where(eq(inventoryAssets.id, id ?? 0))
     .get()?.uid ?? '';
+
+/** A rack by its uid, for the places, placements and transfers that read racks. */
+export function rackRow(db: DatabaseSync, uid: string) {
+  const row = syncDatabase(db)
+    .select()
+    .from(inventoryRacks)
+    .where(eq(inventoryRacks.uid, uid))
+    .get();
+  if (!row) throw new InventoryError('inventory-not-found');
+  return row;
+}
+
+/** Bumps the version of an asset whose placement changed. */
+export function bumpAsset(db: DatabaseSync, row: AssetRow) {
+  syncDatabase(db)
+    .update(inventoryAssets)
+    .set({ version: row.version + 1, updatedAt: Date.now() })
+    .where(eq(inventoryAssets.id, row.id))
+    .run();
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { heartbeatInputSchema, type Heartbeat, type HeartbeatInput } from '@homora/contracts';
-import { fromLocalInput, toLocalInput } from '@/features/monitoring/maintenance-view';
+import { fromLocalInput, toLocalInput } from '@/features/monitoring/maintenance/index';
 
 type ScheduleKind = HeartbeatInput['schedule']['kind'];
 export function useHeartbeatFormValues(draft: Heartbeat | null) {

@@ -2,10 +2,10 @@ import { Slider } from '@homora/ui/slider';
 import { useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
-import { chime } from '@/features/workspace/tv/chime';
-import type { TvIncidentSettings } from '@/features/workspace/tv/profile';
+import { chime } from '@/features/workspace/tv/index';
+import type { TvIncidentSettings } from '@/features/workspace/tv/index';
 import { t } from '@/i18n';
-import { Field, Toggle } from './option-fields';
+import { Field, Toggle } from './playback/index';
 
 type Sound = TvIncidentSettings['sound'];
 

@@ -1,9 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { createIncidentStore } from './incidents.js';
-import { createMaintenanceStore } from './maintenance.js';
+import { createIncidentStore } from './incidents/index.js';
+import { createMaintenanceStore } from './maintenance/index.js';
 import { createMonitorView } from './monitor-view.js';
 import { createObservationStore } from './observations.js';
-import { countRow } from './operational-rows.js';
+import { countRow } from './operational/index.js';
 
 /** Monitor states, open incidents and active maintenance windows, as the Home header counts them. */
 export function statusOverview(db: DatabaseSync) {

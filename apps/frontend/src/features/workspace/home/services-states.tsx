@@ -1,9 +1,9 @@
 import { Button } from '@homora/ui/button';
 import { hostLabel } from '@/features/topology/hosts';
 import { ServicesSkeleton } from '@/components/skeletons';
-import { ServiceGroups } from '@/features/workspace/service-groups';
+import { ServiceGroups } from '@/features/workspace/groups/index';
 import { KeepFocus } from '@/features/workspace/keep-focus';
-import { ServiceTable } from '@/features/workspace/table/service-table';
+import { ServiceTable } from '@/features/workspace/table/index';
 import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { t } from '@/i18n';
 

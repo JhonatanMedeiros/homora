@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { appearanceOf } from '@homora/shared';
 import { t } from '@/i18n';
-import { inUse, lookupIn } from '../studio/studio-session';
-import type { Studio } from '../studio/use-studio';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import { inUse, lookupIn } from '../studio/index';
+import type { Studio } from '../studio/index';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { catalogEntries, type CatalogEntry } from './catalog-entries';
 import { ThemeCard, type CardAction } from './theme-card';
 import { ThemeCatalogToolbar } from './theme-catalog-toolbar';

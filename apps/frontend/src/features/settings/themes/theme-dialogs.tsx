@@ -1,14 +1,13 @@
 import { sameThemeName } from '@homora/shared';
 import { t } from '@/i18n';
-import { savedDraft, settingsFor } from '../studio/studio-draft';
-import { OWN, inUse } from '../studio/studio-session';
-import type { Studio } from '../studio/use-studio';
+import { savedDraft, settingsFor } from '../studio/index';
+import { OWN, ThemeNameDialog, inUse } from '../studio/index';
+import type { Studio } from '../studio/index';
 import type { CatalogEntry } from './catalog-entries';
 import { ThemeCssDialog } from './theme-css-dialog';
 import { ThemeDeleteDialog } from './theme-delete-dialog';
 import { ThemeExportDialog } from './theme-export-dialog';
 import { ThemeImportDialog } from './theme-import-dialog';
-import { ThemeNameDialog } from './theme-name-dialog';
 import { useThemeActions } from './use-theme-actions';
 
 export type CatalogDialog =

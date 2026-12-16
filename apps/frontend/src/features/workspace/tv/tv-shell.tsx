@@ -5,9 +5,9 @@ import { t } from '@/i18n';
 import { tvKeyAction } from './keys';
 import { TvControls, type TvRotation } from './tv-controls';
 import { TvHelp } from './tv-help';
-import { useFullscreen } from './use-fullscreen';
-import { useIdleControls } from './use-idle-controls';
-import { usePresentationScale } from './use-presentation-scale';
+import { useFullscreen } from './presentation/index';
+import { useIdleControls } from './presentation/index';
+import { usePresentationScale } from './presentation/index';
 
 type Props = {
   children: ReactNode;

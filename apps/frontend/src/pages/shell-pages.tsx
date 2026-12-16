@@ -1,8 +1,8 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
-import type { KnowledgeViewName } from '@/features/monitoring/knowledge/screen';
-import type { InventoryViewName } from '@/features/catalog/inventory/screen';
+import type { KnowledgeViewName } from '@/features/monitoring/knowledge/index';
+import type { InventoryViewName } from '@/features/catalog/inventory/index';
 import { SectionSkeleton } from '@/components/skeletons';
 import { HomePageWithHeartbeats } from '@/pages/home-page';
 import { MaintenancePage } from '@/pages/maintenance-page';
@@ -13,12 +13,12 @@ import { isPlaygroundMode, routeId } from '@/pages/route-id';
 
 /** What each shell route shows; the rarely used pages load when first opened. */
 const LinkedInventory = lazy(() =>
-  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+  import('@/features/catalog/inventory/index').then((module) => ({
     default: module.LinkedInventory,
   })),
 );
 const MonitorEquipment = lazy(() =>
-  import('@/features/catalog/inventory/linked-inventory').then((module) => ({
+  import('@/features/catalog/inventory/index').then((module) => ({
     default: module.MonitorEquipment,
   })),
 );

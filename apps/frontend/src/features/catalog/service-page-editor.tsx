@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from '@homora/ui/alert-dialog';
 import { t } from '@/i18n';
-import { ServiceEditorDialog } from './service-editor-dialog';
+import { ServiceEditorDialog } from './service-form/index';
 import { dependsOn, type Dependency } from '@/features/topology/dependencies';
 import { useServiceEditor } from './use-service-editor';
 

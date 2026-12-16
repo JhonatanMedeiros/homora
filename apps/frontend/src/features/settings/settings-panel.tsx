@@ -1,10 +1,10 @@
-import { AlertsSettings } from './alerts-settings';
-import { DeviceSettings } from './device-settings';
-import { HomeSettings } from './home-settings';
-import { InterfaceSettings } from './interface-settings';
+import { AlertsSettings } from './notifications/index';
+import { DeviceSettings } from './devices/index';
+import { HomeSettings } from './pages/index';
+import { InterfaceSettings } from './interface/index';
 import type { SettingsSection } from './sections';
-import { TopBarSettings } from './top-bar-settings';
-import { TvSettings } from './tv/tv-settings';
+import { TopBarSettings } from './interface/index';
+import { TvSettings } from './tv/index';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
 export function SettingsPanel({

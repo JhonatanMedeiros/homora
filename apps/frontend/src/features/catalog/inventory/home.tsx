@@ -1,12 +1,12 @@
 import { inventoryAssetRoutes, inventoryCategories, type AssetQuery } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
-import { AssetFilters } from './asset-filters';
-import { AssetResults } from './asset-results';
+import { AssetFilters } from './asset-forms/index';
+import { AssetResults } from './assets/index';
 import { localToday } from './labels';
 import { Overview } from './overview';
 import { Loaded } from './section';
 import { useFilters } from './use-filters';
-import { useLocationOptions } from './use-locations';
+import { useLocationOptions } from './locations/index';
 
 export function InventoryHome() {
   const locations = useLocationOptions();

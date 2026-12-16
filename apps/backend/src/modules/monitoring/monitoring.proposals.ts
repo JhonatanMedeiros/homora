@@ -3,9 +3,10 @@ import { CHECK_TYPES, INCIDENT_PHASES, MAINTENANCE_NOTE_MAX } from '@homora/shar
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { incidentMessageSchema } from './incident-update-rows.js';
 import { createIncidentUpdateStore } from './incident-updates.js';
-import { createMaintenanceStore } from './maintenance.js';
-import { createProbeStore } from './probes.js';
-import { setMonitorPublic } from './public-status.js';
+
+import { createMaintenanceStore } from './maintenance/index.js';
+import { createProbeStore } from './probes/index.js';
+import { setMonitorPublic } from './public-status/index.js';
 
 const id = z.number().int().safe().positive();
 const probeInput = z

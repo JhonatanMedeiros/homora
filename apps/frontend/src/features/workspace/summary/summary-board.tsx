@@ -1,10 +1,10 @@
-import { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
+import { usePageWidgets } from '@/features/workspace/widgets/index';
 import { SectionSkeleton } from '@/components/skeletons';
 import type { SummaryContent } from '@/features/workspace/summary/summary-content';
 import { useSummaryDraft } from '@/features/workspace/summary/use-summary-draft';
 import { useSummaryLayouts } from '@/features/workspace/summary/use-summary-layout';
 import { SummaryBoardView } from '@/features/workspace/summary/summary-board-view';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n';
 
 type Props = {

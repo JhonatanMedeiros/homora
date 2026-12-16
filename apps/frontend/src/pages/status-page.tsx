@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { PublicStatus } from '@/features/monitoring/public-status/public-status-model';
-import { PublicStatusView } from '@/features/monitoring/public-status/public-status-view';
+import type { PublicStatus } from '@/features/monitoring/public-status/index';
+import { PublicStatusView } from '@/features/monitoring/public-status/index';
 import { formatDateTime, getLocale, t, useI18n } from '@/i18n';
 import { PublicStatusSkeleton } from '@/components/skeletons';
 import { publicStatus } from '@homora/contracts';

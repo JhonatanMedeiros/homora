@@ -12,7 +12,7 @@ import { Button } from '@homora/ui/button';
 import { Slider } from '@homora/ui/slider';
 import { Spinner } from '@homora/ui/spinner';
 import { SettingRow } from '@/components/setting-row';
-import { LibraryPicker } from '../wallpapers/library-picker';
+import { LibraryPicker } from '../wallpapers/index';
 import { t, type MessageKey } from '@/i18n';
 import { Segmented } from '../segmented';
 

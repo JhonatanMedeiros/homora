@@ -1,6 +1,6 @@
 import type { Appearance, ContrastProblem, ThemeImport } from '@homora/shared';
 import { t } from '@/i18n';
-import { ContrastProblems } from '../appearance-notices';
+import { ContrastProblems } from '../appearance/index';
 import { ThemeSwatch } from './theme-swatch';
 
 type Props = { read: ThemeImport; appearance: Appearance; problems: ContrastProblem[] };

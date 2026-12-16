@@ -1,10 +1,10 @@
 import { useParams } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
-import { PublicStatusSettings } from '@/features/monitoring/public-status/public-status-settings';
+import { PublicStatusSettings } from '@/features/monitoring/public-status/index';
 import { isSettingsSection, type SettingsSection } from '@/features/settings/sections';
 import { SettingsBackLink, SettingsHeader, SettingsNav } from '@/features/settings/settings-nav';
 import { SettingsPanel } from '@/features/settings/settings-panel';
-import { ConfigTransfer } from '@/features/catalog/transfer/config-transfer';
+import { ConfigTransfer } from '@/features/catalog/transfer/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 

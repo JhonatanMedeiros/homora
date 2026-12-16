@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 import { Segmented } from '../segmented';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { StudioControls } from './studio-controls';
 import { StudioPagePanel } from './studio-page-panel';
 import { StudioPreview } from './studio-preview';

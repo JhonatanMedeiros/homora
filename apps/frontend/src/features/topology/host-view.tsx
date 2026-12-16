@@ -13,7 +13,7 @@ import {
 import type { ServiceStatus } from '@/lib/services';
 import { healthCompare, serviceHealth } from '@/features/topology/host-health';
 import { t } from '@/i18n';
-import { ServiceRow } from './host-service-row';
+import { ServiceRow } from './host-picker/index';
 
 type Props = {
   services: Service[];

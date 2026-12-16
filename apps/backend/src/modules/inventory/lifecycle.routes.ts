@@ -6,9 +6,14 @@ import type { PersonWriter } from '../../core/person-writer.js';
 import { assetChoices } from './choices.js';
 import { deleteAsset, deletionImpact } from './deletion.js';
 import { answer } from './errors.js';
-import { movePart } from './installations.js';
-import { addMaintenance, assetHistory, removeMaintenance, scheduleReview } from './maintenance.js';
-import { restoreAsset, restorePreview, retireAsset, retirementPreview } from './retirement.js';
+import { movePart } from './history/index.js';
+import {
+  addMaintenance,
+  assetHistory,
+  removeMaintenance,
+  scheduleReview,
+} from './history/index.js';
+import { restoreAsset, restorePreview, retireAsset, retirementPreview } from './history/index.js';
 
 function registerPartRoutes(app: FastifyInstance, db: DatabaseSync, writer: PersonWriter) {
   registerRoute(app, inventoryChoices, () => ({ assets: assetChoices(db) }));

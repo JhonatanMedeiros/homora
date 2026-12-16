@@ -1,5 +1,5 @@
 import { clearDraft } from '@/features/catalog/service-draft';
-import { failed, signInWithPasskey } from '@/features/settings/account/use-passkeys';
+import { failed, signInWithPasskey } from '@/features/settings/account/index';
 import { anyAnswer, authRequest } from '@/lib/auth-request';
 import { SIGNED_OUT_KEY, stored } from './auth-redirect';
 

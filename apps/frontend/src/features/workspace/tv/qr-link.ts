@@ -1,6 +1,6 @@
-import type { Alert } from './alerts';
-import { allows, type TvView } from './privacy';
-import type { TvProfile } from './profile';
+import type { Alert } from './data/index';
+import { allows, type TvView } from './profiles/index';
+import type { TvProfile } from './profiles/index';
 
 /**
  * The page of the service behind an alert, to open on a phone that signs in as usual. Only the

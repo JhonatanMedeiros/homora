@@ -1,6 +1,6 @@
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import type { Studio } from './use-studio';
 
 type Props = { studio: Studio; pages: PageRow[]; onEdit: (pageId: number) => void };

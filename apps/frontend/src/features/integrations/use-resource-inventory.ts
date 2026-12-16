@@ -4,10 +4,10 @@ import { t } from '@/i18n';
 import { api, explained } from '@/lib/api-client';
 import { readConnection } from '@/lib/connection-reading';
 import { parseInventory, parseLinks } from '@homora/integrations/resources/client';
-import type { CardRef, GroupRef } from './connection-model';
+import type { CardRef, GroupRef } from './connections/index';
 import type { IntegrationResource, ResourceLink } from '@homora/integrations';
 
-export type { CardRef, GroupRef } from './connection-model';
+export type { CardRef, GroupRef } from './connections/index';
 export type InventoryState =
   | { status: 'loading' }
   | { status: 'error'; message: string }

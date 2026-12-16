@@ -1,6 +1,6 @@
-import { HomeProbes } from '@/features/workspace/home-probes';
-import { PageWidgetList } from '@/features/workspace/widgets/page-widgets';
-import { PinnedRow } from '@/features/workspace/pinned-row';
+import { HomeProbes } from '@/features/workspace/probes/index';
+import { PageWidgetList } from '@/features/workspace/widgets/index';
+import { PinnedRow } from '@/features/workspace/organize/index';
 import type { ServicesScreen } from './use-services-screen';
 
 /** The pinned services, above the groups. */

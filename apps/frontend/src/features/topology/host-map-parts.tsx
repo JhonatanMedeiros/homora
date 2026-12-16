@@ -2,7 +2,7 @@ import type { HostMetrics } from '@homora/integrations';
 import { Badge } from '@homora/ui/badge';
 import { Progress } from '@homora/ui/progress';
 import { cn } from '@homora/ui/lib/utils';
-import { formatNumber, t } from '@/i18n';
+import { formatNumber, t } from '@/i18n/index';
 import {
   cpuPercent,
   gigabytes,

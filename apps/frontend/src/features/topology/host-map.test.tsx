@@ -5,7 +5,7 @@ import type { Service } from '@homora/shared';
 import { HostMap } from './host-map';
 import { setLocale } from '@/i18n';
 import { buildHostView, type HostInventories } from '@/features/topology/hosts';
-import { MAP } from '@/features/topology/map-layout';
+import { MAP } from '@/features/topology/map-layout/map-layout';
 
 let reduce = false;
 const scrollTo = vi.fn<(options?: ScrollToOptions) => void>();

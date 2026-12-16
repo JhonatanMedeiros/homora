@@ -1,7 +1,7 @@
 import { formatDuration } from '@/lib/failure-text';
 import { t } from '@/i18n';
-import type { Alert } from './alerts';
-import type { Recovery } from './tracker';
+import type { Alert } from './data/index';
+import type { Recovery } from './scheduling/index';
 
 export const alertName = (alert: Alert) => alert.name ?? t('tv.incidents.unnamed');
 

@@ -1,6 +1,6 @@
 # ADR 0049: Backend vertical modules and core registries
 
-**Status:** Accepted
+**Status:** Accepted; amended by [ADR 0061](0061-module-subfolders.md) for internal subfolders.
 
 ## Context
 

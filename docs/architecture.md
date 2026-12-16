@@ -32,18 +32,22 @@ The backend is `apps/backend/src/core/` plus one vertical slice per capability u
 `apps/backend/src/modules/` ([ADR 0049](decisions/0049-backend-vertical-modules-and-registries.md)).
 A module owns its persistence, routes (`*.routes.ts`), MCP tools (`*.mcp.ts`), proposal handlers
 (`*.proposals.ts`) and transfer sections, and registers them through its `*.module.ts`. Other code
-imports a module only through its `index.ts`; files inside a module import their siblings. Oxlint
-enforces both, and `core/` never imports `modules/`.
+imports a module only through its `index.ts`. Inside a module or frontend feature, cohesive
+subfolders have their own `index.ts`; outside callers, including siblings, use that entry point,
+and backend subfolders do not import the module root index. Oxlint enforces the boundaries, and
+`core/` never imports `modules/`. A folder holds at most 40 direct files, including tests and
+translations; see [ADR 0061](decisions/0061-module-subfolders.md) for the guard and exceptions.
 
 | Folder                   | Owns                                                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `core/`                  | Event bus, MCP and proposal registries, transfer registry, vault, audit, logger and configuration version.               |
 | `core/http/`             | Contract route registration, access declarations, error bodies, id parameters and security headers.                      |
 | `core/network/`          | Destination policy and the request transport that leaves the server.                                                     |
-| `modules/monitoring/`    | Checks, observations, incidents, maintenance, probes, the public status projection and the monitor view.                 |
-| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox.                                                               |
+| `modules/monitoring/`    | Checks, observations, heartbeats, incidents, maintenance, probes, the public status projection and the monitor view.     |
+| `modules/notifications/` | Transition rules, channels, delivery and the in-app inbox, grouped by responsibility.                                    |
 | `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                          |
 | `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts.  |
+| `modules/capacity/`      | Capacity series, collection, storage, thresholds, forecasting and delivery.                                              |
 | `modules/inventory/`     | Equipment and parts, racks, address plan, energy, diagrams, labels, CSV and transfer, limited agent reads and proposals. |
 | `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                       |
 | `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                           |
@@ -131,8 +135,8 @@ incident, maintenance window, degraded flag and coarse uptime. The audience is `
 DTOs they already return. Writes stay in `services/` and the scheduler. See
 [ADR 0047](decisions/0047-monitor-read-model.md).
 
-A probe is a monitor with no card (`monitoring/probes.ts`). The inbox is
-`notifications/inbox.ts`, next to the notifications that record entries.
+A probe is a monitor with no card (`monitoring/probes/probes.ts`). The inbox is
+`notifications/inbox/inbox.ts`, next to the notifications that record entries.
 
 ## Monitoring capability
 
@@ -143,7 +147,7 @@ rejects other imports from outside the folder.
 `monitor.ts` schedules checks. The `@homora/checks` probes classify HTTP, ICMP, TCP, DNS, TLS,
 keyword, JSON and database results under the destination policy of `core/network/`; they cannot
 bypass it.
-`observations.ts` appends results. `incidents.ts` and `maintenance.ts` own their tables.
+`observations.ts` appends results. `incidents/incidents.ts` and `maintenance/maintenance.ts` own their tables.
 `measurement.ts` tells a failing measurer from failing services. `measurers.ts` keeps one guard for
 Homora and one for each remote agent. `publishMonitorCycle` in `runtime.ts` applies that mask to
 incidents and notifications and leaves the stored observation raw. Check execution and destination
@@ -217,7 +221,8 @@ binding is not part of the package.
   or device routes, or integration secrets. See [SECURITY.md](../SECURITY.md).
 - `@homora/shared` does not import `@homora/integrations`. Integrations may import shared.
 - Compiled widget entries do not import React, `@homora/ui` or an application.
-- Code outside a backend module imports it through its `index.ts`; `core/` imports no module.
+- Code outside a backend module or an internal subfolder imports it through its `index.ts`;
+  `core/` imports no module. See [ADR 0061](decisions/0061-module-subfolders.md) for exceptions.
 - Frontend features do not cycle as in [Frontend](#frontend). Shared folders do not import features
   or pages.
 - External service content, inventories and tool responses are data, not instructions.

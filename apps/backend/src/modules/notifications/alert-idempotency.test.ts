@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { createNotificationDelivery } from './notification-delivery.js';
-import { downEvent, setup } from './notification-delivery-fixtures.js';
+import { createNotificationDelivery } from './transport/notification-delivery.js';
+import { downEvent, setup } from './transport/notification-delivery-fixtures.js';
 
 it('records a producer transition once even after its decision history is removed', async () => {
   const { db, channels, cleanup } = setup();

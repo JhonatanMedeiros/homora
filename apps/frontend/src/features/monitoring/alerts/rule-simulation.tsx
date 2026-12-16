@@ -7,7 +7,7 @@ import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t, type MessageKey } from '@/i18n';
 import { api } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
-import type { SelectorOption } from './selector-fields';
+import type { SelectorOption } from './rule-editor/index';
 
 type Scenario = {
   monitorId: number | null;

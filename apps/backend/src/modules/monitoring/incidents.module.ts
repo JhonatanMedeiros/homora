@@ -1,9 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { EventBus } from '../../core/events.js';
-import { registerIncidentInvestigationRoutes } from './incident-investigation.routes.js';
-import { registerIncidentUpdateRoutes } from './incident-updates.routes.js';
+import {
+  registerIncidentInvestigationRoutes,
+  registerIncidentUpdateRoutes,
+  registerServiceIncidentRoutes,
+} from './incidents/index.js';
 import { createIncidentUpdateStore } from './incident-updates.js';
-import { registerServiceIncidentRoutes } from './incidents.routes.js';
 import { enqueueReportedIncident } from '../notifications/index.js';
 
 type IncidentRoutes = Parameters<typeof registerServiceIncidentRoutes>;

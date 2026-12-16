@@ -6,7 +6,7 @@ import { CHECK_INTERVAL_DEFAULT, type UptimeRange, type UptimeSummary } from '@h
 import { z } from 'zod';
 import type { ServiceStatus } from './monitor.js';
 import type { RollupStore } from './rollup.js';
-import { monitoringTrustReader } from './trust.js';
+import { monitoringTrustReader } from './trust/index.js';
 import {
   HISTORY_RETENTION,
   LATENCY_SQL,

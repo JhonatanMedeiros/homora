@@ -3,12 +3,12 @@ import {
   type ProfileChange,
   type TvIncidentSettings,
   type TvProfile,
-} from '@/features/workspace/tv/profile';
-import { useTvCatalog } from '@/features/workspace/tv/use-tv-catalog';
+} from '@/features/workspace/tv/index';
+import { useTvCatalog } from '@/features/workspace/tv/index';
 import { t } from '@/i18n';
 import { IncidentFilters } from './incident-filters';
 import { IncidentSound } from './incident-sound';
-import { Choice, Toggle } from './option-fields';
+import { Choice, Toggle } from './playback/index';
 
 export function IncidentOptions({
   profile,

@@ -4,7 +4,7 @@ import type { AlertRoutingRule, NotificationChannel } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { EmptyNote } from '@/components/empty-note';
 import { t } from '@/i18n';
-import { RuleEditor, type SelectorOption } from './rule-editor';
+import { RuleEditor, type SelectorOption } from './rule-editor/index';
 import { RuleRow } from './rule-row';
 import { RuleSimulation } from './rule-simulation';
 import { AlertTransfer } from './alert-transfer';

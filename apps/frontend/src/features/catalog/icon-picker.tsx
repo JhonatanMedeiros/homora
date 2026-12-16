@@ -10,7 +10,7 @@ import {
   CommandList,
 } from '@homora/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
-import { UploadedIconChoices } from './icons/uploaded-icon-choices';
+import { UploadedIconChoices } from './icons/index';
 import { brandIconNames, brandIconUrl, iconNames, iconRegistry } from '@/lib/icons';
 import { t } from '@/i18n';
 import { isPlaygroundMode } from '@/lib/runtime-mode';

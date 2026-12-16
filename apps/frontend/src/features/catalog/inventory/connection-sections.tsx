@@ -1,8 +1,8 @@
 import type { Asset } from '@homora/contracts';
-import { AddressesSection } from './addresses-section';
-import { EnergySection } from './energy-section';
-import { MonitoringSection } from './monitoring-section';
-import { SourcesSection } from './sources-section';
+import { AddressesSection } from './addresses/index';
+import { EnergySection } from './energy/index';
+import { MonitoringSection } from './records/index';
+import { SourcesSection } from './records/index';
 
 /** What a record is connected to beyond its place: network, power, monitors and sources. */
 export function ConnectionSections({ asset }: { asset: Asset }) {

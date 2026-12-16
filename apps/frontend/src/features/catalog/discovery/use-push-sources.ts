@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { discovery } from '@homora/contracts';
 import { t } from '@/i18n';
 import { api, explained } from '@/lib/api-client';
-import type { Plan } from '@/features/catalog/transfer/transfer-model';
+import type { Plan } from '@/features/catalog/transfer/index';
 import type { PushSource, SourceChange } from './push-source-model';
 import type { Skipped } from './local-discovery-model';
 import type { AddressNote } from './review-model';

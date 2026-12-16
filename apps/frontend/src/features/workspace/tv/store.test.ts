@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { presetProfile } from './presets';
+import { presetProfile } from './profiles/presets';
 import {
   addProfile,
   backupKey,

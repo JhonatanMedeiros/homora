@@ -1,6 +1,6 @@
 import { removeStorage } from '@/lib/app-storage';
 import { queryClient } from '@/lib/server-state';
-import { resetAppearanceStore } from '@/features/settings/use-appearance';
+import { resetAppearanceStore } from '@/features/settings/appearance/index';
 import { initInterfaceStyle } from '@/hooks/use-interface-style';
 import { initTheme } from '@/hooks/use-theme';
 import { notifyViewPreferences } from '@/hooks/use-view-preferences';

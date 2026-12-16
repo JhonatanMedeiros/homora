@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Badge } from '@homora/ui/badge';
 import { FormError } from '@/components/form-error';
 import { SectionTitle } from '@/components/section-title';
-import { eventTitleKey, type ActivityEvent } from '@/features/monitoring/activity/activity-model';
+import { eventTitleKey, type ActivityEvent } from '@/features/monitoring/activity/index';
 import { formatAgo, formatDateTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 import { invalidate, useApiQuery } from '@/lib/server-state';

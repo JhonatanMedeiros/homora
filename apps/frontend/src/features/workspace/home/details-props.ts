@@ -1,7 +1,7 @@
 import type { Service, UptimeRange } from '@homora/shared';
 import type { ServiceDetailsProps } from '@/features/catalog/service-details';
-import type { Health } from '@/features/workspace/health';
-import type { HealthSources } from '@/features/workspace/use-health-sources';
+import type { Health } from '@/features/workspace/health/index';
+import type { HealthSources } from '@/features/workspace/health/index';
 import type { useServices } from '@/features/catalog/use-services';
 
 type Input = {

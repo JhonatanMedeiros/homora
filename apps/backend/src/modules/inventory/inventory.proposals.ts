@@ -10,7 +10,7 @@ import { assetInputSchema, inventoryUid, requiredName, shortText } from '@homora
 import { inventoryAssets, inventoryCategories, monitors, syncDatabase } from '@homora/db';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { agentScopes, monitorScope } from './agent-access.js';
-import { insertAsset, reviseAsset } from './asset-writes.js';
+import { insertAsset, reviseAsset } from './assets/index.js';
 import { InventoryError } from './errors.js';
 import { linkMonitor } from './monitor-links.js';
 

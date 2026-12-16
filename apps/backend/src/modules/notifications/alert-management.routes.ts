@@ -1,10 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import type { createAuth } from '../auth/index.js';
-import type { AlertRetentionPolicy } from './alert-retention.js';
+import type { AlertRetentionPolicy } from './recovery/index.js';
 import type { createAlertStores } from './alert-stores.js';
 import { registerAlertRoutingRoutes } from './alert-routing.routes.js';
-import { registerAlertDeliveryRoutes, registerAlertGroupRoutes } from './alert-delivery.routes.js';
+import { registerAlertDeliveryRoutes } from './alert-delivery.routes.js';
+import { registerAlertGroupRoutes } from './alert-groups.routes.js';
 import { registerAlertControlsRoutes } from './alert-controls.routes.js';
 import { registerAlertTransferRoutes } from './alert-transfer.routes.js';
 

@@ -1,6 +1,6 @@
 import { FormError } from '@/components/form-error';
 import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
-import { HealthPill } from '@/features/workspace/health-pill';
+import { HealthPill } from '@/features/workspace/health/index';
 import { ServiceOptionsSheet } from '@/features/workspace/service-options-sheet';
 import { OrganizeToggle } from '@/features/workspace/service-view-toolbar';
 import { ServicesArrangements } from './services-arrangements';

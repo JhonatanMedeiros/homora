@@ -1,7 +1,7 @@
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
-import { screenEntry } from '@/features/workspace/tv/presets';
-import { PLAYLIST_MAX, SCREEN_IDS, type TvEntry } from '@/features/workspace/tv/profile';
-import { newId } from '@/features/workspace/tv/ids';
+import { screenEntry } from '@/features/workspace/tv/index';
+import { PLAYLIST_MAX, SCREEN_IDS, type TvEntry } from '@/features/workspace/tv/index';
+import { newId } from '@/features/workspace/tv/index';
 import { t } from '@/i18n';
 
 /** Adds one of TV Mode's screens or one of the pages the profile allows. */

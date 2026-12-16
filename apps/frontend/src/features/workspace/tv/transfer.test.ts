@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { presetProfile } from './presets';
-import { defaultPrivacy, profileSchema, type TvProfile } from './profile';
+import { presetProfile } from './profiles/presets';
+import { defaultPrivacy, profileSchema, type TvProfile } from './profiles/profile';
 import {
   bindProfile,
   exportProfiles,

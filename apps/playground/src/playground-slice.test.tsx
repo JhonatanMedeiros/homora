@@ -12,8 +12,8 @@ import {
 import { faviconUrl } from '@/lib/icons';
 import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
 import { ServiceIcon } from '@/components/service-icon';
-import { resetAppearanceStore } from '@/features/settings/use-appearance';
-import { resetCustomCssStore } from '@/features/settings/use-custom-css';
+import { resetAppearanceStore } from '@/features/settings/appearance/use-appearance';
+import { resetCustomCssStore } from '@/features/settings/custom-css/use-custom-css';
 import { createPlaygroundTransport } from './engine/router';
 import { PlaygroundStore } from './engine/store';
 import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from './playground-app';

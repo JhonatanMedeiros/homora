@@ -1,5 +1,11 @@
 import { defineConfig } from 'oxlint';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, relative, sep } from 'node:path';
+
+// Files whose import cycles predate `import/no-cycle`; see scripts/ci/import-cycle-ratchet.mjs.
+const cycleBaseline: string[] = JSON.parse(
+  readFileSync(new URL('./scripts/ci/import-cycle-baseline.json', import.meta.url), 'utf8'),
+);
 
 const integrationTypes = readdirSync(
   new URL('./packages/integrations/src/integrations/', import.meta.url),
@@ -106,6 +112,227 @@ const domainImports = webDomains.slice(0, -1).map((domain, index) => {
 });
 const src = '{ts,tsx,js,jsx,mjs,cjs}';
 
+// A module's internal folders are entry points, just like the modules themselves.
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+const childDirs = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    : [];
+function directories(root) {
+  return [root, ...childDirs(root).flatMap((entry) => directories(`${root}/${entry.name}`))];
+}
+const backendRoot = 'apps/backend/src/modules';
+const frontendRoot = 'apps/frontend/src/features';
+const frontendSourceDirs = directories('apps/frontend/src');
+const backendSourceDirs = [
+  ...directories('apps/backend/src'),
+  ...directories('apps/backend/bench'),
+];
+const within = (path, folder) => path === folder || path.startsWith(`${folder}/`);
+const moduleFolders = (root) =>
+  childDirs(root).flatMap((entry) => directories(`${root}/${entry.name}`).slice(1));
+// Fixture folders contain test data rather than production entry points.
+const backendFolders = moduleFolders(backendRoot).filter((dir) => !dir.endsWith('/fixtures'));
+const frontendFolders = moduleFolders(frontendRoot).filter(
+  (dir) => !dir.split('/').includes('messages'),
+);
+const messageFolders = webDomains.map((domain) => `${frontendRoot}/${domain}/messages`);
+
+// These entries must stay separate to preserve their existing lazy-loaded chunks.
+const splitEntries = {
+  // Each locale imports its matching toolbox catalog without loading the other language.
+  'apps/frontend/src/features/workspace/messages/en.ts': [
+    'apps/frontend/src/features/workspace/toolbox/messages/toolbox.en',
+  ],
+  'apps/frontend/src/features/workspace/messages/pt-BR.ts': [
+    'apps/frontend/src/features/workspace/toolbox/messages/toolbox.pt-br',
+  ],
+  // Keep the icon library dialog lazy.
+  'apps/frontend/src/features/catalog/icon-picker.tsx': [
+    'apps/frontend/src/features/catalog/icons/icon-library-dialog',
+  ],
+  // The studio overlay loads its editor lazily while sharing the open-state store.
+  'apps/frontend/src/pages/theme-studio-overlay.tsx': [
+    'apps/frontend/src/features/settings/studio/theme-studio',
+    'apps/frontend/src/features/settings/studio/studio-store',
+  ],
+  // The command opens the studio without loading its editor.
+  'apps/frontend/src/features/shell/palette/command-palette-commands.tsx': [
+    'apps/frontend/src/features/settings/studio/studio-command',
+  ],
+  // Authentication bootstrap loads before the lazily loaded sign-in page.
+  'apps/frontend/src/App.tsx': [
+    'apps/frontend/src/features/shell/auth/auth-loading',
+    'apps/frontend/src/features/shell/auth/use-auth',
+  ],
+  // Route bootstrap uses auth loading and the lightweight tool registry.
+  'apps/frontend/src/app-routes.tsx': [
+    'apps/frontend/src/features/shell/auth/auth-loading',
+    'apps/frontend/src/features/workspace/toolbox/registry',
+  ],
+  // The services screen stays separate from the lazy home screen.
+  'apps/frontend/src/pages/services-page.tsx': [
+    'apps/frontend/src/features/workspace/home/services-screen',
+  ],
+  // The registry stays available without loading the tools page.
+  'apps/frontend/src/pages/tools-page.tsx': [
+    'apps/frontend/src/features/workspace/toolbox/registry',
+  ],
+  // Tool session state is used without loading the tool screens.
+  'apps/frontend/src/pages/use-shell-navigation.ts': [
+    'apps/frontend/src/features/workspace/toolbox/tool-session',
+  ],
+  // Palette search uses the lightweight registry without loading tools.
+  'apps/frontend/src/features/shell/palette/toolbox-commands.tsx': [
+    'apps/frontend/src/features/workspace/toolbox/registry',
+  ],
+};
+
+// Matches a single path component except the listed complete entry names, without lookaround.
+function exceptNames(names) {
+  const unique = [...new Set(names)];
+  const prefixes = new Set(
+    unique.flatMap((name) => Array.from({ length: name.length + 1 }, (_, i) => name.slice(0, i))),
+  );
+  const alternatives = [];
+  for (const prefix of prefixes) {
+    const children = [
+      ...new Set(
+        unique
+          .filter((name) => name.startsWith(prefix) && name.length > prefix.length)
+          .map((name) => name[prefix.length]),
+      ),
+    ];
+    if (children.length > 0) {
+      const chars = children.map((char) => char.replace(/[\\\]\-^]/gu, '\\$&')).join('');
+      alternatives.push(`${escapeRegex(prefix)}[^${chars}].*`);
+    }
+    if (prefix && !unique.includes(prefix)) alternatives.push(escapeRegex(prefix));
+  }
+  return `(?:${alternatives.join('|')})`;
+}
+const directPath = (from, target) => {
+  const value = relative(from, target).split(sep).join('/');
+  return value.startsWith('.') ? value : `./${value}`;
+};
+function folderPatterns(from, folders, file) {
+  const patterns = [];
+  for (const folder of folders) {
+    if (within(from, folder)) continue;
+    const allowed = ['index', 'index.js'];
+    for (const entry of splitEntries[file] ?? [])
+      if (entry.startsWith(`${folder}/`)) allowed.push(entry.slice(folder.length + 1));
+    const remainder = exceptNames(allowed);
+    patterns.push({
+      regex: `^${escapeRegex(directPath(from, folder))}/${remainder}$`,
+      message: `Import through ${folder}/index.ts.`,
+    });
+    if (folder.startsWith(`${frontendRoot}/`))
+      patterns.push({
+        regex: `^@/${escapeRegex(folder.slice('apps/frontend/src/'.length))}/${remainder}$`,
+        message: `Import through ${folder}/index.ts.`,
+      });
+  }
+  return patterns;
+}
+function inheritedImports(dir, backend) {
+  if (backend)
+    return [
+      ...integrationImports,
+      ...moduleImports,
+      ...(within(dir, 'apps/backend/src/core')
+        ? [{ regex: '^(\\.\\./)+modules/', message: 'Core cannot import a backend module.' }]
+        : []),
+    ];
+  const feature = webDomains.find((domain) => within(dir, `${frontendRoot}/${domain}`));
+  if (feature) {
+    const higher = webDomains.slice(webDomains.indexOf(feature) + 1);
+    return [
+      ...integrationImports,
+      { regex: '^(@/|(\\.\\./)+)pages/', message: 'Features cannot depend on pages.' },
+      ...(higher.length > 0
+        ? [
+            {
+              regex: `^(@/features/|(\\.\\./)+)(${higher.join('|')})(/|$)`,
+              message: `The ${feature} domain cannot import ${higher.join(', ')}: move the shared piece down.`,
+            },
+          ]
+        : []),
+    ];
+  }
+  if (['components', 'hooks', 'lib'].some((part) => within(dir, `apps/frontend/src/${part}`)))
+    return [
+      ...integrationImports,
+      {
+        regex: '^(@/|(\\.\\./)+)(features|pages)/',
+        message:
+          'Shared frontend code cannot depend on features or pages; move it into the feature.',
+      },
+    ];
+  return integrationImports;
+}
+function boundaryPatterns(dir, backend, file) {
+  const patterns = [
+    ...inheritedImports(dir, backend),
+    ...folderPatterns(dir, backend ? backendFolders : frontendFolders, file),
+  ];
+  if (backend) {
+    const module = backendModules.find((name) => within(dir, `${backendRoot}/${name}`));
+    if (module && dir !== `${backendRoot}/${module}`) {
+      const entry = directPath(dir, `${backendRoot}/${module}/index`);
+      patterns.push({
+        regex: `^${escapeRegex(entry)}(?:\\.js)?$`,
+        message: 'A subfolder cannot import its module root index.',
+      });
+    }
+  } else {
+    // Domain catalogs load only the active language; only their two aggregators may cross this boundary.
+    for (const folder of messageFolders) {
+      const feature = dirname(folder);
+      if (within(dir, feature)) continue;
+      const allowed =
+        file === 'apps/frontend/src/i18n/domain-catalogs.en.ts'
+          ? ['en']
+          : file === 'apps/frontend/src/i18n/domain-catalogs.pt-br.ts'
+            ? ['pt-BR']
+            : [];
+      const remainder = allowed.length > 0 ? `(?:[^/]+/.+|${exceptNames(allowed)})` : '.+';
+      for (const path of [
+        directPath(dir, folder),
+        `@/${folder.slice('apps/frontend/src/'.length)}`,
+      ])
+        patterns.push({
+          regex: `^${escapeRegex(path)}/${remainder}$`,
+          message: 'Import translations only from the matching domain catalog.',
+        });
+    }
+  }
+  return patterns;
+}
+const boundaryOverrides = backendSourceDirs
+  .map((dir) => [dir, true])
+  .concat(frontendSourceDirs.map((dir) => [dir, false]))
+  .flatMap(([dir, backend]) => {
+    const special = Object.keys(splitEntries).filter((file) => dirname(file) === dir);
+    if (dir === 'apps/frontend/src/i18n')
+      special.push(
+        'apps/frontend/src/i18n/domain-catalogs.en.ts',
+        'apps/frontend/src/i18n/domain-catalogs.pt-br.ts',
+      );
+    return [
+      {
+        files: [`${dir}/*.${src}`],
+        excludeFiles: ['**/*.test.*', '**/*.spec.*', ...special],
+        rules: restrict(boundaryPatterns(dir, backend, '')),
+      },
+    ].concat(
+      special.map((file) => ({
+        files: [file],
+        rules: restrict(boundaryPatterns(dir, backend, file)),
+      })),
+    );
+  });
+
 export default defineConfig({
   plugins: ['typescript', 'react', 'import', 'unicorn', 'oxc', 'promise', 'node', 'vitest'],
   categories: { correctness: 'error', suspicious: 'error', perf: 'error', pedantic: 'error' },
@@ -132,6 +359,10 @@ export default defineConfig({
     // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
     // roots, tests, test support, benchmarks and generated files are exempt below.
     'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
+    // Type-only imports add no run-time coupling, so they do not close a cycle. The cycles that
+    // predate this rule are exempt file by file in the overrides, from the baseline that
+    // `scripts/ci/import-cycle-ratchet.mjs` keeps; new cycles fail here.
+    'import/no-cycle': ['error', { ignoreTypes: true }],
     // A new await in a loop says why it must run in turn, in a disable comment.
     'eslint/no-await-in-loop': 'error',
     // The JSX runtime is automatic, so React does not need to be in scope.
@@ -196,7 +427,7 @@ export default defineConfig({
         'apps/backend/bench/**',
         'apps/backend/src/app.ts',
         'apps/backend/src/server.ts',
-        'apps/backend/src/modules/agents/mcp/index.ts',
+        'apps/backend/src/modules/agents/mcp/create-mcp.ts',
         'apps/backend/src/modules/agents/proposals/index.ts',
         'apps/frontend/src/App.tsx',
         'apps/frontend/src/app-routes.tsx',
@@ -373,5 +604,12 @@ export default defineConfig({
         'unicorn/explicit-length-check': 'off',
       },
     },
+    {
+      // The cycles these files were part of on main. Removing one from the baseline is the ratchet:
+      // `scripts/test/import-cycle-ratchet.test.mjs` fails when a file joins a cycle or leaves one.
+      files: cycleBaseline,
+      rules: { 'import/no-cycle': 'off' },
+    },
+    ...boundaryOverrides,
   ],
 });

@@ -9,7 +9,7 @@ import {
 import { appearance as routes } from '@homora/contracts';
 import { api, ApiError, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
-import { adoptAppearance, reloadAppearance } from '../use-appearance';
+import { adoptAppearance, reloadAppearance } from '../appearance/index';
 import { lookupIn, nextSession, type Session } from './studio-session';
 
 /** The pages named by a contrast refusal. */

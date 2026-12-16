@@ -509,3 +509,7 @@ export function createProposalService(
     configHash,
   };
 }
+
+export * from './configuration-proposals.js';
+export * from './managed-proposals.js';
+export { BatchItemError } from './proposal-batches.js';

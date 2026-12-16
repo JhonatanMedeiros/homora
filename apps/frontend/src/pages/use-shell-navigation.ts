@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { browseSearch, isBrowsePath } from '@/features/workspace/browse-params';
+import { browseSearch, isBrowsePath } from '@/features/workspace/filters/index';
 import {
   discardToolSession,
   isToolDirty,

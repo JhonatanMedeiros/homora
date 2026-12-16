@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { alertControls as routes } from '@homora/contracts';
 import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createAuth } from '../auth/index.js';
-import type { createAlertControlsStore } from './alert-controls-store.js';
+import type { createAlertControlsStore } from './controls/index.js';
 
 export function registerAlertControlsRoutes(
   app: FastifyInstance,

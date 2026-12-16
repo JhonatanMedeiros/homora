@@ -6,7 +6,7 @@ import { KnowledgeError } from './errors.js';
 import { answer, type KnowledgeWriter } from './route-context.js';
 import { createRunbook, removeRunbook, setArchived, updateRunbook } from './runbook-writes.js';
 import { getRunbook, listRunbooks, runbookHistory } from './runbooks.js';
-import { suggestRunbooks } from './suggestions.js';
+import { suggestRunbooks } from './similarity/index.js';
 
 /** A full runbook is larger than the application's default body limit. */
 const BODY = { bodyLimit: 400_000 };

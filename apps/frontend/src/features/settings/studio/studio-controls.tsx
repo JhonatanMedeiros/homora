@@ -1,7 +1,7 @@
 import { SettingsGroup } from '@/components/setting-row';
 import { t } from '@/i18n';
-import { CardAppearanceRows } from '../card-appearance-rows';
-import { ThemeModeSettings } from '../theme-mode-settings';
+import { CardAppearanceRows } from '../interface/index';
+import { ThemeModeSettings } from '../interface/index';
 import { StudioColorControls } from './studio-color-controls';
 import { StudioChoiceRows } from './studio-surface-controls';
 import { StudioWallpaperControls } from './studio-wallpaper-controls';

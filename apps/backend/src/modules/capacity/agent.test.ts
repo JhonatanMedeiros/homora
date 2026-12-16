@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createCapacityStore } from './store.js';
+import { createCapacityStore } from './storage/store.js';
 import { ingestAgentCapacity } from './agent.js';
 
 const testSeries = {

@@ -33,7 +33,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.cidr.title',
     descriptionKey: 'tools.cidr.description',
     keywordsKey: 'tools.cidr.keywords',
-    load: () => import('./cidr/cidr-tool'),
+    load: () => import('./cidr/index'),
   },
   {
     id: 'storage',
@@ -42,7 +42,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.storage.title',
     descriptionKey: 'tools.storage.description',
     keywordsKey: 'tools.storage.keywords',
-    load: () => import('./storage/storage-tool'),
+    load: () => import('./storage/index'),
   },
   {
     id: 'cron',
@@ -51,7 +51,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.cron.title',
     descriptionKey: 'tools.cron.description',
     keywordsKey: 'tools.cron.keywords',
-    load: () => import('./cron/cron-tool'),
+    load: () => import('./cron/index'),
   },
   {
     id: 'timestamp',
@@ -60,7 +60,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.timestamp.title',
     descriptionKey: 'tools.timestamp.description',
     keywordsKey: 'tools.timestamp.keywords',
-    load: () => import('./timestamp/timestamp-tool'),
+    load: () => import('./timestamp/index'),
   },
   {
     id: 'json',
@@ -69,7 +69,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.json.title',
     descriptionKey: 'tools.json.description',
     keywordsKey: 'tools.json.keywords',
-    load: () => import('./json/json-tool'),
+    load: () => import('./json/index'),
   },
   {
     id: 'yaml',
@@ -78,7 +78,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.yaml.title',
     descriptionKey: 'tools.yaml.description',
     keywordsKey: 'tools.yaml.keywords',
-    load: () => import('./yaml/yaml-tool'),
+    load: () => import('./yaml/index'),
   },
   {
     id: 'regex',
@@ -87,7 +87,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.regex.title',
     descriptionKey: 'tools.regex.description',
     keywordsKey: 'tools.regex.keywords',
-    load: () => import('./regex/regex-tool'),
+    load: () => import('./regex/index'),
   },
   {
     id: 'compose',
@@ -96,7 +96,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.compose.title',
     descriptionKey: 'tools.compose.description',
     keywordsKey: 'tools.compose.keywords',
-    load: () => import('./compose/compose-tool'),
+    load: () => import('./compose/index'),
   },
   {
     id: 'qr',
@@ -105,7 +105,7 @@ export const toolbox: readonly ToolEntry[] = [
     titleKey: 'tools.qr.title',
     descriptionKey: 'tools.qr.description',
     keywordsKey: 'tools.qr.keywords',
-    load: () => import('./qr/qr-tool'),
+    load: () => import('./qr/index'),
   },
 ];
 

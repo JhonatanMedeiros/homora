@@ -1,6 +1,6 @@
 import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
-import type { Ref } from '@/features/workspace/tv/profile';
+import type { Ref } from '@/features/workspace/tv/index';
 
 type Props = {
   legend: string;

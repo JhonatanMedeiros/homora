@@ -8,7 +8,7 @@ import {
 } from '@homora/ui/dialog';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { ImportPreview } from '@/features/catalog/transfer/import-preview';
+import { ImportPreview } from '@/features/catalog/transfer/index';
 import { SuggestionList } from './suggestion-list';
 import { DiscoveryReviewDialog } from './review-dialog';
 import { SkippedContainers } from './skipped-containers';

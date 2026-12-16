@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 import { AgentsSummary } from './agents-summary';
-import { TtlDialog } from './ttl-dialog';
+import { TtlDialog } from './connecting/index';
 
 /** The page title, with the buttons that connect an agent or add one. */
 export function AgentsHeader({

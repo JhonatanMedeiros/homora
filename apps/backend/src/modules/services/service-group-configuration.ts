@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { asc, eq, max, sql } from 'drizzle-orm';
 import { pages, serviceGroups, services, syncDatabase } from '@homora/db';
-import { renumberGroups } from './group-order.js';
-import { MAX_GROUP_COLUMNS } from './group-limits.js';
+import { renumberGroups } from './groups/index.js';
+import { MAX_GROUP_COLUMNS } from './groups/index.js';
 
 type Transaction = <T>(work: () => T) => T;
 

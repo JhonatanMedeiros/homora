@@ -1,7 +1,7 @@
 import { PanelRight, Star } from 'lucide-react';
 import type { HostRailItem } from '@/features/topology/hosts';
 import { Button } from '@homora/ui/button';
-import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/status-filter-model';
+import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/filters/index';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 

@@ -1,9 +1,9 @@
 import { useServicePageActions } from '@/features/workspace/use-service-page-actions';
 import { useState } from 'react';
 import { useDependencies } from '@/features/topology/use-dependencies';
-import { useHealthSources } from '@/features/workspace/use-health-sources';
-import { useBrowseState, type BrowseState } from '@/features/workspace/use-browse-state';
-import { useServiceGroups } from '@/features/workspace/use-service-groups';
+import { useHealthSources } from '@/features/workspace/health/index';
+import { useBrowseState, type BrowseState } from '@/features/workspace/filters/index';
+import { useServiceGroups } from '@/features/workspace/groups/index';
 import { useServicePageModel } from '@/features/workspace/use-service-page-model';
 import {
   useServicePageFocus,

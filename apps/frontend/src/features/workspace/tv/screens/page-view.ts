@@ -1,4 +1,4 @@
-import type { TvState, TvView } from '../privacy';
+import type { TvState, TvView } from '../profiles/index';
 
 /** The part of the view that belongs to one page. */
 export function ofPage(view: TvView, pageId: number): TvView {

@@ -1,14 +1,14 @@
-import type { BrowseState } from '@/features/workspace/use-browse-state';
+import type { BrowseState } from '@/features/workspace/filters/index';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
-import { HomeDrawer } from '@/features/workspace/home/home-drawer';
+import { HomeDrawer } from '@/features/workspace/home/index';
 import { HomeHeader } from './home-header';
-import { HomeSummary, HeartbeatLinksProvider } from '@/features/workspace/home/home-content';
-import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
+import { HomeSummary, HeartbeatLinksProvider } from '@/features/workspace/home/index';
+import { useDetailsSelection } from '@/features/workspace/home/index';
 import { useHomeArea } from '@/features/workspace/use-home-area';
-import { summaryContent } from '@/features/workspace/summary/summary-content';
+import { summaryContent } from '@/features/workspace/summary/index';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
-import { useOnboarding } from '@/features/settings/onboarding/use-onboarding';
-import type { StatusFilter } from '@/features/workspace/status-filter-model';
+import { useOnboarding } from '@/features/settings/onboarding/index';
+import type { StatusFilter } from '@/features/workspace/filters/index';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
 

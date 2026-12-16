@@ -4,7 +4,7 @@ import {
   widgetStats,
   type IntegrationWidget,
   type WidgetStat,
-} from '@/features/integrations/connection-model';
+} from '@/features/integrations/connections/index';
 import { integrations } from '@homora/contracts';
 import { readConnection } from '@/lib/connection-reading';
 import { usePolling } from '@/hooks/use-polling';

@@ -1,6 +1,6 @@
 // Public interface of the services module; other modules import only from here.
-export { renumberGroups } from './group-order.js';
-export { createHostSuggestions, describeEvidence } from './host-suggestions.js';
+export { renumberGroups } from './groups/index.js';
+export { createHostSuggestions, describeEvidence } from './host-suggestions/index.js';
 export { ResourceLinkError, createResourceLinks } from './resource-links.js';
 export { createServiceAttention } from './service-attention.js';
 export {
@@ -9,12 +9,12 @@ export {
   ServiceLinkError,
   createServiceConfiguration,
 } from './service-configuration.js';
-export { DependencyError, createServiceDependencies } from './service-dependencies.js';
+export { DependencyError, createServiceDependencies } from './relationships/index.js';
 export {
   createServiceLinkConfiguration,
   type LinkTypeFailure,
 } from './service-link-configuration.js';
-export { type TagStore, createTagStore, normalizeTags } from './service-tags.js';
+export { type TagStore, createTagStore, normalizeTags } from './relationships/index.js';
 export {
   acknowledgeBodySchema,
   dismissalBodySchema,
@@ -33,7 +33,7 @@ export {
 } from '@homora/contracts';
 export { registerConfigTransferRoutes } from './config-transfer.routes.js';
 export { registerServiceConfigurationRoutes } from './service-configuration.routes.js';
-export { registerServiceTagRoutes } from './service-tags.routes.js';
+export { registerServiceTagRoutes } from './relationships/index.js';
 export { registerServiceLinkTypeRoutes } from './service-link-types.routes.js';
 export {
   type ExportedSettings,
@@ -47,12 +47,12 @@ export {
   type ImportPlan,
   serializeConfiguration,
 } from './transfer/index.js';
-export { registerHostSuggestionRoutes } from './host-suggestions.routes.js';
+export { registerHostSuggestionRoutes } from './host-suggestions/index.js';
 export { registerResourceLinkRoutes } from './resource-links.routes.js';
-export { registerServiceDependencyRoutes } from './service-dependencies.routes.js';
+export { registerServiceDependencyRoutes } from './relationships/index.js';
 export { registerMcpServiceTools } from './services.mcp.js';
 export { registerMcpServiceSearchTools } from './service-search.mcp.js';
-export { groupChangeSchema, groupProposal } from './group.proposals.js';
+export { groupChangeSchema, groupProposal } from './groups/index.js';
 export {
   acknowledgementChangeSchema,
   acknowledgementProposal,

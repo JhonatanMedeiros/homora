@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
-import { ImportPreview } from '@/features/catalog/transfer/import-preview';
+import { ImportPreview } from '@/features/catalog/transfer/index';
 import {
   LocalDiscoveryNone,
   LocalDiscoveryOff,

@@ -1,9 +1,6 @@
 import { Button } from '@homora/ui/button';
-import { t } from '@/i18n';
-import {
-  STATUS_FILTERS,
-  type StatusFilter as Filter,
-} from '@/features/workspace/status-filter-model';
+import { t } from '@/i18n/index';
+import { STATUS_FILTERS, type StatusFilter as Filter } from '@/features/workspace/filters/index';
 import { cn } from '@homora/ui/lib/utils';
 
 type Props = {

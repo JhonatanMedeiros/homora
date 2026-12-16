@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
-import { InventoryScreen, type InventoryViewName } from '@/features/catalog/inventory/screen';
+import { InventoryScreen, type InventoryViewName } from '@/features/catalog/inventory/index';
 import { t } from '@/i18n';
 
 export function InventoryPage({ view }: { view: InventoryViewName }) {

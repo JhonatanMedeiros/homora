@@ -1,11 +1,11 @@
 import { Button } from '@homora/ui/button';
-import { PROBE_DOT } from './probe-dot';
+import { PROBE_DOT } from './probes/index';
 import { HostAddress } from '@/components/host-address';
 import type { HostRailItem } from '@/features/topology/hosts';
 import type { LightState } from '@/lib/services';
 import type { CheckType } from '@homora/shared';
 import { cn } from '@homora/ui/lib/utils';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 export type RailProbe = {
   id: number;

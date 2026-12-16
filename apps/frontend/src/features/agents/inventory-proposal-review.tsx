@@ -1,7 +1,7 @@
-import { categoryName, lifecycleName } from '@/features/catalog/inventory/labels';
+import { categoryName, lifecycleName } from '@/features/catalog/inventory/index';
 import { t, type MessageKey } from '@/i18n';
 import type { AssetLifecycle } from '@homora/shared';
-import type { Diff } from './agent-model';
+import type { Diff } from './identities/index';
 
 type Category = { name: string; key: string | null } | null;
 type Fields = {

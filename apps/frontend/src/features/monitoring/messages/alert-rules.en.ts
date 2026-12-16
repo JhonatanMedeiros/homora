@@ -1,4 +1,4 @@
-import { en as transferEnglish } from './alert-transfer.en';
+import { alertTransferEn as transferEnglish } from './english/index';
 
 export const en = {
   ...transferEnglish,

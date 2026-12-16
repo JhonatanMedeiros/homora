@@ -1,6 +1,6 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
-import { createAlertControlsStore } from './alert-controls-store.js';
+import { createAlertControlsStore } from './controls/alert-controls-store.js';
 
 it('pages and filters open, acknowledged and resolved incidents without changing their state', () => {
   const database = createDatabase(':memory:');

@@ -1,10 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { heartbeatStates } from './heartbeat-projection.js';
+import { heartbeatStates } from './heartbeat-views/index.js';
 import { z } from 'zod';
 import { isDegraded, PROBES_GROUP } from '@homora/shared';
 import type { ServiceStatus } from './monitor.js';
-import type { createIncidentStore } from './incidents.js';
-import type { createMaintenanceStore } from './maintenance.js';
+import type { createIncidentStore } from './incidents/index.js';
+import type { createMaintenanceStore } from './maintenance/index.js';
 import type { createMeasurementGuard } from './measurement.js';
 import type { createObservationStore } from './observations.js';
 

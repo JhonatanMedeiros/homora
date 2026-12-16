@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router';
-import { useAppearance } from '@/features/settings/use-appearance';
-import { useCustomCss } from '@/features/settings/use-custom-css';
-import { TvPicker } from '@/features/settings/tv/tv-picker';
-import { TvSession } from '@/features/settings/tv/tv-session';
-import { useTvSession } from '@/features/settings/tv/use-tv-session';
-import { Waiting } from '@/features/workspace/tv/player-states';
+import { useAppearance } from '@/features/settings/appearance/index';
+import { useCustomCss } from '@/features/settings/custom-css/index';
+import { TvPicker } from '@/features/settings/tv/index';
+import { TvSession } from '@/features/settings/tv/index';
+import { useTvSession } from '@/features/settings/tv/index';
+import { Waiting } from '@/features/workspace/tv/index';
 import { placeToReturnTo } from '@/lib/tv-route';
 
 /** TV Mode: the picker unless a page was asked for, then the presentation. It inherits the dashboard's whole appearance. */

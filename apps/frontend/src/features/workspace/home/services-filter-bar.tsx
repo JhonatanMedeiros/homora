@@ -5,7 +5,7 @@ import {
   type FilterMenuGroup,
 } from '@/components/filter-menu';
 import { t } from '@/i18n';
-import type { StatusFilter } from '@/features/workspace/status-filter-model';
+import type { StatusFilter } from '@/features/workspace/filters/index';
 import type { ServicesScreen } from './use-services-screen';
 
 const STATUS_OPTIONS: { value: Exclude<StatusFilter, 'all'>; dot: FilterDot }[] = [

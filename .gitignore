@@ -3,7 +3,7 @@ node_modules/
 dist/
 .turbo/
 data/*.sqlite*
-coverage/
+/coverage/
 
 .env
 .env.*

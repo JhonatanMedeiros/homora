@@ -1,6 +1,6 @@
 import { STATE_LABEL, STATE_ORDER } from '@/features/workspace/states';
 import { formatNumber, t } from '@/i18n';
-import type { TvMonitor, TvState } from '../privacy';
+import type { TvMonitor, TvState } from '../profiles/index';
 import { Block, MonitorRow, Panel, Subheading } from './parts';
 
 /** Services by group. With names hidden, each group says only how many are in each state. */

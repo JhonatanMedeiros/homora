@@ -16,6 +16,10 @@ infrastructure APIs directly.
   `features/<domain>/` own one of eight domains that import only the lower ones (`webDomains` in
   `oxlint.config.ts`), and `components/`, `hooks/`, `lib/` hold what several domains share. Shared
   folders never import features or pages, and features never import pages.
+- Group related feature files into subfolders with an `index.ts` before a folder reaches 40 direct
+  files, counting tests and translations. Outside a subfolder, including siblings, import its
+  entry point. See [ADR 0061](../../docs/decisions/0061-module-subfolders.md) for the guard and
+  narrow locale and code-splitting exceptions.
 - Call the API with `api.request(contract, …)` from `src/lib/api-client.ts`; shared server state
   goes through `useApiQuery` and `invalidate` in `src/lib/server-state.ts`
   ([ADR 0051](../../docs/decisions/0051-frontend-server-state-and-routing.md)). Never call `fetch`

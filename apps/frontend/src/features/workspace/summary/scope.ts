@@ -5,9 +5,9 @@ import {
   statusBucket,
   STATUS_FILTERS,
   type StatusFilter,
-} from '@/features/workspace/status-filter-model';
-import { deriveHealth, type Health } from '@/features/workspace/health';
-import type { HealthSources } from '@/features/workspace/use-health-sources';
+} from '@/features/workspace/filters/index';
+import { deriveHealth, type Health } from '@/features/workspace/health/index';
+import type { HealthSources } from '@/features/workspace/health/index';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
 

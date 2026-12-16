@@ -1,6 +1,6 @@
 import { formatTime, t } from '@/i18n';
 import type { TvPresentation } from './use-tv-view';
-import type { WakeLockStatus } from './use-wake-lock';
+import type { WakeLockStatus } from './presentation/index';
 
 /** What the display itself cannot do now: old figures, a lost server, a screen that may sleep. */
 export function LinkStatus({

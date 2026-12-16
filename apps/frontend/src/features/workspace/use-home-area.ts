@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import type { UptimeRange } from '@homora/shared';
-import type { BrowseState } from '@/features/workspace/use-browse-state';
+import type { BrowseState } from '@/features/workspace/filters/index';
 import { useServicePageModel } from '@/features/workspace/use-service-page-model';
 import { useHomeAttentionActions } from '@/features/workspace/use-home-attention-actions';
-import { deriveHealth } from '@/features/workspace/health';
-import { useHealthSources } from '@/features/workspace/use-health-sources';
+import { deriveHealth } from '@/features/workspace/health/index';
+import { useHealthSources } from '@/features/workspace/health/index';
 import { useDependencies } from '@/features/topology/use-dependencies';
 import { useHostInventory } from '@/features/topology/use-host-inventory';
 import type { useServices } from '@/features/catalog/use-services';

@@ -1,7 +1,7 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { expect, it } from 'vitest';
 import { scheduleAlertFollowUps, reconcileAlertFollowUps } from './alert-follow-ups.js';
-import { createAlertControlsStore } from './alert-controls-store.js';
+import { createAlertControlsStore } from './controls/index.js';
 import type { AlertRoutingRule } from '@homora/contracts';
 import type { NotificationEvent } from './notification-transitions.js';
 
@@ -221,7 +221,7 @@ it('keeps a new incident eligible after an earlier incident was acknowledged', (
 });
 
 it('cancels a queued reminder on recovery before the worker claims it', async () => {
-  const { createAlertDeliveryStore } = await import('./alert-delivery-store.js');
+  const { createAlertDeliveryStore } = await import('./delivery/index.js');
   const { db, database } = setup();
   try {
     reconcileAlertFollowUps(db, now + 60_000);
@@ -262,7 +262,7 @@ it('does not attach a previously bound reminder to a replacement incident', () =
 
 it('cancels future work inside the measured incident recovery transaction', async () => {
   const { createIncidentStore } = await import('../monitoring/index.js');
-  const { cancelIncidentFollowUps } = await import('./alert-follow-up-cancel.js');
+  const { cancelIncidentFollowUps } = await import('./follow-ups/index.js');
   const { db, database } = setup();
   try {
     const incidentStore = createIncidentStore(db, (transition) => {

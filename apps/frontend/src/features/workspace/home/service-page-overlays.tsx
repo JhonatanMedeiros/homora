@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from '@homora/ui/alert-dialog';
 import { ResourceReviewDialog } from '@/features/integrations/resource-review-dialog';
-import { HostSuggestionsPanel } from '@/features/topology/host-suggestions-panel';
+import { HostSuggestionsPanel } from '@/features/topology/suggestions/index';
 import type { CardResource } from '@/features/integrations/use-resource-links';
 import { t } from '@/i18n';
 
