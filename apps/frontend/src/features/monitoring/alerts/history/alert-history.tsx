@@ -4,7 +4,7 @@ import { t } from '@/i18n/index';
 import { DecisionRow } from './decision-row';
 import { DeliveryRow } from './delivery-row';
 import { FollowUpRow } from './follow-up-row';
-import { GroupRow } from '../group-row';
+import { GroupRow } from './group-row';
 import { HistoryFrame } from './history-frame';
 import { useHistoryCursor } from './use-history-cursor';
 

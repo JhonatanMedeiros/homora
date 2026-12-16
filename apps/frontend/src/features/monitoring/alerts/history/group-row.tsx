@@ -4,9 +4,9 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { formatDateTime, t } from '@/i18n';
 import { useApiQuery } from '@/lib/server-state';
-import { alertEventLabel } from './alert-labels';
-import { HistoryFrame } from './history/index';
-import { useHistoryCursor } from './history/index';
+import { alertEventLabel } from '../alert-labels';
+import { HistoryFrame } from './history-frame';
+import { useHistoryCursor } from './use-history-cursor';
 
 function GroupMembers({ id }: { id: number }) {
   const cursor = useHistoryCursor();
