@@ -36,7 +36,8 @@ RUN pnpm build && node docker/precompress.mjs apps/frontend/dist
 # Self-contained production tree for the API: compiled code, runtime dependencies only and the
 # workspace packages (@homora/db, @homora/shared) with their `dist` and migrations.
 FROM build AS prod
-RUN pnpm --filter @homora/backend deploy --prod --legacy /prod
+RUN pnpm --filter @homora/backend deploy --prod --legacy /prod \
+    && test -z "$(find /prod -path '*/migrations/meta/*_snapshot.json' -print -quit)"
 
 FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS backend
 LABEL org.opencontainers.image.title="Homora backend" \
