@@ -3,7 +3,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { StatusLight } from '@/components/status-light';
 import { STATE_LABEL } from '@/features/workspace/states';
 import { t } from '@/i18n';
-import type { TvMonitor, TvState } from '../privacy';
+import type { TvMonitor, TvState } from '../profiles/index';
 import { reasonText } from '@/lib/failure-text';
 
 const LIGHT: Record<TvState, 'available' | 'unavailable' | 'degraded' | 'maintenance' | 'unknown'> =

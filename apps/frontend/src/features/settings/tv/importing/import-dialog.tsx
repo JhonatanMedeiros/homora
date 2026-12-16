@@ -14,8 +14,8 @@ import {
   unbound,
   type FileError,
   type TvFile,
-} from '@/features/workspace/tv/transfer';
-import { useTvCatalog } from '@/features/workspace/tv/use-tv-catalog';
+} from '@/features/workspace/tv/profiles/index';
+import { useTvCatalog } from '@/features/workspace/tv/data/index';
 import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n/index';
 import { applyImport } from './apply-import';

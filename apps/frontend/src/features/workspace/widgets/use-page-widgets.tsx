@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
-import { PageWidgetDialog, type WidgetDraft } from './page-widget-dialog';
+import { PageWidgetDialog, type WidgetDraft } from './dialog/index';
 import { PageWidgetCard } from './page-widget-card';
 import {
   hasSummaryOptions,
@@ -8,13 +8,13 @@ import {
   isPageFull,
   visibleWidgets,
   widgetName,
-} from './page-widget-model';
-import { removePageWidget, savePageWidget } from './page-widget-requests';
-import { RemoveWidgetDialog } from './remove-widget-dialog';
+} from './readings/index';
+import { removePageWidget, savePageWidget } from './readings/index';
+import { RemoveWidgetDialog } from './dialog/index';
 import { getWidgetUI } from '@/lib/widget-ui';
-import { usePageWidgetData, type PageWidget, type PendingWidgets } from './use-page-widget-data';
+import { usePageWidgetData, type PageWidget, type PendingWidgets } from './readings/index';
 
-import { newWidgetDraft } from './new-widget-draft';
+import { newWidgetDraft } from './gallery/index';
 export type Options = {
   pageId: number;
   pages: PageRow[];

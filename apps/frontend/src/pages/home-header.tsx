@@ -5,7 +5,7 @@ import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
 import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
 import { t } from '@/i18n';
 import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
-import { HealthPill } from '@/features/workspace/health-pill';
+import { HealthPill } from '@/features/workspace/health/index';
 import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';

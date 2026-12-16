@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
-import type { TvProfile } from './profile';
-import { positionText } from './slide-title';
-import { TvContent } from './tv-content';
+import type { TvProfile } from './profiles/index';
+import { positionText } from './slides/index';
+import { TvContent } from './slides/index';
 import { TvBanner } from './tv-banner';
 import { TvShell } from './tv-shell';
-import { useIncidents } from './use-incidents';
-import { usePixelShift } from './use-pixel-shift';
-import { usePlayback } from './use-playback';
-import { useRest } from './use-rest';
-import type { TvScheduleNow } from './use-schedule';
+import { useIncidents } from './data/index';
+import { usePixelShift } from './presentation/index';
+import { usePlayback } from './playback/index';
+import { useRest } from './playback/index';
+import type { TvScheduleNow } from './scheduling/index';
 import { useTvView, type TvPresentation } from './use-tv-view';
 
 type Props = {

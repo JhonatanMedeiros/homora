@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Service } from '@homora/shared';
-import { ServiceCard } from '@/features/workspace/service-card';
+import { ServiceCard } from '@/features/workspace/cards/service-card';
 import { ResourceReviewDialog } from './resource-review-dialog';
 import { useResourceLinks, type CardResource } from './use-resource-links';
 import { viewLink } from '@homora/integrations/resources/client';

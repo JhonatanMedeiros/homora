@@ -1,4 +1,4 @@
-import { widgetAccess } from '../widget-policy';
+import { widgetAccess } from '../profiles/index';
 import { ClockFace } from './clock-face';
 import { headline } from './health';
 import { TvWidget } from './page-widget';

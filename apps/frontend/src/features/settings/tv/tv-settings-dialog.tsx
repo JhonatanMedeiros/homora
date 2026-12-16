@@ -6,8 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@homora/ui/dialog';
-import { formatCycle } from '@/features/workspace/tv/playback';
-import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profile';
+import { formatCycle } from '@/features/workspace/tv/playback/index';
+import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profiles/index';
 import type { TvPresentation } from '@/features/workspace/tv/use-tv-view';
 import { t } from '@/i18n';
 import { SettingsTabs } from './settings-tabs';

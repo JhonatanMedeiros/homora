@@ -6,7 +6,7 @@ import {
   TRANSITIONS,
   type ProfileChange,
   type TvProfile,
-} from '@/features/workspace/tv/profile';
+} from '@/features/workspace/tv/profiles/index';
 import { t } from '@/i18n/index';
 import { DurationInput } from '../scheduling/index';
 

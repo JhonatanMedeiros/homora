@@ -7,7 +7,7 @@ import {
   renameProfile,
   resetProfile,
 } from '@/features/workspace/tv/store';
-import type { TvProfile } from '@/features/workspace/tv/profile';
+import type { TvProfile } from '@/features/workspace/tv/profiles/index';
 import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n/index';
 import { ConfirmDialog } from '../confirm-dialog';

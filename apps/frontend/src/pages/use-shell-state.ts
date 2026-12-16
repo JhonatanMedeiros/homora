@@ -1,4 +1,4 @@
-import { useBrowseState } from '@/features/workspace/use-browse-state';
+import { useBrowseState } from '@/features/workspace/filters/index';
 import { useAppearance } from '@/features/settings/appearance/index';
 import { useCustomCss } from '@/features/settings/custom-css/index';
 import { useProfile } from '@/features/settings/account/use-profile';

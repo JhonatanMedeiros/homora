@@ -3,8 +3,8 @@ import {
   type ProfileChange,
   type TvPrivacy,
   type TvProfile,
-} from '@/features/workspace/tv/profile';
-import { useTvCatalog } from '@/features/workspace/tv/use-tv-catalog';
+} from '@/features/workspace/tv/profiles/index';
+import { useTvCatalog } from '@/features/workspace/tv/data/index';
 import { t } from '@/i18n/index';
 import { DetailChoices } from '../profiles/index';
 import { Choice, Toggle } from '../playback/index';

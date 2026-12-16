@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarClock, Download, Plus, Upload } from 'lucide-react';
 import { Button } from '@homora/ui/button';
-import { presetProfile } from '@/features/workspace/tv/presets';
+import { presetProfile } from '@/features/workspace/tv/profiles/index';
 import { addProfile, isFull } from '@/features/workspace/tv/store';
 import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { t } from '@/i18n/index';

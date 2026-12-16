@@ -12,7 +12,7 @@ import {
 } from '@homora/ui/dropdown-menu';
 import type { PageRow } from '@/features/workspace/home-pages/use-pages';
 import { t } from '@/i18n';
-import type { PageWidget } from './use-page-widget-data';
+import type { PageWidget } from './readings/index';
 
 /** The "..." on a widget card: edit, move to another page or place, remove. */
 export function PageWidgetMenu({

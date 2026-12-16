@@ -1,6 +1,6 @@
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
-import { screenEntry } from '@/features/workspace/tv/presets';
-import { PLAYLIST_MAX, SCREEN_IDS, type TvEntry } from '@/features/workspace/tv/profile';
+import { screenEntry } from '@/features/workspace/tv/profiles/index';
+import { PLAYLIST_MAX, SCREEN_IDS, type TvEntry } from '@/features/workspace/tv/profiles/index';
 import { newId } from '@/features/workspace/tv/ids';
 import { t } from '@/i18n';
 

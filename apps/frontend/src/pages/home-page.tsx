@@ -1,4 +1,4 @@
-import type { BrowseState } from '@/features/workspace/use-browse-state';
+import type { BrowseState } from '@/features/workspace/filters/index';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { HomeDrawer } from '@/features/workspace/home/home-drawer';
 import { HomeHeader } from './home-header';
@@ -8,7 +8,7 @@ import { useHomeArea } from '@/features/workspace/use-home-area';
 import { summaryContent } from '@/features/workspace/summary/summary-content';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { useOnboarding } from '@/features/settings/onboarding/use-onboarding';
-import type { StatusFilter } from '@/features/workspace/status-filter-model';
+import type { StatusFilter } from '@/features/workspace/filters/index';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';
 

@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { newId } from './ids';
-import { presetProfile } from './presets';
-import { scheduleSchema, type TvRule } from './schedule';
-import { defaultPrivacy, NAME_MAX, profileSchema, type TvPrivacy, type TvProfile } from './profile';
+import { presetProfile } from './profiles/index';
+import { scheduleSchema, type TvRule } from './scheduling/index';
+import {
+  defaultPrivacy,
+  NAME_MAX,
+  profileSchema,
+  type TvPrivacy,
+  type TvProfile,
+} from './profiles/index';
 
 /**
  * The profiles this browser keeps: preferences and references only. Nothing read from the server,

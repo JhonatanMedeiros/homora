@@ -1,8 +1,8 @@
 import type { PageWidget } from '@homora/contracts';
 import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
-import type { TvHost } from '../hosts';
-import type { TvView } from '../privacy';
-import type { TvProfile } from '../profile';
+import type { TvHost } from '../data/index';
+import type { TvView } from '../profiles/index';
+import type { TvProfile } from '../profiles/index';
 
 export type ScreenProps = {
   view: TvView;

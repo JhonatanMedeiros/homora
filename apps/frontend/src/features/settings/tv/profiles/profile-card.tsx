@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@homora/ui/dropdown-menu';
-import type { TvProfile } from '@/features/workspace/tv/profile';
+import type { TvProfile } from '@/features/workspace/tv/profiles/index';
 import { t } from '@/i18n/index';
 
 export type ProfileAction = 'rename' | 'duplicate' | 'prefer' | 'export' | 'reset' | 'delete';

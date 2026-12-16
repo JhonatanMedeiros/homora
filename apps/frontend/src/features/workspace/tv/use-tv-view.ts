@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
 import { useNow } from '@/hooks/use-now';
 import { t } from '@/i18n';
-import { projectView, type Generic } from './privacy';
-import type { TvProfile } from './profile';
+import { projectView, type Generic } from './profiles/index';
+import type { TvProfile } from './profiles/index';
 import type { ScreenProps } from './screens/screen-props';
 import { STALE_MS } from './refresh';
-import { resolveSlides, type Skipped, type Slide } from './slides';
-import { useConnectionReadings } from './use-connection-readings';
-import { useTvData } from './use-tv-data';
-import { useTvHosts } from './use-tv-hosts';
-import { widgetAccess } from './widget-policy';
+import { resolveSlides, type Skipped, type Slide } from './slides/index';
+import { useConnectionReadings } from './data/index';
+import { useTvData } from './data/index';
+import { useTvHosts } from './data/index';
+import { widgetAccess } from './profiles/index';
 
 const generic: Generic = {
   service: (n) => t('tv.generic.service', { n }),

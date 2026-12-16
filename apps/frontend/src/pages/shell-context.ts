@@ -1,7 +1,7 @@
 import { useOutletContext } from 'react-router';
 import type { Tab } from '@/features/shell/app-nav';
 import type { useServices } from '@/features/catalog/use-services';
-import type { BrowseState } from '@/features/workspace/use-browse-state';
+import type { BrowseState } from '@/features/workspace/filters/index';
 import type { useProfile } from '@/features/settings/account/use-profile';
 import type { FocusRequest } from '@/pages/services-page';
 

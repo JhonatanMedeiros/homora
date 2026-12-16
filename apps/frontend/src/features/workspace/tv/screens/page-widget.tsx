@@ -1,14 +1,14 @@
 import type { PageWidget } from '@homora/contracts';
 import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
 import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
-import { useWidgetMonitoring } from '@/features/workspace/widgets/use-widget-monitoring';
+import { useWidgetMonitoring } from '@/features/workspace/widgets/readings/index';
 import { WidgetErrorBoundary } from '@/features/workspace/widgets/widget-error-boundary';
 import { WidgetHost } from '@/features/workspace/widgets/widget-host';
 import { useNow } from '@/hooks/use-now';
 import { getWidgetUI } from '@/lib/widget-ui';
 import { tOr } from '@/i18n';
-import type { TvPrivacy } from '../profile';
-import { widgetAccess, widgetTitle } from '../widget-policy';
+import type { TvPrivacy } from '../profiles/index';
+import { widgetAccess, widgetTitle } from '../profiles/index';
 import { Panel } from './parts';
 import { WeatherReading } from './weather-reading';
 

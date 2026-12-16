@@ -15,7 +15,7 @@ import {
   RULES_MAX,
   type RuleKind,
   type TvRule,
-} from '@/features/workspace/tv/schedule';
+} from '@/features/workspace/tv/scheduling/index';
 import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
 import { useNow } from '@/hooks/use-now';
 import { formatShortDateTime, t } from '@/i18n/index';

@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { keepReading } from './refresh';
-import type { Slide } from './slides';
-import { usePlayback } from './use-playback';
+import type { Slide } from './slides/slides';
+import { usePlayback } from './playback/use-playback';
 
 const HOUR = 60 * 60 * 1000;
 

@@ -1,5 +1,5 @@
-import type { TvPrivacy } from '@/features/workspace/tv/profile';
-import type { Catalog } from '@/features/workspace/tv/transfer';
+import type { TvPrivacy } from '@/features/workspace/tv/profiles/index';
+import type { Catalog } from '@/features/workspace/tv/profiles/index';
 import { t } from '@/i18n/index';
 import { AliasList } from '../profiles/index';
 import { Toggle } from '../playback/index';

@@ -1,8 +1,8 @@
 import { IncidentBanner } from './incident-views';
 import { LinkStatus } from './link-status';
-import type { TvIncidentsNow } from './use-incidents';
+import type { TvIncidentsNow } from './data/index';
 import type { TvPresentation } from './use-tv-view';
-import { useWakeLock } from './use-wake-lock';
+import { useWakeLock } from './presentation/index';
 
 /** Everything announced above the screen. */
 export function TvBanner({

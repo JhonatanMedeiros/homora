@@ -2,8 +2,8 @@ import { weather, type PageWidget } from '@homora/contracts';
 import { getWidget } from '@homora/widgets/registry';
 import { useApiQuery } from '@/lib/server-state';
 import { formatNumber, tOr } from '@/i18n';
-import { allows } from '../privacy';
-import type { TvPrivacy } from '../profile';
+import { allows } from '../profiles/index';
+import type { TvPrivacy } from '../profiles/index';
 import { Panel } from './parts';
 
 /** Temperature and sky, with the place only for a profile that asked for location. */

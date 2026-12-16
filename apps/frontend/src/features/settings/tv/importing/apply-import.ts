@@ -1,5 +1,5 @@
 import { addProfile, replaceProfile, type TvStore } from '@/features/workspace/tv/store';
-import { bindProfile, type Catalog, type TvFile } from '@/features/workspace/tv/transfer';
+import { bindProfile, type Catalog, type TvFile } from '@/features/workspace/tv/profiles/index';
 import type { ImportChoices } from './import-preview';
 
 /** Writes what was confirmed. A profile is replaced only when that was chosen for it. */

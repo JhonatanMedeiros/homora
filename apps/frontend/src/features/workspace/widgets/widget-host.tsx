@@ -21,7 +21,7 @@ import {
   readServiceTargets,
   readSummary,
   readTargets,
-} from './widget-monitoring-reads';
+} from './readings/index';
 import { WidgetStatusFilterContext } from './widget-status-filter';
 
 /**

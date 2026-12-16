@@ -1,4 +1,4 @@
-import { PROBE_DOT } from './probe-dot';
+import { PROBE_DOT } from './probes/index';
 import { HostAddress } from '@/components/host-address';
 import type { HostRailItem } from '@/features/topology/hosts';
 import type { LightState } from '@/lib/services';

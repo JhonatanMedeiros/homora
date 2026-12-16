@@ -4,7 +4,7 @@ import { QrCode } from '@/components/qr-code';
 import { t } from '@/i18n';
 import { alertLine, alertName, recoveryLine } from './incident-text';
 import { incidentLink } from './qr-link';
-import type { TvIncidentsNow } from './use-incidents';
+import type { TvIncidentsNow } from './data/index';
 import type { TvPresentation } from './use-tv-view';
 
 /** How many are named; the rest is a count, so the banner stays one discreet line or two. */

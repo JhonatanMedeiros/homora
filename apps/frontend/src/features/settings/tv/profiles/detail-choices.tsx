@@ -1,5 +1,5 @@
 import { Checkbox } from '@homora/ui/checkbox';
-import { DETAIL_IDS, type DetailId } from '@/features/workspace/tv/profile';
+import { DETAIL_IDS, type DetailId } from '@/features/workspace/tv/profiles/index';
 import { t } from '@/i18n/index';
 
 /** What Technical shows, each one asked for by name. */

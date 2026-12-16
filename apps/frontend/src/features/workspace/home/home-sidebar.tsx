@@ -1,6 +1,6 @@
 import { HomeRail } from '@/features/workspace/home-rail';
-import type { BrowseState } from '@/features/workspace/use-browse-state';
-import type { Health } from '@/features/workspace/health';
+import type { BrowseState } from '@/features/workspace/filters/index';
+import type { Health } from '@/features/workspace/health/index';
 import { hostRailItems } from '@/features/topology/hosts';
 import type { useHostInventory } from '@/features/topology/use-host-inventory';
 import type { useServices } from '@/features/catalog/use-services';

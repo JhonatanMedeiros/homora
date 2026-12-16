@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Button } from '@homora/ui/button';
 import { Switch } from '@homora/ui/switch';
 import { cn } from '@homora/ui/lib/utils';
-import type { TvEntry } from '@/features/workspace/tv/profile';
+import type { TvEntry } from '@/features/workspace/tv/profiles/index';
 import { t } from '@/i18n/index';
 import { DurationInput } from '../scheduling/index';
 

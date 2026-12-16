@@ -4,7 +4,7 @@ import { useCustomCss } from '@/features/settings/custom-css/index';
 import { TvPicker } from '@/features/settings/tv/profiles/index';
 import { TvSession } from '@/features/settings/tv/tv-session';
 import { useTvSession } from '@/features/settings/tv/use-tv-session';
-import { Waiting } from '@/features/workspace/tv/player-states';
+import { Waiting } from '@/features/workspace/tv/playback/index';
 import { placeToReturnTo } from '@/lib/tv-route';
 
 /** TV Mode: the picker unless a page was asked for, then the presentation. It inherits the dashboard's whole appearance. */

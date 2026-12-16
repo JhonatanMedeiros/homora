@@ -1,7 +1,7 @@
 import { Button } from '@homora/ui/button';
-import { presetProfile } from '@/features/workspace/tv/presets';
-import type { PresetId, TvProfile } from '@/features/workspace/tv/profile';
-import { entryTitle } from '@/features/workspace/tv/slide-title';
+import { presetProfile } from '@/features/workspace/tv/profiles/index';
+import type { PresetId, TvProfile } from '@/features/workspace/tv/profiles/index';
+import { entryTitle } from '@/features/workspace/tv/slides/index';
 import { t } from '@/i18n/index';
 
 /**
