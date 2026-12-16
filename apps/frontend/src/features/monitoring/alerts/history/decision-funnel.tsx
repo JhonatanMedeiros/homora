@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import type { AlertDecision } from '@homora/contracts';
 import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
@@ -71,12 +72,14 @@ export function DecisionFunnel({ items, selected, onSelect }: Props) {
       className="overflow-hidden rounded-lg border bg-card"
     >
       <div className="grid grid-cols-2 divide-y divide-border/60 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           type="button"
           aria-pressed={selected === null}
           onClick={() => onSelect(null)}
           className={cn(
-            'flex min-w-0 cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:min-h-11',
+            'h-auto min-w-0 cursor-pointer flex-col items-start whitespace-normal font-normal gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:min-h-11',
             selected === null && 'bg-primary/10',
           )}
         >
@@ -87,19 +90,21 @@ export function DecisionFunnel({ items, selected, onSelect }: Props) {
           <span className="text-lg leading-tight font-semibold tracking-tight tabular-nums">
             {total}
           </span>
-        </button>
+        </Button>
         {STAGES.map((stage) => {
           const count = counts[stage.outcome];
           const share = Math.round((count / total) * 100);
           const active = selected === stage.outcome;
           return (
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               key={stage.outcome}
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(active ? null : stage.outcome)}
               className={cn(
-                'flex min-w-0 cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:min-h-11',
+                'h-auto min-w-0 cursor-pointer flex-col items-start whitespace-normal font-normal gap-0.5 px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:min-h-11',
                 active && 'bg-primary/10',
               )}
             >
@@ -122,7 +127,7 @@ export function DecisionFunnel({ items, selected, onSelect }: Props) {
                   {share}%
                 </span>
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
