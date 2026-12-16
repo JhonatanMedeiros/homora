@@ -14,19 +14,22 @@ import {
   services,
   syncDatabase,
 } from '@homora/db';
-import type { NotificationChannel } from './channels/index.js';
-import { matchesAlertSelector } from './routing/index.js';
-import { createAlertControlsStore } from './controls/index.js';
-import { nextNotificationWindow } from './scheduling/index.js';
-import { recoveryIsObsolete, retryIsCurrent } from './state/index.js';
-import { readAlertGroupSummary, groupSilence } from './groups/index.js';
+import type { NotificationChannel } from '../channels/index.js';
+import { matchesAlertSelector } from '../routing/index.js';
+import { createAlertControlsStore } from '../controls/index.js';
+import { nextNotificationWindow } from '../scheduling/index.js';
+import { recoveryIsObsolete, retryIsCurrent } from '../state/index.js';
+import { readAlertGroupSummary, groupSilence } from '../groups/index.js';
 import {
   createAlertDeliveryStore,
   DELIVERY_MAX_ATTEMPTS,
   DELIVERY_MAX_AGE_MS,
   type DeliveryJob,
-} from './delivery/index.js';
-import { createNotificationTransport, type NotificationCredentials } from './transport/index.js';
+} from '../delivery/index.js';
+import {
+  createNotificationTransport,
+  type NotificationCredentials,
+} from './notification-transport.js';
 
 type JobContext = {
   db: DatabaseSync;

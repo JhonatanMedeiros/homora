@@ -6,7 +6,7 @@ import { createCapacitySender } from '../capacity-delivery.js';
 import type { NotificationChannel } from '../channels/index.js';
 import { noopLog, type Log } from '../../../core/logger.js';
 import { enqueueAlertEvents } from '../alert-enqueue.js';
-import { deliverAlertJob } from '../alert-job-handler.js';
+import { deliverAlertJob } from './alert-job-handler.js';
 import {
   createNotificationTransport,
   type NotificationCredentials,
