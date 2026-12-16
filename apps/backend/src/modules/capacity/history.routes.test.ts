@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from '@homora/db';
-import { createApp } from '../../../app.js';
-import { createTestSession } from '../../../test-support/test-auth.js';
-import { createCapacityStore } from '../storage/store.js';
+import { createApp } from '../../app.js';
+import { createTestSession } from '../../test-support/test-auth.js';
+import { createCapacityStore } from './storage/store.js';
 
 function seriesInput(id: string, sourceId: string, now: number) {
   return {

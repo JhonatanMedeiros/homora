@@ -1,10 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import type { createAuth } from '../auth/index.js';
-import { registerCapacityHistoryRoutes } from './reporting/index.js';
+import { registerCapacityHistoryRoutes } from './history.routes.js';
 import { registerCapacityImportRoutes } from './import.routes.js';
 import { registerCapacityListRoutes } from './list.routes.js';
-import { registerCapacitySeriesRoutes } from './reporting/index.js';
+import { registerCapacitySeriesRoutes } from './series.routes.js';
 import { createCapacityRouteContext } from './route-context.js';
 
 export function registerCapacityRoutes(
