@@ -17,13 +17,14 @@ it('adds the appearance tables without touching the stored look or the pages', (
       INSERT INTO app_settings(key,value) VALUES('appearance','${LOOK}');
       ALTER TABLE monitors DROP COLUMN connectivity_reference;
       ${UNDO_APPEARANCE}
-      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${APPEARANCE_MIGRATIONS + 1});
+      DROP TABLE inventory_stoppages;
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${APPEARANCE_MIGRATIONS + 2});
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(APPEARANCE_MIGRATIONS + 1);
+      expect(upgraded.migrations.appliedNow).toBe(APPEARANCE_MIGRATIONS + 2);
       expect(sqlite.prepare('SELECT connectivity_reference FROM monitors').all()).toEqual([]);
       expect(sqlite.prepare("SELECT value FROM app_settings WHERE key='appearance'").get()).toEqual(
         {

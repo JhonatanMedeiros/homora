@@ -7,13 +7,14 @@ import {
   inventoryMonitorLinks,
   inventoryPlacements,
   inventorySourceLinks,
+  inventoryStoppages,
   syncDatabase,
 } from '@homora/db';
 import { assetUids, monitorRefs, rackUids } from './transfer-ids.js';
 
 type History = Pick<
   InventorySection,
-  'installations' | 'maintenance' | 'placements' | 'monitors' | 'sources'
+  'installations' | 'stoppages' | 'maintenance' | 'placements' | 'monitors' | 'sources'
 >;
 
 export function readHistory(db: DatabaseSync): History {
@@ -38,6 +39,16 @@ export function readHistory(db: DatabaseSync): History {
         note: row.note,
         installedOn: row.installedOn,
         removedOn: row.removedOn,
+      })),
+    stoppages: store
+      .select()
+      .from(inventoryStoppages)
+      .orderBy(inventoryStoppages.id)
+      .all()
+      .map((row) => ({
+        assetUid: uid.get(row.assetId)!,
+        stoppedOn: row.stoppedOn,
+        restoredOn: row.restoredOn,
       })),
     maintenance: store
       .select()

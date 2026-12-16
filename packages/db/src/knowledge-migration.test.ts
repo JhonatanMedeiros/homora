@@ -39,7 +39,7 @@ beforeEach(() => {
     ${UNDO_APPEARANCE}
     ${UNDO_INVENTORY}
     ${TABLES.map((table) => `DROP TABLE ${table};`).join('\n')}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + APPEARANCE_MIGRATIONS});
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${4 + APPEARANCE_MIGRATIONS});
   `);
   first.close();
 });
@@ -64,7 +64,7 @@ function preserved(db: ReturnType<typeof getSqliteHandle>) {
 it('adds operational memory without changing incidents, updates or agent scopes', () => {
   const upgraded = createDatabase(path);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(3 + APPEARANCE_MIGRATIONS);
+  expect(upgraded.migrations.appliedNow).toBe(4 + APPEARANCE_MIGRATIONS);
   preserved(db);
   for (const table of TABLES)
     expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get(), table).toEqual({ n: 0 });

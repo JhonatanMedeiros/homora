@@ -20,18 +20,21 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * its type by name and color); version 5 adds service aliases; version 7 adds the customized
  * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings; version 10 adds runbooks
  * (`runbooks`); version 11 adds the physical inventory (`inventory`); version 12 names uploaded
- * icons by content (`upload-sha256:`). Older versions remain readable; version 1 groups go to the
- * first page.
+ * icons by content (`upload-sha256:`); version 13 adds the periods records were out of use
+ * (`inventory.stoppages`). Older versions remain readable; version 1 groups go to the first page.
  */
 export const TRANSFER_VERSION = 9;
 /** Only files that carry runbooks need it, so other exports stay readable by older releases. */
 export const RUNBOOKS_TRANSFER_VERSION = 10;
-/** Likewise, only files that carry the inventory. */
-export const INVENTORY_TRANSFER_VERSION = 11;
+/**
+ * Files that carry the inventory. Version 13 is needed by any inventory file, because older releases
+ * refuse the stoppage periods it now carries rather than drop them.
+ */
+export const INVENTORY_TRANSFER_VERSION = 13;
 /** Only files whose cards show uploaded icons need it. */
 export const ICONS_TRANSFER_VERSION = 12;
 export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
 ];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;

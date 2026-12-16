@@ -1,6 +1,6 @@
 /** Portable files: what leaves, what comes back, and what is left alone. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ImportPreview, ImportResult } from '@homora/contracts';
+import type { EnergyReport, ImportPreview, ImportResult } from '@homora/contracts';
 import { inventoryApp, type InventoryApp } from '../../test-support/inventory-app.js';
 
 let source: InventoryApp;
@@ -136,7 +136,7 @@ describe('portable inventory', () => {
     expect(plain.inventory).toBeUndefined();
 
     const full = JSON.parse(await file(source));
-    expect(full.version).toBe(11);
+    expect(full.version).toBe(13);
     expect(JSON.stringify(full.inventory)).not.toMatch(/"(?:assetId|monitorId|connectionId)"/u);
     expect(full.inventory.monitors[0].monitor).toEqual({
       name: 'Files',
@@ -223,5 +223,51 @@ describe('portable inventory', () => {
     expect(section(await file(restored))).toEqual(section(await file(source)));
     await restored.close();
     rmSync(directory, { recursive: true, force: true });
+  });
+
+  it('carries the periods a record was out of use, so its estimates survive an import', async () => {
+    const origin = await inventoryApp();
+    const box = await origin.asset('Box');
+    await origin.send('PUT', '/api/inventory/energy/tariffs', {
+      currency: 'BRL',
+      effectiveFrom: '2026-01-01',
+      rate: '0.9',
+    });
+    await origin.send('PUT', `/api/inventory/assets/${box.uid}/consumption`, {
+      effectiveFrom: '2026-01-01',
+      watts: '100',
+      hours: '24',
+      currency: 'BRL',
+    });
+    const version = async () =>
+      (await origin.send<{ version: number }>('GET', `/api/inventory/assets/${box.uid}`)).version;
+    await origin.send('POST', `/api/inventory/assets/${box.uid}/retirement`, {
+      version: await version(),
+      mode: 'retire',
+      on: '2026-01-10',
+    });
+    await origin.send('POST', `/api/inventory/assets/${box.uid}/restore`, {
+      version: await version(),
+      on: '2026-01-21',
+      rack: false,
+      host: false,
+      addresses: [],
+    });
+    const content = await file(origin);
+    expect(section(content).stoppages).toEqual([
+      { assetUid: box.uid, stoppedOn: '2026-01-10', restoredOn: '2026-01-21' },
+    ]);
+    const copy = await inventoryApp();
+    await apply(copy, content);
+    const month = await copy.send<EnergyReport>(
+      'GET',
+      '/api/inventory/energy/report?from=2026-01-01&to=2026-01-30',
+    );
+    expect(month.rows.find((item) => item.name === 'Box')).toMatchObject({
+      kWh: 48,
+      countedDays: 20,
+    });
+    await origin.close();
+    await copy.close();
   });
 });

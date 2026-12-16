@@ -783,7 +783,7 @@ release page, widgets and the watch after changing servers, physical devices and
 
 - Records, categories, installed parts, maintenance, archive and deletion; locations and the Rack Designer (#517);
   monitor links and reviewed Proxmox and Beszel suggestions; the manual address plan (#518); energy estimates, rates and
-  meter readings (#519); the diagram canvas (#540); QR labels, CSV import, opt-in portable transfer; limited MCP reads
+  meter readings (#519), with estimates that exclude the days records were out of use (#519); the diagram canvas (#540); QR labels, CSV import, opt-in portable transfer; limited MCP reads
   and reviewed proposals. See [the guide](user-guide/inventory.md) and [ADR 0056](decisions/0056-physical-inventory.md).
 - Validated with migration upgrade, route, MCP and interface tests and the end-to-end suite against the built image.
   Not verified: real Proxmox or Beszel installations, scanning a printed label with a physical camera, a physical

@@ -28,7 +28,7 @@ beforeEach(() => {
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
     ${UNDO_APPEARANCE}
     ${UNDO_INVENTORY}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${2 + APPEARANCE_MIGRATIONS});
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + APPEARANCE_MIGRATIONS});
   `);
   first.close();
 });
@@ -61,7 +61,7 @@ function preserved(db: ReturnType<typeof getSqliteHandle>) {
 it('adds an empty inventory with starter categories and converts nothing that exists', () => {
   const upgraded = createDatabase(path);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(2 + APPEARANCE_MIGRATIONS);
+  expect(upgraded.migrations.appliedNow).toBe(3 + APPEARANCE_MIGRATIONS);
   preserved(db);
   expect(db.prepare('SELECT connectivity_reference FROM monitors').get()).toEqual({
     connectivity_reference: 0,
@@ -113,4 +113,38 @@ it('never reuses the row id of a deleted asset and keeps history names', () => {
       VALUES('next','equipment',1,'Next',0,0)`);
   expect(db.prepare('SELECT id FROM inventory_assets').get()).toEqual({ id: 3 });
   database.close();
+});
+
+it('opens a stoppage from ended_on for each record already out of use, and invents no restoration', () => {
+  const other = join(directory, 'stoppages.sqlite');
+  const first = createDatabase(other);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO inventory_assets(id,uid,kind,category_id,name,lifecycle,archived_at,ended_on,created_at,updated_at)
+      VALUES(1,'old','equipment',1,'Old NAS','retired',NULL,'2026-03-01',10,50),
+            (2,'gone','equipment',1,'Gone','active',70,'2026-02-10',20,70),
+            (3,'live','equipment',1,'Live','active',NULL,NULL,30,90);
+    DROP TABLE inventory_stoppages;
+    DELETE FROM __drizzle_migrations WHERE id = (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1);
+  `);
+  first.close();
+  const upgraded = createDatabase(other);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(
+    db
+      .prepare(
+        'SELECT asset_id,stopped_on,restored_on,created_at FROM inventory_stoppages ORDER BY asset_id',
+      )
+      .all(),
+  ).toEqual([
+    { asset_id: 1, stopped_on: '2026-03-01', restored_on: null, created_at: 50 },
+    { asset_id: 2, stopped_on: '2026-02-10', restored_on: null, created_at: 70 },
+  ]);
+  expect(db.prepare('SELECT ended_on FROM inventory_assets ORDER BY id').all()).toEqual([
+    { ended_on: '2026-03-01' },
+    { ended_on: '2026-02-10' },
+    { ended_on: null },
+  ]);
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  upgraded.close();
 });

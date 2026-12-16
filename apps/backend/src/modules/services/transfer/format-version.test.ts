@@ -20,8 +20,8 @@ it('uses the oldest format that carries what the file holds', () => {
   expect(versionOf([card('server')])).toBe(9);
   // Only a file whose cards show uploaded icons asks for the newest one.
   expect(versionOf([card(uploaded)])).toBe(12);
-  // The inventory has its own format; a file with both needs the newer of the two.
+  // The inventory has its own format, the newest one: older releases refuse its stoppage periods.
   const inventory = { inventory: { version: 1 } as never };
-  expect(versionOf([card('server')], inventory)).toBe(11);
-  expect(versionOf([card(uploaded)], inventory)).toBe(12);
+  expect(versionOf([card('server')], inventory)).toBe(13);
+  expect(versionOf([card(uploaded)], inventory)).toBe(13);
 });

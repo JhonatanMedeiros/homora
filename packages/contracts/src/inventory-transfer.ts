@@ -46,6 +46,13 @@ const maintenance = maintenanceInput.omit({ partUids: true, otherParts: true }).
   parts: list(z.strictObject({ assetUid: inventoryUid.nullable(), label }), 100),
 });
 
+/** A period the record was out of use; `restoredOn` is null while it still is. */
+const stoppage = z.strictObject({
+  assetUid: inventoryUid,
+  stoppedOn: dateOnly,
+  restoredOn: dateOnly.nullable(),
+});
+
 const node = diagramNodeInput
   .omit({ monitorId: true })
   .extend({ monitor: monitorRef.nullable().default(null) });
@@ -59,6 +66,7 @@ export const inventorySectionSchema = z.strictObject({
   racks: list(rackInput.extend({ uid: inventoryUid }), INVENTORY_LIMITS.racks),
   assets: list(asset, INVENTORY_LIMITS.assets),
   installations: list(installation, HISTORY),
+  stoppages: list(stoppage, HISTORY),
   maintenance: list(maintenance, HISTORY),
   placements: list(
     z.strictObject({

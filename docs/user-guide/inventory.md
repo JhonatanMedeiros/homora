@@ -78,7 +78,12 @@ the rate in force on each day.
 - A part is not added on top of a device that has its own figures.
 - **Add meter reading** records what you read on a watt meter. It is labeled **Measured**, shown apart and does not
   change the estimate.
-- An item retired and later restored counts the retired interval as if it had been in use.
+- **Out of use** days do not count. A retired or archived item stops counting after its last day in use, and counts
+  again from the day it is restored. Both days count: the retirement day is the last day in use and the restoration day
+  is the first one back. Each stop and restoration is kept apart, so several cycles add up correctly.
+- Items retired or archived before this version keep the date they were stopped. Items restored before this version
+  have no restoration date stored, so their retired interval still counts as in use; the app does not guess that date.
+  Meter readings are never changed.
 
 ## Diagrams
 
@@ -112,7 +117,8 @@ present are left as they are, monitors are linked only when name and address bot
 own), and external sources have to be connected again. An inventory too large for the 1 MB file limit cannot be exported
 this way.
 
-Files with an inventory use format version 11, which older releases refuse; files without one are unchanged.
+Files with an inventory use format version 13, which older releases refuse; files without one are unchanged. The file
+carries the out-of-use periods of each record, so estimates stay the same after an import.
 
 ## Upgrade and rollback
 

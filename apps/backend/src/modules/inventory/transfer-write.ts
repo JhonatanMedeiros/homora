@@ -8,6 +8,7 @@ import {
   writeInstallations,
   writeMaintenance,
   writePlacements,
+  writeStoppages,
 } from './transfer-write-history.js';
 import { writeMonitorLinks, type IncomingMonitor } from './transfer-write-monitors.js';
 import {
@@ -41,6 +42,7 @@ export function writeSection(
   writeLocations(context, section);
   writeRacks(context, section);
   writeAssets(context, section, copy);
+  writeStoppages(context, section);
   writeInstallations(context, section);
   writeMaintenance(context, section);
   writePlacements(context, section);

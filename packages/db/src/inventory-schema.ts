@@ -142,6 +142,35 @@ export const inventoryInstallations = sqliteTable(
   ],
 );
 
+/**
+ * Each period a record was out of use: from retirement or archiving until restoration. The last day
+ * in use and the first day back both count; energy is not counted on the days between. Records
+ * stopped before this table existed have their open period from `ended_on` and no closed ones.
+ */
+export const inventoryStoppages = sqliteTable(
+  'inventory_stoppages',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    stoppedOn: text('stopped_on').notNull(),
+    /** Null while the record is still out of use. */
+    restoredOn: text('restored_on'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    index('inventory_stoppages_asset_idx').on(table.assetId, table.stoppedOn),
+    uniqueIndex('inventory_stoppages_open_idx')
+      .on(table.assetId)
+      .where(sql`${table.restoredOn} IS NULL`),
+    check(
+      'inventory_stoppages_order',
+      sql`${table.restoredOn} IS NULL OR ${table.restoredOn} >= ${table.stoppedOn}`,
+    ),
+  ],
+);
+
 export const inventoryMaintenance = sqliteTable(
   'inventory_maintenance',
   {

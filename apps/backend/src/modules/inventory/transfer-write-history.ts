@@ -5,8 +5,10 @@ import {
   inventoryMaintenance,
   inventoryMaintenanceParts,
   inventoryPlacements,
+  inventoryStoppages,
   syncDatabase,
 } from '@homora/db';
+import { eq } from 'drizzle-orm';
 import { addReading, setConsumption } from './energy-records.js';
 import { InventoryError } from './errors.js';
 import { requireNoCycle, slotTaken } from './installations.js';
@@ -47,6 +49,39 @@ export function writeInstallations(context: ImportContext, section: InventorySec
         })
         .run();
     });
+  }
+}
+
+/**
+ * The periods of each record created by this import. Its closed periods come from the file, and
+ * its open one from `endedOn`, the date the file gives it as out of use. That date is replaced
+ * here because creating a retired record opens a period of its own.
+ */
+export function writeStoppages(context: ImportContext, section: InventorySection) {
+  const store = syncDatabase(context.db);
+  const closedBy = new Map<string, typeof section.stoppages>();
+  for (const stoppage of section.stoppages)
+    if (stoppage.restoredOn !== null && stoppage.restoredOn >= stoppage.stoppedOn)
+      closedBy.set(stoppage.assetUid, [...(closedBy.get(stoppage.assetUid) ?? []), stoppage]);
+  for (const item of section.assets) {
+    if (!context.fresh.has(item.uid)) continue;
+    const assetId = rowOf(context, item.uid).id;
+    store.delete(inventoryStoppages).where(eq(inventoryStoppages.assetId, assetId)).run();
+    for (const stoppage of closedBy.get(item.uid) ?? [])
+      store
+        .insert(inventoryStoppages)
+        .values({
+          assetId,
+          stoppedOn: stoppage.stoppedOn,
+          restoredOn: stoppage.restoredOn,
+          createdAt: Date.now(),
+        })
+        .run();
+    if (item.endedOn !== null)
+      store
+        .insert(inventoryStoppages)
+        .values({ assetId, stoppedOn: item.endedOn, restoredOn: null, createdAt: Date.now() })
+        .run();
   }
 }
 

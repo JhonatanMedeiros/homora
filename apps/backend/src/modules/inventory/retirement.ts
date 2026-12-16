@@ -19,10 +19,8 @@ import {
   inventoryRacks,
   syncDatabase,
 } from '@homora/db';
-import { addDays } from '@homora/shared';
 import { atomically } from '../../core/atomically.js';
 import { getAsset } from './asset-queries.js';
-import { serverToday } from './asset-views.js';
 import { InventoryError } from './errors.js';
 import {
   activeInstallation,
@@ -32,6 +30,7 @@ import {
 } from './installations.js';
 import { assetRow, requireVersion, type AssetRow } from './lookups.js';
 import { rackRange } from './rack-space.js';
+import { resumeOn, stopOn } from './stoppages.js';
 
 const places = inventoryPlacements;
 const addresses = inventoryAddresses;
@@ -97,13 +96,13 @@ export function retireAsset(db: DatabaseSync, uid: string, input: RetireInput) {
     if (row.archivedAt !== null) throw new InventoryError('inventory-archived');
     if (input.mode === 'retire' && row.lifecycle === 'retired')
       throw new InventoryError('inventory-invalid');
-    if (input.on > addDays(serverToday(), 1)) throw new InventoryError('inventory-date-order');
+    const now = Date.now();
+    stopOn(db, row, input.on, now);
     const installed = activeInstallation(db, row.id);
     if (installed) {
       if (input.on < installed.installedOn) throw new InventoryError('inventory-date-order');
       closeInstallation(db, installed.id, input.on);
     }
-    const now = Date.now();
     store
       .update(places)
       .set({ releasedAt: now })
@@ -232,6 +231,7 @@ export function restoreAsset(db: DatabaseSync, uid: string, input: RestoreInput)
     const row = assetRow(db, uid);
     requireVersion(row.version, input.version);
     const found = reclaimable(db, row);
+    resumeOn(db, row.id, input.on);
     if (input.rack) {
       if (!found.rack?.free) throw conflict();
       store.update(places).set({ releasedAt: null }).where(eq(places.id, found.rack.id)).run();
@@ -247,8 +247,6 @@ export function restoreAsset(db: DatabaseSync, uid: string, input: RestoreInput)
     }
     if (input.host) {
       if (!found.host || !hostFree(db, row, found.host)) throw conflict();
-      if (input.on > addDays(serverToday(), 1) || input.on < row.endedOn!)
-        throw new InventoryError('inventory-date-order');
       insertInstallation(db, row, found.host.host, {
         slot: found.host.slot,
         note: '',

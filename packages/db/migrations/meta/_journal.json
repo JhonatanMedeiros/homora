@@ -491,6 +491,13 @@
       "when": 1797381743565,
       "tag": "0069_easy_prima",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1797396428074,
+      "tag": "0070_inventory_stoppages",
+      "breakpoints": true
     }
   ]
 }
