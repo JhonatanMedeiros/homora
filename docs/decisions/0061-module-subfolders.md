@@ -25,6 +25,17 @@ folder size needs a check that applies to future additions as well as the curren
   both `pnpm check` and `pnpm check:changed`. Place new files in cohesive subfolders with entry
   points before an existing folder reaches the limit.
 
+Import cycles are forbidden by `import/no-cycle` in `oxlint.config.ts`, which counts run-time
+imports (type-only imports are ignored). The 35 files that already formed cycles on `main` are the
+only exemptions; they are listed in `scripts/ci/import-cycle-baseline.json` and exempted file by
+file in the same config. `scripts/ci/import-cycle-ratchet.mjs` runs the rule without the
+exemptions, and `scripts/test/import-cycle-ratchet.test.mjs` fails when a file outside the baseline
+starts a cycle or when a baseline file has left every cycle, so the baseline can shrink but not
+grow. A new cycle is broken by moving the shared code to a leaf module that both sides import, or
+by moving a registrar, route, or composition file that wires several folders to the module or
+feature root, where folders can depend on it without a loop; a subfolder never imports its own
+root index to break one.
+
 ## Narrow exceptions
 
 - Translation `messages/` catalogs, including their language-specific children, need no index:
