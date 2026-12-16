@@ -2,6 +2,11 @@ import { defineConfig } from 'oxlint';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, relative, sep } from 'node:path';
 
+// Files whose import cycles predate `import/no-cycle`; see scripts/ci/import-cycle-ratchet.mjs.
+const cycleBaseline: string[] = JSON.parse(
+  readFileSync(new URL('./scripts/ci/import-cycle-baseline.json', import.meta.url), 'utf8'),
+);
+
 const integrationTypes = readdirSync(
   new URL('./packages/integrations/src/integrations/', import.meta.url),
   { withFileTypes: true },
@@ -354,6 +359,10 @@ export default defineConfig({
     // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
     // roots, tests, test support, benchmarks and generated files are exempt below.
     'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
+    // Type-only imports add no run-time coupling, so they do not close a cycle. The cycles that
+    // predate this rule are exempt file by file in the overrides, from the baseline that
+    // `scripts/ci/import-cycle-ratchet.mjs` keeps; new cycles fail here.
+    'import/no-cycle': ['error', { ignoreTypes: true }],
     // A new await in a loop says why it must run in turn, in a disable comment.
     'eslint/no-await-in-loop': 'error',
     // The JSX runtime is automatic, so React does not need to be in scope.
@@ -594,6 +603,12 @@ export default defineConfig({
         'react/jsx-no-constructed-context-values': 'off',
         'unicorn/explicit-length-check': 'off',
       },
+    },
+    {
+      // The cycles these files were part of on main. Removing one from the baseline is the ratchet:
+      // `scripts/test/import-cycle-ratchet.test.mjs` fails when a file joins a cycle or leaves one.
+      files: cycleBaseline,
+      rules: { 'import/no-cycle': 'off' },
     },
     ...boundaryOverrides,
   ],
