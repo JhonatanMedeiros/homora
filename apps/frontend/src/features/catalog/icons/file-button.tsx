@@ -1,3 +1,4 @@
+import { Input } from '@homora/ui/input';
 import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@homora/ui/button';
 
@@ -21,7 +22,7 @@ export function FileButton({
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <input
+      <Input
         ref={input}
         type="file"
         accept={accept}

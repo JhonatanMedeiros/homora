@@ -120,3 +120,21 @@ export function ServiceIdentityFields({
     </FieldGroup>
   );
 }
+
+export function ServiceIconButton({
+  icon,
+  name,
+  onClick,
+}: Pick<ServiceInput, 'icon' | 'name'> & { onClick: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      type="button"
+      onClick={onClick}
+      aria-label={t('form.changeIcon')}
+      className="h-auto p-0 whitespace-normal font-normal hidden size-14 shrink-0 place-items-center rounded-xl border bg-secondary text-xl font-semibold transition-colors outline-none hover:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:grid"
+    >
+      <ServiceIcon icon={icon} name={name || '?'} />
+    </Button>
+  );
+}

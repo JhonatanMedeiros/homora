@@ -112,12 +112,14 @@ export function ServicesTagFilter({ screen }: { screen: ServicesScreen }) {
         {t('form.tags')}
       </span>
       {allTags.map((tag) => (
-        <button
+        <Button
+          variant="ghost"
           key={tag}
           type="button"
           aria-pressed={tagFilter === tag}
           onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
           className={cn(
+            'h-auto p-0 whitespace-normal font-normal',
             'rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11',
             tagFilter === tag
               ? 'border-primary bg-primary/10 text-foreground'
@@ -125,7 +127,7 @@ export function ServicesTagFilter({ screen }: { screen: ServicesScreen }) {
           )}
         >
           #{tag}
-        </button>
+        </Button>
       ))}
     </div>
   );

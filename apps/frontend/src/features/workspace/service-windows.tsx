@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
 import type { WindowState } from '@/features/monitoring/status-summary';
@@ -85,16 +86,17 @@ export function ServiceWindows({
             const on = selectedId === item.id;
             return (
               <li key={item.id}>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => onSelect(item.id)}
                   aria-label={label}
                   aria-pressed={on}
                   title={label}
-                  className="grid size-7 place-items-center rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-1 aria-pressed:ring-primary pointer-coarse:size-11"
+                  className="h-auto p-0 whitespace-normal font-normal grid size-7 place-items-center rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:ring-1 aria-pressed:ring-primary pointer-coarse:size-11"
                 >
                   <WindowGlyph state={item.state} />
-                </button>
+                </Button>
               </li>
             );
           })}

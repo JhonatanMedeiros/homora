@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { CHECK_TYPES, type CheckType } from '@homora/shared';
 import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
@@ -38,7 +39,8 @@ export function CheckTypePicker({ value, onChange, id }: CheckTypePickerProps) {
       }}
     >
       {CHECK_TYPES.map((type) => (
-        <button
+        <Button
+          variant="ghost"
           key={type}
           type="button"
           role="radio"
@@ -47,13 +49,14 @@ export function CheckTypePicker({ value, onChange, id }: CheckTypePickerProps) {
           data-check-type={type}
           onClick={() => onChange(type)}
           className={cn(
+            'h-auto p-0 whitespace-normal font-normal',
             'flex min-h-16 flex-col items-start gap-0.5 rounded-lg border bg-card px-3 py-2.5 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:min-h-14',
             value === type && 'border-primary bg-primary/10 hover:bg-primary/15',
           )}
         >
           <span className="text-sm font-medium">{t(`check.type.${type}`)}</span>
           <span className="text-xs text-muted-foreground">{t(`check.type.${type}.desc`)}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { useEffect, useState } from 'react';
 import type { MonitoringSummary } from '../../../monitoring.js';
 import { Button } from '@homora/ui/button';
@@ -249,13 +250,13 @@ function ScopeEditor({
   const scopes = useScopes(monitoring.readScopes);
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex min-h-11 items-center gap-2">
+      <Label className="flex min-h-11 items-center gap-2">
         <Checkbox
           checked={config.showUnmeasured}
           onCheckedChange={(checked) => onChange({ ...config, showUnmeasured: checked === true })}
         />
         {t('summary.showUnmeasured')}
-      </label>
+      </Label>
       {scopes.error && <p role="alert">{t('summary.error')}</p>}
       {(['groups', 'pages'] as const).map((kind) => (
         <fieldset key={kind} className="flex flex-col gap-1">
@@ -267,7 +268,7 @@ function ScopeEditor({
               .filter((name) => !scopes[kind].some((option) => option.name === name))
               .map((name) => ({ id: `missing:${name}`, name })),
           ].map((option) => (
-            <label key={option.id} className="flex min-h-11 items-center gap-2">
+            <Label key={option.id} className="flex min-h-11 items-center gap-2">
               <Checkbox
                 checked={config[kind].includes(option.name)}
                 onCheckedChange={(checked) =>
@@ -281,7 +282,7 @@ function ScopeEditor({
                 }
               />
               {option.name}
-            </label>
+            </Label>
           ))}
         </fieldset>
       ))}

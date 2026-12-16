@@ -47,17 +47,18 @@ export function AgentIdentityList({
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {activeAgents.map((agent) => renderCard(agent))}
             <li className="flex">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => onCreate()}
-                className="flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground"
+                className="h-auto p-0 whitespace-normal font-normal flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed p-4 text-center text-muted-foreground transition-colors hover:border-ring hover:text-foreground"
               >
                 <span className="flex items-center gap-2 font-medium">
                   <Plus className="size-4" />
                   {t('agents.newAgent')}
                 </span>
                 <span className="text-sm">{t('agents.addCardHint')}</span>
-              </button>
+              </Button>
             </li>
           </ul>
         )

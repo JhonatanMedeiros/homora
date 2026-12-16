@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { THEME_MODES, minutesOf, type ThemeMode } from '@/lib/theme-mode';
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
@@ -38,7 +39,7 @@ export function ThemeModeSettings() {
         <SettingRow label={t('theme.times')} description={t('theme.timesHint')}>
           <div className="flex flex-wrap gap-3">
             {(['light', 'dark'] as const).map((theme) => (
-              <label key={theme} className="flex flex-col gap-1 text-sm">
+              <Label key={theme} className="flex flex-col gap-1 text-sm">
                 <span>{t(`theme.startsAt.${theme}` as MessageKey)}</span>
                 <Input
                   // The stored time is the source; an incomplete entry is not saved.
@@ -48,7 +49,7 @@ export function ThemeModeSettings() {
                   defaultValue={schedule[theme]}
                   onChange={(event) => change(theme, event.target.value)}
                 />
-              </label>
+              </Label>
             ))}
           </div>
         </SettingRow>

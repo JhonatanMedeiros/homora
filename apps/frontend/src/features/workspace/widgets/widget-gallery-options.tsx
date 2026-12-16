@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { useState } from 'react';
 import { Badge } from '@homora/ui/badge';
 import { integrationDefinition } from '@homora/integrations';
@@ -54,10 +55,11 @@ export function GalleryOption({
   children,
 }: GalleryOptionProps) {
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       onClick={onPick}
-      className="flex min-w-0 flex-col items-start gap-2 rounded-md border bg-card p-3 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="h-auto p-0 whitespace-normal font-normal flex min-w-0 flex-col items-start gap-2 rounded-md border bg-card p-3 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <div className="flex h-8 w-full items-center justify-between gap-2">
         <span
@@ -83,6 +85,6 @@ export function GalleryOption({
           <Highlight text={description} needle={needle} />
         </p>
       </div>
-    </button>
+    </Button>
   );
 }

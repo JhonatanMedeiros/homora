@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FormSelect } from '@homora/ui/form-select';
@@ -62,26 +63,26 @@ export function Editor({
       </Field>
 
       <Field>
-        <label className="flex items-start gap-2.5 text-sm">
+        <Label className="flex items-start gap-2.5 text-sm">
           <Checkbox
             id="public-ip-opt-in"
             checked={config.optIn}
             onCheckedChange={(checked) => onChange({ ...config, optIn: checked === true })}
           />
           <span className="leading-snug">{t('publicIpWidget.optIn')}</span>
-        </label>
+        </Label>
         <FieldDescription>{t('publicIpWidget.optInHint')}</FieldDescription>
       </Field>
 
       <Field>
-        <label className="flex items-start gap-2.5 text-sm">
+        <Label className="flex items-start gap-2.5 text-sm">
           <Checkbox
             id="public-ip-mask"
             checked={config.maskByDefault}
             onCheckedChange={(checked) => onChange({ ...config, maskByDefault: checked === true })}
           />
           <span className="leading-snug">{t('publicIpWidget.maskByDefault')}</span>
-        </label>
+        </Label>
         <FieldDescription>{t('publicIpWidget.maskByDefaultHint')}</FieldDescription>
       </Field>
     </>

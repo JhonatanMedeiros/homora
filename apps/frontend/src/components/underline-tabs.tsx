@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Button } from '@homora/ui/button';
 import { Link } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -104,16 +105,22 @@ export function UnderlineTabs<T extends string>({
               );
             }
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={item.id}
                 type="button"
                 role="tab"
                 aria-selected={current}
                 onClick={() => onSelect?.(item.id)}
-                className={cn(TAB_BASE, 'cursor-pointer', current && TAB_ACTIVE)}
+                className={cn(
+                  'h-auto p-0 whitespace-normal font-normal',
+                  TAB_BASE,
+                  'cursor-pointer',
+                  current && TAB_ACTIVE,
+                )}
               >
                 {content}
-              </button>
+              </Button>
             );
           })}
         </div>

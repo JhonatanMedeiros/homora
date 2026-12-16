@@ -62,14 +62,15 @@ export function ServiceUptime({
       <UptimeBars summary={summary} monitor={monitor} axis={!onDetails} />
       <div className="flex justify-end text-xs">
         {onDetails ? (
-          <button
+          <Button
+            variant="link"
             type="button"
             onClick={onDetails}
             aria-label={t('drawer.openFor', { name: service.name })}
-            className="text-accent-text hover:underline"
+            className="h-auto p-0 whitespace-normal font-normal text-accent-text hover:underline"
           >
             {t('card.details')} →
-          </button>
+          </Button>
         ) : inRouter ? (
           <Link to={detailPath} className="text-accent-text hover:underline">
             {t('detail.link')} →

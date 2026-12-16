@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import type { ComponentType, ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -46,12 +47,14 @@ type ItemProps = {
 /** One item. Only the active one shows its name; the others keep it for screen readers. */
 export function FloatingNavItem({ icon: Icon, label, active, onClick, popup, badge }: ItemProps) {
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       aria-current={active ? 'page' : undefined}
       aria-haspopup={popup ? 'dialog' : undefined}
       onClick={onClick}
       className={cn(
+        'h-auto p-0 whitespace-normal font-normal',
         'relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[1.375rem]',
         active
           ? 'bg-primary/15 pr-4.5 pl-4 text-accent-text'
@@ -69,6 +72,6 @@ export function FloatingNavItem({ icon: Icon, label, active, onClick, popup, bad
           <span className="sr-only">, {badge}</span>
         </>
       )}
-    </button>
+    </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { Slider } from '@homora/ui/slider';
 import { useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
@@ -28,17 +29,14 @@ export function IncidentSound({
       />
       {value.enabled && (
         <>
-          <Field id="tv-volume" label={t('tvSetup.sound.volume')}>
-            <input
-              id="tv-volume"
-              type="range"
-              min={0}
-              max={100}
-              className="w-full accent-primary"
-              value={Math.round(value.volume * 100)}
-              onChange={(event) => set({ volume: Number(event.target.value) / 100 })}
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t('tvSetup.sound.volume')}</span>
+            <Slider
+              aria-label={t('tvSetup.sound.volume')}
+              value={[Math.round(value.volume * 100)]}
+              onValueChange={([volume]) => set({ volume: volume / 100 })}
             />
-          </Field>
+          </div>
           <Button
             type="button"
             variant="outline"

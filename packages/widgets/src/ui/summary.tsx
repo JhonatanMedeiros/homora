@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import {
   Activity,
   Bot,
@@ -111,7 +112,7 @@ function Editor({
             <legend className="mb-1 font-medium">{t(`summaryOptions.${option}`)}</legend>
             <p className="text-xs text-muted-foreground">{t('summaryOptions.all')}</p>
             {names.map((name) => (
-              <label key={name} className="flex min-h-11 items-center gap-2 break-all">
+              <Label key={name} className="flex min-h-11 items-center gap-2 break-all">
                 <Checkbox
                   checked={chosen.includes(name)}
                   onCheckedChange={(checked) =>
@@ -125,7 +126,7 @@ function Editor({
                   }
                 />
                 {name}
-              </label>
+              </Label>
             ))}
           </fieldset>
         );

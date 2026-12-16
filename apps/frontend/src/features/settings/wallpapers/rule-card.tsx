@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import {
   ROTATION_MAX_MINUTES,
@@ -146,7 +147,7 @@ export function RuleCard({
           {t('wallpapers.addRotation')}
         </Button>
         {many && (
-          <label className="flex items-center gap-2 text-sm">
+          <Label className="flex items-center gap-2 text-sm">
             {t('wallpapers.every')}
             <Input
               type="number"
@@ -159,7 +160,7 @@ export function RuleCard({
               }
             />
             {t('wallpapers.minutes')}
-          </label>
+          </Label>
         )}
       </div>
       {parseWallpaperRule(rule) === null && (

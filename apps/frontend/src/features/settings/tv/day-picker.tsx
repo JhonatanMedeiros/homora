@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
 import { useI18n } from '@/i18n';
 
@@ -19,7 +20,7 @@ export function DayPicker({
     <fieldset className="flex flex-wrap gap-x-3 gap-y-1">
       <legend className="sr-only">{legend}</legend>
       {[0, 1, 2, 3, 4, 5, 6].map((day) => (
-        <label key={day} className="flex items-center gap-1 text-sm">
+        <Label key={day} className="flex items-center gap-1 text-sm">
           <Checkbox
             checked={value.includes(day)}
             onCheckedChange={(on) =>
@@ -27,7 +28,7 @@ export function DayPicker({
             }
           />
           {name.format(SUNDAY + day * 86_400_000)}
-        </label>
+        </Label>
       ))}
     </fieldset>
   );
