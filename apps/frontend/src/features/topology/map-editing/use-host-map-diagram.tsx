@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { Service } from '@homora/shared';
-import { type MapContainer, type MapLayout } from '@/features/topology/map-layout/map-layout';
+import { type MapContainer, type MapLayout } from '@/features/topology/map-layout/index';
 import type { MapView } from '@/features/topology/map-state/index';
 import { type HealthOf } from '@/features/topology/host-health';
 import type { Dependency } from '@/features/topology/dependencies';
-import { edgePath, mapEdges } from '@/features/topology/map-layout/map-edges';
-import { useContainerDrag, type ContainerMoves } from '@/features/topology/map-editing/index';
-import { useLinkDrag } from '@/features/topology/map-editing/index';
+import { edgePath, mapEdges } from '@/features/topology/map-layout/index';
+import { useContainerDrag, type ContainerMoves } from './use-container-drag';
+import { useLinkDrag } from './use-link-drag';
 import type { ServiceStatus } from '@/lib/services';
 
 export type HostMapSelection =

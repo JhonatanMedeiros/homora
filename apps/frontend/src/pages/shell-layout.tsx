@@ -4,7 +4,7 @@ import type { ShellContext, ShellPlace } from './shell-context';
 import type { FocusRequest } from './services-page';
 import { AppShell } from '@/features/shell/app-shell';
 import { isHomeSection, navPath, type NavId } from '@/features/shell/app-nav';
-import { ShellHealth } from '@/features/workspace/health/index';
+import { ShellHealth } from '@/features/workspace/shell-health';
 import { t } from '@/i18n';
 import { ShellAlerts, ShellNotFound, ShellPageTabs, ShellSafeMode } from './shell-layout-parts';
 import { requestToolLogout, useShellNavigation } from './use-shell-navigation';

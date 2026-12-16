@@ -1,6 +1,6 @@
 import { HostMapEdges } from '@/features/topology/map-canvas/host-map-edges';
 
-import { useHostMapDiagram, type Props } from '../map-layout/index';
+import { useHostMapDiagram, type Props } from '../map-editing/index';
 import { renderContainer } from './host-map-containers';
 
 export function HostMapDiagram(props: Props) {
