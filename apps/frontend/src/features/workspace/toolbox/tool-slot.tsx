@@ -3,15 +3,15 @@ import type { Service } from '@homora/shared';
 import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n';
 
-const CidrTool = lazy(() => import('./cidr/cidr-tool'));
-const StorageTool = lazy(() => import('./storage/storage-tool'));
-const CronTool = lazy(() => import('./cron/cron-tool'));
-const TimestampTool = lazy(() => import('./timestamp/timestamp-tool'));
-const JsonTool = lazy(() => import('./json/json-tool'));
-const YamlTool = lazy(() => import('./yaml/yaml-tool'));
-const RegexTool = lazy(() => import('./regex/regex-tool'));
-const ComposeTool = lazy(() => import('./compose/compose-tool'));
-const QrTool = lazy(() => import('./qr/qr-tool'));
+const CidrTool = lazy(() => import('./cidr/index'));
+const StorageTool = lazy(() => import('./storage/index'));
+const CronTool = lazy(() => import('./cron/index'));
+const TimestampTool = lazy(() => import('./timestamp/index'));
+const JsonTool = lazy(() => import('./json/index'));
+const YamlTool = lazy(() => import('./yaml/index'));
+const RegexTool = lazy(() => import('./regex/index'));
+const ComposeTool = lazy(() => import('./compose/index'));
+const QrTool = lazy(() => import('./qr/index'));
 
 /**
  * One static branch per tool. A component chosen from a map during render is rejected by the
