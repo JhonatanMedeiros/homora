@@ -3,10 +3,10 @@
 O Homora tem dois apps Android pequenos que respondem uma pergunta: meus serviços estão no ar? Eles são **somente
 leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
-| App                              | Mostra                                                            |
-| -------------------------------- | ----------------------------------------------------------------- |
-| Celular (Android)                | Cards que abrem cada serviço e três widgets de tela inicial       |
-| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e uma complicação no mostrador |
+| App                              | Mostra                                                   |
+| -------------------------------- | -------------------------------------------------------- |
+| Celular (Android)                | Cards que abrem cada serviço, quatro widgets e atalhos   |
+| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e quatro complicações |
 
 ## Antes de começar
 
@@ -58,11 +58,11 @@ Compilações próprias não consultam, nem o app do relógio.
    Também é possível digitar os dois valores no relógio.
 
 O app do celular tem estas seções na parte de baixo: **Serviços**, **Incidentes**, **Hosts** (só quando o servidor tem
-uma fonte deles) e **Ajustes**. Em Ajustes ficam os servidores, **Enviar ao relógio**, o tema, os widgets, as
-notificações e a versão do app.
+uma fonte deles) e **Ajustes**. Em Ajustes ficam os servidores, **Enviar ao relógio**, o tema, os widgets, os atalhos do
+lançador, a privacidade, o histórico offline, as notificações e a versão do app.
 
-**Desconectar** no celular apaga a conexão, a última resposta, os seus favoritos e as notificações do celular e a
-conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
+**Desconectar** no celular apaga a conexão, o histórico offline, os seus favoritos, escolhas de widgets, atalhos e as
+notificações do celular e a conexão do relógio; um relógio fora de alcance recebe isso ao se reconectar ao celular. Para cortar o acesso de um
 aparelho perdido, revogue o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
@@ -75,10 +75,13 @@ Toque em um servidor para usá-lo e dê um nome a ele no campo abaixo; sem nome,
 widgets, as notificações e o relógio seguem o servidor **em uso**: não há uma escolha separada para os widgets ou o
 relógio.
 
-Cada servidor guarda o próprio token e os seus favoritos no celular. Trocar remove as notificações mostradas, cria um
-novo ponto de partida para as próximas e, se os widgets mostravam um grupo, passa a mostrar todos os serviços. Só o
-servidor em uso é verificado. Os favoritos do próprio relógio recomeçam quando ele recebe outro servidor. **Remover este
-servidor** apaga o que está em uso e passa para o próximo.
+Cada servidor guarda o próprio token, favoritos, escolhas de widgets e atalhos no celular; voltar a ele os traz de
+volta. Trocar remove as notificações mostradas, cria um novo ponto de partida para as próximas e apaga o histórico
+offline do servidor que você deixou. Um widget nunca configurado para o novo servidor mostra todos os serviços, e o de um serviço pede uma
+escolha.
+Só o servidor em uso é verificado. Os favoritos do próprio relógio recomeçam quando ele recebe outro servidor. **Remover
+este servidor** apaga o que está em uso e passa para o próximo. Adicionar um endereço já salvo com **outro token** conta
+como um servidor novo: favoritos, escolhas de widgets e atalhos recomeçam.
 
 ## Serviços no celular
 
@@ -114,7 +117,7 @@ reiniciado.
 
 O relógio lista primeiro os favoritos e depois os grupos da web. Toque em um serviço para ver o estado, a latência e a
 disponibilidade das últimas 24 horas. **Abrir no celular** mostra o mesmo serviço no Homora do celular conectado; o
-celular precisa ter o app, e somente o número do serviço é enviado. **Favoritar** muda apenas o relógio: até você
+celular precisa ter o app, e somente o número do serviço e um identificador da conexão são enviados. **Favoritar** muda apenas o relógio: até você
 mudar algum nele, os favoritos são os serviços fixados na web. Deslize para a direita para voltar à lista.
 
 ## Incidentes e manutenções
@@ -145,32 +148,84 @@ Em **Ajustes › Aparência** o app do celular pode seguir o tema do **Sistema**
 widgets usam a mesma escolha. Com **Sistema**, um widget pode manter as cores anteriores até a próxima atualização. O
 app do relógio é sempre escuro.
 
-## Usar os widgets
+## Widgets
 
-Toque em um serviço no widget de lista para abrir os detalhes; toque em qualquer outro ponto de um widget para abrir o
-app, o que também atualiza os widgets. Em **Ajustes › Widgets** escolha o que eles mostram: todos os serviços, os
-favoritos ou um grupo. A escolha vale para todos os widgets do celular. Os widgets não têm botão de atualizar próprio.
+Mantenha o dedo na tela inicial do celular, abra Widgets, escolha Homora e um deles:
 
-## Adicionar widgets, bloco e complicação
+| Widget            | Mostra                                        |
+| ----------------- | --------------------------------------------- |
+| Lista de serviços | Os serviços com o estado de cada um           |
+| Resumo            | Quantos estão no ar e qual precisa de atenção |
+| Compacto          | A contagem em uma única célula                |
+| Um serviço        | O estado de um serviço                        |
 
-- **Widgets:** mantenha o dedo na tela inicial do celular, abra Widgets e escolha Homora. O compacto ocupa
-  uma única célula; mantenha o dedo sobre um widget já colocado para redimensioná-lo. Tamanhos menores mostram menos.
+Cada widget colocado tem a própria escolha: **todos os serviços**, **favoritos**, **um grupo** ou **serviços
+escolhidos** e, em **Um serviço**, qual deles. Escolha ao adicionar o widget, depois pelo menu de toque longo quando o
+lançador oferecer, ou em **Ajustes › Widgets**. Mantenha o dedo sobre um widget para redimensioná-lo; tamanhos menores
+mostram menos.
+
+O botão de atualizar consulta o servidor sem abrir o app; o Android pode atrasá-lo, principalmente antes do Android 12.
+Tocar em um serviço abre os detalhes, e tocar em outro ponto abre o app. Quando o servidor não pode ser acessado, o
+widget avisa e mostra o horário dos últimos dados, em vez de apresentar números antigos como atuais. Widgets colocados
+por uma versão anterior continuam no lugar e mantêm a escolha que compartilhavam.
+
+## Atalhos
+
+Mantenha o dedo no ícone do Homora para abrir direto **Favoritos**, **Incidentes** ou um serviço. Em **Ajustes › Atalhos
+do lançador** escolha e ordene os atalhos, ou adicione um à tela inicial. Cada servidor tem o próprio conjunto. Os quatro
+primeiros são publicados, e alguns lançadores mostram menos. Um atalho fixado na tela inicial fica desativado enquanto o
+servidor dele não está em uso, ou depois que o serviço deixa de existir.
+
+## Privacidade
+
+**Ajustes › Privacidade › Modo discreto** troca os nomes de serviços e grupos por números nos widgets, atalhos,
+notificações e no mostrador e bloco do relógio. Estado e contagens continuam. As telas que você abre no app mantêm os
+nomes. O app do relógio também tem **Ocultar nomes no mostrador**, para um relógio usado sozinho; os nomes ficam ocultos
+enquanto o celular ou o relógio pedir. Uma notificação já visível é removida quando você liga o modo.
+
+## Histórico offline
+
+Para você consultar mesmo sem alcançar o servidor, o celular guarda o último status, a linha do tempo de incidentes e a
+disponibilidade (24 horas e 7 dias) **dos serviços que você abriu**. Nada é baixado só para preenchê-lo.
+
+- Apenas do servidor em uso, por **no máximo 7 dias** e no máximo **1 MB**; os detalhes e incidentes mais antigos saem
+  primeiro. O período de 30 dias não é salvo.
+- Os dados salvos aparecem com o horário em que foram lidos, marcados como o que valia naquele momento, e nunca geram
+  notificação.
+- São apagados quando você troca ou remove um servidor, quando o token é recusado e em **Apagar histórico salvo**.
+  **Não guardar** em **Ajustes › Histórico offline** apaga e para de salvar.
+
+Ficam nos arquivos privados do app, fora do backup do Android e sem o token. Desinstalar o app remove tudo.
+
+## Bloco e complicações no relógio
+
 - **Bloco:** no relógio, adicione um bloco e escolha Homora. Abaixo do número de serviços no ar ele diz qual é o
   principal problema e desde quando, e conta os outros fora do ar.
-- **Complicação:** edite o mostrador, escolha um espaço e selecione **Serviços fora do ar**. Ela mostra quantos estão
-  fora do ar e, quando o formato tem espaço, o nome do principal problema; o mostrador pode cortar um nome longo. O
-  mostrador define quais espaços e formatos existem.
+- **Complicações:** edite o mostrador, escolha um espaço e selecione uma do Homora. O mostrador define quais espaços e
+  formatos existem e pode cortar textos longos.
+
+| Complicação         | Mostra                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Serviços fora do ar | Quantos estão fora do ar e, quando há espaço, o principal problema                              |
+| Serviços no ar      | No ar em relação ao total; o formato longo também conta desconhecidos e em manutenção           |
+| Serviços lentos     | Quantos respondem devagar; um traço quando não se sabe, por exemplo com um servidor mais antigo |
+| Serviço favorito    | O estado do favorito escolhido para aquele espaço: ok, lento, fora, ? (desconhecido) ou manut.  |
+
+Em **Serviço favorito**, escolha o favorito ao adicionar; dois espaços podem acompanhar dois serviços. Se o servidor
+deixar de listá-lo, ou o relógio passar a um servidor sem escolha, o espaço pede uma nova escolha e nunca mostra outro
+serviço no lugar. Tocar em uma complicação abre o app, no serviço quando é um favorito.
 
 O principal problema é um serviço fora do ar antes de um lento, um favorito do relógio antes dos demais e, por fim, a
 queda mais longa. Serviços em manutenção nunca são citados.
 
 ## Atualidade dos dados
 
-Os apps atualizam a cada 30 segundos enquanto abertos. O celular guarda a última resposta e a mostra, com o horário,
-quando não consegue acessar o servidor. Os widgets são atualizados em segundo plano a cada 15 minutos,
-aproximadamente, e o Android pode atrasar isso para economizar bateria; por isso cada widget mostra o horário dos dados.
-O bloco e a complicação consultam o servidor quando o sistema os redesenha e não mostram números com mais de 20 minutos.
-Para alertas imediatos, use os [canais de notificação](notifications-and-status-page.md) do servidor.
+Os apps atualizam a cada 30 segundos enquanto abertos. O celular mostra os dados salvos, com o horário, quando não
+consegue acessar o servidor. Os widgets são atualizados em segundo plano a cada 15 minutos, aproximadamente, e o Android
+pode atrasar isso para economizar bateria; por isso cada widget mostra o horário dos dados. O bloco e as complicações
+consultam o servidor quando o sistema os redesenha, no máximo a cada 15 minutos aproximadamente, e não mostram números
+com mais de 20 minutos: aparece um traço, que não significa queda. Para alertas imediatos, use os
+[canais de notificação](notifications-and-status-page.md) do servidor.
 
 ## Problemas
 
