@@ -81,6 +81,7 @@ export function HomePage({ data, browse, navigate, onEditService }: Props) {
         ready={ready}
         setupKnown={settled}
         empty={empty}
+        pendingProposals={pending}
         navigate={navigate}
         onService={selection.open}
         onProbes={toProbes}

@@ -6,6 +6,7 @@ import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
 import { t } from '@/i18n';
 import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
 import { HealthPill } from '@/features/workspace/health-pill';
+import { AwaySummary } from '@/features/workspace/summary/away-summary';
 import { CapacitySummary } from '@/features/workspace/summary/capacity-summary';
 import type { useHomeArea } from '@/features/workspace/use-home-area';
 import type { useServices } from '@/features/catalog/use-services';
@@ -20,6 +21,7 @@ export function HomeHeader({
   ready,
   setupKnown,
   empty,
+  pendingProposals,
   navigate,
   onService,
   onProbes,
@@ -31,6 +33,7 @@ export function HomeHeader({
   /** Whether the Getting started checklist has answered, shown or not. */
   setupKnown: boolean;
   empty: boolean;
+  pendingProposals: number;
   navigate: (path: string, replace?: boolean) => void;
   onService: (id: number) => void;
   onProbes: () => void;
@@ -58,6 +61,15 @@ export function HomeHeader({
         />
       )}
       {ready && setupKnown && <OnboardingCard navigate={navigate} alreadyRead />}
+      {ready && setupKnown && !empty && (
+        <AwaySummary
+          openIncidents={sources.overview?.open}
+          maintenanceWindows={sources.maintenance.windows}
+          pendingProposals={pendingProposals}
+          now={sources.clock}
+          onNavigate={navigate}
+        />
+      )}
       {data.loadError && (
         <LoadErrorAlert message={data.loadError} onRetry={() => void data.refresh()} />
       )}
