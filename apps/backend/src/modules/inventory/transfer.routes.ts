@@ -5,7 +5,7 @@ import { MAX_TRANSFER_CHARS } from '@homora/shared';
 import { registerRoute } from '../../core/http/index.js';
 import type { PersonWriter } from '../../core/person-writer.js';
 import { registerImportRoutes } from './import.routes.js';
-import { readInventory } from './transfer-read.js';
+import { readInventory } from './transfer-reads/index.js';
 
 /** Records in from a spreadsheet, and what a portable file would carry out. */
 export function registerTransferRoutes(

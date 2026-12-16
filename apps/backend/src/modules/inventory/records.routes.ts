@@ -6,9 +6,9 @@ import {
 } from '@homora/contracts';
 import { registerRoute } from '../../core/http/index.js';
 import type { PersonWriter } from '../../core/person-writer.js';
-import { getAsset, inventoryOverview, listAssets } from './asset-queries.js';
-import { createAsset, duplicateAsset, updateAsset } from './asset-writes.js';
-import { createCategory, listCategories, removeCategory, updateCategory } from './categories.js';
+import { getAsset, inventoryOverview, listAssets } from './assets/index.js';
+import { createAsset, duplicateAsset, updateAsset } from './assets/index.js';
+import { createCategory, listCategories, removeCategory, updateCategory } from './places/index.js';
 import { answer } from './errors.js';
 
 /** Specifications and notes make a record larger than the default body limit allows. */

@@ -3,8 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { assetInputSchema, IMPORT_FIELDS, type AssetInput } from '@homora/contracts';
 import type { ImportField, ImportRow } from '@homora/contracts';
 import { currencyDigits, isCurrencyCode, toMinorUnits } from '@homora/shared';
-import { listCategories } from './categories.js';
-import { listLocations } from './locations.js';
+import { listCategories } from './places/index.js';
+import { listLocations } from './places/index.js';
 
 const same = (a: string, b: string) =>
   a.trim().toLocaleLowerCase('en') === b.trim().toLocaleLowerCase('en');

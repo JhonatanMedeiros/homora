@@ -10,9 +10,9 @@ import {
 } from '@homora/db';
 import type { SpecValue } from '@homora/shared';
 import { atomically } from '../../core/atomically.js';
-import { getAsset } from './asset-queries.js';
-import { insertAsset } from './asset-writes.js';
-import { storedSpecs } from './asset-views.js';
+import { getAsset } from './assets/index.js';
+import { insertAsset } from './assets/index.js';
+import { storedSpecs } from './assets/index.js';
 import { InventoryError } from './errors.js';
 import { assetRow } from './lookups.js';
 import { describeSources } from './suggestions.js';

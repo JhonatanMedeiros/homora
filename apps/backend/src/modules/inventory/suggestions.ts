@@ -9,7 +9,7 @@ import {
   inventorySourceLinks,
   syncDatabase,
 } from '@homora/db';
-import { storedSpecs } from './asset-views.js';
+import { storedSpecs } from './assets/index.js';
 import type { SourceItem, SourceReading } from './source-readings.js';
 
 const GIB = 1024 ** 3;

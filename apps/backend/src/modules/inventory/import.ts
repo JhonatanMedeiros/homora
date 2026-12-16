@@ -9,7 +9,7 @@ import type { InventoryImportPreview, ImportRow } from '@homora/contracts';
 import { inventoryAssets, inventoryCategories, syncDatabase } from '@homora/db';
 import { eq } from 'drizzle-orm';
 import { atomically } from '../../core/atomically.js';
-import { insertAsset } from './asset-writes.js';
+import { insertAsset } from './assets/index.js';
 import { InventoryError } from './errors.js';
 import { rowReader, type ReadRow } from './import-rows.js';
 

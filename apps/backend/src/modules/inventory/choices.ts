@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { isNull } from 'drizzle-orm';
 import { inventoryAssets, syncDatabase } from '@homora/db';
-import { placementIndex } from './placement-index.js';
+import { placementIndex } from './places/index.js';
 
 /** Every current record, for the controls that pick one. */
 export function assetChoices(db: DatabaseSync) {

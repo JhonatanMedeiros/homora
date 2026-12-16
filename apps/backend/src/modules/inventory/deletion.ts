@@ -22,12 +22,12 @@ import {
   syncDatabase,
 } from '@homora/db';
 import { atomically } from '../../core/atomically.js';
-import { serverToday } from './asset-views.js';
-import { keepNameInDiagrams } from './diagram-references.js';
+import { serverToday } from './assets/index.js';
+import { keepNameInDiagrams } from './diagrams/index.js';
 import { InventoryError } from './errors.js';
-import { activeInstallation, closeInstallation } from './installations.js';
+import { activeInstallation, closeInstallation } from './history/index.js';
 import { assetRow } from './lookups.js';
-import { retirementPreview } from './retirement.js';
+import { retirementPreview } from './history/index.js';
 
 const installs = inventoryInstallations;
 const counted = (query: { get: () => { n: number } | undefined }) => query.get()?.n ?? 0;
