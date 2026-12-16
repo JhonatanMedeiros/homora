@@ -48,7 +48,7 @@ Test files run in random order, and each run prints its seed (`Sequence seed: N`
 
 ## Why the tests share a worker
 
-`vitest.config.ts` runs most test files with `isolate: false`, so the application is not reloaded for every file (about 15% faster per shard). Files that use `vi.mock` run in a second, isolated project, because a mock cannot reach a module that an earlier file already loaded; the split is detected from the sources. `vitest.setup.ts` resets, after every file, everything that outlives it: mocks, stubs, fake timers, environment variables, module state, the DOM, storage, the locale and the viewport. The rules for writing tests that stay compatible are in [engineering standards](../standards.md#testing-and-documentation).
+`vitest.config.ts` runs most test files with `isolate: false`, so the application is not reloaded for every file. Non-mocking files are split into `shared` (`node`) and `shared-dom` (`happy-dom`) with separate `sequence.groupOrder` values so `--sequence.shuffle.files` keeps reusing workers instead of respawning them on every environment switch. Files that use `vi.mock` run in a third, `isolated` project, because a mock cannot reach a module that an earlier file already loaded; both splits are detected from the sources. `vitest.setup.ts` resets, after every file, everything that outlives it: mocks, stubs, fake timers, environment variables, module state, the DOM, storage, the locale and the viewport. The rules for writing tests that stay compatible are in [engineering standards](../standards.md#testing-and-documentation).
 
 ## Lint, formatting and types
 
