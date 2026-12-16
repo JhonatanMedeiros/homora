@@ -73,8 +73,8 @@ export function HomeRoute() {
 }
 
 export function MaintenanceRoute() {
-  const { data, browse, navigate } = useShell();
-  return <MaintenancePage data={data} browse={browse} navigate={navigate} />;
+  const { data, navigate } = useShell();
+  return <MaintenancePage data={data} navigate={navigate} />;
 }
 
 /** The Services view; the new and edit routes open the card form over it. */

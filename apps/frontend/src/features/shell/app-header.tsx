@@ -36,8 +36,7 @@ export function AppHeader({
   const hubSections = detail ? null : headerSectionsFor(tab);
   // Reserve the solid ember fill for Home/Services so management pages keep one clear primary CTA.
   const primaryNewService = tab === 'home' || tab === 'services';
-  // On phones, FloatingNav already carries Home and Services; show sub-tabs only for ops/infra hubs.
-  const showMobileSubTabs = Boolean(mobile && hubSections && hubSections.hub !== 'home');
+  const showMobileSubTabs = Boolean(mobile && hubSections);
 
   return (
     <header
@@ -82,7 +81,7 @@ export function AppHeader({
           aria-label={t('palette.button')}
           aria-keyshortcuts="Control+K Meta+K"
           onClick={onOpenPalette}
-          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-48 lg:px-3 xl:w-56"
+          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-36 lg:px-2.5 xl:w-40"
         >
           <Search aria-hidden="true" className="size-4 shrink-0 max-lg:size-5" />
           <span className="truncate text-sm max-lg:sr-only">{t('palette.trigger')}</span>

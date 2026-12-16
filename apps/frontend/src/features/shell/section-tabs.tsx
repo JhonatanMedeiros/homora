@@ -12,7 +12,7 @@ type Props = {
 };
 
 /**
- * Hub sub-sections in the top header (e.g., Summary / Services / Maintenance, or Monitoring tools).
+ * Hub sub-sections in the top header (e.g., Monitoring or Infrastructure tools).
  * Each item is a real link with `aria-current="page"`.
  */
 export function SectionTabs({ active, label, items, onNavigate, scrollable }: Props) {
@@ -20,7 +20,7 @@ export function SectionTabs({ active, label, items, onNavigate, scrollable }: Pr
     <nav aria-label={t(label)} data-homora="section-tabs" className="min-w-0">
       <ul
         className={cn(
-          'm-0 flex list-none gap-1 p-0',
+          'm-0 flex list-none gap-0.5 p-0 2xl:gap-1',
           scrollable &&
             'flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         )}
@@ -35,15 +35,9 @@ export function SectionTabs({ active, label, items, onNavigate, scrollable }: Pr
                 event.preventDefault();
                 onNavigate(item.id);
               }}
-              className="flex min-h-9 items-center justify-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-sidebar-foreground/70 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground pointer-coarse:min-h-11"
+              className="flex min-h-9 items-center justify-center rounded-md px-2 text-sm font-medium whitespace-nowrap text-sidebar-foreground/70 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground 2xl:px-2.5 pointer-coarse:min-h-11"
             >
-              <span>
-                {item.id === 'home'
-                  ? t('nav.summary')
-                  : item.id === 'alerts'
-                    ? t('nav.alertsShort')
-                    : t(item.label)}
-              </span>
+              <span>{item.id === 'alerts' ? t('nav.alertsShort') : t(item.label)}</span>
             </a>
           </li>
         ))}

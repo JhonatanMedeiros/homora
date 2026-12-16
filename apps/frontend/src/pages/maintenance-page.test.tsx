@@ -3,7 +3,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { toast } from 'sonner';
 import { MemoryRouter } from 'react-router';
-import { useBrowseState } from '@/features/workspace/use-browse-state';
 import { MaintenancePage } from './maintenance-page';
 import { setLocale } from '@/i18n';
 import type { useServices } from '@/features/catalog/use-services';
@@ -54,15 +53,11 @@ function stubApi(maintenance: () => Response, onDelete: () => Response = () => n
   return fetchMock;
 }
 
-function Harness({ value, navigate }: { value: Data; navigate: (path: string) => void }) {
-  const browse = useBrowseState(0);
-  return <MaintenancePage data={value} browse={browse} navigate={navigate} />;
-}
 function show(value: Data = data) {
   const navigate = vi.fn<() => void>();
   render(
     <MemoryRouter>
-      <Harness value={value} navigate={navigate} />
+      <MaintenancePage data={value} navigate={navigate} />
     </MemoryRouter>,
   );
   return navigate;
