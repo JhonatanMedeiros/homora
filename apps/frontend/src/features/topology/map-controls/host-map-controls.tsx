@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { LayoutGrid, Minus, Plus, RotateCcw, Scan, Undo2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { HostMapMinimap } from './host-map-minimap';
@@ -35,6 +36,37 @@ export function HostMapControls({
   onPan,
   arrangement,
 }: Props) {
+  const actions = useRef({ setZoom, fit, reset });
+  useEffect(() => {
+    actions.current = { setZoom, fit, reset };
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')
+      )
+        return;
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        actions.current.setZoom((z) => clampZoom(z + ZOOM.step));
+      } else if (event.key === '-') {
+        event.preventDefault();
+        actions.current.setZoom((z) => clampZoom(z - ZOOM.step));
+      } else if (event.key === '0') {
+        event.preventDefault();
+        actions.current.reset();
+      } else if (event.key.toLowerCase() === 'f') {
+        event.preventDefault();
+        actions.current.fit();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <>
       <HostMapMinimap
@@ -47,13 +79,15 @@ export function HostMapControls({
       <div
         role="group"
         aria-label={t('map.controls')}
-        className="absolute bottom-4 left-1/2 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-1 rounded-xl border bg-card p-1.5 shadow-md"
+        className="absolute bottom-4 left-1/2 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-1 rounded-xl border bg-card p-1.5"
       >
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
           aria-label={t('map.zoomOut')}
+          aria-keyshortcuts="-"
+          title={`${t('map.zoomOut')} (-)`}
           disabled={zoom <= ZOOM.min}
           onClick={() => setZoom((z) => clampZoom(z - ZOOM.step))}
         >
@@ -70,21 +104,39 @@ export function HostMapControls({
           variant="ghost"
           size="icon-sm"
           aria-label={t('map.zoomIn')}
+          aria-keyshortcuts="+"
+          title={`${t('map.zoomIn')} (+)`}
           disabled={zoom >= ZOOM.max}
           onClick={() => setZoom((z) => clampZoom(z + ZOOM.step))}
         >
           <Plus />
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={fit}>
+        <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-keyshortcuts="f"
+          title={`${t('map.fit')} (F)`}
+          onClick={fit}
+        >
           <Scan data-icon="inline-start" />
           {t('map.fit')}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={reset}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-keyshortcuts="0"
+          title={`${t('map.reset')} (0)`}
+          onClick={reset}
+        >
           <RotateCcw data-icon="inline-start" />
           {t('map.reset')}
         </Button>
         {arrangement && (
           <>
+            <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
             <Button
               type="button"
               variant="ghost"

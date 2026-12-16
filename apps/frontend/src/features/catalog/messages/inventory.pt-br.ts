@@ -526,4 +526,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.labels.print': 'Imprimir ({count})',
   'inventory.labels.sheet': 'Etiquetas a imprimir',
   'inventory.labels.code': 'Código QR de {name}',
+  'inventory.copyValue': 'Copiar {label}',
+  'inventory.copied': 'Copiado',
 };

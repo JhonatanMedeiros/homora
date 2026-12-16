@@ -9,7 +9,7 @@ import { t } from '@/i18n/index';
 import { PlanForm, PlanRemove } from './network-actions';
 import { subnetBody, subnetFields, subnetValues } from './network-forms';
 import { subnetPath } from '../paths';
-import { subnetUsage } from './subnet-usage';
+import { SubnetMeta } from './subnet-meta';
 import { TOUCH_LINK } from '../link-class';
 
 export function SubnetRow({
@@ -21,21 +21,17 @@ export function SubnetRow({
 }) {
   const vlan = network.vlans.find((item) => item.uid === subnet.vlanUid);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <div className="min-w-0">
+    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
-          className={`font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
+          className={`w-fit font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
           to={subnetPath(subnet.uid)}
         >
           {subnet.name}
         </Link>
-        <span className="block text-sm break-words text-muted-foreground">
-          {[subnet.cidr, vlan ? `VLAN ${vlan.tag}` : '', subnetUsage(subnet)]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
+        <SubnetMeta subnet={subnet} vlanTag={vlan?.tag} />
         {subnet.alsoIn.length > 0 ? (
-          <span className="block text-sm break-words">
+          <span className="block text-sm break-words text-muted-foreground">
             {t('inventory.ipam.alsoIn', { names: subnet.alsoIn.join(', ') })}
           </span>
         ) : null}

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
-import { Link2, Search } from 'lucide-react';
+import { Link2, Search, X } from 'lucide-react';
+import { Button } from '@homora/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@homora/ui/input-group';
 import { Kbd } from '@homora/ui/kbd';
 import { Label } from '@homora/ui/label';
@@ -9,6 +10,13 @@ import type { MapFilter } from '@/features/topology/map-state/index';
 import { t } from '@/i18n/index';
 
 export type MapGroupBy = 'host' | 'group';
+
+const LEGEND_ITEMS = [
+  { key: 'map.legend.ok', dot: 'bg-success' },
+  { key: 'map.legend.degraded', dot: 'bg-warning' },
+  { key: 'map.legend.down', dot: 'bg-destructive' },
+  { key: 'map.legend.unknown', dot: 'bg-muted-foreground/50' },
+] as const;
 
 type Props = {
   query: string;
@@ -53,6 +61,7 @@ export const HostMapToolbar = forwardRef<HTMLInputElement, Props>(function HostM
   },
   searchRef,
 ) {
+  const hasFilters = query.trim().length > 0 || filter !== 'all';
   return (
     <div
       role="toolbar"
@@ -146,9 +155,32 @@ export const HostMapToolbar = forwardRef<HTMLInputElement, Props>(function HostM
           {t('map.collapseHealthy')}
         </Label>
       </span>
-      {hasDependencies && connections && (
-        <span className="ml-auto text-xs text-muted-foreground">{t('map.legend.dependsOn')}</span>
+      {hasFilters && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-1 px-2 text-xs text-muted-foreground"
+          onClick={() => {
+            onQueryChange('');
+            onFilterChange('all');
+          }}
+        >
+          <X aria-hidden="true" className="size-3.5" />
+          {t('map.clearFilters')}
+        </Button>
       )}
+      <div className="ml-auto hidden items-center gap-3 text-xs text-muted-foreground xl:flex">
+        {hasDependencies && connections && <span>{t('map.legend.dependsOn')}</span>}
+        <ul aria-label={t('map.legend.label')} className="flex items-center gap-2.5">
+          {LEGEND_ITEMS.map(({ key, dot }) => (
+            <li key={key} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+              <span>{t(key)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 });

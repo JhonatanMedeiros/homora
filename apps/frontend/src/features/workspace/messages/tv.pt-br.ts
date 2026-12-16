@@ -7,6 +7,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tv.previous': 'Tela anterior',
   'tv.next': 'Próxima tela',
   'tv.pause': 'Pausar rotação',
+  'tv.paused': 'Pausado',
   'tv.resume': 'Retomar rotação',
   'tv.fullscreen': 'Tela cheia',
   'tv.fullscreenExit': 'Sair da tela cheia',

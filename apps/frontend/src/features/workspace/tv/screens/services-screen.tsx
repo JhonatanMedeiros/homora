@@ -1,7 +1,6 @@
-import { STATE_LABEL, STATE_ORDER } from '@/features/workspace/states';
-import { formatNumber, t } from '@/i18n';
+import { t } from '@/i18n';
 import type { TvMonitor, TvState } from '../profiles/index';
-import { Block, MonitorRow, Panel, Subheading } from './parts';
+import { Block, MonitorRow, Panel, StateCountList, Subheading } from './parts';
 
 /** Services by group. With names hidden, each group says only how many are in each state. */
 export function ServiceList({ monitors }: { monitors: TvMonitor[] }) {
@@ -24,20 +23,18 @@ export function ServiceList({ monitors }: { monitors: TvMonitor[] }) {
 }
 
 export function Totals({ monitors }: { monitors: TvMonitor[] }) {
-  const count = (state: TvState) => monitors.filter((monitor) => monitor.state === state).length;
+  const counts: Record<TvState, number> = {
+    ok: 0,
+    down: 0,
+    degraded: 0,
+    maintenance: 0,
+    unknown: 0,
+  };
+  for (const monitor of monitors) counts[monitor.state] += 1;
   return (
     <Panel>
       <p className="mb-3 text-lg">{t('tv.services.total', { count: monitors.length })}</p>
-      <ul className="flex flex-wrap gap-x-8 gap-y-3">
-        {STATE_ORDER.map((state) => (
-          <li key={state} className="flex flex-col">
-            <span className="text-4xl font-semibold tabular-nums">
-              {formatNumber(count(state))}
-            </span>
-            <span className="text-sm text-muted-foreground">{t(STATE_LABEL[state])}</span>
-          </li>
-        ))}
-      </ul>
+      <StateCountList counts={counts} />
     </Panel>
   );
 }

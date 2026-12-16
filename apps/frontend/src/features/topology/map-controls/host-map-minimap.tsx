@@ -83,7 +83,7 @@ export function HostMapMinimap({ layout, visible, problemIds, onPan, className }
             width: Math.max(4, visible.w * scale),
             height: Math.max(4, visible.h * scale),
           }}
-          className="absolute rounded-[3px] border-[1.5px] border-primary"
+          className="absolute rounded-[3px] border-[1.5px] border-primary bg-primary/10"
         />
       )}
     </div>

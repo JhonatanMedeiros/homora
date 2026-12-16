@@ -258,4 +258,10 @@ export const ptBR: Record<keyof typeof en, string> = {
   'map.panel.tabs': 'Seções dos detalhes',
   'map.panel.overview': 'Visão geral',
   'map.panel.dependencies': 'Dependências',
+  'map.clearFilters': 'Limpar filtros',
+  'map.legend.label': 'Legenda de status',
+  'map.legend.ok': 'Disponível',
+  'map.legend.degraded': 'Degradado',
+  'map.legend.down': 'Fora do ar',
+  'map.legend.unknown': 'Desconhecido',
 };

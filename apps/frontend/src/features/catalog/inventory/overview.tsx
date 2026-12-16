@@ -17,10 +17,30 @@ const COUNTS = [
 ] as const;
 
 const LISTS = [
-  { key: 'expiredWarranties', label: 'inventory.overview.expired', filter: 'warranty=expired' },
-  { key: 'expiringWarranties', label: 'inventory.overview.expiring', filter: 'warranty=expiring' },
-  { key: 'overdueReviews', label: 'inventory.overview.overdue', filter: 'maintenance=overdue' },
-  { key: 'dueReviews', label: 'inventory.overview.due', filter: 'maintenance=due' },
+  {
+    key: 'expiredWarranties',
+    label: 'inventory.overview.expired',
+    filter: 'warranty=expired',
+    urgent: true,
+  },
+  {
+    key: 'expiringWarranties',
+    label: 'inventory.overview.expiring',
+    filter: 'warranty=expiring',
+    urgent: false,
+  },
+  {
+    key: 'overdueReviews',
+    label: 'inventory.overview.overdue',
+    filter: 'maintenance=overdue',
+    urgent: true,
+  },
+  {
+    key: 'dueReviews',
+    label: 'inventory.overview.due',
+    filter: 'maintenance=due',
+    urgent: false,
+  },
 ] as const;
 
 function Attention({ data }: { data: InventoryOverview }) {
@@ -29,24 +49,43 @@ function Attention({ data }: { data: InventoryOverview }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {shown.map((list) => (
-        <Card key={list.key}>
+        <Card
+          key={list.key}
+          className={list.urgent ? 'border-destructive/40' : 'border-warning/40'}
+        >
           <CardContent className="flex flex-col gap-2">
-            <Link
-              to={`${inventoryPath}?${list.filter}`}
-              className={`font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
-            >
-              {t(list.label)} ({data[list.key].count})
-            </Link>
+            <div className="flex items-center justify-between gap-2">
+              <Link
+                to={`${inventoryPath}?${list.filter}`}
+                className={`font-medium underline-offset-4 hover:underline ${TOUCH_LINK}`}
+              >
+                {t(list.label)}
+              </Link>
+              <span
+                className={
+                  list.urgent
+                    ? 'rounded bg-destructive/10 px-1.5 py-0.5 font-mono text-xs font-medium text-destructive tabular-nums'
+                    : 'rounded bg-warning/10 px-1.5 py-0.5 font-mono text-xs font-medium text-warning tabular-nums'
+                }
+              >
+                {data[list.key].count}
+              </span>
+            </div>
             <ul className="flex flex-col gap-1 text-sm">
               {data[list.key].items.map((item) => (
-                <li key={item.uid} className="flex flex-wrap justify-between gap-x-3">
+                <li
+                  key={item.uid}
+                  className="flex flex-wrap items-baseline justify-between gap-x-3"
+                >
                   <Link
                     to={assetPath(item.uid)}
                     className={`underline-offset-4 hover:underline ${TOUCH_LINK}`}
                   >
                     {item.name}
                   </Link>
-                  <span className="text-muted-foreground">{formatDay(item.date)}</span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {formatDay(item.date)}
+                  </span>
                 </li>
               ))}
             </ul>

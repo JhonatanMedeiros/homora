@@ -1,4 +1,5 @@
 import type { Asset } from '@homora/contracts';
+import { CopyButton } from '@/components/copy-button';
 import { t } from '@/i18n/index';
 import {
   categoryName,
@@ -12,6 +13,22 @@ import { Details, Section } from '../section';
 import { whereabouts } from '../where';
 
 const day = (date: string | null) => date && formatDay(date);
+
+function copyableCode(value: string, label: string) {
+  if (!value) return '';
+  return (
+    <span className="inline-flex items-center gap-1.5 font-mono text-sm">
+      <span className="break-all">{value}</span>
+      <CopyButton
+        iconOnly
+        text={value}
+        label={t('inventory.copyValue', { label })}
+        doneLabel={t('inventory.copied')}
+        className="size-6 shrink-0 p-0"
+      />
+    </span>
+  );
+}
 
 export function AssetSummaryCard({ asset }: { asset: Asset }) {
   const paid =
@@ -27,8 +44,8 @@ export function AssetSummaryCard({ asset }: { asset: Asset }) {
           [t('inventory.lifecycle'), lifecycleName(asset.lifecycle)],
           [t('inventory.manufacturer'), asset.manufacturer],
           [t('inventory.model'), asset.model],
-          [t('inventory.serial'), asset.serial],
-          [t('inventory.assetTag'), asset.assetTag],
+          [t('inventory.serial'), copyableCode(asset.serial, t('inventory.serial'))],
+          [t('inventory.assetTag'), copyableCode(asset.assetTag, t('inventory.assetTag'))],
           [t('inventory.location'), asset.location?.name],
           [t('inventory.where'), whereabouts(asset)],
           [t('inventory.locationNote'), asset.locationNote],

@@ -219,3 +219,33 @@ it('adds a service from the map', () => {
   fireEvent.click(button('New service'));
   expect(onAddService).toHaveBeenCalled();
 });
+
+it('zooms with keyboard shortcuts and ignores keys while typing in search', () => {
+  setup();
+  expect(screen.getByText('Zoom 100%')).toBeTruthy();
+  fireEvent.keyDown(window, { key: '+' });
+  expect(screen.getByText('Zoom 110%')).toBeTruthy();
+  fireEvent.keyDown(window, { key: '-' });
+  expect(screen.getByText('Zoom 100%')).toBeTruthy();
+  fireEvent.keyDown(window, { key: '+' });
+  expect(screen.getByText('Zoom 110%')).toBeTruthy();
+  fireEvent.keyDown(window, { key: '0' });
+  expect(screen.getByText('Zoom 100%')).toBeTruthy();
+
+  const search = screen.getByRole('searchbox', { name: 'Find a service or guest' });
+  fireEvent.keyDown(search, { key: '+' });
+  expect(screen.getByText('Zoom 100%')).toBeTruthy();
+});
+
+it('renders the status legend and clears active search filters', () => {
+  setup();
+  expect(screen.getByRole('list', { name: 'Status legend' })).toBeTruthy();
+  const search = screen.getByRole('searchbox', { name: 'Find a service or guest' });
+  fireEvent.change(search, { target: { value: 'does-not-exist' } });
+  expect(screen.getByText(/Nothing matches/)).toBeTruthy();
+  const clearButtons = screen.getAllByRole('button', { name: 'Clear filters' });
+  expect(clearButtons.length).toBeGreaterThanOrEqual(1);
+  fireEvent.click(clearButtons[0]!);
+  expect((search as HTMLInputElement).value).toBe('');
+  expect(screen.queryByText(/Nothing matches/)).toBeNull();
+});
