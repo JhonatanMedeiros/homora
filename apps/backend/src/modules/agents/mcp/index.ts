@@ -38,6 +38,7 @@ import { registerMcpPrompts } from './prompts.js';
 import { registerMcpAlertTools } from '../../notifications/index.js';
 import { registerMcpKnowledgeTools } from '../../knowledge/index.js';
 import { registerMcpInventoryTools } from '../../inventory/index.js';
+import { COMPACT_TOOL_NAMES, registerMcpCompactTools } from './compact-tools.mcp.js';
 
 export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
   const configuration = createServiceConfiguration(database);
@@ -103,8 +104,15 @@ export function createMcp(database: DatabaseSync, options: McpOptions = {}) {
     defineMcpTools('knowledge', registerMcpKnowledgeTools),
     defineMcpTools('inventory', registerMcpInventoryTools),
   ]);
-  // Listed after every module registered its tools: a token sees only the tools its scopes allow.
-  listTokenScopedTools(server, (scope) => Boolean(authorize(scope)));
+  const compact = options.toolSurface === 'compact';
+  if (compact) registerMcpCompactTools(server, context);
+  // Listed after every module registered its tools: a token sees only the tools its scopes allow,
+  // and a compact surface lists only the two tools that reach the rest.
+  listTokenScopedTools(
+    server,
+    (scope) => Boolean(authorize(scope)),
+    compact ? (name) => COMPACT_TOOL_NAMES.has(name) : undefined,
+  );
   registerMcpResources(server, context);
   registerMcpPrompts(server);
   return server;

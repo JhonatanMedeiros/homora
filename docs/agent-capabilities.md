@@ -19,7 +19,8 @@ This is an audit of the implementation, not a validation: see the R4 section of
 - Tokens are scoped, revocable and shown once. Revocation and rotation apply at
   the next authentication, on stdio and Streamable HTTP alike.
 - `tools/list` lists only the tools the token's scopes allow ([ADR 0058](decisions/0058-token-scoped-tool-listing.md));
-  every handler still checks its scopes on each call.
+  every handler still checks its scopes on each call. An opt-in compact list (`find_tools` and `call_tool`) is
+  described in the [agents and MCP guide](user-guide/agents-and-mcp.md#compact-tool-list).
 - Names, labels and external data returned by tools are untrusted data.
 
 ## Read tools

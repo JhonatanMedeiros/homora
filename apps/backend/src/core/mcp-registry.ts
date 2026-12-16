@@ -7,7 +7,7 @@ import { normalizeObjectSchema } from '@modelcontextprotocol/sdk/server/zod-comp
 import type { AnySchema, ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-compat.js';
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 
 /** Registers one module's MCP tools on the server, given the context the application provides. */
 export type McpToolModule<Context> = {
@@ -87,9 +87,11 @@ export function registerMcpTool<
   return tool;
 }
 
-/** The declared access of every tool registered with `registerMcpTool`, in registration order. */
-export function declaredTools(server: McpServer): readonly { name: string; access: ToolAccess }[] {
-  return (declarations.get(server) ?? []).map(({ name, access }) => ({ name, access }));
+/** Every tool registered with `registerMcpTool`, in registration order, with its declared access. */
+export function declaredTools(
+  server: McpServer,
+): readonly { name: string; access: ToolAccess; tool: RegisteredTool }[] {
+  return (declarations.get(server) ?? []).map(({ name, access, tool }) => ({ name, access, tool }));
 }
 
 /** Whether the scopes a token holds satisfy a tool's declared access. */
@@ -99,11 +101,16 @@ export function accessGranted(access: ToolAccess, holds: (scope: string) => bool
 }
 
 /**
- * Replaces the SDK's tools/list with one that lists only the tools `holds` admits. The listing is
- * built per request, so a rotated or revoked token takes effect on the next call. Each definition
- * is the one the SDK would list, so a token that sees every tool gets the same list as before.
+ * Replaces the SDK's tools/list with one that lists only the tools `holds` admits, and of those
+ * only the ones `visible` names. The listing is built per request, so a rotated or revoked token
+ * takes effect on the next call. Each definition is the one the SDK would list, so a token that
+ * sees every tool gets the same list as before.
  */
-export function listTokenScopedTools(server: McpServer, holds: (scope: string) => boolean) {
+export function listTokenScopedTools(
+  server: McpServer,
+  holds: (scope: string) => boolean,
+  visible: (name: string) => boolean = () => true,
+) {
   server.server.setRequestHandler(ListToolsRequestSchema, () => {
     const granted = new Map<string, boolean>();
     const holdsOnce = (scope: string) => {
@@ -112,14 +119,34 @@ export function listTokenScopedTools(server: McpServer, holds: (scope: string) =
     };
     return {
       tools: (declarations.get(server) ?? [])
-        .filter(({ access }) => accessGranted(access, holdsOnce))
+        .filter(({ name, access }) => visible(name) && accessGranted(access, holdsOnce))
         .map(({ name, tool }) => toDefinition(name, tool)),
     };
   });
 }
 
+/**
+ * Calls a registered tool through the SDK's own tools/call handler, so input validation, output
+ * checks and error shapes are the ones a direct call gets. The SDK keeps that handler in a map
+ * with no public accessor; the SDK is pinned, and the compact-mode tests call through it.
+ */
+export function callRegisteredTool(
+  server: McpServer,
+  name: string,
+  args: Record<string, unknown> | undefined,
+  extra: unknown,
+): Promise<CallToolResult> {
+  type RequestHandler = (request: unknown, extra: unknown) => Promise<CallToolResult>;
+  const protocol = server.server as unknown as { _requestHandlers: Map<string, RequestHandler> };
+  // oxlint-disable-next-line eslint/no-underscore-dangle -- the SDK's field name
+  const handlers = protocol._requestHandlers;
+  const handler = handlers.get('tools/call');
+  if (!handler) throw new Error('The MCP SDK no longer exposes its tools/call handler.');
+  return handler({ method: 'tools/call', params: { name, arguments: args } }, extra);
+}
+
 /** The definition the SDK lists for a tool; a copy of its conversion, kept in step with it. */
-function toDefinition(name: string, tool: RegisteredTool) {
+export function toDefinition(name: string, tool: RegisteredTool) {
   const input = normalizeObjectSchema(tool.inputSchema);
   const output = normalizeObjectSchema(tool.outputSchema);
   return {

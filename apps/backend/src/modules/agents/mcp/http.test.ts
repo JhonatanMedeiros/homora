@@ -304,3 +304,75 @@ it('logs unexpected MCP HTTP errors and returns consistent errorBody responses',
     rmSync(dir, { recursive: true, force: true });
   }
 }, 15000);
+
+it('lists only the compact tools for /mcp?tools=compact, keeps the default list, and refuses other values', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'homora-http-compact-'));
+  const path = join(dir, 'data.sqlite');
+  const db = createDatabase(path);
+  const { auth, cookie } = await createTestSession();
+  const probe = createServer();
+  await new Promise<void>((resolve) => {
+    probe.listen(0, '127.0.0.1', resolve);
+  });
+  const bound = probe.address();
+  if (!bound || typeof bound === 'string') throw new Error('missing port');
+  const port = bound.port;
+  await new Promise<void>((resolve, reject) => {
+    probe.close((error) => (error ? reject(error) : resolve()));
+  });
+  const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
+  const headers = { cookie, origin: 'http://localhost:5173' };
+  const agent = await app.inject({
+    method: 'POST',
+    url: '/api/agents',
+    headers,
+    payload: { name: 'reader', scopes: ['services:read'] },
+  });
+  const token = agent.json().token as string;
+  const clients: Client[] = [];
+  try {
+    await app.listen({ port, host: '127.0.0.1' });
+    const address = app.server.address();
+    if (!address || typeof address === 'string') throw new Error('missing address');
+    const connect = async (query: string) => {
+      const client = new Client({ name: 'compact-http-test', version: '1' });
+      clients.push(client);
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${address.port}/mcp${query}`), {
+          requestInit: { headers: { authorization: `Bearer ${token}`, host: `127.0.0.1:${port}` } },
+        }),
+      );
+      return client;
+    };
+    const compact = await connect('?tools=compact');
+    expect((await compact.listTools()).tools.map((tool) => tool.name)).toEqual([
+      'find_tools',
+      'call_tool',
+    ]);
+    const found = await compact.callTool({
+      name: 'call_tool',
+      arguments: { name: 'list_services' },
+    });
+    expect(found.isError).not.toBe(true);
+    const scoped = await connect('');
+    const scopedNames = (await scoped.listTools()).tools.map((tool) => tool.name);
+    expect(scopedNames).toContain('list_services');
+    expect(scopedNames).not.toContain('find_tools');
+    const refused = await fetch(`http://127.0.0.1:${address.port}/mcp?tools=everything`, {
+      method: 'POST',
+      headers: {
+        host: `127.0.0.1:${port}`,
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({ code: 'invalid-query', error: 'Invalid query.' });
+  } finally {
+    for (const client of clients) await client.close();
+    await app.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 15000);

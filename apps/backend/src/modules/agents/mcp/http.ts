@@ -10,6 +10,10 @@ import type { createIntegrationConnections } from '../../integrations/index.js';
 import type { createProposalService } from '../proposals/index.js';
 import type { createVault } from '../../../core/vault.js';
 import type { DockerSource } from '../../discovery/index.js';
+import { z } from 'zod';
+import { parseMcpToolSurface } from './tool-surface.js';
+
+const mcpQuery = z.object({ tools: z.string().optional() });
 
 export function registerMcpHttp(
   app: FastifyInstance,
@@ -48,10 +52,15 @@ export function registerMcpHttp(
       if (!token || !AGENT_SCOPES.some((scopeName) => proposals.authenticate(token, scopeName)))
         return reply.code(401).send(errorBody('auth-required'));
       if (!vault) return reply.code(503).send(errorBody('vault-unavailable'));
+      // Selected per request by `?tools=compact`; the default is the scope-filtered list.
+      const query = mcpQuery.safeParse(request.query);
+      const toolSurface = query.success ? parseMcpToolSurface(query.data.tools) : undefined;
+      if (!toolSurface) return reply.code(400).send(errorBody('invalid-query'));
       const server = createMcp(sqlite, {
         token,
         connections,
         docker,
+        toolSurface,
       });
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,

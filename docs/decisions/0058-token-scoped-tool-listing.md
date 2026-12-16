@@ -33,7 +33,44 @@ The JSON `tools` result of `tools/list`, in bytes, before and after this change:
 | `proposals:create` | 59,123 (96 tools) | 6,472 (8 tools)   |
 | every scope        | 59,123 (96 tools) | 59,123 (96 tools) |
 
-Issue #556 uses these numbers to decide whether a compact mode is still worth building.
+Issue #556 used these numbers to decide to build a compact mode, described below. On the code of
+#556, the scoped listing measures 59,195 bytes for every scope with the same 96 tools: the 72 bytes
+above 59,123 come from the description of `list_probes`, which #563 changed to explain
+`connectivityReference` (59,123 is the listing at #551, before #563). #556 leaves the scoped listing
+unchanged.
+
+## Compact mode (#556)
+
+Some clients work better with a short list. Compact mode is a different shape of the same tools,
+not a new capability: `tools/list` returns `find_tools` and `call_tool` only, and the tools are
+reached through them.
+
+- **Selection is explicit.** Streamable HTTP uses `/mcp?tools=compact`; any other `tools` value is
+  refused with `invalid-query`. stdio uses `HOMORA_MCP_TOOLS=compact`; any other value stops the
+  process at start-up. The default is the scoped listing above.
+- **`find_tools` lists what the token may call.** It filters by the declared scopes. A query matches
+  every word against the name, title and description, and returns the input schema and the kind
+  (`read` for read-only tools, `propose` for the others). Without a query it returns names and
+  titles only.
+- **`call_tool` reaches tools through the registry only.** A name outside the registry answers
+  `Tool <name> not found`. A registered tool is called through the SDK's own `tools/call` handler, so
+  validation, dry run, review URL, audit and errors are those of a direct call. The refusal for a
+  token without the scopes is the one the tool's handler gives, so a call through `call_tool` and a
+  direct call answer identically; the tests compare them.
+- **Governance does not change.** Agents still only read and create proposals
+  ([ADR 0014](0014-mcp-agent-proposal-boundaries.md)). A direct call to a tool by name still works in
+  compact mode, as it did before, and gets the same refusal as before when the scopes do not allow it.
+- **Resources and prompts are unchanged.** The prompts name tools; in compact mode those names are
+  still valid through `call_tool`, so their text does not change.
+
+Measured `tools/list` size in compact mode, in bytes, for each of the three tokens above: 1,014
+bytes (2 tools), the same for all three because the list does not depend on the scopes.
+
+| Token              | Scoped (default)  | Compact         |
+| ------------------ | ----------------- | --------------- |
+| `services:read`    | 8,121 (22 tools)  | 1,014 (2 tools) |
+| `proposals:create` | 6,472 (8 tools)   | 1,014 (2 tools) |
+| every scope        | 59,195 (96 tools) | 1,014 (2 tools) |
 
 ## Consequences
 
