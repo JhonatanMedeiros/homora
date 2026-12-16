@@ -336,4 +336,8 @@ export const en = {
     '“{name}” has a serial number that is already recorded.',
   'transfer.inventoryDone': 'Inventory entries added: {count}',
   'transfer.issue.inventory-invalid': 'The inventory section is not valid and was left out.',
+  'transfer.stepper.label': 'Import steps',
+  'transfer.stepper.select': '1. Select file',
+  'transfer.stepper.review': '2. Review changes',
+  'transfer.stepper.apply': '3. Apply',
 } as const;

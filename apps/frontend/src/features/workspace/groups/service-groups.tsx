@@ -51,6 +51,7 @@ type GroupPresentation = {
   revealServiceId?: number;
   revealNonce?: number;
   confirming: number | null;
+  selectedIds?: ReadonlySet<number>;
 };
 
 type GroupActions = {
@@ -60,6 +61,7 @@ type GroupActions = {
   onEditService: (service: Service) => void;
   /** Opens the details drawer; absent in management. */
   onDetails?: (service: Service) => void;
+  onToggleSelect?: (serviceId: number) => void;
   onRemoveService: (service: Service) => void;
   onCancelRemoval: (serviceId: number) => void;
   onResource: (serviceId: number) => void;
@@ -109,6 +111,7 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
     revealServiceId,
     revealNonce,
     confirming,
+    selectedIds,
   } = presentation;
   const {
     onUptimeRangeChange,
@@ -116,6 +119,7 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
     hostOf,
     onEditService,
     onDetails,
+    onToggleSelect,
     onRemoveService,
     onCancelRemoval,
     onResource,
@@ -238,6 +242,8 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
                 confirmingRemoval={confirming === service.id}
                 onRemove={() => onRemoveService(service)}
                 onCancelRemoval={() => onCancelRemoval(service.id)}
+                selected={selectedIds?.has(service.id)}
+                onToggleSelect={onToggleSelect ? () => onToggleSelect(service.id) : undefined}
                 dragProps={dragProps}
               />
             );

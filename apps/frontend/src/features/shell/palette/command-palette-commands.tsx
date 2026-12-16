@@ -1,4 +1,6 @@
 import {
+  AlertTriangle,
+  CalendarClock,
   FileDown,
   Grid3x3,
   Table2,
@@ -27,6 +29,7 @@ import { t } from '@/i18n/index';
 type Props = {
   state: {
     showCommands: boolean;
+    firstDownService?: { id: number; name: string } | null;
     shortcutsEnabled: boolean;
     view: View;
     showDescriptions: boolean;
@@ -52,6 +55,7 @@ type Props = {
 export function CommandPaletteCommands({ state, actions }: Props) {
   const {
     showCommands,
+    firstDownService,
     shortcutsEnabled,
     view,
     showDescriptions,
@@ -115,9 +119,22 @@ export function CommandPaletteCommands({ state, actions }: Props) {
           </CommandGroup>
           <ToolboxCommands run={run} onNavigate={onNavigate} />
           <CommandGroup heading={t('palette.actions')}>
+            {firstDownService && (
+              <CommandItem
+                value={`offline-${firstDownService.id} ${firstDownService.name}`}
+                onSelect={() => run(() => onNavigate(`/services/${firstDownService.id}`))}
+              >
+                <AlertTriangle className="text-destructive" />
+                {t('palette.jumpOffline', { name: firstDownService.name })}
+              </CommandItem>
+            )}
             <CommandItem onSelect={() => run(onAddService)}>
               <Plus />
               {t('page.add')}
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => onNavigate('/maintenance'))}>
+              <CalendarClock />
+              {t('palette.scheduleMaintenance')}
             </CommandItem>
             <CommandItem onSelect={() => run(() => onViewChange('tiles'))}>
               <Rows3 />

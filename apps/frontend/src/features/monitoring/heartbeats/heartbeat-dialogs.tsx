@@ -13,6 +13,7 @@ export function HeartbeatDialogs({ controller }: { controller: Controller }) {
       <HeartbeatDialog
         open={controller.editing !== null}
         draft={controller.editing?.draft ?? null}
+        preset={controller.editing?.preset}
         onClose={() => controller.setEditing(null)}
         onSave={controller.save}
         onCloseAutoFocus={controller.focus.restore}

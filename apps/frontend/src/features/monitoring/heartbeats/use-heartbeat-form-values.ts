@@ -3,9 +3,10 @@ import { heartbeatInputSchema, type Heartbeat, type HeartbeatInput } from '@homo
 import { fromLocalInput, toLocalInput } from '@/features/monitoring/maintenance/index';
 
 type ScheduleKind = HeartbeatInput['schedule']['kind'];
-export function useHeartbeatFormValues(draft: Heartbeat | null) {
-  const original = draft?.schedule;
-  const [name, setName] = useState(draft?.name ?? '');
+export function useHeartbeatFormValues(draft: Heartbeat | null, preset?: HeartbeatInput) {
+  const initial = draft ?? preset ?? null;
+  const original = initial?.schedule;
+  const [name, setName] = useState(initial?.name ?? '');
   const [serviceId, setServiceId] = useState(() => serviceIdOf(draft));
   const [kind, setKind] = useState<ScheduleKind>(original?.kind ?? 'interval');
   const [interval, setInterval] = useState(
@@ -18,12 +19,16 @@ export function useHeartbeatFormValues(draft: Heartbeat | null) {
     original?.kind === 'times' ? original.times.join(', ') : '09:00',
   );
   const [cron, setCron] = useState(original?.kind === 'cron' ? original.expression : '0 9 * * *');
-  const [timezone, setTimezone] = useState(() => initialTimezone(draft));
-  const [tolerance, setTolerance] = useState(String((draft?.toleranceMs ?? 300_000) / 60_000));
-  const [runtime, setRuntime] = useState(
-    draft?.maxRuntimeMs ? String(draft.maxRuntimeMs / 60_000) : '',
+  const [timezone, setTimezone] = useState(() =>
+    initial && 'schedule' in initial && 'timezone' in initial.schedule
+      ? initial.schedule.timezone
+      : initialTimezone(draft),
   );
-  const [isPublic, setPublic] = useState(draft?.isPublic ?? false);
+  const [tolerance, setTolerance] = useState(String((initial?.toleranceMs ?? 300_000) / 60_000));
+  const [runtime, setRuntime] = useState(
+    initial?.maxRuntimeMs ? String(initial.maxRuntimeMs / 60_000) : '',
+  );
+  const [isPublic, setPublic] = useState(initial?.isPublic ?? false);
   const key = JSON.stringify([kind, interval, anchor, times, cron, timezone, tolerance]);
   return {
     name,

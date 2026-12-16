@@ -5,7 +5,12 @@ import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
 import { ConfigExportCard } from './config-export-card';
 import { ImportExtras } from './import-extras';
-import { ImportKeepPrivate, ImportPageTarget, ImportSourceFields } from './import-fields';
+import {
+  ImportKeepPrivate,
+  ImportPageTarget,
+  ImportSourceFields,
+  ImportStepper,
+} from './import-fields';
 import { ImportPreview } from './import-preview';
 import { useConfigTransfer } from './use-config-transfer';
 
@@ -26,6 +31,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
             <CardDescription>{t('transfer.importHint')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+            <ImportStepper step={preview ? 2 : message && !file ? 3 : 1} />
             <ImportSourceFields
               source={source}
               file={file}

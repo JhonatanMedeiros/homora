@@ -35,7 +35,7 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
 
   return (
     <div className="flex flex-col gap-5">
-      <DetailHeading screen={screen} />
+      <DetailHeading screen={screen} services={services} />
       <DetailDialogs screen={screen} services={services} />
       <LiveIncident screen={screen} />
 

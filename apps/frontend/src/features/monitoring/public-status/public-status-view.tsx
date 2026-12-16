@@ -1,4 +1,4 @@
-import { CircleHelp } from 'lucide-react';
+import { CircleCheck, CircleHelp, TriangleAlert } from 'lucide-react';
 import type { PublicState, PublicStatus } from './public-status-model';
 import { StatusLight } from '@/components/status-light';
 import { formatAgo, formatShortDateTime, t } from '@/i18n';
@@ -71,17 +71,49 @@ export function PublicStatusView({ data }: { data: PublicStatus }) {
         : 'publicStatus.allUp';
   const maintenance = data.maintenance ?? [];
   const incidents = data.incidents ?? [];
+  const upCount = data.services.filter((service) => service.status === 'up').length;
+  const tone = blind
+    ? 'warn'
+    : data.services.some((s) => s.status === 'down')
+      ? 'down'
+      : data.services.some((s) => s.status === 'unknown')
+        ? 'warn'
+        : 'ok';
   return (
     <div className="flex flex-col gap-8">
-      <div role="status" className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-lg font-medium">
-          {blind && <CircleHelp aria-hidden="true" className="size-5 text-warning" />}
-          {t(summary)}
-        </p>
-        {blind && (
-          <p className="max-w-[65ch] text-sm text-muted-foreground">
-            {t('publicStatus.monitoringDown.detail')}
+      <div
+        role="status"
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3.5',
+          tone === 'ok' && 'border-success/40 bg-success/10',
+          tone === 'down' && 'border-destructive/40 bg-destructive/10',
+          tone === 'warn' && 'border-warning/40 bg-warning/10',
+        )}
+      >
+        <div className="flex flex-col gap-1">
+          <p className="flex items-center gap-2 text-lg font-medium">
+            {blind ? (
+              <CircleHelp aria-hidden="true" className="size-5 text-warning" />
+            ) : tone === 'ok' ? (
+              <CircleCheck aria-hidden="true" className="size-5 text-success" />
+            ) : (
+              <TriangleAlert
+                aria-hidden="true"
+                className={cn('size-5', tone === 'down' ? 'text-destructive' : 'text-warning')}
+              />
+            )}
+            {t(summary)}
           </p>
+          {blind && (
+            <p className="max-w-[65ch] text-sm text-muted-foreground">
+              {t('publicStatus.monitoringDown.detail')}
+            </p>
+          )}
+        </div>
+        {data.services.length > 0 && !blind && (
+          <Badge variant="outline" className="bg-card font-mono text-xs tabular-nums">
+            {t('publicStatus.operationalCount', { up: upCount, total: data.services.length })}
+          </Badge>
         )}
       </div>
       {maintenance.length > 0 && (

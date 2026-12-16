@@ -11,7 +11,7 @@ import {
   ProbesEmpty,
   ProbesHeader,
 } from '@/features/monitoring/probes/index';
-import { ProbeList } from '@/features/monitoring/probes/index';
+import { ProbeLatencyStrip, ProbeList } from '@/features/monitoring/probes/index';
 import { useProbes } from '@/features/monitoring/probes/index';
 import { useUptime } from '@/features/monitoring/uptime/index';
 import { t } from '@/i18n';
@@ -53,15 +53,18 @@ export function ProbesPage({ related }: { related?: (probeId: number) => ReactNo
       ) : probes.length === 0 ? (
         <ProbesEmpty add={add} onTemplate={setDraft} />
       ) : (
-        <ProbeList
-          related={related}
-          probes={probes}
-          statuses={statuses}
-          uptime={uptime}
-          onIncidents={setIncidentsOf}
-          onEdit={setDraft}
-          onDelete={setDeleting}
-        />
+        <>
+          <ProbeLatencyStrip probes={probes} statuses={statuses} />
+          <ProbeList
+            related={related}
+            probes={probes}
+            statuses={statuses}
+            uptime={uptime}
+            onIncidents={setIncidentsOf}
+            onEdit={setDraft}
+            onDelete={setDeleting}
+          />
+        </>
       )}
       <MonitorIncidentsDialog monitor={incidentsOf} onClose={() => setIncidentsOf(null)} />
       <ProbeDialog draft={draft} onOpenChange={(open) => !open && setDraft(null)} onSave={save} />

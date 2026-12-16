@@ -342,4 +342,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.inventory.notice.possible-duplicate': '“{name}” tem um número de série já registrado.',
   'transfer.inventoryDone': 'Itens de inventário adicionados: {count}',
   'transfer.issue.inventory-invalid': 'A seção de inventário não é válida e foi ignorada.',
+  'transfer.stepper.label': 'Etapas da importação',
+  'transfer.stepper.select': '1. Escolher arquivo',
+  'transfer.stepper.review': '2. Revisar mudanças',
+  'transfer.stepper.apply': '3. Aplicar',
 };

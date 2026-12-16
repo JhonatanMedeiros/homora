@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Maintenance, Service } from '@homora/shared';
+import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@homora/ui/tooltip';
@@ -65,6 +66,18 @@ function Row({
   );
 }
 
+function countOverlappingPairs(windows: Maintenance[]) {
+  let pairs = 0;
+  for (let i = 0; i < windows.length; i++) {
+    for (let j = i + 1; j < windows.length; j++) {
+      const a = windows[i]!;
+      const b = windows[j]!;
+      if (a.serviceId !== b.serviceId && a.startsAt < b.endsAt && b.startsAt < a.endsAt) pairs++;
+    }
+  }
+  return pairs;
+}
+
 /** Open and scheduled windows on a time line, with a marker that moves with the clock. */
 export function MaintenanceRuler({
   windows,
@@ -82,13 +95,29 @@ export function MaintenanceRuler({
   const names = new Map(services.map((service) => [service.id, service.name]));
   const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: 'short' });
   const rows = view.rows.filter((row) => names.has(row.serviceId));
+  const overlaps = countOverlappingPairs(
+    windows.filter((item) => names.has(item.serviceId) && item.endsAt > now),
+  );
   return (
     <section
       aria-label={t('maintview.ruler.title')}
       className="flex flex-col gap-3 rounded-xl border bg-card p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base">{t('maintview.ruler.title')}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-base">{t('maintview.ruler.title')}</h2>
+          {overlaps > 0 && (
+            <Badge
+              variant="outline"
+              data-homora="maintenance-overlap-badge"
+              className="border-warning/50 bg-warning/10 text-warning"
+            >
+              {overlaps === 1
+                ? t('maintview.ruler.overlap.one')
+                : t('maintview.ruler.overlap.other', { count: overlaps })}
+            </Badge>
+          )}
+        </div>
         <ToggleGroup
           type="single"
           variant="outline"

@@ -11,14 +11,16 @@ import { useHeartbeatFormActions } from './use-heartbeat-form-actions';
 
 export function HeartbeatForm({
   draft,
+  preset,
   onClose,
   onSave,
 }: {
   draft: Heartbeat | null;
+  preset?: HeartbeatInput;
   onClose: () => void;
   onSave: (id: number | null, input: HeartbeatInput) => Promise<void>;
 }) {
-  const values = useHeartbeatFormValues(draft);
+  const values = useHeartbeatFormValues(draft, preset);
   const actions = useHeartbeatFormActions(values, draft, onClose, onSave);
   return (
     <>
