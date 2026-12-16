@@ -1,26 +1,50 @@
-import { docker, IMAGE, LABEL, NETWORK } from './docker.js';
+import { docker, IMAGE, LABEL, RUN_LABEL, runLabels, runNetwork } from './docker.js';
+import { isLive } from './runs.js';
 
 const lines = (output: string) => output.split('\n').filter(Boolean);
 
-async function cleanup() {
-  const filter = ['--filter', `label=${LABEL}`];
-  const containers = lines(await docker('ps', '-aq', ...filter));
+/** Lists one kind of labeled resource as `[id, run]` pairs. */
+async function labeled(kind: 'container' | 'volume' | 'network') {
+  const id = kind === 'volume' ? '{{.Name}}' : '{{.ID}}';
+  const output = await docker(
+    kind,
+    'ls',
+    ...(kind === 'container' ? ['-a'] : []),
+    '--filter',
+    `label=${LABEL}`,
+    '--format',
+    `${id} {{.Label "${RUN_LABEL}"}}`,
+  );
+  return lines(output).map((line) => line.split(' ') as [string, string | undefined]);
+}
+
+/**
+ * Removes what the chosen runs created. Containers go first, because a volume or network in use
+ * cannot be removed.
+ */
+async function remove(chosen: (run: string | undefined) => boolean) {
+  const pick = async (kind: 'container' | 'volume' | 'network') =>
+    (await labeled(kind)).filter(([, run]) => chosen(run)).map(([id]) => id);
+  const containers = await pick('container');
   if (containers.length > 0) await docker('rm', '-f', '-v', ...containers);
-  const volumes = lines(await docker('volume', 'ls', '-q', ...filter));
+  const volumes = await pick('volume');
   if (volumes.length > 0) await docker('volume', 'rm', ...volumes);
-  const networks = lines(await docker('network', 'ls', '-q', ...filter));
+  const networks = await pick('network');
   if (networks.length > 0) await docker('network', 'rm', ...networks);
 }
 
 /**
- * Removes what an interrupted run left behind, fails early when the image is missing, and creates
+ * Names this run after the runner's process id, removes what runs that are no longer alive left
+ * behind (never another live run's containers), fails early when the image is missing, and creates
  * the single Docker network shared by the run's isolated containers.
  */
 export default async function globalSetup() {
   if (!(await docker('image', 'ls', '--quiet', IMAGE))) {
     throw new Error(`Image ${IMAGE} not found. Build it with "pnpm test:e2e:build".`);
   }
-  await cleanup();
-  await docker('network', 'create', '--label', LABEL, NETWORK);
-  return cleanup;
+  const run = String(process.pid);
+  process.env.HOMORA_E2E_RUN = run;
+  await remove((owner) => owner === run || !owner || !isLive(owner));
+  await docker('network', 'create', ...runLabels(run), runNetwork(run));
+  return () => remove((owner) => owner === run);
 }

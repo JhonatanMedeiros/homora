@@ -11,16 +11,19 @@ Docker and Node (the version in `.nvmrc`) are required.
 
 ```sh
 pnpm exec playwright install chromium --only-shell   # once
-pnpm test:e2e:build                                  # builds the image as homora-e2e:local
+pnpm test:e2e:build                                  # builds this checkout's image
 pnpm test:e2e
 ```
 
 Rebuild the image after changing application code: the tests exercise the image, not the working
-tree. To test another image, set `HOMORA_E2E_IMAGE`. `HOMORA_E2E_WORKERS` changes the number of
+tree. Each checkout (the main one and every worktree) builds and tests its own image, tagged
+`homora-e2e:<folder>-<hash of its path>`, so worktrees can run the suite at the same time. To test
+another image, set `HOMORA_E2E_IMAGE` for both commands. `HOMORA_E2E_WORKERS` changes the number of
 parallel workers (default 2; CI uses 3).
 
 These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
-pull requests, in the `docker (homora)` job, against the image that job has just built.
+pull requests, split across the `e2e (1/2)` and `e2e (2/2)` jobs, against the image the
+`docker (homora)` job has just built.
 
 With a coding agent, invoke the [`homora-e2e` skill](https://github.com/JhonatanMedeiros/homora/blob/main/.agents/skills/homora-e2e/SKILL.md); this guide remains the source of truth.
 
@@ -41,10 +44,12 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
   Chromium on Linux, so CI disables IPv6 on new interfaces (`net.ipv6.conf.default.disable_ipv6=1`)
   before running the suite. Tests share no application state, so they run in parallel and in any
   order.
-- Everything the tests create carries the label `homora.e2e=true`. The next run removes what an
-  interrupted run left behind.
-- Retries are off. A failure keeps a trace, a screenshot and the container log; in CI they are
-  uploaded as the `e2e-report` artifact.
+- Everything the tests create carries the label `homora.e2e=true` and the run's id in
+  `homora.e2e.run` (the process id of the Playwright runner); the run's network is
+  `homora-e2e-<id>`. A run removes what it created when it ends, and at start what runs that are no
+  longer alive left behind, never the containers of a run still in progress.
+- Retries are off. A failure keeps a trace, a screenshot and the container log; in CI each shard
+  uploads them as the `e2e-report-<shard>` artifact.
 - The accounts and addresses are synthetic and live only inside the throwaway containers.
 
 ## Writing a test

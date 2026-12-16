@@ -53,10 +53,10 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## End-to-end tests
 
-- **Two end-to-end runs on one machine break each other.** They share the `homora-e2e:local` image
-  and the container label, and each run's global setup removes every labeled container, so a run
-  from another worktree kills your containers mid-test (`ERR_CONNECTION_REFUSED`, then "No such
-  container") and can replace your image. Run one at a time, and rebuild the image before running.
+- **An end-to-end run tests an image, not your working tree.** `pnpm test:e2e:build` tags the image
+  per checkout, so worktrees no longer replace each other's image or remove each other's containers,
+  but a run against a stale image of your own still tests old code: rebuild after changing the
+  application. A `HOMORA_E2E_IMAGE` shared by two worktrees brings the collision back.
 
 ## Generated files
 
