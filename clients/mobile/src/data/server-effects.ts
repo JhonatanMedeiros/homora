@@ -1,5 +1,5 @@
 import { wearSync } from '../../modules/wear-sync';
-import { clearAlerts } from '../features/notifications/alerts';
+import { clearAlerts, dismissAlerts } from '../features/notifications/alerts';
 import {
   refreshWidgets,
   startBackgroundRefresh,
@@ -9,6 +9,7 @@ import { showAppearance, showPairing } from '../features/widgets/home-screen';
 import type { Connection } from './api';
 import { history } from './offline-history';
 import { forgetPairing } from './pairing-data';
+import { loadPreferences, savePreferences } from './preferences';
 
 /** Optional steps must not keep the person from connecting or disconnecting. */
 const attempt = (step: Promise<unknown> | undefined) =>
@@ -31,6 +32,14 @@ export function forgetLeft(previous: readonly Connection[], next: readonly Conne
     if (!next.some((server) => server.id === id)) forgetPairing(id);
 }
 
+/** Names leave every surface that is seen without opening the app, the watch included. */
+export function applyDiscreet(discreet: boolean) {
+  savePreferences({ discreet });
+  showAppearance();
+  void attempt(wearSync?.setDiscreet(discreet));
+  if (discreet) void attempt(dismissAlerts());
+}
+
 export function redrawWidgets() {
   void attempt(refreshWidgets());
 }
@@ -46,7 +55,8 @@ export async function leaveServer(servers: readonly Connection[]) {
   await attempt(clearAlerts());
   if (active) {
     void attempt(startBackgroundRefresh());
-    void attempt(wearSync?.send(active.url, active.token));
+    void attempt(wearSync?.setDiscreet(loadPreferences().discreet));
+    void attempt(wearSync?.send(active.url, active.token, active.id));
   } else {
     void attempt(stopBackgroundRefresh());
     void attempt(wearSync?.clear());

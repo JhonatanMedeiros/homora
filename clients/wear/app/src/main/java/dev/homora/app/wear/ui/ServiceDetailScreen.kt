@@ -71,7 +71,7 @@ fun ServiceDetailScreen(
                 Button(
                     onClick = {
                         phoneAnswer = R.string.phone_asking
-                        openOnPhone(context, id) { sent ->
+                        openOnPhone(context, id, Repository(context).phonePairing()) { sent ->
                             phoneAnswer = if (sent) R.string.phone_sent else R.string.phone_failed
                         }
                     },

@@ -1,15 +1,12 @@
 import { type NativeColors, layout } from '@homora/design-tokens';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { loadPreferences, savePreferences } from '../../data/preferences';
+import { loadPreferences } from '../../data/preferences';
+import { applyDiscreet } from '../../data/server-effects';
 import { t } from '../../i18n/i18n';
 import { Choices } from '../../ui/components';
 import { useStyles } from '../../ui/theme';
-import { dismissAlerts } from '../notifications/alerts';
-import { showAppearance } from '../widgets/home-screen';
 import { SettingsSection } from './SettingsSection';
-
-const warn = (error: unknown) => console.warn(error);
 
 /** Discreet mode: generic labels wherever names are seen without opening the app. */
 export function PrivacySettings() {
@@ -18,10 +15,8 @@ export function PrivacySettings() {
 
   function choose(value: 'names' | 'discreet') {
     const next = value === 'discreet';
-    savePreferences({ discreet: next });
+    applyDiscreet(next);
     setDiscreet(next);
-    showAppearance();
-    if (next) void dismissAlerts().catch(warn);
   }
 
   return (

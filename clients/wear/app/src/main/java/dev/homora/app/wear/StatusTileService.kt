@@ -45,8 +45,8 @@ class StatusTileService : TileService() {
             runCatching {
                 val repository = Repository(this)
                 val connected = repository.connection() != null
-                val snapshot = repository.refresh(maxAgeMs = 60_000)
-                tile(connected, snapshot, repository.favorites())
+                val snapshot = repository.refresh(maxAgeMs = 60_000, onRevoked = { updateSurfaces(this) })
+                tile(connected, snapshot, repository.favorites(), repository.discreet())
             }.onSuccess(completer::set).onFailure(completer::setException)
         }
         "Homora status tile"
@@ -59,7 +59,12 @@ class StatusTileService : TileService() {
         "Homora tile resources"
     }
 
-    private fun tile(connected: Boolean, snapshot: Snapshot, chosen: Set<Int>?): TileBuilders.Tile {
+    private fun tile(
+        connected: Boolean,
+        snapshot: Snapshot,
+        chosen: Set<Int>?,
+        discreet: Boolean,
+    ): TileBuilders.Tile {
         val status = snapshot.current(System.currentTimeMillis())
         val open = ModifiersBuilders.Clickable.Builder()
             .setId("open")
@@ -88,7 +93,7 @@ class StatusTileService : TileService() {
                 column.addContent(text(quietText(status), 16f, INK))
             } else {
                 val offline = problem.availability == Availability.UNAVAILABLE
-                column.addContent(text(problemText(problem), 16f, if (offline) DOWN else WARN))
+                column.addContent(text(problemText(problem, discreet), 16f, if (offline) DOWN else WARN))
                 note(status, problem)?.let { column.addContent(text(it, 12f, MUTED)) }
             }
         }

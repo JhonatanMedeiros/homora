@@ -18,7 +18,7 @@ import androidx.wear.compose.foundation.BasicSwipeToDismissBox
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import com.google.android.gms.wearable.Wearable
-import dev.homora.app.wear.applyPhoneConnection
+import dev.homora.app.wear.applyPhoneItem
 import dev.homora.app.wear.data.Repository
 import dev.homora.app.wear.data.favoriteIds
 import dev.homora.app.wear.data.toggleFavorite
@@ -31,7 +31,7 @@ private const val POLL_MS = 30_000L
 private const val LIST = 0
 
 @Composable
-fun HomoraApp() {
+fun HomoraApp(opened: Int? = null) {
     val context = LocalContext.current
     val repository = remember { Repository(context) }
     // Changes whenever the connection changes, so that everything is read again.
@@ -40,8 +40,10 @@ fun HomoraApp() {
     var snapshot by remember { mutableStateOf(repository.snapshot()) }
     var chosen by remember { mutableStateOf(repository.favorites()) }
     var requested by remember { mutableIntStateOf(0) }
+    var hidden by remember { mutableStateOf(repository.hiddenHere()) }
+    var hiddenByPhone by remember { mutableStateOf(repository.hiddenByPhone()) }
     // The service in detail, or LIST.
-    var shown by rememberSaveable { mutableIntStateOf(LIST) }
+    var shown by rememberSaveable { mutableIntStateOf(opened ?: LIST) }
     val list = rememberTransformingLazyColumnState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -49,6 +51,7 @@ fun HomoraApp() {
         connected = repository.connection() != null
         snapshot = repository.snapshot()
         chosen = repository.favorites()
+        hiddenByPhone = repository.hiddenByPhone()
         shown = LIST
         version++
         updateSurfaces(context)
@@ -60,7 +63,7 @@ fun HomoraApp() {
             // The connection may have been sent before this app was installed.
             Wearable.getDataClient(context).dataItems.addOnSuccessListener { items ->
                 var applied = false
-                items.forEach { if (applyPhoneConnection(context, it)) applied = true }
+                items.forEach { if (applyPhoneItem(context, it)) applied = true }
                 items.release()
                 if (applied) changed()
             }
@@ -101,6 +104,13 @@ fun HomoraApp() {
                             list = list,
                             onShow = { shown = it.id },
                             onRefresh = { requested++ },
+                            hidden = hidden,
+                            hiddenByPhone = hiddenByPhone,
+                            onHide = {
+                                repository.setHiddenHere(it)
+                                hidden = it
+                                updateSurfaces(context)
+                            },
                             onDisconnect = {
                                 repository.disconnect()
                                 changed()

@@ -1,4 +1,4 @@
-# ADR 0058: Native home-screen surfaces in the phone app
+# ADR 0058: Native home-screen and watch face surfaces in the device apps
 
 **Status:** Accepted
 
@@ -49,6 +49,15 @@ Two placed instances rendered the same data, and nothing in the library's surfac
 - **Discreet mode** is one preference of the phone that replaces names with numbers on the surfaces seen without opening
   the app.
 
+- **The watch face has four complications**: services offline (the earlier provider, under its class name), services
+  online, slow services and one favorite. They share the watch's cached read, one request at a time. A number is shown
+  only from a current answer, and the slow count only when the server reports slowness for every service.
+- **A favorite is chosen for each watch face slot** and kept by pairing. The phone sends its id of the pairing with the
+  connection, so a choice returns with its server; a connection typed on the watch gets an id of its own, forgotten with
+  it. A service no longer listed asks for a new choice.
+- **Names are hidden on the watch when either side asks.** The phone sends its discreet mode apart from the connection,
+  and the watch has its own switch, so neither can reveal what the other hid.
+
 ## Consequences
 
 - The app owns Android layouts, a setup activity and their strings in two languages, which `expo-widgets` generated
@@ -59,4 +68,8 @@ Two placed instances rendered the same data, and nothing in the library's surfac
 - Replacing a token resets the favorites and widget choices of that server.
 - The module depends on how Expo registers the background task, to run it. An SDK upgrade has to check the refresh
   button.
+- A phone app older than these sends no pairing id; the watch then makes one, and choices do not return after a change
+  of server.
+- A connection typed on the watch has no phone pairing, so "Open on phone" reads the service id against the server the
+  phone is using, as before.
 - iOS has no widgets yet.
