@@ -20,7 +20,7 @@ export type MonitoringService = Pick<
   url: string | null;
   /** The remote agent whose reports feed this monitor; Homora never probes it (ADR 0045). */
   agentSourceId?: string | null;
-  /** Probe marked as a connectivity reference (ADR 0056). Missing means no. */
+  /** Probe marked as a connectivity reference (ADR 0059). Missing means no. */
   connectivityReference?: boolean;
 };
 

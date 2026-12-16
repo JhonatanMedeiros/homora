@@ -1,4 +1,4 @@
-# ADR 0056: Hold alerts when Homora itself loses connectivity
+# ADR 0059: Hold alerts when Homora itself loses connectivity
 
 Status: accepted.
 

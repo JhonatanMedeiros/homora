@@ -73,7 +73,7 @@ export function createRestReader(db: DatabaseSync, measurement: Measurement) {
   };
 }
 
-/** Monitors the operator marked as connectivity references (ADR 0056). */
+/** Monitors the operator marked as connectivity references (ADR 0059). */
 function referenceIds(db: DatabaseSync) {
   const rows = syncDatabase(db)
     .select({ id: monitorTable.id })

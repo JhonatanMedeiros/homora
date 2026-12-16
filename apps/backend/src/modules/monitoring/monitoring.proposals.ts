@@ -29,7 +29,7 @@ export const probeChangeSchema = z.discriminatedUnion('op', [
 /**
  * Public visibility lives in its own proposal on purpose: `isPublic` stays out of ServiceInput and
  * ProbeInput so that creating or editing a monitor can never expose it as a side effect.
- * A connectivity reference stays out for the same reason (ADR 0056): an agent proposal cannot mark
+ * A connectivity reference stays out for the same reason (ADR 0059): an agent proposal cannot mark
  * or clear one, and an edit that omits the flag leaves it as it is.
  */
 export const publicVisibilityChangeSchema = z

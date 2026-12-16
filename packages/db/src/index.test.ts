@@ -4,7 +4,7 @@ import { createDatabase, getSqliteHandle, monitors, services } from './index.js'
 import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
 import { UNDO_INVENTORY } from './inventory-rollback.js';
 
-/** Undoes the connectivity reference column, the newest migration (ADR 0056). */
+/** Undoes the connectivity reference column, the newest migration (ADR 0059). */
 const UNDO_CONNECTIVITY = `ALTER TABLE monitors DROP COLUMN connectivity_reference;`;
 
 /** Undoes the operational memory tables and everything added after them. */
