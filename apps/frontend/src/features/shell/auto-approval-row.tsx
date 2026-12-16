@@ -6,7 +6,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 import { inbox, proposals } from '@homora/contracts';
 import { api, apiErrorText } from '@/lib/api-client';
-import { managedTitle } from '@/features/agents/agent-model';
+import { managedTitle } from '@/features/agents/identities/index';
 
 type AutoApprovedItem = {
   id: number;

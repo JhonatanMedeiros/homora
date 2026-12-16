@@ -1,5 +1,5 @@
 import { formatDateTime, t, type MessageKey } from '@/i18n';
-import { managedTitle, type Diff } from './agent-model';
+import { managedTitle, type Diff } from './identities/index';
 import { MaintenanceReview } from '@/features/monitoring/maintenance-review';
 import { RunbookProposalReview } from './runbook-proposal-review';
 import { InventoryProposalReview } from './inventory-proposal-review';

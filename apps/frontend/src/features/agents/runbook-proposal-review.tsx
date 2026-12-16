@@ -1,6 +1,6 @@
 import { ContentChanges } from '@/features/monitoring/knowledge/content-changes';
 import { t } from '@/i18n';
-import type { Diff } from './agent-model';
+import type { Diff } from './identities/index';
 
 type Content = Parameters<typeof ContentChanges>[0]['after'];
 type Proposed = { op?: string; runbookId?: number; content?: Content };

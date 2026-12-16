@@ -3,11 +3,11 @@ import { Check, X } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Kbd } from '@homora/ui/kbd';
 import { t } from '@/i18n';
-import { type Proposal } from './agent-model';
+import { type Proposal } from './identities/index';
 import { ApproveButton } from './approve-button';
-import { confirmCopy, DETAIL_FOOTER_CLASS, validity, type ReviewEntry } from './review-model';
-import { needsHold } from './proposal-risk';
-import { RiskLabel } from './risk-label';
+import { confirmCopy, DETAIL_FOOTER_CLASS, validity, type ReviewEntry } from './review/index';
+import { needsHold } from './proposal-cards/index';
+import { RiskLabel } from './proposal-cards/index';
 
 type BatchDetailProps = {
   entry: ReviewEntry;
