@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useResourceLinks } from '@/features/integrations/use-resource-links';
 import { useTags } from '@/features/catalog/use-tags';
-import { useCardWidgets } from '@/features/workspace/widgets/use-card-widgets';
+import { useCardWidgets } from '@/features/workspace/widgets/index';
 import { useMinWidth } from '@/hooks/use-min-width';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSearchParam } from '@/hooks/use-search-param';

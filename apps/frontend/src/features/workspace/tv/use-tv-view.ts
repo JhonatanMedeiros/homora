@@ -3,7 +3,7 @@ import { useNow } from '@/hooks/use-now';
 import { t } from '@/i18n';
 import { projectView, type Generic } from './profiles/index';
 import type { TvProfile } from './profiles/index';
-import type { ScreenProps } from './screens/screen-props';
+import type { ScreenProps } from './screens/index';
 import { STALE_MS } from './refresh';
 import { resolveSlides, type Skipped, type Slide } from './slides/index';
 import { useConnectionReadings } from './data/index';

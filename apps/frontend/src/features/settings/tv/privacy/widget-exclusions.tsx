@@ -1,8 +1,8 @@
 import { pageWidgets } from '@homora/contracts';
 import { Checkbox } from '@homora/ui/checkbox';
-import { allows } from '@/features/workspace/tv/profiles/index';
-import type { TvPrivacy } from '@/features/workspace/tv/profiles/index';
-import { widgetAccess } from '@/features/workspace/tv/profiles/index';
+import { allows } from '@/features/workspace/tv/index';
+import type { TvPrivacy } from '@/features/workspace/tv/index';
+import { widgetAccess } from '@/features/workspace/tv/index';
 import { useApiQuery } from '@/lib/server-state';
 import { getWidgetUI } from '@/lib/widget-ui';
 import { t, tOr } from '@/i18n/index';

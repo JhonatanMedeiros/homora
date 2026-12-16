@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { pageProfile } from '@/features/workspace/tv/profiles/index';
-import type { TvProfile } from '@/features/workspace/tv/profiles/index';
+import { pageProfile } from '@/features/workspace/tv/index';
+import type { TvProfile } from '@/features/workspace/tv/index';
 import {
   addProfile,
   isFull,
   replaceProfile,
   temporaryPrivacy,
-} from '@/features/workspace/tv/store';
-import { useSchedule } from '@/features/workspace/tv/scheduling/index';
-import { useTvStore } from '@/features/workspace/tv/use-tv-store';
+} from '@/features/workspace/tv/index';
+import { useSchedule } from '@/features/workspace/tv/index';
+import { useTvStore } from '@/features/workspace/tv/index';
 import { t } from '@/i18n';
 import { clearPresentedPage, presentedPage } from '@/lib/tv-route';
 

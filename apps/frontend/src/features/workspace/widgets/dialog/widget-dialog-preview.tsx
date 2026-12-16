@@ -1,5 +1,5 @@
 import type { getWidgetUI } from '@/lib/widget-ui';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { GenericPreview } from '../gallery/index';
 import type { WidgetDraft } from './page-widget-dialog';
 import { useWidgetMonitoring } from '../readings/index';

@@ -1,5 +1,5 @@
 import { Clock } from '@homora/widgets/clock/ui';
-import { WidgetHost } from '@/features/workspace/widgets/widget-host';
+import { WidgetHost } from '@/features/workspace/widgets/index';
 import type { useClockPreferences } from '@/hooks/use-clock-preferences';
 import { t } from '@/i18n/index';
 

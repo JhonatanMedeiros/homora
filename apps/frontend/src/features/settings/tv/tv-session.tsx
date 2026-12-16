@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profiles/index';
-import { TvPlayer } from '@/features/workspace/tv/tv-player';
-import type { TvScheduleNow } from '@/features/workspace/tv/scheduling/index';
+import type { ProfileChange, TvProfile } from '@/features/workspace/tv/index';
+import { TvPlayer } from '@/features/workspace/tv/index';
+import type { TvScheduleNow } from '@/features/workspace/tv/index';
 import { QuickStartWarning } from './privacy/index';
 import { TvSettingsDialog } from './tv-settings-dialog';
 

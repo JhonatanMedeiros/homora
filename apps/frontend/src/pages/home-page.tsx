@@ -5,7 +5,7 @@ import { HomeHeader } from './home-header';
 import { HomeSummary, HeartbeatLinksProvider } from '@/features/workspace/home/home-content';
 import { useDetailsSelection } from '@/features/workspace/home/use-details-selection';
 import { useHomeArea } from '@/features/workspace/use-home-area';
-import { summaryContent } from '@/features/workspace/summary/summary-content';
+import { summaryContent } from '@/features/workspace/summary/index';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
 import { useOnboarding } from '@/features/settings/onboarding/use-onboarding';
 import type { StatusFilter } from '@/features/workspace/filters/index';

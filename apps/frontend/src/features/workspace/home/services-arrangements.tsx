@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { ServicesSkeleton } from '@/components/skeletons';
-import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
+import { CardWidgets } from '@/features/workspace/widgets/index';
 import { ServiceUptime } from '@/features/monitoring/uptime/index';
 import { t } from '@/i18n';
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { PageWidgetDialog, type WidgetDraft } from './dialog/index';
 import { PageWidgetCard } from './page-widget-card';
 import {

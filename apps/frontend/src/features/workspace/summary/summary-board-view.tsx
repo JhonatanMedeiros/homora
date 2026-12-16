@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { toast } from 'sonner';
 import type { SummaryDesktopItem, SummaryPhoneItem } from '@homora/shared';
-import { ExpiredToggle } from '@/features/workspace/widgets/page-widgets';
-import type { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
+import { ExpiredToggle } from '@/features/workspace/widgets/index';
+import type { usePageWidgets } from '@/features/workspace/widgets/index';
 import {
   isUnchanged,
   lostSettings,

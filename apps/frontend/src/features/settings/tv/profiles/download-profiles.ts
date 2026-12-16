@@ -1,5 +1,5 @@
-import { exportProfiles } from '@/features/workspace/tv/profiles/index';
-import type { TvProfile } from '@/features/workspace/tv/profiles/index';
+import { exportProfiles } from '@/features/workspace/tv/index';
+import type { TvProfile } from '@/features/workspace/tv/index';
 
 export function downloadProfiles(profiles: TvProfile[], installationId: string) {
   const url = URL.createObjectURL(

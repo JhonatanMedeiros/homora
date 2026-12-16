@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { WidgetStatusFilterContext } from '../widgets/widget-status-filter';
+import { WidgetStatusFilterContext } from '../widgets/index';
 import type { StatusFilter } from '../filters/index';
-import { SummaryBoard } from '../summary/summary-board';
+import { SummaryBoard } from '../summary/index';
 
 /** The widget grid of the Summary; a status chosen in a widget filters the Services view. */
 export function HomeSummary({

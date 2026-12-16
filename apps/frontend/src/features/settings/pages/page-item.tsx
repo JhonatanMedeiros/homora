@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { PAGE_NAME_MAX } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n/index';
 
 /** One page of the Home: its name and groups, with the way to move, rename or delete it. */

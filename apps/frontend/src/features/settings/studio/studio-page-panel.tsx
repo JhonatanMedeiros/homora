@@ -3,7 +3,7 @@ import { Button } from '@homora/ui/button';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { t } from '@/i18n';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { themeLabel } from '../themes/catalog-entries';
 import { FIELD_LABELS, fieldText } from './page-fields';
 import type { Studio } from './use-studio';

@@ -10,7 +10,7 @@ import type { WidgetDraft } from './dialog/index';
 import type { PageWidget } from './readings/index';
 import type { Connection } from '@/features/integrations/connections/index';
 import type { CardWidgetState } from './use-card-widgets';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t, tOr } from '@/i18n';
 
 export function PageWidgetCard({

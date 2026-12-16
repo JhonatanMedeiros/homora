@@ -4,7 +4,7 @@ import { GroupSection } from '@/features/workspace/groups/group-section';
 import { OrganizeRow } from '@/features/workspace/organize/index';
 import { ServiceCard } from '@/features/workspace/cards/index';
 import { statusBucket } from '@/features/workspace/filters/index';
-import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
+import type { CardWidgetState } from '@/features/workspace/widgets/index';
 import type { CardResource } from '@/features/integrations/use-resource-links';
 import type { useServices } from '@/features/catalog/use-services';
 import type { HostLabel, Impact } from '@/features/topology/hosts';

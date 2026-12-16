@@ -3,7 +3,7 @@ import { Button } from '@homora/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@homora/ui/dialog';
 import { Input } from '@homora/ui/input';
 import { Label } from '@homora/ui/label';
-import { NAME_MAX } from '@/features/workspace/tv/profiles/index';
+import { NAME_MAX } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 
 type Props = {

@@ -5,10 +5,10 @@ import {
   removeEntry,
   updateEntry,
   addEntry,
-} from '@/features/workspace/tv/playback/index';
-import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profiles/index';
-import { entryTitle, skippedReason } from '@/features/workspace/tv/slides/index';
-import type { TvPresentation } from '@/features/workspace/tv/use-tv-view';
+} from '@/features/workspace/tv/index';
+import type { ProfileChange, TvProfile } from '@/features/workspace/tv/index';
+import { entryTitle, skippedReason } from '@/features/workspace/tv/index';
+import type { TvPresentation } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 import { AddScreen } from '../add-screen';
 import { EntryPreview } from './entry-preview';

@@ -1,8 +1,8 @@
-import { WidgetErrorBoundary } from '@/features/workspace/widgets/widget-error-boundary';
+import { WidgetErrorBoundary } from '@/features/workspace/widgets/index';
 import type { ReactNode } from 'react';
 import { HostImpactBanner } from '@/features/topology/host-impact-banner';
 import { OrganizePanel } from '@/features/workspace/organize/index';
-import { TopBar } from '@/features/workspace/widgets/top-bar/index';
+import { TopBar } from '@/features/workspace/widgets/index';
 import { OrganizeToggle, ServiceViewToolbar } from '@/features/workspace/service-view-toolbar';
 import type { ComponentProps } from 'react';
 import { t } from '@/i18n';

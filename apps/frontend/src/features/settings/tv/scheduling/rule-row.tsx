@@ -1,8 +1,8 @@
 import { Trash2 } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
-import type { TvProfile } from '@/features/workspace/tv/profiles/index';
-import type { TvRule } from '@/features/workspace/tv/scheduling/index';
+import type { TvProfile } from '@/features/workspace/tv/index';
+import type { TvRule } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 import { DayPicker } from './day-picker';
 import { TimeSpan } from './time-span';

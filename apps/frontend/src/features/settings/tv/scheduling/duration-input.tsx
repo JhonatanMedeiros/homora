@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Input } from '@homora/ui/input';
-import { clampSeconds } from '@/features/workspace/tv/playback/index';
-import { DURATION_MAX, DURATION_MIN } from '@/features/workspace/tv/profiles/index';
+import { clampSeconds } from '@/features/workspace/tv/index';
+import { DURATION_MAX, DURATION_MIN } from '@/features/workspace/tv/index';
 
 type Props = {
   id?: string;

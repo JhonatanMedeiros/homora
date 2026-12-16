@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from '@homora/ui/alert-dialog';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n/index';
 
 /** Asks before a page goes, and where its groups and widgets should move to. */

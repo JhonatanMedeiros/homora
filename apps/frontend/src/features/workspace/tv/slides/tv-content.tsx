@@ -1,8 +1,8 @@
 import { usePageAppearance } from '@/lib/page-appearance-scope';
 import { IncidentTakeover } from '../incident-views';
 import { NothingToShow, Waiting } from '../playback/index';
-import { RestScreen } from '../screens/rest-screen';
-import { TvScreen } from '../screens/tv-screen';
+import { RestScreen } from '../screens/index';
+import { TvScreen } from '../screens/index';
 import type { Change } from '../scheduling/index';
 import { slideTitle } from './slide-title';
 import { TvSlide } from './tv-slide';

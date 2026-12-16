@@ -1,6 +1,6 @@
 import { Button } from '@homora/ui/button';
-import { PRESET_IDS, type TvProfile } from '@/features/workspace/tv/profiles/index';
-import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
+import { PRESET_IDS, type TvProfile } from '@/features/workspace/tv/index';
+import type { TvStoreAccess } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 import { PresetCard } from './preset-card';
 import { ProfileTools } from './profile-tools';

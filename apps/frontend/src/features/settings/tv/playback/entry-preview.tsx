@@ -1,7 +1,7 @@
-import { skippedReason } from '@/features/workspace/tv/slides/index';
-import { TvScreen } from '@/features/workspace/tv/screens/tv-screen';
-import type { TvEntry } from '@/features/workspace/tv/profiles/index';
-import type { TvPresentation } from '@/features/workspace/tv/use-tv-view';
+import { skippedReason } from '@/features/workspace/tv/index';
+import { TvScreen } from '@/features/workspace/tv/index';
+import type { TvEntry } from '@/features/workspace/tv/index';
+import type { TvPresentation } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 
 /**

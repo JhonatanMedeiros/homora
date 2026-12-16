@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { integrations, type PageWidget } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 import { usePolling } from '@/hooks/use-polling';
-import { readPageWidgets } from '@/features/workspace/widgets/readings/index';
-import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
+import { readPageWidgets } from '@/features/workspace/widgets/index';
+import type { CardWidgetState } from '@/features/workspace/widgets/index';
 
 type Ready = CardWidgetState & { status: 'ready' };
 

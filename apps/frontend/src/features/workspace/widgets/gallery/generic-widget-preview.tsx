@@ -1,7 +1,7 @@
 import { WidgetErrorBoundary } from '../widget-error-boundary';
 import { WidgetHost } from '../widget-host';
 import { useWidgetMonitoring } from '../readings/index';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t, tOr } from '@/i18n/index';
 import type { WidgetUI } from '@homora/widgets/ui';
 

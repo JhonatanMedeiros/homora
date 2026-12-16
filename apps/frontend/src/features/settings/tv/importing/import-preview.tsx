@@ -1,7 +1,7 @@
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Label } from '@homora/ui/label';
 import { Switch } from '@homora/ui/switch';
-import type { Catalog, TvFile, Unbound } from '@/features/workspace/tv/profiles/index';
+import type { Catalog, TvFile, Unbound } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 
 export type ImportChoices = {

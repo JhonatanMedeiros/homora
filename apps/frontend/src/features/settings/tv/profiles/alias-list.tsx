@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
 import { Input } from '@homora/ui/input';
-import { NAME_MAX, type Ref, type TvPrivacy } from '@/features/workspace/tv/profiles/index';
+import { NAME_MAX, type Ref, type TvPrivacy } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 
 type Alias = TvPrivacy['aliases'][number];

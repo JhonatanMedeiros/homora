@@ -1,9 +1,9 @@
 import type { PageWidget } from '@homora/contracts';
-import { CardWidgets } from '@/features/workspace/widgets/card-widgets';
-import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
-import { useWidgetMonitoring } from '@/features/workspace/widgets/readings/index';
-import { WidgetErrorBoundary } from '@/features/workspace/widgets/widget-error-boundary';
-import { WidgetHost } from '@/features/workspace/widgets/widget-host';
+import { CardWidgets } from '@/features/workspace/widgets/index';
+import type { CardWidgetState } from '@/features/workspace/widgets/index';
+import { useWidgetMonitoring } from '@/features/workspace/widgets/index';
+import { WidgetErrorBoundary } from '@/features/workspace/widgets/index';
+import { WidgetHost } from '@/features/workspace/widgets/index';
 import { useNow } from '@/hooks/use-now';
 import { getWidgetUI } from '@/lib/widget-ui';
 import { tOr } from '@/i18n';

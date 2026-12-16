@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@homora/ui/dialog';
-import { newId } from '@/features/workspace/tv/ids';
+import { newId } from '@/features/workspace/tv/index';
 import {
   conflicts,
   nextChange,
@@ -15,8 +15,8 @@ import {
   RULES_MAX,
   type RuleKind,
   type TvRule,
-} from '@/features/workspace/tv/scheduling/index';
-import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
+} from '@/features/workspace/tv/index';
+import type { TvStoreAccess } from '@/features/workspace/tv/index';
 import { useNow } from '@/hooks/use-now';
 import { formatShortDateTime, t } from '@/i18n/index';
 import { RuleRow } from './rule-row';

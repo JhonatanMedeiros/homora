@@ -6,7 +6,7 @@ import type {
   UptimeSummary,
 } from '@homora/shared';
 import type { CardResource } from '@/features/integrations/use-resource-links';
-import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
+import type { CardWidgetState } from '@/features/workspace/widgets/index';
 import type { HostLabel, Impact } from '@/features/topology/hosts';
 import type { ServiceStatus } from '@/lib/services';
 import type { StatusView } from '@/lib/status-text';

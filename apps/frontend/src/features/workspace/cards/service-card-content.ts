@@ -1,2 +1,2 @@
-export { CardWidgets } from '../widgets/card-widgets';
+export { CardWidgets } from '../widgets/index';
 export { HeartbeatCardIndicator } from '../health/index';

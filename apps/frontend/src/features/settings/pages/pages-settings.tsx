@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import { useState, type FormEvent } from 'react';
 import { MAX_PAGES } from '@homora/shared';
 import { FormError } from '@/components/form-error';
-import { usePages, type PageRow } from '@/features/workspace/home-pages/use-pages';
+import { usePages, type PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n/index';
 import { SettingsGroup } from '@/components/setting-row';
 import { AddPageForm } from './add-page-form';

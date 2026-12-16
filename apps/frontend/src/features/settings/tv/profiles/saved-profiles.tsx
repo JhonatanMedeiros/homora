@@ -6,9 +6,9 @@ import {
   PROFILES_MAX,
   renameProfile,
   resetProfile,
-} from '@/features/workspace/tv/store';
-import type { TvProfile } from '@/features/workspace/tv/profiles/index';
-import type { TvStoreAccess } from '@/features/workspace/tv/use-tv-store';
+} from '@/features/workspace/tv/index';
+import type { TvProfile } from '@/features/workspace/tv/index';
+import type { TvStoreAccess } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
 import { ConfirmDialog } from '../confirm-dialog';
 import { downloadProfiles } from './download-profiles';

@@ -3,7 +3,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import type { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
+import type { usePageWidgets } from '@/features/workspace/widgets/index';
 import { TOOLBAR_BUTTON } from './summary-toolbar';
 
 /** Starts editing the arrangement of the page. */

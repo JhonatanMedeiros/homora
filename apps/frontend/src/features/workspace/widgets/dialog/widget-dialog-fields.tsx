@@ -6,7 +6,7 @@ import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import type { Connection } from '@/features/integrations/connections/index';
-import type { PageRow } from '@/features/workspace/home-pages/use-pages';
+import type { PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n/index';
 import type { WidgetDraft } from './page-widget-dialog';
 

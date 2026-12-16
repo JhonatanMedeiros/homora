@@ -1,4 +1,4 @@
-import { usePageWidgets } from '@/features/workspace/widgets/use-page-widgets';
+import { usePageWidgets } from '@/features/workspace/widgets/index';
 import { useEffect } from 'react';
 import { deriveHealth } from '@/features/workspace/health/index';
 import { defaultSelection, detailsFor } from '@/features/workspace/home/details-props';

@@ -1,5 +1,5 @@
 import { Checkbox } from '@homora/ui/checkbox';
-import type { Ref } from '@/features/workspace/tv/profiles/index';
+import type { Ref } from '@/features/workspace/tv/index';
 
 type Props = {
   legend: string;

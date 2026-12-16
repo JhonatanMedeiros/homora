@@ -1,5 +1,5 @@
 import type { PageWidget } from '@homora/contracts';
-import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
+import type { CardWidgetState } from '@/features/workspace/widgets/index';
 import type { TvHost } from '../data/index';
 import type { TvView } from '../profiles/index';
 import type { TvProfile } from '../profiles/index';
