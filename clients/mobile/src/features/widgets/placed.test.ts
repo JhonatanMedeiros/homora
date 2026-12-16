@@ -23,6 +23,14 @@ test('says when the choice no longer exists', () => {
   assert.equal(text({ scope: 'service', id: 9 }, 'single'), 'Choose again');
 });
 
+const unread = (scope: string) =>
+  selectionText({ id: 1, kind: 'single', selection: { scope, id: 9 } }, null, t);
+
+test('does not call a choice gone when there is nothing to look it up in', () => {
+  assert.equal(unread('service'), 'A chosen service');
+  assert.equal(unread('group'), 'A group');
+});
+
 test('lists the widgets the app knows, in the order they were placed', () => {
   const placed = readPlaced(
     JSON.stringify([

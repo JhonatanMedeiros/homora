@@ -33,10 +33,13 @@ export function selectionText(
   if (selection?.scope === 'services')
     return t('widgetChosen', { count: selection.ids?.length ?? 0 });
   if (selection?.scope === 'group') {
+    // Without a status the choice cannot be looked up, which says nothing about whether it holds.
+    if (!status) return t('widgetSomeGroup');
     const group = status?.groups.find((item) => item.id === selection.id);
     return group ? t('widgetGroup', { name: group.name }) : t('widgetInvalid');
   }
   if (selection?.scope === 'service') {
+    if (!status) return t('widgetSomeService');
     const service = status?.services.find((item) => item.id === selection.id);
     return service ? service.name : t('widgetInvalid');
   }
