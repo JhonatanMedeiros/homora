@@ -5,7 +5,7 @@ import { t } from '@/i18n/index';
 import { PresetCard } from './preset-card';
 import { ProfileTools } from './profile-tools';
 import { SavedProfiles } from './saved-profiles';
-import { TrustedWarning } from '../privacy/index';
+import { TrustedWarning } from '../trusted-warning';
 
 type Props = {
   access: TvStoreAccess;
