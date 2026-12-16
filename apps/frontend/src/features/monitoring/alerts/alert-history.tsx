@@ -1,12 +1,13 @@
-import { alertDecisions, alertDelivery, alertFollowUps, alertGroups } from '@homora/contracts';
+import { alertDelivery, alertFollowUps, alertGroups } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
-import { DecisionRow } from './decision-row';
 import { DeliveryRow } from './delivery-row';
 import { FollowUpRow } from './follow-up-row';
 import { GroupRow } from './group-row';
 import { HistoryFrame } from './history-frame';
 import { useHistoryCursor } from './use-history-cursor';
+
+export { DecisionHistory } from './decision-history';
 
 export function DeliveryHistory() {
   const cursor = useHistoryCursor();
@@ -36,25 +37,6 @@ export function DeliveryHistory() {
         ))}
       </HistoryFrame>
     </div>
-  );
-}
-
-export function DecisionHistory() {
-  const cursor = useHistoryCursor();
-  const query = useApiQuery(alertDecisions.list, { query: { limit: 20, before: cursor.before } });
-  return (
-    <HistoryFrame
-      cursor={cursor}
-      pending={query.isPending}
-      error={query.isError}
-      retry={() => void query.refetch()}
-      next={query.data?.nextBefore ?? null}
-      empty="alertCenter.noDecisions"
-    >
-      {(query.data?.items ?? []).map((entry) => (
-        <DecisionRow key={entry.id} entry={entry} />
-      ))}
-    </HistoryFrame>
   );
 }
 

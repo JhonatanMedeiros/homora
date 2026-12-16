@@ -150,7 +150,7 @@ group opens Services with that filter. The view counts also include probes, and 
 screens Services shows the views as chips (or inside **Options** on a phone). Counts are live. **Degraded** means online
 but slower than the limit you set (see [Services and monitoring](services-and-monitoring.md#alerts-and-states)). The
 page and the filters (view, favorites, host and tag) are part of the address, so a bookmark or a shared link opens
-the same cards, and they stay chosen while you move between Home and Services.
+the same cards, and they stay chosen while you move between Home and Services. On Services, the **Filters** menu groups status, group, tag and favorites in one searchable popover with removable active chips and **Clear all**. When you return to Home after an hour or more away and open incidents, active or finished maintenance, or pending agent proposals need a look, a dismissible **While you were away** card summarizes them with direct actions.
 
 ## Alerts bell
 
