@@ -57,7 +57,7 @@ it('omits zero-valued optional metrics', () => {
 
 it('renders the existing widget data for every built-in integration', async () => {
   const { integrationDefinitions } = await import('@homora/integrations');
-  const { widgetStats } = await import('../connections/connection-model');
+  const { widgetStats } = await import('./connections/connection-model');
   const data: Record<string, unknown> = {
     jellyfin: { name: 'Server', version: '10.10.3' },
     'home-assistant': { entityId: 'sensor.temperature', state: '21.5', lastUpdated: '2026-01-01' },
