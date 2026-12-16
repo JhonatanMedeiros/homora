@@ -207,6 +207,7 @@ export function useServicesBase({
     groups,
     statusCounts,
     impacts,
+    hostPaths: pageModel.hostPaths,
     offline,
   };
 }

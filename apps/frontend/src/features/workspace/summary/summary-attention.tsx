@@ -39,6 +39,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
           quiet={downNow.filter((service) => quietNow(service.id))}
           incidents={sources.overview?.open}
           impacts={area.model.impacts}
+          hostPaths={area.model.hostPaths}
           onOpen={(service) => openEntry(service.id)}
           onAcknowledge={(members, minutes) => void area.actions.acknowledge(members, minutes)}
           onShowAgain={(members) => void sources.attention.clear(members.map((item) => item.id))}

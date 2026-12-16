@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { useEffect, useId, useState, useRef } from 'react';
 import type { Maintenance, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
@@ -115,9 +116,9 @@ export function MaintenanceReview({
             {(['scope', 'window', 'after'] as const).map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <Checkbox id={`${prefix}-${item}`} />
-                <label htmlFor={`${prefix}-${item}`} className="text-sm">
+                <Label htmlFor={`${prefix}-${item}`} className="text-sm">
                   {t(`maintenanceReview.check.${item}`)}
-                </label>
+                </Label>
               </li>
             ))}
           </ul>

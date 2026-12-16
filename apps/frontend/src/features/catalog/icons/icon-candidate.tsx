@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import type { IconCandidate } from '@homora/shared';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Input } from '@homora/ui/input';
@@ -21,7 +22,7 @@ export function IconCandidateRow({
   const id = `icon-candidate-${candidate.key}`;
   return (
     <li className="flex items-start gap-3 rounded-md border p-2">
-      <label className="grid size-10 shrink-0 cursor-pointer place-items-center pointer-coarse:size-11">
+      <Label className="grid size-10 shrink-0 cursor-pointer place-items-center pointer-coarse:size-11">
         <Checkbox
           id={id}
           checked={choice.chosen}
@@ -29,7 +30,7 @@ export function IconCandidateRow({
           aria-label={t('iconLibrary.choose', { name: candidate.name })}
           onCheckedChange={(checked) => onChange({ ...choice, chosen: checked === true })}
         />
-      </label>
+      </Label>
       {/* A mid tone, so very dark and very light pictures can both be judged. */}
       <span className="grid size-10 shrink-0 place-items-center rounded-md bg-muted-foreground/40">
         {candidate.preview && (

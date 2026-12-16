@@ -1,3 +1,4 @@
+import { Input } from '@homora/ui/input';
 import { useState } from 'react';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -36,7 +37,7 @@ export function OtpInput({ id, value, onChange, onComplete, length = 6, disabled
           </span>
         ))}
       </div>
-      <input
+      <Input
         id={id}
         autoFocus
         required

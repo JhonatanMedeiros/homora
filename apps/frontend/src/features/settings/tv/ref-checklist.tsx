@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
 import type { Ref } from '@/features/workspace/tv/index';
 
@@ -23,13 +24,13 @@ export function RefChecklist({ legend, options, selected, onChange }: Props) {
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-lg border p-2">
         {options.map((option) => (
-          <label key={option.id} className="flex items-center gap-2 text-sm">
+          <Label key={option.id} className="flex items-center gap-2 text-sm">
             <Checkbox
               checked={checked(option)}
               onCheckedChange={(on) => toggle(option, on === true)}
             />
             <span className="min-w-0 truncate">{option.name}</span>
-          </label>
+          </Label>
         ))}
       </div>
     </fieldset>

@@ -1,16 +1,11 @@
 import { type ReactNode } from 'react';
-import {
-  type Incident,
-  type LatencySeries,
-  type ServiceInsights,
-  type UptimeRange,
-} from '@homora/shared';
+import { type ServiceInsights } from '@homora/shared';
 import { LoadingRegion } from '@/components/skeletons';
 import { Skeleton } from '@homora/ui/skeleton';
-import { formatNumber, formatTime, t } from '@/i18n/index';
-import { CHART, heatDays, latencyGeometry } from './detail-view';
+import { t } from '@/i18n/index';
+import { heatDays } from './detail-view';
 import { cn } from '@homora/ui/lib/utils';
-import { pct, shortDate, HEAT_CLASS } from '@/features/monitoring/service-details/detail-format';
+import { pct, HEAT_CLASS } from './detail-format';
 
 export function Panel({
   title,
@@ -68,103 +63,6 @@ export function Kpi({
       >
         {note}
       </dd>
-    </div>
-  );
-}
-
-export function LatencyChart({
-  series,
-  incidents,
-  limit,
-  now,
-  range,
-}: {
-  series: LatencySeries;
-  incidents: Incident[];
-  limit: number | null;
-  now: number;
-  range: UptimeRange;
-}) {
-  const geometry = latencyGeometry(series, incidents, limit, now);
-  const { width, height, left } = CHART;
-  const withDate = range !== '24h';
-  return (
-    <div className="overflow-x-auto">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="block h-auto w-full min-w-[640px]"
-        role="img"
-        aria-label={t('detail.latency.chart', { range: t(`uptime.range.${range}`) })}
-      >
-        <g className="stroke-border" strokeWidth="1">
-          {geometry.ticks.map((tick) => (
-            <line key={tick.ms} x1={left} x2={width} y1={tick.y} y2={tick.y} />
-          ))}
-        </g>
-        <g className="fill-muted-foreground font-mono text-[11px]">
-          {geometry.ticks.map((tick) => (
-            <text key={tick.ms} x="0" y={tick.y + 4}>
-              {tick.ms === 0 ? `0 ms` : formatNumber(Math.round(tick.ms))}
-            </text>
-          ))}
-          {geometry.axis.map((tick, index) => (
-            <text
-              key={tick.x}
-              x={tick.x}
-              y={height - 8}
-              textAnchor={
-                index === 0 ? 'start' : index === geometry.axis.length - 1 ? 'end' : 'middle'
-              }
-            >
-              {withDate ? shortDate(tick.at) : formatTime(tick.at)}
-            </text>
-          ))}
-        </g>
-        {geometry.incidents.map((item) => (
-          <rect
-            key={item.x}
-            x={item.x}
-            y={CHART.top}
-            width={item.width}
-            height={CHART.bottom - CHART.top}
-            className="fill-destructive"
-            opacity=".18"
-          />
-        ))}
-        {geometry.thresholdY !== null && (
-          <line
-            x1={left}
-            x2={width}
-            y1={geometry.thresholdY}
-            y2={geometry.thresholdY}
-            className="stroke-warning"
-            strokeWidth="1.5"
-            strokeDasharray="5 5"
-          />
-        )}
-        {geometry.p95.map((d) => (
-          <path
-            key={d}
-            d={d}
-            fill="none"
-            className="stroke-info"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        ))}
-        {geometry.p50.map((d) => (
-          <path
-            key={d}
-            d={d}
-            fill="none"
-            className="stroke-primary"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        ))}
-      </svg>
     </div>
   );
 }

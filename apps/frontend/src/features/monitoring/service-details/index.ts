@@ -1,6 +1,7 @@
 export * from './detail-format';
 export * from './detail-parts';
 export * from './detail-view';
+export * from './latency-range-chart';
 export * from './service-detail-body';
 export * from './service-detail-checks';
 export * from './service-detail-dialogs';

@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { normalizeTag, TAG_MAX_LENGTH, TAGS_MAX_PER_SERVICE } from '@homora/shared';
 import { X } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
@@ -42,14 +43,15 @@ export function TagInput({ id, value, onChange }: Props) {
             <li key={tag}>
               <Badge variant="secondary" className="gap-1 pr-1">
                 {tag}
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   aria-label={t('form.tagRemove', { tag })}
-                  className="grid size-4 place-items-center rounded-sm hover:bg-foreground/10 pointer-coarse:size-6"
+                  className="h-auto p-0 whitespace-normal font-normal grid size-4 place-items-center rounded-sm hover:bg-foreground/10 pointer-coarse:size-6"
                   onClick={() => onChange(value.filter((item) => item !== tag))}
                 >
                   <X className="size-3" aria-hidden="true" />
-                </button>
+                </Button>
               </Badge>
             </li>
           ))}

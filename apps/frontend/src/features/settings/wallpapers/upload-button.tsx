@@ -1,3 +1,4 @@
+import { Input } from '@homora/ui/input';
 import { useRef } from 'react';
 import { Upload } from 'lucide-react';
 import { Button } from '@homora/ui/button';
@@ -16,7 +17,7 @@ export function UploadButton({
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <input
+      <Input
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp"

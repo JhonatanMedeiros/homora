@@ -62,7 +62,8 @@ export function HomeRail({
           {t('rail.groups')}
         </h2>
         {groups.map((group) => (
-          <button
+          <Button
+            variant="ghost"
             key={group.name}
             type="button"
             onClick={() =>
@@ -70,11 +71,15 @@ export function HomeRail({
                 .find((section) => section.dataset.group === group.name)
                 ?.scrollIntoView?.({ block: 'start' })
             }
-            className={cn(ITEM, 'text-muted-foreground')}
+            className={cn(
+              'h-auto p-0 whitespace-normal font-normal',
+              ITEM,
+              'text-muted-foreground',
+            )}
           >
             <span className="truncate">{group.name}</span>
             <span className="font-mono text-xs tabular-nums">{group.total}</span>
-          </button>
+          </Button>
         ))}
       </nav>
     );
@@ -85,12 +90,14 @@ export function HomeRail({
         {STATUS_FILTERS.map((filter) => {
           const on = statusFilter === filter;
           return (
-            <button
+            <Button
+              variant="ghost"
               key={filter}
               type="button"
               aria-pressed={on}
               onClick={() => onStatusFilter(filter)}
               className={cn(
+                'h-auto p-0 whitespace-normal font-normal',
                 ITEM,
                 on ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
               )}
@@ -109,7 +116,7 @@ export function HomeRail({
                 {t(`filter.status.${filter}`)}
               </span>
               <span className="font-mono text-xs tabular-nums">{counts[filter]}</span>
-            </button>
+            </Button>
           );
         })}
         {probes && probes.items.length > 0 && (
@@ -120,11 +127,13 @@ export function HomeRail({
           </p>
         )}
         {(favorites.count > 0 || favorites.active) && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-pressed={favorites.active}
             onClick={favorites.onToggle}
             className={cn(
+              'h-auto p-0 whitespace-normal font-normal',
               ITEM,
               favorites.active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
             )}
@@ -134,7 +143,7 @@ export function HomeRail({
               {t('rail.favorites')}
             </span>
             <span className="font-mono text-xs tabular-nums">{favorites.count}</span>
-          </button>
+          </Button>
         )}
       </section>
       {groups.length > 1 && (
@@ -146,12 +155,14 @@ export function HomeRail({
             const name = group?.name ?? null;
             const on = selectedGroup === name;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={name ?? '__all__'}
                 type="button"
                 aria-pressed={on}
                 onClick={() => onSelectGroup(name)}
                 className={cn(
+                  'h-auto p-0 whitespace-normal font-normal',
                   ITEM,
                   on ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
                 )}
@@ -167,7 +178,7 @@ export function HomeRail({
                   )}
                   {group ? group.total : groups.reduce((sum, item) => sum + item.total, 0)}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </section>

@@ -1,3 +1,5 @@
+import { Disclosure } from '@homora/ui/disclosure';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@homora/ui/table';
 import type { ResponseOf } from '@homora/contracts';
 import { capacity } from '@homora/contracts';
 import { formatDateTime, getLocale, t } from '@/i18n/index';
@@ -79,31 +81,30 @@ function CapacityPlot({ runs, policy, max }: { runs: string[][]; policy: Policy;
 function CapacityTable({ buckets }: { buckets: Bucket[] }) {
   const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
   return (
-    <details>
-      <summary className="cursor-pointer py-3 text-sm">{t('capacitySettings.table')}</summary>
+    <Disclosure label={t('capacitySettings.table')}>
       <div className="max-h-64 overflow-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              <th>{t('capacitySettings.time')}</th>
-              <th>{t('capacitySettings.usage')}</th>
-              <th>{t('capacitySettings.coverage')}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="w-full text-left text-sm">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('capacitySettings.time')}</TableHead>
+              <TableHead>{t('capacitySettings.usage')}</TableHead>
+              <TableHead>{t('capacitySettings.coverage')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {buckets.map((b) => (
-              <tr key={b.at}>
-                <td>{formatDateTime(b.at)}</td>
-                <td>{number.format((b.usedSum / b.totalSum) * 100)}%</td>
-                <td>
+              <TableRow key={b.at}>
+                <TableCell>{formatDateTime(b.at)}</TableCell>
+                <TableCell>{number.format((b.usedSum / b.totalSum) * 100)}%</TableCell>
+                <TableCell>
                   {b.count}/{b.expected}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
-    </details>
+    </Disclosure>
   );
 }
 export function CapacityChart({ buckets, from, span, interval, policy, truncated }: ChartProps) {

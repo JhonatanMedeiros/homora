@@ -1,3 +1,4 @@
+import { Disclosure } from '@homora/ui/disclosure';
 import { useState, type FormEvent } from 'react';
 import { capacity, probes, services, type ResponseOf } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
@@ -111,13 +112,9 @@ function SuppressedEvents({ id }: { id: string }) {
 }
 
 export function CapacitySuppressedEvents({ id }: { id: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer py-3 text-sm font-medium">
-        {t('capacitySettings.suppressedEvents')}
-      </summary>
-      {open && <SuppressedEvents id={id} />}
-    </details>
+    <Disclosure label={t('capacitySettings.suppressedEvents')}>
+      <SuppressedEvents id={id} />
+    </Disclosure>
   );
 }

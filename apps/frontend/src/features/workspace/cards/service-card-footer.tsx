@@ -1,3 +1,5 @@
+import { Button } from '@homora/ui/button';
+import { t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 import { ServiceLinksMenu } from '@/components/service-links-menu';
 import { StatusLight } from '@/components/status-light';
@@ -23,5 +25,36 @@ export function ServiceTileFooter({
         <StatusMeta tag={view.tag} meta={view.meta} title={view.title} />
       </div>
     </div>
+  );
+}
+
+export function ServiceTileTags({
+  tags,
+  onTag,
+}: {
+  tags: NonNullable<ServiceCardLayoutProps['tags']>;
+  onTag: ServiceCardLayoutProps['onTag'];
+}) {
+  return (
+    <ul aria-label={t('form.tags')} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+      {tags.map((tag) => (
+        <li key={tag}>
+          {onTag ? (
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => onTag(tag)}
+              className="h-auto p-0 whitespace-normal font-normal rounded-full border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground pointer-coarse:py-1.5"
+            >
+              {tag}
+            </Button>
+          ) : (
+            <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+              {tag}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

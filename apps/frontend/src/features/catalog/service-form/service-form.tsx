@@ -7,9 +7,8 @@ import type { FormMonitoring } from './service-form-monitoring';
 import type { FormLinks } from './service-form-links';
 import { ServiceFormFooter } from './service-form-footer';
 import { ServiceFormSections } from './service-form-sections';
-import { ServiceIdentityFields } from './service-identity-fields';
+import { ServiceIconButton, ServiceIdentityFields } from './service-identity-fields';
 import type { Section } from './service-form-summary';
-import { ServiceIcon } from '@/components/service-icon';
 import { DependencyPicker } from '@/features/topology/dependency-picker';
 import type { HostConnection, HostInventories } from '@/features/topology/hosts';
 import { t } from '@/i18n/index';
@@ -112,14 +111,7 @@ export function ServiceForm({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-4">
         <div className="flex items-start gap-4">
-          <button
-            type="button"
-            onClick={changeIcon}
-            aria-label={t('form.changeIcon')}
-            className="hidden size-14 shrink-0 place-items-center rounded-xl border bg-secondary text-xl font-semibold transition-colors outline-none hover:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:grid"
-          >
-            <ServiceIcon icon={value.icon} name={value.name || '?'} />
-          </button>
+          <ServiceIconButton icon={value.icon} name={value.name} onClick={changeIcon} />
           <ServiceIdentityFields
             value={value}
             set={set}

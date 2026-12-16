@@ -70,9 +70,9 @@ it('lists attention first and stopped containers apart, in Portuguese too', () =
   );
   expect(screen.getByText('Precisam de atenção (1)')).toBeTruthy();
   expect(screen.getByText('Em execução · Healthcheck falhando')).toBeTruthy();
-  expect(screen.getByText('Parados e pausados (1)').closest('details')?.textContent).toContain(
-    'job',
-  );
+  expect(screen.queryByText('job')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Parados e pausados (1)' }));
+  expect(screen.getByText('job')).toBeTruthy();
 });
 
 it.each([

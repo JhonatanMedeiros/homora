@@ -1,3 +1,4 @@
+import { Disclosure } from '@homora/ui/disclosure';
 import { runbooks } from '@homora/contracts';
 import { formatShortDateTime, t } from '@/i18n/index';
 import { useApiQuery } from '@/lib/server-state';
@@ -18,14 +19,13 @@ export function RunbookHistory({ runbookId }: { runbookId: number }) {
       <ul className="flex flex-col divide-y">
         {revisions.map((entry, index) => (
           <li key={entry.revision} className="py-2">
-            <details>
-              <summary className="cursor-pointer text-sm pointer-coarse:py-3">
-                {t('knowledge.history.entry', {
-                  revision: entry.revision,
-                  author: authorName(entry.author),
-                  time: formatShortDateTime(entry.createdAt),
-                })}
-              </summary>
+            <Disclosure
+              label={t('knowledge.history.entry', {
+                revision: entry.revision,
+                author: authorName(entry.author),
+                time: formatShortDateTime(entry.createdAt),
+              })}
+            >
               <div className="flex flex-col gap-2 pt-2">
                 {entry.sourceResolutionId !== null && (
                   <KnowledgeLink
@@ -40,7 +40,7 @@ export function RunbookHistory({ runbookId }: { runbookId: number }) {
                   after={entry.content}
                 />
               </div>
-            </details>
+            </Disclosure>
           </li>
         ))}
       </ul>

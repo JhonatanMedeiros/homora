@@ -1,3 +1,4 @@
+import { Button } from '@homora/ui/button';
 import { t } from '@/i18n/index';
 import { STATUS_FILTERS, type StatusFilter as Filter } from '@/features/workspace/filters/index';
 import { cn } from '@homora/ui/lib/utils';
@@ -34,12 +35,14 @@ export function StatusFilter({ selected, counts, onSelect }: Props) {
         const on = selected === filter;
         const empty = counts[filter] === 0 && filter !== 'all';
         return (
-          <button
+          <Button
+            variant="ghost"
             key={filter}
             type="button"
             aria-pressed={on}
             onClick={() => onSelect(filter)}
             className={cn(
+              'h-auto p-0 whitespace-normal font-normal',
               'inline-flex flex-1 shrink-0 items-center justify-center gap-1 rounded-md px-1 py-1 text-xs font-medium sm:flex-none sm:gap-1.5 sm:px-2.5 sm:text-sm whitespace-nowrap transition-colors outline-none pointer-coarse:min-h-10 focus-visible:ring-2 focus-visible:ring-ring',
               on
                 ? 'bg-background text-foreground shadow-sm ring-1 ring-border'
@@ -59,7 +62,7 @@ export function StatusFilter({ selected, counts, onSelect }: Props) {
             >
               {counts[filter]}
             </small>
-          </button>
+          </Button>
         );
       })}
     </div>

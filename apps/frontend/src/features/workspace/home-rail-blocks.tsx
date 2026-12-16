@@ -1,10 +1,11 @@
+import { Button } from '@homora/ui/button';
 import { PROBE_DOT } from './probes/index';
 import { HostAddress } from '@/components/host-address';
 import type { HostRailItem } from '@/features/topology/hosts';
 import type { LightState } from '@/lib/services';
 import type { CheckType } from '@homora/shared';
 import { cn } from '@homora/ui/lib/utils';
-import { t } from '@/i18n';
+import { t } from '@/i18n/index';
 
 export type RailProbe = {
   id: number;
@@ -63,11 +64,12 @@ export function HostsBlock({
     <section aria-label={t('rail.hosts')} className="flex flex-col gap-0.5">
       <h2 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{t('rail.hosts')}</h2>
       {items.map((item) => (
-        <button
+        <Button
+          variant="ghost"
           key={item.key}
           type="button"
           onClick={() => onSelect(item)}
-          className={cn(ITEM, 'text-muted-foreground')}
+          className={cn('h-auto p-0 whitespace-normal font-normal', ITEM, 'text-muted-foreground')}
         >
           <span className="flex min-w-0 items-center gap-2">
             <span
@@ -94,7 +96,7 @@ export function HostsBlock({
             )}
             {item.total}
           </span>
-        </button>
+        </Button>
       ))}
     </section>
   );
@@ -112,10 +114,12 @@ function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
   const { title, detail, isHost } = splitProbeName(probe);
   const bad = probe.state === 'unavailable';
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       onClick={onOpen}
       className={cn(
+        'h-auto p-0 whitespace-normal font-normal',
         ITEM,
         'justify-start gap-2.5 py-2',
         bad ? 'bg-destructive/10 ring-1 ring-destructive/30' : 'text-muted-foreground',
@@ -144,7 +148,7 @@ function ProbeRow({ probe, onOpen }: { probe: RailProbe; onOpen: () => void }) {
         {probe.meta ?? probe.label}
         {probe.meta && <span className="sr-only"> {probe.label}</span>}
       </span>
-    </button>
+    </Button>
   );
 }
 

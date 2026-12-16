@@ -6,6 +6,7 @@ import { ProbableCauses } from '@/features/monitoring/failure-analysis/index';
 import type { Health } from '@/features/workspace/health/health';
 import type { HealthSources } from '@/features/workspace/health/use-health-sources';
 import type { Impact } from '@/features/topology/hosts';
+import type { HostPath } from '@/features/topology/host-paths';
 import type { useServices } from '@/features/catalog/use-services';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   sources: HealthSources;
   health: Health;
   impacts: Map<number, Impact>;
+  hostPaths: Map<number, HostPath>;
   range: UptimeRange;
   onService: (id: number) => void;
   onProbes: () => void;
@@ -26,6 +28,7 @@ export function HealthPill({
   sources,
   health,
   impacts,
+  hostPaths,
   range,
   onService,
   onProbes,
@@ -56,6 +59,7 @@ export function HealthPill({
                   quiet={downNow.filter((service) => quietNow(service.id))}
                   incidents={sources.overview?.open}
                   impacts={impacts}
+                  hostPaths={hostPaths}
                   onOpen={(service) => {
                     close();
                     if (probeIds.has(service.id)) onProbes();

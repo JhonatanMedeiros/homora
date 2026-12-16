@@ -1,3 +1,4 @@
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@homora/ui/table';
 import { useEffect, useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
@@ -79,37 +80,37 @@ export function CalendarView({ config }: { config: CalendarConfig }) {
           <ChevronRight />
         </Button>
       </div>
-      <table
+      <Table
         aria-label={monthLabel}
         className="w-full table-fixed text-center text-sm tabular-nums"
       >
-        <thead>
-          <tr>
+        <TableHeader>
+          <TableRow className="border-0 hover:bg-transparent">
             {Array.from({ length: 7 }, (_, i) => {
               const date = new Date(Date.UTC(2023, 0, 1 + ((first + i) % 7)));
               return (
-                <th
+                <TableHead
                   key={i}
                   scope="col"
-                  className="py-1 font-normal text-muted-foreground"
+                  className="h-auto p-0 py-1 text-center font-normal text-muted-foreground"
                   title={new Intl.DateTimeFormat(locale, {
                     weekday: 'long',
                     timeZone: 'UTC',
                   }).format(date)}
                 >
                   {weekday.format(date)}
-                </th>
+                </TableHead>
               );
             })}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {Array.from({ length: days.length / 7 }, (_, week) => (
-            <tr key={week}>
+            <TableRow key={week} className="border-0 hover:bg-transparent">
               {days.slice(week * 7, week * 7 + 7).map((day) => {
                 const current = day.getTime() === today.getTime();
                 return (
-                  <td
+                  <TableCell
                     key={day.toISOString()}
                     aria-label={fullDate.format(day)}
                     aria-current={current ? 'date' : undefined}
@@ -120,13 +121,13 @@ export function CalendarView({ config }: { config: CalendarConfig }) {
                     >
                       {day.getUTCDate()}
                     </span>
-                  </td>
+                  </TableCell>
                 );
               })}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       <div className="flex justify-center">
         <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDisplay(null)}>
           {t('pageWidgets.calendarToday')}

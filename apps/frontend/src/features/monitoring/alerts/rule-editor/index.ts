@@ -6,6 +6,7 @@ export * from './rule-draft';
 export * from './rule-editor-fields';
 export * from './rule-editor';
 export * from './rule-schedule-fields';
+export * from './rule-week-ruler';
 export * from './rule-step-fields';
 export * from './selector-fields';
 export * from './selector-summary';

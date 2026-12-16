@@ -153,6 +153,9 @@ each with a deadline, channels and optional bounded repetitions. Acknowledgement
 discard rule does not execute them. If someone changes a rule while you edit or delete it, Homora reports a conflict
 and keeps the newer version so you can reload and review.
 
+While you edit notification hours, a weekly ruler shows the windows on each day and whether the current time in the
+chosen time zone falls inside them.
+
 Use **Transfer alert rules** to download a separate JSON file or paste one for import. The file includes monitor,
 group and channel names, so share it carefully; it does not contain channel destinations or secrets. Map every referenced
 monitor, group and channel explicitly, then preview and confirm. Rules with missing mappings or occupied priorities

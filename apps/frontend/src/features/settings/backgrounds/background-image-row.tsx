@@ -1,3 +1,4 @@
+import { Input } from '@homora/ui/input';
 import { useRef, useState } from 'react';
 import type { Appearance } from '@homora/shared';
 import { Button } from '@homora/ui/button';
@@ -50,7 +51,7 @@ export function BackgroundImageRow({
           }}
         >
           <p className="text-sm text-muted-foreground">{t('appearance.imageDrop')}</p>
-          <input
+          <Input
             ref={fileInput}
             type="file"
             accept="image/jpeg,image/png,image/webp"

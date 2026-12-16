@@ -11,6 +11,7 @@ import {
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t, type MessageKey } from '@/i18n/index';
+import { RuleWeekRuler } from './rule-week-ruler';
 import { nextDraftKey, type DraftWindow, type RuleDraft } from './rule-draft';
 
 type Props = { draft: RuleDraft; onChange: (value: RuleDraft) => void };
@@ -140,6 +141,7 @@ function ScheduleWindows({ draft, onChange }: Props) {
         />
       </Field>
       <p className="text-sm text-muted-foreground">{t('alertRules.windowHint')}</p>
+      <RuleWeekRuler windows={draft.windows} timeZone={draft.timeZone} />
       <WindowList draft={draft} onChange={onChange} />
       <div>
         <Button

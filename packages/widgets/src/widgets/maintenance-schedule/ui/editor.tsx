@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
@@ -83,7 +84,7 @@ export function Editor({
         <fieldset key={key} className="flex flex-col gap-2">
           <legend className="text-sm font-medium">{t(`maintenance.${key}`)}</legend>
           {Array.from(new Set([...options[key], ...config[key]])).map((name) => (
-            <label key={name} className="flex min-h-9 items-center gap-2 text-sm">
+            <Label key={name} className="flex min-h-9 items-center gap-2 text-sm">
               <Checkbox
                 checked={config[key].includes(name)}
                 onCheckedChange={(checked) =>
@@ -96,7 +97,7 @@ export function Editor({
                 }
               />
               {name}
-            </label>
+            </Label>
           ))}
         </fieldset>
       ))}

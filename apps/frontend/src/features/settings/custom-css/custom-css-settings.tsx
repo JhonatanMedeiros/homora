@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { CUSTOM_CSS_MAX_BYTES } from '@homora/shared';
 import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Switch } from '@homora/ui/switch';
@@ -58,9 +59,9 @@ export function CustomCssSettings() {
       </SettingRow>
       <div className="flex flex-col gap-2 p-4">
         {phone && <p className="text-sm text-muted-foreground">{t('css.phone')}</p>}
-        <label htmlFor="css-text" className="text-sm font-medium">
+        <Label htmlFor="css-text" className="text-sm font-medium">
           {t('css.editor')}
-        </label>
+        </Label>
         <Textarea
           id="css-text"
           className="min-h-40 font-mono text-sm"

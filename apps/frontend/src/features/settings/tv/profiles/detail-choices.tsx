@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
 import { DETAIL_IDS, type DetailId } from '@/features/workspace/tv/index';
 import { t } from '@/i18n/index';
@@ -14,7 +15,7 @@ export function DetailChoices({
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{t('tvSetup.privacy.details')}</legend>
       {DETAIL_IDS.map((detail) => (
-        <label key={detail} className="flex items-center gap-2 text-sm">
+        <Label key={detail} className="flex items-center gap-2 text-sm">
           <Checkbox
             checked={value.includes(detail)}
             onCheckedChange={(on) =>
@@ -22,7 +23,7 @@ export function DetailChoices({
             }
           />
           {t(`tvSetup.privacy.detail.${detail}`)}
-        </label>
+        </Label>
       ))}
     </fieldset>
   );

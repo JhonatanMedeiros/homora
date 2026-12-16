@@ -137,6 +137,10 @@ When services are offline, **Needs attention** groups them by what they probably
 (from a linked Proxmox connection), the same error starting within ten minutes, or an address that does not answer. The
 wording always says _likely_; Homora never names a fix. The causes also appear in the health pill's popover.
 
+Under each cause, a tree shows what it reaches. With a readable Proxmox connection, linked services hang from their node
+and guest, each with the state the inventory reports. Without Proxmox, without a link, or when the inventory cannot be
+read, services hang directly from the cause.
+
 Each group can be **Acknowledged** (quiet until that incident ends) or **Muted 1 h**, and undone from the toast or with
 **Show again**. This only quiets the dashboard: checks, incidents and notifications do not change. Each action is
 recorded in the audit log.
@@ -150,7 +154,7 @@ group opens Services with that filter. The view counts also include probes, and 
 screens Services shows the views as chips (or inside **Options** on a phone). Counts are live. **Degraded** means online
 but slower than the limit you set (see [Services and monitoring](services-and-monitoring.md#alerts-and-states)). The
 page and the filters (view, favorites, host and tag) are part of the address, so a bookmark or a shared link opens
-the same cards, and they stay chosen while you move between Home and Services.
+the same cards, and they stay chosen while you move between Home and Services. On Services, the **Filters** menu groups status, group, tag and favorites in one searchable popover with removable active chips and **Clear all**. When you return to Home after an hour or more away and open incidents, active or finished maintenance, or pending agent proposals need a look, a dismissible **While you were away** card summarizes them with direct actions.
 
 ## Alerts bell
 

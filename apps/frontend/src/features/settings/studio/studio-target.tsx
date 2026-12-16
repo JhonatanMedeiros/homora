@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n';
 import type { PageRow } from '@/features/workspace/home-pages/index';
@@ -37,9 +38,9 @@ export function StudioTarget({ studio, pages, guard }: Props) {
   const used = usedOn(studio, pages);
   return (
     <div className="mb-4 flex flex-col gap-2 text-sm">
-      <label htmlFor="studio-target" className="font-medium">
+      <Label htmlFor="studio-target" className="font-medium">
         {t('pageLook.editing')}
-      </label>
+      </Label>
       <FormSelect
         id="studio-target"
         aria-label={t('pageLook.editing')}

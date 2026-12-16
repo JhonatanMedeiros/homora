@@ -118,8 +118,7 @@ never jumps between sidebar items: the header shows section links (`SectionTabs`
 multi-section hubs (Monitoring and Infrastructure) and a clean breadcrumb (`Homora / <Section>`) for single-screen hubs
 (Home, Services, Agents, Tools, Settings, Account), followed by the command palette, the status pill, the alerts and New
 service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages
-have their own bar below it only when more than one page exists. Management pages share one canonical underline tab strip
-(`UnderlineTabs`) and one-line summary ledger (`SummaryStrip`). On phones the floating bottom bar (`MobileTabs` over
+have their own bar below it only when more than one page exists. Management pages share one canonical underline tab strip (`UnderlineTabs`), one-line summary ledger (`SummaryStrip`) and grouped filter menu (`FilterMenu` with searchable collapsible groups and removable active chips). On phones the floating bottom bar (`MobileTabs` over
 `FloatingNav`: a 60px capsule inset 14px from the edges, separated by a 1px line, no shadow, with a fade behind it; only
 the active item shows its name, on an ember 16% pill, the rest are icons with a 48px target and a screen-reader name) is
 on every page with Home, Services, Agents and a grouped More sheet; the header keeps search, status, alerts and the
@@ -149,6 +148,12 @@ removals and additions happen on Done, the toolbar says removed widgets will be 
 settings asks first. Restore default also brings back the Summary's own widgets. The Add widget gallery lists them first,
 marked "On this page" when present. Only Services shows the left column (`HomeSidebar`).
 Maintenance (`/maintenance`, under the Monitoring hub) schedules a window and lists the open and the scheduled ones.
+
+**Time and impact figures.** Latency is one range per period from p50 (ember tick) to p95 (info), with the part above the
+degraded limit in warning; the plot is one slider for keyboard and touch. Time rulers (`RulerTrack`, maintenance and
+weekly notification hours) are 1px-bordered tracks with info blocks (filled when open, outlined when scheduled) and an
+ember "now" line, always with the same facts in text. Likely causes draw a 1px-connector tree (`CauseTree`): node and
+guest only when a read inventory confirms them, then the services.
 
 Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host in mono, the state in words, a 6px bar of the period (`UptimeMiniBar`) and the latency, with an `i` button that opens the details drawer. **List** is one dense row per service, two columns from `lg`. **Cards** shows the three-column cards with descriptions. One "Display" button in the toolbar (`ViewOptions`, a popover) switches the layout and sets descriptions and the uptime period; the descriptions switch exists only in Cards. The same actions are in the command palette. The choice is stored in `homora-density` (`tiles`, `list` or `cards`; nothing stored means tiles, the older `comfortable` maps to cards and `compact` to list).
 

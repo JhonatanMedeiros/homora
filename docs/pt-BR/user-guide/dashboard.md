@@ -96,6 +96,16 @@ alerta.
 
 ![Visão Manutenção](../../screenshots/maintenance.png)
 
+Com uma janela aberta ou agendada, a tela também desenha uma **Linha do tempo** das próximas 24 horas ou 7 dias, com
+uma linha por serviço e um marcador do momento atual. Escolher uma linha abre o serviço.
+
+## Precisa de atenção
+
+Quando há serviços fora do ar, **Precisa de atenção** os agrupa pelo que provavelmente têm em comum, sempre como causa
+_provável_. Sob cada causa, uma árvore mostra o que ela alcança. Com uma conexão Proxmox legível, os serviços vinculados
+ficam sob seu host e guest, cada um com o estado informado pelo inventário. Sem Proxmox, sem vínculo ou quando o
+inventário não pode ser lido, os serviços ficam diretamente sob a causa.
+
 ## A pílula de saúde
 
 A pílula, no cabeçalho de todas as páginas, responde "está tudo certo?" de relance: um ponto colorido e poucas palavras (**Tudo certo**, **2 problemas**, **Monitoramento parcial**, **Sem dados** ou **Sem medição**). No celular ela se reduz ao ponto e ao número de problemas (um sinal de confirmação quando está tudo bem, um ponto de interrogação quando o estado é desconhecido). Quando o total mistura serviços fora do ar, sondas fora do ar e serviços lentos, o painel diz quantos são de cada tipo. Ao selecioná-la, abre um painel com os serviços fora do ar e há quanto tempo, a disponibilidade média, os incidentes da semana, o tempo médio de recuperação e a meta de disponibilidade, além das **causas prováveis**: o que os serviços provavelmente têm em comum (um convidado parado ou host offline do Proxmox, o mesmo erro começando em até dez minutos ou um endereço que não responde). Cada causa pode ser **reconhecida** ou **silenciada por 1 h**; isso só silencia o Homora, sem alterar verificações, incidentes ou notificações. Quando a maioria das verificações falha pelo mesmo motivo, a pílula diz **Sem medição**, e os cartões, abas e contagens afetados mostram **Sem medição** em vez de fora do ar.
@@ -104,7 +114,7 @@ No painel, **Precisa de atenção** vem antes dos números. Ao final, os serviç
 
 ## Navegação e organização
 
-Use a busca ou `Ctrl K` para localizar serviços e configurações. Os filtros ajudam a encontrar itens fora do ar, degradados ou favoritos. A página e os filtros fazem parte do endereço: um favorito ou um link compartilhado abre a mesma visão, e eles continuam escolhidos ao passar entre Início e Serviços. Em telas largas, quando há um Proxmox conectado, a lista **Hosts** na lateral mostra cada nó com seu estado e quantos cartões rodam nele; selecioná-lo mostra os cartões daquele nó. O sino mostra eventos de indisponibilidade e recuperação. Páginas separam conjuntos de serviços; grupos organizam os cartões dentro de cada página. No Resumo e em Serviços, as páginas ficam em uma barra própria abaixo do cabeçalho, com a contagem de serviços e quantos estão fora do ar; o botão de lista no fim da barra abre **Todas as páginas** (uma folha na parte de baixo no celular), com busca quando há mais de seis páginas, um menu `⋯` por página e o botão **Adicionar página**.
+Use a busca ou `Ctrl K` para localizar serviços e configurações. Os filtros ajudam a encontrar itens fora do ar, degradados ou favoritos — em Serviços, o botão **Filtros** reúne estado, grupo, tag e favoritos em um menu pesquisável com chips removíveis e **Limpar tudo**. Ao voltar para o Início depois de uma hora ou mais fora, quando há incidentes abertos, manutenções ou propostas de agentes aguardando, um card dispensável **Enquanto você esteve fora** resume o que precisa de atenção com atalhos diretos. A página e os filtros fazem parte do endereço: um favorito ou um link compartilhado abre a mesma visão, e eles continuam escolhidos ao passar entre Início e Serviços. Em telas largas, quando há um Proxmox conectado, a lista **Hosts** na lateral mostra cada nó com seu estado e quantos cartões rodam nele; selecioná-lo mostra os cartões daquele nó. O sino mostra eventos de indisponibilidade e recuperação. Páginas separam conjuntos de serviços; grupos organizam os cartões dentro de cada página. No Resumo e em Serviços, as páginas ficam em uma barra própria abaixo do cabeçalho, com a contagem de serviços e quantos estão fora do ar; o botão de lista no fim da barra abre **Todas as páginas** (uma folha na parte de baixo no celular), com busca quando há mais de seis páginas, um menu `⋯` por página e o botão **Adicionar página**.
 
 Em **Serviços → Organizar** (no celular, dentro de **Opções**), adicione, edite, mova ou remova cartões e grupos. É possível alterar a quantidade de colunas e a disposição. A pílula e a navegação por grupos continuam visíveis durante a organização, e um aviso informa quando a ordem exibida é a salva, e não a de **Problemas primeiro**. Os cartões podem ser exibidos em diferentes layouts; as visualizações de host e mapa ajudam a entender relações entre serviços e infraestrutura.
 

@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { useState } from 'react';
 import { Input } from '@homora/ui/input';
 import { Alert, AlertDescription } from '@homora/ui/alert';
@@ -30,9 +31,9 @@ export function NotificationSettings() {
       {!channels && !message?.error && <SectionSkeleton label={t('notifications.loading')} />}
       {channels && channels.length > 0 && (
         <div className="flex flex-col gap-2">
-          <label htmlFor="notification-search" className="text-sm font-medium">
+          <Label htmlFor="notification-search" className="text-sm font-medium">
             {t('notifications.search')}
-          </label>
+          </Label>
           <Input
             id="notification-search"
             value={search}

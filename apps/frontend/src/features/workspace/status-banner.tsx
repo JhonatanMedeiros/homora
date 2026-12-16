@@ -165,16 +165,17 @@ export function StatusBanner({
                 </span>
                 <span className="flex flex-wrap gap-1">
                   {group.slice(0, MAX_WINDOWS).map((item) => (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={item.id}
                       type="button"
                       onClick={() => onOpenService(item.id)}
                       aria-label={`${item.name}: ${t(WINDOW_LABEL[item.state])}`}
                       title={`${item.name}: ${t(WINDOW_LABEL[item.state])}`}
-                      className="grid size-6 place-items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="h-auto p-0 whitespace-normal font-normal grid size-6 place-items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className={cn('block size-3 rounded-sm', WINDOW_COLOR[item.state])} />
-                    </button>
+                    </Button>
                   ))}
                   {group.length > MAX_WINDOWS && (
                     <span className="text-xs text-muted-foreground">

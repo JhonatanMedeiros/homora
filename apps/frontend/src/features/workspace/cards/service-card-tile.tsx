@@ -1,17 +1,14 @@
 import { Item } from '@homora/ui/item';
 import { t } from '@/i18n/index';
-import {
-  CardWidgets,
-  HeartbeatCardIndicator,
-} from '@/features/workspace/cards/service-card-content';
+import { CardWidgets, HeartbeatCardIndicator } from './service-card-content';
 import { ResourceLine } from '@/features/integrations/resource-line';
 import { ServiceUptime } from '@/features/monitoring/uptime/index';
 import { cn } from '@homora/ui/lib/utils';
-import { SERVICE_CARD_LI } from '@/features/workspace/cards/service-card-utils';
-import { ServiceTileFooter } from '@/features/workspace/cards/service-card-footer';
-import { ServiceTileHeading } from '@/features/workspace/cards/service-card-heading';
-import { ServiceTileNote } from '@/features/workspace/cards/service-card-note';
-import type { ServiceCardLayoutProps } from '@/features/workspace/cards/service-card.types';
+import { SERVICE_CARD_LI } from './service-card-utils';
+import { ServiceTileFooter, ServiceTileTags } from './service-card-footer';
+import { ServiceTileHeading } from './service-card-heading';
+import { ServiceTileNote } from './service-card-note';
+import type { ServiceCardLayoutProps } from './service-card.types';
 
 const noWidgets: NonNullable<ServiceCardLayoutProps['widgets']> = [];
 const ignoreResource: NonNullable<ServiceCardLayoutProps['onResource']> = () => {};
@@ -78,27 +75,7 @@ export function ServiceCardTile({
           monitor={monitor}
           onDetails={onDetails}
         />
-        {tags.length > 0 && (
-          <ul aria-label={t('form.tags')} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {tags.map((tag) => (
-              <li key={tag}>
-                {onTag ? (
-                  <button
-                    type="button"
-                    onClick={() => onTag(tag)}
-                    className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground pointer-coarse:py-1.5"
-                  >
-                    {tag}
-                  </button>
-                ) : (
-                  <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                    {tag}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {tags.length > 0 && <ServiceTileTags tags={tags} onTag={onTag} />}
         <ServiceTileFooter service={service} view={view} />
       </Item>
     </li>

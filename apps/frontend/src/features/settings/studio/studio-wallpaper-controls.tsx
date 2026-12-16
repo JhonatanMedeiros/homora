@@ -1,3 +1,4 @@
+import { Input } from '@homora/ui/input';
 import { useRef } from 'react';
 import {
   IMAGE_DIM_MAX,
@@ -45,7 +46,7 @@ export function StudioWallpaperControls({
           ) : (
             <span className="text-sm text-muted-foreground">{t('studio.wallpaperNone')}</span>
           )}
-          <input
+          <Input
             ref={input}
             type="file"
             accept="image/jpeg,image/png,image/webp"

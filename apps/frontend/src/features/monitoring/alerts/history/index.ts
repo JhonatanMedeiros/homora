@@ -1,5 +1,6 @@
 export * from './alert-history';
 export * from './decision-row';
+export * from './decision-funnel';
 export * from './delivery-attempts';
 export * from './delivery-row';
 export * from './follow-up-row';

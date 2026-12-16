@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { pageWidgets } from '@homora/contracts';
 import { Checkbox } from '@homora/ui/checkbox';
 import { allows } from '@/features/workspace/tv/index';
@@ -32,7 +33,7 @@ export function WidgetExclusions({
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{t('tvSetup.privacy.widgets')}</legend>
       {rows.map(({ widget, name, needs, picked, selectable }) => (
-        <label key={widget.id} className="flex items-start gap-2 text-sm">
+        <Label key={widget.id} className="flex items-start gap-2 text-sm">
           {selectable && (
             <Checkbox
               checked={picked}
@@ -51,7 +52,7 @@ export function WidgetExclusions({
               — {picked ? t('tvSetup.privacy.selected') : t(`tvSetup.privacy.needs.${needs!}`)}
             </span>
           </span>
-        </label>
+        </Label>
       ))}
     </fieldset>
   );

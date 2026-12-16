@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import {
   CARD_OPACITY_MAX,
   CARD_OPACITY_MIN,
@@ -49,13 +50,13 @@ export function CardAppearanceRows({
         description={t('appearance.blurHint')}
       >
         {/* The label makes the whole 44 px box toggle on touch screens. */}
-        <label className="flex items-center justify-end pointer-coarse:size-11">
+        <Label className="flex items-center justify-end pointer-coarse:size-11">
           <Switch
             id="appearance-blur"
             checked={draft.blur}
             onCheckedChange={(blur) => onChange({ blur })}
           />
-        </label>
+        </Label>
       </SettingRow>
     </>
   );

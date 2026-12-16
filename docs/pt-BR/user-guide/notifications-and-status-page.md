@@ -68,6 +68,9 @@ até dez etapas de lembrete ou escalonamento, cada uma com prazo, canais e repet
 reconhecimento ou a resolução interrompe etapas futuras; uma regra de descarte não as executa. Se outra pessoa mudar a
 regra enquanto você a edita ou exclui, o Homora informa o conflito e preserva a versão mais recente para revisão.
 
+Ao editar os horários de notificação, uma régua semanal mostra as janelas de cada dia e se o horário atual, no fuso
+escolhido, está dentro delas.
+
 Use **Transferir regras de alerta** para baixar um arquivo JSON separado ou colar um arquivo para importação. O
 arquivo contém nomes de monitores, grupos e canais, então compartilhe com cuidado; ele não contém destinos nem segredos dos
 canais. Mapeie explicitamente cada monitor, grupo e canal referenciado, confira a prévia e confirme. Regras com

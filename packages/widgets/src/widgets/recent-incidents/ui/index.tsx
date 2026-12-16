@@ -1,3 +1,4 @@
+import { Label } from '@homora/ui/label';
 import { History } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
@@ -124,7 +125,7 @@ function Editor({
       <FieldDescription>{t('incWidget.all')}</FieldDescription>
       <div className="flex max-h-36 flex-col gap-2 overflow-auto">
         {[...new Set([...values, ...config[key]])].map((name) => (
-          <label key={name} className="flex items-center gap-2 text-sm">
+          <Label key={name} className="flex items-center gap-2 text-sm">
             <Checkbox
               checked={config[key].includes(name)}
               onCheckedChange={(checked) =>
@@ -138,7 +139,7 @@ function Editor({
               }
             />
             {name}
-          </label>
+          </Label>
         ))}
       </div>
     </Field>

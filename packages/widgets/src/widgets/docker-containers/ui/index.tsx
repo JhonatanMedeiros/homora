@@ -1,3 +1,4 @@
+import { Disclosure } from '@homora/ui/disclosure';
 import { Container } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
@@ -126,12 +127,12 @@ export function DockerContainersContent({ reading }: { reading: DockerReading })
               )}
             </section>
             {inactive.total > 0 && (
-              <details className="min-w-0">
-                <summary className="min-h-9 cursor-pointer text-sm font-semibold">
-                  {t('dockerContainers.inactive', { count: inactive.total })}
-                </summary>
+              <Disclosure
+                className="min-w-0"
+                label={t('dockerContainers.inactive', { count: inactive.total })}
+              >
                 <ContainerList list={inactive} />
-              </details>
+              </Disclosure>
             )}
           </div>
           {/* After the lists: a short tile must show what needs attention first. */}
