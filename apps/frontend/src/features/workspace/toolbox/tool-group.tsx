@@ -43,14 +43,14 @@ export function ToolGroup({
   return (
     <div className="flex flex-col gap-3">
       {heading ? <h2 className="text-base font-semibold">{heading}</h2> : null}
-      <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="motion-stagger grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool) => {
           const favorite = favorites.ids.includes(tool.id);
           const Icon = TOOL_ICONS[tool.id] ?? Wrench;
           return (
             <li
               key={tool.id}
-              className="group relative rounded-lg border bg-card transition-colors hover:border-foreground/20 hover:bg-accent/35"
+              className="motion-card group relative rounded-lg border bg-card hover:border-foreground/20 hover:bg-accent/35"
             >
               <Link
                 to={toolPath(tool.slug)}

@@ -27,7 +27,7 @@ export function AgentCard({
   return (
     <Card
       className={cn(
-        'relative w-full min-w-0 gap-3 p-4 transition-colors hover:border-ring',
+        'motion-card relative w-full min-w-0 gap-3 p-4 hover:border-ring',
         revoked && 'opacity-70',
       )}
     >

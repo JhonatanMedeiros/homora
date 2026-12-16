@@ -56,7 +56,7 @@ export function BulkActionBar({
       role="region"
       aria-label={t('bulk.region')}
       data-homora="bulk-action-bar"
-      className="fixed inset-x-3 bottom-16 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5 md:bottom-5"
+      className="motion-bar-rise fixed inset-x-3 bottom-16 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5 md:bottom-5"
     >
       <div className="flex items-center gap-2">
         {busy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}

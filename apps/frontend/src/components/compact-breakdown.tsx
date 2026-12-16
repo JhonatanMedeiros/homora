@@ -99,7 +99,7 @@ export function CompactBreakdown({
               onMouseEnter={() => setActiveId(item.id)}
               onMouseLeave={() => setActiveId(null)}
               className={cn(
-                'h-full transition-opacity',
+                'motion-bar-fill h-full',
                 swatchClass(item, index),
                 dimmed && 'opacity-30',
               )}

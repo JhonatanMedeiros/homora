@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Check, ChevronDown, ChevronRight, ListFilter, X } from 'lucide-react';
+import { Check, ChevronDown, ListFilter, X } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import {
   Command,
@@ -130,11 +130,13 @@ export function FilterMenu({
                         aria-expanded={!closed}
                         className="flex h-auto w-full cursor-pointer items-center justify-start gap-1 rounded px-2 py-1 text-left text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {closed ? (
-                          <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
-                        )}
+                        <ChevronDown
+                          className={cn(
+                            'size-3.5 shrink-0 transition-transform duration-150',
+                            closed && '-rotate-90',
+                          )}
+                          aria-hidden="true"
+                        />
                         <span>{group.label}</span>
                       </Button>
                       {!closed && (
@@ -203,7 +205,7 @@ export function FilterMenu({
       {chips.map((chip) => (
         <span
           key={chip.id}
-          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-primary/40 bg-primary/10 pl-2 pr-1 text-xs text-foreground pointer-coarse:min-h-11"
+          className="motion-chip inline-flex min-h-8 items-center gap-1 rounded-md border border-primary/40 bg-primary/10 pl-2 pr-1 text-xs text-foreground pointer-coarse:min-h-11"
         >
           <span className="text-muted-foreground">{chip.groupLabel}:</span>
           <span className="font-medium">{chip.label}</span>

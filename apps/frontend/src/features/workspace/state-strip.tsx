@@ -1,5 +1,6 @@
 import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
+import { AnimatedNumber } from '@/components/animated-number';
 import { STATUS_FILTERS, type StatusFilter } from '@/features/workspace/filters/index';
 import { t } from '@/i18n';
 
@@ -69,7 +70,7 @@ export function StateStrip({
                     filter === 'degraded' && count > 0 && 'text-warning',
                   )}
                 >
-                  {count}
+                  <AnimatedNumber value={count} />
                 </span>
               </Button>
             </li>
@@ -84,7 +85,7 @@ export function StateStrip({
             return (
               <span
                 key={state}
-                className={cn('h-full transition-[width] duration-300', FILTER_DOT[state])}
+                className={cn('motion-bar-fill h-full', FILTER_DOT[state])}
                 style={{ width: `${(count / total) * 100}%` }}
               />
             );
