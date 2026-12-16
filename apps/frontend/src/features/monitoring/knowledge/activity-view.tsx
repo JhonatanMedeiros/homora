@@ -5,7 +5,7 @@ import { KnowledgeLink, TEXT_LINK } from './knowledge-link';
 import { authorName } from './labels';
 import { resolutionPath, runbookPath } from './paths';
 import { QueryState } from './query-state';
-import { RunList } from './run-list';
+import { RunList } from './runs/index';
 import { Section } from './section';
 
 function Change({ change }: { change: KnowledgeChange }) {

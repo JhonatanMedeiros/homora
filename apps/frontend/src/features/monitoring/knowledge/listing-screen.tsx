@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router';
 import { ActivityView } from './activity-view';
-import { InsightsView } from './insights-view';
-import { LibraryView } from './library-view';
-import { MemoryView } from './memory-view';
+import { InsightsView } from './insights/index';
+import { LibraryView } from './library/index';
+import { MemoryView } from './library/index';
 import type { ListingViewName } from './paths';
 
 /** The filters a link from Insights asks for. */

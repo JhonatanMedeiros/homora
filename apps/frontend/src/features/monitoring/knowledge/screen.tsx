@@ -1,5 +1,5 @@
 import type { NavigateFunction, Params } from 'react-router';
-import { IncidentKnowledgeView } from './incident-view';
+import { IncidentKnowledgeView } from './incident-context/index';
 import { ListingScreen } from './listing-screen';
 import {
   libraryPath,
@@ -8,11 +8,11 @@ import {
   runbookPath,
   type ListingViewName,
 } from './paths';
-import { RunView } from './run-view';
-import { SolutionRunbook } from './solution-runbook';
-import { ResolutionView } from './resolution-view';
-import { EditRunbook, NewRunbook } from './runbook-editor';
-import { RunbookView } from './runbook-view';
+import { RunView } from './runs/index';
+import { SolutionRunbook } from './resolutions/index';
+import { ResolutionView } from './resolutions/index';
+import { EditRunbook, NewRunbook } from './runbook-editor/index';
+import { RunbookView } from './runbooks/index';
 
 export type KnowledgeViewName =
   | ListingViewName

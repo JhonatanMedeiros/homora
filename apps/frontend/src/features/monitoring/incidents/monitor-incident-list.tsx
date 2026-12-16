@@ -2,7 +2,7 @@ import type { Incident } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { formatShortDateTime, t } from '@/i18n';
 import { formatDuration, reasonText } from '@/lib/failure-text';
-import { IncidentKnowledgeAction } from '../knowledge/incident-knowledge-action';
+import { IncidentKnowledgeAction } from '../knowledge/incident-context/index';
 import { IncidentStateBadges } from './incident-row-parts';
 
 function IncidentRow({
