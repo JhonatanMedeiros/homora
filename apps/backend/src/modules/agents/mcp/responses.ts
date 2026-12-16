@@ -59,7 +59,9 @@ export function redactMcpValue(value: unknown): unknown {
   const input = value as Record<string, unknown>;
   const output: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(input)) {
-    if (key === 'diff' && typeof item === 'string') {
+    if (key === 'url' && typeof item === 'string') {
+      output[key] = publicUrl(item);
+    } else if (key === 'diff' && typeof item === 'string') {
       try {
         output[key] = JSON.stringify(redactMcpValue(JSON.parse(item) as unknown));
       } catch {

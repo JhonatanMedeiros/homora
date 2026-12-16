@@ -3,6 +3,7 @@ import { CONFIGURATION_SCOPES } from './configuration-proposals.mcp.js';
 /** The scope each proposal kind needs, for single tools, batch items and reverts. */
 const SCOPES = {
   service: 'proposals:create',
+  'service-link': 'proposals:create',
   group: 'groups:propose',
   'card-order': 'proposals:create',
   widget: 'widgets:propose',

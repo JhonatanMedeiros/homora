@@ -423,6 +423,7 @@ export const en = {
   'activity.event.link-type-create': 'Link type added',
   'activity.event.link-type-update': 'Link type changed',
   'activity.event.link-type-delete': 'Link type removed',
+  'activity.event.service-links-update': 'Card links changed',
   'activity.event.incident-report': 'Incident reported',
   'activity.event.incident-update': 'Incident note added',
   'activity.event.knowledge-resolution-create': 'Solution recorded',

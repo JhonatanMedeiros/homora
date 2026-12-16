@@ -144,6 +144,7 @@ const MANAGED_TITLES: Record<string, MessageKey> = {
   'widget-config': 'proposal.managed.widget-config',
   'summary-layout': 'proposal.managed.summary-layout',
   'link-type': 'proposal.managed.link-type',
+  'service-link': 'proposal.managed.service-link',
   'service-defaults': 'proposal.managed.service-defaults',
   runbook: 'proposal.managed.runbook',
   inventory: 'proposal.managed.inventory',

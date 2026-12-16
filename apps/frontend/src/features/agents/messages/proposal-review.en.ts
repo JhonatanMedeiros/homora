@@ -185,6 +185,7 @@ export const en = {
   'proposal.managed.widget-config': 'Widget settings',
   'proposal.managed.summary-layout': 'Summary arrangement',
   'proposal.managed.link-type': 'Link type',
+  'proposal.managed.service-link': 'Card links',
   'proposal.managed.service-defaults': 'New service defaults',
   'managed.widgetConfigNote':
     'Only the fields below change; the rest of the widget settings stay as they are.',

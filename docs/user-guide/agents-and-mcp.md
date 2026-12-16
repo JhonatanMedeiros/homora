@@ -137,7 +137,7 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `maintenance:propose`                      | List maintenance windows and propose scheduling or cancellation for human review                                                       |
 | `public-status:propose`                    | Propose showing or hiding a card or probe on the public status page; publishing is high risk and held for confirmation                 |
 | `proxmox:read`                             | `list_proxmox_resources`                                                                                                               |
-| `proposals:create`                         | `propose_service_card`, `propose_card_order`                                                                                           |
+| `proposals:create`                         | `propose_service_card`, `propose_service_links`, `propose_card_order`                                                                  |
 | `groups:propose`                           | `propose_group_change`                                                                                                                 |
 | `widgets:read`, `widgets:propose`          | `list_widgets`, `list_page_widgets`, `propose_widget_change` respectively                                                              |
 | `integrations:read`, `connections:propose` | `list_integrations`, `get_integration_status`, `test_connection`; `propose_connection_setup`, `propose_connection_delete` respectively |
@@ -153,6 +153,14 @@ card or page widgets and service host or resource links first. The review shows 
 sanitized URL; create a new proposal if the original becomes stale.
 
 Existing tokens do not gain new scopes automatically.
+
+Card reads (`get_service`, `list_services`, `list_group_services` and `homora://services/{id}`)
+include the card's extra links in order. Link URLs lose credentials, query and fragment in MCP
+responses and in proposal review snapshots, just like card addresses. Proposals for extra links
+(`propose_service_links`, or batch kind `service-link`) accept HTTP(S) URLs without credentials,
+query or fragment; links are never monitored and proposing them does not change `allowPrivate`. A
+`set` replaces the whole list, `create` appends, `update` replaces one link in place by id, and
+`delete` removes one and closes the position gap.
 
 ### What an agent sees
 

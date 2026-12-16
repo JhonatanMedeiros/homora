@@ -185,6 +185,14 @@ export function createProposalReviewService({
         );
       return;
     }
+    if (change.kind === 'service-link') {
+      sqlite
+        .prepare(
+          'INSERT INTO audit_events(actor,action,proposal_id,result,created_at,detail) VALUES(?,?,?,?,?,?)',
+        )
+        .run(human, 'service-links-update', proposalId, 'ok', now, `service:${affectedId}`);
+      return;
+    }
     if (change.kind === 'link') {
       sqlite
         .prepare(

@@ -75,6 +75,17 @@ export function normalizeLinkUrl(value: unknown): string | null {
   return url && url.href.length <= LINK_URL_MAX ? url.href : null;
 }
 
+/**
+ * Address accepted in an agent proposal: the form rules plus no query or fragment, so a reviewed
+ * diff or audit entry never carries a token or key hidden in the link.
+ */
+export function isProposedLinkUrl(value: unknown): value is string {
+  const normalized = normalizeLinkUrl(value);
+  if (!normalized) return false;
+  const url = new URL(normalized);
+  return !url.search && !url.hash;
+}
+
 /** A link name: trimmed, up to 80 characters, no control characters; `null` when invalid. */
 export function normalizeLinkName(value: unknown): string | null {
   if (value === undefined || value === null) return '';

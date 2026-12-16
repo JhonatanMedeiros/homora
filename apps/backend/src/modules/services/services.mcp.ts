@@ -92,14 +92,7 @@ export function registerMcpServiceTools(
       const service = configuration.listMcpServices().find((row) => row.id === id);
       if (!service)
         return { content: [{ type: 'text', text: 'Service not found.' }], isError: true };
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({ ...service, url: publicUrl(String(service.url)) }),
-          },
-        ],
-      };
+      return result({ ...service, url: publicUrl(String(service.url)) });
     },
   );
   registerMcpTool(

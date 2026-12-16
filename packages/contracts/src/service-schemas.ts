@@ -17,7 +17,9 @@ import {
   isCheckUrl,
   isExpectedStatus,
   isNodeName,
+  isProposedLinkUrl,
   isVmid,
+  normalizeLinkName,
 } from '@homora/shared';
 import { z } from 'zod';
 
@@ -127,6 +129,44 @@ export const serviceProposalSchema = z.discriminatedUnion('op', [
     .object({ op: z.literal('update'), id: serviceIdSchema, service: proposedServiceSchema })
     .strict(),
   z.object({ op: z.literal('delete'), id: serviceIdSchema }).strict(),
+]);
+
+const proposedLinkSchema = z
+  .object({
+    url: z
+      .string()
+      .trim()
+      .refine((value) => isProposedLinkUrl(value)),
+    name: z
+      .string()
+      .refine((value) => normalizeLinkName(value) !== null)
+      .optional(),
+    typeId: z.number().int().safe().positive().nullable().optional(),
+    openTarget: z.enum(OPEN_TARGETS).nullable().optional(),
+  })
+  .strict();
+
+/** Agent-proposed card links: replace one, add one, edit one in place or remove one. */
+export const serviceLinksChangeSchema = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('set'),
+      serviceId: serviceIdSchema,
+      links: z.array(proposedLinkSchema).max(SERVICE_LINKS_MAX),
+    })
+    .strict(),
+  z
+    .object({ op: z.literal('create'), serviceId: serviceIdSchema, link: proposedLinkSchema })
+    .strict(),
+  z
+    .object({
+      op: z.literal('update'),
+      serviceId: serviceIdSchema,
+      id: serviceIdSchema,
+      link: proposedLinkSchema,
+    })
+    .strict(),
+  z.object({ op: z.literal('delete'), serviceId: serviceIdSchema, id: serviceIdSchema }).strict(),
 ]);
 
 export const groupNameSchema = z.object({ name: z.string().trim().min(1).max(40) }).strict();

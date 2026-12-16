@@ -184,6 +184,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'proposal.managed.widget-config': 'Configuração de widget',
   'proposal.managed.summary-layout': 'Organização do Resumo',
   'proposal.managed.link-type': 'Tipo de link',
+  'proposal.managed.service-link': 'Links do card',
   'proposal.managed.service-defaults': 'Padrões de novos serviços',
   'managed.widgetConfigNote':
     'Só os campos abaixo mudam; o resto da configuração do widget continua como está.',

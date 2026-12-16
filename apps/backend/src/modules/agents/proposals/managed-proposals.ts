@@ -24,6 +24,7 @@ import {
   hostLinkProposal,
   linkProposal,
   pinProposal,
+  serviceLinkProposal,
   tagProposal,
 } from '../../services/index.js';
 
@@ -33,6 +34,7 @@ export {
   groupChangeSchema,
   pinChangeSchema,
   resourceLinkChangeSchema,
+  serviceLinksChangeSchema,
   serviceTagsChangeSchema,
 } from '../../services/index.js';
 export {
@@ -51,6 +53,7 @@ const handlers = [
   tagProposal,
   acknowledgementProposal,
   linkProposal,
+  serviceLinkProposal,
   pinProposal,
   ...contentProposals,
   groupProposal,

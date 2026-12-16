@@ -1,4 +1,4 @@
-import { serviceProposalSchema } from '../../../services/index.js';
+import { serviceProposalSchema, serviceLinksChangeSchema } from '../../../services/index.js';
 import { discoverySchema } from '../../../discovery/index.js';
 import {
   cardOrderSchema,
@@ -18,6 +18,10 @@ import {
 export const serviceProposalDiscoverySchema = discoverySchema(
   'propose_service_card',
   serviceProposalSchema,
+);
+export const serviceLinksDiscoverySchema = discoverySchema(
+  'propose_service_links',
+  serviceLinksChangeSchema,
 );
 export const groupChangeDiscoverySchema = discoverySchema(
   'propose_group_change',

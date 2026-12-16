@@ -36,6 +36,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'service-pin',
     'service-pin-order',
     'service-tags-update',
+    'service-links-update',
     'resource-link-set',
     'resource-link-remove',
     'service-unpin',

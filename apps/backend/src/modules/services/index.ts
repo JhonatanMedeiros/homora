@@ -29,6 +29,7 @@ export {
   serviceDefaultsSchema,
   serviceFormSchema,
   serviceOrderSchema,
+  serviceLinksChangeSchema,
   serviceProposalSchema,
 } from '@homora/contracts';
 export { registerConfigTransferRoutes } from './config-transfer.routes.js';
@@ -66,4 +67,5 @@ export {
   serviceTagsChangeSchema,
   tagProposal,
 } from './services.proposals.js';
+export { serviceLinkProposal } from './service-link-proposals.js';
 export { registerServicesModule } from './services.module.js';

@@ -35,7 +35,7 @@ type Configuration = ReturnType<typeof createServiceConfiguration>;
  * same projections the list tools return.
  */
 function filterServices(db: DatabaseSync, configuration: Configuration, filter: ServiceFilter) {
-  const rows = configuration.listMcpServices() as McpService[];
+  const rows = configuration.listMcpServices() as unknown as McpService[];
   // Tags and status are read only when a filter needs them: the unfiltered list keeps its shape.
   const tags = filter.query || filter.tag ? createTagStore(db).all() : null;
   const status = filter.status

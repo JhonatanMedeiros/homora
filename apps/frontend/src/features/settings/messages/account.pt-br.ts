@@ -436,6 +436,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'activity.event.link-type-create': 'Tipo de link adicionado',
   'activity.event.link-type-update': 'Tipo de link alterado',
   'activity.event.link-type-delete': 'Tipo de link removido',
+  'activity.event.service-links-update': 'Links do card alterados',
   'activity.event.incident-report': 'Incidente reportado',
   'activity.event.incident-update': 'Nota de incidente adicionada',
   'activity.event.knowledge-resolution-create': 'Solução registrada',

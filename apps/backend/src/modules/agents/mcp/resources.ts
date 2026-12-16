@@ -7,7 +7,7 @@ import {
 import type { McpToolContext } from './tool-context.js';
 
 type Context = Pick<McpToolContext, 'database' | 'configuration' | 'authorize' | 'publicUrl'>;
-type McpService = { id: number; name: string; url: string };
+type McpService = { id: number; name: string; url: string; links?: { url: string }[] };
 
 const DENIED = 'Agent identity is missing, revoked, or lacks the required scope.';
 const resourceList = (allowed: boolean, services: McpService[]) => ({
@@ -30,7 +30,7 @@ const json = (uri: URL, value: unknown) => ({
  */
 export function registerMcpResources(server: McpServer, context: Context) {
   const { database: db, configuration, authorize, publicUrl } = context;
-  const services = () => configuration.listMcpServices() as McpService[];
+  const services = () => configuration.listMcpServices() as unknown as McpService[];
   server.registerResource(
     'status-overview',
     'homora://status/overview',
@@ -66,6 +66,9 @@ export function registerMcpResources(server: McpServer, context: Context) {
       return json(uri, {
         ...service,
         url: publicUrl(service.url),
+        links: (service.links ?? []).map((link) =>
+          Object.assign({}, link, { url: publicUrl(link.url) }),
+        ),
         status: status ?? null,
         settings: createIncidentStore(db).settingsOf(service.id),
       });
