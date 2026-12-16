@@ -1,0 +1,49 @@
+# ADR 0058: Native home-screen surfaces in the phone app
+
+**Status:** Accepted
+
+## Context
+
+Mobile Evolution ([#415](https://github.com/JhonatanMedeiros/homora/issues/415)) asks for widgets that are configured one
+by one, refreshed in place at every size, and safe for more than one server. [ADR 0038](0038-phone-app-architecture.md)
+drew the widgets with `expo-widgets`.
+
+The first stage was a proof of concept on the installed SDK (`expo-widgets` 58.0.30, checked in its sources and on an
+Android emulator with two instances of the same widget):
+
+- the layout is not told which placed widget it is drawing;
+- there is one set of properties per widget name, shared by every instance;
+- the configuration map given to the layout is empty on Android, and there is no setup activity;
+- a tap can only redraw, so opening a link already needed a patch of ours.
+
+Two placed instances rendered the same data, and nothing in the library's surface could make them differ.
+
+## Decision
+
+- **A local Kotlin module, `modules/home-screen`**, draws the widgets with `RemoteViews` and owns their setup screen.
+  `expo-widgets` and its patch are removed.
+- **The provider class names of the earlier widgets are kept**, so placed widgets survive an update in place, keep their
+  position and receive the choice the widgets used to share.
+- **A pairing has its own identity**, a random id stored beside the connection. A server address with another token is
+  another pairing. Choices, snapshots and links are tied to the pairing, never to the address, so a group or service id
+  is never read against another server.
+- **Each placed widget has its own choice** by pairing: everything, favorites, one group, chosen services, or the one
+  service of the single-service widget.
+- **Native code never talks to the server.** The app hands it a snapshot without address or token. The refresh button
+  enqueues unique work that runs the background task the app already registers, so there is one reader and one schedule.
+- **What a widget says is decided in pure Kotlin**, tested on the JVM; the renderer only draws it. Numbers are shown only
+  while they are current.
+- **Discreet mode** is one preference of the phone that replaces names with numbers on the surfaces seen without opening
+  the app.
+
+## Consequences
+
+- The app owns Android layouts, a setup activity and their strings in two languages, which `expo-widgets` generated
+  before.
+- Widgets have no scheduled update of their own; they change when the app reads the server or the button is pressed.
+  Staleness is judged when a widget is drawn, so an untouched widget keeps its last drawing and its time until then.
+- Before Android 12, a tap on refresh is ordinary work and may be delayed by the system.
+- Replacing a token resets the favorites and widget choices of that server.
+- The module depends on how Expo registers the background task, to run it. An SDK upgrade has to check the refresh
+  button.
+- iOS has no widgets yet.
