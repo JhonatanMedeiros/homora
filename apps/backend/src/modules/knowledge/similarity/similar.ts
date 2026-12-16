@@ -3,10 +3,10 @@ import { and, desc, eq, inArray, isNull, lte, ne, or, type SQL } from 'drizzle-o
 import type { SimilarIncident } from '@homora/contracts';
 import { knowledgeResolutionDependencies, knowledgeResolutions, syncDatabase } from '@homora/db';
 import { failureClass, KNOWLEDGE_LIMITS } from '@homora/shared';
-import { readIncidentFacts, type IncidentFacts } from '../monitoring/index.js';
-import { incidentContext } from './context.js';
-import { knownMonitorUid } from './identity.js';
-import { toResolution, type ResolutionRow } from './resolutions.js';
+import { readIncidentFacts, type IncidentFacts } from '../../monitoring/index.js';
+import { incidentContext } from '../context.js';
+import { knownMonitorUid } from '../identity.js';
+import { toResolution, type ResolutionRow } from '../resolutions.js';
 import { rankSimilar, type IncidentSignature } from './similarity.js';
 
 export const SIMILAR_MAX = 5;

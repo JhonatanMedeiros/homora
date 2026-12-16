@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { knowledgeApp } from '../../test-support/knowledge-app.js';
+import { knowledgeApp } from '../../../test-support/knowledge-app.js';
 import { knowledgeSummary } from './insights.js';
-import { startRun } from './run-writes.js';
+import { startRun } from '../run-writes.js';
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;

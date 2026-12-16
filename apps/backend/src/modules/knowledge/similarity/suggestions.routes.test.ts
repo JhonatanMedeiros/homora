@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { knowledgeApp } from '../../test-support/knowledge-app.js';
+import { knowledgeApp } from '../../../test-support/knowledge-app.js';
 
 const MINUTE = 60_000;
 let close: (() => Promise<unknown>) | undefined;

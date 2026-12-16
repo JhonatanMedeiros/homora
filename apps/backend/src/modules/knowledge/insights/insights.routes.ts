@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { knowledgeInsights } from '@homora/contracts';
 import type { InsightWindow } from '@homora/shared';
-import { registerRoute } from '../../core/http/index.js';
+import { registerRoute } from '../../../core/http/index.js';
 import { recentChanges } from './changes.js';
 import { knowledgeSummary } from './insights.js';
 

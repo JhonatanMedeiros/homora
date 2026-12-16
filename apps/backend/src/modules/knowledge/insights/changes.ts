@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { desc } from 'drizzle-orm';
 import type { KnowledgeChange } from '@homora/contracts';
 import { knowledgeResolutions, knowledgeRunbookRevisions, syncDatabase } from '@homora/db';
-import { authorOf } from './authors.js';
+import { authorOf } from '../authors.js';
 
 const RECENT = 30;
 

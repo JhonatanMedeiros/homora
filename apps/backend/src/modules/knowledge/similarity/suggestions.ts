@@ -2,8 +2,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, isNotNull, isNull, ne } from 'drizzle-orm';
 import type { RunbookSuggestion } from '@homora/contracts';
 import { knowledgeRunbooks, knowledgeRuns, syncDatabase } from '@homora/db';
-import { readIncidentFacts, type IncidentFacts } from '../monitoring/index.js';
-import { listRunbooks, summaryOf, currentRunbook } from './runbooks.js';
+import { readIncidentFacts, type IncidentFacts } from '../../monitoring/index.js';
+import { listRunbooks, summaryOf, currentRunbook } from '../runbooks.js';
 import { signatureOf } from './similar.js';
 import { comparable, matchingFacts } from './similarity.js';
 
