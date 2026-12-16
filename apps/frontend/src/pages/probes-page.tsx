@@ -2,17 +2,17 @@ import { useState, type ReactNode } from 'react';
 import type { Probe } from '@homora/shared';
 import { toast } from 'sonner';
 import { SectionSkeleton } from '@/components/skeletons';
-import { MonitorIncidentsDialog } from '@/features/monitoring/incidents/monitor-incidents-dialog';
-import { ProbeDialog } from '@/features/monitoring/probes/probe-dialog';
-import type { ProbeDraft } from '@/features/monitoring/probes/probe-model';
+import { MonitorIncidentsDialog } from '@/features/monitoring/incidents/index';
+import { ProbeDialog } from '@/features/monitoring/probes/index';
+import type { ProbeDraft } from '@/features/monitoring/probes/index';
 import {
   AddProbeButton,
   DeleteProbeDialog,
   ProbesEmpty,
   ProbesHeader,
-} from '@/features/monitoring/probes/probe-parts';
-import { ProbeList } from '@/features/monitoring/probes/probe-list';
-import { useProbes } from '@/features/monitoring/probes/use-probes';
+} from '@/features/monitoring/probes/index';
+import { ProbeList } from '@/features/monitoring/probes/index';
+import { useProbes } from '@/features/monitoring/probes/index';
 import { useUptime } from '@/features/monitoring/uptime/index';
 import { t } from '@/i18n';
 

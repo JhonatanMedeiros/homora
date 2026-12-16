@@ -1,7 +1,4 @@
-import {
-  IncidentActions,
-  IncidentStateBadges,
-} from '@/features/monitoring/incidents/incident-row-parts';
+import { IncidentActions, IncidentStateBadges } from '@/features/monitoring/incidents/index';
 import { TableCell, TableRow } from '@homora/ui/table';
 import { cn } from '@homora/ui/lib/utils';
 import { formatShortDateTime, t } from '@/i18n/index';

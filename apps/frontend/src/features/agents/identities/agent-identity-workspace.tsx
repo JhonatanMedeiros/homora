@@ -4,7 +4,7 @@ import { AgentCard } from './agent-card';
 import { AgentDialog } from './agent-dialog';
 import { AgentIdentityList } from './agent-identity-list';
 import { agentEvents } from '../activity/index';
-import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/index';
 import { ConnectDialog } from '../connecting/index';
 import { NewAgentDialog } from './new-agent-dialog';
 import { TokenDialog } from '../connecting/index';

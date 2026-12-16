@@ -3,7 +3,7 @@ import { Button } from '@homora/ui/button';
 import { Skeleton } from '@homora/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { LoadingRegion } from '@/components/skeletons';
-import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/incident-investigation-dialog';
+import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/index';
 import { formatDateTime, t } from '@/i18n';
 import { IncidentEvidenceDialog } from './incident-evidence-dialog';
 import { useOperationalSummary } from './use-operational-summary';

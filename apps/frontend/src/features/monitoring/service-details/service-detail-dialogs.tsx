@@ -1,6 +1,6 @@
-import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/incident-investigation-dialog';
-import { IncidentTimelineDialog } from '@/features/monitoring/incidents/incident-timeline-dialog';
-import { ReportIncidentDialog } from '@/features/monitoring/incidents/report-incident-dialog';
+import { IncidentInvestigationDialog } from '@/features/monitoring/investigation/index';
+import { IncidentTimelineDialog } from '@/features/monitoring/incidents/index';
+import { ReportIncidentDialog } from '@/features/monitoring/incidents/index';
 import { MaintenanceDialog } from '@/features/monitoring/maintenance/index';
 import type { Service } from '@homora/shared';
 

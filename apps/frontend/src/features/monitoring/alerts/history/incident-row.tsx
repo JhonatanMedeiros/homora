@@ -11,8 +11,8 @@ import { StatusLight } from '@/components/status-light';
 import { formatDateTime, t } from '@/i18n/index';
 import { api } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
-import { KnowledgeLink } from '../../knowledge/knowledge-link';
-import { incidentPath } from '../../knowledge/paths';
+import { KnowledgeLink } from '../../knowledge/index';
+import { incidentPath } from '../../knowledge/index';
 
 export function AcknowledgeButton({
   id,

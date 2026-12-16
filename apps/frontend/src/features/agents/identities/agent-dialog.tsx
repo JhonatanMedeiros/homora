@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
-import { eventTitleKey, type ActivityEvent } from '@/features/monitoring/activity/activity-model';
+import { eventTitleKey, type ActivityEvent } from '@/features/monitoring/activity/index';
 import { formatAgo, t } from '@/i18n/index';
 import { AutoApprovalSettings } from '../auto-approval-settings';
 import { isWriteScope, parseScopes, scopeLabel, type Agent } from './agent-model';

@@ -1,4 +1,4 @@
-import type { ActivityEvent } from '@/features/monitoring/activity/activity-model';
+import type { ActivityEvent } from '@/features/monitoring/activity/index';
 import type { Agent, Proposal } from '../identities/index';
 
 /**

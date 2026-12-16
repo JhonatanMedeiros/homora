@@ -1,4 +1,4 @@
-import { ContentChanges } from '@/features/monitoring/knowledge/content-changes';
+import { ContentChanges } from '@/features/monitoring/knowledge/index';
 import { t } from '@/i18n';
 import type { Diff } from './identities/index';
 

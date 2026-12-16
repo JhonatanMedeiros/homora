@@ -1,5 +1,5 @@
 import { MaintenanceDialog } from '@/features/monitoring/maintenance/index';
-import { MonitorIncidentsDialog } from '@/features/monitoring/incidents/monitor-incidents-dialog';
+import { MonitorIncidentsDialog } from '@/features/monitoring/incidents/index';
 import { HeartbeatDialog } from './heartbeat-dialog';
 import { HeartbeatConfirmDialog } from './heartbeat-confirm-dialog';
 import { HeartbeatHistoryDialog } from './heartbeat-history-dialog';

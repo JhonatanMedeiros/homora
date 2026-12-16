@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
-import { ActivityResults } from '@/features/monitoring/activity/activity-results';
-import { ActivityFilters } from '@/features/monitoring/activity/activity-filters';
-import { OperationalSummary } from '@/features/monitoring/activity/operational-summary';
-import { MonitoringCoverage } from '@/features/monitoring/activity/monitoring-coverage';
-import type { ActivityKind, ActivityOutcome } from '@/features/monitoring/activity/activity-model';
-import { useActivityFeed } from '@/features/monitoring/activity/use-activity-feed';
+import { ActivityResults } from '@/features/monitoring/activity/index';
+import { ActivityFilters } from '@/features/monitoring/activity/index';
+import { OperationalSummary } from '@/features/monitoring/activity/index';
+import { MonitoringCoverage } from '@/features/monitoring/activity/index';
+import type { ActivityKind, ActivityOutcome } from '@/features/monitoring/activity/index';
+import { useActivityFeed } from '@/features/monitoring/activity/index';
 import { t } from '@/i18n';
 
 export function ActivityPage() {
