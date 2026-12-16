@@ -73,4 +73,12 @@ export const en = {
   'detail.checks.unknown': 'Unknown',
   'detail.checks.slowDetail': 'above {ms} ms',
   'detail.checks.none': 'No checks recorded yet.',
+  'detail.chain.title': 'Upstream & reference chain',
+  'detail.chain.hint':
+    'Connectivity references and upstream dependencies checked before isolating failures here.',
+  'detail.chain.reference': 'Connectivity reference',
+  'detail.chain.dependency': 'Depends on',
+  'detail.chain.current': 'This service',
+  'detail.chain.failing': 'Failing upstream',
+  'detail.chain.measurementPaused': 'Global measurement paused',
 } as const;

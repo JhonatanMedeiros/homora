@@ -30,6 +30,8 @@ export const en = {
   'proposal.expiresAt': 'Expires {date}',
   'proposal.expiresSeconds': 'Expires in {count} s',
   'proposal.expiresMinutes': 'Expires in {count} min',
+  'proposal.waitingFor': 'Waiting {duration}',
+  'proposal.waitBarLabel': 'Time waited relative to review window: {pct}%',
   'proposal.expiredHint': 'The review period ended.',
   'proposal.recreate': 'Recreate',
   'proposal.recreateBatch': 'Recreate batch',

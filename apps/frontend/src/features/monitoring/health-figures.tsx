@@ -3,19 +3,60 @@ import type { ReactNode } from 'react';
 import { Progress } from '@homora/ui/progress';
 import { cn } from '@homora/ui/lib/utils';
 import { formatDuration } from '@/lib/failure-text';
-import { t } from '@/i18n';
+import { getLocale, t } from '@/i18n';
 import { pct } from './availability-figures';
 
-function Stat({ label, value, note }: { label: string; value: ReactNode; note: ReactNode }) {
+function Stat({
+  label,
+  value,
+  delta,
+  note,
+}: {
+  label: string;
+  value: ReactNode;
+  delta?: ReactNode;
+  note: ReactNode;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 px-3.5 py-2.5">
       <dt className="text-xs leading-snug text-muted-foreground">{label}</dt>
-      <dd className="m-0 text-lg leading-tight font-semibold tracking-tight tabular-nums">
-        {value}
+      <dd className="m-0 flex flex-wrap items-baseline gap-1.5 text-lg leading-tight font-semibold tracking-tight tabular-nums">
+        <span>{value}</span>
+        {delta}
       </dd>
       {/* The note repeats what the number says; it only earns its height on wide screens. */}
       <dd className="m-0 hidden text-xs text-muted-foreground lg:block">{note}</dd>
     </div>
+  );
+}
+
+function formatPp(value: number) {
+  return new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(value));
+}
+
+function IncidentDeltaBadge({ delta }: { delta: number }) {
+  if (delta === 0) {
+    return (
+      <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
+        {t('banner.changeSummary.deltaSame')}
+      </span>
+    );
+  }
+  const better = delta < 0;
+  return (
+    <span
+      className={cn(
+        'font-mono text-xs font-medium tabular-nums',
+        better ? 'text-success' : 'text-destructive',
+      )}
+    >
+      {better
+        ? t('banner.changeSummary.deltaFewer', { count: -delta })
+        : t('banner.changeSummary.deltaMore', { count: delta })}
+    </span>
   );
 }
 
@@ -93,6 +134,11 @@ export function HealthFigures({
           <Stat
             label={t('banner.stat.incidents')}
             value={overview.incidents7d}
+            delta={
+              overview.incidents7d > 0 || overview.incidentsPrevious7d > 0 ? (
+                <IncidentDeltaBadge delta={delta} />
+              ) : undefined
+            }
             note={incidentNote}
           />
           <Stat
@@ -134,5 +180,65 @@ export function ErrorBudget({ sla }: { sla: StatusOverview['sla'] }) {
         {left > 0 ? t('banner.sla.budget', { pct: left }) : t('banner.sla.exhausted')}
       </span>
     </>
+  );
+}
+
+/** What moved recently: one metric per row with an aligned colored trend delta. */
+export function ChangeSummary({ overview }: { overview: StatusOverview }) {
+  const incidentDelta = overview.incidents7d - overview.incidentsPrevious7d;
+  const slaDiff =
+    overview.sla.actualPct === null ? null : overview.sla.actualPct - overview.sla.targetPct;
+  const slaDeltaText =
+    slaDiff === null
+      ? t('uptime.none')
+      : Math.abs(slaDiff) < 0.005
+        ? t('banner.changeSummary.onTarget')
+        : slaDiff > 0
+          ? t('banner.changeSummary.aboveTarget', { pp: formatPp(slaDiff) })
+          : t('banner.changeSummary.belowTarget', { pp: formatPp(slaDiff) });
+
+  return (
+    <section
+      aria-label={t('banner.changeSummary.title')}
+      data-homora="change-summary"
+      className="rounded-lg border bg-muted/25 px-3.5 py-2.5"
+    >
+      <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {t('banner.changeSummary.title')}
+      </p>
+      <ul className="m-0 flex list-none flex-col divide-y divide-border/60 p-0 text-xs">
+        <li className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
+          <span className="text-muted-foreground">{t('banner.changeSummary.incidents')}</span>
+          <span className="flex items-center gap-2 font-mono tabular-nums">
+            <span className="font-medium text-foreground">
+              {overview.incidents7d} / {overview.incidentsPrevious7d}
+            </span>
+            <IncidentDeltaBadge delta={incidentDelta} />
+          </span>
+        </li>
+        <li className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
+          <span className="text-muted-foreground">{t('banner.changeSummary.availability')}</span>
+          <span className="flex items-center gap-2 font-mono tabular-nums">
+            <span className="font-medium text-foreground">
+              {overview.sla.actualPct === null
+                ? t('uptime.none')
+                : `${pct(overview.sla.actualPct)}%`}
+            </span>
+            <span
+              className={cn(
+                'font-medium',
+                slaDiff === null
+                  ? 'text-muted-foreground'
+                  : slaDiff >= 0
+                    ? 'text-success'
+                    : 'text-destructive',
+              )}
+            >
+              {slaDeltaText}
+            </span>
+          </span>
+        </li>
+      </ul>
+    </section>
   );
 }

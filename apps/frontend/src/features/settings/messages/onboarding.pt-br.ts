@@ -3,6 +3,7 @@ import type { en } from './onboarding.en';
 export const ptBR: Record<keyof typeof en, string> = {
   'onboarding.title': 'Primeiros passos',
   'onboarding.progress': '{done} de {total} concluídos',
+  'onboarding.groupProgress': '{done}/{total}',
   'onboarding.hide': 'Ocultar',
   'onboarding.hideLabel': 'Ocultar Primeiros passos',
   'onboarding.open': 'Abrir',

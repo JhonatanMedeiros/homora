@@ -38,6 +38,7 @@ type GalleryOptionProps = {
   title: string;
   description: string;
   badge?: string;
+  added?: boolean;
   /** Extra context shown while searching, such as the category. */
   meta?: string;
   needle: string;
@@ -49,6 +50,7 @@ export function GalleryOption({
   title,
   description,
   badge,
+  added,
   meta,
   needle,
   onPick,
@@ -71,7 +73,7 @@ export function GalleryOption({
         <div className="flex min-w-0 shrink-0 items-center gap-1.5">
           {meta && <span className="truncate text-[11px] text-muted-foreground">{meta}</span>}
           {badge && (
-            <Badge variant="outline" className="shrink-0 text-[11px]">
+            <Badge variant={added ? 'success' : 'outline'} className="shrink-0 text-[11px]">
               {badge}
             </Badge>
           )}

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { alertRouting, type NotificationChannel, type ResponseOf } from '@homora/contracts';
+import {
+  alertRouting,
+  type AlertRoutingRule,
+  type NotificationChannel,
+  type ResponseOf,
+} from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
@@ -8,13 +13,9 @@ import { t, type MessageKey } from '@/i18n';
 import { api } from '@/lib/api-client';
 import { useApiMutation } from '@/lib/server-state';
 import type { SelectorOption } from './rule-editor/index';
+import { RuleDecisionTable, type SimulationScenario } from './rule-decision-table';
 
-type Scenario = {
-  monitorId: number | null;
-  groupId: number | null;
-  eventType: string;
-  severity: 'info' | 'warning' | 'critical';
-};
+type Scenario = SimulationScenario;
 type ScenarioProps = { value: Scenario; onChange: (value: Scenario) => void };
 
 function ReferenceSelect({
@@ -128,37 +129,57 @@ function SimulationInputs({
 function SimulationResult({
   result,
   channels,
+  rules,
+  scenario,
+  monitors,
+  groups,
 }: {
   result: ResponseOf<typeof alertRouting.simulate>;
   channels: NotificationChannel[];
+  rules: AlertRoutingRule[];
+  scenario: Scenario;
+  monitors: SelectorOption[];
+  groups: SelectorOption[];
 }) {
   const channelNames = result.channelIds
     .map((id) => channels.find((channel) => channel.id === id)?.name ?? `#${id}`)
     .join(', ');
   return (
-    <div role="status">
-      <p>
-        {t('alertRules.simResult', {
-          rule:
-            result.ruleId === null
-              ? t('alertCenter.defaultRule')
-              : t('alertCenter.rule', { id: result.ruleId }),
-        })}
-      </p>
-      <p>
-        {result.discarded
-          ? t('alertRules.simDiscarded')
-          : t('alertRules.simChannels', { channels: channelNames || t('alertRules.simNone') })}
-      </p>
+    <div role="status" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <p className="font-medium">
+          {t('alertRules.simResult', {
+            rule:
+              result.ruleId === null
+                ? t('alertCenter.defaultRule')
+                : t('alertCenter.rule', { id: result.ruleId }),
+          })}
+        </p>
+        <p className="text-muted-foreground">
+          {result.discarded
+            ? t('alertRules.simDiscarded')
+            : t('alertRules.simChannels', { channels: channelNames || t('alertRules.simNone') })}
+        </p>
+      </div>
+      <RuleDecisionTable
+        rules={rules}
+        scenario={scenario}
+        result={result}
+        monitors={monitors}
+        groups={groups}
+        channels={channels}
+      />
     </div>
   );
 }
 type SimulationProps = {
+  rules?: AlertRoutingRule[];
   monitors: SelectorOption[];
   groups: SelectorOption[];
   channels: NotificationChannel[];
 };
-export function RuleSimulation({ monitors, groups, channels }: SimulationProps) {
+const NO_RULES: AlertRoutingRule[] = [];
+export function RuleSimulation({ rules = NO_RULES, monitors, groups, channels }: SimulationProps) {
   const [scenario, setScenario] = useState<Scenario>({
     monitorId: null,
     groupId: null,
@@ -201,7 +222,16 @@ export function RuleSimulation({ monitors, groups, channels }: SimulationProps) 
         </Button>
       </div>
       {simulation.isError && <p role="alert">{t('alertRules.simError')}</p>}
-      {simulation.data && <SimulationResult result={simulation.data} channels={channels} />}
+      {simulation.data && (
+        <SimulationResult
+          result={simulation.data}
+          channels={channels}
+          rules={rules}
+          scenario={scenario}
+          monitors={monitors}
+          groups={groups}
+        />
+      )}
     </section>
   );
 }

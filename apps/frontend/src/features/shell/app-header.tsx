@@ -6,6 +6,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { HeaderStatusSlot } from '@/components/header-status-slot';
 import { t } from '@/i18n';
 import { headerSectionsFor, type NavId, type Tab } from './app-nav';
+import { RunningNowPill } from './running-now-pill';
 import { SectionTabs } from './section-tabs';
 
 /** The top bar: hub sections or breadcrumb, command palette, status, alerts and New service. */
@@ -89,6 +90,7 @@ export function AppHeader({
             Ctrl K
           </Kbd>
         </Button>
+        {alerts && <RunningNowPill onNavigate={onNavigate} />}
         <HeaderStatusSlot />
         {alerts}
         {mobile ? (

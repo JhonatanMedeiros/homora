@@ -43,6 +43,7 @@ export const en = {
   'form.tags': 'Tags',
   'form.tagsHint': 'Enter or comma to add. Used to filter the dashboard.',
   'form.tagsPlaceholder': 'prod, media…',
+  'form.tagDuplicate': 'Tag “{tag}” is already added.',
   'form.tagRemove': 'Remove tag {tag}',
   'form.descriptionPlaceholder': 'Movies and shows',
   'form.icon': 'Icon',

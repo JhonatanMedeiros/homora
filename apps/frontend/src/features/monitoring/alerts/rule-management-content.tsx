@@ -146,6 +146,7 @@ export function RuleManagementContent({
       />
       <RuleSimulation
         key={JSON.stringify(rules)}
+        rules={rules}
         monitors={monitors}
         groups={groups}
         channels={channels}

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ActivityFeed } from './activity-feed';
 import { eventTitleKey, groupByDay, type ActivityEvent } from './activity-model';
@@ -89,4 +89,24 @@ it('links an event that belongs to a proposal to the Agents tab', () => {
   const links = screen.getAllByRole('link');
   expect(links).toHaveLength(1);
   expect(links[0]?.getAttribute('href')).toBe('/manage/agents');
+});
+
+it('folds bursts of three or more consecutive identical events and expands them on click', () => {
+  const start = new Date(2026, 10, 11, 10, 0).getTime();
+  render(
+    <MemoryRouter>
+      <ActivityFeed
+        events={[
+          { ...base, id: 10, createdAt: start + 120_000, detail: 'Burst 1' },
+          { ...base, id: 11, createdAt: start + 60_000, detail: 'Burst 2' },
+          { ...base, id: 12, createdAt: start, detail: 'Burst 3' },
+        ]}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText(/Burst 1/)).toBeNull();
+  const trigger = screen.getByRole('button', { name: /3/ });
+  fireEvent.click(trigger);
+  expect(screen.getByText(/Burst 1/)).toBeTruthy();
+  expect(screen.getByText(/Burst 3/)).toBeTruthy();
 });

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { EnergyReport, EnergyRow } from '@homora/contracts';
+import { CompactBreakdown } from '@/components/compact-breakdown';
 import { t } from '@/i18n/index';
 import { costText, kWhText } from './energy-format';
 import { formatDay } from '../labels';
@@ -26,34 +27,49 @@ function estimate(row: EnergyRow) {
 
 export function EnergyRows({ report }: { report: EnergyReport }) {
   return (
-    <ul className="flex flex-col divide-y">
-      {report.rows.map((row) => (
-        <li key={row.assetUid} className="flex flex-wrap items-center justify-between gap-2 py-2">
-          <div className="min-w-0">
-            <Link
-              className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
-              to={assetPath(row.assetUid)}
-            >
-              {row.name}
-            </Link>
-            <span className="block text-sm">{estimate(row)}</span>
-            {row.measured ? (
-              <span className="block text-sm">
-                {t('inventory.energy.measuredOn', {
-                  date: formatDay(row.measured.readOn),
-                  watts: row.measured.watts,
-                })}
-              </span>
-            ) : null}
-            {caveats(row).map((line) => (
-              <span key={line} className="block text-sm text-muted-foreground">
-                {line}
-              </span>
-            ))}
-          </div>
-          <SavingsDialog row={row} period={report} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <CompactBreakdown
+        title={t('inventory.energy.breakdown')}
+        totalLabel={kWhText(report.total.kWh)}
+        items={report.rows
+          .filter((row) => !row.includedIn && row.countedDays > 0 && row.kWh > 0)
+          .map((row) => ({
+            id: row.assetUid,
+            label: row.name,
+            value: row.kWh,
+            displayValue: kWhText(row.kWh),
+            to: assetPath(row.assetUid),
+          }))}
+      />
+      <ul className="flex flex-col divide-y">
+        {report.rows.map((row) => (
+          <li key={row.assetUid} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div className="min-w-0">
+              <Link
+                className={`font-medium break-words underline-offset-4 hover:underline ${TOUCH_LINK}`}
+                to={assetPath(row.assetUid)}
+              >
+                {row.name}
+              </Link>
+              <span className="block text-sm">{estimate(row)}</span>
+              {row.measured ? (
+                <span className="block text-sm">
+                  {t('inventory.energy.measuredOn', {
+                    date: formatDay(row.measured.readOn),
+                    watts: row.measured.watts,
+                  })}
+                </span>
+              ) : null}
+              {caveats(row).map((line) => (
+                <span key={line} className="block text-sm text-muted-foreground">
+                  {line}
+                </span>
+              ))}
+            </div>
+            <SavingsDialog row={row} period={report} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

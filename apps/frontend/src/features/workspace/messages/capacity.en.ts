@@ -4,6 +4,7 @@ export const en = {
   'capacity.refreshError': 'Could not refresh capacity; the last view is shown.',
   'capacity.empty': 'No capacity sources selected.',
   'capacity.manage': 'Manage capacity',
+  'capacity.breakdown': 'Relative load',
   'capacity.stale': 'Data is old',
   'capacity.unavailable': 'Data unavailable',
   'capacity.critical': 'Critical',

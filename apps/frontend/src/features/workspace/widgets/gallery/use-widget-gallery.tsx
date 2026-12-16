@@ -205,15 +205,17 @@ export function useWidgetGallery({ summary = false, present, connections, onPick
   const renderLocalOption = (type: string, option: WidgetUI) => {
     const Gallery = option.Gallery;
     const supportsWide = resolveWidget(type)?.sizes?.includes('wide') ?? false;
+    const isAdded = Boolean(present?.has(type));
     return (
       <GalleryOption
         key={type}
         title={tOr(option.name, option.name)}
         description={tOr(option.description, option.description)}
         needle={needle}
+        added={isAdded}
         meta={isSearching ? t(CATEGORY_LABEL_KEYS[option.category ?? 'other']) : undefined}
         badge={
-          present?.has(type) && resolveWidget(type)?.summaryOnly
+          isAdded
             ? t('pageWidgets.onPageBadge')
             : supportsWide
               ? t('pageWidgets.wideBadge')

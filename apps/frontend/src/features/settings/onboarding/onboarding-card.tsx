@@ -7,7 +7,7 @@ import { Button } from '@homora/ui/button';
 import { Card, CardContent } from '@homora/ui/card';
 import { Progress } from '@homora/ui/progress';
 import { t } from '@/i18n';
-import { OnboardingStep } from './onboarding-step';
+import { OnboardingGroup } from './onboarding-group';
 import { shouldShowOnboarding, useOnboarding } from './use-onboarding';
 
 const LEVELS: OnboardingLevel[] = ['essential', 'recommended', 'optional'];
@@ -34,14 +34,14 @@ function OnboardingHeader({
           variant="ghost"
           className="group h-auto min-w-0 flex-1 flex-wrap justify-start gap-x-3 gap-y-0 py-2"
         >
-          <ChevronDown className="group-data-[state=closed]:-rotate-90" />
+          <ChevronDown className="transition-transform group-data-[state=closed]:-rotate-90" />
           <span id="onboarding-title">{t('onboarding.title')}</span>
           <Progress
             value={(finished / total) * 100}
             aria-label={progress}
             className="hidden max-w-32 sm:block"
           />
-          <span className="text-xs text-muted-foreground">{progress}</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{progress}</span>
         </Button>
       </CollapsibleTrigger>
       <Button
@@ -58,7 +58,7 @@ function OnboardingHeader({
   );
 }
 
-/** The Getting started checklist on the Home. Each step links to where it is done. */
+/** The Getting started setup guide on the Home: collapsible task groups that strike through when done. */
 export function OnboardingCard({
   navigate,
   alreadyRead = false,
@@ -85,29 +85,20 @@ export function OnboardingCard({
           onHide={() => run(setDismissed(true))}
         />
         <CollapsibleContent>
-          <CardContent className="flex flex-col gap-4 py-4">
-            {LEVELS.map((level) => (
-              <section key={level} aria-labelledby={`onboarding-${level}`}>
-                <h3
-                  id={`onboarding-${level}`}
-                  className="mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"
-                >
-                  {t(`onboarding.level.${level}`)}
-                </h3>
-                <ul className="flex flex-col divide-y divide-border">
-                  {state.steps
-                    .filter((step) => step.level === level)
-                    .map((step) => (
-                      <OnboardingStep
-                        key={step.id}
-                        step={step}
-                        navigate={navigate}
-                        onSkip={(skipped) => run(setSkipped(step.id, skipped))}
-                      />
-                    ))}
-                </ul>
-              </section>
-            ))}
+          <CardContent className="flex flex-col gap-3 py-4">
+            {LEVELS.map((level) => {
+              const groupSteps = state.steps.filter((step) => step.level === level);
+              if (groupSteps.length === 0) return null;
+              return (
+                <OnboardingGroup
+                  key={level}
+                  level={level}
+                  steps={groupSteps}
+                  navigate={navigate}
+                  onSkip={(stepId, skipped) => run(setSkipped(stepId, skipped))}
+                />
+              );
+            })}
           </CardContent>
         </CollapsibleContent>
       </Card>

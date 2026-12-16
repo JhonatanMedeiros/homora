@@ -75,4 +75,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'detail.checks.unknown': 'Desconhecido',
   'detail.checks.slowDetail': 'acima de {ms} ms',
   'detail.checks.none': 'Nenhuma checagem registrada ainda.',
+  'detail.chain.title': 'Cadeia de dependência e referência',
+  'detail.chain.hint':
+    'Referências de conectividade e dependências avaliadas antes de isolar falhas neste serviço.',
+  'detail.chain.reference': 'Referência de conectividade',
+  'detail.chain.dependency': 'Depende de',
+  'detail.chain.current': 'Este serviço',
+  'detail.chain.failing': 'Falha acima na cadeia',
+  'detail.chain.measurementPaused': 'Medição global pausada',
 };

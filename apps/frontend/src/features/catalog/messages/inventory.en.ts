@@ -403,6 +403,7 @@ export const en = {
   'inventory.energy.periodTo': 'End',
   'inventory.energy.invalidPeriod': 'Choose a start date that is not after the end date.',
   'inventory.energy.total': '{from} to {to}: {kwh} · {cost}',
+  'inventory.energy.breakdown': 'Share of estimated consumption',
   'inventory.energy.noCost': 'no cost without a rate',
   'inventory.energy.noData': 'No estimate: no consumption figures in this period.',
   'inventory.energy.noEquipment': 'No equipment to estimate in this period.',

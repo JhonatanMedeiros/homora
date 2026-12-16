@@ -3,6 +3,7 @@ import { Button } from '@homora/ui/button';
 import { Badge } from '@homora/ui/badge';
 import { StatusLight } from '@/components/status-light';
 import { formatDateTime, t } from '@/i18n';
+import { HeartbeatPlanTrack, HeartbeatRunTrack } from './heartbeat-plan-track';
 
 export type HeartbeatAction =
   | 'edit'
@@ -46,10 +47,13 @@ function HeartbeatFacts({ heartbeat }: Pick<Props, 'heartbeat'>) {
       </div>
       <StatusLight state={state} label={t(`heartbeat.status.${heartbeat.status}`)} />
       {heartbeat.enabled && (
-        <p className="text-sm text-muted-foreground">
-          {t('heartbeat.next', { date: formatDateTime(heartbeat.nextAt) })} ·{' '}
-          {t('heartbeat.deadline', { date: formatDateTime(heartbeat.nextDeadline) })}
-        </p>
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t('heartbeat.next', { date: formatDateTime(heartbeat.nextAt) })} ·{' '}
+            {t('heartbeat.deadline', { date: formatDateTime(heartbeat.nextDeadline) })}
+          </p>
+          <HeartbeatPlanTrack heartbeat={heartbeat} />
+        </>
       )}
       <p className="text-sm text-muted-foreground">
         {t('heartbeat.occurrences', heartbeat.occurrences)}
@@ -81,9 +85,12 @@ function HeartbeatRuns({ heartbeat }: Pick<Props, 'heartbeat'>) {
   return (
     <>
       {heartbeat.runs.map((run) => (
-        <p key={run.id} className="break-words text-sm text-muted-foreground">
-          {t('heartbeat.runActive', { id: run.id, date: formatDateTime(run.deadline) })}
-        </p>
+        <div key={run.id} className="flex flex-col gap-1">
+          <p className="break-words text-sm text-muted-foreground">
+            {t('heartbeat.runActive', { id: run.id, date: formatDateTime(run.deadline) })}
+          </p>
+          <HeartbeatRunTrack run={run} />
+        </div>
       ))}
     </>
   );

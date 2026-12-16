@@ -13,10 +13,50 @@ import {
 import { Button } from '@homora/ui/button';
 import { cn } from '@homora/ui/lib/utils';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
+import { formatDuration } from '@/lib/failure-text';
 import { t } from '@/i18n/index';
 import { parseDiff, proposalSummary, type Proposal, type Service } from '../identities/index';
 import { type Filter, type ReviewEntry } from './review-model';
 import { RiskLabel, validity } from '../proposal-cards/index';
+
+const DEFAULT_WAIT_WINDOW_MS = 60 * 60_000;
+
+function WaitBar({ proposal, now }: { proposal: Proposal; now: number | undefined }) {
+  if (now === undefined || proposal.state !== 'pending') return null;
+  const start =
+    proposal.refreshedAt ?? proposal.createdAt ?? proposal.expiresAt - DEFAULT_WAIT_WINDOW_MS;
+  const span = Math.max(1, proposal.expiresAt - start);
+  const elapsed = Math.max(0, now - start);
+  const pct = Math.max(4, Math.min(100, Math.round((elapsed / span) * 100)));
+  const urgent = pct >= 85;
+  const warning = !urgent && pct >= 65;
+  const waited = proposal.createdAt ? Math.max(0, now - proposal.createdAt) : null;
+  return (
+    <span className="mt-1 flex w-full flex-col gap-1" data-homora="proposal-wait-bar">
+      {waited !== null && waited >= 60_000 && (
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+          {t('proposal.waitingFor', { duration: formatDuration(waited) })}
+        </span>
+      )}
+      <span
+        role="progressbar"
+        aria-label={t('proposal.waitBarLabel', { pct })}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="block h-1 w-full overflow-hidden rounded-full bg-muted"
+      >
+        <span
+          className={cn(
+            'block h-full transition-[width]',
+            urgent ? 'bg-destructive' : warning ? 'bg-warning' : 'bg-primary/65',
+          )}
+          style={{ width: `${pct}%` }}
+        />
+      </span>
+    </span>
+  );
+}
 
 /** The waiting proposals as a list: filtered by risk, with a button for the routine ones. */
 export function ReviewQueue({
@@ -126,6 +166,7 @@ export function ReviewQueue({
                   <span className="font-mono tabular-nums">{validity(first, now, true)}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">{agentName(first.author)}</span>
+                <WaitBar proposal={first} now={now} />
               </Button>
             </li>
           );

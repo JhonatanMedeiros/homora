@@ -45,7 +45,7 @@ export function ServiceDetailPage({ id, services, loaded, statuses, blockedIds, 
         </p>
       )}
 
-      <DetailBody screen={screen} />
+      <DetailBody screen={screen} services={services} />
     </div>
   );
 }

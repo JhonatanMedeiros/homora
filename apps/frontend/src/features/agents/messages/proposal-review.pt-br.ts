@@ -31,6 +31,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'proposal.expiresAt': 'Expira em {date}',
   'proposal.expiresSeconds': 'Expira em {count} s',
   'proposal.expiresMinutes': 'Expira em {count} min',
+  'proposal.waitingFor': 'Aguardando há {duration}',
+  'proposal.waitBarLabel': 'Tempo aguardando em relação ao prazo de revisão: {pct}%',
   'proposal.expiredHint': 'O prazo de revisão terminou.',
   'proposal.recreate': 'Recriar',
   'proposal.recreateBatch': 'Recriar lote',

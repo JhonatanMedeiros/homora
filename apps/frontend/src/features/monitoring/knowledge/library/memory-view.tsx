@@ -27,7 +27,9 @@ export function MemoryView({ initial = NO_FILTERS }: { initial?: MemoryFilters }
           {pages.filtered ? t('knowledge.memory.noMatch') : t('knowledge.memory.empty')}
         </EmptyNote>
       )}
-      {data && data.resolutions.length > 0 && <ResolutionList resolutions={data.resolutions} />}
+      {data && data.resolutions.length > 0 && (
+        <ResolutionList resolutions={data.resolutions} allowGroupToggle />
+      )}
       <Pager
         paged={pages.paged}
         more={Boolean(data?.nextCursor)}

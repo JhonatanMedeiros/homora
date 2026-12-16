@@ -2,6 +2,7 @@ import { Button } from '@homora/ui/button';
 import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { hasInventoryDomain } from '@homora/integrations';
 import { t } from '@/i18n/index';
+import { ConnectionBridgePreview } from './connection-bridge-preview';
 import { ConnectionDetail } from './connection-detail';
 import { ConnectionForm } from './connection-form';
 import { ConnectionPicker } from './connection-picker';
@@ -60,21 +61,24 @@ export function ConnectionDialog({ state }: { state: State }) {
           </div>
         </div>
       ) : form ? (
-        <ConnectionForm
-          form={form}
-          editing={state.editing !== null}
-          connectionId={state.editing}
-          hasCa={Boolean(state.editingItem?.hasCa)}
-          focusSecret={state.focusSecret}
-          busy={state.busy}
-          saveTesting={state.saveTesting}
-          onChange={state.setForm}
-          onUpdate={(update) => state.setForm((current) => (current ? update(current) : current))}
-          onCaError={state.setMessage}
-          onSubmit={(event) => void state.save(event)}
-          onSaveAndTest={() => void state.save(undefined, true)}
-          onCancel={state.cancelForm}
-        />
+        <>
+          <ConnectionBridgePreview type={form.type} />
+          <ConnectionForm
+            form={form}
+            editing={state.editing !== null}
+            connectionId={state.editing}
+            hasCa={Boolean(state.editingItem?.hasCa)}
+            focusSecret={state.focusSecret}
+            busy={state.busy}
+            saveTesting={state.saveTesting}
+            onChange={state.setForm}
+            onUpdate={(update) => state.setForm((current) => (current ? update(current) : current))}
+            onCaError={state.setMessage}
+            onSubmit={(event) => void state.save(event)}
+            onSaveAndTest={() => void state.save(undefined, true)}
+            onCancel={state.cancelForm}
+          />
+        </>
       ) : picking ? (
         <ConnectionPicker
           counts={state.counts}

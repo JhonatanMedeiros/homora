@@ -91,6 +91,15 @@ export const en = {
   'heartbeat.requestExample': 'Example request',
   'heartbeat.maintenance': 'Schedule maintenance',
   'heartbeat.incidents': 'Incidents',
+  'heartbeat.track.label': 'Planned schedule versus current progress',
+  'heartbeat.track.planned': 'Planned',
+  'heartbeat.track.grace': 'Grace window',
+  'heartbeat.track.onTime': 'On schedule',
+  'heartbeat.track.overrun': 'In grace window',
+  'heartbeat.track.overdue': 'Past deadline',
+  'heartbeat.track.runLabel': 'Active run {id} progress against deadline',
+  'heartbeat.track.remaining': '{duration} left',
+  'heartbeat.track.late': '{duration} overdue',
 } as const;
 
 export const ptBR: Record<keyof typeof en, string> = {
@@ -187,4 +196,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   'heartbeat.requestExample': 'Exemplo de chamada',
   'heartbeat.maintenance': 'Agendar manutenção',
   'heartbeat.incidents': 'Incidentes',
+  'heartbeat.track.label': 'Agenda prevista versus andamento atual',
+  'heartbeat.track.planned': 'Previsto',
+  'heartbeat.track.grace': 'Tolerância',
+  'heartbeat.track.onTime': 'No prazo',
+  'heartbeat.track.overrun': 'Na tolerância',
+  'heartbeat.track.overdue': 'Prazo excedido',
+  'heartbeat.track.runLabel': 'Andamento da execução {id} em relação ao prazo',
+  'heartbeat.track.remaining': 'faltam {duration}',
+  'heartbeat.track.late': 'atrasado em {duration}',
 };

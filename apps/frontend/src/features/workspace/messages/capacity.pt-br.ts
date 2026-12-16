@@ -6,6 +6,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'capacity.refreshError': 'Não foi possível atualizar; a última consulta é exibida.',
   'capacity.empty': 'Nenhuma fonte de capacidade selecionada.',
   'capacity.manage': 'Gerenciar capacidade',
+  'capacity.breakdown': 'Carga relativa',
   'capacity.stale': 'Dados antigos',
   'capacity.unavailable': 'Dados indisponíveis',
   'capacity.critical': 'Crítico',
