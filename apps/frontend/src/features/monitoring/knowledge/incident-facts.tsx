@@ -1,6 +1,6 @@
 import { formatShortDateTime, t } from '@/i18n/index';
 import { formatDuration } from '@/lib/failure-text';
-import { failureText } from '../labels';
+import { failureText } from './labels';
 
 type Facts = {
   startedAt: number;

@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n/index';
 import { useApiQuery } from '@/lib/server-state';
 import { IncidentChecklists } from './incident-checklists';
-import { IncidentFactList } from './incident-facts';
+import { IncidentFactList } from '../incident-facts';
 import { QueryState } from '../query-state';
 import { IncidentSolution } from './incident-solution';
 import { Section } from '../section';

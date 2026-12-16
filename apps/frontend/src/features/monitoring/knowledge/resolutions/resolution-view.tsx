@@ -2,7 +2,7 @@ import { knowledge } from '@homora/contracts';
 import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n/index';
 import { useApiQuery } from '@/lib/server-state';
-import { IncidentFactList } from '../incident-context/index';
+import { IncidentFactList } from '../incident-facts';
 import { MakeRunbookLink } from '../make-runbook-link';
 import { QueryState } from '../query-state';
 import { ResolutionRecord } from './resolution-record';
