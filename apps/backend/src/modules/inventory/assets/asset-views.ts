@@ -10,7 +10,7 @@ import {
 } from '@homora/db';
 import { reviewState, warrantyState } from '@homora/shared';
 import type { AssetRow } from '../lookups.js';
-import { placementIndex } from '../places/index.js';
+import { placementIndex } from '../placement-index.js';
 
 export const storedSpecs = (text: string) => z.array(specSchema).parse(JSON.parse(text));
 export const serverToday = () => new Date().toISOString().slice(0, 10);

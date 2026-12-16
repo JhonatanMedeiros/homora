@@ -13,8 +13,8 @@ import { addReading, setConsumption } from '../energy/index.js';
 import { InventoryError } from '../errors.js';
 import { requireNoCycle, slotTaken } from '../history/index.js';
 import { assetRow } from '../lookups.js';
-import { rackRange } from '../places/index.js';
-import { rackRow } from '../places/index.js';
+import { rackRange } from '../rack-space.js';
+import { rackRow } from '../lookups.js';
 import { attempt, local, type ImportContext } from '../transfer-context.js';
 
 const rowOf = (context: ImportContext, fileUid: string) =>

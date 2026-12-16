@@ -7,7 +7,7 @@ import { inventoryAssets, inventoryLocations, inventoryRacks, syncDatabase } fro
 import { INVENTORY_LIMITS } from '@homora/shared';
 import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
-import { locationSubtree } from './location-tree.js';
+import { locationSubtree } from '../location-tree.js';
 import { locationRow, newUid, requireRoom, requireVersion } from '../lookups.js';
 
 const places = inventoryLocations;

@@ -15,7 +15,7 @@ import {
   requireRoom,
   requireVersion,
 } from '../lookups.js';
-import { startStoppage } from '../history/index.js';
+import { startStoppage } from './stoppages.js';
 
 const assets = inventoryAssets;
 

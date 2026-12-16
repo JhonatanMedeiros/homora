@@ -6,7 +6,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { inventoryStoppages, syncDatabase } from '@homora/db';
 import { addDays } from '@homora/shared';
-import { serverToday } from '../assets/index.js';
+import { serverToday } from './asset-views.js';
 import { InventoryError } from '../errors.js';
 
 const stoppages = inventoryStoppages;

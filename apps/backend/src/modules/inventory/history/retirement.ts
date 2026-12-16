@@ -20,7 +20,7 @@ import {
   syncDatabase,
 } from '@homora/db';
 import { atomically } from '../../../core/atomically.js';
-import { getAsset } from '../assets/index.js';
+import { getAsset, resumeOn, stopOn } from '../assets/index.js';
 import { InventoryError } from '../errors.js';
 import {
   activeInstallation,
@@ -29,8 +29,7 @@ import {
   slotTaken,
 } from './installations.js';
 import { assetRow, requireVersion, type AssetRow } from '../lookups.js';
-import { rackRange } from '../places/index.js';
-import { resumeOn, stopOn } from './stoppages.js';
+import { rackRange } from '../rack-space.js';
 
 const places = inventoryPlacements;
 const addresses = inventoryAddresses;

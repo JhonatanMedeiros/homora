@@ -11,7 +11,7 @@ import { atomically } from '../../../core/atomically.js';
 import { getAsset } from '../assets/index.js';
 import { serverToday } from '../assets/index.js';
 import { InventoryError } from '../errors.js';
-import { assetRow, requireVersion, type AssetRow } from '../lookups.js';
+import { assetRow, bumpAsset, requireVersion, type AssetRow } from '../lookups.js';
 
 const installs = inventoryInstallations;
 
@@ -95,16 +95,8 @@ function takeOut(db: DatabaseSync, uid: string, host: AssetRow, on: string) {
   if (current?.hostId !== host.id) throw new InventoryError('inventory-not-installed');
   requireDate(db, replaced.id, on);
   closeInstallation(db, current.id, on);
-  bump(db, replaced);
+  bumpAsset(db, replaced);
   return current.slot;
-}
-
-function bump(db: DatabaseSync, row: AssetRow) {
-  syncDatabase(db)
-    .update(inventoryAssets)
-    .set({ version: row.version + 1, updatedAt: Date.now() })
-    .where(eq(inventoryAssets.id, row.id))
-    .run();
 }
 
 export function movePart(db: DatabaseSync, uid: string, input: MoveInput) {
@@ -130,7 +122,7 @@ export function movePart(db: DatabaseSync, uid: string, input: MoveInput) {
       if (current) closeInstallation(db, current.id, input.on);
       insertInstallation(db, component, host, { slot, note: input.note, on: input.on });
     }
-    bump(db, component);
+    bumpAsset(db, component);
     return getAsset(db, uid);
   });
 }

@@ -10,20 +10,12 @@ import {
 } from '@homora/db';
 import { INVENTORY_LIMITS } from '@homora/shared';
 import { atomically } from '../../../core/atomically.js';
-import { getAsset } from '../assets/index.js';
 import { InventoryError } from '../errors.js';
 import { locationPaths } from './locations.js';
-import { assetRow, locationRow, newUid, requireRoom, requireVersion } from '../lookups.js';
-import { rackRange } from './rack-space.js';
+import { locationRow, newUid, requireRoom, requireVersion, rackRow } from '../lookups.js';
 
 const racks = inventoryRacks;
 const places = inventoryPlacements;
-
-export function rackRow(db: DatabaseSync, uid: string) {
-  const row = syncDatabase(db).select().from(racks).where(eq(racks.uid, uid)).get();
-  if (!row) throw new InventoryError('inventory-not-found');
-  return row;
-}
 
 function items(db: DatabaseSync, rackId: number) {
   return syncDatabase(db)
@@ -139,55 +131,5 @@ export function removeRack(db: DatabaseSync, uid: string) {
     const row = rackRow(db, uid);
     if (items(db, row.id).length > 0) throw new InventoryError('inventory-rack-not-empty');
     syncDatabase(db).delete(racks).where(eq(racks.id, row.id)).run();
-  });
-}
-
-function bump(db: DatabaseSync, row: ReturnType<typeof assetRow>) {
-  syncDatabase(db)
-    .update(inventoryAssets)
-    .set({ version: row.version + 1, updatedAt: Date.now() })
-    .where(eq(inventoryAssets.id, row.id))
-    .run();
-}
-
-const activePlacement = (assetId: number) =>
-  and(eq(places.assetId, assetId), isNull(places.releasedAt));
-
-/** Puts equipment in a rack, or moves it; the units it held are free as soon as it leaves them. */
-export function placeAsset(
-  db: DatabaseSync,
-  uid: string,
-  input: { version: number; rackUid: string; startU: number; heightU: number },
-) {
-  return atomically(db, () => {
-    const store = syncDatabase(db);
-    const row = assetRow(db, uid);
-    requireVersion(row.version, input.version);
-    if (row.archivedAt !== null) throw new InventoryError('inventory-archived');
-    if (row.kind !== 'equipment' || row.lifecycle === 'retired')
-      throw new InventoryError('inventory-invalid-target');
-    const rack = rackRow(db, input.rackUid);
-    const space = rackRange(db, rack.id, input, row.id);
-    if (space !== 'free') throw new InventoryError(`inventory-rack-${space}`);
-    const spot = { rackId: rack.id, startU: input.startU, heightU: input.heightU };
-    const held = store.select().from(places).where(activePlacement(row.id)).get();
-    if (held) store.update(places).set(spot).where(eq(places.id, held.id)).run();
-    else
-      store
-        .insert(places)
-        .values({ ...spot, assetId: row.id })
-        .run();
-    bump(db, row);
-    return getAsset(db, uid);
-  });
-}
-
-export function unplaceAsset(db: DatabaseSync, uid: string, version: number) {
-  return atomically(db, () => {
-    const row = assetRow(db, uid);
-    requireVersion(row.version, version);
-    syncDatabase(db).delete(places).where(activePlacement(row.id)).run();
-    bump(db, row);
-    return getAsset(db, uid);
   });
 }

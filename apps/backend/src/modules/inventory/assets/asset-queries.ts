@@ -12,8 +12,8 @@ import {
 } from '@homora/shared';
 import { serverToday, storedSpecs, summaries, viewContext } from './asset-views.js';
 import { assetRow, categoryRow, locationRow, type AssetRow } from '../lookups.js';
-import { locationSubtree } from '../places/index.js';
-import type { PlacementIndex } from '../places/index.js';
+import { locationSubtree } from '../location-tree.js';
+import type { PlacementIndex } from '../placement-index.js';
 
 const assets = inventoryAssets;
 

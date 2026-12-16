@@ -14,15 +14,8 @@ import {
   removeLocation,
   updateLocation,
 } from './locations.js';
-import {
-  createRack,
-  getRack,
-  listRacks,
-  placeAsset,
-  removeRack,
-  unplaceAsset,
-  updateRack,
-} from './racks.js';
+import { createRack, getRack, listRacks, removeRack, updateRack } from './racks.js';
+import { placeAsset, unplaceAsset } from '../assets/index.js';
 
 function registerLocationRoutes(app: FastifyInstance, db: DatabaseSync, writer: PersonWriter) {
   registerRoute(app, locations.list, () => ({ locations: listLocations(db) }));
