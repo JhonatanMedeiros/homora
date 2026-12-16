@@ -18,6 +18,7 @@ export const INVENTORY_TABLES = [
   'inventory_maintenance_parts',
   'inventory_maintenance',
   'inventory_installations',
+  'inventory_stoppages',
   'inventory_assets',
   'inventory_locations',
   'inventory_categories',

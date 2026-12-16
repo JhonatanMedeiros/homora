@@ -12,10 +12,10 @@ import {
 
 /** The oldest format that can carry what was asked for. */
 function versionFor({ inventory, runbooks }: ExportedSettings, services: Service[]) {
+  if (inventory) return INVENTORY_TRANSFER_VERSION;
   if (services.some((service) => PORTABLE_ICON.test(service.icon ?? ''))) {
     return ICONS_TRANSFER_VERSION;
   }
-  if (inventory) return INVENTORY_TRANSFER_VERSION;
   return runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION;
 }
 

@@ -15,6 +15,7 @@ import {
   requireRoom,
   requireVersion,
 } from './lookups.js';
+import { startStoppage } from './stoppages.js';
 
 const assets = inventoryAssets;
 
@@ -55,18 +56,20 @@ export function insertAsset(
     const { category, values } = columns(db, input);
     const uid = options.uid ?? newUid();
     const now = options.now ?? Date.now();
+    const endedOn = input.lifecycle === 'retired' ? serverToday() : null;
     const row = syncDatabase(db)
       .insert(assets)
       .values({
         ...values,
         uid,
         kind: category.kind,
-        endedOn: input.lifecycle === 'retired' ? serverToday() : null,
+        endedOn,
         createdAt: now,
         updatedAt: now,
       })
       .returning({ id: assets.id })
       .get();
+    if (endedOn) startStoppage(db, row.id, endedOn, now);
     return { id: row.id, uid };
   });
 }

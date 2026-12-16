@@ -1,13 +1,15 @@
 /**
- * On which days a record's own figures count. A device stops at the day it left use. A part counts
- * only while installed in a device without figures for those days, so nothing is added twice, and
- * a loose spare draws nothing.
+ * On which days a record's own figures count. A record counts every day it is in use: out of use
+ * from the day after its stoppage until the day it is restored, and both those days count. A part
+ * counts only while installed in a device without figures for those days, so nothing is added
+ * twice, and a loose spare draws nothing.
  */
 import type { DatabaseSync } from 'node:sqlite';
 import {
   inventoryAssets,
   inventoryConsumption,
   inventoryInstallations,
+  inventoryStoppages,
   syncDatabase,
 } from '@homora/db';
 import { dayNumber, type DayRange } from '@homora/shared';
@@ -26,6 +28,7 @@ export function energyData(db: DatabaseSync) {
     ),
     consumption: store.select().from(inventoryConsumption).all(),
     stays: store.select().from(inventoryInstallations).all(),
+    stoppages: store.select().from(inventoryStoppages).all(),
   };
 }
 export type EnergyData = ReturnType<typeof energyData>;
@@ -43,6 +46,17 @@ function subtract(from: DayRange, holes: readonly DayRange[]): DayRange[] {
   return left;
 }
 
+/** The days both lists share. */
+function intersect(a: readonly DayRange[], b: readonly DayRange[]): DayRange[] {
+  return a.flatMap((x) =>
+    b.flatMap((y) => {
+      const from = Math.max(x.from, y.from);
+      const to = Math.min(x.to, y.to);
+      return from <= to ? [{ from, to }] : [];
+    }),
+  );
+}
+
 /** The days a device has both watts and hours recorded. */
 function knownDays(data: EnergyData, assetId: number): DayRange[] {
   const entries = data.consumption
@@ -56,32 +70,39 @@ function knownDays(data: EnergyData, assetId: number): DayRange[] {
   });
 }
 
-const until = (ended: string | null) => (ended ? dayNumber(ended) : FOREVER);
+/**
+ * The days a record is in use. Each stoppage takes out the days after its last day in use, up to
+ * but not including its restoration; an open stoppage takes out everything after it.
+ */
+function inUse(data: EnergyData, assetId: number): DayRange[] {
+  const holes = data.stoppages
+    .filter((stoppage) => stoppage.assetId === assetId)
+    .map((stoppage) => ({
+      from: dayNumber(stoppage.stoppedOn) + 1,
+      to: stoppage.restoredOn ? dayNumber(stoppage.restoredOn) - 1 : FOREVER,
+    }))
+    .filter((hole) => hole.from <= hole.to);
+  return subtract({ from: -FOREVER, to: FOREVER }, holes);
+}
 
 export function countedDays(data: EnergyData, assetId: number, depth = 0): DayRange[] {
   const asset = data.assets.get(assetId);
   if (!asset || depth > 16) return [];
-  const last = until(asset.endedOn);
-  if (asset.kind === 'equipment') return [{ from: -FOREVER, to: last }];
+  const own = inUse(data, assetId);
+  if (asset.kind === 'equipment') return own;
   return data.stays
     .filter((stay) => stay.componentId === assetId && stay.hostId !== null)
     .flatMap((stay) => {
       // The day of removal belongs to what comes next.
       const range = {
         from: dayNumber(stay.installedOn),
-        to: Math.min(last, stay.removedOn ? dayNumber(stay.removedOn) - 1 : FOREVER),
+        to: stay.removedOn ? dayNumber(stay.removedOn) - 1 : FOREVER,
       };
       if (range.to < range.from) return [];
       const host = data.assets.get(stay.hostId!)!;
-      const open = subtract(range, knownDays(data, host.id));
+      const open = intersect(subtract(range, knownDays(data, host.id)), own);
       // A part inside another part follows where that one counts.
-      return open.flatMap((piece) =>
-        countedDays(data, host.id, depth + 1).flatMap((outer) => {
-          const from = Math.max(piece.from, outer.from);
-          const to = Math.min(piece.to, outer.to);
-          return from <= to ? [{ from, to }] : [];
-        }),
-      );
+      return intersect(open, countedDays(data, host.id, depth + 1));
     });
 }
 

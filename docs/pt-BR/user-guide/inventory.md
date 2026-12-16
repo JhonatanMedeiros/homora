@@ -78,7 +78,13 @@ o custo com a tarifa vigente em cada dia.
 - Uma peça não é somada a um equipamento que tem os próprios dados.
 - **Adicionar leitura de medidor** registra o que você leu em um wattímetro. Aparece como **Medido**, separado, e não
   altera a estimativa.
-- Um item aposentado e depois restaurado conta o intervalo aposentado como se estivesse em uso.
+- **Dias fora de uso** não contam. Um item aposentado ou arquivado deixa de contar depois do seu último dia em uso e
+  volta a contar no dia em que é restaurado. Os dois dias contam: o da aposentadoria é o último dia em uso e o da
+  restauração é o primeiro dia de volta. Cada parada e cada restauração ficam separadas, e os ciclos se somam
+  corretamente.
+- Itens aposentados ou arquivados antes desta versão mantêm a data em que foram parados. Itens restaurados antes desta
+  versão não têm data de restauração guardada, então o intervalo aposentado ainda conta como em uso; o aplicativo não
+  adivinha essa data. As leituras de medidor nunca são alteradas.
 
 ## Diagramas
 
@@ -113,7 +119,8 @@ importação, registros já presentes ficam como estão, monitores só são vinc
 (monitores avulsos nunca são vinculados sozinhos) e as fontes externas precisam ser conectadas de novo. Um inventário
 grande demais para o limite de 1 MB não pode ser exportado assim.
 
-Arquivos com inventário usam a versão 11 do formato, recusada por versões anteriores; os demais não mudam.
+Arquivos com inventário usam a versão 13 do formato, recusada por versões anteriores; os demais não mudam. O arquivo
+leva os períodos fora de uso de cada registro, então as estimativas continuam iguais após uma importação.
 
 ## Atualização e retorno
 
