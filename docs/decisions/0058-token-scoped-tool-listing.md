@@ -34,8 +34,10 @@ The JSON `tools` result of `tools/list`, in bytes, before and after this change:
 | every scope        | 59,123 (96 tools) | 59,123 (96 tools) |
 
 Issue #556 used these numbers to decide to build a compact mode, described below. On the code of
-#556, the scoped listing measured 59,195 bytes for every scope, with the same 96 tools; the 72-byte
-difference from 59,123 was not traced. #556 leaves the scoped listing unchanged.
+#556, the scoped listing measures 59,195 bytes for every scope with the same 96 tools: the 72 bytes
+above 59,123 come from the description of `list_probes`, which #563 changed to explain
+`connectivityReference` (59,123 is the listing at #551, before #563). #556 leaves the scoped listing
+unchanged.
 
 ## Compact mode (#556)
 
