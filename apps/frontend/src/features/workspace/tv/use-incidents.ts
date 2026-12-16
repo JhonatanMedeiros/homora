@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { Alert } from './alerts';
-import type { TvProfile } from '../profiles/index';
-import { observe, RECOVERY_MS, type Tracker } from '../scheduling/index';
-import { useIncidentSound } from '../use-incident-sound';
-import type { TvPresentation } from '../use-tv-view';
+import type { Alert } from './data/index';
+import type { TvProfile } from './profiles/index';
+import { observe, RECOVERY_MS, type Tracker } from './scheduling/index';
+import { useIncidentSound } from './use-incident-sound';
+import type { TvPresentation } from './use-tv-view';
 
 /** How long the interruption of each mode holds the screen. */
 export const TAKEOVER_MS = { timed: 30_000, adaptive: 10_000 };

@@ -28,6 +28,3 @@ export function step(position: Position, ids: string[], pagesOf: PagesOf, delta:
 /** Each subpage gets the screen's whole duration, so a longer screen lasts longer in the cycle. */
 export const cycleSeconds = (slides: { id: string; seconds: number }[], pagesOf: PagesOf) =>
   slides.reduce((total, slide) => total + slide.seconds * pagesOf(slide.id), 0);
-
-export const formatCycle = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;

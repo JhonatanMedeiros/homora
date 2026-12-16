@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
 import { columnPages, fitScale } from '../presentation/fitting';
-import { cycleSeconds, formatCycle, settle, START, step } from './playback';
+import { cycleSeconds, settle, START, step } from './playback';
 import { duplicateEntry, moveEntry } from './playlist';
 import { presetProfile } from '../profiles/presets';
 import { projectView } from '../profiles/privacy';
 import { defaultPrivacy, profileSchema } from '../profiles/profile';
+import { formatCycle } from '../slides/slide-title';
 import { resolveSlides } from '../slides/slides';
 import { tvSource } from '../test-source';
 

@@ -1,7 +1,7 @@
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n/index';
 import type { Skipped } from '../slides/index';
-import { skippedReason } from '../slides/index';
+import { skippedReason } from '../skip-text';
 
 export function Waiting({ failed }: { failed: boolean }) {
   return (

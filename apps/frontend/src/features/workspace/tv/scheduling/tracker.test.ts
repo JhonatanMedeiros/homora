@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withinDaily } from './daily';
+import { withinDaily } from '../data/daily';
 import { projectView } from '../profiles/privacy';
 import {
   defaultIncidents,

@@ -1,4 +1,4 @@
-import { withinDaily } from '../scheduling/index';
+import { withinDaily } from './daily';
 import { matches, type TvIncident, type TvMonitor, type TvView } from '../profiles/index';
 import type { TvIncidentSettings } from '../profiles/index';
 

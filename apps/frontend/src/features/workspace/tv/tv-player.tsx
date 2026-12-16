@@ -4,7 +4,7 @@ import { positionText } from './slides/index';
 import { TvContent } from './slides/index';
 import { TvBanner } from './tv-banner';
 import { TvShell } from './tv-shell';
-import { useIncidents } from './data/index';
+import { useIncidents } from './use-incidents';
 import { usePixelShift } from './presentation/index';
 import { usePlayback } from './playback/index';
 import { useRest } from './playback/index';

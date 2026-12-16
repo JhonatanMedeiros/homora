@@ -1,18 +1,13 @@
 import { t } from '@/i18n/index';
-import { formatCycle } from '../playback/index';
-import type { TvEntry } from '../profiles/index';
-import type { Skipped, Slide } from './slides';
+import type { Slide } from './slides';
 
 export function slideTitle(target: Slide['target']): string {
   if ('screen' in target) return t(`tv.screen.${target.screen}`);
   return target.page.name || t('tv.screen.page');
 }
 
-export const entryTitle = (entry: TvEntry) =>
-  entry.kind === 'screen' ? t(`tv.screen.${entry.screen}`) : t('tv.screen.page');
-
-export const skippedReason = ({ entry, reason }: Skipped) =>
-  t('tv.skipped.entry', { screen: entryTitle(entry), reason: t(`tv.skipped.${reason}`) });
+export const formatCycle = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 
 type Where = {
   slide: Slide | null;
