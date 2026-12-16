@@ -7,6 +7,7 @@ export * from './scheduling/index';
 export * from './screens/index';
 export * from './slides/index';
 export * from './store';
+export * from './transfer';
 export * from './tv-player';
 export * from './use-tv-store';
 export * from './use-tv-view';
