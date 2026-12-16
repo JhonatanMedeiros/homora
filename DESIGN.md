@@ -149,6 +149,12 @@ settings asks first. Restore default also brings back the Summary's own widgets.
 marked "On this page" when present. Only Services shows the left column (`HomeSidebar`).
 Maintenance (`/maintenance`, under the Monitoring hub) schedules a window and lists the open and the scheduled ones.
 
+**Time and impact figures.** Latency is one range per period from p50 (ember tick) to p95 (info), with the part above the
+degraded limit in warning; the plot is one slider for keyboard and touch. Time rulers (`RulerTrack`, maintenance and
+weekly notification hours) are 1px-bordered tracks with info blocks (filled when open, outlined when scheduled) and an
+ember "now" line, always with the same facts in text. Likely causes draw a 1px-connector tree (`CauseTree`): node and
+guest only when a read inventory confirms them, then the services.
+
 Services default to **compact tiles** (`ServiceCardCompact`): icon, name, host in mono, the state in words, a 6px bar of the period (`UptimeMiniBar`) and the latency, with an `i` button that opens the details drawer. **List** is one dense row per service, two columns from `lg`. **Cards** shows the three-column cards with descriptions. One "Display" button in the toolbar (`ViewOptions`, a popover) switches the layout and sets descriptions and the uptime period; the descriptions switch exists only in Cards. The same actions are in the command palette. The choice is stored in `homora-density` (`tiles`, `list` or `cards`; nothing stored means tiles, the older `comfortable` maps to cards and `compact` to list).
 
 On Services, from 1536px the page widgets other than the Summary's own (`PageWidgetList layout="rail"`) are at the top of the sticky right column

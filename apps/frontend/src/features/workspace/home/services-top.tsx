@@ -17,7 +17,8 @@ import type { ServicesScreen } from './use-services-screen';
 export function ServicesTop({ screen }: { screen: ServicesScreen }) {
   const { data, navigate, services, countsWithProbes, probeStatusItems, toolbar } = screen;
   const { mobile, organizing, hostView, statusFilter, setStatusFilter } = screen;
-  const { sources, health, impacts, uptimeRange, details, acknowledge, groupError } = screen;
+  const { sources, health, impacts, hostPaths, uptimeRange, details, acknowledge, groupError } =
+    screen;
   const categoryFilter = <ServicesCategoryFilter screen={screen} />;
   return (
     <>
@@ -27,6 +28,7 @@ export function ServicesTop({ screen }: { screen: ServicesScreen }) {
         sources={sources}
         health={health}
         impacts={impacts}
+        hostPaths={hostPaths}
         range={uptimeRange}
         onService={details.open}
         onProbes={() => navigate('/manage/probes')}

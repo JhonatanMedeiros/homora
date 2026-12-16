@@ -4,6 +4,7 @@ import { useHostInventory } from '@/features/topology/use-host-inventory';
 import { useServices } from '@/features/catalog/use-services';
 import { impairedUpstream, isImpaired, type Dependency } from '@/features/topology/dependencies';
 import { offlineNodes, serviceImpact } from '@/features/topology/hosts';
+import { hostPaths as hostPathsOf } from '@/features/topology/host-paths';
 import {
   matchesStatusFilter,
   statusBucket,
@@ -67,6 +68,10 @@ export function useServicePageModel({
         ]),
       ),
     [services, statuses, blockedIds, hostData.connections, hostData.inventories],
+  );
+  const hostPaths = useMemo(
+    () => hostPathsOf(services, hostData.connections, hostData.inventories),
+    [services, hostData.connections, hostData.inventories],
   );
   const upstream = useMemo(
     () => impairedUpstream(services, dependencies, impacts),
@@ -160,6 +165,7 @@ export function useServicePageModel({
     activeStatusFilter,
     activeTag,
     impacts,
+    hostPaths,
     dependencyNotes,
     offline,
   };

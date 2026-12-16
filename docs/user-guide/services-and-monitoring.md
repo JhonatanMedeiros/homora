@@ -289,14 +289,19 @@ that ran long ([ADR 0044](../decisions/0044-incident-updates-and-manual-incident
 - Uptime is shown for **24 hours, 7, 30 and 90 days** and counts only the current check configuration; after you change
   how a service is checked, older results are not mixed in and the page says it was reconfigured.
 - Unknown checks are excluded, and no percentage appears until five up or down checks exist.
-- The latency chart shows the median (p50) and the 95th percentile (p95). Long ranges are summarized in at most 120
-  buckets.
+- The latency chart draws one range per period, from the median (p50) to the 95th percentile (p95). The part above the
+  service's "degraded" limit is highlighted, and periods without successful checks are left empty. Point at or touch a
+  period to read it; by keyboard, focus the chart and use the arrow keys. Long ranges are summarized in at most 120
+  periods.
 - The **availability target** is 99.9% over 30 days; the remaining allowance is the error budget.
 - **Mean time to recover** is the average incident length over 30 days.
 
 Deleting a service deletes its history.
 
 ## Scheduled maintenance
+
+When a window is open or scheduled, the view also draws a **Time line** over the next 24 hours or 7 days, one row per
+service, with a marker for now. Choosing a row opens the service.
 
 The **Maintenance** view (`/maintenance`) lists what is open and scheduled and starts a new window for any service.
 There, or on a service's detail page, choose **Schedule maintenance**, pick a start and an end (1 minute to 30 days) and add an

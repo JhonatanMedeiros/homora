@@ -128,7 +128,7 @@ it('shows the numbers, comparison, failure reasons, incidents and latest checks'
   expect(screen.getByRole('heading', { level: 1, name: /Portainer/ })).toBeTruthy();
   expect(await screen.findByText(/\+1[.,]50 pp/)).toBeTruthy();
   expect(screen.getByText(/−0[.,]50 pp/)).toBeTruthy();
-  expect(await screen.findByRole('img', { name: /median|mediana/i })).toBeTruthy();
+  expect(await screen.findByRole('group', { name: /median|mediana/i })).toBeTruthy();
   await waitFor(() => expect(screen.getAllByText(/502/).length).toBeGreaterThan(1));
   expect(screen.getByRole('group', { name: /90/ })).toBeTruthy();
   expect(screen.getAllByRole('row').length).toBeGreaterThanOrEqual(4);

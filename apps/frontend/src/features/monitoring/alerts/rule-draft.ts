@@ -31,7 +31,7 @@ export type RuleDraft = {
 
 const minuteText = (minute: number) =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
-function minuteValue(value: string, end: boolean) {
+export function minuteValue(value: string, end: boolean) {
   const match = /^(\d{2}):(\d{2})$/u.exec(value);
   if (!match) return NaN;
   const hour = Number(match[1]);

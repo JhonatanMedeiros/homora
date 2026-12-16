@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Incident, Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
+import { CauseTree } from '@/features/monitoring/cause-tree';
 import { groupCauses, type Cause } from '@/features/monitoring/causes';
 import { reasonText } from '@/lib/failure-text';
 import type { Impact } from '@/features/topology/hosts';
+import type { HostPath } from '@/features/topology/host-paths';
 import { formatTime, t } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
 
@@ -23,6 +25,8 @@ type Props = {
   down: Service[];
   incidents?: Record<number, Incident>;
   impacts: Map<number, Impact>;
+  /** Node and guest of the linked services; empty without Proxmox. */
+  hostPaths?: Map<number, HostPath>;
   onOpen: (service: Service) => void;
   /** Services already acknowledged or muted: they leave the causes and wait behind one line. */
   quiet?: Service[];
@@ -48,6 +52,7 @@ function detail(cause: Cause): string {
 }
 
 const noQuiet: NonNullable<Props['quiet']> = [];
+const noPaths: NonNullable<Props['hostPaths']> = new Map();
 
 /**
  * "Needs attention": the offline services grouped by what they probably share. Computed in the
@@ -57,6 +62,7 @@ export function ProbableCauses({
   down,
   incidents,
   impacts,
+  hostPaths = noPaths,
   onOpen,
   quiet = noQuiet,
   onAcknowledge,
@@ -125,41 +131,27 @@ export function ProbableCauses({
                     </span>
                   )}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {members.map((service) => (
+                <CauseTree services={members} paths={hostPaths} onOpen={onOpen} />
+                {onAcknowledge && (
+                  <div className="flex flex-wrap justify-end gap-1.5">
                     <Button
-                      key={service.id}
                       type="button"
                       size="sm"
-                      variant="outline"
-                      aria-label={t('causes.open', { name: service.name })}
-                      onClick={() => onOpen(service)}
-                      className="max-w-full"
+                      variant="ghost"
+                      onClick={() => onAcknowledge(members)}
                     >
-                      <span className="truncate">{service.name}</span>
+                      {t('attention.acknowledge')}
                     </Button>
-                  ))}
-                  {onAcknowledge && (
-                    <span className="ml-auto flex gap-1.5">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => onAcknowledge(members)}
-                      >
-                        {t('attention.acknowledge')}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => onAcknowledge(members, 60)}
-                      >
-                        {t('attention.mute')}
-                      </Button>
-                    </span>
-                  )}
-                </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => onAcknowledge(members, 60)}
+                    >
+                      {t('attention.mute')}
+                    </Button>
+                  </div>
+                )}
               </li>
             );
           })}

@@ -137,6 +137,10 @@ When services are offline, **Needs attention** groups them by what they probably
 (from a linked Proxmox connection), the same error starting within ten minutes, or an address that does not answer. The
 wording always says _likely_; Homora never names a fix. The causes also appear in the health pill's popover.
 
+Under each cause, a tree shows what it reaches. With a readable Proxmox connection, linked services hang from their node
+and guest, each with the state the inventory reports. Without Proxmox, without a link, or when the inventory cannot be
+read, services hang directly from the cause.
+
 Each group can be **Acknowledged** (quiet until that incident ends) or **Muted 1 h**, and undone from the toast or with
 **Show again**. This only quiets the dashboard: checks, incidents and notifications do not change. Each action is
 recorded in the audit log.
