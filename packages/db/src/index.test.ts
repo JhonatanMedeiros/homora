@@ -113,6 +113,40 @@ describe('SQLite with Drizzle', () => {
   });
 });
 
+/** The per-connection settings `createDatabase` applies. */
+const settings = (database: ReturnType<typeof createDatabase>) => {
+  const sqlite = getSqliteHandle(database.db);
+  const value = (pragma: string) =>
+    Object.values(sqlite.prepare(`PRAGMA ${pragma}`).get() ?? {})[0];
+  return {
+    journal: value('journal_mode'),
+    synchronous: value('synchronous'),
+    journalLimit: value('journal_size_limit'),
+    busyTimeout: value('busy_timeout'),
+  };
+};
+
+it('opens every connection with WAL, NORMAL sync and a bounded journal, and can refresh statistics', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'homora-connection-'));
+  const path = join(directory, 'test.sqlite');
+  const expected = { journal: 'wal', synchronous: 1, journalLimit: 67_108_864, busyTimeout: 5000 };
+  try {
+    const first = createDatabase(path);
+    expect(settings(first)).toEqual(expected);
+    expect(() => first.optimize()).not.toThrow();
+    first.close();
+    // Only WAL persists in the file; the rest must be set again by every connection.
+    const second = createDatabase(path);
+    expect(settings(second)).toEqual(expected);
+    second.close();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 it('upgrades the monitoring view without changing cards, probes or history', async () => {
   const { mkdtempSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');

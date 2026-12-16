@@ -54,8 +54,15 @@ export function createRollupStore(db: DatabaseSync) {
           .run().changes,
       );
     },
-    prune(now = Date.now()) {
-      db.prepare('DELETE FROM service_uptime_rollup WHERE hour<?').run(now - ROLLUP_RETENTION);
+    /** Deletes up to `limit` expired rows (all of them when omitted) and returns how many. */
+    prune(now = Date.now(), limit = -1) {
+      return Number(
+        db
+          .prepare(
+            'DELETE FROM service_uptime_rollup WHERE rowid IN (SELECT rowid FROM service_uptime_rollup WHERE hour<? LIMIT ?)',
+          )
+          .run(now - ROLLUP_RETENTION, limit).changes,
+      );
     },
     /** Hourly rows of one service in [from, to). */
     hourly(serviceId: number, from: number, to: number): HourlyRow[] {

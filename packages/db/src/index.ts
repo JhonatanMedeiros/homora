@@ -144,13 +144,39 @@ function migrateWithoutForeignKeys(
     throw error;
   }
 }
+/**
+ * Connection settings, applied on every open (they do not persist in the file except WAL):
+ * - In WAL mode, `synchronous = NORMAL` syncs the disk at checkpoints instead of on every commit.
+ *   A small write takes about a twentieth of the time, and the driver is synchronous, so that is
+ *   time every request waits. A power cut can lose the last commits, never corrupt the file.
+ * - `journal_size_limit` shrinks the WAL file back to 64 MB after a burst of writes grew it.
+ */
+const CONNECTION_PRAGMAS = [
+  'PRAGMA busy_timeout = 5000',
+  'PRAGMA journal_mode = WAL',
+  'PRAGMA synchronous = NORMAL',
+  'PRAGMA journal_size_limit = 67108864',
+];
+
+/**
+ * Refreshes the statistics the query planner uses to pick an index, on the tables that changed
+ * enough since the last run. Without them, a table that grew can be read whole where an index would
+ * do. SQLite bounds the work, so it is cheap to run on start and then periodically.
+ * https://sqlite.org/lang_analyze.html#periodically_run_pragma_optimize_
+ */
+export function optimizeDatabase(sqlite: DatabaseSync, opening = false) {
+  // 0x10002 also considers tables never analyzed, which the plain form skips on a new connection.
+  sqlite.exec(opening ? 'PRAGMA optimize = 0x10002' : 'PRAGMA optimize');
+}
+
 export function createDatabase(path: string) {
   const sqlite = new DatabaseSync(path);
   let migrations: MigrationReport;
   try {
-    sqlite.exec('PRAGMA busy_timeout = 5000;');
-    if (path !== ':memory:') sqlite.exec('PRAGMA journal_mode = WAL;');
+    for (const pragma of CONNECTION_PRAGMAS)
+      if (path !== ':memory:' || !pragma.includes('journal_mode')) sqlite.exec(pragma);
     migrations = migrate(sqlite);
+    optimizeDatabase(sqlite, true);
   } catch (error) {
     sqlite.close();
     throw error;
@@ -167,5 +193,5 @@ export function createDatabase(path: string) {
     return { rows: statement.all(...(params as SQLInputValue[])) as unknown as unknown[][] };
   });
   sqliteHandles.set(db, sqlite);
-  return { db, close: () => sqlite.close(), migrations };
+  return { db, close: () => sqlite.close(), optimize: () => optimizeDatabase(sqlite), migrations };
 }

@@ -76,6 +76,13 @@ const unchecked: ServiceStatus = {
 const UPTIME_CACHE_MS = 10_000;
 /** Minimum interval between history and rollup retention prunes during `publish()`. */
 const PRUNE_INTERVAL_MS = 60 * 60_000;
+/**
+ * Rows of each table one prune deletes during `publish()`: about 25 ms of CPU on a million-row
+ * history. The driver is synchronous, so deleting days of expired history at once (after the server
+ * was off) stopped every request for seconds. The rest goes on the following publishes, every few
+ * seconds; queries already ignore expired rows.
+ */
+const PRUNE_BATCH = 1000;
 /** Services summarized between two yields to the event loop (about 30 ms on a large inventory). */
 const UPTIME_SLICE = 100;
 const FAILURE_DETAIL_BARS = 24;
@@ -100,11 +107,19 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
    */
   let published: Map<number, { state: ServiceStatus; sig: string; key: string }> | null = null;
   let lastPrunedAt: number | null = null;
-  const runPrune = (now: number) => {
-    db.prepare('DELETE FROM service_observation_history WHERE observed_at < ?').run(
-      now - HISTORY_RETENTION,
+  /** Whether the last prune hit its batch limit, so expired rows remain. */
+  let pruneBacklog = false;
+  /** Deletes up to `limit` expired rows of each table (all when -1); true when some remain. */
+  const runPrune = (now: number, limit = -1) => {
+    const history = Number(
+      db
+        .prepare(
+          'DELETE FROM service_observation_history WHERE id IN (SELECT id FROM service_observation_history WHERE observed_at < ? LIMIT ?)',
+        )
+        .run(now - HISTORY_RETENTION, limit).changes,
     );
-    rollup?.prune(now);
+    const rollups = rollup?.prune(now, limit) ?? 0;
+    return limit >= 0 && (history >= limit || rollups >= limit);
   };
   /** Uptime is expensive on large inventories and moves slowly, so it is cached briefly. */
   const uptimeCache = new Map<string, { at: number; version: string; body: Buffer }>();
@@ -118,11 +133,14 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
     prune(now = Date.now()) {
       runPrune(now);
       lastPrunedAt = now;
+      pruneBacklog = false;
     },
     publish(services: MonitoringService[], states: Record<number, ServiceStatus>) {
       const caHash = trust()?.hash;
       const now = Date.now();
-      const shouldPrune = lastPrunedAt === null || now - lastPrunedAt >= PRUNE_INTERVAL_MS;
+      const shouldPrune =
+        pruneBacklog || lastPrunedAt === null || now - lastPrunedAt >= PRUNE_INTERVAL_MS;
+      let backlog = false;
       db.exec('BEGIN IMMEDIATE');
       const next = new Map<number, { state: ServiceStatus; sig: string; key: string }>();
       try {
@@ -130,7 +148,7 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
           'INSERT OR REPLACE INTO service_observations(service_id,signature,observation) VALUES(?,?,?)',
         );
         const remove = db.prepare('DELETE FROM service_observations WHERE service_id=?');
-        if (shouldPrune) runPrune(now);
+        if (shouldPrune) backlog = runPrune(now, PRUNE_BATCH);
         const history = db.prepare(
           'INSERT OR IGNORE INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(?,?,?,?)',
         );
@@ -168,7 +186,10 @@ export function createObservationStore(db: DatabaseSync, rollup?: RollupStore) {
         if (published) for (const id of published.keys()) if (!next.has(id)) remove.run(id);
         db.exec('COMMIT');
         published = next;
-        if (shouldPrune) lastPrunedAt = now;
+        if (shouldPrune) {
+          lastPrunedAt = now;
+          pruneBacklog = backlog;
+        }
       } catch (error) {
         db.exec('ROLLBACK');
         published = null;
