@@ -1,5 +1,6 @@
 import { capacity, type ResponseOf } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
+import { CompactBreakdown } from '@/components/compact-breakdown';
 import { StatusLight } from '@/components/status-light';
 import { useApiQuery } from '@/lib/server-state';
 import { formatDateTime, getLocale, t } from '@/i18n';
@@ -104,11 +105,40 @@ export function CapacitySummary({ onManage }: { onManage: () => void }) {
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('capacity.empty')}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((item) => (
-            <CapacityRow key={item.id} item={item} error={query.isError} />
-          ))}
-        </ul>
+        <div className="flex flex-col gap-3">
+          <CompactBreakdown
+            title={t('capacity.breakdown')}
+            items={items
+              .filter((item) => item.last && item.last.total > 0)
+              .map((item) => {
+                const pctValue = (item.last!.used / item.last!.total) * 100;
+                const metricLabel = t(
+                  item.metric === 'cpu'
+                    ? 'capacity.cpu'
+                    : item.metric === 'memory'
+                      ? 'capacity.memory'
+                      : 'capacity.disk',
+                );
+                return {
+                  id: String(item.id),
+                  label: `${item.resourceName} · ${metricLabel}`,
+                  value: pctValue,
+                  displayValue: `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(pctValue)}%`,
+                  tone:
+                    item.severity === 'critical'
+                      ? 'destructive'
+                      : item.severity === 'attention'
+                        ? 'warning'
+                        : 'primary',
+                };
+              })}
+          />
+          <ul className="flex flex-col gap-3">
+            {items.map((item) => (
+              <CapacityRow key={item.id} item={item} error={query.isError} />
+            ))}
+          </ul>
+        </div>
       )}
       {query.isError && query.data && (
         <p role="status" className="text-sm text-muted-foreground">

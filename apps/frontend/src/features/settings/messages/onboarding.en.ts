@@ -2,6 +2,7 @@
 export const en = {
   'onboarding.title': 'Getting started',
   'onboarding.progress': '{done} of {total} done',
+  'onboarding.groupProgress': '{done}/{total}',
   'onboarding.hide': 'Hide',
   'onboarding.hideLabel': 'Hide Getting started',
   'onboarding.open': 'Open',

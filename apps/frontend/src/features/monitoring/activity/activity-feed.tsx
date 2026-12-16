@@ -1,12 +1,13 @@
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { ChevronDown, Layers } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
-import { StatusLight } from '@/components/status-light';
+import { Button } from '@homora/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { SectionTitle } from '@/components/section-title';
 import { getLocale, t } from '@/i18n';
+import { foldBursts, formatEventTime, nodeDotClass } from './activity-burst';
 import { eventTitleKey, groupByDay, type ActivityEvent } from './activity-model';
-
-const time = (value: number) =>
-  new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(value));
+import { TrailEventRow } from './activity-trail-row';
 
 const dayLabel = (label: 'today' | 'yesterday' | Date) =>
   label === 'today'
@@ -15,90 +16,80 @@ const dayLabel = (label: 'today' | 'yesterday' | Date) =>
       ? t('activity.yesterday')
       : new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' }).format(label);
 
-function actorName(event: ActivityEvent) {
-  if (event.actor.type === 'anonymous') return t('activity.actorAnonymous');
-  if (event.actor.type === 'system') return t('activity.actorSystem');
-  if (event.actor.name) return event.actor.name;
-  return event.actor.type === 'agent'
-    ? t('activity.actorAgentUnknown')
-    : t('activity.actorUnknown');
+function BurstRow({ events }: { events: ActivityEvent[] }) {
+  const [open, setOpen] = useState(false);
+  const first = events[0]!;
+  const last = events.at(-1)!;
+  const span = `${formatEventTime(last.createdAt)}–${formatEventTime(first.createdAt)}`;
+  return (
+    <li className="relative py-3 pl-6" data-homora="activity-burst">
+      <span
+        aria-hidden="true"
+        className={`absolute top-4 left-0 size-2.5 -translate-x-1/2 rounded-full ring-2 ring-card ${nodeDotClass(first.outcome)}`}
+      />
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <div className="flex flex-wrap items-center gap-2">
+          <CollapsibleTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={
+                open
+                  ? t('activity.burst.collapse')
+                  : t('activity.burst.expand', { count: events.length })
+              }
+              className="group h-auto min-w-0 flex-1 justify-start gap-2 px-1.5 py-1 text-left font-normal"
+            >
+              <ChevronDown
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=closed]:-rotate-90"
+              />
+              <span className="text-sm font-medium">{t(eventTitleKey(first))}</span>
+              <Badge variant="secondary" className="gap-1 font-mono text-xs tabular-nums">
+                <Layers className="size-3" aria-hidden="true" />
+                {t('activity.burst.count', { count: events.length })}
+              </Badge>
+            </Button>
+          </CollapsibleTrigger>
+          <Badge variant="outline">{t(`activity.chip.${first.kind}`)}</Badge>
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">{span}</span>
+        </div>
+        <CollapsibleContent className="mt-2">
+          <ul className="m-0 ml-2 flex list-none flex-col divide-y border-l border-border/80 p-0">
+            {events.map((event) => (
+              <TrailEventRow key={event.id} event={event} nested />
+            ))}
+          </ul>
+        </CollapsibleContent>
+      </Collapsible>
+    </li>
+  );
 }
 
-/** Context line. A failed sign-in only has an address and an attempt count. */
-function detailLine(event: ActivityEvent) {
-  if (event.action === 'login' && event.outcome === 'failure') {
-    const count = Number(event.detail);
-    return [
-      event.ipAddress,
-      Number.isInteger(count) && count > 0 ? t('activity.attempts', { count }) : null,
-    ];
-  }
-  if (event.action === 'password-change' && event.detail === 'revoked-others')
-    return [t('activity.revokedOthers'), event.ipAddress];
-  return [event.detail, event.ipAddress];
-}
-
+/** Commit-trail activity feed: a continuous vertical rail with semantic nodes and folded bursts. */
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
   return (
     <>
-      {groupByDay(events).map((group) => (
-        <section key={group.key} className="flex flex-col gap-3">
-          <SectionTitle count={group.events.length}>{dayLabel(group.label)}</SectionTitle>
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-            {group.events.map((event) => (
-              <li
-                key={event.id}
-                className="flex flex-col gap-1 px-4 py-3 md:flex-row md:items-center md:gap-4"
-              >
-                <div className="flex items-center gap-2 md:w-40 md:shrink-0">
-                  <StatusLight
-                    state={
-                      event.outcome === 'success'
-                        ? 'available'
-                        : event.outcome === 'failure'
-                          ? 'unavailable'
-                          : 'unknown'
-                    }
-                    label={t(`activity.outcome.${event.outcome}`)}
-                  />
-                  <Badge variant="outline" className="md:hidden">
-                    {t(`activity.chip.${event.kind}`)}
-                  </Badge>
-                  <span className="ml-auto font-mono text-sm text-muted-foreground md:hidden">
-                    {time(event.createdAt)}
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-base font-medium">{t(eventTitleKey(event))}</p>
-                  <p className="font-mono text-xs break-words text-muted-foreground">
-                    {detailLine(event)
-                      .filter((part): part is string => typeof part === 'string' && part !== '')
-                      .join(' · ')}
-                  </p>
-                  {event.proposalId && (
-                    <Link
-                      to="/manage/agents"
-                      className="text-xs text-accent-text underline-offset-4 hover:underline"
-                    >
-                      {t('activity.viewProposal')}
-                    </Link>
-                  )}
-                </div>
-                <Badge variant="outline" className="hidden md:inline-flex">
-                  {t(`activity.chip.${event.kind}`)}
-                </Badge>
-                <p className="text-sm text-muted-foreground md:w-36 md:shrink-0 md:text-foreground">
-                  <span className="md:hidden">{t('activity.by', { actor: actorName(event) })}</span>
-                  <span className="hidden md:inline">{actorName(event)}</span>
-                </p>
-                <span className="hidden w-20 shrink-0 text-right font-mono text-sm whitespace-nowrap text-muted-foreground md:block">
-                  {time(event.createdAt)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {groupByDay(events).map((group) => {
+        const entries = foldBursts(group.events);
+        return (
+          <section key={group.key} className="flex flex-col gap-3">
+            <SectionTitle count={group.events.length}>{dayLabel(group.label)}</SectionTitle>
+            <div className="rounded-lg border bg-card px-4 py-1">
+              <ul className="m-0 ml-1.5 flex list-none flex-col divide-y border-l border-border p-0">
+                {entries.map((entry) =>
+                  entry.type === 'burst' ? (
+                    <BurstRow key={entry.key} events={entry.events} />
+                  ) : (
+                    <TrailEventRow key={entry.event.id} event={entry.event} />
+                  ),
+                )}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
     </>
   );
 }

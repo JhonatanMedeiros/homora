@@ -15,6 +15,35 @@ type Props = {
   onPick: (type: Kind) => void;
 };
 
+type Category = 'all' | 'infrastructure' | 'containers' | 'network' | 'monitoring' | 'media';
+
+const CATEGORIES: readonly Category[] = [
+  'all',
+  'infrastructure',
+  'containers',
+  'network',
+  'monitoring',
+  'media',
+];
+
+const CATEGORY_OF: Partial<Record<Kind, Exclude<Category, 'all'>>> = {
+  proxmox: 'infrastructure',
+  beszel: 'infrastructure',
+  portainer: 'containers',
+  coolify: 'containers',
+  'adguard-home': 'network',
+  'pi-hole': 'network',
+  omada: 'network',
+  tailscale: 'network',
+  netbird: 'network',
+  cloudflare: 'network',
+  'uptime-kuma': 'monitoring',
+  healthchecks: 'monitoring',
+  'speedtest-tracker': 'monitoring',
+  'home-assistant': 'media',
+  jellyfin: 'media',
+};
+
 const fold = (value: string) =>
   value
     .normalize('NFD')
@@ -22,15 +51,16 @@ const fold = (value: string) =>
     .toLowerCase();
 
 /**
- * First step of adding a connection: find the type, then fill in its form. The catalog grows with
- * every integration, so the list is searchable (by name or by what it reads) and scrolls inside
- * the dialog, with the search field staying in view.
+ * App-directory integration picker: searchable by name or capabilities, filterable by category
+ * pills, with clear connected vs available indicators on each card.
  */
 export function ConnectionPicker({ counts, onPick }: Props) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category>('all');
   const entries = integrationDefinitions
     .map(({ type, capabilities }) => ({
       type,
+      category: CATEGORY_OF[type] ?? 'infrastructure',
       name: labels[type] ?? type,
       description: capabilities
         .map((capability) => tOr(`catalog.${capability}`, capability))
@@ -38,9 +68,12 @@ export function ConnectionPicker({ counts, onPick }: Props) {
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const needle = fold(query.trim());
-  const matches = needle
-    ? entries.filter((entry) => fold(`${entry.name} ${entry.description}`).includes(needle))
-    : entries;
+  const matches = entries.filter((entry) => {
+    if (!needle && category !== 'all' && entry.category !== category) return false;
+    if (!needle) return true;
+    return fold(`${entry.name} ${entry.description}`).includes(needle);
+  });
+
   return (
     <section aria-label={t('connections.pickTitle')} className="flex flex-col gap-3">
       <div className="relative">
@@ -65,6 +98,40 @@ export function ConnectionPicker({ counts, onPick }: Props) {
           className="pl-9"
         />
       </div>
+      <nav
+        aria-label={t('connections.categoryLabel')}
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {CATEGORIES.map((item) => {
+          const count =
+            item === 'all'
+              ? entries.length
+              : entries.filter((entry) => entry.category === item).length;
+          if (count === 0) return null;
+          const active = !needle && category === item;
+          return (
+            <Button
+              key={item}
+              type="button"
+              size="sm"
+              variant={active ? 'secondary' : 'ghost'}
+              aria-pressed={active}
+              onClick={() => {
+                if (needle) setQuery('');
+                setCategory(item);
+              }}
+              className={`h-7 gap-1.5 rounded-full border px-2.5 text-xs font-normal ${
+                active ? 'border-border font-medium' : 'border-transparent text-muted-foreground'
+              }`}
+            >
+              <span>{t(`connections.category.${item}`)}</span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {count}
+              </span>
+            </Button>
+          );
+        })}
+      </nav>
       <p role="status" className="text-xs text-muted-foreground">
         {needle
           ? t('connections.pickResults', { count: matches.length, total: entries.length })
@@ -75,7 +142,7 @@ export function ConnectionPicker({ counts, onPick }: Props) {
           {t('connections.pickEmpty', { query: query.trim() })}
         </p>
       ) : (
-        <ScrollArea className="max-h-[50svh] pr-3">
+        <ScrollArea className="max-h-[46svh] pr-3">
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {matches.map(({ type, name, description }) => {
               const count = counts[type] ?? 0;
@@ -85,20 +152,27 @@ export function ConnectionPicker({ counts, onPick }: Props) {
                     type="button"
                     variant="outline"
                     onClick={() => onPick(type)}
-                    className="h-auto w-full min-w-0 justify-start gap-3 p-3 text-left whitespace-normal"
+                    className="h-auto w-full min-w-0 justify-start gap-3 p-3 text-left whitespace-normal hover:border-primary/60"
                   >
                     <ConnectionMark type={type} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-medium">{name}</span>
                       {description && (
-                        <span className="text-sm font-normal text-muted-foreground">
+                        <span className="line-clamp-2 text-xs font-normal text-muted-foreground">
                           {description}
                         </span>
                       )}
                     </span>
-                    {count > 0 && (
-                      <Badge variant="secondary" className="shrink-0 font-mono">
+                    {count > 0 ? (
+                      <Badge variant="success" className="shrink-0 font-mono text-[11px]">
                         {t('connections.connectedCount', { count })}
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="shrink-0 text-[11px] text-muted-foreground"
+                      >
+                        {t('connections.availableBadge')}
                       </Badge>
                     )}
                   </Button>

@@ -409,6 +409,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.energy.periodTo': 'Fim',
   'inventory.energy.invalidPeriod': 'Escolha um início que não seja depois do fim.',
   'inventory.energy.total': '{from} a {to}: {kwh} · {cost}',
+  'inventory.energy.breakdown': 'Distribuição do consumo estimado',
   'inventory.energy.noCost': 'sem custo por falta de tarifa',
   'inventory.energy.noData': 'Sem estimativa: não há dados de consumo neste período.',
   'inventory.energy.noEquipment': 'Nenhum equipamento para estimar neste período.',

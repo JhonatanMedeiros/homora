@@ -239,6 +239,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'activity.loadFailed':
     'Não foi possível carregar a atividade. Verifique se o servidor está ativo.',
   'activity.revokedOthers': 'Outras sessões encerradas',
+  'activity.burst.count': '{count} eventos semelhantes',
+  'activity.burst.expand': 'Mostrar {count} eventos agrupados',
+  'activity.burst.collapse': 'Ocultar eventos agrupados',
   'activity.event.login.success': 'Login',
   'activity.event.login.failure': 'Falha de login',
   'activity.event.logout': 'Saída',

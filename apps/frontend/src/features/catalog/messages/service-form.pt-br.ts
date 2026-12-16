@@ -43,6 +43,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'form.tags': 'Tags',
   'form.tagsHint': 'Enter ou vírgula para adicionar. Servem para filtrar o painel.',
   'form.tagsPlaceholder': 'prod, mídia…',
+  'form.tagDuplicate': 'A tag “{tag}” já foi adicionada.',
   'form.tagRemove': 'Remover tag {tag}',
   'form.descriptionPlaceholder': 'Filmes e séries',
   'form.icon': 'Ícone',

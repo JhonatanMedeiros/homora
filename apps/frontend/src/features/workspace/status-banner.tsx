@@ -11,7 +11,7 @@ import { Badge } from '@homora/ui/badge';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, formatShortDateTime, formatTime, t } from '@/i18n';
 import { averageUptime, pct } from '@/features/monitoring/availability-figures';
-import { ErrorBudget, HealthFigures } from '@/features/monitoring/health-figures';
+import { ChangeSummary, ErrorBudget, HealthFigures } from '@/features/monitoring/health-figures';
 import type { ServiceStatus } from '@/lib/services';
 import { summarizeStatus, type WindowState } from '@/features/monitoring/status-summary';
 import { cn } from '@homora/ui/lib/utils';
@@ -153,6 +153,7 @@ export function StatusBanner({
           className="flex-[3_1_32rem]"
         />
       </div>
+      {overview && <ChangeSummary overview={overview} />}
       {onOpenService && windows.length > 1 && (
         <ul aria-label={t('banner.windows')} className="m-0 flex list-none flex-col gap-2 p-0">
           {WINDOW_ORDER.map((state) => {

@@ -63,7 +63,9 @@ export function OnboardingStep({
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
       <StepIcon step={step} />
       <div className="min-w-0 flex-1 basis-48">
-        <p className={pending ? 'text-sm font-medium' : 'text-sm text-muted-foreground'}>
+        <p
+          className={pending ? 'text-sm font-medium' : 'text-sm text-muted-foreground line-through'}
+        >
           {t(`onboarding.step.${step.id}`)}
           {!pending && (
             <span className="sr-only">
