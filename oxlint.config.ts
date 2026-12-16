@@ -418,7 +418,7 @@ export default defineConfig({
         'apps/backend/bench/**',
         'apps/backend/src/app.ts',
         'apps/backend/src/server.ts',
-        'apps/backend/src/modules/agents/mcp/index.ts',
+        'apps/backend/src/modules/agents/mcp/create-mcp.ts',
         'apps/backend/src/modules/agents/proposals/index.ts',
         'apps/frontend/src/App.tsx',
         'apps/frontend/src/app-routes.tsx',
