@@ -1,4 +1,4 @@
-import { categoryName, lifecycleName } from '@/features/catalog/inventory/labels';
+import { categoryName, lifecycleName } from '@/features/catalog/inventory/index';
 import { t, type MessageKey } from '@/i18n';
 import type { AssetLifecycle } from '@homora/shared';
 import type { Diff } from './identities/index';

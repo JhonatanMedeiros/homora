@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/page-header';
-import { Discovery } from '@/features/catalog/discovery/discovery';
+import { Discovery } from '@/features/catalog/discovery/index';
 import { Connections } from '@/features/integrations/connections/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';

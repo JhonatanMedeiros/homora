@@ -1,4 +1,4 @@
-import type { Plan } from '@/features/catalog/transfer/transfer-model';
+import type { Plan } from '@/features/catalog/transfer/index';
 import type { AddressNote } from './review-model';
 
 export type Entry = {

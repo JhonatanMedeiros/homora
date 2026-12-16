@@ -1,5 +1,5 @@
 import { isPlaygroundMode } from '@/lib/runtime-mode';
-import { IconLibraryEntry } from '@/features/catalog/icons/icon-library-entry';
+import { IconLibraryEntry } from '@/features/catalog/icons/index';
 import { StudioEntry } from '../studio/studio-entry';
 import { WallpaperEntry } from '../wallpapers/index';
 

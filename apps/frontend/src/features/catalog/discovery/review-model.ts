@@ -1,4 +1,4 @@
-import type { Plan } from '@/features/catalog/transfer/transfer-model';
+import type { Plan } from '@/features/catalog/transfer/index';
 
 /** A card offered by discovery, with the values the labels suggest. */
 export type ReviewItem = {
