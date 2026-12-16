@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
-import { useAppearance } from '@/features/settings/use-appearance';
-import { useCustomCss } from '@/features/settings/use-custom-css';
-import { TvPicker } from '@/features/settings/tv/tv-picker';
+import { useAppearance } from '@/features/settings/appearance/index';
+import { useCustomCss } from '@/features/settings/custom-css/index';
+import { TvPicker } from '@/features/settings/tv/profiles/index';
 import { TvSession } from '@/features/settings/tv/tv-session';
 import { useTvSession } from '@/features/settings/tv/use-tv-session';
 import { Waiting } from '@/features/workspace/tv/player-states';

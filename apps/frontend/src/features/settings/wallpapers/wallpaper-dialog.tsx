@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@homora/u
 import { Spinner } from '@homora/ui/spinner';
 import { t } from '@/i18n';
 import { DiscardDialog } from '../studio/studio-dialogs';
-import { useAppearance } from '../use-appearance';
+import { useAppearance } from '../appearance/index';
 import { useWallpaperEditor } from './use-wallpaper-editor';
 import { WallpaperEditor } from './wallpaper-editor';
 

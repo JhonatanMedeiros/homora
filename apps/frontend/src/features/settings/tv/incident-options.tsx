@@ -8,7 +8,7 @@ import { useTvCatalog } from '@/features/workspace/tv/use-tv-catalog';
 import { t } from '@/i18n';
 import { IncidentFilters } from './incident-filters';
 import { IncidentSound } from './incident-sound';
-import { Choice, Toggle } from './option-fields';
+import { Choice, Toggle } from './playback/index';
 
 export function IncidentOptions({
   profile,

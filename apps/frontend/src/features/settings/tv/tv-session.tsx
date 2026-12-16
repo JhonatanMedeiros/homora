@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profile';
 import { TvPlayer } from '@/features/workspace/tv/tv-player';
 import type { TvScheduleNow } from '@/features/workspace/tv/use-schedule';
-import { QuickStartWarning } from './trusted-warning';
+import { QuickStartWarning } from './privacy/index';
 import { TvSettingsDialog } from './tv-settings-dialog';
 
 type Props = {

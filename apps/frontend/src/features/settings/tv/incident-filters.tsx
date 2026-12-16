@@ -2,9 +2,9 @@ import { Input } from '@homora/ui/input';
 import { INCIDENT_SCOPES, type TvIncidentSettings } from '@/features/workspace/tv/profile';
 import type { Catalog } from '@/features/workspace/tv/transfer';
 import { t } from '@/i18n';
-import { Choice, Field, Toggle } from './option-fields';
+import { Choice, Field, Toggle } from './playback/index';
 import { RefChecklist } from './ref-checklist';
-import { TimeSpan } from './time-span';
+import { TimeSpan } from './scheduling/index';
 
 const SWITCHES = ['offline', 'degraded', 'automatic', 'manual', 'duringMaintenance'] as const;
 

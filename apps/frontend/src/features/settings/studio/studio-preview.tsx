@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { ThemeName } from '@homora/shared';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-import { AppearanceScopeBox } from '../appearance-scope-box';
+import { AppearanceScopeBox } from '../appearance/index';
 import { Segmented } from '../segmented';
 import { PreviewExamples } from './preview-examples';
 import type { Studio } from './use-studio';

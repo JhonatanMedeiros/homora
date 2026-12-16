@@ -4,7 +4,7 @@ import { useLocation } from 'react-router';
 import { Button } from '@homora/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { t } from '@/i18n';
-import { CustomCssSettings } from './custom-css-settings';
+import { CustomCssSettings } from './custom-css/index';
 
 /** Rarely changed settings, folded away. Opens by itself when sent here to fix broken custom CSS. */
 export function AdvancedSettings() {

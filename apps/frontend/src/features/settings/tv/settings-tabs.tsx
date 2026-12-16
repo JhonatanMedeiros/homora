@@ -3,9 +3,9 @@ import type { ProfileChange, TvProfile } from '@/features/workspace/tv/profile';
 import type { TvPresentation } from '@/features/workspace/tv/use-tv-view';
 import { t } from '@/i18n';
 import { IncidentOptions } from './incident-options';
-import { PlaybackOptions } from './playback-options';
-import { PlaylistEditor } from './playlist-editor';
-import { PrivacyOptions } from './privacy-options';
+import { PlaybackOptions } from './playback/index';
+import { PlaylistEditor } from './playback/index';
+import { PrivacyOptions } from './privacy/index';
 
 type Props = {
   profile: TvProfile;

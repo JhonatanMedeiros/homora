@@ -2,7 +2,7 @@ import { Button } from '@homora/ui/button';
 import { useNavigate } from 'react-router';
 import { t } from '@/i18n';
 import { TV_PATH } from '@/lib/tv-route';
-import { TrustedWarning } from './trusted-warning';
+import { TrustedWarning } from './privacy/index';
 
 export function TvSettings() {
   const navigate = useNavigate();

@@ -3,7 +3,7 @@ import { parseWallpaperPlan, type AppearanceStudio, type AssetFacts } from '@hom
 import { appearance as routes } from '@homora/contracts';
 import { api, apiErrorText } from '@/lib/api-client';
 import { t } from '@/i18n';
-import { reloadAppearance } from '../use-appearance';
+import { reloadAppearance } from '../appearance/index';
 import { draftOf, operationsOf, type WallpaperDraft } from './wallpaper-draft';
 
 type Loaded = { view: AppearanceStudio; draft: WallpaperDraft; assets: AssetFacts[] };

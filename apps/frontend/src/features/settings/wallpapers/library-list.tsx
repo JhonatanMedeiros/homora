@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { LIBRARY_MAX, WALLPAPER_LABEL_MAX, type LibraryEntry } from '@homora/shared';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n';
-import { wallpaperUrl } from '../appearance-tokens';
+import { wallpaperUrl } from '../appearance/index';
 import { IconAction } from './icon-action';
 import { entryName } from './names';
 import { UploadButton } from './upload-button';

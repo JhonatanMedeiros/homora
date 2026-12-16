@@ -1,6 +1,6 @@
 import { useBrowseState } from '@/features/workspace/use-browse-state';
-import { useAppearance } from '@/features/settings/use-appearance';
-import { useCustomCss } from '@/features/settings/use-custom-css';
+import { useAppearance } from '@/features/settings/appearance/index';
+import { useCustomCss } from '@/features/settings/custom-css/index';
 import { useProfile } from '@/features/settings/account/use-profile';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { usePageAppearance } from '@/lib/page-appearance-scope';

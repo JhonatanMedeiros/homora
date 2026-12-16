@@ -3,8 +3,8 @@ import { isHexColor, suggestReadable, type Appearance, type ThemeSettings } from
 import { Button } from '@homora/ui/button';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
-import { AppearanceColors } from '../appearance-colors';
-import { ContrastProblems } from '../appearance-notices';
+import { AppearanceColors } from '../appearance/index';
+import { ContrastProblems } from '../appearance/index';
 import { StudioGradientControls } from './studio-gradient-controls';
 import type { Studio } from './use-studio';
 
