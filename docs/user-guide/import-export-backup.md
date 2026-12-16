@@ -92,6 +92,10 @@ Copy these files next to it into a protected backup, and restore them under the 
 
 A `.auth` file from earlier versions is no longer read and can be deleted. Keep the key as protected as the database.
 
+### After a power cut
+
+Homora writes to the disk in batches rather than on every save, which keeps the interface responsive and spares SD cards. If the machine loses power or the operating system crashes, the last few seconds of changes (a check result, a setting just saved) can be lost; the database itself stays intact. Restarting or stopping Homora alone loses nothing. Backups protect against everything else.
+
 ### Restore
 
 Stop every Homora process using the database, keep the current database and use the backup as the source of a new

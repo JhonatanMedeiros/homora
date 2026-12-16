@@ -42,6 +42,8 @@ imagens em si vão apenas no backup do banco.
 
 O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (as bibliotecas de papéis de parede e de ícones; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
+Depois de uma queda de energia: o Homora grava no disco em lotes, e não a cada alteração, o que mantém a interface ágil e poupa cartões SD. Se a máquina perder energia ou o sistema operacional travar, os últimos segundos de alterações (um resultado de checagem, uma configuração recém-salva) podem se perder; o banco em si continua íntegro. Reiniciar ou parar só o Homora não perde nada. Os backups protegem contra o resto.
+
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 
 ```bash

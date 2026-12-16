@@ -151,6 +151,64 @@ describe('observation publishing', () => {
       vi.useRealTimers();
     }
   });
+
+  it('prunes a large backlog in batches across publishes, then returns to the hourly pace', () => {
+    vi.useFakeTimers();
+    const base = Date.parse('2026-11-11T12:05:00.000Z');
+    vi.setSystemTime(base);
+    const db = open();
+    db.exec(
+      'CREATE TABLE service_uptime_rollup(service_id INTEGER NOT NULL,hour INTEGER NOT NULL,up INTEGER NOT NULL DEFAULT 0,down INTEGER NOT NULL DEFAULT 0,unknown INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(service_id,hour))',
+    );
+    try {
+      const store = createObservationStore(db, createRollupStore(db));
+      const expiredHistory = base - 31 * 86_400_000;
+      const expiredRollup = base - 101 * 86_400_000;
+      const addHistory = db.prepare(
+        'INSERT INTO service_observation_history(service_id,signature,observed_at,observation) VALUES(1,?,?,?)',
+      );
+      const addRollup = db.prepare(
+        'INSERT INTO service_uptime_rollup(service_id,hour,up,down) VALUES(1,?,1,0)',
+      );
+      // As if the server had been off for days: more expired rows than one prune deletes.
+      db.exec('BEGIN');
+      for (let i = 0; i < 2500; i++) {
+        addHistory.run(`old-${i}`, expiredHistory - i, JSON.stringify(state(expiredHistory)));
+        addRollup.run(expiredRollup - i * 3_600_000);
+      }
+      db.exec('COMMIT');
+      const rows = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
+      const left = () => ({
+        history: rows(
+          "SELECT COUNT(*) AS n FROM service_observation_history WHERE signature LIKE 'old-%'",
+        ),
+        rollup: rows(
+          `SELECT COUNT(*) AS n FROM service_uptime_rollup WHERE hour<=${expiredRollup}`,
+        ),
+      });
+      const tick = () => {
+        vi.advanceTimersByTime(10_000);
+        store.publish([service(1)], { 1: state(Date.now() - 1000) });
+      };
+
+      store.publish([service(1)], { 1: state(base - 1000) });
+      expect(left()).toEqual({ history: 1500, rollup: 1500 });
+      // The backlog keeps pruning on the next publishes, well within the hourly interval.
+      tick();
+      expect(left()).toEqual({ history: 500, rollup: 500 });
+      tick();
+      expect(left()).toEqual({ history: 0, rollup: 0 });
+
+      // Once it is cleared, publish waits for the hour again.
+      addHistory.run('old-late', expiredHistory, JSON.stringify(state(expiredHistory)));
+      tick();
+      tick();
+      expect(left().history).toBe(1);
+    } finally {
+      db.close();
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('cached uptime', () => {

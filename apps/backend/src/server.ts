@@ -85,7 +85,19 @@ const app = createApp(
     logger: log,
   },
 );
-app.addHook('onClose', async () => database.close());
+// Planner statistics drift as history grows and is pruned; refreshing them hourly costs little.
+const optimizer = setInterval(() => {
+  try {
+    database.optimize();
+  } catch (error) {
+    log.warn({ err: error }, 'database optimize failed');
+  }
+}, 60 * 60_000);
+optimizer.unref();
+app.addHook('onClose', async () => {
+  clearInterval(optimizer);
+  database.close();
+});
 await app.listen({ port: config.apiPort, host: config.bindHost });
 closeApp = () => app.close();
 log.info(
