@@ -5,6 +5,7 @@ import { brandIconUrl, iconKind, iconRegistry } from '@/lib/icons';
 import { remoteImagesAllowed } from '@/lib/runtime-mode';
 import { upper } from '@/i18n';
 import { cn } from '@homora/ui/lib/utils';
+import { UploadedIcon } from './uploaded-icon';
 
 /**
  * Service icon: built-in name (`lucide:server`), brand logo (`brand:plex`), image by URL, emoji, or short
@@ -15,6 +16,8 @@ export function ServiceIcon({ icon, name }: { icon?: string; name: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const initial = upper(firstCharacter(name));
   const kind = iconKind(value);
+  if (kind === 'upload')
+    return <UploadedIcon id={value.slice('upload:'.length)} fallback={initial} />;
   if (kind === 'lucide') {
     const Icon = iconRegistry[value.slice('lucide:'.length)];
     if (Icon) return <Icon aria-hidden="true" className="size-5" />;

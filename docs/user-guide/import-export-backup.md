@@ -47,6 +47,13 @@ The [physical inventory](inventory.md) is left out unless you turn on **Include 
 holds serial numbers, prices, notes, locations and network addresses; see
 [Backup and transfer](inventory.md#backup-and-transfer).
 
+### Uploaded icons
+
+A card with an icon from your [library](appearance.md#icon-library) is exported as `upload-sha256:` followed by the
+fingerprint of the picture, never by its id. Importing links it to an icon with that very picture; without one the card
+shows its initial and the preview warns. Such files use format version 12, which older releases refuse. The pictures
+themselves travel only in the database backup.
+
 ## Import
 
 Pick the format (Homora, Homepage or Dashy) and a file. Homora previews what will be added, what already exists and what
@@ -81,6 +88,7 @@ Copy these files next to it into a protected backup, and restore them under the 
 | `<database>.session-secret` | Needed to restore two-step verification. Absent if you set `HOMORA_SESSION_SECRET`; keep that value instead. |
 | `<database>.proxmox`        | Used by the original Proxmox integration. May not exist.                                                     |
 | `<database>.background`     | The background image. May not exist. `pnpm backup` already copies it next to the database copy.              |
+| `<database>.assets/`        | The wallpaper and icon libraries (a directory). May not exist. `pnpm backup` copies it too.                  |
 
 A `.auth` file from earlier versions is no longer read and can be deleted. Keep the key as protected as the database.
 
@@ -113,9 +121,17 @@ docker compose cp backend:/app/data/homora.sqlite.session-secret backups/backup-
 docker compose cp backend:/app/data/homora.sqlite.proxmox backups/backup-2026-11-10/homora.sqlite.proxmox
 ```
 
-Skip a copy if the file does not exist. Copy `homora.sqlite.background` the same way if you use a background image.
+Skip a copy if the file does not exist. Copy `homora.sqlite.background` and the `homora.sqlite.assets` directory the
+same way if you use a background image, the wallpaper library or uploaded icons.
 
 After restoring the database and its matching keys into the volume with the service stopped, start the restored
 service once with `HOMORA_ALERT_RESTORE_MODE=true docker compose up -d`. Recreate it with the flag removed or set to
 `false`, then make the choice in **Settings → Alerts**. Apply the same setting to `compose.release.yml` if that is
 the file used by your installation.
+
+### Returning to an earlier version
+
+Database migrations only go forward: an earlier release cannot open a database that a newer one has migrated. Before
+upgrading, take a backup with the commands above. To go back, stop the service, restore that database **together with**
+its keys, `<database>.background` and `<database>.assets/` from the same moment, and start the earlier image. Changes
+made after the backup are lost, including themes, page looks, schedules and uploaded icons.

@@ -1,4 +1,4 @@
-import { MAX_PAGE_WIDGETS, samePageName } from '@homora/shared';
+import { MAX_PAGE_WIDGETS, PORTABLE_ICON, samePageName } from '@homora/shared';
 import {
   isSummaryWidgetType,
   summaryWidgets,
@@ -16,6 +16,8 @@ type Existing = {
   widgetCount?: number;
   /** Summary widgets an import must not add again, as `summaryWidgetKey`s. */
   summaryWidgets?: Set<string>;
+  /** Whether an uploaded icon the file names is here; without it none is. */
+  hasIcon?: (icon: string) => boolean;
 };
 
 /** Compares file with current configuration. Additive only: nothing is overwritten or deleted. */
@@ -97,6 +99,12 @@ export function planImport(parsed: ParsedImport, existing: Existing): ImportPlan
           severity: 'warning',
         });
       if (alias) aliases.add(alias);
+      if (isNew && PORTABLE_ICON.test(service.icon) && !existing.hasIcon?.(service.icon))
+        issues.push({
+          path: `groups[${groupIndex}].services[${index}].icon`,
+          code: 'icon-missing',
+          severity: 'warning',
+        });
       services.push({
         ...(alias ? { alias } : {}),
         group: group.name,

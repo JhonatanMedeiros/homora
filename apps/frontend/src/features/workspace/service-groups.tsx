@@ -3,6 +3,7 @@ import type { Incident, MonitorSettings, Service, UptimeRange } from '@homora/sh
 import { GroupSection } from '@/features/workspace/group-section';
 import { OrganizeRow } from '@/features/workspace/organize-row';
 import { ServiceCard } from '@/features/workspace/service-card';
+import { statusBucket } from '@/features/workspace/status-filter-model';
 import type { CardWidgetState } from '@/features/workspace/widgets/use-card-widgets';
 import type { CardResource } from '@/features/integrations/use-resource-links';
 import type { useServices } from '@/features/catalog/use-services';
@@ -40,6 +41,8 @@ type GroupPresentation = {
   organizing: boolean;
   list: boolean;
   compact?: boolean;
+  grid?: boolean;
+  stale?: boolean;
   /** Groups with nothing wrong start collapsed ('Collapse healthy groups'). */
   collapseHealthy?: boolean;
   /** Services of a group that are down; healthy groups have none. */
@@ -98,6 +101,8 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
     organizing,
     list,
     compact = false,
+    grid = false,
+    stale = false,
     collapseHealthy = false,
     isDown,
     showDescriptions,
@@ -126,6 +131,15 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
   const [dropOver, setDropOver] = useState<number | null>(null);
   const [dropGroup, setDropGroup] = useState<string | null>(null);
 
+  const needsAttention = (service: Service) => {
+    const bucket = statusBucket(
+      statuses[service.id],
+      monitorSettings?.[service.id],
+      blockedIds.has(service.id),
+    );
+    return bucket === 'down' || bucket === 'degraded';
+  };
+
   return groups.map(({ category, items }) => {
     const row = groupRows.find((group) => group.name === category);
     return (
@@ -136,6 +150,8 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
         organizing={organizing}
         list={list}
         compact={compact}
+        grid={grid}
+        attention={grid ? items.filter((item) => needsAttention(item)).length : 0}
         autoCollapse={collapseHealthy && !!isDown && !items.some((item) => isDown?.(item) ?? false)}
         revealSignal={
           revealServiceId !== undefined && items.some((item) => item.id === revealServiceId)
@@ -248,6 +264,8 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
               blocked={blockedIds.has(service.id)}
               list={list}
               compact={compact}
+              grid={grid}
+              stale={stale}
               showDescription={showDescriptions}
               onDetails={onDetails ? () => onDetails(service) : undefined}
               onEdit={() => onEditService(service)}

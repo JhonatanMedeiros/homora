@@ -21,6 +21,9 @@ integration, Proxmox or an agent.
 To show one Home page for a while, open the page's menu and choose **Present on TV**. That
 presentation is not saved and a scheduled profile change does not replace it.
 
+A page shown on TV wears its own [look](appearance.md#appearance-per-page); the other screens, incidents and the
+rest screen use the installation's. Night dimming is applied on top.
+
 ## Presets
 
 | Preset     | Screens (seconds)                                                                               |

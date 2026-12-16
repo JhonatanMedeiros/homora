@@ -697,7 +697,8 @@ remain unchanged.
 
 - The appearance form can use the service origin's `/favicon.ico`; the browser loads it directly.
   The image may be unavailable if the service uses a different path or cannot be reached.
-- A larger local catalog, custom local icons and optional remote catalogs remain pending.
+- Custom local icons arrived with the icon library (see Personalization below). A larger built-in catalog and
+  optional remote catalogs remain pending.
 
 ### Structured runtime logs (issue #203)
 
@@ -787,3 +788,12 @@ release page, widgets and the watch after changing servers, physical devices and
 - Validated with migration upgrade, route, MCP and interface tests and the end-to-end suite against the built image.
   Not verified: real Proxmox or Beszel installations, scanning a printed label with a physical camera, a physical
   printer, screen readers, and very large inventories.
+
+### Personalization (issues #502 to #507)
+
+- Theme Studio, a local theme catalog with safe files and reviewed CSS, per-page looks, scheduled wallpapers, a local
+  icon library and the status grid and table layouts, in the responsive web and TV Mode. See [ADR
+  0057](decisions/0057-personalization.md). Native apps are unchanged.
+- Validated with migration and backup tests, backend and frontend tests, the end-to-end suite against the built image
+  and a browser check with synthetic data. Not verified: a physical TV or phone, other browsers, screen readers and
+  weather rules against a live provider.

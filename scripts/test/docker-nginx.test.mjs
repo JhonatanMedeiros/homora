@@ -77,6 +77,7 @@ function assertSecurityAndCaching(config, label) {
 function assertProxyLocations(config, label) {
   for (const matcher of [
     '= /api/appearance/background',
+    '~ ^/api/appearance/(assets|themes)/',
     '~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$)',
   ]) {
     const block = locationBlock(config, matcher);

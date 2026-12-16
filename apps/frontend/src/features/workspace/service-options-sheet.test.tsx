@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { setLocale } from '@/i18n';
 import { ServiceOptionsSheet } from '@/features/workspace/service-options-sheet';
+import type { View } from '@/hooks/use-view-preferences';
 
 beforeEach(() => setLocale('en'));
 afterEach(cleanup);
@@ -14,7 +15,7 @@ function setup(overrides: Partial<Parameters<typeof ServiceOptionsSheet>[0]> = {
     onSelect:
       vi.fn<(filter: 'all' | 'down' | 'degraded' | 'maintenance' | 'ok' | 'unmeasured') => void>(),
     onArrangeChange: vi.fn<(value: 'group' | 'host' | 'map') => void>(),
-    onViewChange: vi.fn<(value: 'tiles' | 'list' | 'cards') => void>(),
+    onViewChange: vi.fn<(value: View) => void>(),
     onHostSuggestions: vi.fn<() => void>(),
     onToggleOrganizing: vi.fn<() => void>(),
   };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import {
@@ -10,8 +10,14 @@ import {
   CommandList,
 } from '@homora/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
+import { UploadedIconChoices } from './icons/uploaded-icon-choices';
 import { brandIconNames, brandIconUrl, iconNames, iconRegistry } from '@/lib/icons';
 import { t } from '@/i18n';
+import { isPlaygroundMode } from '@/lib/runtime-mode';
+
+const IconLibraryDialog = lazy(() =>
+  import('./icons/icon-library-dialog').then((module) => ({ default: module.IconLibraryDialog })),
+);
 
 const portugueseKeywords: Record<string, string> = {
   server: 'servidor',
@@ -53,6 +59,11 @@ export function IconPicker({
   iconOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const pick = (icon: string) => {
+    onChange(icon);
+    setOpen(false);
+  };
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -71,6 +82,16 @@ export function IconPicker({
           <CommandInput placeholder={t('icon.search')} aria-label={t('icon.search')} />
           <CommandList>
             <CommandEmpty>{t('icon.empty')}</CommandEmpty>
+            {!isPlaygroundMode() && (
+              <UploadedIconChoices
+                value={value}
+                onPick={pick}
+                onManage={() => {
+                  setOpen(false);
+                  setManaging(true);
+                }}
+              />
+            )}
             <CommandGroup heading={t('icon.available')}>
               {iconNames.map((name) => {
                 const Icon = iconRegistry[name];
@@ -79,10 +100,7 @@ export function IconPicker({
                     key={name}
                     value={name}
                     keywords={[portugueseKeywords[name] ?? '']}
-                    onSelect={() => {
-                      onChange(`lucide:${name}`);
-                      setOpen(false);
-                    }}
+                    onSelect={() => pick(`lucide:${name}`)}
                   >
                     <Icon aria-hidden="true" />
                     <span className="flex-1">{name}</span>
@@ -97,10 +115,7 @@ export function IconPicker({
                   key={`brand-${name}`}
                   value={`brand ${name}`}
                   keywords={[name.replaceAll('-', ' ')]}
-                  onSelect={() => {
-                    onChange(`brand:${name}`);
-                    setOpen(false);
-                  }}
+                  onSelect={() => pick(`brand:${name}`)}
                 >
                   <img
                     src={brandIconUrl(name)}
@@ -117,6 +132,11 @@ export function IconPicker({
           </CommandList>
         </Command>
       </PopoverContent>
+      {managing && (
+        <Suspense fallback={null}>
+          <IconLibraryDialog onClose={() => setManaging(false)} />
+        </Suspense>
+      )}
     </Popover>
   );
 }

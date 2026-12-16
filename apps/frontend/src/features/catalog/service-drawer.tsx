@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@homora/ui/sheet';
 import type { Service } from '@homora/shared';
 import { ServiceDetails, type ServiceDetailsProps } from './service-details';
@@ -15,10 +16,21 @@ type Props = Omit<ServiceDetailsProps, 'service' | 'onFullPage'> & {
  */
 export function ServiceDrawer({ service, onClose, ...details }: Props) {
   const mobile = useIsMobile();
+  // Nothing triggers this sheet from inside it, so where focus came from is remembered here.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Sheet open={service !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={mobile ? 'bottom' : 'right'}
+        onOpenAutoFocus={() => {
+          opener.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus({ preventScroll: true });
+        }}
         className={mobile ? 'max-h-[85dvh] overflow-y-auto rounded-t-xl' : 'sm:max-w-md'}
       >
         {service && (

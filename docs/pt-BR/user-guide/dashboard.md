@@ -127,6 +127,23 @@ Sem conexão de hosts, o mapa abre agrupado pelos seus grupos. No celular ele n�
 
 ![Mapa de serviços com um serviço fora do ar](../../screenshots/host-map-problem.png)
 
+### Visões de alta densidade
+
+Em **Exibição** há também a **Grade de status** e a **Tabela**. São escolhas deste navegador, como as outras, e não
+mudam o Modo TV nem os aplicativos de celular e relógio. Filtros, tags, favoritos e busca valem para elas;
+**Organizar** mostra as linhas de sempre.
+
+- **Grade de status** mantém seus grupos e a ordem e coloca em cada linha quantas células couberem na tela, seja qual for
+  a quantidade de colunas do grupo. O título do grupo diz quantos serviços estão fora do ar ou lentos. Essas células têm
+  uma borda além da palavra, e manutenção tem borda tracejada; o estado está sempre escrito, nunca só na cor.
+- **Tabela** mostra os serviços da página atual em uma lista única com a coluna **Grupo**, na ordem dos grupos e cartões
+  até você ordenar. Clique no título de uma coluna para ordem crescente, depois decrescente, depois voltar à sua ordem;
+  serviços sem valor ficam no fim e empates seguem o nome. **Colunas** oculta ou reordena grupo, latência,
+  disponibilidade e última verificação, e restaura o padrão. Nome e estado sempre aparecem, e o nome fica parado quando a
+  tabela rola para o lado.
+- O botão `i` de um serviço abre os mesmos detalhes; ao fechar, o foco volta para ele. Quando os estados não podem ser
+  atualizados, os últimos conhecidos aparecem como **desatualizado**.
+
 ## Busca na web e IA
 
 Em **Configurações → Barra superior e atalhos**, ative separadamente **Busca na web** ou **Perguntar a uma IA**. Ambas vêm desativadas e as preferências ficam somente neste navegador. Ao digitar na paleta, escolha a ação com o nome do buscador ou serviço de IA para abrir uma nova aba. A IA preferida aparece primeiro; as opções são ChatGPT, Claude, v0 e Scira.

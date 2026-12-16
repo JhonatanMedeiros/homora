@@ -11,13 +11,26 @@
     <!-- The theme is chosen before the first paint, the way `src/hooks/use-theme.ts` does. -->
     <script>
       try {
-        var saved = localStorage.getItem('homora-theme');
-        var theme =
-          saved === 'light' || saved === 'dark'
-            ? saved
-            : matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
+        var mode = localStorage.getItem('homora-theme');
+        var theme = mode;
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          if (mode === 'schedule') {
+            var times = JSON.parse(localStorage.getItem('homora-theme-schedule') || '{}');
+            var light = times.light || '07:00';
+            var dark = times.dark || '19:00';
+            var now = new Date().toTimeString().slice(0, 5);
+            var lit = light < dark ? now >= light && now < dark : now >= light || now < dark;
+            theme = lit ? 'light' : 'dark';
+          }
+          var override = JSON.parse(localStorage.getItem('homora-theme-override') || 'null');
+          if (
+            override &&
+            override.base === theme &&
+            (override.until === null || Date.now() < override.until)
+          )
+            theme = override.theme;
+        }
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;

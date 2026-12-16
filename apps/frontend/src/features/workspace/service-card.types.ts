@@ -39,6 +39,10 @@ export type ServiceCardProps = {
   list?: boolean;
   /** Dense tile of the Home: icon, name, host, state and a quiet bar. */
   compact?: boolean;
+  /** Cell of the status grid: icon, name and state. */
+  grid?: boolean;
+  /** The last refresh of states failed, so this is the last known one. */
+  stale?: boolean;
   showDescription: boolean;
   /** Opens the details drawer of this service. */
   onDetails?: () => void;

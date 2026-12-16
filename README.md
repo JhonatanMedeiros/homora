@@ -81,8 +81,9 @@ simulated scenarios (`pnpm playground:build && pnpm playground:preview`).
   settings page.
 - **TV Mode:** a full-screen rotation for wall tablets and monitors, with local profiles, incident alerts,
   schedules and presentation privacy ([guide](docs/user-guide/tv-mode.md); trusted devices only, it uses your session).
-- **Personal look:** accent color, backgrounds, translucency and custom CSS (with a safe mode). Light and dark themes,
-  English and Portuguese (Brazil).
+- **Personal look:** a Theme Studio with live preview, local themes, a look per page, scheduled wallpapers, your own
+  icons, status grid and table layouts, and custom CSS (with a safe mode). Light and dark themes, English and
+  Portuguese (Brazil).
 
 ### Monitor
 

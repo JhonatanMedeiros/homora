@@ -29,6 +29,7 @@ import {
   retireCapacitySource,
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
+import { registerIconsModule } from './modules/icons/index.js';
 import { createInventoryTransfer, registerInventoryModule } from './modules/inventory/index.js';
 import {
   registerKnowledgeModule,
@@ -38,10 +39,14 @@ import {
 import { registerMonitoringModule } from './modules/monitoring/index.js';
 import { pauseRestoredAlerts, registerNotificationsModule } from './modules/notifications/index.js';
 import { createOnboarding, registerOnboardingRoutes } from './modules/onboarding/index.js';
-import { registerPagesModule } from './modules/pages/index.js';
+import { createPageWidgetStore, registerPagesModule } from './modules/pages/index.js';
 import { registerReleaseNoteRoutes } from './modules/releases/index.js';
 import { registerServicesModule } from './modules/services/index.js';
-import { createWeatherService, registerWeatherRoutes } from './modules/weather/index.js';
+import {
+  createWeatherService,
+  createWidgetReading,
+  registerWeatherRoutes,
+} from './modules/weather/index.js';
 
 export const HEALTH_PATH = health.path;
 const migrationCountRow = z.object({ n: z.number() }).strict();
@@ -66,6 +71,7 @@ export function createApp(
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
     backgroundPath?: string;
+    assetsPath?: string;
     developmentMocks?: boolean;
     /** The OIDC provider defined by the environment, if any (ADR 0032). */
     oidc?: OidcConfig;
@@ -194,7 +200,17 @@ export function createApp(
   });
   registerNotificationsModule(app, shared);
   registerOnboardingRoutes(app, createOnboarding(sqlite));
-  registerAppearanceModule(app, { ...shared, backgroundPath: options.backgroundPath });
+  const weather = createWeatherService(sqlite, vault);
+  registerAppearanceModule(app, {
+    ...shared,
+    backgroundPath: options.backgroundPath,
+    assetsPath: options.assetsPath,
+    weather: createWidgetReading(weather, createPageWidgetStore(sqlite).get),
+  });
+  registerIconsModule(app, {
+    ...shared,
+    directory: options.assetsPath ?? (options.backgroundPath && `${options.backgroundPath}.assets`),
+  });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
   registerInventoryModule(app, { ...shared, connections, events: runtime.events });
@@ -226,7 +242,7 @@ export function createApp(
     state: dockerState,
     agentCapacity: (token, body) => ingestAgentCapacity(sqlite, token, body, Date.now()),
   });
-  registerWeatherRoutes(app, createWeatherService(sqlite, vault), auth, audit);
+  registerWeatherRoutes(app, weather, auth, audit);
   registerDevicesModule(app, {
     ...shared,
     hostSources: {

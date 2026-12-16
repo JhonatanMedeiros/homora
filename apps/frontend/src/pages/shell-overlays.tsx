@@ -6,6 +6,7 @@ import { useShortcutsPreference } from '@/hooks/use-shortcuts-preference';
 import { useTheme } from '@/hooks/use-theme';
 import type { NavId } from '@/features/shell/app-nav';
 import type { FocusRequest } from './services-page';
+import { ThemeStudioOverlay } from './theme-studio-overlay';
 import type { useShellState } from './use-shell-state';
 
 type Shell = ReturnType<typeof useShellState>;
@@ -68,6 +69,7 @@ export function ShellOverlays({
   });
   return (
     <>
+      <ThemeStudioOverlay data={data} viewPrefs={viewPrefs} />
       <ShortcutsDialog
         open={helpOpen}
         onOpenChange={setHelpOpen}

@@ -1,5 +1,7 @@
 import {
   FileDown,
+  Grid3x3,
+  Table2,
   LayoutGrid,
   LayoutList,
   Moon,
@@ -12,20 +14,21 @@ import {
   Tv,
 } from 'lucide-react';
 import { CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from '@homora/ui/command';
-import { Kbd } from '@homora/ui/kbd';
 import { navItems, navPath, offered } from './app-nav';
-import { chordFor } from './shortcuts';
+import { NavShortcutHint } from './nav-shortcut-hint';
 import { settingsPath } from '@/features/settings/sections';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
+import { StudioCommand } from '@/features/settings/studio/studio-command';
 import { ToolboxCommands } from './toolbox-commands';
 import { TV_PATH } from '@/lib/tv-route';
+import type { View } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n';
 
 type Props = {
   state: {
     showCommands: boolean;
     shortcutsEnabled: boolean;
-    view: 'tiles' | 'list' | 'cards';
+    view: View;
     showDescriptions: boolean;
     searchUrl: string | null;
     searchText: string;
@@ -39,22 +42,11 @@ type Props = {
     onNavigate: (path: string) => void;
     onAddService: () => void;
     onShowMap: () => void;
-    onViewChange: (view: 'tiles' | 'list' | 'cards') => void;
+    onViewChange: (view: View) => void;
     onShowDescriptionsChange: (show: boolean) => void;
     onToggleTheme: () => void;
   };
 };
-
-function ShortcutHint({ keys }: { keys?: string[] }) {
-  if (!keys) return null;
-  return (
-    <span className="ml-auto hidden items-center gap-1 md:flex" aria-hidden="true">
-      {keys.map((key) => (
-        <Kbd key={key}>{key}</Kbd>
-      ))}
-    </span>
-  );
-}
 
 /** Navigation, common actions, and optional web search inside the palette. */
 export function CommandPaletteCommands({ state, actions }: Props) {
@@ -95,7 +87,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               >
                 <item.icon />
                 {t(item.label)}
-                {shortcutsEnabled && item.id !== 'map' && <ShortcutHint keys={chordFor(item.id)} />}
+                {shortcutsEnabled && item.id !== 'map' && <NavShortcutHint id={item.id} />}
               </CommandItem>
             ))}
             {!isPlaygroundMode() && (
@@ -142,6 +134,16 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               {t('palette.viewCards')}
               {view === 'cards' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
             </CommandItem>
+            <CommandItem onSelect={() => run(() => onViewChange('grid'))}>
+              <Grid3x3 />
+              {t('palette.viewGrid')}
+              {view === 'grid' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => onViewChange('table'))}>
+              <Table2 />
+              {t('palette.viewTable')}
+              {view === 'table' && <CommandShortcut>{t('palette.current')}</CommandShortcut>}
+            </CommandItem>
             {view === 'cards' && (
               <CommandItem onSelect={() => run(() => onShowDescriptionsChange(!showDescriptions))}>
                 <LayoutGrid />
@@ -152,6 +154,7 @@ export function CommandPaletteCommands({ state, actions }: Props) {
               <Moon />
               {t('palette.theme')}
             </CommandItem>
+            <StudioCommand run={run} />
           </CommandGroup>
         </>
       )}

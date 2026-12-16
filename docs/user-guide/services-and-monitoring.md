@@ -80,12 +80,12 @@ the rest is in four tabs.
 
 ### Essentials
 
-| Field        | Notes                                                                                                                                           |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Name**     | Shown on the card and searched by the palette.                                                                                                  |
-| **URL**      | An `http` or `https` address, without a user or password; `http://` is added when you leave it out. Every check type uses it.                   |
-| **Category** | The group the card belongs to. A new name creates the group.                                                                                    |
-| **Icon**     | An emoji, a built-in icon (`lucide:server`), a bundled brand logo (`brand:plex`) or an image URL. The form suggests the logo matching the name. |
+| Field        | Notes                                                                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**     | Shown on the card and searched by the palette.                                                                                                                    |
+| **URL**      | An `http` or `https` address, without a user or password; `http://` is added when you leave it out. Every check type uses it.                                     |
+| **Category** | The group the card belongs to. A new name creates the group.                                                                                                      |
+| **Icon**     | An emoji, a built-in icon (`lucide:server`), a bundled brand logo (`brand:plex`), an image URL or an uploaded icon. The form suggests the logo matching the name. |
 
 An address another card already uses is pointed out, and you can still save. Closing the form after changing something
 asks before discarding. What you typed in the card fields also stays in this browser tab if the session expires or the

@@ -42,6 +42,8 @@ type NewService = {
   interval?: number;
   /** Needed for a destination on a private network, such as another container. */
   allowPrivate?: boolean;
+  /** The name of an icon in the local library. */
+  icon?: string;
 };
 
 export async function addService(page: Page, service: NewService) {
@@ -51,6 +53,13 @@ export async function addService(page: Page, service: NewService) {
   await dialog.getByRole('textbox', { name: 'URL', exact: true }).fill(service.url);
   await dialog.getByRole('combobox', { name: 'Category' }).fill(service.category);
   await page.keyboard.press('Tab');
+  if (service.icon) {
+    await dialog.getByRole('button', { name: 'Choose icon' }).click();
+    await page
+      .getByRole('group', { name: 'Your icons' })
+      .getByRole('option', { name: service.icon })
+      .click();
+  }
   if (service.interval) {
     await dialog.getByRole('tab', { name: /^Monitoring/u }).click();
     await dialog.getByLabel('Check every (seconds)').fill(String(service.interval));

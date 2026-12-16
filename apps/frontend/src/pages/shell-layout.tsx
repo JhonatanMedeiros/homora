@@ -22,14 +22,13 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
   const { tab, valid } = place;
   const detail = place.detail && valid;
   const { navigate, routerNavigate, openTv } = useShellNavigation();
-  const { data, browse, profile, viewPrefs } = useShellState();
+  /** The pages apply to the Summary and to the Services view. */
+  const paged = Boolean(valid) && !detail && (tab === 'home' || tab === 'services');
+  const { data, browse, profile, viewPrefs } = useShellState(paged);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
 
   const mapView = tab === 'services' && !detail && viewPrefs.arrange === 'map';
   const active: NavId = mapView ? 'map' : tab;
-  /** The pages apply to the Summary and to the Services view. */
-  const paged = valid && !detail && (tab === 'home' || tab === 'services');
-
   const go = (id: NavId) => {
     // The map is an arrangement of Services: choosing it, or leaving it, changes that preference.
     if (id === 'map') viewPrefs.setArrange('map');

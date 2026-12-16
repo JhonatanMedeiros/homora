@@ -1,6 +1,7 @@
 import { stringify } from 'yaml';
-import type { Service } from '@homora/shared';
+import { PORTABLE_ICON, type Service } from '@homora/shared';
 import {
+  ICONS_TRANSFER_VERSION,
   INVENTORY_TRANSFER_VERSION,
   RUNBOOKS_TRANSFER_VERSION,
   TRANSFER_VERSION,
@@ -10,7 +11,10 @@ import {
 } from './types.js';
 
 /** The oldest format that can carry what was asked for. */
-function versionFor({ inventory, runbooks }: ExportedSettings) {
+function versionFor({ inventory, runbooks }: ExportedSettings, services: Service[]) {
+  if (services.some((service) => PORTABLE_ICON.test(service.icon ?? ''))) {
+    return ICONS_TRANSFER_VERSION;
+  }
   if (inventory) return INVENTORY_TRANSFER_VERSION;
   return runbooks?.length ? RUNBOOKS_TRANSFER_VERSION : TRANSFER_VERSION;
 }
@@ -32,7 +36,7 @@ export function serializeConfiguration(
 ): string {
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
-    version: versionFor(settings),
+    version: versionFor(settings, services),
     ...(settings.capacity?.length ? { capacity: settings.capacity } : {}),
     ...(settings.heartbeats?.length ? { heartbeats: settings.heartbeats } : {}),
     ...(settings.appearance ? { appearance: { ...settings.appearance, image: null } } : {}),

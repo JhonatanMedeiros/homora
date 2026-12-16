@@ -75,8 +75,9 @@ const app = createApp(
     oidcRedirectOrigin: config.oidcRedirectOrigin,
     developmentMocks: config.developmentMocks,
     apiPort: config.apiPort,
-    // Next to the database, so a backup of the database can take the picture along.
+    // Next to the database, so a backup of the database can take the pictures along.
     backgroundPath: `${config.databasePath}.background`,
+    assetsPath: `${config.databasePath}.assets`,
     logger: log,
   },
 );

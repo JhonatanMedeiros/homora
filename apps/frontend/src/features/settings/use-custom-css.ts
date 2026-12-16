@@ -166,5 +166,7 @@ export function useCustomCss() {
   }, []);
   const saveCss = useCallback((css: string) => send({ css }), []);
   const setEnabled = useCallback((enabled: boolean) => send({ enabled }), []);
-  return { ...current, saveCss, setEnabled, leaveSafeMode };
+  /** Saves a reviewed stylesheet and turns it on in one step. */
+  const activate = useCallback((css: string) => send({ css, enabled: true }), []);
+  return { ...current, saveCss, setEnabled, activate, leaveSafeMode };
 }

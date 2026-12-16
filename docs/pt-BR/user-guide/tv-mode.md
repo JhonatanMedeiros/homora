@@ -23,6 +23,9 @@ As imagens desta página mostram a interface em inglês, com dados sintéticos.
 Para mostrar uma página do Início por um momento, abra o menu da página e escolha **Apresentar na
 TV**. Essa apresentação não é salva e uma troca de perfil agendada não a substitui.
 
+Uma página exibida na TV usa a própria [aparência](appearance.md#aparência-por-página); as outras telas, os
+incidentes e a tela de descanso usam a da instalação. O escurecimento noturno é aplicado por cima.
+
 ## Predefinições
 
 | Predefinição  | Telas (segundos)                                                                           |

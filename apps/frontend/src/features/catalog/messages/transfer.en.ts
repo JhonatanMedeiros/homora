@@ -251,6 +251,8 @@ export const en = {
   'transfer.issue.invalid-name': 'Card ignored: the name is missing or longer than 80 characters.',
   'transfer.issue.invalid-url': 'Card ignored: the URL must be http or https, without credentials.',
   'transfer.issue.icon-ignored': 'The icon is not valid and was left empty.',
+  'transfer.issue.icon-missing':
+    'This uploaded icon is not in your icon library. The card will show its initial.',
   'transfer.issue.duplicate-in-file': 'Repeated in the file: only the first one is added.',
   'transfer.issue.icon-unsupported':
     'The icon is not available in Homora and was left empty. You can set one by name or URL later.',

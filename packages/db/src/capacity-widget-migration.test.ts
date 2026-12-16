@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
+import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
 import { UNDO_INVENTORY } from './inventory-rollback.js';
 
 type Db = ReturnType<typeof getSqliteHandle>;
@@ -12,16 +13,17 @@ function withPreviousSchema(seed: (db: Db) => void, check: (db: Db) => void) {
   try {
     const previous = createDatabase(path);
     const db = getSqliteHandle(previous.db);
-    db.exec(`${UNDO_INVENTORY} DROP TABLE knowledge_run_steps; DROP TABLE knowledge_runs; DROP TABLE knowledge_runbook_monitors; DROP TABLE knowledge_runbook_revisions; DROP TABLE knowledge_runbooks; DROP TABLE knowledge_resolution_dependencies; DROP TABLE knowledge_resolutions; DROP TABLE knowledge_incident_context; DROP TABLE knowledge_monitors; DROP TABLE alert_source_events; DROP TABLE alert_measurement_acknowledgements; DROP TABLE alert_incident_acknowledgements; DROP TABLE alert_silences; DROP TABLE alert_delivery_attempts; DROP TABLE alert_delivery_jobs; DROP TABLE alert_follow_ups; DROP TABLE alert_group_members; DROP TABLE alert_groups; DROP TABLE alert_decisions; DROP TABLE alert_routing_rules;
+    db.exec(`${UNDO_APPEARANCE}
+  ${UNDO_INVENTORY} DROP TABLE knowledge_run_steps; DROP TABLE knowledge_runs; DROP TABLE knowledge_runbook_monitors; DROP TABLE knowledge_runbook_revisions; DROP TABLE knowledge_runbooks; DROP TABLE knowledge_resolution_dependencies; DROP TABLE knowledge_resolutions; DROP TABLE knowledge_incident_context; DROP TABLE knowledge_monitors; DROP TABLE alert_source_events; DROP TABLE alert_measurement_acknowledgements; DROP TABLE alert_incident_acknowledgements; DROP TABLE alert_silences; DROP TABLE alert_delivery_attempts; DROP TABLE alert_delivery_jobs; DROP TABLE alert_follow_ups; DROP TABLE alert_group_members; DROP TABLE alert_groups; DROP TABLE alert_decisions; DROP TABLE alert_routing_rules;
       DELETE FROM page_widgets WHERE type='summary-capacity';
       DROP TABLE heartbeat_event_order; DROP TABLE heartbeat_events; DROP TABLE heartbeat_conditions;
       DROP TABLE heartbeat_episodes; DROP TABLE heartbeat_occurrences; DROP TABLE heartbeat_runs; DROP TABLE heartbeats;
-      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET 4);`);
+      DELETE FROM __drizzle_migrations WHERE created_at >= (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1 OFFSET ${4 + APPEARANCE_MIGRATIONS});`);
     seed(db);
     previous.close();
     const upgraded = createDatabase(path);
     try {
-      expect(upgraded.migrations.appliedNow).toBe(5);
+      expect(upgraded.migrations.appliedNow).toBe(5 + APPEARANCE_MIGRATIONS);
       const sqlite = getSqliteHandle(upgraded.db);
       check(sqlite);
       expect(sqlite.prepare('PRAGMA foreign_key_check').all()).toEqual([]);

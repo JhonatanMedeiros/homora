@@ -5,6 +5,7 @@ import {
   BACKGROUND_PRESETS,
   type AccentId,
   type Appearance,
+  type BackgroundChoice,
   type BackgroundId,
   type ThemeName,
 } from '@homora/shared';
@@ -15,7 +16,9 @@ import { t, type MessageKey } from '@/i18n';
 import { SettingRow } from '@/components/setting-row';
 
 type Props = {
-  draft: Appearance;
+  draft: Pick<Appearance, 'accent' | 'background'>;
+  /** Also offer a gradient of one's own; the screen then edits its colors. */
+  customBackground?: boolean;
   hexText: string;
   hexValid: boolean;
   theme: ThemeName;
@@ -32,6 +35,7 @@ const swatchBackground = (id: BackgroundId, theme: ThemeName) => {
 /** Accent, custom HEX, and page-background controls. */
 export function AppearanceColors({
   draft,
+  customBackground,
   hexText,
   hexValid,
   theme,
@@ -112,8 +116,8 @@ export function AppearanceColors({
           aria-label={t('appearance.background')}
           value={draft.background}
           onValueChange={(next) => {
-            if ((BACKGROUND_IDS as readonly string[]).includes(next))
-              onChange({ background: next as BackgroundId });
+            if (next === 'custom' || (BACKGROUND_IDS as readonly string[]).includes(next))
+              onChange({ background: next as BackgroundChoice });
           }}
         >
           {BACKGROUND_IDS.map((id) => (
@@ -131,6 +135,11 @@ export function AppearanceColors({
               <span className="sr-only">{t(`appearance.background.${id}` as MessageKey)}</span>
             </ToggleGroupItem>
           ))}
+          {customBackground && (
+            <ToggleGroupItem value="custom" className="h-11 px-3">
+              {t('appearance.accent.custom')}
+            </ToggleGroupItem>
+          )}
         </ToggleGroup>
       </SettingRow>
     </>

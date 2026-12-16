@@ -2,6 +2,8 @@ import { Button } from '@homora/ui/button';
 import { hostLabel } from '@/features/topology/hosts';
 import { ServicesSkeleton } from '@/components/skeletons';
 import { ServiceGroups } from '@/features/workspace/service-groups';
+import { KeepFocus } from '@/features/workspace/keep-focus';
+import { ServiceTable } from '@/features/workspace/table/service-table';
 import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { t } from '@/i18n';
 
@@ -69,15 +71,19 @@ function groupActions(screen: ServicesScreen): GroupsProps['actions'] {
 /** The cards, by group, with everything a card shows and can do. */
 export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
   const { showDescriptions, collapseHealthy, list, organizing, focusService, focusNonce } = screen;
-  const { hostView, compact, isDown, confirming, awaitingWidgets } = screen;
+  const { hostView, compact, isDown, confirming, awaitingWidgets, view } = screen;
   if (hostView || awaitingWidgets) return null;
-  return (
+  // Organize mode shows its rows whatever the layout.
+  if (view === 'table' && !organizing) return <ServicesTable screen={screen} />;
+  const groups = (
     <ServiceGroups
       data={groupData(screen)}
       presentation={{
         organizing,
         list,
         compact,
+        grid: view === 'grid',
+        stale: screen.data.statusError,
         collapseHealthy,
         isDown,
         showDescriptions,
@@ -87,6 +93,25 @@ export function ServicesGroupList({ screen }: { screen: ServicesScreen }) {
       }}
       actions={groupActions(screen)}
     />
+  );
+  return view === 'grid' ? <KeepFocus>{groups}</KeepFocus> : groups;
+}
+
+/** The same cards as one flat table. */
+function ServicesTable({ screen }: { screen: ServicesScreen }) {
+  const { shownGroups, uptimeRange, data, details } = screen;
+  const services = shownGroups.flatMap((group) => group.items);
+  if (services.length === 0) return null;
+  return (
+    <KeepFocus>
+      <ServiceTable
+        services={services}
+        sources={groupData(screen)}
+        uptimeRange={uptimeRange}
+        stale={data.statusError}
+        onDetails={(service) => details.open(service.id)}
+      />
+    </KeepFocus>
   );
 }
 

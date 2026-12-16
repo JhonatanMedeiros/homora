@@ -1,35 +1,36 @@
 /**
- * Instance-wide appearance (accent, page background, card translucency) and the contrast
- * policy that gates it. Pure functions only: the backend validates with them before saving
- * and the UI runs the very same check live, so both always agree.
+ * Instance-wide appearance (accent, page background, surfaces, card shape) and its parser. The
+ * contrast policy that gates it is in `appearance-contrast.ts`. Pure functions only: the backend
+ * validates with them before saving and the UI runs the very same check live, so both agree.
  */
+import { isHexColor } from '@homora/utils';
 import {
-  blend,
-  contrastRatio,
-  hexToRgb,
-  isHexColor,
-  relativeLuminance,
-  rgbToHex,
-  type Rgb,
-} from '@homora/utils';
+  ACCENT_IDS,
+  BACKGROUND_IDS,
+  BLUR_STRENGTHS,
+  BORDER_STRENGTHS,
+  CORNER_RADII,
+  SPACINGS,
+  SURFACE_TONES,
+  type AccentId,
+  type BlurStrength,
+  type BorderStrength,
+  type CornerRadius,
+  type Spacing,
+  type SurfaceTone,
+  type ThemeName,
+} from './appearance-presets.js';
 
-export { blend, contrastRatio, hexToRgb, isHexColor, relativeLuminance, rgbToHex, type Rgb };
+export * from './appearance-presets.js';
+export * from './appearance-contrast.js';
 
-/** Version 2 added the optional background image; version 1 values are read as `image: null`. */
+/**
+ * Version 2 added the optional background image; version 1 values are read as `image: null`.
+ * The optional fields below are left out while they hold their default, so a value that does not
+ * use them is exactly the one older releases wrote.
+ */
 export const APPEARANCE_VERSION = 2;
 export const APPEARANCE_KEY = 'appearance';
-
-export const ACCENT_IDS = ['ember', 'moss', 'sky', 'rose', 'violet', 'slate'] as const;
-export type AccentId = (typeof ACCENT_IDS)[number];
-export const BACKGROUND_IDS = [
-  'flat',
-  'dusk',
-  'ember-glow',
-  'forest',
-  'ocean',
-  'sand-light',
-] as const;
-export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 export const CARD_OPACITY_MIN = 60;
 export const CARD_OPACITY_MAX = 100;
@@ -61,18 +62,31 @@ export type BackgroundImage = {
   originalBytes: number;
 };
 
+export const BACKGROUND_CHOICES = [...BACKGROUND_IDS, 'custom'] as const;
+export type BackgroundChoice = (typeof BACKGROUND_CHOICES)[number];
+
+/** Two colours per theme, painted as the same diagonal gradient the presets use. */
+export type CustomBackground = Record<ThemeName, [string, string]>;
+
 export type Appearance = {
   version: typeof APPEARANCE_VERSION;
   /** A preset id, or `custom` together with `customAccent`. */
   accent: AccentId | 'custom';
   /** `#rrggbb`; only meaningful (and only stored) when `accent` is `custom`. */
   customAccent: string | null;
-  background: BackgroundId;
+  /** A preset id, or `custom` together with `customBackground`. */
+  background: BackgroundChoice;
   /** Percent, 60 to 100 in steps of 5. */
   cardOpacity: number;
   blur: boolean;
   /** When set it replaces the background preset. */
   image: BackgroundImage | null;
+  customBackground?: CustomBackground;
+  surface?: Exclude<SurfaceTone, 'default'>;
+  border?: Exclude<BorderStrength, 'default'>;
+  radius?: Exclude<CornerRadius, 'default'>;
+  spacing?: Exclude<Spacing, 'default'>;
+  blurStrength?: Exclude<BlurStrength, 'default'>;
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -85,75 +99,63 @@ export const DEFAULT_APPEARANCE: Appearance = {
   image: null,
 };
 
-export type ThemeName = 'light' | 'dark';
+/** The optional fields and the values each accepts; `default` is stored as absent. */
+const OPTIONAL_CHOICES = {
+  surface: SURFACE_TONES,
+  border: BORDER_STRENGTHS,
+  radius: CORNER_RADII,
+  spacing: SPACINGS,
+  blurStrength: BLUR_STRENGTHS,
+} as const;
 
-/** Mirrors the Lamplight tokens in `apps/frontend/src/style.css` as sRGB hex. */
-export const THEME_SURFACES: Record<
-  ThemeName,
-  { background: string; card: string; ink: string; muted: string }
-> = {
-  light: { background: '#fbfaf7', card: '#ffffff', ink: '#1a1512', muted: '#635c57' },
-  dark: { background: '#100e0c', card: '#181513', ink: '#f1eeea', muted: '#a39d98' },
-};
+const BASE_KEYS = [
+  'version',
+  'accent',
+  'customAccent',
+  'background',
+  'cardOpacity',
+  'blur',
+  'image',
+];
+const ALLOWED_KEYS = new Set([...BASE_KEYS, 'customBackground', ...Object.keys(OPTIONAL_CHOICES)]);
 
-type Pair = Record<ThemeName, string>;
+export const isRecordObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/**
- * `ember` is the shipped look: it emits no override. Its pair is the accent as it appears on
- * the page (the `--accent-text` token), which is what the contrast check measures.
- */
-export const ACCENT_PRESETS: Record<AccentId, Pair> = {
-  ember: { light: '#b45000', dark: '#fb9f44' },
-  moss: { light: '#4d7c0f', dark: '#a3c64a' },
-  sky: { light: '#0369a1', dark: '#5cb8f0' },
-  rose: { light: '#be185d', dark: '#f27fae' },
-  violet: { light: '#6d28d9', dark: '#a78bfa' },
-  slate: { light: '#475569', dark: '#94a3b8' },
-};
+/** The two colours of one theme's gradient. */
+const parseStops = (value: unknown): [string, string] | null =>
+  Array.isArray(value) && value.length === 2 && value.every((item) => isHexColor(item))
+    ? [String(value[0]).toLowerCase(), String(value[1]).toLowerCase()]
+    : null;
 
-/** `null` stops mean "the theme's own background" (no gradient). */
-export const BACKGROUND_PRESETS: Record<BackgroundId, Record<ThemeName, string[]> | null> = {
-  flat: null,
-  dusk: { light: ['#ece8f5', '#f6e9ee'], dark: ['#15122a', '#2a1633'] },
-  'ember-glow': { light: ['#fbefe1', '#f7e3d1'], dark: ['#1c1210', '#2b1608'] },
-  forest: { light: ['#e8f0e4', '#dfeadb'], dark: ['#0e1a14', '#14261b'] },
-  ocean: { light: ['#e4eef5', '#d9e8f2'], dark: ['#0b1622', '#0f2536'] },
-  'sand-light': { light: ['#efe6d2', '#e9dec6'], dark: ['#1f1a12', '#2a2216'] },
-};
-
-/** Text colour for a filled accent: whichever of white and black has the higher ratio (never below 4.5). */
-export function onAccent(accent: Rgb): '#ffffff' | '#000000' {
-  return contrastRatio(accent, [255, 255, 255]) >= contrastRatio(accent, [0, 0, 0])
-    ? '#ffffff'
-    : '#000000';
+function parseCustomBackground(input: unknown): CustomBackground | null {
+  if (!isRecordObject(input) || Object.keys(input).length !== 2) return null;
+  const light = parseStops(input.light);
+  const dark = parseStops(input.dark);
+  return light && dark ? { light, dark } : null;
 }
 
-/* ---------- validation ---------- */
+function parseAccent(raw: Record<string, unknown>) {
+  const { accent, customAccent } = raw;
+  if (accent === 'custom')
+    return isHexColor(customAccent)
+      ? { accent: 'custom' as const, customAccent: customAccent.toLowerCase() }
+      : null;
+  if (!(ACCENT_IDS as readonly unknown[]).includes(accent)) return null;
+  if (customAccent !== undefined && customAccent !== null) return null;
+  return { accent: accent as AccentId, customAccent: null };
+}
 
 /** Parses untrusted data. Returns `null` for anything that is not a valid, canonical appearance. */
 export function parseAppearance(input: unknown): Appearance | null {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) return null;
-  const raw = input as Record<string, unknown>;
-  const allowed = new Set([
-    'version',
-    'accent',
-    'customAccent',
-    'background',
-    'cardOpacity',
-    'blur',
-    'image',
-  ]);
-  if (Object.keys(raw).some((key) => !allowed.has(key))) return null;
+  if (!isRecordObject(input)) return null;
+  const raw = input;
+  if (Object.keys(raw).some((key) => !ALLOWED_KEYS.has(key))) return null;
   if (raw.version !== 1 && raw.version !== APPEARANCE_VERSION) return null;
   if (raw.version === 1 && raw.image !== undefined) return null;
-  const accent = raw.accent;
-  if (accent !== 'custom' && !(ACCENT_IDS as readonly unknown[]).includes(accent)) return null;
-  let customAccent: string | null = null;
-  if (accent === 'custom') {
-    if (!isHexColor(raw.customAccent)) return null;
-    customAccent = raw.customAccent.toLowerCase();
-  } else if (raw.customAccent !== undefined && raw.customAccent !== null) return null;
-  if (!(BACKGROUND_IDS as readonly unknown[]).includes(raw.background)) return null;
+  const accent = parseAccent(raw);
+  if (!accent) return null;
+  if (!(BACKGROUND_CHOICES as readonly unknown[]).includes(raw.background)) return null;
   const opacity = raw.cardOpacity;
   if (
     typeof opacity !== 'number' ||
@@ -166,33 +168,47 @@ export function parseAppearance(input: unknown): Appearance | null {
   if (typeof raw.blur !== 'boolean') return null;
   const image = raw.image === undefined || raw.image === null ? null : parseImage(raw.image);
   if (raw.image !== undefined && raw.image !== null && !image) return null;
+  const optional: Record<string, unknown> = {};
+  for (const [key, choices] of Object.entries(OPTIONAL_CHOICES)) {
+    const value = raw[key];
+    if (value === undefined) continue;
+    if (!(choices as readonly unknown[]).includes(value)) return null;
+    if (value !== 'default') optional[key] = value;
+  }
+  if (raw.background === 'custom') {
+    const colors = parseCustomBackground(raw.customBackground);
+    if (!colors) return null;
+    optional.customBackground = colors;
+  } else if (raw.customBackground !== undefined) return null;
   return {
     version: APPEARANCE_VERSION,
-    accent: accent as Appearance['accent'],
-    customAccent,
-    background: raw.background as BackgroundId,
+    ...accent,
+    background: raw.background as BackgroundChoice,
     cardOpacity: opacity,
     blur: raw.blur,
     image,
+    ...(optional as Partial<Appearance>),
   };
 }
 
+export const isImageDim = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value <= IMAGE_DIM_MAX &&
+  value % IMAGE_DIM_STEP === 0;
+
+export const isImagePosition = (value: unknown): value is ImagePosition =>
+  (IMAGE_POSITIONS as readonly unknown[]).includes(value);
+
 function parseImage(input: unknown): BackgroundImage | null {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) return null;
-  const raw = input as Record<string, unknown>;
+  if (!isRecordObject(input)) return null;
+  const raw = input;
   const keys = ['name', 'dim', 'position', 'average', 'width', 'height', 'bytes', 'originalBytes'];
   if (Object.keys(raw).length !== keys.length || keys.some((key) => !(key in raw))) return null;
   const { name, dim, position, average, width, height, bytes, originalBytes } = raw;
   if (typeof name !== 'string' || !IMAGE_NAME.test(name)) return null;
-  if (
-    typeof dim !== 'number' ||
-    !Number.isInteger(dim) ||
-    dim < 0 ||
-    dim > IMAGE_DIM_MAX ||
-    dim % IMAGE_DIM_STEP !== 0
-  )
-    return null;
-  if (!(IMAGE_POSITIONS as readonly unknown[]).includes(position)) return null;
+  if (!isImageDim(dim) || !isImagePosition(position)) return null;
   if (!isHexColor(average)) return null;
   for (const size of [width, height])
     if (!Number.isInteger(size) || (size as number) < 1 || (size as number) > IMAGE_MAX_SIDE)
@@ -203,94 +219,11 @@ function parseImage(input: unknown): BackgroundImage | null {
   return {
     name,
     dim,
-    position: position as ImagePosition,
+    position,
     average: average.toLowerCase(),
     width: width as number,
     height: height as number,
     bytes: bytes as number,
     originalBytes: originalBytes as number,
   };
-}
-
-/* ---------- contrast policy ---------- */
-
-export const MIN_TEXT_CONTRAST = 4.5;
-export const MIN_NON_TEXT_CONTRAST = 3;
-
-export type ContrastProblem = {
-  /** Stable code; the UI turns it into a sentence. */
-  code: 'accent' | 'ink' | 'muted';
-  theme: ThemeName;
-  /** The surface the colour sits on. */
-  on: 'card' | 'page';
-  ratio: number;
-  required: number;
-};
-
-export const accentFor = (appearance: Appearance, theme: ThemeName): string =>
-  appearance.accent === 'custom'
-    ? (appearance.customAccent ?? ACCENT_PRESETS.ember[theme])
-    : ACCENT_PRESETS[appearance.accent][theme];
-
-/** The page colours the background can show, per theme (a flat background is the theme's own). */
-export const backgroundStops = (appearance: Appearance, theme: ThemeName): string[] => {
-  const page = THEME_SURFACES[theme].background;
-  // The picture fades toward the page colour of each theme, so the same file can serve both.
-  if (appearance.image)
-    return [
-      rgbToHex(
-        blend(hexToRgb(page), hexToRgb(appearance.image.average), appearance.image.dim / 100),
-      ),
-    ];
-  return BACKGROUND_PRESETS[appearance.background]?.[theme] ?? [page];
-};
-
-/**
- * Every combination that has to stay readable, across both themes (the setting is shared by
- * every device) and every colour a gradient can show. Empty means the appearance may be saved.
- */
-export function contrastProblems(appearance: Appearance): ContrastProblem[] {
-  const problems: ContrastProblem[] = [];
-  const seen = new Set<string>();
-  const add = (problem: ContrastProblem) => {
-    const key = `${problem.code}:${problem.theme}:${problem.on}`;
-    // Keep only the worst ratio for each kind of problem.
-    const index = problems.findIndex((p) => `${p.code}:${p.theme}:${p.on}` === key);
-    if (!seen.has(key)) {
-      seen.add(key);
-      problems.push(problem);
-    } else if (problem.ratio < problems[index]!.ratio) problems[index] = problem;
-  };
-  for (const theme of ['light', 'dark'] as const) {
-    const surfaces = THEME_SURFACES[theme];
-    const ink = hexToRgb(surfaces.ink);
-    const muted = hexToRgb(surfaces.muted);
-    const accent = hexToRgb(accentFor(appearance, theme));
-    for (const stop of backgroundStops(appearance, theme)) {
-      const page = hexToRgb(stop);
-      const card = blend(hexToRgb(surfaces.card), page, appearance.cardOpacity / 100);
-      const checks: [ContrastProblem['code'], ContrastProblem['on'], Rgb, Rgb, number][] = [
-        ['accent', 'card', accent, card, MIN_NON_TEXT_CONTRAST],
-        ['ink', 'card', ink, card, MIN_TEXT_CONTRAST],
-        ['muted', 'card', muted, card, MIN_TEXT_CONTRAST],
-        ['ink', 'page', ink, page, MIN_TEXT_CONTRAST],
-        ['muted', 'page', muted, page, MIN_TEXT_CONTRAST],
-      ];
-      for (const [code, on, fg, bg, required] of checks) {
-        const ratio = contrastRatio(fg, bg);
-        if (ratio < required) add({ code, theme, on, ratio, required });
-      }
-    }
-  }
-  return problems;
-}
-
-/** `accent` mixed toward `ink` until it reads as text (4.5:1) on `surface`. */
-export function accentAsText(accent: Rgb, ink: Rgb, surface: Rgb): string {
-  for (let step = 0; step <= 20; step += 1) {
-    const candidate = blend(ink, accent, step / 20);
-    if (contrastRatio(candidate, surface) >= MIN_TEXT_CONTRAST)
-      return rgbToHex(blend(ink, accent, step / 20));
-  }
-  return rgbToHex(ink);
 }

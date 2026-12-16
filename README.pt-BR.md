@@ -86,7 +86,8 @@ roteiro de dez minutos do primeiro card ao primeiro alerta, ou gere e visualize 
 - **Modo TV:** rotação em tela cheia para tablets de parede e monitores, com perfis locais, avisos de
   incidentes, agendamento e privacidade de apresentação ([guia](docs/pt-BR/user-guide/tv-mode.md); só em
   dispositivos confiáveis, pois usa a sua sessão).
-- **Visual pessoal:** cor de destaque, fundos, translucidez e CSS personalizado (com modo seguro). Temas claro e escuro,
+- **Visual pessoal:** Estúdio de temas com prévia ao vivo, temas locais, aparência por página, papéis de parede
+  agendados, seus próprios ícones, grade de status e tabela, e CSS personalizado (com modo seguro). Temas claro e escuro,
   em inglês e português do Brasil.
 
 ### Monitorar

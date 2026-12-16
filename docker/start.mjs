@@ -45,6 +45,15 @@ function buildLocations() {
       proxy_set_header X-Forwarded-For $remote_addr;
       proxy_set_header X-Forwarded-Proto $scheme;
     }
+    location ~ ^/api/appearance/(assets|themes)/ {
+      client_max_body_size 3m;
+      proxy_http_version 1.1;
+      proxy_pass http://127.0.0.1:3000;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $remote_addr;
+      proxy_set_header X-Forwarded-Proto $scheme;
+    }
     location ~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$) {
       client_max_body_size 1m;
       proxy_http_version 1.1;

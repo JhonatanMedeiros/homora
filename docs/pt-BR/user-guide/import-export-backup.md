@@ -31,9 +31,16 @@ O [inventário físico](inventory.md) fica de fora, a menos que você ative **In
 contém números de série, preços, anotações, locais e endereços de rede; veja
 [Backup e transferência](inventory.md#backup-e-transferência).
 
+## Ícones enviados
+
+Um cartão com ícone da sua [biblioteca](appearance.md#biblioteca-de-ícones) é exportado como `upload-sha256:` seguido da
+impressão digital da imagem, nunca pelo id. A importação o liga a um ícone com essa mesma imagem; sem ele, o cartão
+mostra a inicial e a prévia avisa. Esses arquivos usam a versão 12 do formato, recusada por versões anteriores. As
+imagens em si vão apenas no backup do banco.
+
 ## Backup e restauração
 
-O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background`. O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
+O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (as bibliotecas de papéis de parede e de ícones; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 
@@ -58,6 +65,13 @@ No Docker Compose, depois de restaurar o banco e suas chaves com o serviço para
 na interface. Use a mesma configuração com `compose.release.yml` se esse for o arquivo da instalação. Teste a
 restauração antes de depender do backup. O [guia completo em inglês](/user-guide/import-export-backup) contém os
 comandos para copiar o banco e as chaves de uma instalação Docker Compose.
+
+### Voltar para uma versão anterior
+
+As migrações do banco só avançam: uma versão anterior não abre um banco migrado por uma mais nova. Antes de atualizar,
+faça um backup. Para voltar, pare o serviço, restaure esse banco **junto com** as chaves, o `<database>.background` e o
+diretório `<database>.assets/` do mesmo momento, e inicie a imagem anterior. O que foi alterado depois do backup se
+perde, incluindo temas, aparências de página, agendas e ícones enviados.
 
 Desde a versão 7 do arquivo, os widgets de cada página incluem os do Resumo, e os Resumos personalizados vão por
 página no campo opcional `summaryLayouts`. Uma página que só tem os widgets do Resumo sem alterações recebe os widgets e

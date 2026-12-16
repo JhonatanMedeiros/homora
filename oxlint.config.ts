@@ -51,6 +51,7 @@ export const backendModules = [
   'capacity',
   'devices',
   'discovery',
+  'icons',
   'integrations',
   'inventory',
   'knowledge',

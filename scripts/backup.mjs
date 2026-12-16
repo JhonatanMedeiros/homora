@@ -1,6 +1,6 @@
 import { DatabaseSync, backup } from 'node:sqlite';
 import { constants } from 'node:fs';
-import { access, chmod, copyFile, mkdir, open, unlink } from 'node:fs/promises';
+import { access, chmod, copyFile, mkdir, open, readdir, rm, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const [sourceArg, targetArg] = process.argv.slice(2);
@@ -12,6 +12,7 @@ if (!sourceArg || !targetArg) {
   const target = resolve(targetArg);
   let reserved = false;
   let pictureTarget;
+  let assetsTarget;
   let db;
   try {
     if (source === target) throw new Error('Source and target must be different.');
@@ -54,10 +55,27 @@ if (!sourceArg || !targetArg) {
       pictureTarget = `${target}.background`;
       await chmod(pictureTarget, 0o600);
     }
+    // Uploaded pictures and icons are files in a directory next to the database. Only the files
+    // the application writes are copied, never its temporary ones.
+    const assets = await readdir(`${source}.assets`).catch((error) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    });
+    if (assets) {
+      // Fails when the directory exists: an earlier backup is never mixed with this one.
+      await mkdir(`${target}.assets`, { mode: 0o700 });
+      assetsTarget = `${target}.assets`;
+      for (const name of assets.filter((entry) => /^[0-9a-f]{32}\.webp$/.test(entry))) {
+        const copy = `${assetsTarget}/${name}`;
+        await copyFile(`${source}.assets/${name}`, copy, constants.COPYFILE_EXCL);
+        await chmod(copy, 0o600);
+      }
+    }
     console.log(`Backup created: ${target}`);
   } catch (error) {
     if (reserved) await unlink(target).catch(() => {});
     if (pictureTarget) await unlink(pictureTarget).catch(() => {});
+    if (assetsTarget) await rm(assetsTarget, { recursive: true, force: true });
     console.error(error instanceof Error ? error.message : 'Could not create backup.');
     process.exitCode = 1;
   } finally {

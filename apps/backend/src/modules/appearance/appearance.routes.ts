@@ -7,15 +7,44 @@ import {
   IMAGE_DIM_MAX,
   IMAGE_DIM_STEP,
   contrastProblems,
+  pageLooks,
   parseAppearance,
+  wallpaperSchedules,
   type Appearance,
+  type AppearanceState,
+  type ObservedWeather,
+  type Personalization,
 } from '@homora/shared';
 import type { createAuth } from '../auth/index.js';
 import type { AuditLog } from '../../core/audit.js';
 import type { AppearanceStore } from './appearance.js';
+import type { AssetStore } from './asset-store.js';
 import { ImageRejected, processBackgroundImage, type BackgroundStore } from './background-image.js';
+import { acceptImageBytes } from './image-upload.js';
 
 type Auth = ReturnType<typeof createAuth>;
+
+/** Reads what a weather widget already fetched; it never calls a provider. */
+export type WeatherReading = (widgetId: number) => ObservedWeather | null;
+
+/** The schedules a screen runs, with the readings of the weather widgets they name. */
+function schedules(
+  state: AppearanceState,
+  lookup: AppearanceStore['lookup'],
+  read?: WeatherReading,
+) {
+  const wallpapers = wallpaperSchedules(state, lookup);
+  if (!wallpapers || !read) return wallpapers;
+  const plans = [wallpapers.plan, ...Object.values(wallpapers.pages ?? {})];
+  const readings = plans.flatMap((plan) => {
+    const id = plan?.weatherWidgetId;
+    const reading = id === undefined ? null : read(id);
+    return reading ? [[String(id), reading] as const] : [];
+  });
+  return readings.length > 0
+    ? { ...wallpapers, weather: Object.fromEntries(readings) }
+    : wallpapers;
+}
 
 const summary = (a: Appearance) =>
   `accent:${a.accent === 'custom' ? a.customAccent : a.accent} background:${a.image ? 'image' : a.background} opacity:${a.cardOpacity} blur:${a.blur ? 'on' : 'off'}`;
@@ -36,18 +65,47 @@ export function registerAppearanceRoutes(
   auth: Auth,
   audit: AuditLog,
   background?: BackgroundStore,
+  assets?: AssetStore,
+  weather?: WeatherReading,
 ) {
   const actor = async (headers: Parameters<Auth['session']>[0]) => {
     const session = await auth.session(headers);
     return session ? `user:${session.userId}` : 'user:unknown';
   };
 
-  registerRoute(app, routes.read, () => ({ appearance: appearance.get() }));
+  /** The look every screen shows, which theme it comes from and the pages that differ. */
+  const view = () => {
+    const state = appearance.state();
+    const { activeThemeId, themes } = state;
+    const looks = pageLooks(state, appearance.lookup);
+    const personalization: Personalization = {};
+    if (activeThemeId !== null) {
+      const name = themes.find((theme) => theme.id === activeThemeId)?.name;
+      personalization.activeTheme =
+        name === undefined ? { id: activeThemeId } : { id: activeThemeId, name };
+    }
+    if (Object.keys(looks).length > 0) personalization.pages = looks;
+    const wallpapers = schedules(state, appearance.lookup, weather);
+    if (wallpapers) personalization.wallpapers = wallpapers;
+    const current = { appearance: appearance.effective() };
+    return Object.keys(personalization).length > 0 ? { ...current, personalization } : current;
+  };
+  /**
+   * Writing from the editor in Settings replaces what is on screen with the own look, and leaves
+   * whatever theme was in use. The old picture file goes with the look that referred to it.
+   */
+  const adoptOwn = async (next: Appearance) => {
+    const previous = appearance.get().image?.name;
+    appearance.save({ own: next, activeThemeId: null });
+    if (previous && previous !== next.image?.name) await background?.remove();
+  };
+
+  registerRoute(app, routes.read, view);
 
   registerRoute(app, routes.save, async ({ body, request, reply }) => {
     const parsed = parseAppearance(body);
     if (!parsed) return reply.code(400).send(errorBody('invalid-data'));
-    const stored = appearance.get();
+    const stored = appearance.effective();
     let next = parsed;
     if (parsed.image) {
       // The file facts are measured by the server; a client may only change how it is shown.
@@ -61,7 +119,7 @@ export function registerAppearanceRoutes(
       return reply.code(400).send(errorBody('invalid-data'));
     }
     if (contrastProblems(next).length > 0) return reply.code(422).send(contrastBody(next));
-    appearance.set(next);
+    await adoptOwn(next);
     audit.record({
       actor: await actor(request.headers),
       action: 'appearance-update',
@@ -69,7 +127,7 @@ export function registerAppearanceRoutes(
       detail: summary(next),
       ipAddress: request.ip,
     });
-    return { appearance: appearance.get() };
+    return view();
   });
 
   registerRoute(app, routes.reset, async ({ request }) => {
@@ -81,22 +139,12 @@ export function registerAppearanceRoutes(
       result: 'ok',
       ipAddress: request.ip,
     });
-    return { appearance: appearance.get() };
+    return view();
   });
 
   // Encapsulated: the raw-bytes parser and the size limit apply to the picture routes only.
   void app.register(async (scope) => {
-    scope.addContentTypeParser(
-      ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream'],
-      { parseAs: 'buffer', bodyLimit: IMAGE_MAX_BYTES },
-      (_request, body, done) => done(null, body),
-    );
-    scope.setErrorHandler((error, _request, reply) => {
-      const status = (error as { statusCode?: number }).statusCode;
-      if (status === 413) return reply.code(413).send(errorBody('image-too-large'));
-      if (status === 415) return reply.code(415).send(errorBody('image-unsupported'));
-      return reply.send(error);
-    });
+    acceptImageBytes(scope);
 
     registerRoute(
       scope,
@@ -115,7 +163,7 @@ export function registerAppearanceRoutes(
               .send(errorBody(error.code));
           throw error;
         }
-        const current = appearance.get();
+        const current = appearance.effective();
         const image = {
           name: processed.name,
           dim: current.image?.dim ?? 40,
@@ -132,7 +180,7 @@ export function registerAppearanceRoutes(
           next.image = { ...next.image!, dim: next.image!.dim + IMAGE_DIM_STEP };
         if (contrastProblems(next).length > 0) return reply.code(422).send(contrastBody(next));
         await background.write(processed.data);
-        appearance.set(next);
+        appearance.save({ own: next, activeThemeId: null });
         audit.record({
           actor: await actor(request.headers),
           action: 'appearance-update',
@@ -140,15 +188,15 @@ export function registerAppearanceRoutes(
           detail: `image:set ${Math.round(processed.bytes / 1024)}KB`,
           ipAddress: request.ip,
         });
-        return { appearance: appearance.get() };
+        return view();
       },
       { bodyLimit: IMAGE_MAX_BYTES },
     );
 
     registerRoute(scope, routes.removeBackground, async ({ request }) => {
-      const current = appearance.get();
+      const current = appearance.effective();
       if (current.image) {
-        appearance.set({ ...current, image: null });
+        await adoptOwn({ ...current, image: null });
         audit.record({
           actor: await actor(request.headers),
           action: 'appearance-update',
@@ -156,17 +204,20 @@ export function registerAppearanceRoutes(
           detail: 'image:removed',
           ipAddress: request.ip,
         });
-      }
-      await background?.remove();
-      return { appearance: appearance.get() };
+      } else await background?.remove();
+      return view();
     });
 
     registerRoute(scope, routes.background, async ({ params, reply }) => {
       const { name } = params;
-      const current = appearance.get();
-      if (!IMAGE_NAME.test(name) || current.image?.name !== name || !background)
-        return reply.code(404).send(errorBody('not-found'));
-      const data = await background.read();
+      if (!IMAGE_NAME.test(name)) return reply.code(404).send(errorBody('not-found'));
+      const id = name.slice(0, -'.webp'.length);
+      // A library picture has its own file; otherwise only the background in use is served.
+      const data = assets?.row(id)
+        ? await assets.read(id)
+        : appearance.get().image?.name === name
+          ? await background?.read()
+          : null;
       if (!data) return reply.code(404).send(errorBody('not-found'));
       // The name changes with every upload, so the browser may keep this one for good.
       return reply

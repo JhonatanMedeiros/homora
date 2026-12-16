@@ -26,6 +26,7 @@ export const ISSUE_CODES = [
   'invalid-name',
   'invalid-url',
   'icon-ignored',
+  'icon-missing',
   'duplicate-in-file',
   'icon-unsupported',
   'columns-ignored',
