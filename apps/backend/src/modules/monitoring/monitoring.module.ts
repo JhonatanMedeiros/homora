@@ -1,13 +1,13 @@
 import type { FastifyInstance } from 'fastify';
-import { registerMonitoringCoverageRoutes } from './coverage.routes.js';
-import { registerIncidentRoutes, type IncidentsModuleDependencies } from './incidents.module.js';
-import { registerServiceMaintenanceRoutes } from './maintenance.routes.js';
-import { registerOperationalSummaryRoutes } from './operational-summary.routes.js';
-import { createProbeStore } from './probes.js';
-import { registerHeartbeatRoutes, type HeartbeatModuleServices } from './heartbeat.routes.js';
-import { registerProbeRoutes } from './probes.routes.js';
-import { registerPublicStatusRoutes } from './public-status.routes.js';
-import { registerMonitoringTrustRoutes } from './trust.routes.js';
+import { registerMonitoringCoverageRoutes } from './coverage/index.js';
+import { registerIncidentRoutes, type IncidentsModuleDependencies } from './incidents/index.js';
+import { registerServiceMaintenanceRoutes } from './maintenance/index.js';
+import { registerOperationalSummaryRoutes } from './operational/index.js';
+import { createProbeStore } from './probes/index.js';
+import { registerHeartbeatRoutes, type HeartbeatModuleServices } from './heartbeat-views/index.js';
+import { registerProbeRoutes } from './probes/index.js';
+import { registerPublicStatusRoutes } from './public-status/index.js';
+import { registerMonitoringTrustRoutes } from './trust/index.js';
 
 export type MonitoringModuleDependencies = IncidentsModuleDependencies &
   HeartbeatModuleServices & {

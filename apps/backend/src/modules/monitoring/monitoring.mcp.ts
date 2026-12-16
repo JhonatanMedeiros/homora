@@ -1,10 +1,10 @@
 import { registerMcpTool } from '../../core/mcp-registry.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { createProbeStore } from './probes.js';
-import { deviceHeartbeatStates } from './heartbeat-projection.js';
+import { createProbeStore } from './probes/index.js';
+import { deviceHeartbeatStates } from './heartbeat-views/index.js';
 import { createTagStore, createServiceAttention } from '../services/index.js';
-import { pinRow, settingRow } from './operational-rows.js';
-import { registerMcpIncidentTools } from './incidents.mcp.js';
+import { pinRow, settingRow } from './operational/index.js';
+import { registerMcpIncidentTools } from './incidents/index.js';
 import { statusOverview } from './status-overview.js';
 import type { McpToolContext } from '../agents/index.js';
 

@@ -1,10 +1,10 @@
 import { registerMcpTool } from '../../core/mcp-registry.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { monitoringCoverage } from './coverage.js';
-import { createIncidentStore } from './incidents.js';
+import { monitoringCoverage } from './coverage/index.js';
+import { createIncidentStore } from './incidents/index.js';
 import { createObservationStore } from './observations.js';
-import { operationalSummary } from './operational-summary.js';
+import { operationalSummary } from './operational/index.js';
 import { createServiceAttention } from '../services/index.js';
 import type { McpToolContext } from '../agents/index.js';
 
