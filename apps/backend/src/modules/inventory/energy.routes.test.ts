@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AssetEnergy, EnergyReport, EnergyRow } from '@homora/contracts';
 import { inventoryApp, type InventoryApp } from '../../test-support/inventory-app.js';
 
@@ -230,5 +230,82 @@ describe('energy while out of use', () => {
       on: '2026-10-12',
     });
     expect(late.json()).toMatchObject({ code: 'inventory-date-order' });
+  });
+});
+
+describe('report totals while out of use', () => {
+  // A lab of its own for each test: the shared one has other devices counting in the same months.
+  let alone: InventoryApp;
+  beforeEach(async () => {
+    alone = await inventoryApp();
+  });
+  afterEach(() => alone.close());
+
+  const send = <T = Record<string, never>>(
+    method: 'GET' | 'POST' | 'PUT',
+    url: string,
+    body?: object,
+  ) => alone.send<T>(method, url, body);
+  const version = async (uid: string) =>
+    (await send<{ version: number }>('GET', `/api/inventory/assets/${uid}`)).version;
+  const period = (from: string, to: string) =>
+    send<EnergyReport>('GET', `/api/inventory/energy/report?from=${from}&to=${to}`);
+
+  it('totals 48 kWh and BRL 43.20 for the issue example', async () => {
+    await send('PUT', '/api/inventory/energy/tariffs', {
+      currency: 'BRL',
+      effectiveFrom: '2026-08-01',
+      rate: '0,90',
+    });
+    const nas = await alone.asset('Example NAS');
+    await send('PUT', `/api/inventory/assets/${nas.uid}/consumption`, {
+      effectiveFrom: '2026-08-01',
+      watts: '100',
+      hours: '24',
+      currency: 'BRL',
+    });
+    await send('POST', `/api/inventory/assets/${nas.uid}/retirement`, {
+      version: await version(nas.uid),
+      mode: 'retire',
+      on: '2026-08-10',
+    });
+    await send('POST', `/api/inventory/assets/${nas.uid}/restore`, {
+      version: await version(nas.uid),
+      on: '2026-08-21',
+      rack: false,
+      host: false,
+      addresses: [],
+    });
+    const month = await period('2026-08-01', '2026-08-30');
+    expect(month.total).toEqual({ kWh: 48, costs: [{ currency: 'BRL', amount: 43.2 }] });
+  });
+
+  it('totals 52.8 kWh and BRL 47.52 across several cycles', async () => {
+    await send('PUT', '/api/inventory/energy/tariffs', {
+      currency: 'BRL',
+      effectiveFrom: '2026-09-01',
+      rate: '0,90',
+    });
+    const nas = await alone.asset('Flapping total NAS');
+    await send('PUT', `/api/inventory/assets/${nas.uid}/consumption`, {
+      effectiveFrom: '2026-09-01',
+      watts: '100',
+      hours: '24',
+      currency: 'BRL',
+    });
+    const cycle = async (path: 'retirement' | 'restore', on: string) =>
+      send('POST', `/api/inventory/assets/${nas.uid}/${path}`, {
+        version: await version(nas.uid),
+        ...(path === 'retirement'
+          ? { mode: 'retire' }
+          : { rack: false, host: false, addresses: [] }),
+        on,
+      });
+    await cycle('retirement', '2026-09-10');
+    await cycle('restore', '2026-09-15');
+    await cycle('retirement', '2026-09-20');
+    await cycle('restore', '2026-09-25');
+    const month = await period('2026-09-01', '2026-09-30');
+    expect(month.total).toEqual({ kWh: 52.8, costs: [{ currency: 'BRL', amount: 47.52 }] });
   });
 });
