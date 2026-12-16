@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { desc, lt } from 'drizzle-orm';
 import { alertDecisions, syncDatabase } from '@homora/db';
 import { alertDecisionSchema } from '@homora/contracts';
-import { notificationEventSchema } from '../delivery/index.js';
+import { notificationEventSchema } from './delivery/index.js';
 
 const rowSchema = z.object({
   id: z.number(),
@@ -36,4 +36,4 @@ export function createAlertDecisionReader(db: DatabaseSync) {
   };
 }
 
-export { createAlertFollowUpReader } from '../follow-ups/index.js';
+export { createAlertFollowUpReader } from './follow-ups/index.js';
