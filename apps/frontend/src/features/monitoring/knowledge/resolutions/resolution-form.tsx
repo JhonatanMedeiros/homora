@@ -6,7 +6,7 @@ import { FieldGroup } from '@homora/ui/field';
 import { t } from '@/i18n/index';
 import { CauseField } from '../cause-field';
 import { FormActions } from '../form-actions';
-import { TextAreaField } from '../runbook-editor/index';
+import { TextAreaField } from '../text-field';
 import { useSaveResolution, type ResolutionTarget } from './use-resolution-mutations';
 
 const EMPTY: ResolutionFields = { cause: 'unknown', diagnosis: '', solution: '', prevention: '' };

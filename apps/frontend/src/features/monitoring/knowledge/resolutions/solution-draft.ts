@@ -2,7 +2,7 @@ import type { Resolution, Runbook } from '@homora/contracts';
 import { KNOWLEDGE_LIMITS } from '@homora/shared';
 import { t } from '@/i18n/index';
 import { failureText } from '../labels';
-import { draftOf, EMPTY_DRAFT, type RunbookDraft } from '../runbook-editor/index';
+import { draftOf, EMPTY_DRAFT, type RunbookDraft } from '../runbook-draft';
 
 export const SOLUTION_PARTS = ['diagnosis', 'solution', 'prevention'] as const;
 export type SolutionPart = (typeof SOLUTION_PARTS)[number];

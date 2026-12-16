@@ -7,7 +7,7 @@ import { FormError } from '@/components/form-error';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n/index';
 import { Section } from '../section';
-import { TextAreaField } from '../runbook-editor/index';
+import { TextAreaField } from '../text-field';
 import { useFinishRun, useSetNotes } from './use-run-mutations';
 
 function Notes({ run }: { run: Run }) {

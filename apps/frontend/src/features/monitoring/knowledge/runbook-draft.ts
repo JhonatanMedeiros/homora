@@ -1,5 +1,5 @@
 import type { Runbook, RunbookFields } from '@homora/contracts';
-import type { DraftStep } from './step-editor';
+import type { DraftStep } from './runbook-editor/index';
 
 /** What the editor holds before it is saved. */
 export type RunbookDraft = {

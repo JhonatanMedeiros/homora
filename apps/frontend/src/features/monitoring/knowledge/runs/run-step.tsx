@@ -5,7 +5,7 @@ import { Button } from '@homora/ui/button';
 import { FormError } from '@/components/form-error';
 import { t } from '@/i18n/index';
 import { SafeMarkdown } from '../markdown';
-import { TextAreaField } from '../runbook-editor/index';
+import { TextAreaField } from '../text-field';
 import { useSetStep } from './use-run-mutations';
 import { CheckboxLabel } from '@/components/checkbox-label';
 

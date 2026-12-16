@@ -5,8 +5,8 @@ import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n/index';
 import { SafeMarkdown } from '../markdown';
-import type { RunbookDraft } from './runbook-draft';
-import { TextAreaField } from './text-field';
+import type { RunbookDraft } from '../runbook-draft';
+import { TextAreaField } from '../text-field';
 import type { RunbookRef } from '../safe-url';
 
 type Props = {

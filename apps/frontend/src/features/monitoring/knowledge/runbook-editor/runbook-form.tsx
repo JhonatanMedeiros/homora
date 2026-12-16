@@ -5,7 +5,7 @@ import { t } from '@/i18n/index';
 import { FormActions } from '../form-actions';
 import { MonitorPicker } from '../monitor-picker';
 import { PendingChanges } from '../pending-changes';
-import { fieldsOf, type RunbookDraft } from './runbook-draft';
+import { fieldsOf, type RunbookDraft } from '../runbook-draft';
 import { RunbookTextFields } from './runbook-fields';
 import { StepsField } from './steps-field';
 import { useSaveRunbook } from '../runbooks/index';

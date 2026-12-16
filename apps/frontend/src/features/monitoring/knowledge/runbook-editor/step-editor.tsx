@@ -4,7 +4,7 @@ import { Button } from '@homora/ui/button';
 import { Field, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { t } from '@/i18n/index';
-import { TextAreaField } from './text-field';
+import { TextAreaField } from '../text-field';
 
 /** `key` only tells fields apart while editing; `id` is the saved step's. */
 export type DraftStep = { key: string; id?: string; title: string; detail: string };

@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { t } from '@/i18n/index';
 import { useApiQuery } from '@/lib/server-state';
 import { QueryState } from '../query-state';
-import { draftOf, EMPTY_DRAFT } from './runbook-draft';
+import { draftOf, EMPTY_DRAFT } from '../runbook-draft';
 import { RunbookForm } from './runbook-form';
 
 type Done = { onSaved: (saved: Runbook) => void; onCancel: () => void };
