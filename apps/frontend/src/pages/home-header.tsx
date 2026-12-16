@@ -2,7 +2,7 @@ import { LoadErrorAlert } from '@/components/load-error-alert';
 import { SectionSkeleton } from '@/components/skeletons';
 import { ServicesEmpty } from '@/features/catalog/services-empty';
 import { StaleStatusAlert } from '@/features/catalog/stale-status-alert';
-import { OnboardingCard } from '@/features/settings/onboarding/onboarding-card';
+import { OnboardingCard } from '@/features/settings/onboarding/index';
 import { t } from '@/i18n';
 import { ConnectivityReferenceHint } from '@/features/monitoring/connectivity-reference-hint';
 import { HealthPill } from '@/features/workspace/health/index';

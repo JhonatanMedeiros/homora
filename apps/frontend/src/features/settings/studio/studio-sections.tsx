@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { t } from '@/i18n';
 import { usePages } from '@/features/workspace/home-pages/index';
 import { Segmented } from '../segmented';
-import { ThemeCatalog } from '../themes/theme-catalog';
+import { ThemeCatalog } from '../themes/index';
 import { StudioBlockedPages } from './studio-blocked-pages';
 import { StudioBody } from './studio-body';
 import { pageTarget } from './studio-draft';

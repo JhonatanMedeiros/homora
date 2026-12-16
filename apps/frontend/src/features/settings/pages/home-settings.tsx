@@ -2,7 +2,7 @@ import { UPTIME_RANGES } from '@homora/shared';
 import { Switch } from '@homora/ui/switch';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { t } from '@/i18n/index';
-import { OnboardingSettings } from '@/features/settings/onboarding/onboarding-settings';
+import { OnboardingSettings } from '@/features/settings/onboarding/index';
 import { PagesSettings } from './pages-settings';
 import { Segmented } from '../segmented';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';

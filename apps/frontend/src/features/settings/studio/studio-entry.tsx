@@ -1,7 +1,7 @@
 import { Palette } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { t } from '@/i18n';
-import { themeLabel } from '../themes/catalog-entries';
+import { themeLabel } from '../themes/index';
 import { useAppearance } from '../appearance/index';
 import { openThemeStudio } from './studio-store';
 

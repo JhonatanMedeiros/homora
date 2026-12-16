@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { FormError } from '@/components/form-error';
-import { IdentityCard } from '@/features/settings/account/account-overview';
-import { AccountDialogs, type AccountPanel } from '@/features/settings/account/account-dialogs';
-import { AccountSessions } from '@/features/settings/account/account-sessions';
-import { SecurityCards } from '@/features/settings/account/security-cards';
-import type { Profile } from '@/features/settings/account/account-model';
-import { useAccountProtections } from '@/features/settings/account/use-account-protections';
-import { useOidcAccount } from '@/features/settings/account/use-oidc';
+import { IdentityCard } from '@/features/settings/account/index';
+import { AccountDialogs, type AccountPanel } from '@/features/settings/account/index';
+import { AccountSessions } from '@/features/settings/account/index';
+import { SecurityCards } from '@/features/settings/account/index';
+import type { Profile } from '@/features/settings/account/index';
+import { useAccountProtections } from '@/features/settings/account/index';
+import { useOidcAccount } from '@/features/settings/account/index';
 import { t } from '@/i18n';
 
 export function AccountPage({

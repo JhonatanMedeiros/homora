@@ -7,7 +7,7 @@ import { useDetailsSelection } from '@/features/workspace/home/use-details-selec
 import { useHomeArea } from '@/features/workspace/use-home-area';
 import { summaryContent } from '@/features/workspace/summary/index';
 import { usePendingProposals } from '@/features/agents/use-pending-proposals';
-import { useOnboarding } from '@/features/settings/onboarding/use-onboarding';
+import { useOnboarding } from '@/features/settings/onboarding/index';
 import type { StatusFilter } from '@/features/workspace/filters/index';
 import type { useServices } from '@/features/catalog/use-services';
 import { t } from '@/i18n';

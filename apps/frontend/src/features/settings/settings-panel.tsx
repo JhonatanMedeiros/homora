@@ -4,7 +4,7 @@ import { HomeSettings } from './pages/index';
 import { InterfaceSettings } from './interface/index';
 import type { SettingsSection } from './sections';
 import { TopBarSettings } from './interface/index';
-import { TvSettings } from './tv/tv-settings';
+import { TvSettings } from './tv/index';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
 export function SettingsPanel({

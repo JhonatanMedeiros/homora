@@ -2,7 +2,7 @@ import { useOutletContext } from 'react-router';
 import type { Tab } from '@/features/shell/app-nav';
 import type { useServices } from '@/features/catalog/use-services';
 import type { BrowseState } from '@/features/workspace/filters/index';
-import type { useProfile } from '@/features/settings/account/use-profile';
+import type { useProfile } from '@/features/settings/account/index';
 import type { FocusRequest } from '@/pages/services-page';
 
 /** Where the shell is: the section the navigation marks, and whether the route names a real place. */
