@@ -36,8 +36,11 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
 
 - Every test starts its own container with an empty volume and a free port on one private Docker
   network created for the run. Tests that opt into `monitoringTarget` also get a small HTTP target
-  they can stop. Adding or removing bridges mid-run triggers `net::ERR_NETWORK_CHANGED` in Chromium
-  on Linux. Tests share no application state, so they run in parallel and in any order.
+  they can stop. Adding or removing bridges — or letting Linux auto-assign link-local IPv6
+  addresses to each container's host `veth` interface — triggers `net::ERR_NETWORK_CHANGED` in
+  Chromium on Linux, so CI disables IPv6 on new interfaces (`net.ipv6.conf.default.disable_ipv6=1`)
+  before running the suite. Tests share no application state, so they run in parallel and in any
+  order.
 - Everything the tests create carries the label `homora.e2e=true`. The next run removes what an
   interrupted run left behind.
 - Retries are off. A failure keeps a trace, a screenshot and the container log; in CI they are

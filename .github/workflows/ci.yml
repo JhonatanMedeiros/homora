@@ -102,6 +102,12 @@ jobs:
       # option only added fonts through apt, whose mirror once took over 7 minutes for them.
       - if: env.E2E == 'true'
         run: pnpm exec playwright install chromium --only-shell
+      # Starting and stopping containers adds and removes host veth interfaces. Unless IPv6 is
+      # disabled for new interfaces, Linux assigns each veth a link-local fe80:: address and emits
+      # RTM_NEWADDR/RTM_DELADDR, which makes Chromium abort in-flight localhost fetches with
+      # net::ERR_NETWORK_CHANGED across parallel workers.
+      - if: env.E2E == 'true'
+        run: sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
       # Most of a test is waiting for its own container, so three fit on the runner's four cores.
       - if: env.E2E == 'true'
         run: node scripts/ci/budget.mjs 120 e2e -- pnpm test:e2e
