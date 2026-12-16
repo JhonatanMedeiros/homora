@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { setLocale } from '@/i18n';
-import { Connections } from './connections/connections';
+import { Connections } from './connections-page';
 import { ResourceInventoryPanel } from './resource-inventory';
 import { filterResources } from '@homora/integrations/resources/client';
 import type { Connection } from './connections/connection-model';

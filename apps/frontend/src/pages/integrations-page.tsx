@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components/page-header';
 import { Discovery } from '@/features/catalog/discovery/index';
-import { Connections } from '@/features/integrations/connections/index';
+import { Connections } from '@/features/integrations/connections-page';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 import { useLocation } from 'react-router';

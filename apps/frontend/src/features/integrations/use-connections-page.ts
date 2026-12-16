@@ -8,12 +8,12 @@ import {
   type ConnectionFormState,
   type IntegrationWidget,
   type Kind,
-} from '@/features/integrations/connections/connection-model';
+} from '@/features/integrations/connections/index';
 import { integrations } from '@homora/contracts';
 import { t } from '@/i18n/index';
 import { api } from '@/lib/api-client';
 import { readConnection } from '@/lib/connection-reading';
-import { useIntegrationWidgets } from '../use-integration-widgets';
+import { useIntegrationWidgets } from './use-integration-widgets';
 
 const snapshot = (form: ConnectionFormState | null) => (form ? JSON.stringify(form) : '');
 

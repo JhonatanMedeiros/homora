@@ -2,7 +2,7 @@ import { Toaster, toast } from 'sonner';
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Connections } from './connections';
+import { Connections } from '../connections-page';
 import type { IntegrationWidget } from '@homora/contracts';
 import { connection, integrationWidget } from '@/test-api-responses';
 beforeEach(() => {

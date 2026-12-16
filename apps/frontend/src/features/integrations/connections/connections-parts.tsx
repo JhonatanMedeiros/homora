@@ -17,7 +17,7 @@ import { t } from '@/i18n/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { ConnectionCard } from './connection-card';
 import type { Connection } from './connection-model';
-import type { useConnectionsPage } from './use-connections-page';
+import type { useConnectionsPage } from '../use-connections-page';
 
 type Widget = NonNullable<ReturnType<typeof useConnectionsPage>['removingWidget']>;
 

@@ -8,5 +8,3 @@ export * from './connection-model';
 export * from './connection-picker';
 export * from './connections-parts';
 export * from './connections-summary';
-export * from './connections';
-export * from './use-connections-page';
