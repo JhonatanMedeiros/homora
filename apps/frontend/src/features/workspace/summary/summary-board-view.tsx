@@ -34,7 +34,7 @@ export function SummaryBoardView({
 }: {
   pageId: number;
   pageName: string | undefined;
-  tone: number;
+  tone: string | number;
   phone: boolean;
   content: SummaryContent | null;
   store: ReturnType<typeof useSummaryLayouts>;

@@ -1,8 +1,7 @@
 const roofs = [131, 108, 92, 106, 72, 98, 115, 85];
 
 /** A decorative streetscape. The windows deliberately don't represent service health. */
-export function PageSkyline({ pageId }: { pageId: number }) {
-  const variant = (pageId - 1) % 3;
+export function PageSkyline({ pageId, variant }: { pageId: number; variant: number }) {
   return (
     <svg
       aria-hidden="true"

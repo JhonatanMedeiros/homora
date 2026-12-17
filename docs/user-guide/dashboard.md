@@ -4,7 +4,7 @@ description: 'Navigation, the Home health summary, Services, Maintenance, pages,
 
 # The dashboard
 
-The Summary header shows the selected page name. Use **Show page illustration** beside **Customize** to hide or restore the skyline for all pages in this browser. Renaming or moving a page keeps its automatic color. Colors can repeat. A custom accent takes precedence.
+The palette button in the Summary header sets the color, tab icon, skyline and color intensity for the current page. The image button hides or restores its illustration. These settings stay in this browser and are not exported. Automatic colors follow the theme accent when customized. Renaming or moving a page preserves its appearance.
 
 Homora has three views of your homelab:
 

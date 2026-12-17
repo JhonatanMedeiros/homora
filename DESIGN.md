@@ -127,7 +127,7 @@ stop.
 
 ### Home and Services
 
-The Summary header and active page tab share a page color. A configured accent takes precedence over the rotating palette. The optional skyline is decorative and independent of monitoring data. Its windows never encode service health.
+The Summary header and active page tab share a page color. A browser-local page color takes precedence over the theme accent, then the rotating palette. The optional skyline is decorative and independent of monitoring data. Its windows never encode service health.
 
 **The Home opens with health; the cards are one click away.** The Summary (`/`) is a grid of widgets (`SummaryBoard`).
 Twelve are its own (`summaryOnly` definitions, drawn by the application from the services and their health in

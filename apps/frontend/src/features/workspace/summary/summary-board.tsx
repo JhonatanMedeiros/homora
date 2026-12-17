@@ -4,7 +4,7 @@ import type { SummaryContent } from '@/features/workspace/summary/summary-conten
 import { useSummaryDraft } from '@/features/workspace/summary/use-summary-draft';
 import { useSummaryLayouts } from '@/features/workspace/summary/use-summary-layout';
 import { SummaryBoardView } from '@/features/workspace/summary/summary-board-view';
-import { pageTone, type PageRow } from '@/features/workspace/home-pages/index';
+import { usePageLook, type PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n';
 
 type Props = {
@@ -20,6 +20,7 @@ type Props = {
 
 /** The widgets of a page in the arrangement saved for it, and the editor of both. */
 export function SummaryBoard({ pageId, pages, groups, phone, content, openMonitor }: Props) {
+  const { tone } = usePageLook(pageId);
   const store = useSummaryLayouts();
   const editor = useSummaryDraft(pageId, phone);
   const widgets = usePageWidgets({
@@ -38,7 +39,7 @@ export function SummaryBoard({ pageId, pages, groups, phone, content, openMonito
 
   return (
     <SummaryBoardView
-      tone={pageTone(pageId)}
+      tone={tone}
       pageName={pages.find((page) => page.id === pageId)?.name}
       pageId={pageId}
       phone={phone}

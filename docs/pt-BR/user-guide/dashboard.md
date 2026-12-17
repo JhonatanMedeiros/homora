@@ -1,6 +1,6 @@
 # Dashboard
 
-O cabeçalho do Resumo mostra o nome da página selecionada. Use **Mostrar ilustração da página** ao lado de **Personalizar** para ocultar ou restaurar a paisagem em todas as páginas neste navegador. Renomear ou mover uma página mantém a cor automática. As cores podem se repetir. A cor de destaque personalizada tem prioridade.
+O botão de paleta no cabeçalho do Resumo define a cor, o ícone da aba, a paisagem e a intensidade da cor da página atual. O botão de imagem oculta ou mostra a ilustração. Essas escolhas ficam neste navegador e não entram na exportação. A cor automática segue o destaque personalizado do tema. Renomear ou mover uma página mantém sua aparência.
 
 O Homora tem três visões do seu homelab:
 

@@ -14,7 +14,8 @@ import { cn } from '@homora/ui/lib/utils';
 import { PageCreateButton } from './page-create-button';
 import { PageListDialog } from './page-list-dialog';
 import { PageTabMenu } from './page-tab-menu';
-import { pageTone, type PageRow } from './use-pages';
+import { usePageLook } from './page-look';
+import type { PageRow } from './use-pages';
 import { t } from '@/i18n';
 
 type Props = {
@@ -42,6 +43,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
     right: false,
   });
 
+  const { tone } = usePageLook(activeId);
   const syncOverflow = useCallback(() => {
     const node = listRef.current;
     if (!node) return;
@@ -127,6 +129,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
           const active = page.id === activeId;
           const label = (
             <>
+              <PageSymbol id={page.id} />
               {page.name}
               <small
                 className={cn(
@@ -151,7 +154,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
               data-page-id={active && onChanged ? undefined : page.id}
               type="button"
               data-page-tab=""
-              data-page-tone={active ? pageTone(page.id) : undefined}
+              data-page-tone={active ? tone : undefined}
               variant="ghost"
               aria-current={active ? 'page' : undefined}
               title={index < 9 ? `${page.name} (${index + 1})` : page.name}
@@ -172,7 +175,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
           if (active && onChanged) {
             return (
               <ButtonGroup
-                data-page-tone={pageTone(page.id)}
+                data-page-tone={tone}
                 key={page.id}
                 data-page-id={page.id}
                 className="shrink-0"
@@ -224,4 +227,9 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
       {menu}
     </div>
   );
+}
+
+function PageSymbol({ id }: { id: number }) {
+  const { Icon } = usePageLook(id);
+  return Icon ? <Icon aria-hidden="true" /> : null;
 }

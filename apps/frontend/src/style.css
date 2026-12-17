@@ -646,18 +646,26 @@
   --page-label: var(--ap-accent-text-dark, var(--page-default));
   --page-color: var(--ap-primary-dark, var(--page-default, var(--homora-ember)));
 }
+[data-summary-tone='blue'],
+[data-page-tone='blue'],
 [data-summary-tone='1'],
 [data-page-tone='1'] {
   --page-default: var(--info);
 }
+[data-summary-tone='violet'],
+[data-page-tone='violet'],
 [data-summary-tone='2'],
 [data-page-tone='2'] {
   --page-default: var(--link-violet);
 }
+[data-summary-tone='teal'],
+[data-page-tone='teal'],
 [data-summary-tone='3'],
 [data-page-tone='3'] {
   --page-default: var(--link-teal);
 }
+[data-summary-tone='pink'],
+[data-page-tone='pink'],
 [data-summary-tone='4'],
 [data-page-tone='4'] {
   --page-default: var(--link-pink);
@@ -669,7 +677,11 @@
   --accent-text: var(--page-label);
 }
 .summary-landscape {
-  background-color: color-mix(in srgb, var(--card-base), var(--page-color) 16%);
+  background-color: color-mix(
+    in srgb,
+    var(--card-base),
+    var(--page-color) var(--page-strength, 16%)
+  );
 }
 
 [data-summary-tone] {
@@ -677,4 +689,40 @@
 }
 .dark [data-summary-tone] {
   --widget-accent: var(--ap-accent-text-dark, var(--page-default, var(--accent-text)));
+}
+
+[data-intensity='soft'] {
+  --page-strength: 8%;
+}
+[data-intensity='strong'] {
+  --page-strength: 24%;
+}
+[data-page-tone='ember'],
+[data-summary-tone='ember'] {
+  --page-default: var(--homora-ember);
+}
+[data-page-tone]:is(
+  [data-page-tone='ember'],
+  [data-page-tone='blue'],
+  [data-page-tone='violet'],
+  [data-page-tone='teal'],
+  [data-page-tone='pink']
+) {
+  --page-color: var(--page-default);
+  --page-label: var(--page-default);
+}
+[data-summary-tone]:is(
+  [data-summary-tone='ember'],
+  [data-summary-tone='blue'],
+  [data-summary-tone='violet'],
+  [data-summary-tone='teal'],
+  [data-summary-tone='pink']
+) {
+  --widget-accent: var(--page-default);
+}
+:root:not(.dark) [data-page-tone='ember'] {
+  --page-label: oklch(0.5 0.14 48);
+}
+:root:not(.dark) [data-summary-tone='ember'] {
+  --widget-accent: oklch(0.5 0.14 48);
 }

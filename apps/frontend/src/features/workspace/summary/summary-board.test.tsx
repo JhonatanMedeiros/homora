@@ -81,11 +81,11 @@ function stubApi({ layouts = [], saves = [], failLayouts, failWidgets }: Options
   return sent;
 }
 
-function show(phone = false, pageName = 'Home') {
+function show(phone = false, pageName = 'Home', pageId = 1) {
   render(
     <SummaryBoard
-      pageId={1}
-      pages={[{ id: 1, name: pageName, position: 0, groups: 0, widgets: 0 }]}
+      pageId={pageId}
+      pages={[{ id: pageId, name: pageName, position: 0, groups: 0, widgets: 0 }]}
       groups={[]}
       phone={phone}
       content={content}
@@ -341,9 +341,13 @@ it('shows the actual page name and remembers the compact header on this browser'
   fireEvent.click(illustrationToggle());
   expect(screen.queryByText('Oficina')).toBeNull();
   cleanup();
-  show(true, 'Biblioteca');
+  show(true, 'Biblioteca', 2);
+  await saved();
+  expect(illustrationToggle().getAttribute('aria-pressed')).toBe('true');
+  cleanup();
+  show(true, 'Oficina renomeada');
   await saved();
   expect(illustrationToggle().getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(illustrationToggle());
-  await screen.findByText('Biblioteca');
+  await screen.findByText('Oficina renomeada');
 });
