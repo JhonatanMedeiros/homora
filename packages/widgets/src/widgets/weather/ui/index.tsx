@@ -81,7 +81,7 @@ export function WeatherContent({
           <ConditionIcon
             condition={data.current.condition}
             isDay={data.current.isDay}
-            className="size-8 shrink-0"
+            className="size-12 shrink-0 rounded-xl bg-current/10 p-2"
           />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">

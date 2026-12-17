@@ -4,7 +4,7 @@ import type { SummaryContent } from '@/features/workspace/summary/summary-conten
 import { useSummaryDraft } from '@/features/workspace/summary/use-summary-draft';
 import { useSummaryLayouts } from '@/features/workspace/summary/use-summary-layout';
 import { SummaryBoardView } from '@/features/workspace/summary/summary-board-view';
-import type { PageRow } from '@/features/workspace/home-pages/index';
+import { pageTone, type PageRow } from '@/features/workspace/home-pages/index';
 import { t } from '@/i18n';
 
 type Props = {
@@ -38,6 +38,7 @@ export function SummaryBoard({ pageId, pages, groups, phone, content, openMonito
 
   return (
     <SummaryBoardView
+      tone={pageTone(pageId)}
       pageName={pages.find((page) => page.id === pageId)?.name}
       pageId={pageId}
       phone={phone}

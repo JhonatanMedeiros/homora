@@ -151,16 +151,16 @@ export function LatencyCard({
                           limit: row.limit,
                         })
                   }
-                  className="h-auto p-0 whitespace-normal font-normal grid min-h-8 w-full grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                  className="h-auto p-0 whitespace-normal font-normal grid min-h-8 w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                 >
                   <span className="truncate">{row.name}</span>
                   <span className="relative h-2 rounded-full bg-muted">
                     <span
                       className={cn(
                         'absolute inset-y-0 left-0 rounded-full',
-                        slow ? 'bg-warning' : 'bg-success',
+                        slow ? 'bg-warning' : 'bg-link-teal',
                       )}
-                      style={{ width: `${Math.max(2, (row.latency / scale) * 100)}%` }}
+                      style={{ width: `${(row.latency / scale) * 100}%` }}
                     />
                     {row.limit !== null && (
                       <span

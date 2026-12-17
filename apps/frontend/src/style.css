@@ -646,15 +646,19 @@
   --page-label: var(--ap-accent-text-dark, var(--page-default));
   --page-color: var(--ap-primary-dark, var(--page-default, var(--homora-ember)));
 }
+[data-summary-tone='1'],
 [data-page-tone='1'] {
   --page-default: var(--info);
 }
+[data-summary-tone='2'],
 [data-page-tone='2'] {
   --page-default: var(--link-violet);
 }
+[data-summary-tone='3'],
 [data-page-tone='3'] {
   --page-default: var(--link-teal);
 }
+[data-summary-tone='4'],
 [data-page-tone='4'] {
   --page-default: var(--link-pink);
 }
@@ -666,4 +670,11 @@
 }
 .summary-landscape {
   background-color: color-mix(in srgb, var(--card-base), var(--page-color) 16%);
+}
+
+[data-summary-tone] {
+  --widget-accent: var(--ap-accent-text-light, var(--page-default, var(--accent-text)));
+}
+.dark [data-summary-tone] {
+  --widget-accent: var(--ap-accent-text-dark, var(--page-default, var(--accent-text)));
 }

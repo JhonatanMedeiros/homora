@@ -25,6 +25,7 @@ import { t } from '@/i18n';
 export function SummaryBoardView({
   pageId,
   pageName,
+  tone,
   phone,
   content,
   store,
@@ -33,6 +34,7 @@ export function SummaryBoardView({
 }: {
   pageId: number;
   pageName: string | undefined;
+  tone: number;
   phone: boolean;
   content: SummaryContent | null;
   store: ReturnType<typeof useSummaryLayouts>;
@@ -90,7 +92,7 @@ export function SummaryBoardView({
   const cannotEdit = store.failed || widgets.loadFailed;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div data-summary-tone={tone} className="flex min-w-0 flex-col gap-3">
       {draft ? (
         <SummaryToolbar
           phone={phone}

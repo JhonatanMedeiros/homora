@@ -120,7 +120,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
           aria-label={t('latencyWidget.chartLabel')}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="h-20 w-full overflow-visible text-accent-text"
+          className="h-24 w-full overflow-visible text-link-teal"
         >
           {keyedRuns.map(({ run, key: runKey }) =>
             run.length === 1 ? (
@@ -137,7 +137,8 @@ function View({ config }: { config: LatencyHistoryConfig }) {
                 points={run.join(' ')}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="2"
+                strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
             ),
