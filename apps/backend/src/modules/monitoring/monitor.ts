@@ -434,22 +434,34 @@ export function createServiceMonitor(
         }
         const attemptedAt = new Date(reading.receivedAt).toISOString();
         const inWindow = paused.has(service.id);
+        // Already settled: no need to look the window up again every cycle.
         if (
+          !inWindow &&
           previous?.lastAttempt === attemptedAt &&
-          inWindow === (previous.reason === 'maintenance')
+          previous.reason !== 'maintenance' &&
+          previous.reason !== 'unchecked'
         )
           continue;
-        changed = true;
-        if (inWindow) {
+        // A report received during a window was never a valid sample of the service, even when
+        // it is still fresh after the window ended (or after a restart): wait for a later one.
+        // Incidents already open are untouched, since nothing is settled for this report.
+        const duringWindow = inWindow || inMaintenance(reading.receivedAt).has(service.id);
+        const shown = inWindow ? 'maintenance' : 'unchecked';
+        if (duringWindow) {
+          if (previous?.lastAttempt === attemptedAt && previous.reason === shown) continue;
+          changed = true;
           states.set(service.id, {
             status: 'unknown',
             lastAttempt: attemptedAt,
-            reason: 'maintenance',
+            reason: shown,
             httpStatus: null,
             latencyMs: null,
           });
           continue;
         }
+        // Silence keeps the last report's time: the same report is not a new observation.
+        if (previous?.lastAttempt === attemptedAt && previous.reason !== 'maintenance') continue;
+        changed = true;
         settle(service, {
           status: AGENT_CHECK_REASONS[reading.reason],
           reason: reading.reason,

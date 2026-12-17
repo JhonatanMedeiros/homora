@@ -207,7 +207,7 @@ export const en = {
   'settings.description': 'Personalize Homora and manage alerts, monitoring, sharing and backups.',
   'transfer.exportTitle': 'Export',
   'transfer.exportHint':
-    'Download groups, cards and their order. The file never contains passwords, tokens or connections.',
+    'Download groups, cards and their order. Saved passwords, tokens and integration connections are left out, but addresses are copied exactly as stored, including any query string or fragment: review them before sharing the file.',
   'transfer.downloadYaml': 'Download YAML',
   'transfer.downloadJson': 'Download JSON',
   'transfer.importTitle': 'Import',
@@ -215,13 +215,13 @@ export const en = {
     'Bring in a file from Homora, Homepage or Dashy. You review a preview first. Nothing is changed or removed: only new groups and cards are added.',
   'transfer.file': 'Configuration file',
   'transfer.previewTitle': 'Preview',
-  'transfer.summary': '{groups} and {services} to add, {duplicates} already present.',
+  'transfer.summary': '{groups} and {services} will be added; {duplicates}.',
   'transfer.groupsCount': '{count} new groups',
   'transfer.groupsCount_one': '{count} new group',
   'transfer.servicesCount': '{count} new cards',
   'transfer.servicesCount_one': '{count} new card',
-  'transfer.duplicatesCount': '{count} cards',
-  'transfer.duplicatesCount_one': '{count} card',
+  'transfer.duplicatesCount': '{count} cards already exist',
+  'transfer.duplicatesCount_one': '{count} card already exists',
   'transfer.statusNew': 'New',
   'transfer.statusDuplicate': 'Already present',
   'transfer.issues': 'Ignored or adjusted items',
@@ -236,7 +236,10 @@ export const en = {
   'transfer.done': 'Import finished: {count} cards added.',
   'transfer.done_one': 'Import finished: 1 card added.',
   'transfer.readFailed': 'Could not read the file.',
-  'transfer.tooLarge': 'The file is larger than 1 MB.',
+  'transfer.tooLarge':
+    'The file is too large to import: the limit is 1 MB of text, and less when it has many quotes or line breaks.',
+  'transfer.exportTooLarge':
+    'This file is too large for Homora to import again (limit: 1 MB of text, and less with many quotes or line breaks). Use a database backup to move everything, or export without runbooks or inventory.',
   'transfer.previewFailed': 'Could not preview the file.',
   'transfer.applyFailed': 'Could not import the file.',
   'transfer.stale': 'The configuration changed. Review the preview again.',
@@ -254,25 +257,32 @@ export const en = {
   'transfer.issue.icon-missing':
     'This uploaded icon is not in your icon library. The card will show its initial.',
   'transfer.issue.duplicate-in-file': 'Repeated in the file: only the first one is added.',
+  'transfer.issue.service-name-differs':
+    'A card with this address already exists here under another name, so it will not be added again.',
   'transfer.issue.icon-unsupported':
-    'The icon is not available in Homora and was left empty. You can set one by name or URL later.',
+    'The icon is not available in Homora and will be left empty. You can set one by name or URL later.',
   'transfer.issue.capacity-invalid': 'Invalid capacity setting skipped.',
   'transfer.issue.capacity-review':
-    'Capacity setting is imported disabled; map its source and review its alert rule.',
+    'Capacity setting will be imported disabled; map its source and review its alert rule.',
   'transfer.issue.capacity-limit':
     'Capacity setting skipped: the pending import limit was reached.',
   'transfer.issue.capacity-duplicate': 'This capacity setting is already waiting for review.',
-  'transfer.issue.widget-ignored': 'Widgets are not imported; the card itself was.',
+  'transfer.issue.widget-ignored': 'Widgets are not imported; the card itself will be.',
   'transfer.issue.widget-source-unavailable':
     'Connected widget skipped: recreate it with a connection after import. Connections and credentials are not transferred.',
   'transfer.issue.widget-invalid': 'Invalid page widget skipped.',
-  'transfer.issue.widget-limit': 'Widget skipped: the limit of 200 page widgets was reached.',
+  'transfer.issue.widget-limit':
+    'Widget skipped: its page is full (40 widgets per page) or the limit of 500 page widgets was reached.',
+  'transfer.issue.widget-page-limit':
+    'Widget skipped: its page could not be created because the limit of 12 pages was reached.',
   'transfer.issue.summary-layout-invalid':
     'Summary arrangement ignored: it is not valid. The default is used.',
   'transfer.issue.pages-ignored':
     'Other pages listed in "pages" were not read. Import each file separately.',
-  'transfer.issue.group-renamed': 'The group name was shortened to 40 characters.',
+  'transfer.issue.group-renamed': 'The group name will be shortened to 40 characters.',
   'transfer.issue.page-invalid': 'The page name is not valid; the group goes to the first page.',
+  'transfer.issue.page-name-collision':
+    "Two pages here have names that differ only by case or accent; nothing is merged, and the first one receives this page's content.",
   'transfer.issue.page-limit':
     'The limit of 12 pages was reached; the group goes to the first page.',
   'transfer.issue.columns-ignored':

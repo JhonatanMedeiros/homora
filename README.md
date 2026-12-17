@@ -217,7 +217,7 @@ what you already run in Docker, or let an AI assistant tidy your dashboard. Each
 ## Supported integrations
 
 Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-hole · Speedtest Tracker · Portainer ·
-NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada
+NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · Beszel
 
 All are **read-only**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
 against live installations; the others were validated with mocks and documented sample responses. See the
@@ -238,8 +238,8 @@ Read the [security policy](SECURITY.md) and the [architecture and security model
 ## What is not available yet
 
 Multi-user access, and a validated setup for exposing Homora beyond your own network (only an HTTPS
-reverse proxy on a private network was validated, once). Real-world validation of the integrations is also
-pending. The roadmap lives in [docs/strategy.md](docs/strategy.md) and [docs/evolution.md](docs/evolution.md).
+reverse proxy on a private network was validated, once). Of the integrations, only the six listed above are validated
+against live installations; the rest still need real-world validation. The roadmap lives in [docs/strategy.md](docs/strategy.md) and [docs/evolution.md](docs/evolution.md).
 
 ## Documentation
 

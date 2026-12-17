@@ -31,7 +31,7 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
             <CardDescription>{t('transfer.importHint')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <ImportStepper step={preview ? 2 : message && !file ? 3 : 1} />
+            <ImportStepper step={preview ? 2 : 1} complete={transfer.applied} />
             <ImportSourceFields
               source={source}
               file={file}
@@ -63,7 +63,9 @@ export function ConfigTransfer({ onImported }: { onImported: () => void | Promis
               </Button>
               <Button type="button" disabled={busy || !hasChanges} onClick={() => void apply()}>
                 {hasChanges
-                  ? `${t('transfer.apply')} (${additions})`
+                  ? additions > 0
+                    ? `${t('transfer.apply')} (${additions})`
+                    : t('transfer.apply')
                   : t('transfer.nothingToImport')}
               </Button>
             </CardFooter>

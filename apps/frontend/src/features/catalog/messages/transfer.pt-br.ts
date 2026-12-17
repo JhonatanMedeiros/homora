@@ -212,7 +212,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Personalize o Homora e gerencie alertas, monitoramento, compartilhamento e backups.',
   'transfer.exportTitle': 'Exportar',
   'transfer.exportHint':
-    'Baixe grupos, cards e a ordem deles. O arquivo nunca contém senhas, tokens nem conexões.',
+    'Baixe grupos, cards e a ordem deles. Senhas, tokens e conexões de integração salvos ficam de fora, mas os endereços são copiados exatamente como estão, inclusive parâmetros e fragmentos: revise-os antes de compartilhar o arquivo.',
   'transfer.downloadYaml': 'Baixar YAML',
   'transfer.downloadJson': 'Baixar JSON',
   'transfer.importTitle': 'Importar',
@@ -220,13 +220,13 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Traga um arquivo do Homora, do Homepage ou do Dashy. Você revisa uma prévia antes. Nada é alterado nem removido: só entram grupos e cards novos.',
   'transfer.file': 'Arquivo de configuração',
   'transfer.previewTitle': 'Prévia',
-  'transfer.summary': '{groups} e {services} para adicionar, {duplicates} já existentes.',
+  'transfer.summary': '{groups} e {services} serão adicionados; {duplicates}.',
   'transfer.groupsCount': '{count} grupos novos',
   'transfer.groupsCount_one': '{count} grupo novo',
   'transfer.servicesCount': '{count} cards novos',
   'transfer.servicesCount_one': '{count} card novo',
-  'transfer.duplicatesCount': '{count} cards',
-  'transfer.duplicatesCount_one': '{count} card',
+  'transfer.duplicatesCount': '{count} cards já existem',
+  'transfer.duplicatesCount_one': '{count} card já existe',
   'transfer.statusNew': 'Novo',
   'transfer.statusDuplicate': 'Já existe',
   'transfer.issues': 'Itens ignorados ou ajustados',
@@ -241,7 +241,10 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.done': 'Importação concluída: {count} cards adicionados.',
   'transfer.done_one': 'Importação concluída: 1 card adicionado.',
   'transfer.readFailed': 'Não foi possível ler o arquivo.',
-  'transfer.tooLarge': 'O arquivo tem mais de 1 MB.',
+  'transfer.tooLarge':
+    'O arquivo é grande demais para importar: o limite é 1 MB de texto, e menos quando há muitas aspas ou quebras de linha.',
+  'transfer.exportTooLarge':
+    'Este arquivo é grande demais para o Homora importar de novo (limite: 1 MB de texto, e menos com muitas aspas ou quebras de linha). Use um backup do banco para levar tudo, ou exporte sem runbooks ou inventário.',
   'transfer.previewFailed': 'Não foi possível gerar a prévia do arquivo.',
   'transfer.applyFailed': 'Não foi possível importar o arquivo.',
   'transfer.stale': 'A configuração mudou. Revise a prévia novamente.',
@@ -259,15 +262,17 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.issue.icon-missing':
     'Este ícone enviado não está na sua biblioteca. O cartão mostrará a inicial.',
   'transfer.issue.duplicate-in-file': 'Repetido no arquivo: só o primeiro é adicionado.',
+  'transfer.issue.service-name-differs':
+    'Já existe aqui um card com este endereço com outro nome, então ele não será adicionado de novo.',
   'transfer.issue.icon-unsupported':
-    'O ícone não existe no Homora e ficou vazio. Você pode definir um por nome ou URL depois.',
+    'O ícone não existe no Homora e ficará vazio. Você pode definir um por nome ou URL depois.',
   'transfer.issue.capacity-invalid': 'Configuração de capacidade inválida ignorada.',
   'transfer.issue.capacity-review':
-    'Configuração de capacidade importada desativada; associe a fonte e revise a regra de alerta.',
+    'A configuração de capacidade será importada desativada; associe a fonte e revise a regra de alerta.',
   'transfer.issue.capacity-limit':
     'Configuração de capacidade ignorada: limite de importações pendentes atingido.',
   'transfer.issue.capacity-duplicate': 'Esta configuração de capacidade já aguarda revisão.',
-  'transfer.issue.widget-ignored': 'Widgets não são importados; o card em si foi.',
+  'transfer.issue.widget-ignored': 'Widgets não são importados; o card em si será.',
   'transfer.issue.widget-source-unavailable':
     'Widget conectado ignorado: crie-o novamente com uma conexão após a importação. Conexões e credenciais não são transferidas.',
   'transfer.heartbeatsTitle': 'Heartbeats',
@@ -279,14 +284,19 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.issue.heartbeat-service-missing':
     'O serviço associado está ausente ou é ambíguo; o heartbeat será importado sem associação.',
   'transfer.issue.widget-invalid': 'Widget de página inválido ignorado.',
-  'transfer.issue.widget-limit': 'Widget ignorado: o limite de 200 widgets de página foi atingido.',
+  'transfer.issue.widget-limit':
+    'Widget ignorado: a página está cheia (40 widgets por página) ou o limite de 500 widgets de página foi atingido.',
+  'transfer.issue.widget-page-limit':
+    'Widget ignorado: a página dele não pôde ser criada porque o limite de 12 páginas foi atingido.',
   'transfer.issue.summary-layout-invalid':
     'Organização do Resumo ignorada: ela não é válida. O padrão será usado.',
   'transfer.issue.pages-ignored':
     'As outras páginas listadas em "pages" não foram lidas. Importe cada arquivo separadamente.',
-  'transfer.issue.group-renamed': 'O nome do grupo foi encurtado para 40 caracteres.',
+  'transfer.issue.group-renamed': 'O nome do grupo será encurtado para 40 caracteres.',
   'transfer.issue.page-invalid':
     'O nome da página não é válido; o grupo vai para a primeira página.',
+  'transfer.issue.page-name-collision':
+    'Duas páginas daqui têm nomes que só diferem por maiúsculas ou acento; nada é unido, e a primeira recebe o conteúdo desta página.',
   'transfer.issue.page-limit':
     'O limite de 12 páginas foi atingido; o grupo vai para a primeira página.',
   'transfer.issue.columns-ignored': 'O número de colunas deve estar entre 1 e 6; foi ignorado.',

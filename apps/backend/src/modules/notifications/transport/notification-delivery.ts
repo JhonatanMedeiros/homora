@@ -189,6 +189,7 @@ export function createNotificationDelivery(
     () => stopped,
     row,
     async (channel, event, url) => (await attempt(channel, event, url))?.message ?? null,
+    () => readAlertRestorePause(db) !== null,
   );
   return { publish, enqueue, kick, test, stop, sendCapacity };
 }

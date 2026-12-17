@@ -50,6 +50,13 @@ class StatusTest {
 }
 
     @Test
+    fun knowsWhenOnlyTheStartOfTheListArrived() {
+        assertTrue(!parseStatus(BODY)!!.servicesTruncated)
+        val partial = BODY.replace("\"services\":[", "\"servicesTruncated\":true,\"services\":[")
+        assertTrue(parseStatus(partial)!!.servicesTruncated)
+    }
+
+    @Test
     fun readsHeartbeatSummariesAndIgnoresMalformedOptionalItems() {
         val added = BODY.replace("\"services\":[", "\"heartbeatsTruncated\":true,\"heartbeats\":[{\"id\":9,\"serviceId\":1,\"name\":\"Backup\",\"status\":\"unavailable\",\"maintenance\":false,\"manuallyResolved\":true},{\"id\":\"bad\",\"name\":\"Broken\",\"status\":\"unknown\",\"maintenance\":false}],\"services\":[")
         val status = parseStatus(added)!!

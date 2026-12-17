@@ -16,6 +16,7 @@ import {
 import type { DatabaseSync } from 'node:sqlite';
 import {
   MAX_PAGES,
+  nameKey,
   validateService,
   type CheckType,
   type Service,
@@ -110,6 +111,41 @@ export function createConfigurationTransfer({
       .orderBy(pages.position, pages.id)
       .all();
   const widgetCount = () => db.select({ n: count() }).from(pageWidgets).get()?.n ?? 0;
+  /**
+   * What the planner needs to budget each page: what it holds after the file's Summary replaces
+   * the untouched one, what a new page starts with, and where the widgets are going. Preview and
+   * write both ask here, so the preview promises exactly what the write can keep.
+   */
+  function widgetRoom(summary: ReturnType<typeof summaryState>, onlyPage?: number) {
+    const rows = orderedPages();
+    const held = new Map<number, { total: number; summaries: number }>();
+    for (const widget of db
+      .select({ pageId: pageWidgets.pageId, type: pageWidgets.type })
+      .from(pageWidgets)
+      .all()) {
+      const entry = held.get(widget.pageId) ?? { total: 0, summaries: 0 };
+      entry.total += 1;
+      if (isSummaryWidgetType(widget.type)) entry.summaries += 1;
+      held.set(widget.pageId, entry);
+    }
+    let removed = 0;
+    const pageCounts = new Map<string, number>();
+    for (const row of rows) {
+      const entry = held.get(row.id) ?? { total: 0, summaries: 0 };
+      const replaced = summary.replace.includes(row.id) ? entry.summaries : 0;
+      removed += replaced;
+      pageCounts.set(nameKey(row.name), entry.total - replaced);
+    }
+    const targetRow = rows.find((row) => row.id === onlyPage);
+    const target = targetRow && nameKey(targetRow.name);
+    return {
+      widgetCount: widgetCount() - removed,
+      pageWidgets: pageCounts,
+      seededWidgets: summaryWidgetTypes.length,
+      describedPages: summary.described,
+      ...(target === undefined ? {} : { targetPage: target }),
+    };
+  }
   function summaryState(parsed: ParsedImport, onlyPage?: number) {
     const pageRows = db.select({ id: pages.id, name: pages.name }).from(pages).all();
     const touched = new Set(
@@ -132,28 +168,26 @@ export function createConfigurationTransfer({
       parsed.document.hasSummaryWidgets && onlyPage === undefined
         ? (parsed.document.widgets ?? [])
             .filter((widget) => isSummaryWidgetType(widget.type))
-            .map((widget) => widget.page.toLocaleLowerCase())
+            .map((widget) => nameKey(widget.page))
         : [],
     );
     /** Whether the file would leave the page with another set of widgets or arrange them. */
     const changes = (pageId: number, name: string) => {
       const there = (parsed.document.widgets ?? []).flatMap((widget) => {
         const { type } = widget;
-        return widget.page.toLocaleLowerCase() === name && isSummaryWidgetType(type)
+        return nameKey(widget.page) === name && isSummaryWidgetType(type)
           ? [summaryWidgetKey(name, { ...widget, type })]
           : [];
       });
       return (
         summaryKeysOf(pageId, name).sort().join() !== there.sort().join() ||
-        (parsed.document.summaryLayouts ?? []).some(
-          (layout) => layout.page.toLocaleLowerCase() === name,
-        )
+        (parsed.document.summaryLayouts ?? []).some((layout) => nameKey(layout.page) === name)
       );
     };
     const replace: number[] = [];
     const keep = new Set<string>();
     for (const page of pageRows) {
-      const name = page.name.toLocaleLowerCase();
+      const name = nameKey(page.name);
       if (described.has(name) && !touched.has(page.id) && changes(page.id, name)) {
         replace.push(page.id);
         continue;
@@ -161,9 +195,9 @@ export function createConfigurationTransfer({
       for (const key of summaryKeysOf(page.id, page.name)) keep.add(key);
     }
     // A new page that the file does not describe receives the usual widgets first.
-    const known = new Set(pageRows.map((page) => page.name.toLocaleLowerCase()));
+    const known = new Set(pageRows.map((page) => nameKey(page.name)));
     for (const widget of parsed.document.widgets ?? []) {
-      const page = widget.page.toLocaleLowerCase();
+      const page = nameKey(widget.page);
       const { type } = widget;
       // It comes with the usual widgets, without options.
       if (!known.has(page) && !described.has(page) && isSummaryWidgetType(type))
@@ -285,16 +319,22 @@ export function createConfigurationTransfer({
       };
     },
     /** Previews an import without persisting anything. */
-    previewImport(parsed: ParsedImport) {
+    previewImport(parsed: ParsedImport, pageId?: number) {
       const rows = selectServices();
+      const summary = summaryState(parsed, pageId);
       return {
         version: version(),
         plan: planImport(parsed, {
           heartbeats: heartbeatTransfer.names(),
-          widgetCount: widgetCount(),
-          summaryWidgets: summaryState(parsed).keep,
+          ...widgetRoom(summary, pageId),
+          summaryWidgets: summary.keep,
           groups: selectGroups().map((group) => group.name),
-          services: rows.map((row) => ({ category: row.category, url: row.url, alias: row.alias })),
+          services: rows.map((row) => ({
+            category: row.category,
+            name: row.name,
+            url: row.url,
+            alias: row.alias,
+          })),
           pages: orderedPages().map((page) => page.name),
           hasIcon: (icon) => icons.fromFile(icon) !== null,
         }),
@@ -333,6 +373,7 @@ export function createConfigurationTransfer({
         )
           return { status: 'stale' as const };
         const existingPages = orderedPages();
+        const groupsBefore = selectGroups().length;
         if (
           options.pageId !== undefined &&
           !existingPages.some((page) => page.id === options.pageId)
@@ -343,10 +384,11 @@ export function createConfigurationTransfer({
         const plan = planImport(parsed, {
           heartbeats: heartbeatTransfer.names(),
           summaryWidgets: summary.keep,
-          widgetCount: widgetCount(),
+          ...widgetRoom(summary, options.pageId),
           groups: selectGroups().map((group) => group.name),
           services: selectServices().map((row) => ({
             category: row.category,
+            name: row.name,
             url: row.url,
             alias: row.alias,
           })),
@@ -354,22 +396,14 @@ export function createConfigurationTransfer({
           hasIcon: (icon) => icons.fromFile(icon) !== null,
         });
         // Pages the file asks for are created while there is room; the rest fall back to the first page.
-        const pageIds = new Map(
-          existingPages.map((page) => [page.name.toLocaleLowerCase(), page.id]),
-        );
+        const pageIds = new Map(existingPages.map((page) => [nameKey(page.name), page.id]));
         if (options.pageId === undefined) {
           let pageCount = existingPages.length;
           for (const page of plan.pages) {
-            const key = page.name.toLocaleLowerCase();
+            const key = nameKey(page.name);
             if (pageIds.has(key)) continue;
-            if (pageCount >= MAX_PAGES) {
-              plan.issues.push({
-                path: `pages.${page.name}`,
-                code: 'page-limit',
-                severity: 'warning',
-              });
-              continue;
-            }
+            // Already reported by the plan: this page is not created.
+            if (page.status === 'no-room' || pageCount >= MAX_PAGES) continue;
             const created = sqlite
               .prepare(
                 'INSERT INTO pages(name,position) VALUES(?,(SELECT COALESCE(MAX(position),-1)+1 FROM pages))',
@@ -399,8 +433,7 @@ export function createConfigurationTransfer({
           ensureGroup(
             group.name,
             columnsOf.get(group.name) ?? null,
-            options.pageId ??
-              (group.page ? pageIds.get(group.page.toLocaleLowerCase()) : undefined),
+            options.pageId ?? (group.page ? pageIds.get(nameKey(group.page)) : undefined),
           );
         queue.forEach(({ group, service }, index) => {
           if (plan.services[index].status !== 'new') return;
@@ -449,20 +482,39 @@ export function createConfigurationTransfer({
         for (const pageId of summary.replace) widgetStore.removeSummary(pageId);
         const widgetIds = new Map<number, number>();
         let widgetsCreated = 0;
+        /** A widget the plan promised but the page cannot take: say so instead of dropping it. */
+        const omit = (index: number, code: 'widget-limit' | 'widget-page-limit') => {
+          const planned = plan.widgets[index];
+          if (planned) planned.status = 'skipped';
+          plan.summary.newWidgets -= 1;
+          plan.summary.warnings += 1;
+          plan.issues.push({ path: `widgets[${index}]`, code, severity: 'warning' });
+        };
         for (const [index, widget] of (parsed.document.widgets ?? []).entries()) {
           if (plan.widgets[index]?.status !== 'new') continue;
-          const pageId = options.pageId ?? pageIds.get(widget.page.toLocaleLowerCase());
-          if (!pageId) continue;
+          const pageId = options.pageId ?? pageIds.get(nameKey(widget.page));
+          if (!pageId) {
+            omit(index, 'widget-page-limit');
+            continue;
+          }
           // Pages of the file that fall back to another one do not double its Summary.
           const { type } = widget;
           if (
             isSummaryWidgetType(type) &&
-            !pageIds.has(widget.page.toLocaleLowerCase()) &&
+            !pageIds.has(nameKey(widget.page)) &&
             summaryKeysOf(pageId, '').includes(summaryWidgetKey('', { ...widget, type }))
-          )
+          ) {
+            // A repeat of what the page already shows, not an omission.
+            const repeated = plan.widgets[index];
+            if (repeated) repeated.status = 'skipped';
+            plan.summary.newWidgets -= 1;
             continue;
-          // A page holds a limited number of widgets; the rest of the file's widgets are skipped.
-          if (!widgetStore.hasRoom(pageId)) continue;
+          }
+          // The plan budgets every page, so this only guards against a change since the plan.
+          if (!widgetStore.hasRoom(pageId)) {
+            omit(index, 'widget-limit');
+            continue;
+          }
           const widgetId = widgetStore.insert({
             pageId,
             type: widget.type,
@@ -478,7 +530,7 @@ export function createConfigurationTransfer({
         let layoutsApplied = 0;
         for (const layout of parsed.document.summaryLayouts ?? []) {
           const pageId =
-            options.pageId === undefined ? pageIds.get(layout.page.toLocaleLowerCase()) : undefined;
+            options.pageId === undefined ? pageIds.get(nameKey(layout.page)) : undefined;
           // Importing never rearranges a Summary someone has already changed.
           if (!pageId || summary.touched.has(pageId)) continue;
           const local = <T>(items: PortableSummaryItem[] | undefined) =>
@@ -503,7 +555,11 @@ export function createConfigurationTransfer({
           plan.heartbeats ?? [],
           Date.now(),
         );
-        if (created || widgetsCreated || layoutsApplied || heartbeatsCreated) bumpVersion();
+        // Pages and groups change what a preview shows as much as cards do.
+        const structure =
+          orderedPages().length > existingPages.length || selectGroups().length > groupsBefore;
+        if (created || widgetsCreated || layoutsApplied || heartbeatsCreated || structure)
+          bumpVersion();
         return { status: 'applied' as const, plan, created, widgetsCreated, heartbeatsCreated };
       });
     },

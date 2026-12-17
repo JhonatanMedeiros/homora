@@ -209,7 +209,7 @@ export function createServiceCardConfiguration({
     return transaction(() => {
       const current = selectService(id);
       if (!current) return null;
-      const service = validateService(input);
+      const service = validateService(input, current.url);
       ensureGroup(service.category);
       service.position =
         service.category === current.category

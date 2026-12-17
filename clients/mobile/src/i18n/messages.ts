@@ -8,6 +8,8 @@ const en = {
   heartbeatService: 'Service: {name}',
   heartbeatManual: 'Resolved manually; a condition is still active.',
   heartbeatTruncated: 'Only part of the heartbeats is shown. See the rest on the web.',
+  servicesTruncated:
+    'Showing {shown} of {total} services, the ones needing attention first. See the rest on the web.',
   settings: 'Settings',
   watch: 'Watch',
   watchHint: 'The watch receives the address and the token of this phone.',
@@ -223,6 +225,8 @@ const ptBR: Record<MessageKey, string> = {
   heartbeatService: 'Serviço: {name}',
   heartbeatManual: 'Resolvido manualmente; ainda há uma condição ativa.',
   heartbeatTruncated: 'Apenas parte dos heartbeats é exibida. Veja o restante na web.',
+  servicesTruncated:
+    'Mostrando {shown} de {total} serviços, os que pedem atenção primeiro. Veja o restante na web.',
   settings: 'Ajustes',
   watch: 'Relógio',
   watchHint: 'O relógio recebe o endereço e o token deste celular.',

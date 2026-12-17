@@ -97,6 +97,12 @@ export type DeviceStatus = {
   groups: DeviceGroup[];
   /** Offline first, then unknown, then online; by name inside each. */
   services: DeviceServiceStatus[];
+  /**
+   * Present and true when `services` is only the start of the list because the rest would not fit
+   * in one answer; `summary` still counts every service. Absent on older servers and when the list
+   * is complete.
+   */
+  servicesTruncated?: boolean;
   /** Omitted by older servers and when capacity is not configured. */
   capacity?: DeviceCapacity;
   /** Absent on older servers. */

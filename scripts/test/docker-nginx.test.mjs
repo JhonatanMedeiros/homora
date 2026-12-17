@@ -78,7 +78,8 @@ function assertProxyLocations(config, label) {
   for (const matcher of [
     '= /api/appearance/background',
     '~ ^/api/appearance/(assets|themes)/',
-    '~ ^/(api/|mcp$|docker-push/(inventory|state|checks)$)',
+    '~ ^/api/config/import/',
+    '~ ^/(api/|mcp$|docker-push/(inventory|state|checks|capacity)$)',
   ]) {
     const block = locationBlock(config, matcher);
     assert.match(block, /\bproxy_http_version\s+1\.1;/u, `${label} (${matcher}): HTTP/1.1`);

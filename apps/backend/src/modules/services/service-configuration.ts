@@ -98,6 +98,8 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
   });
 
   return {
+    /** For writers that change what an import preview depends on, so older previews go stale. */
+    touchVersion: bumpVersion,
     /**
      * Instance-wide initial value of `allowPrivate` for services created in the web UI. It is only
      * a default: stored services never change with it, and imports, discovery and proposals do not

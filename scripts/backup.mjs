@@ -45,9 +45,16 @@ if (!sourceArg || !targetArg) {
     await chmod(target, 0o600);
     // The background image lives in a file next to the database: take it along when it exists,
     // so a restored copy keeps its picture. Never overwrites an existing one.
+    // Only a missing file means there is no picture; any other failure is a copy that would be
+    // incomplete, so it stops the backup.
     const picture = await access(`${source}.background`, constants.R_OK).then(
       () => true,
-      () => false,
+      (error) => {
+        if (error.code === 'ENOENT') return false;
+        throw new Error(
+          `Could not read the background picture (${source}.background): ${error.code ?? 'unknown error'}.`,
+        );
+      },
     );
     if (picture) {
       await copyFile(`${source}.background`, `${target}.background`, constants.COPYFILE_EXCL);

@@ -120,6 +120,7 @@ export const alertControls = {
         snapshotAt: z.number().int().nonnegative().nullable(),
         pendingDeliveries: z.number().int().nonnegative(),
         pendingFollowUps: z.number().int().nonnegative(),
+        pendingCapacity: z.number().int().nonnegative(),
       })
       .strict()
       .nullable(),

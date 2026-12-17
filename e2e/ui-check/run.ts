@@ -9,12 +9,21 @@ import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { collectFindings, MIN_TARGET, type Finding } from './page-findings.ts';
 
+// Not a route: opens the backup settings and loads a sample file, so the review step is checked too.
+const IMPORT_REVIEW = '/manage/settings/backup#import-review';
+const SAMPLE_IMPORT = JSON.stringify({
+  version: 1,
+  groups: [
+    { name: 'Sample', services: [{ name: 'Sample service', url: 'https://sample.example/' }] },
+  ],
+});
 const DEFAULT_ROUTES = [
   '/',
   '/services',
   '/maintenance',
-  '/manage/services',
-  '/manage/settings',
+  '/manage/settings/home',
+  '/manage/settings/backup',
+  IMPORT_REVIEW,
   '/account',
 ];
 const SIZES = [
@@ -164,8 +173,19 @@ async function check(
       if (response.status() >= 400)
         errors.push(`HTTP ${response.status()} ${new URL(response.url()).pathname}`);
     });
-    await page.goto(`${base}${route}`);
+    await page.goto(`${base}${route.replace('#import-review', '')}`);
     await page.locator('main').first().waitFor();
+    if (route === IMPORT_REVIEW) {
+      await page
+        .locator('input[type="file"]')
+        .first()
+        .setInputFiles({
+          name: 'sample.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(SAMPLE_IMPORT),
+        });
+      await page.getByRole('button', { name: /^(Import|Importar)/u }).waitFor();
+    }
     if (!(await settled(page))) errors.push('still loading after 10 s');
     await page.evaluate(async () => {
       await document.fonts.ready;

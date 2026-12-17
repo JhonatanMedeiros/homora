@@ -18,6 +18,12 @@ export function normalizePageName(value: unknown): string | null {
   return name;
 }
 
+/**
+ * What makes two names the same: case and accent composition are ignored for every script
+ * (SQLite's NOCASE folds ASCII only, so it alone would keep "Área" and "área" apart). The stored
+ * name keeps the spelling it was given. The locale is fixed so a host in Turkish cannot fold
+ * "I" differently from the database.
+ */
+export const nameKey = (name: string) => name.normalize('NFC').toLocaleLowerCase('en');
 /** Page names are unique ignoring case. */
-export const samePageName = (a: string, b: string) =>
-  a.toLocaleLowerCase() === b.toLocaleLowerCase();
+export const samePageName = (a: string, b: string) => nameKey(a) === nameKey(b);

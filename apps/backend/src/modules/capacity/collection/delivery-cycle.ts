@@ -8,13 +8,16 @@ import {
   capacityTransitions,
   syncDatabase,
 } from '@homora/db';
-import type { CapacityNotificationEvent } from '../../notifications/index.js';
+import {
+  readAlertRestorePause,
+  type CapacityNotificationEvent,
+} from '../../notifications/index.js';
 import { capacityMaintenance } from '../maintenance.js';
 
 export type SendCapacity = (
   channelId: number,
   event: CapacityNotificationEvent,
-) => Promise<'delivered' | 'failed' | 'cancelled'>;
+) => Promise<'delivered' | 'failed' | 'cancelled' | 'paused'>;
 export type DeliveryCycle = {
   sqlite: DatabaseSync;
   send: SendCapacity;
@@ -113,7 +116,7 @@ async function sendTransition(
 }
 
 async function deliver(context: DeliveryCycle, db: Db, row: Due) {
-  if (context.stopped()) return;
+  if (context.stopped() || readAlertRestorePause(context.sqlite)) return;
   const current = db
     .select()
     .from(capacityDeliveries)
@@ -134,7 +137,7 @@ async function deliver(context: DeliveryCycle, db: Db, row: Due) {
   const previous = previousDeliveries(db, row);
   if (previous.some((item) => item.status === 'pending')) return;
   const result = await sendTransition(context, row, previous);
-  if (context.stopped()) return;
+  if (context.stopped() || result === 'paused') return;
   const attempts = current.attempts + 1;
   const status = result === 'failed' && attempts < 8 ? 'pending' : result;
   db.update(capacityDeliveries)
@@ -155,6 +158,8 @@ async function deliver(context: DeliveryCycle, db: Db, row: Due) {
 
 /** Each cycle selects one transition per incident and channel and bounds concurrency. */
 export async function deliverCapacityCycle(context: DeliveryCycle) {
+  // While restored alerts await a decision nothing is reserved, not even the new ones.
+  if (readAlertRestorePause(context.sqlite)) return;
   const db = syncDatabase(context.sqlite);
   const due = dueDeliveries(db, context.clock());
   async function nextDelivery(): Promise<void> {

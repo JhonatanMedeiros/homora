@@ -57,7 +57,7 @@ endereços ao agente, e o agente nunca devolve endereços.
 
 Monte o arquivo e informe `HOMORA_AGENT_CHECKS_FILE`. Sem socket Docker, use `HOMORA_AGENT_DOCKER=false`. Para serviços
 com CA privada, `HOMORA_AGENT_CHECKS_CA_FILE` aponta o certificado público; a validação continua ligada. O agente publica
-em `/docker-push/checks`, que um proxy reverso próprio também precisa encaminhar. O log mostra só chave, tipo e motivo,
+em `/docker-push/checks` (e, com métricas de capacidade, em `/docker-push/capacity`), que um proxy reverso próprio também precisa encaminhar. O log mostra só chave, tipo e motivo,
 nunca o endereço. O comando completo está no [guia em inglês](/user-guide/docker-discovery).
 
 Em **Integrações → Descoberta Docker → Agentes remotos**, **Verificações** lista o que o agente reporta, com o último

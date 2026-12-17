@@ -112,6 +112,8 @@ Link the card to the **host** it runs on and record the services it **depends on
 
 - **Allow monitoring on a private network** lets Homora probe local addresses such as `192.168.x.x`, for this service
   only. See [The destination policy](#the-destination-policy).
+  It applies to the address actually probed (the check address when one is set, otherwise the card's address), so a
+  card that opens a private address but is checked at a public one still shows that check's failures.
 - **Skip TLS verification for this service** is an exception for HTTP and TLS checks on permitted private addresses. It
   can let an attacker impersonate the service and may show an expired certificate as healthy, so the card displays **TLS
   not verified**. Prefer installing your private CA in **Settings → Alerts**.
@@ -309,6 +311,9 @@ optional note, such as "Disk swap". While a window is open Homora does not probe
 with the reason `maintenance`, so uptime, incidents and alerts ignore the period.
 
 - Entering or leaving a window takes effect at the next monitor pass.
+- A report from a remote agent received during a window is not a valid sample of the service, even if it is still
+  recent after the window ends (or after a restart): it opens or closes no incident. The first report received after
+  the window counts.
 - An incident open when maintenance starts stays open until the first success afterwards.
 - Windows cannot overlap; you can **End now** or cancel one.
 - Only the signed-in person schedules windows (never imports or agents), and each is logged.

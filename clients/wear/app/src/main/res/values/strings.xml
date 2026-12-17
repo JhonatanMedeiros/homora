@@ -65,6 +65,7 @@
     <string name="capacity_observed">read %1$s</string>
     <string name="heartbeats">Heartbeats</string>
     <string name="heartbeat_manual">Resolved manually; condition still active</string>
+    <string name="services_truncated">Showing %1$d of %2$d services, those needing attention first</string>
     <string name="heartbeats_truncated">Only part of the list is shown</string>
     <string name="heartbeat_service">Service: %1$s</string>
     <string name="summary_label">Services online</string>

@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import type { Service } from '@homora/shared';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { setLocale } from '@/i18n/index';
 import { CommandPalette } from './command-palette';
 import type { View } from '@/hooks/use-view-preferences';
@@ -324,4 +325,76 @@ it('does not offer AI for a filter without free text', () => {
   setup();
   type('status:down');
   expect(screen.queryByText(/Perguntar ao ChatGPT/)).toBeNull();
+});
+
+const stay = () => {};
+function Harness({ onNavigate = stay }: { onNavigate?: (path: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Abrir busca
+      </button>
+      <main id="content" tabIndex={-1}>
+        Conteúdo
+      </main>
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        services={services}
+        statuses={{}}
+        blockedIds={new Set<number>()}
+        onShowMap={() => {}}
+        onAddService={() => {}}
+        onToggleTheme={() => {}}
+        onNavigate={onNavigate}
+        onGoToCard={() => {}}
+        view="list"
+        onViewChange={() => {}}
+        showDescriptions
+        onShowDescriptionsChange={() => {}}
+      />
+    </>
+  );
+}
+
+it('gives the keyboard back to the control that opened the palette when it is cancelled', async () => {
+  render(<Harness />);
+  const opener = screen.getByRole('button', { name: 'Abrir busca' });
+  opener.focus();
+  fireEvent.click(opener);
+  const input = await screen.findByPlaceholderText('Buscar serviços ou executar um comando');
+  fireEvent.keyDown(input, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(opener));
+});
+
+const frame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
+it('returns focus to the opener after an action that stays on the page', async () => {
+  render(<Harness />);
+  const opener = screen.getByRole('button', { name: 'Abrir busca' });
+  opener.focus();
+  fireEvent.click(opener);
+  const input = await screen.findByPlaceholderText('Buscar serviços ou executar um comando');
+  fireEvent.click(await screen.findByText('Alternar tema'));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await frame();
+  expect(document.activeElement).toBe(opener);
+  expect(input.isConnected).toBe(false);
+});
+
+it('moves focus to the content when a result navigates to another screen', async () => {
+  const before = window.location.href;
+  render(<Harness onNavigate={(path) => window.history.pushState({}, '', path)} />);
+  const opener = screen.getByRole('button', { name: 'Abrir busca' });
+  opener.focus();
+  fireEvent.click(opener);
+  fireEvent.click(await screen.findByText('Conta'));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(document.getElementById('content')));
+  window.history.pushState({}, '', before);
 });

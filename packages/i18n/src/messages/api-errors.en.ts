@@ -37,6 +37,8 @@ export const en = {
   'apiError.feed-fetch-failed': 'Could not fetch this feed.',
   'apiError.feed-parse-failed': 'Could not parse this feed as RSS 2.0 or Atom 1.0.',
   'apiError.invalid-url': 'Provide a valid URL.',
+  'apiError.url-too-long':
+    'The address is too long: it can have 2048 characters once accents and spaces are encoded.',
   'apiError.https-url-required': 'Provide a valid HTTPS URL.',
   'apiError.invalid-token': 'Provide a valid token.',
   'apiError.invalid-credentials': 'Provide a valid username and password.',

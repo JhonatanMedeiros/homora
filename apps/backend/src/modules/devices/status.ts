@@ -85,6 +85,28 @@ function withinLimit(status: DeviceStatus): DeviceStatus {
     result.heartbeats?.length
   )
     Object.assign(result, { heartbeats: [], heartbeatsTruncated: true });
+  // Still too large: keep the start of the list, which is the services in trouble, and say so. The
+  // summary keeps counting every service, so a device never presents a partial list as complete.
+  // Measured with the mark it will carry, which is what makes the final answer fit.
+  const bytes = (count: number) =>
+    Buffer.byteLength(
+      JSON.stringify({
+        ...result,
+        services: result.services.slice(0, count),
+        servicesTruncated: true,
+      }),
+    );
+  if (Buffer.byteLength(JSON.stringify(result)) > DEVICE_STATUS_MAX_BYTES) {
+    let fits = 0;
+    let over = result.services.length;
+    while (over - fits > 1) {
+      const middle = Math.floor((fits + over) / 2);
+      if (bytes(middle) <= DEVICE_STATUS_MAX_BYTES) fits = middle;
+      else over = middle;
+    }
+    result.services = result.services.slice(0, fits);
+    result.servicesTruncated = true;
+  }
   return result;
 }
 

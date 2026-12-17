@@ -22,8 +22,8 @@ it('warns about an ambiguous linked service rather than guessing on import', () 
   const plan = planImport(parsed!, {
     groups: ['Lab'],
     services: [
-      { category: 'Lab', url: 'https://example.test/' },
-      { category: 'Lab', url: 'https://example.test/' },
+      { category: 'Lab', name: 'Lab card', url: 'https://example.test/' },
+      { category: 'Lab', name: 'Lab card', url: 'https://example.test/' },
     ],
   });
   expect(plan.issues).toEqual(

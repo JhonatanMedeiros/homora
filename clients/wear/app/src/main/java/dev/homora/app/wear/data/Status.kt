@@ -55,6 +55,8 @@ data class Status(
     val capacity: List<Capacity> = emptyList(),
     val heartbeats: List<Heartbeat> = emptyList(),
     val heartbeatsTruncated: Boolean = false,
+    /** Only the start of the list arrived: `total` still counts every service. */
+    val servicesTruncated: Boolean = false,
     /** Older servers say nothing about slowness, which is not the same as nothing being slow. */
     val reportsDegraded: Boolean = false,
 )
@@ -98,6 +100,7 @@ fun parseStatus(text: String): Status? =
                 }
             },
             heartbeatsTruncated = root.optBoolean("heartbeatsTruncated"),
+            servicesTruncated = root.optBoolean("servicesTruncated"),
             groups = root.optJSONArray("groups").let { groups ->
                 (0 until (groups?.length() ?: 0)).map { index ->
                     val group = groups!!.getJSONObject(index)

@@ -181,6 +181,29 @@ export function summarizeStatus({
   };
 }
 
+/**
+ * How much of the list a calm answer rests on, so the header and the Summary say the same thing.
+ * Maintenance and a failed refresh are kept apart: only services nobody could measure count.
+ */
+export type Coverage =
+  | { kind: 'unreliable' }
+  | { kind: 'empty' }
+  | { kind: 'partial'; unmeasured: number }
+  | { kind: 'full' };
+
+export function coverageOf(
+  summary: Pick<StatusSummary, 'unknown' | 'blocked' | 'windows'>,
+  statusError: boolean,
+): Coverage {
+  if (statusError) return { kind: 'unreliable' };
+  const unmeasured = summary.unknown + summary.blocked;
+  if (unmeasured > 0) return { kind: 'partial', unmeasured };
+  const measured = summary.windows.filter(
+    (item) => item.state === 'ok' || item.state === 'degraded' || item.state === 'down',
+  ).length;
+  return measured === 0 ? { kind: 'empty' } : { kind: 'full' };
+}
+
 /** The short words on the header pill, from the same summary as the banner body. */
 export function pillText(
   summary: Pick<StatusSummary, 'measurement' | 'problems' | 'unknown' | 'blocked'> &

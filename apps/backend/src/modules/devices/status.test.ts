@@ -108,4 +108,43 @@ describe('device status', () => {
     expect(status.services[0]).toMatchObject({ links: [], icon: 'lucide:server' });
     expect(status.services[0]?.url).not.toBeNull();
   });
+
+  it('marks the list as partial instead of sending more than a device accepts', () => {
+    // Multibyte names, so a character count would underestimate the bytes.
+    const many = Array.from({ length: 4000 }, (_, index) =>
+      card(index + 1, `Serviço-${index}-${'ã'.repeat(120)}`, 'Media', index, ''),
+    );
+    const status = deviceStatus({ ...sources, services: many });
+    expect(Buffer.byteLength(JSON.stringify(status))).toBeLessThanOrEqual(DEVICE_STATUS_MAX_BYTES);
+    expect(status.servicesTruncated).toBe(true);
+    expect(status.services.length).toBeLessThan(4000);
+    // The counts still describe everything, and what is kept is the start of the same order.
+    expect(status.summary.total).toBe(4000);
+    expect(status.services[0]?.status).toBe('unavailable');
+  });
+
+  it('stays within the limit however close the cut falls to it, counting the mark itself', () => {
+    // Sliding the group name moves the cut one byte at a time, so some sizes end within the
+    // length of `"servicesTruncated":true` of the limit.
+    const widths = Array.from({ length: 34 }, (_, step) => step * 11);
+    for (const width of widths) {
+      const name = `G${'x'.repeat(width)}`;
+      const many = Array.from({ length: 4000 }, (_, index) =>
+        card(index + 1, `Service-${index}`, name, index, ''),
+      );
+      const status = deviceStatus({
+        ...sources,
+        services: many,
+        groups: [{ id: 1, name, position: 0, pageId: null }],
+      });
+      expect(status.servicesTruncated).toBe(true);
+      expect(Buffer.byteLength(JSON.stringify(status))).toBeLessThanOrEqual(
+        DEVICE_STATUS_MAX_BYTES,
+      );
+    }
+  });
+
+  it('does not mark a list that fits', () => {
+    expect(deviceStatus(sources).servicesTruncated).toBeUndefined();
+  });
 });

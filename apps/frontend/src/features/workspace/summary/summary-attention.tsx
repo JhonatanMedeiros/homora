@@ -1,5 +1,6 @@
 import { ProbableCauses } from '@/features/monitoring/failure-analysis/index';
 import { NothingToDo, SlowList, SummaryCard } from '@/features/workspace/summary-cards';
+import { coverageOf } from '@/features/monitoring/status-summary';
 import { t } from '@/i18n';
 import type { SummaryView } from './summary-content';
 import type { Drawing } from './summary-drawing';
@@ -25,7 +26,12 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
       const at = Date.parse(attempt);
       if (at > latest) latest = at;
     }
-    return { title, fit: true, rows: 1, node: <NothingToDo certain latest={latest} /> };
+    return {
+      title,
+      fit: true,
+      rows: 1,
+      node: <NothingToDo coverage={coverageOf(summary, data.statusError)} latest={latest} />,
+    };
   }
   return {
     fit: true,
@@ -63,7 +69,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
     ) : (
       <SummaryCard title={title}>
         {summary.slow.length === 0 ? (
-          <NothingToDo certain={false} />
+          <NothingToDo coverage={coverageOf(summary, data.statusError)} />
         ) : (
           <>
             <h3 className="text-xs font-medium text-muted-foreground">

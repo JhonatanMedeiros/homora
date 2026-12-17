@@ -20,13 +20,14 @@ import {
   isProposedLinkUrl,
   isVmid,
   normalizeLinkName,
+  SERVICE_URL_INPUT_MAX,
 } from '@homora/shared';
 import { z } from 'zod';
 
 export const serviceInputSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
-    url: z.string().trim().min(1).max(2048),
+    url: z.string().trim().min(1).max(SERVICE_URL_INPUT_MAX),
     category: z.string().trim().min(1).max(40),
     description: z.string().trim().max(140).optional(),
     icon: z.string().trim().max(ICON_MAX_LENGTH).optional(),

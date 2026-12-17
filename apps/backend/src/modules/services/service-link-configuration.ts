@@ -1,11 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { linkTypes, serviceLinks, syncDatabase } from '@homora/db';
 import {
   isLinkColor,
   LINK_TYPES_MAX,
   normalizeLinkTypeName,
   SERVICE_LINKS_MAX,
+  nameKey,
   validateServiceLinks,
   type LinkColor,
   type LinkType,
@@ -31,8 +32,6 @@ export type LinkTypeFailure =
 type Result<T> = { ok: true; value: T } | { ok: false; code: LinkTypeFailure };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: LinkTypeFailure): Result<never> => ({ ok: false, code });
-
-const sameName = (name: string) => sql`${linkTypes.name} = ${name} COLLATE NOCASE`;
 
 /**
  * Owns the extra addresses of services and the link types they use. Writes happen inside the
@@ -87,14 +86,14 @@ export function createServiceLinkConfiguration(
       if (link.typeId !== null && !findType(link.typeId)) throw new ServiceLinkError();
     return links;
   };
-  const nameTaken = (name: string, exceptId?: number) =>
-    Boolean(
-      db
-        .select({ id: linkTypes.id })
-        .from(linkTypes)
-        .where(and(sameName(name), exceptId === undefined ? undefined : ne(linkTypes.id, exceptId)))
-        .get(),
-    );
+  /** Same Unicode key as pages: the index's NOCASE alone keeps "Área" and "área" apart. */
+  const typeNamed = (name: string, exceptId?: number) =>
+    db
+      .select({ id: linkTypes.id, name: linkTypes.name })
+      .from(linkTypes)
+      .all()
+      .find((type) => type.id !== exceptId && nameKey(type.name) === nameKey(name));
+  const nameTaken = (name: string, exceptId?: number) => Boolean(typeNamed(name, exceptId));
   const insertType = (name: string, color: LinkColor): LinkType => {
     const created = sqlite
       .prepare(
@@ -229,7 +228,7 @@ export function createServiceLinkConfiguration(
     ensureType(rawName: unknown, color: unknown): number | null {
       const name = normalizeLinkTypeName(rawName);
       if (!name) return null;
-      const existing = db.select({ id: linkTypes.id }).from(linkTypes).where(sameName(name)).get();
+      const existing = typeNamed(name);
       if (existing) return existing.id;
       if (typeCount() >= LINK_TYPES_MAX) return null;
       return insertType(name, isLinkColor(color) ? color : 'neutral').id;

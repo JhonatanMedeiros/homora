@@ -205,3 +205,43 @@ it('previews alias conflicts and requires a fresh preview after a concurrent cha
     alias: null,
   });
 });
+
+/** A valid YAML document of about `chars` characters whose JSON form doubles in size. */
+const heavy = (chars: number) => `version: 9\ngroups: []\n# ${'"\n# '.repeat(chars / 4)}\n`;
+describe('Configuration transfer size', () => {
+  const headers = { origin: 'http://localhost:5173', cookie };
+
+  it('previews a file under the limit whose JSON request is larger than the file', async () => {
+    const content = heavy(900_000);
+    expect(content.length).toBeLessThan(1_000_000);
+    const encoded = JSON.stringify({ content, source: 'homora' });
+    expect(encoded.length).toBeGreaterThan(1_001_024);
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/config/import/preview',
+      headers: { ...headers, 'content-type': 'application/json' },
+      payload: encoded,
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().plan.issues).toEqual([]);
+  });
+
+  it('still rejects a file that really exceeds the limit', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/config/import/preview',
+      headers,
+      payload: { content: heavy(1_100_000) },
+    });
+    expect([400, 413]).toContain(response.statusCode);
+  });
+
+  it('tells before downloading whether the export can be imported again', async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/config/export/size?format=json',
+      headers: { cookie },
+    });
+    expect(response.json()).toMatchObject({ reimportable: true });
+  });
+});

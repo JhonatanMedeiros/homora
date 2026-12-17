@@ -16,8 +16,9 @@ description: 'Export and import configuration, and back up and restore the datab
 
 In **Settings**, download your groups, cards and their order as YAML or JSON (`GET /api/config/export`).
 
-- The file never contains passwords, tokens, connections or IDs. It can contain page widget names and connection names,
-  so review it before sharing.
+- The file leaves out saved passwords, tokens, integration connection settings and internal IDs. Addresses (cards and
+  extra links) are copied exactly as stored, including any query string or fragment, and the file can contain page
+  widget names and connection names: review it before sharing.
 - Since file version 7, each page's widgets include the Summary's own, and customized
   [Summaries](dashboard.md#customize-the-summary) are exported per page in the optional `summaryLayouts` field. A page
   that holds only untouched Summary widgets takes the file's widgets and arrangement. A page you already changed keeps
@@ -61,7 +62,23 @@ was ignored, and writes nothing until you confirm.
 
 - A file that is not valid YAML or JSON, or not a configuration, shows an error instead of a preview.
 - Import only adds: nothing is overwritten or removed. Files from earlier format versions still import.
-- Imported cards cannot monitor your private network unless you tick that option for a Homora file you trust.
+- Imported cards cannot monitor your private network unless you tick that option for a Homora file you trust. That
+  choice, like the page chosen as destination and the runbook and inventory copies, belongs to the file under review:
+  removing or replacing the file, or restarting the review, clears it, and a late answer for an earlier file is
+  ignored.
+- The file may hold up to 1 MB of text, and less when it has many quotes or line breaks, because the import request
+  wraps it in JSON. Homora refuses a file that cannot be sent, and the export card warns before you download a file
+  that could not be imported again. Pages beyond the limit of 12 are listed in the preview as not created, with their
+  groups and widgets, before anything is written.
+- Page names and link type names are the same ignoring case and accent composition ("Área" and "área"). Pages stored
+  earlier with such twin names stay as they are; an import that names one reports the collision and merges nothing.
+- A card is the same one when its group, address and name agree, so two cards that share a group and an address stay
+  two through an export and an import, and importing the same file again adds nothing. A card of the file that has the
+  address of a stored card with another name, and no counterpart in the file, is not added again: the preview says it was
+  probably renamed here. The same card repeated in one file is added once.
+- A page holds at most 40 widgets (500 in total). The preview counts what each destination page already holds, the
+  Summary widgets a new page starts with and the page you choose, and lists every widget that does not fit as
+  skipped, with the reason. The import writes exactly that plan; choosing another destination page updates the preview.
 - Clock widgets are imported. Connected widgets appear as skipped in the preview and must be recreated with a
   connection you choose.
 - Icons from other dashboards are kept only when Homora has an equivalent; the others are left empty with a warning.
@@ -107,7 +124,8 @@ be enabled explicitly on the first start of the restored database.
 The pause survives restarts. Remove `HOMORA_ALERT_RESTORE_MODE` (or set it to `false`) and restart before making your
 choice, so a later restart does not create another pause. In **Settings → Alerts**, review the pending delivery and
 follow-up counts and choose whether to resume or discard the restored work. Resuming may repeat notifications sent
-after the backup; discarding cancels pending work from that snapshot. New alerts are preserved. During the pause,
+after the backup; discarding cancels pending work from that snapshot, including its capacity alerts (the counts list them too). New alerts
+are preserved. No notification, capacity alerts included, is sent while the pause lasts. During the pause,
 channel tests and external alert delivery do not run. Backup files produced by the current `pnpm backup` record their
 creation time; older or externally produced backups may have an unknown date. Use your own backup records in that case.
 Do a test restore before relying on a backup.

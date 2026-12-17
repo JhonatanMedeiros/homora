@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -203,6 +203,58 @@ test('copies every uploaded asset, and restores them into a fresh installation',
     await mkdir(`${occupied}.assets`);
     assert.notEqual(runBackup(source, occupied).status, 0);
     await assert.rejects(stat(occupied));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('an unreadable background picture fails the backup and names it', async (context) => {
+  if (process.getuid?.() === 0) return context.skip('root can read any file');
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-unreadable-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec('CREATE TABLE items (name TEXT)');
+    db.close();
+    await writeFile(`${source}.background`, 'picture');
+    await chmod(`${source}.background`, 0o000);
+    const result = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /background/u);
+    assert.doesNotMatch(result.stdout, /Backup created/u);
+    // Nothing that looks like a complete copy is left behind.
+    await assert.rejects(stat(target));
+    await assert.rejects(stat(`${target}.background`));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a missing background picture is simply absent, and a readable one is copied', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-picture-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec('CREATE TABLE items (name TEXT)');
+    db.close();
+    const missing = join(dir, 'missing.sqlite');
+    assert.equal(
+      spawnSync(process.execPath, ['scripts/backup.mjs', source, missing], { encoding: 'utf8' })
+        .status,
+      0,
+    );
+    await assert.rejects(stat(`${missing}.background`));
+    await writeFile(`${source}.background`, 'picture');
+    const present = join(dir, 'present.sqlite');
+    assert.equal(
+      spawnSync(process.execPath, ['scripts/backup.mjs', source, present], { encoding: 'utf8' })
+        .status,
+      0,
+    );
+    assert.equal(await readFile(`${present}.background`, 'utf8'), 'picture');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

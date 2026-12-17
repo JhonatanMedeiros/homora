@@ -10,4 +10,4 @@ export { enqueueReportedIncident } from './incident-notifications.js';
 export { registerMcpAlertTools } from './alerts.mcp.js';
 export { createAlertProducerRegistry } from './alert-producers.js';
 export { DEFAULT_ALERT_RETENTION, type AlertRetentionPolicy } from './recovery/index.js';
-export { pauseRestoredAlerts } from './recovery/index.js';
+export { pauseRestoredAlerts, readAlertRestorePause } from './recovery/index.js';

@@ -67,6 +67,7 @@ export const ERROR_MESSAGES = {
   'invalid-alias': 'Use 1 to 63 lowercase letters, digits and hyphens.',
   'alias-exists': 'This alias is already in use.',
   'invalid-url': 'Provide a valid URL.',
+  'url-too-long': 'The address exceeds 2048 characters once encoded.',
   'https-url-required': 'Provide a valid HTTPS URL.',
   'invalid-token': 'Provide a valid token.',
   'invalid-credentials': 'Provide a valid username and password.',

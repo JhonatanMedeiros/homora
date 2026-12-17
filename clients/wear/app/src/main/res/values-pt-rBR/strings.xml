@@ -65,6 +65,7 @@
     <string name="capacity_observed">leitura %1$s</string>
     <string name="heartbeats">Heartbeats</string>
     <string name="heartbeat_manual">Resolvido manualmente; condição ainda ativa</string>
+    <string name="services_truncated">Mostrando %1$d de %2$d serviços, os que pedem atenção primeiro</string>
     <string name="heartbeats_truncated">Apenas parte da lista é exibida</string>
     <string name="heartbeat_service">Serviço: %1$s</string>
     <string name="summary_label">Serviços no ar</string>

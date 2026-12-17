@@ -106,7 +106,10 @@ export function ProbableCauses({
           {t('causes.title')}
           <span className="text-xs font-normal text-muted-foreground">
             {causes.length > 0 &&
-              t('causes.summary', { services: down.length, causes: causes.length })}
+              t('causes.summary', {
+                services: t('causes.services', { count: down.length }),
+                causes: t('causes.likely', { count: causes.length }),
+              })}
           </span>
         </h2>
         {causes.length > 0 && !alwaysOpen && (

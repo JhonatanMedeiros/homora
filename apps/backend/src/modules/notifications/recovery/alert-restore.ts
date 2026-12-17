@@ -9,6 +9,7 @@ import {
   alertGroups,
   appSettings,
   auditEvents,
+  capacityDeliveries,
   syncDatabase,
 } from '@homora/db';
 
@@ -20,6 +21,8 @@ const pauseSchema = z
     maxFollowUpId: z.number().int().nonnegative(),
     maxDecisionId: z.number().int().nonnegative(),
     snapshotAt: z.number().int().nonnegative().nullable().optional(),
+    /** Capacity deliveries pending in the snapshot, as [transition id, channel id]. */
+    capacityDeliveries: z.array(z.tuple([z.string(), z.number().int()])).optional(),
   })
   .strict();
 type Writer = { actor: string; ipAddress: string };
@@ -54,6 +57,23 @@ export function readAlertRestorePause(db: DatabaseSync) {
   return row ? pauseSchema.parse(JSON.parse(row.value) as unknown) : null;
 }
 
+type Pause = NonNullable<ReturnType<typeof readAlertRestorePause>>;
+
+/** The restored capacity deliveries that have not been sent or cancelled yet. */
+function pendingRestoredCapacity(db: DatabaseSync, pause: Pause) {
+  const restored = new Set(pause.capacityDeliveries?.map(([id, channel]) => `${id}:${channel}`));
+  if (restored.size === 0) return [];
+  return syncDatabase(db)
+    .select({
+      transitionId: capacityDeliveries.transitionId,
+      channelId: capacityDeliveries.channelId,
+    })
+    .from(capacityDeliveries)
+    .where(eq(capacityDeliveries.status, 'pending'))
+    .all()
+    .filter((row) => restored.has(`${row.transitionId}:${row.channelId}`));
+}
+
 export function describeAlertRestorePause(db: DatabaseSync) {
   const pause = readAlertRestorePause(db);
   if (!pause) return null;
@@ -81,6 +101,7 @@ export function describeAlertRestorePause(db: DatabaseSync) {
         ),
       )
       .get()!.n,
+    pendingCapacity: pendingRestoredCapacity(db, pause).length,
   };
 }
 
@@ -108,6 +129,15 @@ export function pauseRestoredAlerts(db: DatabaseSync, now: number) {
             .select({ id: max(alertDecisions.id) })
             .from(alertDecisions)
             .get()?.id ?? 0,
+        capacityDeliveries: database
+          .select({
+            transitionId: capacityDeliveries.transitionId,
+            channelId: capacityDeliveries.channelId,
+          })
+          .from(capacityDeliveries)
+          .where(eq(capacityDeliveries.status, 'pending'))
+          .all()
+          .map((row) => [row.transitionId, row.channelId] as [string, number]),
       };
       database
         .insert(appSettings)
@@ -178,6 +208,18 @@ export function resolveAlertRestorePause(
         .set({ state: 'closed' })
         .where(inArray(alertGroups.id, groups))
         .run();
+      for (const row of pendingRestoredCapacity(db, pause))
+        database
+          .update(capacityDeliveries)
+          .set({ status: 'cancelled' })
+          .where(
+            and(
+              eq(capacityDeliveries.transitionId, row.transitionId),
+              eq(capacityDeliveries.channelId, row.channelId),
+              eq(capacityDeliveries.status, 'pending'),
+            ),
+          )
+          .run();
       database
         .update(alertFollowUps)
         .set({ state: 'cancelled', reason: 'Discarded after restore' })
