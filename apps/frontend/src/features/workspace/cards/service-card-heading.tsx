@@ -1,4 +1,5 @@
 import { HostAddress } from '@/components/host-address';
+import { serviceIconTint } from '@/lib/icons';
 import { ServiceIcon } from '@/components/service-icon';
 import { ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@homora/ui/item';
 import { cn } from '@homora/ui/lib/utils';
@@ -29,6 +30,7 @@ export function ServiceTileHeading({
           className={cn(
             'size-10 rounded-md bg-secondary text-lg font-semibold',
             view.state === 'available' && !isBlocked && 'bg-primary/15 text-accent-text',
+            serviceIconTint(service.icon),
           )}
         >
           <ServiceIcon icon={service.icon} name={service.name} />

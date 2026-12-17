@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
-import { PAGE_NAME_MAX } from '@homora/shared';
+import { MAX_PAGES, PAGE_NAME_MAX } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@homora/ui/dialog';
 import { Input } from '@homora/ui/input';
@@ -49,6 +49,8 @@ export function PageCreateButton({ pages, onChanged, onCreated, variant = 'icon'
     setError('');
     setOpen(true);
   }
+
+  if (pages.length >= MAX_PAGES) return null;
 
   return (
     <>

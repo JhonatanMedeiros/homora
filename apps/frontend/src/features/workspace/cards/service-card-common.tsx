@@ -1,6 +1,7 @@
 import type { Service } from '@homora/shared';
 import { ItemMedia } from '@homora/ui/item';
 import { cn } from '@homora/ui/lib/utils';
+import { serviceIconTint } from '@/lib/icons';
 import { ServiceIcon } from '@/components/service-icon';
 import { t } from '@/i18n/index';
 import type { HostLabel, Impact } from '@/features/topology/hosts';
@@ -52,6 +53,7 @@ export function ServiceCardIcon({
         'rounded-md bg-secondary font-semibold',
         className,
         available && 'bg-primary/15 text-accent-text',
+        serviceIconTint(service.icon),
       )}
     >
       <ServiceIcon icon={service.icon} name={service.name} />

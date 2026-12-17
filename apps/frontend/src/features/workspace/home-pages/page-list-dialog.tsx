@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Check, Search } from 'lucide-react';
-import { MAX_PAGES } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { Input } from '@homora/ui/input';
 import { cn } from '@homora/ui/lib/utils';
@@ -112,7 +111,7 @@ export function PageListDialog({
             {t('pages.noMatch')}
           </p>
         )}
-        {onChanged && pages.length < MAX_PAGES && (
+        {onChanged && (
           <PageCreateButton
             variant="labeled"
             pages={pages}

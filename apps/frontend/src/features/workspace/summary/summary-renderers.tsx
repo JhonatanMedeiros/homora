@@ -53,6 +53,7 @@ export const summaryRenderers: Record<SummaryWidgetType, (drawing: Drawing) => S
   'summary-services': ({ health, openEntry }) => ({
     fit: true,
     title: t('summaryWidgets.services'),
+    rows: Math.max(2, 1 + Math.ceil(health.summary.windows.length / 12)),
     node: <ServiceWindows windows={health.summary.windows} onSelect={openEntry} />,
   }),
   'summary-figures': renderFigures,

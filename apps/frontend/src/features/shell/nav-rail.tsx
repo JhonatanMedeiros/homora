@@ -65,7 +65,7 @@ function HubButton({
       onClick={() => onNavigate(hub.target)}
       className={cn(
         'relative shrink-0 text-sidebar-foreground/72 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-        'aria-[current=page]:bg-primary/14 aria-[current=page]:font-semibold aria-[current=page]:text-accent-text',
+        'aria-[current=page]:bg-primary/20 aria-[current=page]:font-semibold aria-[current=page]:text-accent-text',
         collapsed
           ? 'size-10 justify-center [&_svg]:size-5'
           : 'h-9 w-full justify-start gap-2.5 px-2.5 font-medium [&_svg]:size-4.5',
