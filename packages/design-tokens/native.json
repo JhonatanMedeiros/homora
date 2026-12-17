@@ -1,8 +1,8 @@
 {
   "light": {
-    "background": "#f7f4f0",
+    "background": "#fbfaf7",
     "card": "#ffffff",
-    "border": "#dcd9d4",
+    "border": "#e4dfd7",
     "ink": "#1a1512",
     "muted": "#635c57",
     "ember": "#ed8725",
@@ -12,9 +12,9 @@
     "warn": "#8a5700"
   },
   "dark": {
-    "background": "#100e0c",
-    "card": "#191714",
-    "border": "#252220",
+    "background": "#0e0d0b",
+    "card": "#1c1916",
+    "border": "#35312c",
     "ink": "#f1eeea",
     "muted": "#a39d98",
     "ember": "#fb9f44",

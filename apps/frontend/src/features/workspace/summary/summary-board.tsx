@@ -38,6 +38,7 @@ export function SummaryBoard({ pageId, pages, groups, phone, content, openMonito
 
   return (
     <SummaryBoardView
+      pageName={pages.find((page) => page.id === pageId)?.name}
       pageId={pageId}
       phone={phone}
       content={content}

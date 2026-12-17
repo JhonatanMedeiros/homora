@@ -84,7 +84,7 @@ describe('contrast policy', () => {
   it('keeps every preset at 3:1 on the plain card', () => {
     for (const pair of Object.values(ACCENT_PRESETS)) {
       expect(contrastRatio(hexToRgb(pair.light), hexToRgb('#ffffff'))).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(hexToRgb(pair.dark), hexToRgb('#181513'))).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(hexToRgb(pair.dark), hexToRgb('#1c1916'))).toBeGreaterThanOrEqual(3);
     }
   });
 });

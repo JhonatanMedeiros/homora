@@ -1,5 +1,7 @@
 # Dashboard
 
+O cabeçalho do Resumo mostra o nome da página selecionada. Use **Mostrar ilustração da página** ao lado de **Personalizar** para ocultar ou restaurar a paisagem em todas as páginas neste navegador. Renomear ou mover uma página mantém a cor automática. As cores podem se repetir. A cor de destaque personalizada tem prioridade.
+
 O Homora tem três visões do seu homelab:
 
 | Visão          | Endereço       | Para que serve                                                              |

@@ -81,7 +81,7 @@ export function WeatherContent({
           <ConditionIcon
             condition={data.current.condition}
             isDay={data.current.isDay}
-            className="size-8 shrink-0 text-accent-text"
+            className="size-8 shrink-0"
           />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
@@ -173,11 +173,7 @@ export function WeatherContent({
                 className="flex min-w-0 flex-col items-center gap-1 rounded-md border bg-card/50 px-2 py-1.5 text-center"
               >
                 <span className="w-full truncate text-xs font-medium">{dayLabel}</span>
-                <ConditionIcon
-                  condition={day.condition}
-                  isDay={true}
-                  className="size-4 text-muted-foreground"
-                />
+                <ConditionIcon condition={day.condition} isDay={true} className="size-4" />
                 <span className="text-xs tabular-nums">
                   <span className="font-medium">{maxText}</span>{' '}
                   <span className="text-muted-foreground">{minText}</span>

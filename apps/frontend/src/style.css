@@ -53,7 +53,7 @@
   --border: var(--ap-border-light, var(--homora-border));
   --input: oklch(0.78 0.01 75);
   --ring: var(--ap-ring-light, oklch(0.62 0.16 55));
-  --sidebar: oklch(0.97 0.005 80);
+  --sidebar: oklch(0.952 0.01 78);
   --sidebar-foreground: oklch(0.2 0.01 60);
   --sidebar-primary: var(--ap-primary-light, var(--homora-ember));
   --sidebar-primary-foreground: var(--ap-primary-foreground-light, var(--homora-on-ember));
@@ -73,15 +73,15 @@
   --card-base: var(--ap-card-dark, var(--homora-card));
   --page-background: var(--ap-page-background-dark, none);
   --card-foreground: oklch(0.95 0.006 80);
-  --popover: var(--ap-card-dark, oklch(0.22 0.007 60));
+  --popover: var(--ap-card-dark, oklch(0.26 0.008 75));
   --popover-foreground: oklch(0.95 0.006 80);
   --primary: var(--ap-primary-dark, var(--homora-ember));
   --primary-foreground: var(--ap-primary-foreground-dark, var(--homora-on-ember));
-  --secondary: oklch(0.255 0.008 60);
+  --secondary: oklch(0.29 0.01 75);
   --secondary-foreground: oklch(0.95 0.006 80);
-  --muted: oklch(0.235 0.007 60);
+  --muted: oklch(0.28 0.009 75);
   --muted-foreground: var(--homora-muted);
-  --accent: oklch(0.27 0.01 60);
+  --accent: oklch(0.31 0.015 70);
   --accent-foreground: oklch(0.97 0.006 80);
   --accent-text: var(--ap-accent-text-dark, var(--homora-ember));
   --destructive: var(--homora-down);
@@ -98,13 +98,13 @@
   --border: var(--ap-border-dark, var(--homora-border));
   --input: oklch(0.4 0.008 60);
   --ring: var(--ap-ring-dark, var(--homora-ember));
-  --sidebar: oklch(0.185 0.006 60);
+  --sidebar: oklch(0.206 0.008 75);
   --sidebar-foreground: oklch(0.95 0.006 80);
   --sidebar-primary: var(--ap-primary-dark, var(--homora-ember));
   --sidebar-primary-foreground: var(--ap-primary-foreground-dark, var(--homora-on-ember));
-  --sidebar-accent: oklch(0.255 0.008 60);
+  --sidebar-accent: oklch(0.29 0.01 75);
   --sidebar-accent-foreground: oklch(0.97 0.006 80);
-  --sidebar-border: var(--ap-border-dark, oklch(0.245 0.006 60));
+  --sidebar-border: var(--ap-border-dark, oklch(0.29 0.009 75));
   --sidebar-ring: var(--ap-ring-dark, var(--homora-ember));
   color-scheme: dark;
 }
@@ -632,4 +632,38 @@
     *:not(:has([data-print-area]), [data-print-area], [data-print-area] *) {
     display: none !important;
   }
+}
+
+/* Page identity follows the saved accent when the user has chosen one. */
+[data-page-tone] {
+  --page-color: var(--ap-primary-light, var(--page-default, var(--homora-ember)));
+  --page-label: var(--ap-accent-text-light, var(--page-default));
+  --page-wall: color-mix(in srgb, var(--card-base), var(--page-color) 23%);
+  --page-shadow: color-mix(in srgb, var(--background), var(--page-color) 9%);
+  --page-roof: color-mix(in srgb, var(--background), var(--page-color) 48%);
+}
+.dark [data-page-tone] {
+  --page-label: var(--ap-accent-text-dark, var(--page-default));
+  --page-color: var(--ap-primary-dark, var(--page-default, var(--homora-ember)));
+}
+[data-page-tone='1'] {
+  --page-default: var(--info);
+}
+[data-page-tone='2'] {
+  --page-default: var(--link-violet);
+}
+[data-page-tone='3'] {
+  --page-default: var(--link-teal);
+}
+[data-page-tone='4'] {
+  --page-default: var(--link-pink);
+}
+[data-page-tone] {
+  --sidebar-primary: var(--page-color);
+}
+[data-page-tone]:not([data-page-tone='0']) {
+  --accent-text: var(--page-label);
+}
+.summary-landscape {
+  background-color: color-mix(in srgb, var(--card-base), var(--page-color) 16%);
 }

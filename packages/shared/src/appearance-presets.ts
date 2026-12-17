@@ -52,7 +52,7 @@ export const SURFACE_PRESETS: Record<
 > = {
   default: {
     light: { background: '#fbfaf7', card: '#ffffff' },
-    dark: { background: '#100e0c', card: '#181513' },
+    dark: { background: '#0e0d0b', card: '#1c1916' },
   },
   cool: {
     light: { background: '#f7f9fc', card: '#ffffff' },

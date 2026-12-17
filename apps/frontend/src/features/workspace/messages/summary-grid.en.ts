@@ -1,5 +1,6 @@
 /** The customizable Summary grid. */
 export const en = {
+  'summarygrid.landscape': 'Show page illustration',
   'summarygrid.customize': 'Customize',
   'summarygrid.done': 'Done',
   'summarygrid.cancel': 'Cancel',

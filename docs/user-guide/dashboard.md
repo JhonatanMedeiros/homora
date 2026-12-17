@@ -4,6 +4,8 @@ description: 'Navigation, the Home health summary, Services, Maintenance, pages,
 
 # The dashboard
 
+The Summary header shows the selected page name. Use **Show page illustration** beside **Customize** to hide or restore the skyline for all pages in this browser. Renaming or moving a page keeps its automatic color. Colors can repeat. A custom accent takes precedence.
+
 Homora has three views of your homelab:
 
 | View            | Address        | What it is for                                                              |

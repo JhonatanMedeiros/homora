@@ -1,6 +1,7 @@
 import type { en } from './summary-grid.en';
 
 export const ptBR: Record<keyof typeof en, string> = {
+  'summarygrid.landscape': 'Mostrar ilustração da página',
   'summarygrid.customize': 'Personalizar',
   'summarygrid.done': 'Concluir',
   'summarygrid.cancel': 'Cancelar',

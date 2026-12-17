@@ -81,3 +81,8 @@ export function usePages(enabled = true) {
 
   return { pages, loaded, loadFailed, reload, add, rename, remove, reorder };
 }
+
+/** Stable across page renames and moves. The five colors are defined in style.css. */
+export function pageTone(id: number) {
+  return (id - 1) % 5;
+}

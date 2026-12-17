@@ -8,14 +8,13 @@ import {
   type WheelEvent,
 } from 'react';
 import { List } from 'lucide-react';
-import { MAX_PAGES } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { ButtonGroup, ButtonGroupSeparator } from '@homora/ui/button-group';
 import { cn } from '@homora/ui/lib/utils';
 import { PageCreateButton } from './page-create-button';
 import { PageListDialog } from './page-list-dialog';
 import { PageTabMenu } from './page-tab-menu';
-import type { PageRow } from './use-pages';
+import { pageTone, type PageRow } from './use-pages';
 import { t } from '@/i18n';
 
 type Props = {
@@ -152,6 +151,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
               data-page-id={active && onChanged ? undefined : page.id}
               type="button"
               data-page-tab=""
+              data-page-tone={active ? pageTone(page.id) : undefined}
               variant="ghost"
               aria-current={active ? 'page' : undefined}
               title={index < 9 ? `${page.name} (${index + 1})` : page.name}
@@ -171,7 +171,12 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
 
           if (active && onChanged) {
             return (
-              <ButtonGroup key={page.id} data-page-id={page.id} className="shrink-0">
+              <ButtonGroup
+                data-page-tone={pageTone(page.id)}
+                key={page.id}
+                data-page-id={page.id}
+                className="shrink-0"
+              >
                 {tabButton}
                 <ButtonGroupSeparator className="bg-sidebar-primary/25" />
                 <PageTabMenu
@@ -187,9 +192,7 @@ export function PageTabs({ pages, activeId, onSelect, counts, onChanged, menu }:
           return tabButton;
         })}
       </nav>
-      {onChanged && pages.length < MAX_PAGES && (
-        <PageCreateButton pages={pages} onChanged={onChanged} onCreated={onSelect} />
-      )}
+      {onChanged && <PageCreateButton pages={pages} onChanged={onChanged} onCreated={onSelect} />}
       {pages.length > 1 && (
         <>
           <Button

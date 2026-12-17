@@ -2,9 +2,9 @@
 name: Homora
 description: Self-hosted homelab dashboard as a house at night. Warm dark neutrals, one ember accent, and a lit window for every service that is up.
 colors:
-  background-dark: 'oklch(0.165 0.006 60)'
-  card-dark: 'oklch(0.205 0.006 60)'
-  border-dark: 'oklch(0.255 0.006 60)'
+  background-dark: 'oklch(0.16 0.004 65)'
+  card-dark: 'oklch(0.215 0.008 70)'
+  border-dark: 'oklch(0.315 0.011 73)'
   ink-dark: 'oklch(0.95 0.006 80)'
   muted-ink-dark: 'oklch(0.7 0.01 70)'
   ember-dark: 'oklch(0.78 0.15 62)'
@@ -12,9 +12,9 @@ colors:
   warning-dark: 'oklch(0.85 0.15 95)'
   info-dark: 'oklch(0.76 0.11 245)'
   down-dark: 'oklch(0.7 0.19 25)'
-  background-light: 'oklch(0.968 0.006 78)'
+  background-light: 'oklch(0.985 0.004 85)'
   card-light: 'oklch(1 0 0)'
-  border-light: 'oklch(0.885 0.007 78)'
+  border-light: 'oklch(0.906 0.012 78)'
   ink-light: 'oklch(0.2 0.01 60)'
   muted-ink-light: 'oklch(0.48 0.012 65)'
   ember-light: 'oklch(0.72 0.16 58)'
@@ -101,7 +101,7 @@ Dark is the intended default; light is a complete, supported theme. Shared color
 ### Named Rules
 
 **The Status-Needs-Words Rule.** The light is never alone: it always sits next to text.
-**The One-Accent Rule.** Ember is the only brand hue. Do not add a second accent; green and red mean status only.
+**The One-Accent Rule.** Ember is the only brand hue. Do not add a second accent; green and red mean status only. Built-in logos may have a subtle matching background confined to the icon. Weather symbols and chart series may use data colors. Keep missing samples empty.
 
 ## Typography
 
@@ -126,6 +126,8 @@ account menu. **Ctrl or Cmd K** opens the command palette (`CommandPalette`). A 
 stop.
 
 ### Home and Services
+
+The Summary header and active page tab share a page color. A configured accent takes precedence over the rotating palette. The optional skyline is decorative and independent of monitoring data. Its windows never encode service health.
 
 **The Home opens with health; the cards are one click away.** The Summary (`/`) is a grid of widgets (`SummaryBoard`).
 Twelve are its own (`summaryOnly` definitions, drawn by the application from the services and their health in

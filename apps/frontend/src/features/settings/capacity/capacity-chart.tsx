@@ -39,7 +39,7 @@ function CapacityPlot({ runs, policy, max }: { runs: string[][]; policy: Policy;
       aria-label={t('capacitySettings.chartLabel')}
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className="h-32 w-full overflow-visible text-accent-text"
+      className="h-32 w-full overflow-visible text-info"
     >
       {policy &&
         [policy.attention, policy.critical].map((threshold) => (
@@ -50,7 +50,8 @@ function CapacityPlot({ runs, policy, max }: { runs: string[][]; policy: Policy;
             y1={100 - (threshold / max) * 100}
             y2={100 - (threshold / max) * 100}
             stroke="currentColor"
-            strokeOpacity="0.5"
+            className={threshold === policy.critical ? 'text-destructive' : 'text-warning'}
+            strokeOpacity="0.85"
             strokeDasharray="2 2"
             vectorEffect="non-scaling-stroke"
           />

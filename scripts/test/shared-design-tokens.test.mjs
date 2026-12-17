@@ -27,6 +27,6 @@ test('native palettes expose every shared semantic color', () => {
 test('OKLCH conversion keeps known neutral and saturated colors', () => {
   const { nativeLight, nativeDark } = require('../../packages/design-tokens/index.cjs');
   assert.equal(nativeLight.card, '#ffffff');
-  assert.equal(nativeDark.background, '#100e0c');
+  assert.equal(nativeDark.background, '#0e0d0b');
   assert.equal(nativeDark.ok, '#56d089');
 });

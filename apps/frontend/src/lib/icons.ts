@@ -246,3 +246,38 @@ export function iconKind(
   if (/^https?:\/\//i.test(value)) return 'image';
   return 'text';
 }
+
+const brandTints = new Map<string, string>();
+for (const [tint, names] of Object.entries({
+  'bg-info/14': [
+    'nextcloud',
+    'docker',
+    'home-assistant',
+    'bitwarden',
+    'kubernetes',
+    'portainer',
+    'sonarr',
+    'syncthing',
+    'postgresql',
+    'traefik',
+  ],
+  'bg-link-violet/14': ['jellyfin', 'jellyseerr', 'overseerr'],
+  'bg-link-pink/14': ['immich', 'pi-hole', 'redis', 'n8n', 'node-red'],
+  'bg-link-teal/14': ['adguard-home', 'gitea', 'nginx', 'emby', 'mongodb', 'uptime-kuma'],
+  'bg-primary/15': [
+    'plex',
+    'radarr',
+    'grafana',
+    'proxmox',
+    'audiobookshelf',
+    'gitlab',
+    'prometheus',
+    'cloudflare',
+  ],
+})) {
+  for (const name of names) brandTints.set(`brand:${name}`, tint);
+}
+
+export function serviceIconTint(icon?: string) {
+  return icon && brandTints.get(icon);
+}
