@@ -172,7 +172,7 @@ export function LatencyCard({
                   <span className="relative h-2 rounded-full bg-muted">
                     <span
                       className={cn(
-                        'absolute inset-y-0 left-0 rounded-full',
+                        'motion-bar-fill absolute inset-y-0 left-0 rounded-full',
                         slow ? 'bg-warning' : 'bg-link-teal',
                       )}
                       style={{ width: `${(row.latency / scale) * 100}%` }}

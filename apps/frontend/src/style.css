@@ -348,14 +348,6 @@
     animation: status-change 480ms var(--ease-out-expo) both;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='reduced'])
-      [data-slot='status-light'][data-state='unavailable']
-      .status-light-dot {
-      animation: status-down-pulse 2.6s ease-in-out infinite;
-    }
-  }
-
   .organize-surface {
     transition:
       background-color 160ms ease,
@@ -536,16 +528,6 @@
   to {
     height: 0;
     opacity: 0;
-  }
-}
-
-@keyframes status-down-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--destructive) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 5px transparent;
   }
 }
 

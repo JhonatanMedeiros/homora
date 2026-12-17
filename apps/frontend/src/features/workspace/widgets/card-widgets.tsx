@@ -53,7 +53,13 @@ export function CardWidgets({
                             : 'min-w-0 truncate font-mono text-sm font-medium tabular-nums'
                         }
                       >
-                        {stat.value}
+                        {layout === 'page' ? (
+                          <span key={stat.value} className="motion-feedback">
+                            {stat.value}
+                          </span>
+                        ) : (
+                          stat.value
+                        )}
                         {layout === 'page' && stat.id && (
                           <UsageBar metric={stat.id} value={stat.value} />
                         )}
@@ -95,7 +101,10 @@ function UsageBar({ metric, value }: { metric: keyof typeof barColor; value: str
   if (!/^\d+(?:\.\d+)?%$/.test(value) || Number.parseFloat(value) > 100) return null;
   return (
     <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
-      <span className={`block h-full rounded-full ${barColor[metric]}`} style={{ width: value }} />
+      <span
+        className={`motion-bar-fill block h-full rounded-full ${barColor[metric]}`}
+        style={{ width: value }}
+      />
     </span>
   );
 }

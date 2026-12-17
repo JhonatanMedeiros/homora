@@ -146,7 +146,7 @@ export function PageWidgetCard({
         dropHere();
       }}
       className={cn(
-        'group relative flex min-w-0 flex-col gap-3 rounded-md border bg-card p-3',
+        'group motion-card relative flex min-w-0 flex-col gap-3 rounded-md border bg-card p-3 hover:border-primary/40 focus-within:border-primary/50',
         layout === 'strip' && item.size === 'wide' && 'sm:col-span-2',
         current.length > 1 && 'cursor-grab active:cursor-grabbing pointer-coarse:cursor-default',
         dragId === item.id && 'border-dashed opacity-40',

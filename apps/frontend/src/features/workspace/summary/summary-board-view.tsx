@@ -92,7 +92,7 @@ export function SummaryBoardView({
   const cannotEdit = store.failed || widgets.loadFailed;
 
   return (
-    <div data-summary-tone={tone} className="flex min-w-0 flex-col gap-3">
+    <div data-summary-tone={tone} className="motion-group flex min-w-0 flex-col gap-3">
       {draft ? (
         <SummaryToolbar
           phone={phone}
