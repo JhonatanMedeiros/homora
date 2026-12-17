@@ -93,4 +93,7 @@ export const en = {
   'card.options': 'Options for {name}',
   'card.moveTop': 'Move to top',
   'card.moveToGroup': 'Move to group',
+  'card.menu.open': 'Open',
+  'card.menu.copy': 'Copy address',
+  'card.menu.details': 'See details',
 } as const;

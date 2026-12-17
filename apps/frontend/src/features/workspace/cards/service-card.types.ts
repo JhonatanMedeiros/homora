@@ -48,6 +48,9 @@ export type ServiceCardProps = {
   onDetails?: () => void;
   /** Opens the edit form (used by the failure details). */
   onEdit: () => void;
+  /** Groups the card can move to, for its context menu. */
+  otherGroups?: string[];
+  onMoveToGroup?: (group: string) => void;
 };
 
 export type ServiceCardLayoutProps = ServiceCardProps & { view: StatusView };

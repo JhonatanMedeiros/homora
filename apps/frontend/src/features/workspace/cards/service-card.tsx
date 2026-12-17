@@ -3,6 +3,8 @@ import { ServiceCardCompact } from '@/features/workspace/cards/service-card-comp
 import { ServiceCardStatusCell } from '@/features/workspace/cards/service-card-status';
 import { ServiceCardList } from '@/features/workspace/cards/service-card-list';
 import { ServiceCardTile } from '@/features/workspace/cards/service-card-tile';
+import { ServiceCardMenu } from '@/features/workspace/cards/service-card-menu';
+import { SERVICE_CARD_LI } from '@/features/workspace/cards/service-card-utils';
 import type { ServiceCardProps } from '@/features/workspace/cards/service-card.types';
 
 /** A service in compact, list, card or status grid view; each layout owns its own markup and interaction state. */
@@ -14,7 +16,25 @@ export function ServiceCard(props: ServiceCardProps) {
     maintenanceUntil: props.maintenanceUntil,
   });
   const layoutProps = { ...props, view };
-  if (props.grid) return <ServiceCardStatusCell {...layoutProps} />;
-  if (props.compact && !props.list) return <ServiceCardCompact {...layoutProps} />;
-  return props.list ? <ServiceCardList {...layoutProps} /> : <ServiceCardTile {...layoutProps} />;
+  return (
+    <ServiceCardMenu
+      service={props.service}
+      onDetails={props.onDetails}
+      onEdit={props.onEdit}
+      otherGroups={props.otherGroups}
+      onMoveToGroup={props.onMoveToGroup}
+    >
+      <li id={`service-${props.service.id}`} className={SERVICE_CARD_LI}>
+        {props.grid ? (
+          <ServiceCardStatusCell {...layoutProps} />
+        ) : props.compact && !props.list ? (
+          <ServiceCardCompact {...layoutProps} />
+        ) : props.list ? (
+          <ServiceCardList {...layoutProps} />
+        ) : (
+          <ServiceCardTile {...layoutProps} />
+        )}
+      </li>
+    </ServiceCardMenu>
+  );
 }

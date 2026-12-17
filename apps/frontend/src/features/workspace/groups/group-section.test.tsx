@@ -141,3 +141,36 @@ it('packs compact tiles tighter than cards', () => {
   );
   expect(container.querySelector('ul')?.className).toContain('gap-2');
 });
+
+it('opens a menu on right click on the heading, with rename and remove for registered groups', async () => {
+  const onMove = vi.fn<() => void>();
+  const onRename = vi.fn<() => void>();
+  const onRemove = vi.fn<() => void>();
+  render(
+    <GroupSection {...base} canRemove onMove={onMove} onRename={onRename} onRemove={onRemove}>
+      <li>a</li>
+    </GroupSection>,
+  );
+  const heading = screen.getByRole('heading', { name: /Infra/ });
+  fireEvent.contextMenu(heading);
+  fireEvent.click(await screen.findByRole('menuitem', { name: /para baixo/ }));
+  expect(onMove).toHaveBeenCalledWith(1);
+  fireEvent.contextMenu(heading);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Renomear' }));
+  expect(onRename).toHaveBeenCalledOnce();
+  fireEvent.contextMenu(heading);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
+  expect(onRemove).toHaveBeenCalledOnce();
+});
+
+it('keeps rename and remove out of the heading menu for a group that is not registered', async () => {
+  render(
+    <GroupSection {...base} canEdit={false}>
+      <li>a</li>
+    </GroupSection>,
+  );
+  fireEvent.contextMenu(screen.getByRole('heading', { name: /Infra/ }));
+  await screen.findAllByRole('menuitem');
+  expect(screen.queryByRole('menuitem', { name: 'Renomear' })).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: 'Remover' })).toBeNull();
+});
