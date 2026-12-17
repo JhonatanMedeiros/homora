@@ -380,6 +380,13 @@ services and groups.
 
 Everything you can do by dragging also works with buttons and menus.
 
+### Shortcuts with right click
+
+Right click a service card (long press on a touch screen, or the context menu key) to open it, copy its address, see its
+details, edit it or move it to another group. Right click a group name to move it up or down, and, for a group you
+created, to rename it or remove it (removal is offered only while the group is empty). Each shortcut is also available
+elsewhere in the page, so nothing depends on the right click.
+
 ## Widgets on the dashboard
 
 **Page widgets** (a clock, monitoring summaries, live readings from an integration) belong to a page and appear on its

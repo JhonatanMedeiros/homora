@@ -95,4 +95,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'card.options': 'Opções de {name}',
   'card.moveTop': 'Mover para o topo',
   'card.moveToGroup': 'Mover para o grupo',
+  'card.menu.open': 'Abrir',
+  'card.menu.copy': 'Copiar endereço',
+  'card.menu.details': 'Ver detalhes',
 };
