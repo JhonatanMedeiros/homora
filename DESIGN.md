@@ -116,7 +116,7 @@ Heartbeats, Maintenance, Activity, Knowledge), Infrastructure (Integrations, Inv
 the theme toggle and the account menu at its end. Every sidebar hub owns a disjoint set of routes so switching top tabs
 never jumps between sidebar items: the header shows section links (`SectionTabs`, links with `aria-current`) only for
 multi-section hubs (Monitoring and Infrastructure) and a clean breadcrumb (`Homora / <Section>`) for single-screen hubs
-(Home, Services, Agents, Tools, Settings, Account), followed by the command palette, the status pill, the alerts and New
+(Home, Services, Agents, Tools, Settings, Account), with the command palette centered in the bar and the status pill, the alerts and New
 service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages
 have their own bar below it only when more than one page exists. Management pages share one canonical underline tab strip (`UnderlineTabs`), one-line summary ledger (`SummaryStrip`) and grouped filter menu (`FilterMenu` with searchable collapsible groups and removable active chips). On phones the floating bottom bar (`MobileTabs` over
 `FloatingNav`: a 60px capsule inset 14px from the edges, separated by a 1px line, no shadow, with a fade behind it; only

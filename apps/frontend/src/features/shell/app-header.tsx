@@ -52,7 +52,8 @@ export function AppHeader({
             className="size-11 justify-center"
           />
         )}
-        <div className="flex min-w-0 flex-1 items-center gap-4 max-md:hidden">
+        {/* Below lg the label stays compact and the search sits with the actions. From lg, this side and the action side both grow so the search field is centered. */}
+        <div className="flex min-w-0 items-center gap-4 max-md:hidden lg:flex-1">
           {hubSections ? (
             <SectionTabs
               active={tab}
@@ -75,14 +76,14 @@ export function AppHeader({
             </nav>
           )}
         </div>
-        <span className="mr-auto md:hidden" />
+        <span className="mr-auto lg:hidden" />
         <Button
           type="button"
           variant="outline"
           aria-label={t('palette.button')}
           aria-keyshortcuts="Control+K Meta+K"
           onClick={onOpenPalette}
-          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-36 lg:px-2.5 xl:w-40"
+          className="cursor-pointer justify-start gap-2 border-sidebar-border bg-sidebar-accent/40 font-normal text-sidebar-foreground/65 shadow-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-lg:size-11 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:h-9 lg:w-64 lg:shrink-0 lg:px-2.5 xl:w-80"
         >
           <Search aria-hidden="true" className="size-4 shrink-0 max-lg:size-5" />
           <span className="truncate text-sm max-lg:sr-only">{t('palette.trigger')}</span>
@@ -90,23 +91,25 @@ export function AppHeader({
             Ctrl K
           </Kbd>
         </Button>
-        {alerts && <RunningNowPill onNavigate={onNavigate} />}
-        <HeaderStatusSlot />
-        {alerts}
-        {mobile ? (
-          account
-        ) : (
-          <Button
-            type="button"
-            variant={primaryNewService ? 'default' : 'outline'}
-            size="sm"
-            onClick={onNewService}
-            className="h-9 max-lg:size-10 max-lg:p-0"
-          >
-            <Plus aria-hidden="true" />
-            <span className="max-lg:sr-only">{t('nav.newService')}</span>
-          </Button>
-        )}
+        <div className="flex items-center gap-1 sm:gap-2 lg:flex-1 lg:justify-end">
+          {alerts && <RunningNowPill onNavigate={onNavigate} />}
+          <HeaderStatusSlot />
+          {alerts}
+          {mobile ? (
+            account
+          ) : (
+            <Button
+              type="button"
+              variant={primaryNewService ? 'default' : 'outline'}
+              size="sm"
+              onClick={onNewService}
+              className="h-9 max-lg:size-10 max-lg:p-0"
+            >
+              <Plus aria-hidden="true" />
+              <span className="max-lg:sr-only">{t('nav.newService')}</span>
+            </Button>
+          )}
+        </div>
       </div>
       {showMobileSubTabs && hubSections && (
         <div className="border-t border-sidebar-border/60 px-3 py-1">
