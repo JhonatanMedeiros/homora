@@ -22,6 +22,8 @@ de cada ícone aparece ao apontar ou focar. O cabeçalho traz **Resumo**, **Serv
 
 ## O Resumo
 
+Quando nada precisa de atenção, a confirmação compacta mostra a verificação mais recente entre os itens do widget, se disponível. Outros itens podem ter sido verificados antes.
+
 Em telas largas, widgets com rolagem liberam as linhas que não usam. **Personalizar** mostra os tamanhos salvos. Se o conteúdo crescer além desse espaço, o widget permite rolagem.
 
 O Resumo é uma grade de widgets. Todos podem ser movidos, redimensionados, removidos e adicionados de novo. Cada página

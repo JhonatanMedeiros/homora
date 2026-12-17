@@ -2,6 +2,7 @@
 export const en = {
   'homeview.attention': 'Needs attention',
   'homeview.attention.none': 'Nothing needs attention',
+  'homeview.attention.latest': 'Latest check: {time}',
   'homeview.attention.noneHint': 'No monitored service is offline or slow.',
   'homeview.attention.uncertain': 'Nothing is reported offline',
   'homeview.attention.slow': 'Slow right now',

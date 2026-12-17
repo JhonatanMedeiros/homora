@@ -142,13 +142,16 @@ it('says calmly that nothing needs attention when everything answers', async () 
   show(
     dataWith({
       statuses: {
-        1: { status: 'available', latencyMs: 10 },
-        2: { status: 'available', latencyMs: 10 },
+        1: { status: 'available', latencyMs: 10, lastAttempt: '2026-01-03T01:00:00Z' },
+        2: { status: 'available', latencyMs: 10, lastAttempt: '2026-01-03T02:00:00Z' },
         3: { status: 'available', latencyMs: 10 },
       },
     }),
   );
   expect(await screen.findByText('Nothing needs attention')).toBeTruthy();
+  expect(screen.getByText(/Latest check:/).getAttribute('datetime')).toBe(
+    '2026-01-03T02:00:00.000Z',
+  );
 });
 
 it('does not claim all is well when statuses are unknown or stale', async () => {

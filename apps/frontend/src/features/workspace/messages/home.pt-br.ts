@@ -3,6 +3,7 @@ import type { en } from './home.en';
 export const ptBR: Record<keyof typeof en, string> = {
   'homeview.attention': 'Precisa de atenção',
   'homeview.attention.none': 'Nada precisa de atenção',
+  'homeview.attention.latest': 'Verificação mais recente: {time}',
   'homeview.attention.noneHint': 'Nenhum serviço monitorado está fora do ar ou lento.',
   'homeview.attention.uncertain': 'Nada aparece como fora do ar',
   'homeview.attention.slow': 'Lentos agora',
