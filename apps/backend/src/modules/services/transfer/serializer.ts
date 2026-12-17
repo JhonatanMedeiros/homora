@@ -24,16 +24,18 @@ function versionFor({ inventory, runbooks }: ExportedSettings, services: Service
  * Appearance and custom CSS are included when given; the background picture is not (it is part of
  * the database backup, see `pnpm backup`).
  */
-export function serializeConfiguration(
+export type SerializeSettings = ExportedSettings & {
+  pages?: string[];
+  widgets?: PortableWidget[];
+  summaryLayouts?: PortableSummaryLayout[];
+};
+
+/** The file's content before it is written as YAML or JSON, so a copy can be reviewed first. */
+export function buildConfigurationDocument(
   groups: { name: string; columns?: number | null; page?: string }[],
   services: Service[],
-  format: 'yaml' | 'json',
-  settings: ExportedSettings & {
-    pages?: string[];
-    widgets?: PortableWidget[];
-    summaryLayouts?: PortableSummaryLayout[];
-  } = {},
-): string {
+  settings: SerializeSettings = {},
+) {
   const names = [...new Set([...groups.map((g) => g.name), ...services.map((s) => s.category)])];
   const document = {
     version: versionFor(settings, services),
@@ -93,5 +95,20 @@ export function serializeConfiguration(
     ...(settings.runbooks?.length ? { runbooks: settings.runbooks } : {}),
     ...(settings.inventory ? { inventory: settings.inventory } : {}),
   };
+  return document;
+}
+
+export type ConfigurationDocument = ReturnType<typeof buildConfigurationDocument>;
+
+export function renderConfiguration(document: object, format: 'yaml' | 'json'): string {
   return format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringify(document);
+}
+
+export function serializeConfiguration(
+  groups: { name: string; columns?: number | null; page?: string }[],
+  services: Service[],
+  format: 'yaml' | 'json',
+  settings: SerializeSettings = {},
+): string {
+  return renderConfiguration(buildConfigurationDocument(groups, services, settings), format);
 }

@@ -28,6 +28,25 @@ In **Settings**, download your groups, cards and their order as YAML or JSON (`G
 - Extra addresses (Links) are exported with their type name and color, and pinned favorites as `pinned: true`. Older
   files still import.
 
+### Share a reviewed copy
+
+The file above is a **private** copy: it keeps addresses exactly as stored. To hand a configuration to someone else, use
+**Share a reviewed copy** in the same settings page (`GET /api/config/export?share=true`). It is a separate flow: it
+shows what it will remove, you review it, and only then can you download it. Your own configuration and your private
+export are never changed, and nothing leaves the machine until you download.
+
+- **Always removed:** sign-in details (`user:password@`), query strings and fragments in card addresses, check
+  addresses, extra links and icon addresses, and the connection names of widgets. Runbooks and the physical inventory
+  never go in a shared copy, even if you ask for them.
+- **Your choice:** hide the host and port of private and local addresses (replaced by `local-host.invalid`; this
+  breaks the link, so it is off by default), remove card descriptions, and leave out page widgets with their Summary
+  arrangements, the custom CSS, or the capacity and heartbeat entries.
+- **The review** counts what was removed and lists each address that changed, with what changed, because those links
+  may stop working as they did (a removed query string often carries a token or a view the link needs).
+- **What it does not do:** it removes the fields it knows about. It does not detect secrets typed into names,
+  descriptions, widget settings or other free text, so read the file before sharing it. The file keeps the same format
+  and imports like any other.
+
 ### Runbooks
 
 Runbooks are left out unless you turn on **Include runbooks** (`?runbooks=true`). Such a file carries the current text of
@@ -129,6 +148,50 @@ are preserved. No notification, capacity alerts included, is sent while the paus
 channel tests and external alert delivery do not run. Backup files produced by the current `pnpm backup` record their
 creation time; older or externally produced backups may have an unknown date. Use your own backup records in that case.
 Do a test restore before relying on a backup.
+
+### Rehearse a restore
+
+Before replacing anything, check a backup copy. From the command line, with the keys beside the copy:
+
+```bash
+pnpm restore:rehearse backups/homora.sqlite
+docker compose exec backend node scripts/restore-rehearsal.mjs /app/data/backup.sqlite
+```
+
+In **Settings → Import, export and backup**, **Rehearse a restore** lists the backup copies kept in the same folder as
+the database (`*.sqlite`, `*.sqlite3` or `*.db`, other than the database itself) and runs the same check. The screen
+never takes a path: it only opens a copy it listed.
+
+The check works on a private temporary copy that is deleted afterwards. It starts no integration, monitor or worker,
+sends nothing, creates no key, does not write next to the original and prints no secret value. For each component it
+says **OK**, **Warning**, **Missing** or **Incompatible**:
+
+| Component      | What it checks                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| File           | The copy exists and can be read.                                                                             |
+| Integrity      | SQLite's own integrity check passes.                                                                         |
+| Migrations     | Current, older (it will be upgraded when Homora starts), or written by a newer version, which cannot open.   |
+| Encryption key | The key file beside the copy opens a sample of the sealed values. Missing and different keys are told apart. |
+| Session secret | Present or set in the environment when an account exists.                                                    |
+| Pictures       | Every stored wallpaper or icon has its file in `<database>.assets/`.                                         |
+| Pending alerts | Pending deliveries and follow-ups by type, and a warning when any is more than a day old.                    |
+
+The command exits with 0 when the copy can be restored (with or without warnings), 1 when a component is missing or
+incompatible, and 2 for a wrong command. A rehearsal is not a restore: it does not prove the copy matches your latest
+data, and it tests only a sample of sealed values.
+
+### Simulate a migration
+
+**Backup** also lets you see what importing this installation into another one would do, before touching it. Choose
+**Simulate into an empty destination**, or upload an export file of the destination to compare against it. Homora never
+contacts the other installation, and nothing is written to either side.
+
+The result uses the same planning as the import preview and shows how each item would end: **preserved**,
+**deliberately omitted** (already at the destination) or **waiting for a choice** (a private address that needs your
+consent, or a page that does not fit under the page limit). It also shows the counts here, there now and there
+afterwards, what already exists at the destination, widgets that name a connection (which you link again there), the size
+of the request and what a portable file never carries: credentials, integration connections, TLS exceptions, background
+pictures, history and accounts.
 
 ### With Docker Compose
 

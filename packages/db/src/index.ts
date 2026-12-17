@@ -40,6 +40,40 @@ export class MigrationHistoryError extends Error {
   }
 }
 
+/**
+ * Where a database's recorded history stands against this build, without writing anything:
+ * `current`, `upgradable` (an older database the migrator would bring forward), `ahead` (written by
+ * a newer build, which this one cannot open), `diverged` or `empty` (never migrated).
+ */
+export function inspectMigrationHistory(sqlite: DatabaseSync) {
+  const migrations = readMigrationFiles({
+    migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)),
+  });
+  const table = sqlite
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
+    .get();
+  const applied = table
+    ? (sqlite
+        .prepare('SELECT hash, created_at FROM __drizzle_migrations ORDER BY created_at')
+        .all() as { hash: string; created_at: number }[])
+    : [];
+  const divergedAt = applied.findIndex(
+    (row, i) =>
+      row.hash !== migrations[i]?.hash || Number(row.created_at) !== migrations[i]?.folderMillis,
+  );
+  const state =
+    applied.length === 0
+      ? ('empty' as const)
+      : divergedAt !== -1 && divergedAt < migrations.length
+        ? ('diverged' as const)
+        : applied.length > migrations.length
+          ? ('ahead' as const)
+          : applied.length < migrations.length
+            ? ('upgradable' as const)
+            : ('current' as const);
+  return { state, known: migrations.length, recorded: applied.length };
+}
+
 const foreignKeyViolations = (sqlite: DatabaseSync) =>
   sqlite.prepare('PRAGMA foreign_key_check').all().length;
 

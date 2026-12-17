@@ -81,7 +81,56 @@ export const alertRoutingSimulationSchema = z
   })
   .strict();
 
+const comparedDecision = z.object({
+  ruleId: z.number().int().positive().nullable(),
+  channelIds: z.array(z.number().int().positive()),
+  discarded: z.boolean(),
+});
+/** What a draft of the rules would change over the recent local events; nothing is sent or saved. */
+export const alertRuleComparisonSchema = z
+  .object({
+    sample: z.object({
+      size: z.number().int().nonnegative(),
+      from: z.number().nullable(),
+      to: z.number().nullable(),
+      sufficient: z.boolean(),
+      minimum: z.number().int().positive(),
+    }),
+    changed: z.number().int().nonnegative(),
+    movedChannel: z.number().int().nonnegative(),
+    newlySuppressed: z.number().int().nonnegative(),
+    noLongerSuppressed: z.number().int().nonnegative(),
+    groupingChanged: z.number().int().nonnegative(),
+    silenced: z.number().int().nonnegative(),
+    channels: z.array(
+      z.object({
+        id: z.number().int().positive(),
+        label: z.string(),
+        gained: z.number().int().nonnegative(),
+        lost: z.number().int().nonnegative(),
+      }),
+    ),
+    examples: z.array(
+      z.object({
+        eventType: z.string(),
+        severity: z.enum(['info', 'warning', 'critical']),
+        monitorId: z.number().int().positive().nullable(),
+        before: comparedDecision,
+        after: comparedDecision,
+      }),
+    ),
+  })
+  .strict();
+export type AlertRuleComparison = z.output<typeof alertRuleComparisonSchema>;
+
 export const alertRouting = {
+  compare: defineRoute({
+    method: 'POST',
+    path: '/api/alerts/rules/compare',
+    access: 'session',
+    body: z.object({ rules: z.array(alertRoutingRuleSchema).max(50) }).strict(),
+    response: alertRuleComparisonSchema,
+  }),
   simulate: defineRoute({
     method: 'POST',
     path: '/api/alerts/rules/simulate',

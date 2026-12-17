@@ -3,6 +3,7 @@ import { Button } from '@homora/ui/button';
 import { maintenance } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n/index';
 import { api } from '@/lib/api-client';
+import { MaintenanceFollowed } from './maintenance-followed';
 
 type Summary = {
   state: 'pending' | 'insufficient' | 'available' | 'unavailable';
@@ -86,6 +87,7 @@ export function MaintenanceSummary({
           <p className="text-xs text-muted-foreground">{t('maintenanceReview.summaryLimit')}</p>
         </>
       )}
+      <MaintenanceFollowed serviceId={serviceId} windowId={windowId} />
     </div>
   );
 }

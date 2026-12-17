@@ -24,6 +24,22 @@ atual e tem no máximo duas vezes o intervalo de verificação. Caso contrário,
 A observação não comprova recuperação, causa nem o estado dos serviços dependentes. Uma leitura pode
 ficar desatualizada e deve ser atualizada; janelas recentes são retidas por até 30 dias.
 
+**Acompanhar dependentes** (abaixo da mesma janela) lista os serviços que você cadastrou como dependentes do monitor,
+como hipótese: dependentes não cadastrados não aparecem. Cada linha mostra a última leitura anterior à janela (a linha
+de base), a primeira medição depois do fim e um estado: aguardando a primeira verificação, disponível de novo, ainda
+com falha ou sem leitura até agora. Uma leitura anterior ao fim da janela nunca confirma recuperação, e leituras de
+manutenção ou de destino bloqueado não são medições. O estado é calculado a partir do histórico guardado, então é o
+mesmo depois de recarregar a página. Limita-se a 50 serviços e ao histórico retido (até 30 dias).
+
+### Por que este estado?
+
+A página de um serviço tem o painel **Por que este estado?**. Ele separa o endereço que o card abre do endereço que
+de fato é verificado, diz quem mede (este Homora ou um agente remoto pelo nome), a idade da última leitura e o
+intervalo de verificação, e dá uma causa: em dia, sem endereço, destino bloqueado pela política de rede, em
+manutenção, leitura antiga, agente remoto atrasado ou ainda não verificado. Usa a mesma regra da revisão de cobertura
+em Atividade, então as duas nunca divergem, e funciona para um serviço local sem integração nem agente. Os endereços
+aparecem sem credenciais, parâmetros de consulta ou fragmentos.
+
 Um relatório de agente remoto recebido durante uma janela não é uma amostra válida do serviço, mesmo que ainda esteja recente depois do fim da janela (ou após um reinício): ele não abre nem encerra incidente. Vale o primeiro relatório recebido depois da janela.
 
 ## Avaliar impacto potencial das dependências

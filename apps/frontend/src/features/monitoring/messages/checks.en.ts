@@ -92,6 +92,22 @@ export const en = {
   'maintenanceReview.summaryLimit':
     'A single observation does not establish recovery, cause or the state of other services.',
   'maintenanceReview.summaryError': 'Could not load the observation summary.',
+  'maintenanceFollowed.open': 'Follow dependent services',
+  'maintenanceFollowed.hypothesis':
+    'Hypothesis from the dependency links you recorded: it does not prove impact or cause, and unrecorded dependents are not listed.',
+  'maintenanceFollowed.empty': 'No dependent services are recorded for this monitor.',
+  'maintenanceFollowed.error': 'Could not load the dependent services.',
+  'maintenanceFollowed.truncated': 'Only the first 50 dependents are shown.',
+  'maintenanceFollowed.state.waiting': 'Waiting for the first check after the window',
+  'maintenanceFollowed.state.recovered': 'Available again in the first check after the window',
+  'maintenanceFollowed.state.failing': 'Still failing in the first check after the window',
+  'maintenanceFollowed.state.no-reading': 'No reading after the window yet',
+  'maintenanceFollowed.status.available': 'available',
+  'maintenanceFollowed.status.unavailable': 'unavailable',
+  'maintenanceFollowed.baseline': 'Before the window: {status} at {time}',
+  'maintenanceFollowed.noBaseline': 'Before the window: no reading kept',
+  'maintenanceFollowed.first': 'First reading after: {status} at {time}',
+  'maintenanceFollowed.dueBy': 'Expected by {time}',
   'maint.hint':
     'During a window the service shows as in maintenance, is not checked, does not count towards uptime and sends no alert.',
   'maint.schedule': 'Schedule maintenance',

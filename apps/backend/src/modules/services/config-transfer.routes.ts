@@ -7,7 +7,15 @@ import { errorBody, registerRoute } from '../../core/http/index.js';
 import type { createServiceMonitor } from '../monitoring/index.js';
 import type { createCapacityTransfer } from '../capacity/index.js';
 import type { createServiceConfiguration } from './service-configuration.js';
-import { parseBySource, serializeConfiguration, type ExportedSettings } from './transfer/index.js';
+import {
+  buildConfigurationDocument,
+  parseBySource,
+  renderConfiguration,
+  shareableCopy,
+  simulateMigration,
+  type ExportedSettings,
+  type ShareOptions,
+} from './transfer/index.js';
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
@@ -31,26 +39,57 @@ const incomingMonitors = (plan: Plan) => [
 /** The physical inventory, written to a file only when asked for. */
 export type InventoryTransfer = ReturnType<typeof createInventoryTransfer>;
 
+type ExportQuery = {
+  format?: string;
+  runbooks?: string;
+  inventory?: string;
+  share?: string;
+  hideHosts?: string;
+  removeText?: string;
+  omit?: string;
+};
+
+const SECTIONS = ['widgets', 'css', 'monitoring'] as const;
+const shareOptions = (query: ExportQuery): ShareOptions => ({
+  hideHosts: query.hideHosts === 'true',
+  removeText: query.removeText === 'true',
+  omit: SECTIONS.filter((section) => (query.omit ?? '').split(',').includes(section)),
+});
+
+/** The private copy this installation would hand out: no runbooks, inventory or credentials. */
+function exportFile(configuration: Configuration, settings: () => ExportedSettings) {
+  const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
+  const { runbooks: _runbooks, ...rest } = settings();
+  return renderConfiguration(
+    buildConfigurationDocument(groups, services, { pages, widgets, summaryLayouts, ...rest }),
+    'json',
+  );
+}
+
 function registerExport(
   app: FastifyInstance,
   configuration: Configuration,
-  exportSettings: () => ExportedSettings,
+  exportSettings: (withRunbooks: boolean) => ExportedSettings,
   inventory?: InventoryTransfer,
 ) {
-  const build = (query: { format?: string; runbooks?: string; inventory?: string }) => {
+  // One builder for the download, its size and the review of a shared copy, so they cannot differ.
+  const build = (query: ExportQuery) => {
     const format = query.format === 'json' ? 'json' : 'yaml';
+    const sharing = query.share === 'true';
     const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
-    const { runbooks, ...settings } = exportSettings();
-    const withInventory = query.inventory === 'true';
-    const file = serializeConfiguration(groups, services, format, {
+    const { runbooks, ...settings } = exportSettings(!sharing && query.runbooks === 'true');
+    const withInventory = !sharing && query.inventory === 'true';
+    const document = buildConfigurationDocument(groups, services, {
       pages,
       widgets,
       summaryLayouts,
       ...settings,
-      ...(query.runbooks === 'true' ? { runbooks } : {}),
+      ...(!sharing && query.runbooks === 'true' ? { runbooks } : {}),
       ...(withInventory ? { inventory: inventory?.read() } : {}),
     });
-    return { format, file, withInventory };
+    const shared = sharing ? shareableCopy(document, shareOptions(query)) : null;
+    const file = renderConfiguration(shared?.document ?? document, format);
+    return { format, file, withInventory, report: shared?.report ?? null };
   };
   registerRoute(app, configTransfer.export, ({ query, reply }) => {
     const { format, file, withInventory } = build(query);
@@ -59,7 +98,10 @@ function registerExport(
       return reply.code(413).send(errorBody('inventory-too-large'));
     return reply
       .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
-      .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
+      .header(
+        'Content-Disposition',
+        `attachment; filename="homora-${query.share === 'true' ? 'shared-copy' : 'config'}.${format}"`,
+      )
       .send(file);
   });
   // Lets the screen warn before a download that Homora itself could not import again.
@@ -67,6 +109,13 @@ function registerExport(
     const { file } = build(query);
     return { bytes: Buffer.byteLength(file), reimportable: fitsTransfer(file) };
   });
+  registerRoute(
+    app,
+    configTransfer.shareReview,
+    ({ query, reply }) =>
+      build({ ...query, share: 'true' }).report ??
+      reply.code(500).send(errorBody('internal-error')),
+  );
 }
 /** Export and import of services and groups. No secrets or connections enter the file. */
 export function registerConfigTransferRoutes(
@@ -83,8 +132,32 @@ export function registerConfigTransferRoutes(
   registerExport(
     app,
     configuration,
-    () => ({ ...exportSettings(), runbooks: runbooks?.transfer.read() }),
+    (withRunbooks) => ({
+      ...exportSettings(),
+      ...(withRunbooks ? { runbooks: runbooks?.transfer.read() } : {}),
+    }),
     inventory,
+  );
+  // Plans this installation's own export into a destination and writes nothing anywhere.
+  registerRoute(
+    app,
+    configTransfer.simulate,
+    ({ body, reply }) => {
+      const file = exportFile(configuration, exportSettings);
+      if (body.destination === 'file' && !body.content)
+        return reply.code(400).send(errorBody('invalid-data'));
+      try {
+        return simulateMigration(
+          file,
+          body.destination === 'file'
+            ? { kind: 'file', content: body.content ?? '' }
+            : { kind: 'empty' },
+        );
+      } catch {
+        return reply.code(400).send(errorBody('invalid-data'));
+      }
+    },
+    transferLimit,
   );
   registerRoute(
     app,

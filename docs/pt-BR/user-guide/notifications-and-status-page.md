@@ -60,6 +60,14 @@ eles não estabelecem o motivo. Sem canais elegíveis, a decisão ainda é regis
 ação de descarte suprime entregas externas e pede confirmação. Use **Simular encaminhamento** para avaliar as regras
 salvas sem enviar uma mensagem; serviço e grupo são uma combinação hipotética, então confira se correspondem.
 
+Ao editar uma regra, **Comparar com as regras salvas** reexecuta até 200 eventos recentes desta instalação (dos
+últimos 30 dias) com as regras salvas e com o seu rascunho, e informa quantos avisos iriam para outros canais, passariam
+a ser suprimidos ou deixariam de ser, e seriam agrupados de outra forma, com os nomes dos canais que passariam a
+receber ou deixariam de receber avisos. Eventos já silenciados são contados à parte: uma mudança de regra não os afeta.
+Com menos de 20 eventos a resposta diz que o histórico é insuficiente, pois zero mudanças então não prova nada. A
+comparação não envia mensagem, não salva nada e não altera nenhuma regra; nada é aplicado até você apertar
+**Salvar**. Ela vale só para os eventos da amostra.
+
 Uma regra de entrega pode agrupar eventos por serviço ou sonda, ou por grupo de serviços, em uma janela de um a 900
 segundos. Horários semanais usam um fuso IANA e podem atravessar a meia-noite; `24:00` representa o fim do dia
 selecionado. Quando o relógio repete um minuto local, ambas as ocorrências correspondem; um minuto local ignorado não

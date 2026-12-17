@@ -6,6 +6,7 @@ import { DetailFigures } from './service-detail-figures';
 import { DetailIncidents } from './service-detail-incidents';
 import { DetailLatency } from './service-detail-latency';
 import { DetailPatterns } from './service-detail-patterns';
+import { ServiceStateExplanation } from './service-state-explanation';
 import type { serviceDetailModel } from './service-detail-model';
 
 /** What a service's page shows under its heading: numbers, latency, patterns, incidents, checks. */
@@ -20,6 +21,7 @@ export function DetailBody({
   return (
     <>
       <DetailFigures screen={screen} />
+      <ServiceStateExplanation serviceId={screen.id} />
       <DetailFallbackChain screen={screen} services={services} />
       <DetailLatency screen={screen} />
       <DetailPatterns screen={screen} />

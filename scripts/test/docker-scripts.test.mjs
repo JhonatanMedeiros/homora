@@ -50,13 +50,24 @@ test('the images carry every script the guides run inside the container', async 
     for (const script of scripts) assert.ok(copies[index].includes(script), `${target}: ${script}`);
 });
 
-// The image has no workspace around the scripts, so they can only rely on Node itself.
-test('the scripts run in the container import nothing but Node', async () => {
+// The image has no workspace around the scripts, so they rely on Node itself. The one exception is
+// the backend's own build, which the image carries at /app/apps/backend (the rehearsal command
+// shares its checks with the Settings screen instead of keeping a second copy).
+test('the scripts run in the container import nothing but Node and the backend build', async () => {
   const scripts = await documentedScripts();
   const sources = await Promise.all(scripts.map((script) => readFile(script, 'utf8')));
   for (const [index, script] of scripts.entries())
     for (const [, from] of sources[index].matchAll(/(?:\bfrom\s+|\bimport\(\s*)['"]([^'"]+)['"]/g))
-      assert.ok(from.startsWith('node:'), `${script}: ${from}`);
+      assert.ok(
+        from.startsWith('node:') || from.startsWith('../apps/backend/dist/'),
+        `${script}: ${from}`,
+      );
+});
+
+test('the backend image keeps its build where the scripts import it from', async () => {
+  const backend = await stageWithParents('backend');
+  assert.match(backend, /^COPY --from=prod --chown=node:node \/prod \/app\/apps\/backend$/mu);
+  assert.match(backend, /^CMD \["node", "apps\/backend\/dist\/server\.js"\]$/mu);
 });
 
 test('the deps stage copies every workspace package manifest including packages/utils', async () => {

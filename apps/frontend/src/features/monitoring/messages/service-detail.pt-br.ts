@@ -87,4 +87,35 @@ export const ptBR: Record<keyof typeof en, string> = {
   'detail.nav.next': 'Próximo serviço: {name}',
   'detail.copyUrl': 'Copiar endereço do serviço',
   'detail.copyUrlDone': 'Endereço do serviço copiado',
+  'explain.title': 'Por que este estado?',
+  'explain.error': 'Não foi possível carregar a explicação deste estado.',
+  'explain.cause.ok': 'A última medição está em dia e foi usada para este estado.',
+  'explain.cause.no-target': 'Sem medição: este monitor não tem endereço para verificar.',
+  'explain.cause.blocked':
+    'Sem medição: o destino não é permitido pela política de rede e não foi verificado.',
+  'explain.cause.maintenance':
+    'Sem medição: o serviço está em janela de manutenção e não é verificado.',
+  'explain.cause.stale':
+    'Sem medição atual: a última leitura tem mais de dois intervalos de verificação.',
+  'explain.cause.agent-late':
+    'Sem medição atual: o agente remoto que reporta este monitor está atrasado ou não reportou.',
+  'explain.cause.not-checked':
+    'Sem medição ainda: este monitor não foi verificado desde a última alteração.',
+  'explain.openAddress': 'Abre',
+  'explain.target': 'Verificado',
+  'explain.noTarget': 'nenhum',
+  'explain.source': 'Medido por',
+  'explain.source.homora': 'Este Homora, diretamente',
+  'explain.source.agent': 'Agente remoto {name}',
+  'explain.lastReading': 'Última leitura',
+  'explain.reading': '{time} (há {age}; verificado a cada {interval} s)',
+  'explain.never': 'Nenhuma leitura guardada',
+  'explain.age.seconds': '{count} s',
+  'explain.age.minutes': '{count} min',
+  'explain.summaryReading': 'Leitura usada',
+  'explain.summaryReading.value': 'Resultado dessa verificação: {status}',
+  'explain.note': 'Os endereços aparecem sem credenciais, parâmetros de consulta ou fragmentos.',
+  'explain.status.available': 'disponível',
+  'explain.status.unavailable': 'indisponível',
+  'explain.status.unknown': 'desconhecido',
 };

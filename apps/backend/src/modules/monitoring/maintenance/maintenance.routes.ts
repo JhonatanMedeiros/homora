@@ -5,6 +5,7 @@ import { errorBody, registerRoute } from '../../../core/http/index.js';
 import type { AuditLog } from '../../../core/audit.js';
 import { createSessionAuditor, type createAuth } from '../../auth/index.js';
 import { MaintenanceError, type createMaintenanceStore } from './maintenance.js';
+import { followedRecovery } from './maintenance-followed.js';
 import { maintenanceSummary } from './maintenance-summary.js';
 
 const failure = (error: MaintenanceError) =>
@@ -33,6 +34,13 @@ export function registerServiceMaintenanceRoutes(
     routes.summary,
     ({ params, reply }) =>
       maintenanceSummary(db, params.id, params.windowId) ??
+      reply.code(404).send(errorBody('maintenance-not-found')),
+  );
+  registerRoute(
+    app,
+    routes.followed,
+    ({ params, reply }) =>
+      followedRecovery(db, params.id, params.windowId) ??
       reply.code(404).send(errorBody('maintenance-not-found')),
   );
   registerRoute(app, routes.create, async ({ params, body, request, reply }) => {

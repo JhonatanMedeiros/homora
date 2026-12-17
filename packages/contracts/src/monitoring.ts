@@ -32,6 +32,20 @@ export type MonitoringCoverage = {
   truncated: boolean;
   items: CoverageItem[];
 };
+/** Why one monitor shows its state; addresses carry no credentials, query or fragment. */
+export type ServiceStateExplanation = {
+  id: number;
+  kind: 'service' | 'probe';
+  evaluatedAt: string;
+  cause: 'ok' | 'no-target' | 'blocked' | 'maintenance' | 'stale' | 'agent-late' | 'not-checked';
+  openAddress: string | null;
+  target: string | null;
+  source: { kind: 'homora' } | { kind: 'agent'; name: string };
+  observedAt: string | null;
+  ageSeconds: number | null;
+  intervalSeconds: number;
+  reading: { status: 'available' | 'unavailable' | 'unknown'; reason: string } | null;
+};
 export type OperationalSummary = {
   from: string;
   to: string;
@@ -53,6 +67,22 @@ export type MaintenanceSummary = {
   observedAt: string | null;
   evaluatedAt: string;
   validUntil?: string;
+};
+/** One service followed after a window: a hypothesis from recorded links, never proof of impact. */
+export type FollowedService = {
+  id: number;
+  name: string;
+  depth: number;
+  baseline: { status: 'available' | 'unavailable'; observedAt: string } | null;
+  first: { status: 'available' | 'unavailable'; observedAt: string } | null;
+  state: 'waiting' | 'recovered' | 'failing' | 'no-reading';
+  dueBy: string | null;
+};
+export type MaintenanceFollowed = {
+  hypothesis: true;
+  evaluatedAt: string;
+  truncated: boolean;
+  items: FollowedService[];
 };
 export type IncidentList = { incidents: Incident[]; nextBefore?: number | null };
 export type IncidentReport = { incident: Incident; update: IncidentUpdate };
@@ -90,6 +120,14 @@ export const monitoring = {
     path: '/api/monitoring/coverage',
     access: 'session',
     response: answers.monitoringCoverageSchema,
+  }),
+  stateExplanation: defineRoute({
+    method: 'GET',
+    path: '/api/services/:id/state-explanation',
+    access: 'session',
+    params: z.strictObject({ id: numericId }),
+    ...service,
+    response: answers.serviceStateExplanationSchema,
   }),
   operationalSummary: defineRoute({
     method: 'GET',
@@ -274,6 +312,14 @@ export const maintenance = {
     params: z.strictObject({ id: numericId, windowId: numericId }),
     invalidParams: { status: 404, code: 'maintenance-not-found' },
     response: answers.maintenanceSummarySchema,
+  }),
+  followed: defineRoute({
+    method: 'GET',
+    path: '/api/services/:id/maintenance/:windowId/followed',
+    access: 'session',
+    params: z.strictObject({ id: numericId, windowId: numericId }),
+    invalidParams: { status: 404, code: 'maintenance-not-found' },
+    response: answers.maintenanceFollowedSchema,
   }),
   create: defineRoute({
     method: 'POST',

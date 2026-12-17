@@ -85,4 +85,35 @@ export const en = {
   'detail.nav.next': 'Next service: {name}',
   'detail.copyUrl': 'Copy service address',
   'detail.copyUrlDone': 'Service address copied',
+  'explain.title': 'Why this state?',
+  'explain.error': 'Could not load the explanation for this state.',
+  'explain.cause.ok': 'The latest reading is current and was used for this state.',
+  'explain.cause.no-target': 'No measurement: this monitor has no address to check.',
+  'explain.cause.blocked':
+    'No measurement: the destination is not allowed by the network policy, so it was not checked.',
+  'explain.cause.maintenance':
+    'No measurement: the service is in a maintenance window and is not checked.',
+  'explain.cause.stale':
+    'No current measurement: the last reading is older than two check intervals.',
+  'explain.cause.agent-late':
+    'No current measurement: the remote agent that reports this monitor is behind or has not reported.',
+  'explain.cause.not-checked':
+    'No measurement yet: this monitor has not been checked since it was last changed.',
+  'explain.openAddress': 'Opens',
+  'explain.target': 'Checked',
+  'explain.noTarget': 'none',
+  'explain.source': 'Measured by',
+  'explain.source.homora': 'This Homora, directly',
+  'explain.source.agent': 'Remote agent {name}',
+  'explain.lastReading': 'Last reading',
+  'explain.reading': '{time} ({age} ago; checked every {interval} s)',
+  'explain.never': 'No reading kept',
+  'explain.age.seconds': '{count} s',
+  'explain.age.minutes': '{count} min',
+  'explain.summaryReading': 'Reading used',
+  'explain.summaryReading.value': 'Result of that check: {status}',
+  'explain.note': 'Addresses are shown without credentials, query strings or fragments.',
+  'explain.status.available': 'available',
+  'explain.status.unavailable': 'unavailable',
+  'explain.status.unknown': 'unknown',
 } as const;

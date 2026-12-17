@@ -18,7 +18,7 @@ export function registerAlertManagementRoutes(
   stores: ReturnType<typeof createAlertStores>,
 ) {
   registerAlertGroupRoutes(app, db);
-  registerAlertRoutingRoutes(app, stores.routing, auth);
+  registerAlertRoutingRoutes(app, stores.routing, auth, db);
   registerAlertTransferRoutes(app, db, auth);
   registerAlertDeliveryRoutes(app, stores.delivery, db, retention, auth, reconcile);
   registerAlertControlsRoutes(app, stores.controls, auth, reconcile);

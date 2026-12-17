@@ -22,6 +22,7 @@ export * from './services.js';
 export * from './transfer.js';
 export * from './monitoring-schemas.js';
 export * from './monitoring.js';
+export * from './restore.js';
 export * from './public-status.js';
 export * from './pages.js';
 export * from './widget-sources.js';

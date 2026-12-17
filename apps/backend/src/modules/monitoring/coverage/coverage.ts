@@ -2,7 +2,7 @@ import type { CoverageItem } from '@homora/contracts';
 import type { DatabaseSync } from 'node:sqlite';
 import { services as serviceTable, syncDatabase } from '@homora/db';
 import { CHECK_INTERVAL_DEFAULT, periodicEvidenceFreshness } from '@homora/shared';
-import { createMonitoringSource } from '../service-source.js';
+import { createMonitoringSource, type MonitoringService } from '../service-source.js';
 import { createObservationStore } from '../observations.js';
 import { deviceHeartbeatStates } from '../heartbeat-views/index.js';
 
@@ -14,6 +14,34 @@ const cardIds = (db: DatabaseSync) =>
       .all()
       .map((row) => row.id),
   );
+
+type Observed = { lastAttempt: string | null; reason: string } | undefined;
+
+/** Why a monitor's state cannot be vouched for, or null when it can. One rule for every screen. */
+export function coverageReason(
+  target: MonitoringService,
+  observation: Observed,
+  now: number,
+): CoverageItem['reason'] | null {
+  const observedAt = observation?.lastAttempt ?? null;
+  const freshness = periodicEvidenceFreshness({
+    observedAt: observedAt ? Date.parse(observedAt) : null,
+    evaluatedAt: now,
+    intervalSeconds: target.checkInterval ?? CHECK_INTERVAL_DEFAULT,
+    usable: !!observation,
+  });
+  return !target.checkUrl && !target.url
+    ? 'missing-target'
+    : freshness === 'stale'
+      ? 'stale'
+      : freshness !== 'fresh' || observation?.reason === 'unchecked'
+        ? 'unknown'
+        : observation?.reason === 'destination-blocked'
+          ? 'blocked'
+          : observation?.reason === 'maintenance'
+            ? 'maintenance'
+            : null;
+}
 
 /** Assess only facts supported by the current monitor configuration and observation. */
 export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
@@ -27,24 +55,7 @@ export function monitoringCoverage(db: DatabaseSync, now = Date.now()) {
   const items = targets.flatMap((target) => {
     const observation = observations.get(target.id);
     const observedAt = observation?.lastAttempt ?? null;
-    const freshness = periodicEvidenceFreshness({
-      observedAt: observedAt ? Date.parse(observedAt) : null,
-      evaluatedAt: now,
-      intervalSeconds: target.checkInterval ?? CHECK_INTERVAL_DEFAULT,
-      usable: !!observation,
-    });
-    const reason: CoverageItem['reason'] | null =
-      !target.checkUrl && !target.url
-        ? 'missing-target'
-        : freshness === 'stale'
-          ? 'stale'
-          : freshness !== 'fresh' || observation?.reason === 'unchecked'
-            ? 'unknown'
-            : observation?.reason === 'destination-blocked'
-              ? 'blocked'
-              : observation?.reason === 'maintenance'
-                ? 'maintenance'
-                : null;
+    const reason = coverageReason(target, observation, now);
     if (!reason) return [];
     const isService = services.has(target.id);
     return [

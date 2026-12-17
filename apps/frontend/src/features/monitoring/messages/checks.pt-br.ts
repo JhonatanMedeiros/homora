@@ -90,6 +90,22 @@ export const ptBR: Record<keyof typeof en, string> = {
   'maintenanceReview.summaryLimit':
     'Uma única observação não comprova recuperação, causa nem o estado de outros serviços.',
   'maintenanceReview.summaryError': 'Não foi possível carregar o resumo de observações.',
+  'maintenanceFollowed.open': 'Acompanhar dependentes',
+  'maintenanceFollowed.hypothesis':
+    'Hipótese a partir dos vínculos de dependência que você cadastrou: não comprova impacto nem causa, e dependentes não cadastrados não aparecem.',
+  'maintenanceFollowed.empty': 'Nenhum serviço dependente cadastrado para este monitor.',
+  'maintenanceFollowed.error': 'Não foi possível carregar os serviços dependentes.',
+  'maintenanceFollowed.truncated': 'Só os 50 primeiros dependentes são mostrados.',
+  'maintenanceFollowed.state.waiting': 'Aguardando a primeira verificação após a janela',
+  'maintenanceFollowed.state.recovered': 'Disponível de novo na primeira verificação após a janela',
+  'maintenanceFollowed.state.failing': 'Ainda com falha na primeira verificação após a janela',
+  'maintenanceFollowed.state.no-reading': 'Sem leitura após a janela até agora',
+  'maintenanceFollowed.status.available': 'disponível',
+  'maintenanceFollowed.status.unavailable': 'indisponível',
+  'maintenanceFollowed.baseline': 'Antes da janela: {status} em {time}',
+  'maintenanceFollowed.noBaseline': 'Antes da janela: nenhuma leitura guardada',
+  'maintenanceFollowed.first': 'Primeira leitura depois: {status} em {time}',
+  'maintenanceFollowed.dueBy': 'Esperada até {time}',
   'maint.hint':
     'Durante a janela o serviço aparece em manutenção, não é verificado, não conta no uptime e não envia alerta.',
   'maint.schedule': 'Agendar manutenção',

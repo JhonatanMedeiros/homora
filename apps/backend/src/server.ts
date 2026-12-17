@@ -80,6 +80,7 @@ const app = createApp(
     developmentMocks: config.developmentMocks,
     apiPort: config.apiPort,
     // Next to the database, so a backup of the database can take the pictures along.
+    databasePath: config.databasePath,
     backgroundPath: `${config.databasePath}.background`,
     assetsPath: `${config.databasePath}.assets`,
     logger: log,

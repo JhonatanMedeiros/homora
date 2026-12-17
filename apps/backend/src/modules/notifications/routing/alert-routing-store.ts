@@ -42,7 +42,7 @@ function auditRule(db: DatabaseSync, writer: Writer | undefined, action: string,
     .run();
 }
 
-function list(db: DatabaseSync): AlertRoutingRule[] {
+export function listAlertRules(db: DatabaseSync): AlertRoutingRule[] {
   return syncDatabase(db)
     .select()
     .from(alertRoutingRules)
@@ -84,7 +84,7 @@ function persist(db: DatabaseSync, data: RuleInput, id?: number) {
   return Number(syncDatabase(db).insert(alertRoutingRules).values(fields).run().lastInsertRowid);
 }
 
-function validateReferences(db: DatabaseSync, data: RuleInput) {
+export function validateRuleReferences(db: DatabaseSync, data: RuleInput) {
   validateAlertSelectorReferences(db, data.selector);
   const find = (id: number) =>
     syncDatabase(db)
@@ -128,12 +128,12 @@ function save(
       id !== undefined &&
       expected &&
       !isDeepStrictEqual(
-        list(db).find((rule) => rule.id === id),
+        listAlertRules(db).find((rule) => rule.id === id),
         expected,
       )
     )
       throw new AlertRuleConflict();
-    validateReferences(db, data);
+    validateRuleReferences(db, data);
     const result = alertRoutingRuleSchema.parse({ ...data, id: persist(db, data, id) });
     auditRule(db, writer, id === undefined ? 'alert-rule-create' : 'alert-rule-update', result.id);
     db.exec(nested ? 'RELEASE alert_rule_save' : 'COMMIT');
@@ -147,7 +147,7 @@ function save(
 function remove(db: DatabaseSync, id: number, expected: AlertRoutingRule, writer?: Writer) {
   db.exec('BEGIN IMMEDIATE');
   try {
-    const current = list(db).find((rule) => rule.id === id);
+    const current = listAlertRules(db).find((rule) => rule.id === id);
     if (!current) {
       db.exec('COMMIT');
       return false;
@@ -173,7 +173,7 @@ function simulate(db: DatabaseSync, value: unknown) {
     });
     const result = routeAlert(
       event,
-      list(db),
+      listAlertRules(db),
       enabledChannels(db).map((channel) => channel.id),
     );
     db.exec('COMMIT');
@@ -187,7 +187,7 @@ function simulate(db: DatabaseSync, value: unknown) {
 /** Stores policies without ever serializing channel credentials into them. */
 export function createAlertRoutingStore(db: DatabaseSync) {
   return {
-    list: () => list(db),
+    list: () => listAlertRules(db),
     simulate: (value: unknown) => simulate(db, value),
     save: (value: unknown, id?: number, expected?: AlertRoutingRule, writer?: Writer) =>
       save(db, value, id, expected, writer),
