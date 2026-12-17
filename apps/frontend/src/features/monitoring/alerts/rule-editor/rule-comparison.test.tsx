@@ -43,7 +43,9 @@ function open(body: object, rule: AlertRoutingRule | null = saved) {
 
 it('sends the draft in place of the saved rule and reports what would change', async () => {
   const fetchMock = open(answer);
-  expect(await screen.findByText(/7/)).toBeTruthy();
+  // Exact text: dates in the sample line can also contain a 7, depending on the time zone.
+  const changed = await screen.findByText(/^(avisos que mudariam|notices that would change)$/i);
+  expect(changed.nextElementSibling?.textContent).toBe('7');
   const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
   expect(String(url)).toContain('/api/alerts/rules/compare');
   const body = JSON.parse(String(init.body)) as { rules: AlertRoutingRule[] };
