@@ -39,3 +39,24 @@ it('reports pages without room before writing and keeps the totals equal to the 
     database.close();
   }
 });
+
+it('reports no new pages when the import goes to a page that was chosen', () => {
+  const database = createDatabase(':memory:');
+  try {
+    const sqlite = getSqliteHandle(database.db);
+    const target = createServiceConfiguration(sqlite);
+    const chosen = sqlite.prepare('INSERT INTO pages(name,position) VALUES(?,?)').run('Lab', 1);
+    const parsed = parseTransfer(JSON.stringify({ version: 9, pages: ['Garage'], groups: [] }));
+    expect(target.previewImport(parsed).plan.summary.newPages).toBe(1);
+    const { plan } = target.previewImport(parsed, Number(chosen.lastInsertRowid));
+    expect(plan.summary.newPages).toBe(0);
+    expect(plan.pages).toEqual([]);
+    target.applyImport(parsed, { keepPrivate: false, pageId: Number(chosen.lastInsertRowid) });
+    expect(
+      (sqlite.prepare("SELECT COUNT(*) AS n FROM pages WHERE name='Garage'").get() as { n: number })
+        .n,
+    ).toBe(0);
+  } finally {
+    database.close();
+  }
+});

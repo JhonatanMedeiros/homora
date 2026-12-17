@@ -78,7 +78,7 @@ export function useConfigTransfer(onImported: () => void | Promise<void>) {
       return;
     }
     setContent(text);
-    await runPreview(text, source);
+    await runPreview(text, source, FROM_FILE);
   }
 
   async function runPreview(text: string, from: Source, destination = target) {

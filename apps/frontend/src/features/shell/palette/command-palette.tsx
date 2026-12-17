@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   CommandDialog,
   CommandEmpty,
@@ -54,26 +54,49 @@ export function CommandPalette(props: Props) {
     renderLinks,
     renderService,
   } = useCommandPalette(props);
-  // Where the keyboard was when the palette opened, read before the dialog moves focus into it.
+  // Where the keyboard was and the address when the palette opened, read before the dialog moves focus into it.
   const openerRef = useRef<HTMLElement | null>(null);
+  const openedAt = useRef('');
   useLayoutEffect(() => {
     if (!open) return;
     chosenRef.current = false;
+    openedAt.current = window.location.href;
     const active = document.activeElement;
     openerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
   }, [open, chosenRef]);
-  const restoreFocus = (event: Event) => {
-    event.preventDefault();
-    if (chosenRef.current) {
-      // A result was chosen: its destination takes focus; the content is the fallback.
-      requestAnimationFrame(() => {
-        if (document.activeElement === document.body || !document.activeElement)
-          document.querySelector<HTMLElement>('#content')?.focus();
-      });
+  /**
+   * Focus goes back to where it was unless something took it already (a card, a dialog) or the
+   * result moved to another screen, whose content is the fallback.
+   */
+  const settleFocus = () => {
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    if (window.location.href === openedAt.current && openerRef.current?.isConnected) {
+      openerRef.current.focus();
       return;
     }
-    // Cancelled: back to the control that opened it, when it is still there.
-    if (openerRef.current?.isConnected) openerRef.current.focus();
+    if (chosenRef.current) document.querySelector<HTMLElement>('#content')?.focus();
+  };
+  // The dialog reports its closing after this component may be gone (a screen change, a test):
+  // a late answer must not move focus on a page that has nothing to do with it any more.
+  const mounted = useRef(true);
+  const frame = useRef(0);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
+  const restoreFocus = (event: Event) => {
+    event.preventDefault();
+    if (!mounted.current) return;
+    // A chosen result may still be rendering its destination, so give it a frame.
+    if (chosenRef.current) {
+      frame.current = requestAnimationFrame(() => {
+        if (mounted.current) settleFocus();
+      });
+    } else settleFocus();
   };
   return (
     <CommandDialog

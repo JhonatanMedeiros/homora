@@ -1,4 +1,5 @@
 import { hasControlChars, hostOf, parseHttpUrl } from '@homora/utils';
+import { nameKey } from './pages.js';
 import { OPEN_TARGETS, type OpenTarget } from './services.js';
 
 /**
@@ -64,9 +65,8 @@ export function normalizeLinkTypeName(value: unknown): string | null {
   return name;
 }
 
-/** Type names are unique ignoring case. */
-export const sameLinkTypeName = (a: string, b: string) =>
-  a.toLocaleLowerCase() === b.toLocaleLowerCase();
+/** Type names are unique ignoring case and accent composition, as the server compares them. */
+export const sameLinkTypeName = (a: string, b: string) => nameKey(a) === nameKey(b);
 
 /** Same policy as the main URL: HTTP or HTTPS, no credentials. Returns the normalized URL or `null`. */
 export function normalizeLinkUrl(value: unknown): string | null {

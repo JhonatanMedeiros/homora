@@ -1,9 +1,8 @@
-import { Download } from 'lucide-react';
+import { CircleAlert, Download } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
 import { configTransfer } from '@homora/contracts';
-import { CircleAlert } from 'lucide-react';
 import { useApiQuery } from '@/lib/server-state';
 import { CheckboxLabel } from '@/components/checkbox-label';
 import { SectionTitle } from '@/components/section-title';
@@ -23,14 +22,12 @@ export function ConfigExportCard() {
     runbooks: runbooks ? 'true' : undefined,
     inventory: inventory ? 'true' : undefined,
   };
-  // The same file the buttons download, measured first so the warning comes before the download.
-  const yamlSize = useApiQuery(configTransfer.exportSize, {
-    query: { format: 'yaml', ...options },
-  });
-  const jsonSize = useApiQuery(configTransfer.exportSize, {
+  // Measured before the download so the warning comes first. One format is enough: the two
+  // differ by a few percent, and each measure builds the whole export on the server.
+  const size = useApiQuery(configTransfer.exportSize, {
     query: { format: 'json', ...options },
   });
-  const tooLarge = yamlSize.data?.reimportable === false || jsonSize.data?.reimportable === false;
+  const tooLarge = size.data?.reimportable === false;
   const extras = `${runbooks ? '&runbooks=true' : ''}${inventory ? '&inventory=true' : ''}`;
   return (
     <section aria-labelledby="export-title">

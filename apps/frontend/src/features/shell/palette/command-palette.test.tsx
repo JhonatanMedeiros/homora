@@ -327,7 +327,8 @@ it('does not offer AI for a filter without free text', () => {
   expect(screen.queryByText(/Perguntar ao ChatGPT/)).toBeNull();
 });
 
-function Harness() {
+const stay = () => {};
+function Harness({ onNavigate = stay }: { onNavigate?: (path: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -346,7 +347,7 @@ function Harness() {
         onShowMap={() => {}}
         onAddService={() => {}}
         onToggleTheme={() => {}}
-        onNavigate={() => {}}
+        onNavigate={onNavigate}
         onGoToCard={() => {}}
         view="list"
         onViewChange={() => {}}
@@ -368,15 +369,32 @@ it('gives the keyboard back to the control that opened the palette when it is ca
   await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
-it('does not pull focus back to the opener after a result was chosen', async () => {
+const frame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
+it('returns focus to the opener after an action that stays on the page', async () => {
   render(<Harness />);
   const opener = screen.getByRole('button', { name: 'Abrir busca' });
   opener.focus();
   fireEvent.click(opener);
-  fireEvent.click(await screen.findByText('Wiki'));
+  const input = await screen.findByPlaceholderText('Buscar serviços ou executar um comando');
+  fireEvent.click(await screen.findByText('Alternar tema'));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => resolve());
-  });
-  expect(document.activeElement).not.toBe(opener);
+  await frame();
+  expect(document.activeElement).toBe(opener);
+  expect(input.isConnected).toBe(false);
+});
+
+it('moves focus to the content when a result navigates to another screen', async () => {
+  const before = window.location.href;
+  render(<Harness onNavigate={(path) => window.history.pushState({}, '', path)} />);
+  const opener = screen.getByRole('button', { name: 'Abrir busca' });
+  opener.focus();
+  fireEvent.click(opener);
+  fireEvent.click(await screen.findByText('Conta'));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(document.getElementById('content')));
+  window.history.pushState({}, '', before);
 });

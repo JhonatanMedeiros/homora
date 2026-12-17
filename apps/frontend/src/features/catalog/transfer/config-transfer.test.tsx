@@ -46,6 +46,27 @@ const api = (mock: { mock: { calls: unknown[][] } }) =>
 const file = (text: string, name = 'homora-config.yaml') => new File([text], name);
 const choose = (input: HTMLElement, f: File) => fireEvent.change(input, { target: { files: [f] } });
 
+it('measures the export once, in one format, and again only when an option changes it', async () => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
+    ok: true,
+    status: 200,
+    json: async () =>
+      url.startsWith('/api/config/export/size') ? { bytes: 10, reimportable: true } : [],
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<ConfigTransfer onImported={() => {}} />);
+  const sizes = () =>
+    fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/config/export/size'));
+  await waitFor(() => expect(sizes()).toHaveLength(1));
+  fireEvent.click(screen.getByLabelText(/Incluir procedimentos/));
+  await waitFor(() => expect(sizes()).toHaveLength(2));
+  expect(
+    sizes()
+      .map(([url]) => String(url))
+      .every((url) => url.includes('format=json')),
+  ).toBe(true);
+});
+
 it('offers export downloads in YAML and JSON', () => {
   vi.stubGlobal(
     'fetch',
@@ -326,6 +347,32 @@ it('reads the preview again for the page chosen as destination, so omissions sho
   await waitFor(() => expect(api(fetchMock)).toHaveLength(2));
   const [, init] = api(fetchMock)[1] as unknown as [string, { body: string }];
   expect(JSON.parse(init.body)).toMatchObject({ content: 'x', pageId: 5 });
+});
+
+it('previews a second file for the file itself, not for the page chosen for the first', async () => {
+  const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async (url: string) => ({
+    ok: true,
+    status: 200,
+    json: async () =>
+      url === '/api/pages'
+        ? [
+            { id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 },
+            { id: 5, name: 'Lab', position: 1, groups: 0, widgets: 0 },
+          ]
+        : preview,
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<ConfigTransfer onImported={() => {}} />);
+  choose(screen.getByLabelText('Arquivo de configuração'), file('x'));
+  await screen.findByRole('button', { name: 'Importar (1)' });
+  await waitFor(() => expect(screen.getAllByRole('combobox')).toHaveLength(2));
+  await chooseSelectOption(screen.getAllByRole('combobox')[1]!.getAttribute('aria-label')!, /Lab/);
+  await waitFor(() => expect(api(fetchMock)).toHaveLength(2));
+  choose(screen.getByLabelText('Arquivo de configuração'), file('y', 'y.yaml'));
+  await waitFor(() => expect(api(fetchMock)).toHaveLength(3));
+  const [, init] = api(fetchMock)[2] as unknown as [string, { body: string }];
+  expect(JSON.parse(init.body)).toMatchObject({ content: 'y' });
+  expect(JSON.parse(init.body)).not.toHaveProperty('pageId');
 });
 
 it.each([

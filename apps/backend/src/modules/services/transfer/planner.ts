@@ -93,11 +93,15 @@ export function planImport(parsed: ParsedImport, existing: Existing): ImportPlan
   const groups: ImportPlan['groups'] = [];
   const knownPages = existing.pages ?? [];
   const pages: ImportPlan['pages'] = [];
-  const wantedPages = [
-    ...(parsed.document.pages ?? []),
-    ...(parsed.document.widgets ?? []).map((widget) => widget.page),
-    ...parsed.document.groups.flatMap((group) => (group.page ? [group.page] : [])),
-  ];
+  // With a destination page chosen, everything goes there and no page is created.
+  const wantedPages =
+    existing.targetPage === undefined
+      ? [
+          ...(parsed.document.pages ?? []),
+          ...(parsed.document.widgets ?? []).map((widget) => widget.page),
+          ...parsed.document.groups.flatMap((group) => (group.page ? [group.page] : [])),
+        ]
+      : [];
   for (const name of wantedPages)
     if (!pages.some((page) => samePageName(page.name, name)))
       pages.push({
