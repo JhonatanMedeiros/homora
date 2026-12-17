@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState, type SetStateAction } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { HostLink, Service } from '@homora/shared';
 import { groups, pages as pageRoutes, services as serviceRoutes } from '@homora/contracts';
-import { byPosition, isPrivateHost, type ServiceGroup } from '@/lib/services';
+import { byPosition, type ServiceGroup } from '@/lib/services';
+import { estimateBlockedIds } from './blocked-services';
 import { compareText, t } from '@/i18n';
 import { useServiceOrdering } from '@/features/catalog/use-service-ordering';
 import { api } from '@/lib/api-client';
@@ -154,14 +155,7 @@ export function useServices() {
     [groupRows, pages],
   );
 
-  /** Private network services without authorization: monitor does not poll them. */
-  const blockedIds = useMemo(
-    () =>
-      new Set(
-        services.filter((s) => s.allowPrivate !== true && isPrivateHost(s.url)).map((s) => s.id),
-      ),
-    [services],
-  );
+  const blockedIds = useMemo(() => estimateBlockedIds(services, statuses), [services, statuses]);
 
   const ordering = useServiceOrdering({
     setServices,

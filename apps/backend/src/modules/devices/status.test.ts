@@ -108,4 +108,22 @@ describe('device status', () => {
     expect(status.services[0]).toMatchObject({ links: [], icon: 'lucide:server' });
     expect(status.services[0]?.url).not.toBeNull();
   });
+
+  it('marks the list as partial instead of sending more than a device accepts', () => {
+    // Multibyte names, so a character count would underestimate the bytes.
+    const many = Array.from({ length: 4000 }, (_, index) =>
+      card(index + 1, `Serviço-${index}-${'ã'.repeat(120)}`, 'Media', index, ''),
+    );
+    const status = deviceStatus({ ...sources, services: many });
+    expect(Buffer.byteLength(JSON.stringify(status))).toBeLessThanOrEqual(DEVICE_STATUS_MAX_BYTES);
+    expect(status.servicesTruncated).toBe(true);
+    expect(status.services.length).toBeLessThan(4000);
+    // The counts still describe everything, and what is kept is the start of the same order.
+    expect(status.summary.total).toBe(4000);
+    expect(status.services[0]?.status).toBe('unavailable');
+  });
+
+  it('does not mark a list that fits', () => {
+    expect(deviceStatus(sources).servicesTruncated).toBeUndefined();
+  });
 });

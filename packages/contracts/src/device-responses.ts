@@ -69,6 +69,7 @@ export const deviceStatusSchema = shaped<DeviceStatus>()(
       )
       .optional(),
     heartbeatsTruncated: z.boolean().optional(),
+    servicesTruncated: z.boolean().optional(),
     services: z.array(
       z.object({
         id: z.number(),

@@ -652,6 +652,94 @@ it('records each new agent report once, never probes, and stays unknown without 
   expect(check).not.toHaveBeenCalled();
 });
 
+/** A window opens at `start`; the clock-aware lookup answers for any past instant. */
+function windowed(endsAt: () => number) {
+  const state = {
+    time: 1_800_000_000_000,
+    readings: new Map<number, AgentReading>([[1, { kind: 'none' }]]),
+  };
+  const start = state.time;
+  const publish = vi.fn<(services: unknown, states: Record<number, { status: string }>) => void>();
+  const monitor = createServiceMonitor(
+    () => Promise.resolve([agentService(1)]),
+    vi.fn<() => Promise<typeof ok>>(() => Promise.resolve(ok)),
+    () => state.time,
+    publish,
+    (at) => (at >= start && at < endsAt() ? new Set([1]) : new Set<number>()),
+    undefined,
+    undefined,
+    () => state.readings,
+  );
+  return { state, start, publish, monitor };
+}
+const report = (reason: 'error-status' | 'responding', receivedAt: number): AgentReading => ({
+  kind: 'result',
+  reason,
+  latencyMs: 10,
+  httpStatus: reason === 'responding' ? 200 : 503,
+  receivedAt,
+});
+const everPublished = (publish: ReturnType<typeof windowed>['publish']) =>
+  publish.mock.calls.flatMap(([, states]) => Object.values(states).map((s) => s.status));
+
+describe('agent reading received during maintenance', () => {
+  it.each(['error-status', 'responding'] as const)(
+    'does not settle a %s report after the window ends',
+    async (reason) => {
+      const start0 = 1_800_000_000_000;
+      const { state, publish, monitor } = windowed(() => start0 + 60_000);
+      await monitor.run(true);
+      state.time = start0 + 30_000;
+      state.readings = new Map([[1, report(reason, start0 + 30_000)]]);
+      await monitor.run();
+      expect(monitor.snapshot()[1]).toMatchObject({ status: 'unknown', reason: 'maintenance' });
+      // The window is over; the report is still fresh for a 120 s interval but was not a valid
+      // sample of the service.
+      state.time = start0 + 70_000;
+      await monitor.run();
+      expect(monitor.snapshot()[1]?.status).toBe('unknown');
+      expect(everPublished(publish)).not.toContain('unavailable');
+      expect(everPublished(publish)).not.toContain('available');
+      // The first report after the window counts.
+      state.time = start0 + 80_000;
+      state.readings = new Map([[1, report('error-status', start0 + 75_000)]]);
+      await monitor.run();
+      expect(monitor.snapshot()[1]).toMatchObject({
+        status: 'unavailable',
+        lastAttempt: new Date(start0 + 75_000).toISOString(),
+      });
+    },
+  );
+
+  it('forgets nothing across a restart: a new monitor ignores the in-window report too', async () => {
+    const start0 = 1_800_000_000_000;
+    const restarted = windowed(() => start0 + 60_000);
+    restarted.state.time = start0 + 70_000;
+    restarted.state.readings = new Map([[1, report('error-status', start0 + 30_000)]]);
+    await restarted.monitor.run(true);
+    expect(restarted.monitor.snapshot()[1]?.status).toBe('unknown');
+    expect(everPublished(restarted.publish)).not.toContain('unavailable');
+  });
+
+  it('honours a window ended early: reports before the early end stay out, later ones count', async () => {
+    let end = 1_800_000_060_000;
+    const { state, start, monitor } = windowed(() => end);
+    await monitor.run(true);
+    state.time = start + 20_000;
+    state.readings = new Map([[1, report('error-status', start + 20_000)]]);
+    await monitor.run();
+    // The person ends the window early.
+    end = start + 25_000;
+    state.time = start + 40_000;
+    await monitor.run();
+    expect(monitor.snapshot()[1]?.status).toBe('unknown');
+    state.time = start + 50_000;
+    state.readings = new Map([[1, report('error-status', start + 45_000)]]);
+    await monitor.run();
+    expect(monitor.snapshot()[1]?.status).toBe('unavailable');
+  });
+});
+
 const monitored = (
   id: number,
   fields: Partial<MonitoringService> & Pick<MonitoringService, 'checkUrl'>,

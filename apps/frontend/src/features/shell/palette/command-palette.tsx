@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import {
   CommandDialog,
   CommandEmpty,
@@ -46,16 +47,39 @@ export function CommandPalette(props: Props) {
     bang,
     searchUrl,
     changeOpen,
+    chosenRef,
     run,
     goToCard,
     copyServiceUrl,
     renderLinks,
     renderService,
   } = useCommandPalette(props);
+  // Where the keyboard was when the palette opened, read before the dialog moves focus into it.
+  const openerRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    chosenRef.current = false;
+    const active = document.activeElement;
+    openerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }, [open, chosenRef]);
+  const restoreFocus = (event: Event) => {
+    event.preventDefault();
+    if (chosenRef.current) {
+      // A result was chosen: its destination takes focus; the content is the fallback.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body || !document.activeElement)
+          document.querySelector<HTMLElement>('#content')?.focus();
+      });
+      return;
+    }
+    // Cancelled: back to the control that opened it, when it is still there.
+    if (openerRef.current?.isConnected) openerRef.current.focus();
+  };
   return (
     <CommandDialog
       open={open}
       onOpenChange={changeOpen}
+      onCloseAutoFocus={restoreFocus}
       title={t('palette.title')}
       description={t('palette.placeholder')}
       showCloseButton={false}

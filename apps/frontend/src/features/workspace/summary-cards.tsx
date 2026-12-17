@@ -6,6 +6,7 @@ import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
 import { pct } from '@/features/monitoring/availability-figures';
+import type { Coverage } from '@/features/monitoring/status-summary';
 import { ErrorBudget } from '@/features/monitoring/health-figures';
 import type { ServiceStatus } from '@/lib/services';
 import { formatDateTime, t } from '@/i18n';
@@ -40,9 +41,19 @@ export function SummaryCard({
   );
 }
 
-/** "Nothing to do", said calmly; or that this cannot be told right now. */
-export function NothingToDo({ certain }: { certain: boolean }) {
+/**
+ * "Nothing to do", said calmly; or what is not known. Only a fully measured list says so without
+ * reservation.
+ */
+export function NothingToDo({ coverage }: { coverage: Coverage }) {
+  const certain = coverage.kind === 'full';
   const Icon = certain ? CircleCheck : CircleHelp;
+  const title =
+    coverage.kind === 'full'
+      ? 'homeview.attention.none'
+      : coverage.kind === 'partial'
+        ? 'homeview.attention.noOutage'
+        : 'homeview.attention.uncertain';
   return (
     <p className="flex items-start gap-2.5 text-sm">
       <Icon
@@ -50,11 +61,19 @@ export function NothingToDo({ certain }: { certain: boolean }) {
         className={cn('mt-0.5 size-4 shrink-0', certain ? 'text-success' : 'text-warning')}
       />
       <span className="flex flex-col">
-        <span className="font-medium">
-          {t(certain ? 'homeview.attention.none' : 'homeview.attention.uncertain')}
-        </span>
+        <span className="font-medium">{t(title)}</span>
         {certain && (
           <span className="text-muted-foreground">{t('homeview.attention.noneHint')}</span>
+        )}
+        {coverage.kind === 'partial' && (
+          <span className="text-muted-foreground">
+            {t(
+              coverage.unmeasured === 1
+                ? 'homeview.attention.unmeasured.one'
+                : 'homeview.attention.unmeasured.other',
+              { count: coverage.unmeasured },
+            )}
+          </span>
         )}
       </span>
     </p>

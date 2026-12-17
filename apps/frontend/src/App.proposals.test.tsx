@@ -78,7 +78,12 @@ it('does not treat unauthorized private network as service down', async () => {
         return {
           ok: true,
           json: async () => ({
-            1: { status: 'unavailable', lastAttempt: '2026-11-10T12:30:00.000Z' },
+            // What the server stores for a private address it may not probe.
+            1: {
+              status: 'unknown',
+              reason: 'destination-blocked',
+              lastAttempt: '2026-11-10T12:30:00.000Z',
+            },
             2: { status: 'available', lastAttempt: '2026-11-10T12:30:00.000Z' },
           }),
         };

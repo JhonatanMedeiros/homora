@@ -189,7 +189,12 @@ test.describe('Homora Playground static artifact E2E', () => {
       await expect(page.getByText('Proxmox Atlas').first()).toBeVisible();
 
       // Open Host Map in Advanced Homelab and capture screenshot, then return to Home to leave fullscreen map.
-      await page.getByRole('button', { name: /^Map$/i }).first().click();
+      // The map is an arrangement of Services, next to Group and Host.
+      await page
+        .getByRole('button', { name: /^Services$/i })
+        .first()
+        .click();
+      await page.getByRole('radio', { name: /^Map$/i }).click();
       await expect(page.getByText('pve-atlas').first()).toBeVisible();
       await page.screenshot({ path: join(SCREENSHOT_DIR, 'desktop-light-en-map.png') });
       await page

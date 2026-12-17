@@ -94,15 +94,30 @@ export type Service = ServiceInput & {
 };
 
 /** Invalid service input; `code` is stable and message is in English. */
+/** A card's address, in the form Homora stores it (accents and spaces become percent escapes). */
+export const SERVICE_URL_MAX = 2048;
+/**
+ * What a request may carry for the address: stored addresses written before the canonical length
+ * was checked can be longer than `SERVICE_URL_MAX`, and sending one back must still work.
+ */
+export const SERVICE_URL_INPUT_MAX = 20_480;
+
+type ServiceValidationCode =
+  | 'invalid-url'
+  | 'url-too-long'
+  | 'invalid-name-or-category'
+  | 'invalid-alias';
 export class ServiceValidationError extends Error {
-  readonly code: 'invalid-url' | 'invalid-name-or-category' | 'invalid-alias';
-  constructor(code: 'invalid-url' | 'invalid-name-or-category' | 'invalid-alias') {
+  readonly code: ServiceValidationCode;
+  constructor(code: ServiceValidationCode) {
     super(
       code === 'invalid-alias'
         ? 'Provide a valid alias.'
         : code === 'invalid-url'
           ? 'Provide a valid HTTP or HTTPS URL without credentials.'
-          : 'Provide a valid name and category.',
+          : code === 'url-too-long'
+            ? `The address exceeds ${SERVICE_URL_MAX} characters once accents and spaces are encoded.`
+            : 'Provide a valid name and category.',
     );
     this.code = code;
     this.name = 'ServiceValidationError';
@@ -241,7 +256,11 @@ export function normalizeIcon(value?: unknown): string {
   return raw.slice(0, ICON_TEXT_MAX_LENGTH);
 }
 
-export function validateService(input: Partial<ServiceInput>): ServiceInput {
+/**
+ * `unchangedUrl` is the address already stored for the card: it is kept as it is even above the
+ * limit (an older record), so such a card can still be renamed.
+ */
+export function validateService(input: Partial<ServiceInput>, unchangedUrl?: string): ServiceInput {
   if (!isCheckInput(isCheckType(input.checkType) ? input.checkType : undefined, input.checkUrl))
     throw new ServiceValidationError('invalid-url');
   if (input.alias !== undefined && input.alias !== null && !isServiceAlias(input.alias))
@@ -256,6 +275,8 @@ export function validateService(input: Partial<ServiceInput>): ServiceInput {
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
     throw new ServiceValidationError('invalid-url');
+  if (url.href.length > SERVICE_URL_MAX && url.href !== unchangedUrl)
+    throw new ServiceValidationError('url-too-long');
   if (!name || name.length > 80 || !category || category.length > 40)
     throw new ServiceValidationError('invalid-name-or-category');
   return {

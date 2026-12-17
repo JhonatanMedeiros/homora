@@ -101,3 +101,16 @@ it('remembers choice and updates document lang attribute', () => {
   expect(getLocale()).toBe('en');
   expect(document.documentElement.lang).toBe('en');
 });
+
+it.each([
+  ['en', 0, '0 cards already exist', '0 likely causes'],
+  ['en', 1, '1 card already exists', '1 likely cause'],
+  ['en', 2, '2 cards already exist', '2 likely causes'],
+  ['pt-BR', 0, '0 card já existe', '0 causa provável'],
+  ['pt-BR', 1, '1 card já existe', '1 causa provável'],
+  ['pt-BR', 2, '2 cards já existem', '2 causas prováveis'],
+] as const)('agrees counts in %s for %i', (locale, count, duplicates, causes) => {
+  setLocale(locale);
+  expect(t('transfer.duplicatesCount', { count })).toBe(duplicates);
+  expect(t('causes.likely', { count })).toBe(causes);
+});

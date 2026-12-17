@@ -64,6 +64,13 @@ describe('device status contract', () => {
     });
   });
 
+  it('keeps the mark of a partial list, and leaves it out of a complete one', () => {
+    expect(parseDeviceStatus({ ...current(), servicesTruncated: true })?.servicesTruncated).toBe(
+      true,
+    );
+    expect(parseDeviceStatus(current())).not.toHaveProperty('servicesTruncated');
+  });
+
   it('refuses what is not the contract', () => {
     const answer = current();
     for (const value of [

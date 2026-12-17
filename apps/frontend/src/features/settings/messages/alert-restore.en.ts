@@ -7,7 +7,7 @@ export const en = {
   'alertRestore.snapshotAt': 'Backup created on {date}.',
   'alertRestore.snapshotUnknown': 'The backup date is not available; check your backup records.',
   'alertRestore.counts':
-    'The restored snapshot contains {deliveries} pending deliveries and {followUps} pending reminders or escalations. These counts may overlap.',
+    'The restored snapshot contains {deliveries} pending deliveries, {followUps} pending reminders or escalations and {capacity} pending capacity alerts. These counts may overlap.',
   'alertRestore.risk':
     'Some notifications may already have been sent since the backup. Resuming can send duplicates. Discarding removes the restored pending work; new alerts are kept.',
   'alertRestore.resume': 'Resume restored alerts',

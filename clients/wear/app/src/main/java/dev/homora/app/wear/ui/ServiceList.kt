@@ -56,6 +56,9 @@ fun ServiceList(
                         else stringResource(R.string.summary_online, status.online, status.total),
                     )
                 }
+                if (status.servicesTruncated) {
+                    item { Note(stringResource(R.string.services_truncated, status.services.size, status.total)) }
+                }
                 if (status.capacity.isNotEmpty()) {
                     item { ListSubHeader { Text(stringResource(R.string.capacity)) } }
                     status.capacity.take(2).forEach { entry ->

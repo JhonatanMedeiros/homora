@@ -23,7 +23,9 @@ export const importPlanSchema = shaped<ImportPlan>()(
       groups: z.array(
         z.object({ name: z.string(), status: existing, page: z.string().optional() }),
       ),
-      pages: z.array(z.object({ name: z.string(), status: existing })),
+      pages: z.array(
+        z.object({ name: z.string(), status: z.enum(['new', 'existing', 'no-room']) }),
+      ),
       services: z.array(
         z.object({
           group: z.string(),
@@ -75,6 +77,7 @@ export const importPlanSchema = shaped<ImportPlan>()(
         newHeartbeats: z.number().optional(),
         newRunbooks: z.number().optional(),
         newInventory: z.number().optional(),
+        newCapacity: z.number().optional(),
         duplicates: z.number(),
         errors: z.number(),
         warnings: z.number(),
@@ -113,11 +116,24 @@ export const configTransfer = {
     }),
     response: null,
   }),
+  /** Whether the file the same query downloads can be imported again, before it is downloaded. */
+  exportSize: defineRoute({
+    method: 'GET',
+    path: '/api/config/export/size',
+    access: 'session',
+    query: z.object({
+      format: z.string().optional(),
+      runbooks: z.string().optional(),
+      inventory: z.string().optional(),
+    }),
+    response: z.object({ bytes: z.number(), reimportable: z.boolean() }),
+  }),
   preview: defineRoute({
     method: 'POST',
     path: '/api/config/import/preview',
     access: 'session',
-    body: previewBody,
+    // `pageId` previews the import as it will be applied to the chosen page.
+    body: previewBody.extend({ pageId: z.number().int().safe().positive().optional() }).strict(),
     response: importPreview,
   }),
   apply: defineRoute({

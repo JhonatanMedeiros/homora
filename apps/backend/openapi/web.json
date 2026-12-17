@@ -4023,6 +4023,110 @@
         }
       }
     },
+    "/api/config/export/size": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runbooks",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inventory",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bytes": {
+                      "type": "number"
+                    },
+                    "reimportable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["bytes", "reimportable"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/config/import/preview": {
       "post": {
         "security": [
@@ -4082,7 +4186,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -4258,6 +4362,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -4268,10 +4373,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -4312,6 +4419,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -4468,7 +4578,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -4644,6 +4754,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -4654,10 +4765,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -4698,6 +4811,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -25586,7 +25702,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -25762,6 +25878,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -25772,10 +25889,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -25816,6 +25935,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -26026,7 +26148,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -26202,6 +26324,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -26212,10 +26335,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -26256,6 +26381,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -27178,7 +27306,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -27354,6 +27482,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -27364,10 +27493,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -27408,6 +27539,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -27902,7 +28036,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["new", "existing"]
+                                "enum": ["new", "existing", "no-room"]
                               }
                             },
                             "required": ["name", "status"],
@@ -28078,6 +28212,7 @@
                                   "icon-ignored",
                                   "icon-missing",
                                   "duplicate-in-file",
+                                  "service-name-differs",
                                   "icon-unsupported",
                                   "columns-ignored",
                                   "open-target-ignored",
@@ -28088,10 +28223,12 @@
                                   "widget-source-unavailable",
                                   "widget-invalid",
                                   "widget-limit",
+                                  "widget-page-limit",
                                   "summary-layout-invalid",
                                   "pages-ignored",
                                   "page-invalid",
                                   "page-limit",
+                                  "page-name-collision",
                                   "group-renamed",
                                   "runbook-invalid",
                                   "runbook-secret",
@@ -28132,6 +28269,9 @@
                               "type": "number"
                             },
                             "newInventory": {
+                              "type": "number"
+                            },
+                            "newCapacity": {
                               "type": "number"
                             },
                             "duplicates": {
@@ -29664,6 +29804,9 @@
                       }
                     },
                     "heartbeatsTruncated": {
+                      "type": "boolean"
+                    },
+                    "servicesTruncated": {
                       "type": "boolean"
                     },
                     "services": {
@@ -37699,13 +37842,19 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "pendingCapacity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
                         "pausedAt",
                         "snapshotAt",
                         "pendingDeliveries",
-                        "pendingFollowUps"
+                        "pendingFollowUps",
+                        "pendingCapacity"
                       ],
                       "additionalProperties": false
                     },
@@ -59461,7 +59610,7 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["new", "existing"]
+                  "enum": ["new", "existing", "no-room"]
                 }
               },
               "required": ["name", "status"],
@@ -59637,6 +59786,7 @@
                     "icon-ignored",
                     "icon-missing",
                     "duplicate-in-file",
+                    "service-name-differs",
                     "icon-unsupported",
                     "columns-ignored",
                     "open-target-ignored",
@@ -59647,10 +59797,12 @@
                     "widget-source-unavailable",
                     "widget-invalid",
                     "widget-limit",
+                    "widget-page-limit",
                     "summary-layout-invalid",
                     "pages-ignored",
                     "page-invalid",
                     "page-limit",
+                    "page-name-collision",
                     "group-renamed",
                     "runbook-invalid",
                     "runbook-secret",
@@ -59691,6 +59843,9 @@
                 "type": "number"
               },
               "newInventory": {
+                "type": "number"
+              },
+              "newCapacity": {
                 "type": "number"
               },
               "duplicates": {

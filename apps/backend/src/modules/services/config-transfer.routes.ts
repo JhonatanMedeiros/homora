@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { configTransfer } from '@homora/contracts';
-import { MAX_TRANSFER_CHARS } from '@homora/shared';
+import { fitsTransfer, MAX_TRANSFER_BODY_BYTES } from '@homora/shared';
 import type { createInventoryTransfer } from '../inventory/index.js';
 import type { createRunbookTransfer, KnowledgeWriter } from '../knowledge/index.js';
 import { errorBody, registerRoute } from '../../core/http/index.js';
@@ -11,7 +11,7 @@ import { parseBySource, serializeConfiguration, type ExportedSettings } from './
 
 type Configuration = ReturnType<typeof createServiceConfiguration>;
 type Monitor = ReturnType<typeof createServiceMonitor>;
-const transferLimit = { bodyLimit: MAX_TRANSFER_CHARS + 1024 };
+const transferLimit = { bodyLimit: MAX_TRANSFER_BODY_BYTES };
 
 /** Runbooks travel with the configuration only when asked for, under the signed-in person. */
 export type RunbookTransfer = {
@@ -37,7 +37,7 @@ function registerExport(
   exportSettings: () => ExportedSettings,
   inventory?: InventoryTransfer,
 ) {
-  registerRoute(app, configTransfer.export, ({ query, reply }) => {
+  const build = (query: { format?: string; runbooks?: string; inventory?: string }) => {
     const format = query.format === 'json' ? 'json' : 'yaml';
     const { groups, services, pages, widgets, summaryLayouts } = configuration.exportData();
     const { runbooks, ...settings } = exportSettings();
@@ -50,13 +50,22 @@ function registerExport(
       ...(query.runbooks === 'true' ? { runbooks } : {}),
       ...(withInventory ? { inventory: inventory?.read() } : {}),
     });
+    return { format, file, withInventory };
+  };
+  registerRoute(app, configTransfer.export, ({ query, reply }) => {
+    const { format, file, withInventory } = build(query);
     // A file an import would refuse is not handed out as a copy of the inventory.
-    if (withInventory && file.length > MAX_TRANSFER_CHARS)
+    if (withInventory && !fitsTransfer(file))
       return reply.code(413).send(errorBody('inventory-too-large'));
     return reply
       .header('Content-Type', format === 'json' ? 'application/json' : 'application/yaml')
       .header('Content-Disposition', `attachment; filename="homora-config.${format}"`)
       .send(file);
+  });
+  // Lets the screen warn before a download that Homora itself could not import again.
+  registerRoute(app, configTransfer.exportSize, ({ query }) => {
+    const { file } = build(query);
+    return { bytes: Buffer.byteLength(file), reimportable: fitsTransfer(file) };
   });
 }
 /** Export and import of services and groups. No secrets or connections enter the file. */
@@ -82,8 +91,10 @@ export function registerConfigTransferRoutes(
     configTransfer.preview,
     ({ body }) => {
       const parsed = parseBySource(body.source ?? 'homora', body.content);
-      const preview = configuration.previewImport(parsed);
-      const issues = capacityTransfer?.inspect(parsed.document.capacity ?? []).issues ?? [];
+      const preview = configuration.previewImport(parsed, body.pageId);
+      const capacity = capacityTransfer?.inspect(parsed.document.capacity ?? []);
+      const issues = capacity?.issues ?? [];
+      if (capacity?.accepted.length) preview.plan.summary.newCapacity = capacity.accepted.length;
       preview.plan.issues.push(...issues);
       preview.plan.summary.warnings += issues.length;
       runbooks?.transfer.report(preview.plan, {
@@ -124,18 +135,21 @@ function applyFile(
   const apply = () => {
     const value = configuration.applyImport(parsed, options);
     if (value.status !== 'applied') return { ...value, runbooksCreated: 0, inventoryCreated: 0 };
-    const issues = capacityTransfer?.apply(parsed.document.capacity ?? [], Date.now()) ?? [];
+    const capacity = capacityTransfer?.apply(parsed.document.capacity ?? [], Date.now());
+    const issues = capacity?.issues ?? [];
     value.plan.issues.push(...issues);
     value.plan.summary.warnings += issues.length;
+    if (capacity?.added) value.plan.summary.newCapacity = capacity.added;
     const input = { items: parsed.document.runbooks ?? [], copy: copyRunbooks === true };
     runbooks?.transfer.report(value.plan, input);
     const records = { section: parsed.document.inventory, copy: copyInventory };
     inventory?.report(value.plan, records);
-    return {
-      ...value,
-      runbooksCreated: runbooks?.transfer.apply(input, author) ?? 0,
-      inventoryCreated: inventory?.apply(records) ?? 0,
-    };
+    const runbooksCreated = runbooks?.transfer.apply(input, author) ?? 0;
+    const inventoryCreated = inventory?.apply(records) ?? 0;
+    // Anything the import wrote makes an older preview of the same file out of date.
+    if ((capacity?.added ?? 0) + runbooksCreated + inventoryCreated > 0)
+      configuration.touchVersion();
+    return { ...value, runbooksCreated, inventoryCreated };
   };
   const inCapacity = () => (capacityTransfer ? capacityTransfer.transaction(apply) : apply());
   return runbooks ? runbooks.transfer.transaction(inCapacity) : inCapacity();

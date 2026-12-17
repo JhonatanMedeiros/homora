@@ -12,8 +12,8 @@ host or resource links must be removed first. The operation is audited and never
 external service. If the proposal becomes stale, create a new one for review.
 
 The following existing integrations use the same static SDK catalog for definitions, forms and
-widgets. Declarative integrations use the shared manifest interpreter; the two code adapters
-provide registered backend and presentation factories. Each has a contract test with mocked
+widgets. Declarative integrations use the shared manifest interpreter; the five code adapters
+(Beszel, Coolify, TP-Link Omada, Pi-hole and Proxmox) provide registered backend and presentation factories. Each has a contract test with mocked
 transport and sanitized fixtures. This describes the implementation, not live-service validation.
 
 | Integration       | Adapter      |
@@ -30,6 +30,9 @@ transport and sanitized fixtures. This describes the implementation, not live-se
 | Healthchecks      | Manifest     |
 | Coolify           | Code adapter |
 | Proxmox           | Code adapter |
+| Pi-hole v6        | Code adapter |
+| TP-Link Omada     | Code adapter |
+| Beszel            | Code adapter |
 
 Brand logos used by integrations and service cards live in `packages/icons`; they remain local
 assets and keep their existing URLs. See [the adapter guide](adapters.md) for contribution steps

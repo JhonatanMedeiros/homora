@@ -28,6 +28,7 @@ import {
   PORTABLE_ICON,
   uploadedIconId,
   normalizePageName,
+  SERVICE_URL_MAX,
   samePageName,
   MAX_PAGE_WIDGETS,
   nextHeartbeatOccurrence,
@@ -129,6 +130,8 @@ export function parseService(
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password)
     return (error('invalid-url'), null);
+  // The address is stored encoded, which can be longer than the file's own text.
+  if (url.href.length > SERVICE_URL_MAX) return (error('invalid-url'), null);
   const icon = fileIcon(raw.icon);
   if (typeof raw.icon === 'string' && raw.icon.trim() && !icon)
     issues.push({ path, code: 'icon-ignored', severity: 'warning' });

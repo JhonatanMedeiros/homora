@@ -42,6 +42,8 @@ export const ptBR = {
   'apiError.feed-fetch-failed': 'Não foi possível buscar este feed.',
   'apiError.feed-parse-failed': 'Não foi possível interpretar este feed como RSS 2.0 ou Atom 1.0.',
   'apiError.invalid-url': 'Informe uma URL válida.',
+  'apiError.url-too-long':
+    'O endereço é longo demais: pode ter 2048 caracteres depois de codificar acentos e espaços.',
   'apiError.https-url-required': 'Informe uma URL HTTPS válida.',
   'apiError.invalid-token': 'Informe um token válido.',
   'apiError.invalid-credentials': 'Informe um usuário e uma senha válidos.',

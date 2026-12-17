@@ -103,6 +103,8 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
      * a default: stored services never change with it, and imports, discovery and proposals do not
      * read it.
      */
+    /** For writers that change what an import preview depends on, so older previews go stale. */
+    touchVersion: bumpVersion,
     newServicesAllowPrivate: store.newServicesAllowPrivate,
     setNewServicesAllowPrivate: store.setNewServicesAllowPrivate,
     listServices() {

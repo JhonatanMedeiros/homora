@@ -8,8 +8,11 @@ const STEPS: { id: 1 | 2 | 3; label: MessageKey }[] = [
   { id: 3, label: 'transfer.stepper.apply' },
 ];
 
-/** Three-step progress indicator for the backup/configuration import flow. */
-export function ImportStepper({ step }: { step: 1 | 2 | 3 }) {
+/**
+ * Three-step progress indicator for the backup/configuration import flow. Only `complete`, a
+ * confirmed write, marks the last step as done.
+ */
+export function ImportStepper({ step, complete = false }: { step: 1 | 2 | 3; complete?: boolean }) {
   return (
     <ol
       aria-label={t('transfer.stepper.label')}
@@ -17,8 +20,8 @@ export function ImportStepper({ step }: { step: 1 | 2 | 3 }) {
       className="m-0 grid list-none grid-cols-3 gap-2 p-0"
     >
       {STEPS.map((item) => {
-        const done = step > item.id || (step === 3 && item.id === 3);
-        const active = step === item.id && step !== 3;
+        const done = complete || step > item.id;
+        const active = !complete && step === item.id;
         return (
           <li
             key={item.id}

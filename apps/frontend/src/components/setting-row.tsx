@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@homora/ui/lib/utils';
 
 /** A titled group of settings: a header, then rows separated by hairlines, all in one bordered card. */
 export function SettingsGroup({
@@ -49,7 +50,14 @@ export function SettingRow({
   return (
     <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-col gap-1">
-        <Label htmlFor={htmlFor} className="text-sm font-medium">
+        <Label
+          htmlFor={htmlFor}
+          // A label that toggles a control is a touch target as well: 44 px tall on a finger.
+          className={cn(
+            'text-sm font-medium',
+            htmlFor && 'pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center',
+          )}
+        >
           {label}
         </Label>
         {description && <p className="max-w-[60ch] text-sm text-muted-foreground">{description}</p>}

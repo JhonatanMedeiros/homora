@@ -138,7 +138,7 @@ docker run -d --name homora-discovery-agent --restart unless-stopped \
 | `HOMORA_AGENT_DOCKER_SOCKET` | Optional path of the Unix socket inside the container.                                           |
 | `HOMORA_AGENT_SHARE_STATE`   | `true` also publishes [container state](#container-state). Default `false`.                      |
 
-The agent posts to `/docker-push/inventory` (and, when sharing state, `/docker-push/state`; with checks, `/docker-push/checks`), so a reverse proxy must
+The agent posts to `/docker-push/inventory` (and, when sharing state, `/docker-push/state`; with checks, `/docker-push/checks`; with capacity metrics, `/docker-push/capacity`), so a reverse proxy must
 forward those paths (the bundled nginx does). Use a
 private HTTPS reverse proxy as in [Deployment scenarios](deployment.md#deployment-scenarios); public exposure is not
 supported.

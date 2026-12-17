@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { and, asc, count, eq, isNotNull, ne, sql } from 'drizzle-orm';
+import { asc, count, eq, isNotNull } from 'drizzle-orm';
 import { pages, serviceGroups, syncDatabase } from '@homora/db';
 import { bumpConfigVersion } from '../../core/config-version.js';
-import { MAX_PAGES, normalizePageName, type Page } from '@homora/shared';
+import { MAX_PAGES, normalizePageName, samePageName, type Page } from '@homora/shared';
 import { createPageWidgetStore } from './page-widget-store.js';
 
 export type PageFailure =
@@ -16,7 +16,6 @@ export type PageFailure =
 type Result<T> = { ok: true; value: T } | { ok: false; code: PageFailure };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (code: PageFailure): Result<never> => ({ ok: false, code });
-const sameName = (name: string) => sql`${pages.name} = ${name} COLLATE NOCASE`;
 
 /**
  * Pages (tabs of the Home). Rules: 1 to 12 pages, names of 1 to 40 characters unique ignoring
@@ -42,14 +41,10 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
     db.select(pageColumns).from(pages).orderBy(asc(pages.position), asc(pages.id)).all();
   const find = (id: number): Page | undefined =>
     db.select(pageColumns).from(pages).where(eq(pages.id, id)).get();
+  // Compared in JavaScript: SQLite's NOCASE folds ASCII only, so the index alone lets "Área" and
+  // "área" coexist. Pages already stored that way stay as they are.
   const nameTaken = (name: string, exceptId?: number) =>
-    Boolean(
-      db
-        .select({ id: pages.id })
-        .from(pages)
-        .where(and(sameName(name), exceptId === undefined ? undefined : ne(pages.id, exceptId)))
-        .get(),
-    );
+    list().some((page) => page.id !== exceptId && samePageName(page.name, name));
   const bumpVersion = () => bumpConfigVersion(sqlite);
   const renumber = () => {
     const update = sqlite.prepare('UPDATE pages SET position=? WHERE id=?');
@@ -66,7 +61,7 @@ export function createPages(sqlite: DatabaseSync, nested = false) {
       return row.id;
     },
     findByName(name: string): Page | undefined {
-      return db.select(pageColumns).from(pages).where(sameName(name)).get();
+      return list().find((page) => samePageName(page.name, name));
     },
     /** Groups on each page, for the settings screen and for deletion warnings. */
     groupCounts(): Map<number, number> {

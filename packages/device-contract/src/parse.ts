@@ -129,6 +129,7 @@ export function parseDeviceStatus(value: unknown): DeviceStatus | null {
     summary: { total, online, offline, unknown, degraded: numberOr(summary.degraded, 0) },
     groups: listOf(value.groups).flatMap((entry) => readGroup(entry)),
     services,
+    ...(value.servicesTruncated === true ? { servicesTruncated: true } : {}),
     ...(capacity ? { capacity } : {}),
     ...(Array.isArray(value.heartbeats)
       ? {

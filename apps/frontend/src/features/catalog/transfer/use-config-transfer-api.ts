@@ -5,8 +5,10 @@ import type { Source } from './transfer-model';
 
 export type ConfigPageOption = { id: number; name: string };
 
-function preview(content: string, source: Source) {
-  return api.request(configTransfer.preview, { body: { content, source } });
+function preview(content: string, source: Source, pageId?: number) {
+  return api.request(configTransfer.preview, {
+    body: { content, source, ...(pageId !== undefined && { pageId }) },
+  });
 }
 
 function apply(input: {

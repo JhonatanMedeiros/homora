@@ -24,6 +24,8 @@ atual e tem no máximo duas vezes o intervalo de verificação. Caso contrário,
 A observação não comprova recuperação, causa nem o estado dos serviços dependentes. Uma leitura pode
 ficar desatualizada e deve ser atualizada; janelas recentes são retidas por até 30 dias.
 
+Um relatório de agente remoto recebido durante uma janela não é uma amostra válida do serviço, mesmo que ainda esteja recente depois do fim da janela (ou após um reinício): ele não abre nem encerra incidente. Vale o primeiro relatório recebido depois da janela.
+
 ## Avaliar impacto potencial das dependências
 
 No mapa, selecione um serviço ou um host convidado e escolha **Avaliar impacto potencial** nos
@@ -87,6 +89,7 @@ Uma verificação TCP da porta de um banco só mostra que algo escuta ali. As ve
 - **Servidores protegidos.** Um MySQL que recusa o host do Homora ou um Redis que exige senha (`NOAUTH`, `NOPERM`) continuam **disponíveis**, com a marca **login**, porque responderam no próprio protocolo.
 - **Qualquer outra resposta** é indisponível como resposta inesperada; sem resposta, conexão fechada ou tempo esgotado (5 segundos) é sem resposta. O Homora nunca guarda nem mostra os bytes recebidos.
 - A política de destino é a mesma de uma verificação TCP desse host e porta, inclusive a autorização de rede privada.
+- A autorização de rede privada vale para o endereço realmente verificado (o endereço de verificação, quando existe; senão o do cartão): um cartão que abre um endereço privado mas é verificado em um público continua mostrando as falhas dessa verificação, e o painel segue a leitura do servidor.
 - O MySQL e o MariaDB contam conexões encerradas antes do login e, depois de `max_connect_errors` seguidas (100 por padrão), podem bloquear o endereço do Homora até um `FLUSH HOSTS`. Uma verificação TCP da porta faz o mesmo. Se aparecer "host is blocked", aumente `max_connect_errors` ou o intervalo da verificação.
 - Versões mais antigas do Homora importam esses cartões com a verificação HTTP padrão da URL do cartão.
 

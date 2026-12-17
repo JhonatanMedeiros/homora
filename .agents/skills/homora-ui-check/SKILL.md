@@ -16,9 +16,9 @@ pnpm exec playwright install chromium --only-shell   # once
 pnpm dev                                             # http://localhost:5173
 ```
 
-When `pnpm dev` creates its database (`HOMORA_DATABASE_PATH`, `data/homora.sqlite` by default), it
-fills it with synthetic services, hosts, incidents and maintenance; an existing one keeps what it
-has. To start over, point `HOMORA_DATABASE_PATH` at a new file. Never point
+`pnpm dev` always uses `data/homora-dev.sqlite` (it ignores `HOMORA_DATABASE_PATH`). When it creates
+that file, it fills it with synthetic services, hosts, incidents and maintenance; an existing one
+keeps what it has. To start over, delete `data/homora-dev.sqlite`. Never point
 the check at a real installation: it signs in and, on a local Homora without an account, creates
 `ui-check@homora.test` (on any other address it stops instead). For another account, set `HOMORA_UI_CHECK_EMAIL` and
 `HOMORA_UI_CHECK_PASSWORD`; never use or record a real credential.
@@ -27,7 +27,7 @@ the check at a real installation: it signs in and, on a local Homora without an 
 
 ```sh
 pnpm ui:check                                  # the main screens
-pnpm ui:check /manage/services /account        # the screens you changed
+pnpm ui:check /manage/settings/home /account        # the screens you changed
 pnpm ui:check --url http://localhost:5174 /    # another port
 ```
 

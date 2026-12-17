@@ -23,6 +23,7 @@ it('asks for confirmation before discarding restored work and refreshes its stat
           snapshotAt: null,
           pendingDeliveries: 2,
           pendingFollowUps: 1,
+          pendingCapacity: 3,
         }),
     })
     .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ ok: true }) })
@@ -31,7 +32,11 @@ it('asks for confirmation before discarding restored work and refreshes its stat
   render(<AlertRestore />);
   expect(await screen.findByText('Restored alerts are paused')).toBeTruthy();
   expect(screen.getByText(/backup date is not available/u)).toBeTruthy();
-  expect(screen.getByText(/2 pending deliveries and 1 pending/u)).toBeTruthy();
+  expect(
+    screen.getByText(
+      /2 pending deliveries, 1 pending reminders or escalations and 3 pending capacity alerts/u,
+    ),
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Discard restored work' }));
   const dialog = await screen.findByRole('alertdialog');
   expect(within(dialog).getByText(/will be cancelled/u)).toBeTruthy();
@@ -64,6 +69,7 @@ it('shows a failed decision inside the confirmation dialog', async () => {
           snapshotAt: null,
           pendingDeliveries: 2,
           pendingFollowUps: 1,
+          pendingCapacity: 3,
         }),
     })
     .mockRejectedValueOnce(new Error('offline'));

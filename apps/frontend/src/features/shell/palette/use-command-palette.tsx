@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { linkOpenTarget, type Service, type ServiceLink } from '@homora/shared';
 import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
 import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
@@ -117,7 +117,10 @@ export function useCommandPalette({
     }
     onOpenChange(next);
   };
+  /** Set when a result closed the palette, as opposed to Escape or a click outside. */
+  const chosen = useRef(false);
   const run = (action: () => void) => {
+    chosen.current = true;
     changeOpen(false);
     action();
   };
@@ -197,6 +200,7 @@ export function useCommandPalette({
     bang,
     searchUrl,
     changeOpen,
+    chosenRef: chosen,
     run,
     goToCard,
     copyServiceUrl,

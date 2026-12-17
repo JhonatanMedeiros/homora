@@ -44,6 +44,7 @@ function RestoreNotice({
           {t('alertRestore.counts', {
             deliveries: pause.pendingDeliveries,
             followUps: pause.pendingFollowUps,
+            capacity: pause.pendingCapacity,
           })}
         </p>
         <p>{t('alertRestore.risk')}</p>

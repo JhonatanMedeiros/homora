@@ -1,5 +1,5 @@
 import { monitoringState, type MonitoringState } from '@homora/widgets';
-import { isPrivateHost } from '@homora/utils';
+import { estimateBlockedIds } from '@/features/catalog/blocked-services';
 import type { Service, StatusOverview } from '@homora/shared';
 import { bareAddress, looksLikeAddress } from '../addresses';
 import type { DetailId, Ref, TvPrivacy } from './profile';
@@ -174,7 +174,7 @@ export function projectView(
   const monitors: TvMonitor[] = listed
     .filter((service) => !rules.serviceExcluded(service))
     .map((service) => {
-      const blocked = service.allowPrivate !== true && isPrivateHost(service.url);
+      const blocked = estimateBlockedIds([service], source.statuses).has(service.id);
       const { state, latencyMs, error } = observed(service.id, blocked);
       return {
         id: service.id,

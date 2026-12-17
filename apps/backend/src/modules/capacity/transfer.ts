@@ -110,12 +110,16 @@ function inspect(
 }
 function apply(db: SyncDatabase, items: readonly PortableCapacity[], now: number) {
   const { accepted, issues } = inspect(db, items);
+  let added = 0;
   for (const item of accepted)
-    db.insert(capacityImports)
-      .values({ id: randomUUID(), payload: JSON.stringify(item), createdAt: now })
-      .onConflictDoNothing()
-      .run();
-  return issues;
+    added += Number(
+      db
+        .insert(capacityImports)
+        .values({ id: randomUUID(), payload: JSON.stringify(item), createdAt: now })
+        .onConflictDoNothing()
+        .run().changes,
+    );
+  return { issues, added };
 }
 /** Configuration only: no local ids, readings, incidents, paths or credentials. */
 export function createCapacityTransfer(sqlite: DatabaseSync) {

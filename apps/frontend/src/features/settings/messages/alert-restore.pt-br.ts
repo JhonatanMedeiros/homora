@@ -10,7 +10,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'alertRestore.snapshotUnknown':
     'A data do backup não está disponível; consulte seus registros de backup.',
   'alertRestore.counts':
-    'O backup restaurado contém {deliveries} entregas pendentes e {followUps} lembretes ou escalonamentos pendentes. Esses números podem se sobrepor.',
+    'O backup restaurado contém {deliveries} entregas pendentes, {followUps} lembretes ou escalonamentos pendentes e {capacity} alertas de capacidade pendentes. Esses números podem se sobrepor.',
   'alertRestore.risk':
     'Algumas notificações podem ter sido enviadas após o backup. Retomar pode gerar duplicatas. Descartar remove o trabalho pendente restaurado; novos alertas são preservados.',
   'alertRestore.resume': 'Retomar alertas restaurados',

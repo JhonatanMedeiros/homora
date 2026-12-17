@@ -136,32 +136,32 @@ groups:
   it('marks duplicates already existing and repeated in file', () => {
     const plan = planImport(file, {
       groups: ['Media'],
-      services: [{ category: 'Media', url: 'http://localhost:8096/' }],
+      services: [{ category: 'Media', name: 'Jellyfin', url: 'http://localhost:8096/' }],
     });
-    expect(plan.services.map((s) => s.status)).toEqual(['duplicate', 'new', 'duplicate']);
+    expect(plan.services.map((s) => s.status)).toEqual(['duplicate', 'new', 'new']);
     expect(plan.groups).toEqual([
       { name: 'Media', status: 'existing' },
       { name: 'New', status: 'new' },
     ]);
     expect(plan.summary).toMatchObject({
       newGroups: 1,
-      newServices: 1,
-      duplicates: 2,
-      warnings: 1,
+      newServices: 2,
+      duplicates: 1,
+      warnings: 0,
     });
   });
 
   it('same URL in another group is not considered duplicate', () => {
     const plan = planImport(file, {
       groups: [],
-      services: [{ category: 'Other', url: 'http://localhost:8096/' }],
+      services: [{ category: 'Other', name: 'Jellyfin', url: 'http://localhost:8096/' }],
     });
-    expect(plan.summary.duplicates).toBe(1);
+    expect(plan.summary.duplicates).toBe(0);
     expect(plan.services[0].status).toBe('new');
   });
 
   it('with empty configuration everything is new', () => {
-    expect(planImport(file, none).summary.newServices).toBe(2);
+    expect(planImport(file, none).summary.newServices).toBe(3);
   });
 });
 
@@ -296,7 +296,7 @@ it('preserves valid aliases in exports and reports invalid or conflicting aliase
   );
   const plan = planImport(parsed, {
     groups: [],
-    services: [{ category: 'Other', url: 'https://old.test/', alias: 'taken' }],
+    services: [{ category: 'Other', name: 'Old', url: 'https://old.test/', alias: 'taken' }],
   });
   expect(plan.services.map((planned) => planned.alias)).toEqual([
     undefined,

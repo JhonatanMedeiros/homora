@@ -33,6 +33,7 @@ function CommandDialog({
   className,
   showCloseButton = true,
   commandProps,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string;
@@ -41,6 +42,8 @@ function CommandDialog({
   showCloseButton?: boolean;
   /** Passed to the inner Command: controlled value, custom filter, key handlers. */
   commandProps?: React.ComponentProps<typeof Command>;
+  /** Runs as the dialog closes; `preventDefault()` keeps the dialog from returning focus itself. */
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <Dialog {...props}>
@@ -51,6 +54,7 @@ function CommandDialog({
       <DialogContent
         className={cn('overflow-hidden p-0', className)}
         showCloseButton={showCloseButton}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         <Command
           {...commandProps}

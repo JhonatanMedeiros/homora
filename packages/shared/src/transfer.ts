@@ -1,6 +1,21 @@
 /** Columns a group may span on the Home. */
 export const MAX_GROUP_COLUMNS = 6;
 export const MAX_TRANSFER_CHARS = 1_000_000;
+/**
+ * What the import requests may weigh on the wire. The file is sent inside JSON, where quotes and
+ * line breaks cost two bytes each, so the document limit above fits only with room to spare. The
+ * API and the bundled nginx both accept this much.
+ */
+export const MAX_TRANSFER_BODY_BYTES = 2 * 1024 * 1024;
+/** Room kept for the other fields of the import requests. */
+const TRANSFER_BODY_MARGIN = 4096;
+
+/** Whether a document can be imported: within the document limit and small enough once encoded. */
+export function fitsTransfer(content: string): boolean {
+  if (content.length > MAX_TRANSFER_CHARS) return false;
+  const encoded = new TextEncoder().encode(JSON.stringify({ content, source: 'homora' })).length;
+  return encoded <= MAX_TRANSFER_BODY_BYTES - TRANSFER_BODY_MARGIN;
+}
 
 export type TransferSource = 'homora' | 'homepage' | 'dashy';
 export const TRANSFER_SOURCES: readonly TransferSource[] = ['homora', 'homepage', 'dashy'];
@@ -28,6 +43,7 @@ export const ISSUE_CODES = [
   'icon-ignored',
   'icon-missing',
   'duplicate-in-file',
+  'service-name-differs',
   'icon-unsupported',
   'columns-ignored',
   'open-target-ignored',
@@ -38,10 +54,12 @@ export const ISSUE_CODES = [
   'widget-source-unavailable',
   'widget-invalid',
   'widget-limit',
+  'widget-page-limit',
   'summary-layout-invalid',
   'pages-ignored',
   'page-invalid',
   'page-limit',
+  'page-name-collision',
   'group-renamed',
   'runbook-invalid',
   'runbook-secret',
@@ -81,7 +99,8 @@ export type ImportPlan = {
   heartbeats?: { name: string; status: 'new' | 'duplicate' }[];
   groups: { name: string; status: 'new' | 'existing'; page?: string }[];
   /** Pages the file asks for, and whether they exist already. */
-  pages: { name: string; status: 'new' | 'existing' }[];
+  /** `no-room`: the installation already has the most pages, so this one is not created. */
+  pages: { name: string; status: 'new' | 'existing' | 'no-room' }[];
   services: {
     group: string;
     name: string;
@@ -95,6 +114,8 @@ export type ImportPlan = {
     newHeartbeats?: number;
     newRunbooks?: number;
     newInventory?: number;
+    /** Capacity settings that would be added, always inactive until a person maps a source. */
+    newCapacity?: number;
     newGroups: number;
     newPages: number;
     newServices: number;

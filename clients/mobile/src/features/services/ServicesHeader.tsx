@@ -83,6 +83,14 @@ export function ServicesHeader({
       {status ? (
         <>
           <StatusSummary status={status} failed={Boolean(error)} stale={stale} />
+          {status.servicesTruncated ? (
+            <Text style={styles.muted}>
+              {t('servicesTruncated', {
+                shown: status.services.length,
+                total: status.summary.total,
+              })}
+            </Text>
+          ) : null}
           {status.heartbeatsTruncated ? (
             <Text style={styles.muted}>{t('heartbeatTruncated')}</Text>
           ) : null}

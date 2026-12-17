@@ -13,12 +13,15 @@ export function createCapacitySender(
     event: TransportNotificationEvent,
     url: string,
   ) => Promise<string | null>,
+  isPaused: () => boolean = () => false,
 ) {
   return async (
     channelId: number,
     event: CapacityNotificationEvent,
-  ): Promise<'delivered' | 'failed' | 'cancelled'> => {
+  ): Promise<'delivered' | 'failed' | 'cancelled' | 'paused'> => {
     if (isStopped()) return 'cancelled';
+    // Held, not failed: the restore pause leaves the delivery and its attempt count untouched.
+    if (isPaused()) return 'paused';
     const channel = row(channelId);
     if (!channel || !channel.enabled) return 'cancelled';
     return (await attempt(channel, event, '')) === null ? 'delivered' : 'failed';
