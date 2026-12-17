@@ -69,6 +69,7 @@ it('validates proposal inputs and lists services without secrets', async () => {
       'get_proposal',
       'propose_batch',
       'propose_service_card',
+      'propose_service_links',
       'propose_card_order',
       'list_service_dependencies',
       'get_monitoring_coverage',

@@ -68,6 +68,7 @@ const TITLES = new Set<string>([
   'link-type-create',
   'link-type-update',
   'link-type-delete',
+  'service-links-update',
   'incident-report',
   'incident-update',
   'knowledge-resolution-create',

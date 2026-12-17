@@ -126,13 +126,19 @@ export function createServiceConfiguration(sqlite: DatabaseSync) {
     /** Card-to-guest links by card id, for impact and suggestions. */
     listHosts: selectHosts,
     listMcpServices() {
+      const links = selectLinks();
       return sqlite
         .prepare(
           `SELECT s.id,s.name,s.url,s.category,s.description,
              (SELECT p.name FROM pages p WHERE p.id=COALESCE(g.page_id,(SELECT id FROM pages ORDER BY position,id LIMIT 1))) AS page
            FROM service_cards s LEFT JOIN service_groups g ON g.name=s.category ORDER BY s.category,s.name`,
         )
-        .all();
+        .all()
+        .map((row) => Object.assign({}, row, { links: links.get(Number(row.id)) ?? [] }));
+    },
+    /** One card's extra addresses in order, as the review and MCP read paths show them. */
+    listServiceLinks(serviceId: number) {
+      return selectServiceLinks(serviceId);
     },
     findService: selectService,
     findAlias: store.findAlias,

@@ -79,6 +79,7 @@ describe('scope-filtered tool listing', () => {
       'get_proposal',
       'propose_batch',
       'propose_service_card',
+      'propose_service_links',
       'propose_card_order',
       'propose_revert',
     ]);

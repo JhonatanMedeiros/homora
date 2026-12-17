@@ -13,6 +13,21 @@ import { configurationBefore, isConfigurationChange } from './configuration-prop
 import { runbookBefore } from '../../knowledge/index.js';
 import { inventoryBefore } from '../../inventory/index.js';
 
+/** What the review shows for a stored link: never credentials, query or fragment. */
+function displayUrl(value: unknown) {
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value);
+    url.username = '';
+    url.password = '';
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
 export function createManagedProposalCreator({
   sqlite,
   configuration,
@@ -365,7 +380,25 @@ export function createManagedProposalCreator({
                                                 .filter((row) => widgetServiceIds.has(row.id))
                                                 .map(({ id, name }) => ({ id, name })),
                                             }
-                                          : null;
+                                          : change.kind === 'service-link'
+                                            ? {
+                                                service:
+                                                  sqlite
+                                                    .prepare(
+                                                      'SELECT id,name FROM monitors WHERE id=?',
+                                                    )
+                                                    .get(change.change.serviceId) ?? null,
+                                                links: configuration
+                                                  .listServiceLinks(change.change.serviceId)
+                                                  .map((link) => ({
+                                                    id: link.id,
+                                                    name: link.name,
+                                                    url: displayUrl(link.url),
+                                                    openTarget: link.openTarget,
+                                                    type: link.type,
+                                                  })),
+                                              }
+                                            : null;
       // A revert names the approval it undoes, so the review can say so (ADR 0048).
       const diff = {
         kind: 'managed',

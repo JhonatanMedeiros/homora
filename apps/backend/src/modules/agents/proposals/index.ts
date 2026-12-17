@@ -195,7 +195,13 @@ export function createProposalService(
                                     "SELECT id FROM service_incidents WHERE service_id=? AND origin='manual' AND ended_at IS NULL",
                                   )
                                   .all(change.change.serviceId)
-                              : null,
+                              : change?.kind === 'service-link'
+                                ? sqlite
+                                    .prepare(
+                                      'SELECT id,service_id,type_id,name,url,open_target,position FROM service_links WHERE service_id=? ORDER BY position,id',
+                                    )
+                                    .all(change.change.serviceId)
+                                : null,
           ]);
   /**
    * A pending proposal that already asks for exactly this (same kind, same change, same base), so

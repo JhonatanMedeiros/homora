@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isProposedLinkUrl,
   linkLabel,
   linkOpenTarget,
   normalizeLinkTypeName,
@@ -19,6 +20,17 @@ describe('normalizeLinkUrl', () => {
   );
   it('rejects addresses over the length limit', () => {
     expect(normalizeLinkUrl(`https://a.example/${'a'.repeat(2100)}`)).toBeNull();
+  });
+});
+
+describe('isProposedLinkUrl', () => {
+  it('accepts plain HTTP(S) addresses and rejects credentials, query or fragment', () => {
+    expect(isProposedLinkUrl('http://192.168.1.5:3000/path')).toBe(true);
+    expect(isProposedLinkUrl('https://a.example/x')).toBe(true);
+    expect(isProposedLinkUrl('https://a.example/x?token=secret')).toBe(false);
+    expect(isProposedLinkUrl('https://a.example/x#section')).toBe(false);
+    expect(isProposedLinkUrl('http://u:p@a.example')).toBe(false);
+    expect(isProposedLinkUrl('javascript:alert(1)')).toBe(false);
   });
 });
 

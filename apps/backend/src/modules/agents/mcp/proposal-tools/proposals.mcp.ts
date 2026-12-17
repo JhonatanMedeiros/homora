@@ -7,6 +7,7 @@ import {
   cardOrderDiscoverySchema,
   groupChangeDiscoverySchema,
   serviceProposalDiscoverySchema,
+  serviceLinksDiscoverySchema,
   maintenanceDiscoverySchema,
   pageChangeDiscoverySchema,
   probeChangeDiscoverySchema,
@@ -211,7 +212,7 @@ export function registerMcpProposalTools(
     {
       scopes: { anyOf: PROPOSAL_SCOPES },
       description:
-        'Creates up to 20 proposals of any batchable kind (service, group, card-order, widget, connection-setup, maintenance, page, probe, tag, acknowledgement, link, pin, public-visibility, incident-update, incident-report, monitor-settings, dependency, widget-config, summary-layout, link-type, service-defaults). The whole batch needs one human review.',
+        'Creates up to 20 proposals of any batchable kind (service, service-link, group, card-order, widget, connection-setup, maintenance, page, probe, tag, acknowledgement, link, pin, public-visibility, incident-update, incident-report, monitor-settings, dependency, widget-config, summary-layout, link-type, service-defaults). The whole batch needs one human review.',
       inputSchema: {
         items: z
           .array(
@@ -219,6 +220,7 @@ export function registerMcpProposalTools(
               .object({
                 kind: z.enum([
                   'service',
+                  'service-link',
                   'group',
                   'card-order',
                   'widget',
@@ -387,6 +389,27 @@ export function registerMcpProposalTools(
           ],
           isError: true,
         };
+      }
+    },
+  );
+  registerMcpTool(
+    server,
+    'propose_service_links',
+    {
+      scopes: ['proposals:create'],
+      title: 'Propose service links',
+      description:
+        'Proposes extra links on a card (op "create", "update", "delete" or "set", up to 10): HTTP(S) URLs without credentials, query or fragment, optional name, link type and open target. Links are never monitored and allowPrivate is unchanged. Requires human review; the review shows the stored links without query or fragment.',
+      inputSchema: serviceLinksDiscoverySchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async (change) => {
+      const author = authorize('proposals:create');
+      if (!author) return unauthorized();
+      try {
+        return result(proposalService.proposeManaged(author, { kind: 'service-link', change }));
+      } catch (error) {
+        return failed(error);
       }
     },
   );

@@ -5,11 +5,13 @@ import {
   isLinkColor,
   LINK_TYPES_MAX,
   normalizeLinkTypeName,
+  SERVICE_LINKS_MAX,
   validateServiceLinks,
   type LinkColor,
   type LinkType,
   type LinkTypeUsage,
   type ServiceLink,
+  type ValidLinkInput,
 } from '@homora/shared';
 
 /** The extra addresses sent with a card are invalid, or point to a type that does not exist. */
@@ -78,6 +80,13 @@ export function createServiceLinkConfiguration(
     return row && { ...row, color: isLinkColor(row.color) ? row.color : 'neutral' };
   };
   const typeCount = () => db.select({ n: count() }).from(linkTypes).get()?.n ?? 0;
+  const validatedLinks = (input: unknown): ValidLinkInput[] => {
+    const links = validateServiceLinks(input);
+    if (!links) throw new ServiceLinkError();
+    for (const link of links)
+      if (link.typeId !== null && !findType(link.typeId)) throw new ServiceLinkError();
+    return links;
+  };
   const nameTaken = (name: string, exceptId?: number) =>
     Boolean(
       db
@@ -121,10 +130,7 @@ export function createServiceLinkConfiguration(
      * the list is invalid, too long or names a missing type; nothing is written then.
      */
     writeLinks(serviceId: number, raw: unknown) {
-      const links = validateServiceLinks(raw);
-      if (!links) throw new ServiceLinkError();
-      for (const link of links)
-        if (link.typeId !== null && !findType(link.typeId)) throw new ServiceLinkError();
+      const links = validatedLinks(raw);
       sqlite.prepare('DELETE FROM service_links WHERE service_id=?').run(serviceId);
       const insert = sqlite.prepare(
         'INSERT INTO service_links(service_id,type_id,name,url,open_target,position) VALUES(?,?,?,?,?,?)',
@@ -132,6 +138,60 @@ export function createServiceLinkConfiguration(
       links.forEach((link, position) =>
         insert.run(serviceId, link.typeId, link.name, link.url, link.openTarget, position),
       );
+    },
+    /** Appends one address, keeping the others and their positions. Call inside a transaction. */
+    createLink(serviceId: number, raw: unknown) {
+      const [link] = validatedLinks([raw]);
+      const currentCount = Number(
+        sqlite.prepare('SELECT COUNT(*) AS n FROM service_links WHERE service_id=?').get(serviceId)
+          ?.n ?? 0,
+      );
+      if (currentCount >= SERVICE_LINKS_MAX) throw new ServiceLinkError();
+      const next = sqlite
+        .prepare(
+          'SELECT COALESCE(MAX(position), -1) + 1 AS position FROM service_links WHERE service_id=?',
+        )
+        .get(serviceId) as { position?: number } | undefined;
+      sqlite
+        .prepare(
+          'INSERT INTO service_links(service_id,type_id,name,url,open_target,position) VALUES(?,?,?,?,?,?)',
+        )
+        .run(
+          serviceId,
+          link.typeId,
+          link.name,
+          link.url,
+          link.openTarget,
+          Number(next?.position ?? 0),
+        );
+    },
+    /** Replaces one address in place (id and position stay). Call inside a transaction. */
+    updateLink(serviceId: number, id: number, raw: unknown) {
+      const current = sqlite
+        .prepare('SELECT id FROM service_links WHERE id=? AND service_id=?')
+        .get(id, serviceId);
+      if (!current) throw new Error('Link not found');
+      const [link] = validatedLinks([raw]);
+      sqlite
+        .prepare(
+          'UPDATE service_links SET type_id=?,name=?,url=?,open_target=? WHERE id=? AND service_id=?',
+        )
+        .run(link.typeId, link.name, link.url, link.openTarget, id, serviceId);
+    },
+    /** Removes one address and closes the position gap. Call inside a transaction. */
+    deleteLink(serviceId: number, id: number) {
+      const removed = sqlite
+        .prepare('DELETE FROM service_links WHERE id=? AND service_id=?')
+        .run(id, serviceId);
+      if (!removed.changes) throw new Error('Link not found');
+      const rows = db
+        .select({ id: serviceLinks.id })
+        .from(serviceLinks)
+        .where(eq(serviceLinks.serviceId, serviceId))
+        .orderBy(asc(serviceLinks.position), asc(serviceLinks.id))
+        .all();
+      const update = sqlite.prepare('UPDATE service_links SET position=? WHERE id=?');
+      rows.forEach((row, position) => update.run(position, row.id));
     },
     listTypes(): LinkTypeUsage[] {
       return db
