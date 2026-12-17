@@ -24,6 +24,7 @@ all devices** is shared.
   on a phone) switches by hand: in System mode until the device changes, in Scheduled mode until the next scheduled
   switch.
 - **Interface style:** Classic or Linear. Linear uses straighter corners and flatter surfaces in either theme; the choice is saved in this browser.
+- **Motion:** **Default** follows the device. **Reduced** shows the resting frame of motion in this browser. Signing in lights the mark while the session is checked, then the frame arrives and the decorative windows on the summary light. That plays once each sign-in in this tab. The home is usable as soon as the session answers. Those windows are decoration and do not show whether a service is up.
 - **Language:** English or Portuguese (Brazil), following your browser by default.
   Notifications use the language chosen for each channel.
 

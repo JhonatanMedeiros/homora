@@ -123,8 +123,8 @@ async function settled(page: Page) {
   try {
     await page.waitForFunction(
       () => {
-        // A spinner on a page that was only opened is a load in progress, such as the session
-        // check while the development server rebuilds.
+        // The session gate (`.auth-loading`) or a spinner on a page that was only opened is a
+        // load in progress, such as the session check while the development server rebuilds.
         const loading = document.querySelector(
           '[aria-busy="true"], [data-slot="skeleton"], .animate-spin, .auth-loading',
         );

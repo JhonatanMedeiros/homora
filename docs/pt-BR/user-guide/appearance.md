@@ -8,6 +8,8 @@ Nas configurações, ajuste cores, imagem de fundo, transparência e CSS persona
 
 Em **Configurações → Aparência**, escolha o estilo **Clássico** ou **Linear**. O Linear usa cantos mais retos e superfícies mais planas nos temas claro e escuro. Essa escolha fica salva neste navegador.
 
+**Movimento** fica em **Padrão** (segue o aparelho) ou **Reduzido** (mostra o quadro final, sem animação), neste navegador. Ao entrar, a marca acende enquanto a sessão é verificada; em seguida o painel chega e as janelas decorativas do resumo acendem. Isso acontece uma vez por entrada nesta aba, e a Home pode ser usada assim que a sessão responde. As janelas não indicam se um serviço está no ar.
+
 ## Claro e escuro
 
 Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; é o padrão) ou **Por horário**, com os horários em que o claro e o escuro começam. O horário usa o relógio e o fuso do navegador, acompanha o horário de verão e se atualiza quando o computador volta da suspensão. O botão de contraste troca manualmente: no modo Sistema, até o dispositivo mudar; no modo Por horário, até a próxima troca programada.
