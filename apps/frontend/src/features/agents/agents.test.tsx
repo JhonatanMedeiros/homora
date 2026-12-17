@@ -143,6 +143,10 @@ it('lets a custom profile choose each permission', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Novo agente' }));
   const form = await screen.findByRole('dialog', { name: 'Novo agente' });
   fireEvent.click(within(form).getByRole('radio', { name: /Personalizado/ }));
+  const filter = within(form).getByRole('searchbox', { name: 'Filtrar permissões' });
+  fireEvent.change(filter, { target: { value: 'zzzz-none' } });
+  expect(within(form).getByText('Nenhuma permissão corresponde ao filtro.')).toBeTruthy();
+  fireEvent.change(filter, { target: { value: '' } });
   fireEvent.click(within(form).getByLabelText('Criar propostas'));
   fireEvent.click(within(form).getByLabelText('Ler recursos do Proxmox'));
   fireEvent.change(within(form).getByLabelText('Nome do agente'), { target: { value: 'X' } });
@@ -167,6 +171,8 @@ it('shows each agent as a card and confirms inside its dialog before rotating or
   const dialog = await open();
   expect(within(dialog).getByRole('heading', { name: 'Acesso às ferramentas' })).toBeTruthy();
   expect(within(dialog).getAllByText('Concedido:')).toHaveLength(2);
+  expect(within(dialog).getByRole('tab', { name: 'Autonomia' })).toBeTruthy();
+  fireEvent.mouseDown(within(dialog).getByRole('tab', { name: /^Atividade/ }), { button: 0 });
   expect(
     within(dialog).getByRole('link', { name: 'Ver toda a atividade' }).getAttribute('href'),
   ).toBe('/manage/activity');
@@ -328,6 +334,9 @@ it('keeps revoked agents collapsed and counts only active agents', async () => {
   expect(screen.queryByText('Antigo')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Agentes revogados (1)' }));
   expect(screen.getByText('Antigo')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir Antigo' }));
+  const revokedDialog = await screen.findByRole('dialog', { name: 'Antigo' });
+  expect(within(revokedDialog).queryByRole('tab', { name: 'Autonomia' })).toBeNull();
 });
 
 it('shows an empty active list when all agents are revoked', async () => {
