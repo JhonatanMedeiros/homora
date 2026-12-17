@@ -1,5 +1,12 @@
 import { GripVertical, MoreHorizontal, Scaling } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { Button } from '@homora/ui/button';
 import {
   DropdownMenu,
@@ -89,7 +96,7 @@ export function SummaryGrid(props: WideProps) {
                 {
                   '--w': item.width,
                   '--wm': mediumWidth(item.width),
-                  '--h': height,
+                  '--h': editing ? height : `min(${height}, var(--content-rows, ${height}))`,
                 } as CSSProperties
               }
               className={cn(
@@ -239,21 +246,36 @@ function CellBody({
   const [overflows, setOverflows] = useState(false);
   /** Something is still below the visible part, and the edge fades to say so. */
   const [more, setMore] = useState(false);
-  const check = () => {
+  const check = useCallback(() => {
     const node = ref.current;
     if (!node) return;
     setOverflows(node.scrollHeight > node.clientHeight + 1);
     setMore(node.scrollHeight - node.scrollTop > node.clientHeight + 1);
-  };
+  }, []);
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof ResizeObserver !== 'function') return;
-    const observer = new ResizeObserver(check);
+    // Watch the natural height separately from the scroll viewport. A widget can
+    // release rows while reading, without changing its saved size in the editor.
+    const cell = node.parentElement;
+    const content = node.firstElementChild;
+    const observer = new ResizeObserver(() => {
+      if (cell && content && !editing && !fit) {
+        const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        // A 5rem track plus a 1rem gap, except below the last track.
+        const rows = Math.ceil((content.getBoundingClientRect().height + rem) / (6 * rem));
+        cell.style.setProperty('--content-rows', String(Math.max(1, rows)));
+      }
+      check();
+    });
     observer.observe(node);
     for (const child of node.children) observer.observe(child);
     check();
-    return () => observer.disconnect();
-  });
+    return () => {
+      observer.disconnect();
+      cell?.style.removeProperty('--content-rows');
+    };
+  }, [editing, fit, check]);
   return (
     <div
       ref={ref}
@@ -264,12 +286,13 @@ function CellBody({
         'flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring [&>*]:shrink-0',
         // Size containment and fill: fixed-height scrollable widgets fill their cell without
         // stretching auto-fit stacked cards (like Slow right now) into empty space.
-        !fit && '[contain:size] [&>*:last-child]:grow',
+        !fit && '[contain:size]',
+        editing && !fit && '[&>*:last-child]:grow',
         editing && 'opacity-60',
         more && '[mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]',
       )}
     >
-      {children}
+      {fit || editing ? children : <div className="flex flex-col gap-4">{children}</div>}
     </div>
   );
 }

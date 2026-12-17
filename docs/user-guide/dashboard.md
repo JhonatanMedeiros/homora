@@ -29,6 +29,8 @@ The account menu holds **Account**, **Toggle theme**, **What's new**, **GitHub**
 
 ## The Summary
 
+On wide screens, short scrollable widgets give unused rows back to the grid. **Customize** shows the saved sizes. Taller content can still scroll within that space.
+
 The Summary is a grid of widgets. Every one can be moved, resized, removed and added back. Each page starts with a
 ready-made arrangement of the Summary's own widgets:
 

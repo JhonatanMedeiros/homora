@@ -22,6 +22,8 @@ de cada ícone aparece ao apontar ou focar. O cabeçalho traz **Resumo**, **Serv
 
 ## O Resumo
 
+Em telas largas, widgets com rolagem liberam as linhas que não usam. **Personalizar** mostra os tamanhos salvos. Se o conteúdo crescer além desse espaço, o widget permite rolagem.
+
 O Resumo é uma grade de widgets. Todos podem ser movidos, redimensionados, removidos e adicionados de novo. Cada página
 nasce com uma organização pronta dos widgets próprios do Resumo:
 
