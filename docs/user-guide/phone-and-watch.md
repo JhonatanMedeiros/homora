@@ -105,6 +105,10 @@ The **Services** section shows a summary and a card for each service, in the sam
 With an older Homora server the phone shows names and state only; with one that sends cards but not history, the
 details say that the server needs an update.
 
+A very large installation can have more services than a device accepts in one answer (about 1 MB). The server then
+sends the services needing attention first, as many as fit, and says the list is partial. The phone and the watch show
+"Showing N of M services", and the summary keeps counting all of them. The rest is on the web.
+
 ## Hosts and containers on the phone
 
 A **Hosts** section appears when the server has a [Proxmox connection](integrations-and-widgets.md) or

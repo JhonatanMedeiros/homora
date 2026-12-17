@@ -26,6 +26,18 @@ when the copies drifted apart. The status now grows with what the apps will show
 - **Bounded answer.** The watch reads at most 1 MB. Above 900,000 bytes the server leaves out extra links, then icons,
   then card addresses, and keeps every service.
 
+## Amendment: a partial list is declared (2026-12-17)
+
+An installation of several thousand services can still exceed the limit after the extra links, icons and addresses are
+gone (about 4,500 cards in a synthetic test), and a device that refuses the answer shows nothing. The server now keeps
+the start of the list, which is the services needing attention first, and sets the optional `servicesTruncated: true`.
+The `summary` keeps counting every service, so a partial list is never presented as complete. The size is measured with
+the flag included, in bytes and not characters. The field is optional and added to version 1, so installed apps ignore
+it; the phone and the watch show "Showing N of M". This replaces "keeps every service" above.
+
+Not verified: the watch change (Kotlin) was neither compiled nor run, and neither device was tried with a real server
+that large. A way to read the rest in pages is not built.
+
 ## Consequences
 
 - The phone build compiles the contract package first.

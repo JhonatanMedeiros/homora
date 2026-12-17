@@ -808,3 +808,49 @@ release page, widgets and the watch after changing servers, physical devices and
   updating over widgets and a complication placed by the previous build.
 - **Pending:** validation on a physical phone, required to close #415. Also not verified: a physical watch (#417),
   delivery from phone to watch over the Data Layer, other launchers and watch faces, and screen readers.
+
+### December 2026 audit (#593)
+
+- An audit of v0.11.0 (commit `c99826cf`, synthetic data, 22 product findings and 5 delivery items) was closed in one
+  pull request, apart from the items listed as open below. Each fix started from a failing test or a browser check.
+  - **Alerts and monitoring:** restored capacity deliveries respect the restore pause and the discard; a blocked
+    private card, a maintenance window and an agent reading are no longer shown as available or reopened as an
+    incident; the Summary says there is no confirmed outage, and how many services have no measurement, when every
+    target is blocked.
+  - **Docker push:** the nginx routes follow the contract, with a parity test, so capacity reports reach the API.
+  - **Import and export:** consent and destination belong to the file under review; the preview and the write share
+    one plan (widgets per page, the 12-page limit, the config version, the request size budget); page and link type
+    names compare by Unicode key; two cards with the same group and address but different names stay two.
+  - **Services and backup:** the address length is checked on its canonical form; the backup fails when the
+    background picture cannot be read, instead of leaving it out; the export wording no longer promises that links
+    carry no tokens.
+  - **Device status:** a list above the device limit is cut and declared with `servicesTruncated`
+    ([ADR 0037](decisions/0037-device-contract.md)).
+  - **Interface and tooling:** coarse-pointer hit areas, focus returned when the command palette closes, pt-BR
+    plurals, the import stepper, the Playground spec, the UI check routes and the integrations catalog check.
+- Validated, as reported in the pull request: `pnpm check`, `pnpm build`, the end-to-end suite (26 of 26 on the second
+  run; the first run failed one sign-in limit test that passed alone, cause not found and no timeout changed), the
+  Playground end-to-end tests (2 of 2), the phone app tests and `pnpm ui:check` (56 screenshots, no findings). A
+  review of the diff found three defects and several smaller ones, all fixed before the merge. On 2026-12-17, in
+  Chromium with synthetic data, pressing Escape after opening the palette from the search button, from a card with
+  Ctrl+K and after copying an address returned focus to where it started, and Home settings did not scroll sideways at
+  360 px in English and Brazilian Portuguese or at 320 px in Brazilian Portuguese.
+- Not reproduced: the overflow of the Home settings at 360 px (H17) and the failing SQL ratchets (E01, fixed by #589).
+- Not verified: the watch change in Kotlin was not compiled or run; no physical phone or watch; the "Showing N of M"
+  note on the phone was not seen running; `summary.newCapacity` has no route test; the touch hit area was measured but
+  not tapped; the dark theme, enlarged text and long page names on Home settings; screen readers; and real notification
+  channels, integrations or a restore of a real database.
+- Decisions taken in the change and still to be confirmed by a person: a card's identity is group, address and name
+  ([the import guide](user-guide/import-export-backup.md)), and a device list may be partial (ADR 0037).
+- **Open from the audit:**
+  - Six proposed features, none started: a local restore rehearsal, simulating a migration at the source, explaining a
+    service's state on its card, comparing alert rules before publishing, following recovery after maintenance, and a
+    reviewed copy to share (which also covers the optional query-stripping export left out of the export wording fix).
+  - Performance: the 30-day availability read (p95 345 ms, p99 629 ms with 500 services and 100,000 records) and the
+    service list near saturation at 64 connections, from short local runs that overlapped a build. Measure with a cold
+    and a warm cache before changing anything. The static YAML import in `compose-model.ts` also defeats the
+    intended code split.
+  - The inventory end-to-end case that stops with `net::ERR_NETWORK_CHANGED` on Linux (E03), cause not isolated here;
+    the label, the QR code and the final restore of that case stay unverified.
+  - Responsive behavior and keyboard use beyond the screens above (the unchecked item in the first phase list stays
+    open).

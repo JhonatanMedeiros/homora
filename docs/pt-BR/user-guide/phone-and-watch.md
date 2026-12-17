@@ -104,6 +104,10 @@ A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmo
 Com um servidor Homora mais antigo, o celular mostra somente nomes e estado; com um que envia cards mas não o
 histórico, os detalhes avisam que o servidor precisa ser atualizado.
 
+Uma instalação muito grande pode ter mais serviços do que um aparelho aceita em uma resposta (cerca de 1 MB). O servidor
+envia então primeiro os serviços que precisam de atenção, quantos couberem, e informa que a lista é parcial. O celular
+e o relógio mostram "Mostrando N de M serviços", e o resumo continua contando todos. O restante está na web.
+
 ## Hosts e containers no celular
 
 A seção **Hosts** aparece quando o servidor tem uma [conexão com o Proxmox](integrations-and-widgets.md) ou o
