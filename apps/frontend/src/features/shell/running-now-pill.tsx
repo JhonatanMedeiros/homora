@@ -89,7 +89,8 @@ export function RunningNowPill({ onNavigate }: { onNavigate: (id: NavId) => void
               hasOverdue ? 'bg-warning' : 'bg-info',
             )}
           />
-          <span className="max-sm:sr-only tabular-nums">{pill}</span>
+          <span className="font-mono tabular-nums sm:hidden">{items.length}</span>
+          <span className="hidden tabular-nums sm:inline">{pill}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

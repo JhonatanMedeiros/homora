@@ -14,7 +14,7 @@ const commands = [
 export function ForgotPassword() {
   return (
     <Collapsible className="group/forgot mt-4 border-t pt-4">
-      <CollapsibleTrigger className="flex items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+      <CollapsibleTrigger className="flex items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
         {t('auth.forgotPassword')}
         <ChevronDown
           aria-hidden="true"

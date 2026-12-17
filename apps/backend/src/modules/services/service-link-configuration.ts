@@ -142,47 +142,56 @@ export function createServiceLinkConfiguration(
     /** Appends one address, keeping the others and their positions. Call inside a transaction. */
     createLink(serviceId: number, raw: unknown) {
       const [link] = validatedLinks([raw]);
-      const currentCount = Number(
-        sqlite.prepare('SELECT COUNT(*) AS n FROM service_links WHERE service_id=?').get(serviceId)
-          ?.n ?? 0,
-      );
+      const currentCount =
+        db
+          .select({ n: count() })
+          .from(serviceLinks)
+          .where(eq(serviceLinks.serviceId, serviceId))
+          .get()?.n ?? 0;
       if (currentCount >= SERVICE_LINKS_MAX) throw new ServiceLinkError();
-      const next = sqlite
-        .prepare(
-          'SELECT COALESCE(MAX(position), -1) + 1 AS position FROM service_links WHERE service_id=?',
-        )
-        .get(serviceId) as { position?: number } | undefined;
-      sqlite
-        .prepare(
-          'INSERT INTO service_links(service_id,type_id,name,url,open_target,position) VALUES(?,?,?,?,?,?)',
-        )
-        .run(
+      const next = db
+        .select({
+          position: sql<number>`COALESCE(MAX(${serviceLinks.position}), -1) + 1`,
+        })
+        .from(serviceLinks)
+        .where(eq(serviceLinks.serviceId, serviceId))
+        .get();
+      db.insert(serviceLinks)
+        .values({
           serviceId,
-          link.typeId,
-          link.name,
-          link.url,
-          link.openTarget,
-          Number(next?.position ?? 0),
-        );
+          typeId: link.typeId,
+          name: link.name,
+          url: link.url,
+          openTarget: link.openTarget,
+          position: Number(next?.position ?? 0),
+        })
+        .run();
     },
     /** Replaces one address in place (id and position stay). Call inside a transaction. */
     updateLink(serviceId: number, id: number, raw: unknown) {
-      const current = sqlite
-        .prepare('SELECT id FROM service_links WHERE id=? AND service_id=?')
-        .get(id, serviceId);
+      const current = db
+        .select({ id: serviceLinks.id })
+        .from(serviceLinks)
+        .where(and(eq(serviceLinks.id, id), eq(serviceLinks.serviceId, serviceId)))
+        .get();
       if (!current) throw new Error('Link not found');
       const [link] = validatedLinks([raw]);
-      sqlite
-        .prepare(
-          'UPDATE service_links SET type_id=?,name=?,url=?,open_target=? WHERE id=? AND service_id=?',
-        )
-        .run(link.typeId, link.name, link.url, link.openTarget, id, serviceId);
+      db.update(serviceLinks)
+        .set({
+          typeId: link.typeId,
+          name: link.name,
+          url: link.url,
+          openTarget: link.openTarget,
+        })
+        .where(and(eq(serviceLinks.id, id), eq(serviceLinks.serviceId, serviceId)))
+        .run();
     },
     /** Removes one address and closes the position gap. Call inside a transaction. */
     deleteLink(serviceId: number, id: number) {
-      const removed = sqlite
-        .prepare('DELETE FROM service_links WHERE id=? AND service_id=?')
-        .run(id, serviceId);
+      const removed = db
+        .delete(serviceLinks)
+        .where(and(eq(serviceLinks.id, id), eq(serviceLinks.serviceId, serviceId)))
+        .run();
       if (!removed.changes) throw new Error('Link not found');
       const rows = db
         .select({ id: serviceLinks.id })
@@ -190,8 +199,9 @@ export function createServiceLinkConfiguration(
         .where(eq(serviceLinks.serviceId, serviceId))
         .orderBy(asc(serviceLinks.position), asc(serviceLinks.id))
         .all();
-      const update = sqlite.prepare('UPDATE service_links SET position=? WHERE id=?');
-      rows.forEach((row, position) => update.run(position, row.id));
+      rows.forEach((row, position) => {
+        db.update(serviceLinks).set({ position }).where(eq(serviceLinks.id, row.id)).run();
+      });
     },
     listTypes(): LinkTypeUsage[] {
       return db

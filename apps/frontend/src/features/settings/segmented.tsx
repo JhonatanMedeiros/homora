@@ -17,8 +17,10 @@ export function Segmented<T extends string>({
       type="single"
       variant="outline"
       size="sm"
+      spacing={options.length > 3 ? 1 : 0}
       value={value}
       aria-label={label}
+      className="max-w-full flex-wrap"
       onValueChange={(next) => {
         const found = options.find((option) => option.value === next);
         if (found) onChange(found.value);

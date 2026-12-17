@@ -1,3 +1,5 @@
+import { eq } from 'drizzle-orm';
+import { services, syncDatabase } from '@homora/db';
 import { serviceLinksChangeSchema } from '@homora/contracts';
 import { defineProposalHandler } from '../../core/proposals-engine.js';
 import { createServiceLinkConfiguration } from './service-link-configuration.js';
@@ -8,7 +10,13 @@ export const serviceLinkProposal = defineProposalHandler({
   change: serviceLinksChangeSchema,
   independent: () => true,
   apply(db, change) {
-    if (!db.prepare('SELECT id FROM services WHERE id=?').get(change.serviceId))
+    if (
+      !syncDatabase(db)
+        .select({ id: services.id })
+        .from(services)
+        .where(eq(services.id, change.serviceId))
+        .get()
+    )
       throw new Error('Service not found');
     const links = createServiceLinkConfiguration(db, {
       transaction: <T>(work: () => T) => work(),

@@ -9,7 +9,8 @@ export type IndicatorRect = {
 
 /**
  * Tracks the active item inside a horizontal tab or nav container so a single indicator can glide
- * smoothly between items. Returns `null` when layout metrics are unavailable (e.g. JSDOM/happy-dom).
+ * smoothly between items, and scrolls the active item into view when the strip overflows
+ * horizontally. Returns `null` when layout metrics are unavailable (e.g. JSDOM/happy-dom).
  */
 export function useSlidingIndicator(
   containerRef: RefObject<HTMLElement | null>,
@@ -20,7 +21,7 @@ export function useSlidingIndicator(
   const hasMeasured = useRef(false);
 
   const measure = useCallback(
-    (_key?: string) => {
+    (_key?: string, scrollActiveIntoView = false) => {
       const container = containerRef.current;
       if (!container) return;
       const active = container.querySelector<HTMLElement>(selector);
@@ -32,6 +33,13 @@ export function useSlidingIndicator(
       const activeRect = active.getBoundingClientRect();
       const left = activeRect.left - containerRect.left + container.scrollLeft;
       const width = activeRect.width;
+      if (scrollActiveIntoView && container.scrollWidth > container.clientWidth + 1) {
+        const target = left - (container.clientWidth - width) / 2;
+        container.scrollLeft = Math.max(
+          0,
+          Math.min(target, container.scrollWidth - container.clientWidth),
+        );
+      }
       const animate = hasMeasured.current;
       hasMeasured.current = true;
       setRect((prev) =>
@@ -44,7 +52,7 @@ export function useSlidingIndicator(
   );
 
   useLayoutEffect(() => {
-    measure(activeKey);
+    measure(activeKey, true);
   }, [measure, activeKey]);
 
   useEffect(() => {

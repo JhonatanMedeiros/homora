@@ -14,7 +14,7 @@ function TabsHarness({ active }: { active: string }) {
   const rect = useSlidingIndicator(ref, active, '[aria-selected="true"]');
   return (
     <div>
-      <div ref={ref}>
+      <div ref={ref} data-testid="strip">
         <span data-tab="a" aria-selected={active === 'a'}>
           A
         </span>
@@ -61,4 +61,32 @@ it('measures the active item without animating on initial mount, then animates o
     width: 80,
     animate: true,
   });
+});
+
+it('scrolls the active tab into view when the container overflows horizontally', () => {
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const tab = this.dataset.tab;
+    const left = tab === 'b' ? 350 : 0;
+    const width = tab ? 100 : 200;
+    return {
+      left,
+      right: left + width,
+      width,
+      top: 0,
+      bottom: 32,
+      height: 32,
+      x: left,
+      y: 0,
+      toJSON: () => ({}),
+    };
+  });
+
+  render(<TabsHarness active="b" />);
+  const strip = screen.getByTestId('strip');
+  expect(strip.scrollLeft).toBe(300);
 });

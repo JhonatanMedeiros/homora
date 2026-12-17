@@ -58,11 +58,13 @@ export function PageItem({
         </form>
       ) : (
         <>
-          <span className="min-w-0 flex-1 break-words font-medium">{page.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {t('pages.groups', { count: page.groups })}
-          </span>
-          <div className="flex gap-1">
+          <div className="flex min-w-40 flex-1 items-baseline justify-between gap-2">
+            <span className="min-w-0 break-words font-medium">{page.name}</span>
+            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              {t('pages.groups', { count: page.groups })}
+            </span>
+          </div>
+          <div className="ml-auto flex gap-1">
             <Button
               type="button"
               variant="ghost"

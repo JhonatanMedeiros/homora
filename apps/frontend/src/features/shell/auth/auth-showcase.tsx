@@ -100,7 +100,7 @@ export function AuthPreviewStrip() {
     <ul
       data-slot="auth-preview-strip"
       aria-hidden="true"
-      className="auth-row grid grid-cols-3 gap-2 lg:hidden"
+      className="auth-row flex flex-wrap justify-center gap-2 lg:hidden"
     >
       {rows.slice(0, 3).map((row, index) => (
         <li

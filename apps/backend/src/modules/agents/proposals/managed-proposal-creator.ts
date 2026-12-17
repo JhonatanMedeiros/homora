@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { monitors, syncDatabase } from '@homora/db';
 import { validateProbe } from '@homora/shared';
 import { normalizeTags, createServiceConfiguration } from '../../services/index.js';
 import { createProbeStore } from '../../monitoring/index.js';
@@ -383,11 +385,14 @@ export function createManagedProposalCreator({
                                           : change.kind === 'service-link'
                                             ? {
                                                 service:
-                                                  sqlite
-                                                    .prepare(
-                                                      'SELECT id,name FROM monitors WHERE id=?',
-                                                    )
-                                                    .get(change.change.serviceId) ?? null,
+                                                  syncDatabase(sqlite)
+                                                    .select({
+                                                      id: monitors.id,
+                                                      name: monitors.name,
+                                                    })
+                                                    .from(monitors)
+                                                    .where(eq(monitors.id, change.change.serviceId))
+                                                    .get() ?? null,
                                                 links: configuration
                                                   .listServiceLinks(change.change.serviceId)
                                                   .map((link) => ({
