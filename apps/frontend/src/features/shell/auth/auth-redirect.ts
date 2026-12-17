@@ -2,6 +2,8 @@ import type { AuthStatus } from './use-auth';
 import { t } from '@/i18n';
 import { type AuthAnswer } from '@/lib/auth-request';
 
+export { clearEntrance } from '../entrance';
+
 /** "Try again in 40 s" for a rate-limited response, or null when the wait is unknown. */
 export function throttleMessage(answer: AuthAnswer<unknown>): string | null {
   if (answer.ok || answer.status !== 429 || answer.retryAfter === null) return null;

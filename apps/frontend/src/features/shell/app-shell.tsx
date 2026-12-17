@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
+import { useShellEntrance } from './entrance';
 import { SkipLink } from './skip-link';
 import { AppHeader } from './app-header';
 import { AccountMenu } from './account/index';
@@ -51,6 +52,7 @@ export function AppShell({
   detail,
   children,
 }: Props) {
+  const entrance = useShellEntrance();
   const mobile = useIsMobile();
   const pending = usePendingProposals(tab, true);
   const wide = isHomeSection(tab);
@@ -68,7 +70,11 @@ export function AppShell({
     />
   );
   return (
-    <div className="flex min-h-svh">
+    <div
+      className="flex min-h-svh"
+      data-enter={entrance.frame ? '' : undefined}
+      data-light={entrance.light ? '' : undefined}
+    >
       <SkipLink home={tab === 'home' || (tab === 'services' && !detail)} />
       <NavRail
         active={active}
