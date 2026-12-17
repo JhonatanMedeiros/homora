@@ -142,7 +142,12 @@ export function useCommandPalette({
     });
 
   const renderLinks = (service: Service) => (
-    <PaletteLinkItems service={service} searching={Boolean(parsed.text)} onOpen={openLink} />
+    <PaletteLinkItems
+      key={`links-${service.id}`}
+      service={service}
+      searching={Boolean(parsed.text)}
+      onOpen={openLink}
+    />
   );
 
   const renderService = (service: Service, prefix: 'service' | 'recent') => {

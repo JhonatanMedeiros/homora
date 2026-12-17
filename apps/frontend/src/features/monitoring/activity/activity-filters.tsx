@@ -24,13 +24,14 @@ export function ActivityFilters({
       <ToggleGroup
         type="single"
         variant="outline"
+        spacing={1}
         value={kind}
         onValueChange={(value) => value && onKind(value as 'all' | ActivityKind)}
         aria-label={t('activity.kindLabel')}
-        className="max-w-full overflow-x-auto"
+        className="max-w-full flex-wrap"
       >
         {KINDS.map((item) => (
-          <ToggleGroupItem key={item} value={item} className="px-3">
+          <ToggleGroupItem key={item} value={item} className="px-3 pointer-coarse:h-11">
             {t(`activity.kind.${item}`)}
           </ToggleGroupItem>
         ))}

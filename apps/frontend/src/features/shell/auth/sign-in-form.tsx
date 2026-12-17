@@ -109,12 +109,17 @@ export function SignInForm({ auth, status }: { auth: Auth; status: NonNullable<A
             )}
             {status.configured && (
               <Field orientation="horizontal">
-                <Checkbox
-                  id="remember-me"
-                  checked={rememberMe}
-                  onCheckedChange={(checked) => setRememberMe(checked === true)}
-                />
-                <FieldLabel htmlFor="remember-me">{t('auth.rememberMe')}</FieldLabel>
+                <FieldLabel
+                  htmlFor="remember-me"
+                  className="flex w-fit cursor-pointer items-center gap-2 pointer-coarse:min-h-11"
+                >
+                  <Checkbox
+                    id="remember-me"
+                    checked={rememberMe}
+                    onCheckedChange={(checked) => setRememberMe(checked === true)}
+                  />
+                  <span>{t('auth.rememberMe')}</span>
+                </FieldLabel>
               </Field>
             )}
             {error && <FormError>{error}</FormError>}
