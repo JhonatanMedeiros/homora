@@ -1,8 +1,14 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createAgentIdentityService } from '../agent-identities.js';
 import type { DatabaseSync } from 'node:sqlite';
-import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
-import { agentIdentities, appSettings, serviceProposals, syncDatabase } from '@homora/db';
+import { and, asc, count, desc, eq, gt, isNull } from 'drizzle-orm';
+import {
+  agentIdentities,
+  appSettings,
+  serviceLinks,
+  serviceProposals,
+  syncDatabase,
+} from '@homora/db';
 import { isCheckTarget, validateService } from '@homora/shared';
 import {
   createServiceConfiguration,
@@ -196,11 +202,20 @@ export function createProposalService(
                                   )
                                   .all(change.change.serviceId)
                               : change?.kind === 'service-link'
-                                ? sqlite
-                                    .prepare(
-                                      'SELECT id,service_id,type_id,name,url,open_target,position FROM service_links WHERE service_id=? ORDER BY position,id',
-                                    )
-                                    .all(change.change.serviceId)
+                                ? orm
+                                    .select({
+                                      id: serviceLinks.id,
+                                      service_id: serviceLinks.serviceId,
+                                      type_id: serviceLinks.typeId,
+                                      name: serviceLinks.name,
+                                      url: serviceLinks.url,
+                                      open_target: serviceLinks.openTarget,
+                                      position: serviceLinks.position,
+                                    })
+                                    .from(serviceLinks)
+                                    .where(eq(serviceLinks.serviceId, change.change.serviceId))
+                                    .orderBy(asc(serviceLinks.position), asc(serviceLinks.id))
+                                    .all()
                                 : null,
           ]);
   /**
