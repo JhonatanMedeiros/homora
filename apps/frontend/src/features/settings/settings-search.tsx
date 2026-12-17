@@ -9,6 +9,7 @@ import { settingsPath, type SettingsSection } from './sections';
 const entries: { section: SettingsSection; label: MessageKey }[] = [
   { section: 'appearance', label: 'settings.ui.theme' },
   { section: 'appearance', label: 'settings.ui.style' },
+  { section: 'appearance', label: 'settings.ui.motion' },
   { section: 'appearance', label: 'settings.ui.language' },
   { section: 'appearance', label: 'appearance.accent' },
   { section: 'appearance', label: 'appearance.background' },

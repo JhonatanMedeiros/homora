@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@homora/ui/lib/utils';
+import { AnimatedNumber } from './animated-number';
 
 export type SummaryTone = 'default' | 'accent' | 'success' | 'warning' | 'destructive' | 'muted';
 
@@ -46,7 +47,7 @@ export function SummaryStrip({
               TONE[item.tone ?? 'default'],
             )}
           >
-            {item.value}
+            {typeof item.value === 'number' ? <AnimatedNumber value={item.value} /> : item.value}
           </dd>
           <dt className="text-sm text-muted-foreground">{item.label}</dt>
         </div>

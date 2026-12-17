@@ -38,6 +38,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'settings.ui.styleHint': 'Escolha o formato e o acabamento para este navegador.',
   'settings.ui.styleClassic': 'Clássico',
   'settings.ui.styleLinear': 'Reto',
+  'settings.ui.motion': 'Movimento',
+  'settings.ui.motionHint':
+    'Siga a preferência do sistema ou reduza animações e transições neste navegador.',
+  'settings.ui.motionSystem': 'Padrão',
+  'settings.ui.motionReduced': 'Reduzido',
   'settings.ui.language': 'Idioma',
   'settings.ui.languageHint': 'Menus, mensagens e formatos de data.',
   'settings.ui.home': 'Página inicial',

@@ -2,6 +2,7 @@ import { CERT_WARNING_DAYS, type StatusOverview, type UptimeRange } from '@homor
 import type { ReactNode } from 'react';
 import { Progress } from '@homora/ui/progress';
 import { cn } from '@homora/ui/lib/utils';
+import { AnimatedNumber } from '@/components/animated-number';
 import { formatDuration } from '@/lib/failure-text';
 import { getLocale, t } from '@/i18n';
 import { pct } from './availability-figures';
@@ -122,7 +123,13 @@ export function HealthFigures({
     >
       <Stat
         label={t('banner.stat.uptime', { range: t(`uptime.range.${range}`) })}
-        value={average === null ? t('uptime.none') : `${pct(average)}%`}
+        value={
+          average === null ? (
+            t('uptime.none')
+          ) : (
+            <AnimatedNumber value={average} format={(n) => `${pct(n)}%`} />
+          )
+        }
         note={
           monitored === 1
             ? t('banner.stat.uptimeSub.one')
@@ -133,7 +140,7 @@ export function HealthFigures({
         <>
           <Stat
             label={t('banner.stat.incidents')}
-            value={overview.incidents7d}
+            value={<AnimatedNumber value={overview.incidents7d} />}
             delta={
               overview.incidents7d > 0 || overview.incidentsPrevious7d > 0 ? (
                 <IncidentDeltaBadge delta={delta} />

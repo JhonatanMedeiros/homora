@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@homora/ui/button';
 import { Link } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
+import { useSlidingIndicator } from '@/hooks/use-sliding-indicator';
 
 export type UnderlineTabItem<T extends string = string> = {
   id: T;
@@ -50,6 +51,7 @@ export function UnderlineTabs<T extends string>({
   const isButtonMode = items.every((item) => !item.to);
   const Wrapper = label ? 'nav' : 'div';
   const scroller = useRef<HTMLDivElement>(null);
+  const indicator = useSlidingIndicator(scroller, active);
   const [edges, setEdges] = useState({ left: false, right: false });
   const measure = useCallback(() => {
     const node = scroller.current;
@@ -68,6 +70,7 @@ export function UnderlineTabs<T extends string>({
     for (const child of node.children) observer.observe(child);
     return () => observer.disconnect();
   }, [measure]);
+  const activeStyle = indicator ? 'text-foreground' : TAB_ACTIVE;
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-3 border-b', className)}>
       <Wrapper aria-label={label} className="min-w-0 flex-1">
@@ -76,7 +79,7 @@ export function UnderlineTabs<T extends string>({
           role={isButtonMode ? 'tablist' : undefined}
           onScroll={measure}
           className={cn(
-            'flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            'relative flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             maskClass(edges.left, edges.right),
           )}
         >
@@ -98,7 +101,7 @@ export function UnderlineTabs<T extends string>({
                   key={item.id}
                   to={item.to}
                   aria-current={current ? 'page' : undefined}
-                  className={cn(TAB_BASE, current && TAB_ACTIVE)}
+                  className={cn(TAB_BASE, current && activeStyle)}
                 >
                   {content}
                 </Link>
@@ -116,13 +119,28 @@ export function UnderlineTabs<T extends string>({
                   'h-auto p-0 whitespace-normal font-normal',
                   TAB_BASE,
                   'cursor-pointer',
-                  current && TAB_ACTIVE,
+                  current && activeStyle,
                 )}
               >
                 {content}
               </Button>
             );
           })}
+          {indicator && (
+            <span
+              aria-hidden="true"
+              data-homora="tab-indicator"
+              className={cn(
+                'pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary',
+                indicator.animate &&
+                  'transition-[transform,width] duration-200 ease-[var(--ease-out-expo)]',
+              )}
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translateX(${indicator.left}px)`,
+              }}
+            />
+          )}
         </div>
       </Wrapper>
       {actions ? <div className="mb-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}

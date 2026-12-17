@@ -36,6 +36,11 @@ export const en = {
   'settings.ui.styleHint': 'Choose the shape and surface treatment for this browser.',
   'settings.ui.styleClassic': 'Classic',
   'settings.ui.styleLinear': 'Sharp',
+  'settings.ui.motion': 'Motion',
+  'settings.ui.motionHint':
+    'Follow your system setting or reduce animations and transitions in this browser.',
+  'settings.ui.motionSystem': 'Default',
+  'settings.ui.motionReduced': 'Reduced',
   'settings.ui.language': 'Language',
   'settings.ui.languageHint': 'Menus, messages and date formats.',
   'settings.ui.home': 'Home page',

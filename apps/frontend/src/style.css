@@ -61,6 +61,8 @@
   --sidebar-accent-foreground: oklch(0.2 0.01 60);
   --sidebar-border: var(--ap-border-light, var(--homora-border));
   --sidebar-ring: var(--ap-ring-light, oklch(0.62 0.16 55));
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
   color-scheme: light;
 }
 
@@ -287,6 +289,14 @@
       scroll-behavior: auto !important;
     }
   }
+  :root[data-motion='reduced'] *,
+  :root[data-motion='reduced'] ::before,
+  :root[data-motion='reduced'] ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .auth-loading {
@@ -315,9 +325,17 @@
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .service-surface:hover {
+    :root:not([data-motion='reduced']) .service-surface:hover,
+    :root:not([data-motion='reduced']) .motion-card:hover {
       transform: translateY(-1px);
     }
+  }
+
+  .motion-card {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 180ms var(--ease-out-expo);
   }
 
   .status-light-dot {
@@ -327,7 +345,15 @@
   }
 
   [data-slot='status-light'][data-status-changed='true'] .status-light-dot {
-    animation: status-change 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: status-change 480ms var(--ease-out-expo) both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced'])
+      [data-slot='status-light'][data-state='unavailable']
+      .status-light-dot {
+      animation: status-down-pulse 2.6s ease-in-out infinite;
+    }
   }
 
   .organize-surface {
@@ -339,7 +365,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-slot='button']:not(:disabled):not([aria-disabled='true']):active {
+    :root:not([data-motion='reduced'])
+      [data-slot='button']:not(:disabled):not([aria-disabled='true']):active {
       transform: scale(0.97);
     }
   }
@@ -347,21 +374,91 @@
   .motion-group,
   .motion-feedback,
   [data-slot='tabs-content'][data-state='active'] {
-    animation: content-arrive 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: content-arrive 200ms var(--ease-out-expo);
   }
 
   .motion-panel {
-    animation: panel-arrive 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: panel-arrive 220ms var(--ease-out-expo);
+  }
+
+  .motion-bar-rise {
+    animation: bar-rise 200ms var(--ease-out-expo) both;
+  }
+
+  .motion-chip {
+    animation: chip-arrive 160ms var(--ease-out-expo) both;
+  }
+
+  .motion-icon-pop {
+    animation: icon-pop 200ms var(--ease-out-expo) both;
+  }
+
+  .motion-bar-fill {
+    transform-origin: left center;
+    animation: bar-grow 380ms var(--ease-out-expo) both;
+    transition:
+      width 300ms var(--ease-out-expo),
+      background-color 220ms ease,
+      opacity 180ms ease;
+  }
+
+  /* Short capped stagger for grids and lists so initial scan feels fluid without delaying interaction. */
+  .motion-stagger > *,
+  [data-homora='service-grid']:not([data-organizing]) > * {
+    animation: stagger-item-arrive 220ms var(--ease-out-expo) both;
+  }
+  .motion-stagger > *:nth-child(2),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(2) {
+    animation-delay: 18ms;
+  }
+  .motion-stagger > *:nth-child(3),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(3) {
+    animation-delay: 36ms;
+  }
+  .motion-stagger > *:nth-child(4),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(4) {
+    animation-delay: 54ms;
+  }
+  .motion-stagger > *:nth-child(5),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(5) {
+    animation-delay: 72ms;
+  }
+  .motion-stagger > *:nth-child(6),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(6) {
+    animation-delay: 90ms;
+  }
+  .motion-stagger > *:nth-child(7),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(7) {
+    animation-delay: 108ms;
+  }
+  .motion-stagger > *:nth-child(8),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(8) {
+    animation-delay: 126ms;
+  }
+  .motion-stagger > *:nth-child(n + 9),
+  [data-homora='service-grid']:not([data-organizing]) > *:nth-child(n + 9) {
+    animation-delay: 135ms;
+  }
+
+  /* Smooth physical height transitions for every Radix Collapsible across the app. */
+  [data-slot='collapsible-content'] {
+    overflow: hidden;
+  }
+  [data-slot='collapsible-content'][data-state='open'] {
+    animation: collapsible-down 200ms var(--ease-out-expo);
+  }
+  [data-slot='collapsible-content'][data-state='closed'] {
+    animation: collapsible-up 160ms var(--ease-in-quick);
   }
 
   .auth-row {
-    animation: auth-row-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: auth-row-arrive 520ms var(--ease-out-expo) both;
     animation-delay: calc(var(--auth-row, 0) * 70ms + 120ms);
   }
 
   .motion-popover {
     transform-origin: top center;
-    animation: popover-arrive 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: popover-arrive 160ms var(--ease-out-expo);
   }
 }
 
@@ -373,8 +470,82 @@
 
 @keyframes panel-arrive {
   from {
-    opacity: 0.7;
-    transform: translateY(4px);
+    opacity: 0.65;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes bar-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+@keyframes chip-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.72);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes stagger-item-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes status-down-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--destructive) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
   }
 }
 

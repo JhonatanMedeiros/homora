@@ -46,9 +46,14 @@ export function CopyButton({
       }}
     >
       {done ? (
-        <Check data-icon={iconOnly ? undefined : 'inline-start'} aria-hidden="true" />
+        <Check
+          key="done"
+          className="motion-icon-pop"
+          data-icon={iconOnly ? undefined : 'inline-start'}
+          aria-hidden="true"
+        />
       ) : (
-        <Copy data-icon={iconOnly ? undefined : 'inline-start'} aria-hidden="true" />
+        <Copy key="copy" data-icon={iconOnly ? undefined : 'inline-start'} aria-hidden="true" />
       )}
       {!iconOnly && <span>{currentLabel}</span>}
     </Button>
