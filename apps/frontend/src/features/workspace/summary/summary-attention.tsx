@@ -17,6 +17,16 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
   const { downNow, summary, quietNow } = health;
   const calm = !summary.measurement && downNow.length === 0 && summary.slow.length === 0;
   const title = t('homeview.attention');
+  if (calm && !data.statusError && summary.unknown === 0) {
+    let latest = 0;
+    for (const { id } of health.entries) {
+      const attempt = data.statuses[id]?.lastAttempt;
+      if (!attempt || data.blockedIds.has(id)) continue;
+      const at = Date.parse(attempt);
+      if (at > latest) latest = at;
+    }
+    return { title, fit: true, rows: 1, node: <NothingToDo certain latest={latest} /> };
+  }
   return {
     fit: true,
     title,
@@ -53,7 +63,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
     ) : (
       <SummaryCard title={title}>
         {summary.slow.length === 0 ? (
-          <NothingToDo certain={!data.statusError && summary.unknown === 0} />
+          <NothingToDo certain={false} />
         ) : (
           <>
             <h3 className="text-xs font-medium text-muted-foreground">

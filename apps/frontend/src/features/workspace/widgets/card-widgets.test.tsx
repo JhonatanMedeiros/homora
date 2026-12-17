@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '@/App';
 import { widgetStats } from '@/features/integrations/connections/connection-model';
 import { authStatus } from '@/test-api-responses';
+
+// App starts loading the signed-in routes on import. Finish that work before timing widget queries.
+beforeAll(async () => {
+  await import('@/app-routes');
+});
 
 // The cards live in the Services view.
 beforeEach(() => {

@@ -41,21 +41,36 @@ export function SummaryCard({
 }
 
 /** "Nothing to do", said calmly; or that this cannot be told right now. */
-export function NothingToDo({ certain }: { certain: boolean }) {
+export function NothingToDo({ certain, latest }: { certain: boolean; latest?: number }) {
   const Icon = certain ? CircleCheck : CircleHelp;
   return (
-    <p className="flex items-start gap-2.5 text-sm">
+    <p
+      className={cn(
+        'flex items-start gap-2.5 text-sm',
+        certain && 'rounded-lg border border-success/25 bg-card px-4 py-3',
+      )}
+    >
       <Icon
         aria-hidden="true"
         className={cn('mt-0.5 size-4 shrink-0', certain ? 'text-success' : 'text-warning')}
       />
-      <span className="flex flex-col">
+      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-medium">
           {t(certain ? 'homeview.attention.none' : 'homeview.attention.uncertain')}
         </span>
-        {certain && (
-          <span className="text-muted-foreground">{t('homeview.attention.noneHint')}</span>
-        )}
+        {certain &&
+          (latest ? (
+            <time
+              className="text-xs text-muted-foreground"
+              dateTime={new Date(latest).toISOString()}
+            >
+              {t('homeview.attention.latest', { time: formatDateTime(latest) })}
+            </time>
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              {t('homeview.attention.noneHint')}
+            </span>
+          ))}
       </span>
     </p>
   );
@@ -151,16 +166,16 @@ export function LatencyCard({
                           limit: row.limit,
                         })
                   }
-                  className="h-auto p-0 whitespace-normal font-normal grid min-h-8 w-full grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                  className="h-auto p-0 whitespace-normal font-normal grid min-h-8 w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-md px-1 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                 >
                   <span className="truncate">{row.name}</span>
                   <span className="relative h-2 rounded-full bg-muted">
                     <span
                       className={cn(
-                        'absolute inset-y-0 left-0 rounded-full',
-                        slow ? 'bg-warning' : 'bg-success',
+                        'motion-bar-fill absolute inset-y-0 left-0 rounded-full',
+                        slow ? 'bg-warning' : 'bg-link-teal',
                       )}
-                      style={{ width: `${Math.max(2, (row.latency / scale) * 100)}%` }}
+                      style={{ width: `${(row.latency / scale) * 100}%` }}
                     />
                     {row.limit !== null && (
                       <span

@@ -99,7 +99,7 @@ export function ProbableCauses({
   return (
     <section
       aria-label={t('causes.title')}
-      className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2.5"
+      className="flex flex-col gap-3 rounded-lg border border-destructive/25 bg-card px-4 py-2.5"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm font-semibold">

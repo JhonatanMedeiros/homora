@@ -1,4 +1,5 @@
 import { cn } from '@homora/ui/lib/utils';
+import { ConnectionLogo } from './gallery/index';
 import { CardWidgets } from './card-widgets';
 import { PageWidgetMenu } from './page-widget-menu';
 import { savePageWidget } from './readings/index';
@@ -75,11 +76,8 @@ export function PageWidgetCard({
       ? ui.monitoringQuery(config)
       : null,
   );
-  const displayName =
-    item.name ||
-    (ui
-      ? tOr(ui.name, ui.name)
-      : (connections.find((connection) => connection.id === item.connectionId)?.name ?? item.type));
+  const connection = connections.find((entry) => entry.id === item.connectionId);
+  const displayName = item.name || (ui ? tOr(ui.name, ui.name) : (connection?.name ?? item.type));
   const base = {
     widget: {
       id: item.id,
@@ -89,10 +87,7 @@ export function PageWidgetCard({
       serviceId: null,
     },
   };
-  const missingConnection =
-    item.connectionId !== null &&
-    !loading &&
-    !connections.some((connection) => connection.id === item.connectionId);
+  const missingConnection = item.connectionId !== null && !loading && !connection;
   const state: CardWidgetState =
     item.version === 1
       ? missingConnection
@@ -151,7 +146,7 @@ export function PageWidgetCard({
         dropHere();
       }}
       className={cn(
-        'group relative flex min-w-0 flex-col gap-3 rounded-md border bg-card p-3',
+        'group motion-card relative flex min-w-0 flex-col gap-3 rounded-md border bg-card p-3 hover:border-primary/40 focus-within:border-primary/50',
         layout === 'strip' && item.size === 'wide' && 'sm:col-span-2',
         current.length > 1 && 'cursor-grab active:cursor-grabbing pointer-coarse:cursor-default',
         dragId === item.id && 'border-dashed opacity-40',
@@ -162,7 +157,10 @@ export function PageWidgetCard({
       {index === current.length - 1 && markable(current.length) && (
         <DropMarker edge="end" stacked={layout === 'rail'} />
       )}
-      <h3 className="truncate pr-24 text-sm font-medium">{displayName}</h3>
+      <h3 className="flex items-center gap-2 pr-24 text-sm font-medium">
+        {connection && <ConnectionLogo key={connection.type} type={connection.type} />}
+        <span className="truncate">{displayName}</span>
+      </h3>
       <WidgetErrorBoundary key={`${item.type}:${item.id}`}>
         {View ? (
           config !== null && config !== undefined ? (
@@ -185,7 +183,7 @@ export function PageWidgetCard({
             <p>{t('cardWidget.invalid')}</p>
           )
         ) : (
-          <CardWidgets widgets={[state]} />
+          <CardWidgets widgets={[state]} layout="page" />
         )}
       </WidgetErrorBoundary>
       <PageWidgetMenu

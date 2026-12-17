@@ -1,6 +1,8 @@
+import { cn } from '@homora/ui/lib/utils';
 import { Button } from '@homora/ui/button';
 import { Info, Star } from 'lucide-react';
 import type { Service } from '@homora/shared';
+import { serviceIconTint } from '@/lib/icons';
 import { ServiceIcon } from '@/components/service-icon';
 import { StatusLight } from '@/components/status-light';
 import { handleServiceLaunch } from '@/lib/runtime-mode';
@@ -35,11 +37,14 @@ export function PinnedRow({ services, statuses, blockedIds, onDetails }: Props) 
           return (
             <li
               key={service.id}
-              className="relative flex min-w-0 items-center gap-1 rounded-lg border bg-card py-1.5 pr-1 pl-2 hover:bg-accent"
+              className="relative flex min-w-0 items-center gap-1 rounded-lg border bg-card py-1.5 pr-1 pl-2 transition-colors hover:bg-accent focus-within:bg-accent motion-reduce:transition-none sm:gap-2"
             >
               <span
                 aria-hidden="true"
-                className="hidden size-7 shrink-0 place-items-center sm:grid"
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-md bg-secondary text-xs sm:size-9 [&_img]:size-4 sm:[&_img]:size-6',
+                  serviceIconTint(service.icon),
+                )}
               >
                 <ServiceIcon icon={service.icon} name={service.name} />
               </span>

@@ -87,8 +87,9 @@ export function RssFeedContent({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {heading && (
-        <p className="truncate text-xs font-medium text-muted-foreground" title={heading}>
-          {heading}
+        <p className="flex items-center gap-2 text-sm font-semibold" title={heading}>
+          <Rss aria-hidden="true" className="size-4 shrink-0 text-accent-text" />
+          <span className="truncate">{heading}</span>
         </p>
       )}
       {stale && (
@@ -145,7 +146,7 @@ export function RssFeedContent({
                     {content}
                     <ExternalLink
                       aria-hidden="true"
-                      className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover/link:opacity-100"
+                      className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover/link:text-accent-text group-hover/link:opacity-100"
                     />
                   </a>
                 ) : (

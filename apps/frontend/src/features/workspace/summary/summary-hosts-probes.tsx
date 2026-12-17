@@ -28,6 +28,7 @@ export const renderHosts: (drawing: Drawing) => SummaryView = ({
   return {
     title: t('summaryWidgets.hosts'),
     absent: hosts.length === 0,
+    rows: 1 + Math.ceil(hosts.length / 2),
     node:
       hosts.length > 0 ? (
         <Card className="py-3">

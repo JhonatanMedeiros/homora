@@ -24,10 +24,10 @@ export function Clock({ preferences }: { preferences: ClockConfig }) {
   const { time, date, zone } = clockPresentation.present({ locale, config: preferences, now });
   const custom = preferences.timeZone && preferences.timeZone !== browserTimeZone();
   return (
-    <div className="flex items-baseline gap-2 sm:gap-3">
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <time
         dateTime={now.toISOString()}
-        className="font-mono text-base font-medium tabular-nums sm:text-xl"
+        className="font-mono text-2xl font-medium tracking-tight text-[color:var(--widget-accent,var(--accent-text))] tabular-nums sm:text-3xl"
       >
         {time}
       </time>

@@ -1,5 +1,7 @@
 # Dashboard
 
+O botão de paleta no cabeçalho do Resumo define a cor, o ícone da aba, a paisagem e a intensidade da cor da página atual. O botão de imagem oculta ou mostra a ilustração. Essas escolhas ficam neste navegador e não entram na exportação. A cor automática segue o destaque personalizado do tema. Renomear ou mover uma página mantém sua aparência.
+
 O Homora tem três visões do seu homelab:
 
 | Visão          | Endereço       | Para que serve                                                              |
@@ -19,6 +21,10 @@ de cada ícone aparece ao apontar ou focar. O cabeçalho traz **Resumo**, **Serv
 (nas outras, o caminho de volta), a paleta de comandos, a pílula de saúde, o sino e **Novo serviço**.
 
 ## O Resumo
+
+Quando nada precisa de atenção, a confirmação compacta mostra a verificação mais recente entre os itens do widget, se disponível. Outros itens podem ter sido verificados antes.
+
+Em telas largas, widgets com rolagem liberam as linhas que não usam. **Personalizar** mostra os tamanhos salvos. Se o conteúdo crescer além desse espaço, o widget permite rolagem.
 
 O Resumo é uma grade de widgets. Todos podem ser movidos, redimensionados, removidos e adicionados de novo. Cada página
 nasce com uma organização pronta dos widgets próprios do Resumo:

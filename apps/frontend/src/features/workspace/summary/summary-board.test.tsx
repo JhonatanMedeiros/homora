@@ -81,11 +81,11 @@ function stubApi({ layouts = [], saves = [], failLayouts, failWidgets }: Options
   return sent;
 }
 
-function show(phone = false) {
+function show(phone = false, pageName = 'Home', pageId = 1) {
   render(
     <SummaryBoard
-      pageId={1}
-      pages={[{ id: 1, name: 'Home', position: 0, groups: 0, widgets: 0 }]}
+      pageId={pageId}
+      pages={[{ id: pageId, name: pageName, position: 0, groups: 0, widgets: 0 }]}
       groups={[]}
       phone={phone}
       content={content}
@@ -330,4 +330,24 @@ it('opens the options on a phone too', async () => {
   expect(screen.queryByRole('button', { name: 'Edit figures' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Edit latency' }));
   expect(await screen.findByText('Shows everything.')).toBeTruthy();
+});
+
+const illustrationToggle = () => screen.getByRole('button', { name: 'Show page illustration' });
+
+it('shows the actual page name and remembers the compact header on this browser', async () => {
+  stubApi();
+  show(false, 'Oficina');
+  await screen.findByText('Oficina');
+  fireEvent.click(illustrationToggle());
+  expect(screen.queryByText('Oficina')).toBeNull();
+  cleanup();
+  show(true, 'Biblioteca', 2);
+  await saved();
+  expect(illustrationToggle().getAttribute('aria-pressed')).toBe('true');
+  cleanup();
+  show(true, 'Oficina renomeada');
+  await saved();
+  expect(illustrationToggle().getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(illustrationToggle());
+  await screen.findByText('Oficina renomeada');
 });

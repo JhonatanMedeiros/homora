@@ -48,7 +48,7 @@ function bucketClass(status: 'up' | 'down' | 'partial' | 'unknown'): string {
     case 'down':
       return 'bg-destructive';
     case 'unknown':
-      return 'bg-muted';
+      return 'bg-muted-foreground/20';
   }
 }
 
@@ -213,13 +213,13 @@ export function AvailabilityContent({
             aria-label={barLabel}
             className={cn(
               'flex w-full items-stretch gap-px overflow-hidden rounded-sm',
-              wide ? 'h-6' : 'h-4',
+              wide ? 'h-7' : 'h-5',
             )}
           >
             {target.buckets.map((bucket) => (
               <span
                 key={bucket.start}
-                className={cn('min-w-[2px] flex-1', bucketClass(bucket.status))}
+                className={cn('min-w-[2px] flex-1 rounded-xs', bucketClass(bucket.status))}
               />
             ))}
           </div>

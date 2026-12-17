@@ -4,6 +4,8 @@ description: 'Navigation, the Home health summary, Services, Maintenance, pages,
 
 # The dashboard
 
+The palette button in the Summary header sets the color, tab icon, skyline and color intensity for the current page. The image button hides or restores its illustration. These settings stay in this browser and are not exported. Automatic colors follow the theme accent when customized. Renaming or moving a page preserves its appearance.
+
 Homora has three views of your homelab:
 
 | View            | Address        | What it is for                                                              |
@@ -26,6 +28,10 @@ and **New service**.
 The account menu holds **Account**, **Toggle theme**, **What's new**, **GitHub**, the version and **Sign out**.
 
 ## The Summary
+
+When nothing needs attention, the compact confirmation shows the most recent check among the items in scope, if available. Other items may have been checked earlier.
+
+On wide screens, short scrollable widgets give unused rows back to the grid. **Customize** shows the saved sizes. Taller content can still scroll within that space.
 
 The Summary is a grid of widgets. Every one can be moved, resized, removed and added back. Each page starts with a
 ready-made arrangement of the Summary's own widgets:

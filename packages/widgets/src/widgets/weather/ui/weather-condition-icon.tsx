@@ -25,31 +25,31 @@ export function ConditionIcon({
   switch (condition) {
     case 'clear':
       return isDay === false ? (
-        <Moon aria-hidden="true" className={className} />
+        <Moon aria-hidden="true" className={`${className} text-link-violet`} />
       ) : (
-        <Sun aria-hidden="true" className={className} />
+        <Sun aria-hidden="true" className={`${className} text-accent-text`} />
       );
     case 'partly-cloudy':
       return isDay === false ? (
-        <CloudMoon aria-hidden="true" className={className} />
+        <CloudMoon aria-hidden="true" className={`${className} text-link-violet`} />
       ) : (
-        <CloudSun aria-hidden="true" className={className} />
+        <CloudSun aria-hidden="true" className={`${className} text-accent-text`} />
       );
     case 'cloudy':
-      return <Cloud aria-hidden="true" className={className} />;
+      return <Cloud aria-hidden="true" className={`${className} text-muted-foreground`} />;
     case 'fog':
-      return <CloudFog aria-hidden="true" className={className} />;
+      return <CloudFog aria-hidden="true" className={`${className} text-muted-foreground`} />;
     case 'drizzle':
-      return <CloudDrizzle aria-hidden="true" className={className} />;
+      return <CloudDrizzle aria-hidden="true" className={`${className} text-info`} />;
     case 'rain':
-      return <CloudRain aria-hidden="true" className={className} />;
+      return <CloudRain aria-hidden="true" className={`${className} text-info`} />;
     case 'freezing-rain':
-      return <CloudHail aria-hidden="true" className={className} />;
+      return <CloudHail aria-hidden="true" className={`${className} text-info`} />;
     case 'snow':
-      return <CloudSnow aria-hidden="true" className={className} />;
+      return <CloudSnow aria-hidden="true" className={`${className} text-info`} />;
     case 'thunderstorm':
-      return <CloudLightning aria-hidden="true" className={className} />;
+      return <CloudLightning aria-hidden="true" className={`${className} text-link-violet`} />;
     default:
-      return <Cloud aria-hidden="true" className={className} />;
+      return <Cloud aria-hidden="true" className={`${className} text-muted-foreground`} />;
   }
 }

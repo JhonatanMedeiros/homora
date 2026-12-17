@@ -24,6 +24,8 @@ import { t } from '@/i18n';
 /** The loaded widgets of a page in their arrangement, and the toolbar that edits them. */
 export function SummaryBoardView({
   pageId,
+  pageName,
+  tone,
   phone,
   content,
   store,
@@ -31,6 +33,8 @@ export function SummaryBoardView({
   widgets,
 }: {
   pageId: number;
+  pageName: string | undefined;
+  tone: string | number;
   phone: boolean;
   content: SummaryContent | null;
   store: ReturnType<typeof useSummaryLayouts>;
@@ -88,7 +92,7 @@ export function SummaryBoardView({
   const cannotEdit = store.failed || widgets.loadFailed;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div data-summary-tone={tone} className="motion-group flex min-w-0 flex-col gap-3">
       {draft ? (
         <SummaryToolbar
           phone={phone}
@@ -103,6 +107,8 @@ export function SummaryBoardView({
         />
       ) : (
         <CustomizeButton
+          pageId={pageId}
+          pageName={pageName}
           buttonRef={customizeButton}
           disabled={cannotEdit}
           onClick={() => editor.start(startDraft(pageId, phone, stored))}

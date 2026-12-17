@@ -18,8 +18,21 @@ function Sparkline({ summary }: { summary: UptimeSummary }) {
       aria-label={t('uptime.sparkline', { range: rangeLabel(summary.range) })}
       viewBox="0 0 100 24"
       preserveAspectRatio="none"
-      className="h-6 min-w-0 flex-1 text-accent-text"
+      className="h-7 min-w-0 flex-1 text-link-teal"
     >
+      {paths.map((points) => {
+        const samples = points.split(' ');
+        const start = samples[0]!.split(',')[0];
+        const end = samples.at(-1)!.split(',')[0];
+        return (
+          <polygon
+            key={points}
+            points={`${start},24 ${points} ${end},24`}
+            fill="currentColor"
+            fillOpacity="0.14"
+          />
+        );
+      })}
       {paths.map((points) => (
         <polyline
           key={points}
