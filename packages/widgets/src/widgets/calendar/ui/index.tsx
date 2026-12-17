@@ -152,6 +152,7 @@ function Editor({
         <FieldLabel htmlFor="calendar-week-start">{t('pageWidgets.calendarWeekStart')}</FieldLabel>
         <FormSelect
           id="calendar-week-start"
+          searchable={false}
           value={config.weekStart}
           onChange={(event) =>
             onChange({ ...config, weekStart: event.target.value as CalendarConfig['weekStart'] })

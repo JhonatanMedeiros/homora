@@ -19,6 +19,8 @@ export const en = {
   'common.rename': 'Rename',
   'common.optional': 'optional',
   'common.loading': 'Loading...',
+  'common.searchOptions': 'Search...',
+  'common.noOptions': 'No results found.',
   'auth.welcomeBack': 'Welcome back.',
   'auth.createAdmin': 'Create your account.',
   'auth.signInHint': 'Sign in to access your services.',

@@ -6,6 +6,7 @@ import { t, useI18n } from '@/i18n';
 import { settingsPath, settingsSections } from '@/features/settings/sections';
 import { useAuth } from '@/features/shell/auth/use-auth';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
+import { FormSelectLabelsProvider } from '@homora/ui/form-select';
 import { Toaster } from '@homora/ui/sonner';
 import { splitPage } from '@/components/split-page';
 
@@ -122,7 +123,12 @@ function SignedInRoutes() {
   }
   return (
     <Fragment key={locale}>
-      <AppRoutes onLogout={onLogout} token={token} setToken={setToken} />
+      <FormSelectLabelsProvider
+        searchPlaceholder={t('common.searchOptions')}
+        emptyLabel={t('common.noOptions')}
+      >
+        <AppRoutes onLogout={onLogout} token={token} setToken={setToken} />
+      </FormSelectLabelsProvider>
     </Fragment>
   );
 }

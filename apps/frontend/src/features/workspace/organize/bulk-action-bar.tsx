@@ -3,6 +3,14 @@ import { CalendarClock, FolderInput, LoaderCircle, Tag, X } from 'lucide-react';
 import type { Service } from '@homora/shared';
 import { normalizeTag } from '@homora/shared';
 import { Button } from '@homora/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@homora/ui/command';
 import { Input } from '@homora/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@homora/ui/popover';
 import { t } from '@/i18n/index';
@@ -76,25 +84,33 @@ export function BulkActionBar({
                 {t('bulk.moveTo')}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-52 p-1.5">
-              <ul className="m-0 flex max-h-56 list-none flex-col overflow-y-auto p-0">
-                {categories.map((group) => (
-                  <li key={group}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="w-full justify-start font-normal"
-                      onClick={() => {
-                        setGroupOpen(false);
-                        onMoveToGroup(group);
-                      }}
-                    >
-                      <span className="truncate">{group}</span>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+            <PopoverContent align="end" className="w-56 p-0">
+              <Command>
+                {categories.length >= 8 && (
+                  <CommandInput
+                    placeholder={t('common.searchOptions')}
+                    aria-label={t('common.searchOptions')}
+                  />
+                )}
+                <CommandList className="max-h-56">
+                  <CommandEmpty>{t('common.noOptions')}</CommandEmpty>
+                  <CommandGroup>
+                    {categories.map((group) => (
+                      <CommandItem
+                        key={group}
+                        value={group}
+                        className="pointer-coarse:min-h-11"
+                        onSelect={() => {
+                          setGroupOpen(false);
+                          onMoveToGroup(group);
+                        }}
+                      >
+                        <span className="truncate">{group}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
             </PopoverContent>
           </Popover>
         )}

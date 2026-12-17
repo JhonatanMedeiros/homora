@@ -40,7 +40,7 @@ it('triggers bulk group move, tag add and 1 h maintenance actions', () => {
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Move to group' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Infra' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Infra' }));
   expect(onMoveToGroup).toHaveBeenCalledWith('Infra');
 
   fireEvent.click(screen.getByRole('button', { name: 'Add tag' }));

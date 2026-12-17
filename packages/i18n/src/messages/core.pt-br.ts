@@ -21,6 +21,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'common.rename': 'Renomear',
   'common.optional': 'opcional',
   'common.loading': 'Carregando...',
+  'common.searchOptions': 'Buscar...',
+  'common.noOptions': 'Nenhum resultado encontrado.',
   'auth.welcomeBack': 'Bem-vindo de volta.',
   'auth.createAdmin': 'Crie sua conta.',
   'auth.signInHint': 'Entre para acessar seus serviços.',

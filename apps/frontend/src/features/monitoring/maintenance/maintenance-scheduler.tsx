@@ -3,7 +3,7 @@ import type { Service } from '@homora/shared';
 import { CalendarPlus } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { Field, FieldLabel } from '@homora/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@homora/ui/select';
+import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { t } from '@/i18n/index';
 import { MaintenanceDialog } from './maintenance-dialog';
 import { MaintenanceQuickPresets } from './maintenance-quick-presets';
@@ -31,23 +31,22 @@ export function MaintenanceScheduler({
       >
         <Field className="w-full sm:w-auto sm:flex-1">
           <FieldLabel htmlFor="maintenance-service">{t('maintview.choose')}</FieldLabel>
-          <Select
+          <FormSelect
+            id="maintenance-service"
             value={serviceId === null ? '' : String(serviceId)}
-            onValueChange={(value) => setServiceId(Number(value))}
+            placeholder={t('maintview.choosePlaceholder')}
+            onChange={(event) =>
+              setServiceId(event.target.value ? Number(event.target.value) : null)
+            }
           >
-            <SelectTrigger id="maintenance-service" className="w-full pointer-coarse:min-h-11">
-              <SelectValue placeholder={t('maintview.choosePlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
-              {[...services]
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((item) => (
-                  <SelectItem key={item.id} value={String(item.id)}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
+            {[...services]
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((item) => (
+                <FormSelectOption key={item.id} value={String(item.id)}>
+                  {item.name}
+                </FormSelectOption>
+              ))}
+          </FormSelect>
         </Field>
         <Button
           ref={trigger}
