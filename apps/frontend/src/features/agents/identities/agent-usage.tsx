@@ -24,11 +24,11 @@ export function AgentUsage({
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{t('agents.usage')}</h3>
-      <dl className="flex flex-col gap-1 text-sm">
+      <dl className="divide-y rounded-lg border text-sm">
         {figures.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-3">
+          <div key={label} className="flex items-center justify-between gap-3 px-3 py-2">
             <dt>{t(label)}</dt>
-            <dd className="font-mono tabular-nums">
+            <dd className="shrink-0 font-mono tabular-nums">
               {events.isError && value === '…' ? '—' : value}
             </dd>
           </div>

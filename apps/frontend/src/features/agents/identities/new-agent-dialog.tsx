@@ -1,19 +1,12 @@
 import type { AgentScope } from './agent-model';
+import { isWriteScope } from './agent-model';
 import { Spinner } from '@homora/ui/spinner';
 import { Button } from '@homora/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@homora/ui/dialog';
 import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
+import { ResponsiveDialog } from '@/components/responsive-dialog';
 import { t } from '@/i18n/index';
 import { AgentScopeFields } from './agent-scope-fields';
-import { SHEET_CLASS } from '../sheet-class';
 import { useNewAgentForm } from './use-new-agent-form';
 
 type Props = {
@@ -27,15 +20,19 @@ type Props = {
 export function NewAgentDialog({ open, onOpenChange, onCreate }: Props) {
   const { name, setName, profile, custom, setCustom, saving, failed, scopes, choose, submit } =
     useNewAgentForm(onCreate);
+  const writeCount = scopes.filter((scope) => isWriteScope(scope)).length;
+  const readCount = scopes.length - writeCount;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={SHEET_CLASS}>
-        <DialogHeader>
-          <DialogTitle>{t('agents.newAgent')}</DialogTitle>
-          <DialogDescription>{t('agents.newAgentHint')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={(event) => void submit(event)}>
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('agents.newAgent')}
+      description={t('agents.newAgentHint')}
+      size="form"
+    >
+      <form onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="agent-name">{t('agents.agentName')}</FieldLabel>
@@ -64,17 +61,31 @@ export function NewAgentDialog({ open, onOpenChange, onCreate }: Props) {
               </p>
             )}
           </FieldGroup>
-          <DialogFooter className="mt-4">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+        </div>
+        <div className="flex shrink-0 flex-col gap-2.5 border-t pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {t('agents.permissionsSummary', { read: readCount, write: writeCount })}
+          </span>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full sm:w-auto"
+              onClick={() => onOpenChange(false)}
+            >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={saving || !name.trim() || scopes.length === 0}>
+            <Button
+              type="submit"
+              className="w-full sm:w-auto"
+              disabled={saving || !name.trim() || scopes.length === 0}
+            >
               {saving && <Spinner data-icon="inline-start" />}
               {t('agents.createAgent')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </div>
+      </form>
+    </ResponsiveDialog>
   );
 }

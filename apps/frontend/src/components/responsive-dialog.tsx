@@ -64,7 +64,7 @@ export function ResponsiveDialog({
           )}
           {...guard}
         >
-          <SheetHeader className="shrink-0 px-0">
+          <SheetHeader className="shrink-0 px-0 pr-8 pb-0">
             <SheetTitle>{title}</SheetTitle>
             {description ? (
               <SheetDescription>{description}</SheetDescription>
@@ -92,7 +92,7 @@ export function ResponsiveDialog({
         )}
         {...guard}
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0 pr-8">
           <DialogTitle>{title}</DialogTitle>
           {description ? (
             <DialogDescription>{description}</DialogDescription>

@@ -29,13 +29,13 @@ export function AutonomyDial({
           const stop = AUTONOMY_STOPS.find((item) => item.id === value);
           if (stop) onChoose([...stop.categories]);
         }}
-        className="grid w-full grid-cols-1 sm:grid-cols-3"
+        className="grid w-full grid-cols-1 items-stretch sm:grid-cols-3"
       >
         {AUTONOMY_STOPS.map((stop) => (
           <ToggleGroupItem
             key={stop.id}
             value={stop.id}
-            className="h-auto min-h-16 pointer-coarse:h-auto w-full max-w-none flex-col items-start justify-start gap-0.5 p-3 text-left text-sm whitespace-normal data-[state=on]:border-primary"
+            className="h-full min-h-14 pointer-coarse:h-full w-full max-w-none flex-col items-start justify-start gap-0.5 px-3 py-2.5 text-left text-sm whitespace-normal data-[state=on]:border-primary sm:min-h-16 sm:py-3"
           >
             <span className="font-medium">{t(`agents.autonomy.${stop.id}`)}</span>
             <span className="text-xs text-muted-foreground">
