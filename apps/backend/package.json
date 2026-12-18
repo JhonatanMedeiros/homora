@@ -40,6 +40,6 @@
     "jose": "6.3.1",
     "smtp-server": "^3.22.0",
     "tsx": "4.23.16",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

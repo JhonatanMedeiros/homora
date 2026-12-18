@@ -60,7 +60,7 @@
     "oxlint": "1.98.0",
     "skills": "1.11.0",
     "turbo": "2.11.17",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "typescript6": "npm:typescript@6.0.3",
     "vitepress": "1.6.4",
     "vitest": "5.1.2"
