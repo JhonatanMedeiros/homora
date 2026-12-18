@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { BRAND_ICON_NAMES } from '@homora/icons';
-import { preloadStartup } from './vite-preload-startup';
+import { preloadStartup } from './vite-preload-startup.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const parsePort = (value: string | undefined, fallback: number) => {
   const port = value === undefined ? fallback : Number(value);

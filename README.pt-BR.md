@@ -276,7 +276,7 @@ O site inclui guias em português e referências detalhadas em inglês.
 
 ## Desenvolvimento
 
-Requisitos: Node.js 24 (veja `.nvmrc`) e pnpm 12.4.2.
+Requisitos: Node.js 24 (veja `.nvmrc`) e pnpm 12.30.1.
 
 ```bash
 nvm use

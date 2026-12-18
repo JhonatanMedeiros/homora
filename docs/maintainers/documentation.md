@@ -35,7 +35,7 @@ On the home page, the browser requests the latest public stable release from the
 
 ## Deploy to Vercel or Netlify
 
-Create a project connected to this repository only when ready to publish. Use the repository root as the project root, Node 24 and pnpm 12.4.2 (the version pinned in `package.json`). The settings are the same for both services:
+Create a project connected to this repository only when ready to publish. Use the repository root as the project root, Node 24 and pnpm 12.30.1 (the version pinned in `package.json`). The settings are the same for both services:
 
 | Setting                    | Value                            |
 | -------------------------- | -------------------------------- |

@@ -9,7 +9,7 @@ Adding an integration? Read [docs/adapters.md](docs/adapters.md). Follow the [en
 [architecture](docs/architecture.md) before making changes across modules,
 persistence, or integrations.
 
-Use Node.js 24 (`.nvmrc`) and pnpm 12.4.2 (`packageManager`):
+Use Node.js 24 (`.nvmrc`) and pnpm 12.30.1 (`packageManager`):
 
 ```sh
 nvm use
