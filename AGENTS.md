@@ -69,6 +69,8 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 
 - Reuse or extend existing logic before writing a parallel version.
 - Prefer simple solutions consistent with the existing structure; avoid new dependencies.
+- External versions live in the pnpm catalogs (`pnpm-workspace.yaml`); `package.json` files use
+  `catalog:`. See [CONTRIBUTING.md](CONTRIBUTING.md#dependency-versions).
 - Comment why, not what, and only when the code cannot say it.
 - Name files and modules after what they contain. Do not add generic `helpers`, `common` or `misc`
   modules; `packages/utils` holds only pure, domain-agnostic utilities.

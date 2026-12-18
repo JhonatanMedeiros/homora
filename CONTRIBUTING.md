@@ -28,6 +28,17 @@ For local development, copy `.env.example` to `.env` if you need to customize
 ports or database path, then run `pnpm dev`. Backup tests use temporary files;
 do not use personal data or production databases in tests.
 
+### Dependency versions
+
+External versions live in the [pnpm catalogs](https://pnpm.io/catalogs) of `pnpm-workspace.yaml`;
+`package.json` files only reference them. To update a dependency, edit its catalog entry and run
+`pnpm install`.
+
+- `catalog:` is the default for the root, `apps/` and `packages/`.
+- `catalog:expo` holds what the Expo SDK decides for the phone app, including its own React and
+  TypeScript, so a web update does not move the phone.
+- `catalog:peer` holds the ranges workspace packages accept as peer dependencies.
+
 ## Instructions for AI agents
 
 [AGENTS.md](AGENTS.md) holds the shared rules. Some directories add their own `AGENTS.md`, with a

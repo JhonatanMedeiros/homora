@@ -19,6 +19,6 @@
     "@homora/utils": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "7.1.2"
+    "typescript": "catalog:"
   }
 }
