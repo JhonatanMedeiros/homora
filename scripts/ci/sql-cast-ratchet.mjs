@@ -4,35 +4,34 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import ts from 'typescript6';
+import { parseSource, walkAst } from '../parse-typescript.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const scanRoots = ['apps/backend/src', 'apps/backend/bench'];
 
+const WRAPPERS = new Set([
+  'ChainExpression',
+  'ParenthesizedExpression',
+  'TSAsExpression',
+  'TSTypeAssertion',
+  'TSSatisfiesExpression',
+  'TSNonNullExpression',
+]);
+
 function isAccess(node) {
-  return (
-    node.kind === ts.SyntaxKind.PropertyAccessExpression ||
-    node.kind === ts.SyntaxKind.PropertyAccessChain
-  );
+  return node?.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier';
 }
 
 function unwrap(node) {
   let current = node;
-  while (
-    ts.isParenthesizedExpression(current) ||
-    ts.isAsExpression(current) ||
-    ts.isTypeAssertionExpression(current) ||
-    ts.isSatisfiesExpression(current) ||
-    ts.isNonNullExpression(current)
-  )
-    current = current.expression;
+  while (current && WRAPPERS.has(current.type)) current = current.expression;
   return current;
 }
 
 function calledName(node) {
   const call = unwrap(node);
-  if (!ts.isCallExpression(call) || !isAccess(call.expression)) return;
-  return call.expression.name.text;
+  if (call?.type !== 'CallExpression' || !isAccess(call.callee)) return;
+  return call.callee.property.name;
 }
 
 /** A prepared statement, or a value assigned from `prepare()`. */
@@ -40,37 +39,35 @@ function preparedNames(sourceFile) {
   const names = new Set();
   function bind(name, initializer) {
     if (calledName(initializer) !== 'prepare') return;
-    if (ts.isIdentifier(name)) names.add(name.text);
-    else if (isAccess(name)) names.add(name.name.text);
+    if (name?.type === 'Identifier') names.add(name.name);
+    else if (isAccess(name)) names.add(name.property.name);
   }
-  function visit(node) {
+  walkAst(sourceFile, (node) => {
+    if (node.type === 'VariableDeclarator' && node.init) bind(node.id, node.init);
     if (
-      (ts.isVariableDeclaration(node) ||
-        ts.isPropertyDeclaration(node) ||
-        ts.isPropertyAssignment(node)) &&
-      node.initializer
+      (node.type === 'PropertyDefinition' || node.type === 'Property') &&
+      !node.computed &&
+      node.value
     )
-      bind(node.name, node.initializer);
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken)
-      bind(node.left, node.right);
-    ts.forEachChild(node, visit);
-  }
-  visit(sourceFile);
+      bind(node.key, node.value);
+    if (node.type === 'AssignmentExpression' && node.operator === '=') bind(node.left, node.right);
+  });
   return names;
 }
 
 function readsPrepared(expression, names) {
   const call = unwrap(expression);
-  if (!ts.isCallExpression(call) || !isAccess(call.expression)) return;
-  const method = call.expression.name.text;
+  if (call?.type !== 'CallExpression' || !isAccess(call.callee)) return;
+  const method = call.callee.property.name;
   if (method !== 'get' && method !== 'all') return;
-  const receiver = call.expression.expression;
+  const receiver = call.callee.object;
   if (calledName(receiver) === 'prepare') return method;
-  const receiverName = ts.isIdentifier(receiver)
-    ? receiver.text
-    : isAccess(receiver)
-      ? receiver.name.text
-      : '';
+  const receiverName =
+    receiver.type === 'Identifier'
+      ? receiver.name
+      : isAccess(receiver)
+        ? receiver.property.name
+        : '';
   if (receiverName !== '' && names.has(receiverName)) return method;
 }
 
@@ -80,29 +77,18 @@ export function isUncheckedRowCast(typeText) {
 }
 
 export function castsInSource(fileName, source) {
-  const parsed = ts.createSourceFile(
-    fileName,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS,
-  );
+  const parsed = parseSource(fileName, source, 'ts');
   const names = preparedNames(parsed);
   const found = [];
-  function visit(node) {
-    const typeNode = ts.isAsExpression(node)
-      ? node.type
-      : ts.isTypeAssertionExpression(node)
-        ? node.type
-        : undefined;
-    if (typeNode) {
-      const method = readsPrepared(node.expression, names);
-      const text = typeNode.getText(parsed).replaceAll(/\s+/gu, ' ').trim();
-      if (method && isUncheckedRowCast(text)) found.push(`${method} ${text}`);
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(parsed);
+  walkAst(parsed, (node) => {
+    if (node.type !== 'TSAsExpression' && node.type !== 'TSTypeAssertion') return;
+    const method = readsPrepared(node.expression, names);
+    const text = source
+      .slice(node.typeAnnotation.start, node.typeAnnotation.end)
+      .replaceAll(/\s+/gu, ' ')
+      .trim();
+    if (method && isUncheckedRowCast(text)) found.push(`${method} ${text}`);
+  });
   return found;
 }
 

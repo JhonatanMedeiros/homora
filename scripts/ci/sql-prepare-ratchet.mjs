@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import ts from 'typescript6';
+import { parseSource, walkAst } from '../parse-typescript.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const scanRoot = 'apps/backend/src';
@@ -13,19 +13,18 @@ const baselineFile = join(import.meta.dirname, 'sql-prepare-baseline.json');
 
 /** How many `prepare()` calls a source makes, on any receiver. */
 export function prepareCalls(fileName, source) {
-  const parsed = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
+  const parsed = parseSource(fileName, source, 'ts');
   let count = 0;
-  function visit(node) {
+  walkAst(parsed, (node) => {
     if (
-      ts.isCallExpression(node) &&
-      (ts.isPropertyAccessExpression(node.expression) ||
-        ts.isPropertyAccessChain(node.expression)) &&
-      node.expression.name.text === 'prepare'
+      node.type === 'CallExpression' &&
+      node.callee.type === 'MemberExpression' &&
+      !node.callee.computed &&
+      node.callee.property.type === 'Identifier' &&
+      node.callee.property.name === 'prepare'
     )
       count += 1;
-    ts.forEachChild(node, visit);
-  }
-  visit(parsed);
+  });
   return count;
 }
 

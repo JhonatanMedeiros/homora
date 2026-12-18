@@ -56,12 +56,12 @@
     "happy-dom": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
+    "oxc-parser": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "skills": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
-    "typescript6": "catalog:",
     "vitepress": "catalog:",
     "vitest": "catalog:"
   },
