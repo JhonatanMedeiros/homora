@@ -83,7 +83,7 @@ COPY --from=agent-prod --chown=node:node /agent /app
 USER node
 CMD ["node", "dist/main.js"]
 
-FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS frontend
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS frontend
 LABEL org.opencontainers.image.title="Homora frontend" \
       org.opencontainers.image.description="Web interface for the Homora self-hosted dashboard" \
       org.opencontainers.image.source="https://github.com/JhonatanMedeiros/homora" \
