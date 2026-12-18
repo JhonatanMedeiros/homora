@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import ts from 'typescript6';
+import { parseSource, stringLiteral, walkAst } from '../parse-typescript.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 async function files(dir) {
@@ -19,37 +19,34 @@ async function files(dir) {
     )
   ).flat();
 }
-const literal = (node) =>
-  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-    ? node.text
-    : undefined;
 function violations(source, file, types, host = false) {
-  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const parsed = parseSource(file, source, 'tsx');
   const problems = [];
   const moduleRoot = join(root, 'packages/widgets/src/widgets');
   const own = file.slice(moduleRoot.length + 1).split(sep)[0];
-  function visit(node) {
+  walkAst(parsed, (node) => {
     if (
       host &&
-      ts.isBinaryExpression(node) &&
-      [
-        ts.SyntaxKind.EqualsEqualsToken,
-        ts.SyntaxKind.EqualsEqualsEqualsToken,
-        ts.SyntaxKind.ExclamationEqualsToken,
-        ts.SyntaxKind.ExclamationEqualsEqualsToken,
-      ].includes(node.operatorToken.kind) &&
-      (types.includes(literal(node.left)) || types.includes(literal(node.right)))
+      node.type === 'BinaryExpression' &&
+      ['==', '===', '!=', '!=='].includes(node.operator) &&
+      (types.includes(stringLiteral(node.left)) || types.includes(stringLiteral(node.right)))
     )
       problems.push('widget type comparison');
     let specifier;
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
-      specifier = literal(node.moduleSpecifier);
     if (
-      ts.isCallExpression(node) &&
-      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      (node.type === 'ImportDeclaration' ||
+        node.type === 'ExportNamedDeclaration' ||
+        node.type === 'ExportAllDeclaration') &&
+      node.source
     )
-      specifier = literal(node.arguments[0]);
+      specifier = stringLiteral(node.source);
+    if (node.type === 'ImportExpression') specifier = stringLiteral(node.source);
+    if (
+      node.type === 'CallExpression' &&
+      node.callee.type === 'Identifier' &&
+      node.callee.name === 'require'
+    )
+      specifier = stringLiteral(node.arguments[0]);
     if (!host && specifier) {
       const target = specifier.startsWith('.') ? resolve(dirname(file), specifier) : specifier;
       const other = types.filter((type) => type !== own);
@@ -79,9 +76,7 @@ function violations(source, file, types, host = false) {
       )
         problems.push('compiled UI import');
     }
-    ts.forEachChild(node, visit);
-  }
-  visit(parsed);
+  });
   return problems;
 }
 test('widget modules and host respect boundaries', async () => {

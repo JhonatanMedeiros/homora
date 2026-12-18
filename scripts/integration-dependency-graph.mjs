@@ -1,12 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
-import ts from 'typescript6';
+import { parseSource, stringLiteral, walkAst } from './parse-typescript.mjs';
 
 const within = (file, folder) => file === folder || file.startsWith(`${folder}${sep}`);
-const literal = (node) =>
-  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-    ? node.text
-    : undefined;
 
 async function files(folder) {
   let entries;
@@ -66,15 +62,7 @@ export async function workspaceGraph(root) {
         if (names.has(name)) edges.add(name);
       const paths = await files(join(workspace.folder, 'src'));
       const sources = await Promise.all(
-        paths.map(async (file) =>
-          ts.createSourceFile(
-            file,
-            await readFile(file, 'utf8'),
-            ts.ScriptTarget.Latest,
-            true,
-            ts.ScriptKind.TSX,
-          ),
-        ),
+        paths.map(async (file) => parseSource(file, await readFile(file, 'utf8'), 'tsx')),
       );
       for (const [index, file] of paths.entries()) {
         const source = sources[index];
@@ -89,21 +77,22 @@ export async function workspaceGraph(root) {
                 )?.name;
           if (target && target !== workspace.name) edges.add(target);
         };
-        const visit = (node) => {
+        walkAst(source, (node) => {
           if (
-            (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-            node.moduleSpecifier
+            (node.type === 'ImportDeclaration' ||
+              node.type === 'ExportNamedDeclaration' ||
+              node.type === 'ExportAllDeclaration') &&
+            node.source
           )
-            add(literal(node.moduleSpecifier));
+            add(stringLiteral(node.source));
+          if (node.type === 'ImportExpression') add(stringLiteral(node.source));
           if (
-            ts.isCallExpression(node) &&
-            (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-              (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+            node.type === 'CallExpression' &&
+            node.callee.type === 'Identifier' &&
+            node.callee.name === 'require'
           )
-            add(literal(node.arguments[0]));
-          ts.forEachChild(node, visit);
-        };
-        visit(source);
+            add(stringLiteral(node.arguments[0]));
+        });
       }
     }),
   );

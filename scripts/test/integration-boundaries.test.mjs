@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
-import ts from 'typescript6';
+import { parseSource, stringLiteral, walkAst } from '../parse-typescript.mjs';
 
 async function sourceFiles(folder, includeTests = false) {
   let entries;
@@ -26,12 +26,11 @@ async function sourceFiles(folder, includeTests = false) {
 }
 
 const within = (path, directory) => path === directory || path.startsWith(`${directory}${sep}`);
-const literal = (node) =>
-  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : undefined;
+const specifierName = (node) => (node.type === 'Identifier' ? node.name : node.value);
 
 /** Checks static imports/exports, literal dynamic imports and direct type dispatch. */
 function violations(source, file, root, types, side, symbols = new Set()) {
-  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const parsed = parseSource(file, source, 'tsx');
   const problems = [];
   const integrationDir = join(root, 'packages/integrations/src/integrations');
   const appsDir = join(root, 'apps');
@@ -59,52 +58,57 @@ function violations(source, file, root, types, side, symbols = new Set()) {
   function checkNames(node) {
     if (
       side !== 'app' ||
-      !node.moduleSpecifier ||
-      !['@homora/integrations', '@homora/shared'].includes(literal(node.moduleSpecifier))
+      !node.source ||
+      !['@homora/integrations', '@homora/shared'].includes(stringLiteral(node.source))
     )
       return;
-    const bindings = ts.isImportDeclaration(node)
-      ? node.importClause?.namedBindings
-      : node.exportClause;
-    if (!bindings || !(ts.isNamedImports(bindings) || ts.isNamedExports(bindings))) return;
-    for (const element of bindings.elements) {
-      const name = (element.propertyName ?? element.name).text;
+    for (const specifier of node.specifiers ?? []) {
+      const target =
+        node.type === 'ImportDeclaration' && specifier.type === 'ImportSpecifier'
+          ? specifier.imported
+          : node.type === 'ExportNamedDeclaration' && specifier.type === 'ExportSpecifier'
+            ? specifier.local
+            : undefined;
+      if (!target) continue;
+      const name = specifierName(target);
       if (symbols.has(name)) problems.push(`individual integration symbol: ${name}`);
     }
   }
-  function visit(node) {
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
-      inspectImport(literal(node.moduleSpecifier));
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) checkNames(node);
+  walkAst(parsed, (node) => {
     if (
-      ts.isCallExpression(node) &&
-      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      (node.type === 'ImportDeclaration' ||
+        node.type === 'ExportNamedDeclaration' ||
+        node.type === 'ExportAllDeclaration') &&
+      node.source
     )
-      inspectImport(node.arguments[0] && literal(node.arguments[0]));
+      inspectImport(stringLiteral(node.source));
+    if (node.type === 'ImportDeclaration' || node.type === 'ExportNamedDeclaration')
+      checkNames(node);
+    if (node.type === 'ImportExpression') inspectImport(stringLiteral(node.source));
+    if (
+      node.type === 'CallExpression' &&
+      node.callee.type === 'Identifier' &&
+      node.callee.name === 'require'
+    )
+      inspectImport(stringLiteral(node.arguments[0]));
     if (side === 'app') {
-      if (ts.isPropertyAccessExpression(node) && symbols.has(node.name.text))
-        problems.push(`individual integration symbol: ${node.name.text}`);
       if (
-        ts.isBinaryExpression(node) &&
-        [
-          ts.SyntaxKind.EqualsEqualsToken,
-          ts.SyntaxKind.EqualsEqualsEqualsToken,
-          ts.SyntaxKind.ExclamationEqualsToken,
-          ts.SyntaxKind.ExclamationEqualsEqualsToken,
-        ].includes(node.operatorToken.kind)
-      ) {
-        const left = literal(node.left),
-          right = literal(node.right);
+        node.type === 'MemberExpression' &&
+        !node.computed &&
+        node.property.type === 'Identifier' &&
+        symbols.has(node.property.name)
+      )
+        problems.push(`individual integration symbol: ${node.property.name}`);
+      if (node.type === 'BinaryExpression' && ['==', '===', '!=', '!=='].includes(node.operator)) {
+        const left = stringLiteral(node.left),
+          right = stringLiteral(node.right);
         if ((left && types.has(left)) || (right && types.has(right)))
           problems.push('integration-specific comparison');
       }
-      if (ts.isCaseClause(node) && types.has(literal(node.expression)))
+      if (node.type === 'SwitchCase' && node.test && types.has(stringLiteral(node.test)))
         problems.push('integration-specific switch');
     }
-    ts.forEachChild(node, visit);
-  }
-  visit(parsed);
+  });
   return problems;
 }
 
