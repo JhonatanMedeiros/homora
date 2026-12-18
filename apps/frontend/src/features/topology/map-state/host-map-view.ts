@@ -3,6 +3,7 @@ import { dependsOn, upstreamChain, usedBy } from '@/features/topology/dependenci
 import { type TileNote } from '@/features/topology/map-editing/index';
 import { hostOf } from '@/lib/services';
 import { isProblem, nodeSummary } from '@/features/topology/host-health';
+import { evidenceText } from '@/features/topology/suggestions/index';
 import { t } from '@/i18n/index';
 
 import type { useHostMapState } from './use-host-map-state';
@@ -17,9 +18,7 @@ function suggestionOf(
         guest: candidate.name,
         strong: candidate.strength === 'strong',
         ambiguous: candidate.ambiguous,
-        evidence: candidate.evidence.map((item) =>
-          t(`hosts.evidence.${item.kind}`, { address: item.address ?? '' }),
-        ),
+        evidence: candidate.evidence.map((item) => evidenceText(item)),
       }
     : undefined;
 }

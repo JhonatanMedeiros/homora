@@ -344,9 +344,10 @@ The **Connections** tab models your infrastructure without touching it.
 - **Runs on:** link a card to the Proxmox VM or container it runs on (connection, node and guest). Only identifiers are
   stored, so a renamed guest keeps working. If the guest disappears the card shows _Host not found_; if the inventory
   cannot be read, _Host unavailable_. Neither is ever "offline".
-- **Suggested hosts:** the dashboard proposes links when it finds independent evidence: the card's address in the guest's
-  configuration, or reported by the QEMU guest agent or a Docker source tied to that guest. A name match alone never
-  counts. You accept or dismiss each one.
+- **Suggested hosts:** the dashboard proposes links when it finds independent evidence: an address from the card's main
+  URL or one of its extra links, found in the guest's configuration or reported by the QEMU guest agent or a Docker
+  source tied to that guest. The evidence says which address matched. A name match alone never counts. You accept or
+  dismiss each one.
 - **Not running on a guest:** a card for something that runs nowhere in your infrastructure (a cloud service, a VPN) can
   be marked **external** on the [map](dashboard.md#service-map). It then stays out of the suggestions and shows under
   **External**.

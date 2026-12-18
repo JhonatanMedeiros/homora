@@ -156,6 +156,15 @@ export const hostSuggestionsSchema = shaped<HostSuggestions>()(
               z.object({
                 kind: z.enum(['config-address', 'guest-agent', 'docker-source']),
                 address: z.string().optional(),
+                origin: z
+                  .discriminatedUnion('kind', [
+                    z.strictObject({ kind: z.literal('url') }),
+                    z.strictObject({
+                      kind: z.literal('link'),
+                      label: z.string().min(1).max(300),
+                    }),
+                  ])
+                  .optional(),
               }),
             ),
             ambiguous: z.boolean(),

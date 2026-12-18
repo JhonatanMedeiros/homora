@@ -3141,6 +3141,37 @@
                                       },
                                       "address": {
                                         "type": "string"
+                                      },
+                                      "origin": {
+                                        "oneOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "url"
+                                              }
+                                            },
+                                            "required": ["kind"],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "link"
+                                              },
+                                              "label": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 300
+                                              }
+                                            },
+                                            "required": ["kind", "label"],
+                                            "additionalProperties": false
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": ["kind"],

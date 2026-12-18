@@ -89,10 +89,11 @@ data or real credentials. There is no established response SLA or bug bounty pol
 - The Proxmox guest inventory (names, ids, state) is more sensitive than the aggregate widget.
   It is returned only to authenticated web sessions, never by the public status page or
   MCP, and cards store only ids. Homora never writes to Proxmox.
-- Suggested hosts resolve a card's hostname only through the same outbound destination policy
-  (a private result needs that card's own private-network authorization) and never connect to
-  the card. Guest addresses are read with read-only requests; the `hosts:read` MCP scope exposes
-  guest names and must be granted deliberately. A name match is never treated as evidence.
+- Suggested hosts resolve hostnames from a card's main URL and its extra links only through the
+  same outbound destination policy (a private result needs that card's own private-network
+  authorization) and never connect to the card. A literal IP is matched as written. Guest addresses
+  are read with read-only requests; the `hosts:read` MCP scope exposes guest names and must be
+  granted deliberately. A name match is never treated as evidence.
 - Treat service names, URLs, and integration responses as untrusted data.
 
 See [Import, export and backup](docs/user-guide/import-export-backup.md) and
