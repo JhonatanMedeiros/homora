@@ -26,6 +26,22 @@ configuration and is no older than twice the check interval. Otherwise the outco
 observation is not proof of recovery, causation or the status of dependent services. A reading can
 become stale and should be refreshed; recent window records are retained for up to 30 days.
 
+**Follow dependent services** (below the same window) lists the services you recorded as depending on the monitor, as
+a hypothesis: unrecorded dependents are not shown. Each row gives the last reading from before the window (the
+baseline), the first measurement after it ended, and one state: waiting for the first check, available again, still
+failing, or no reading yet. A reading from before the window's end never confirms recovery, and maintenance or
+blocked-destination readings are not measurements. The state is computed from stored history, so it is the same after
+reloading the page. It is limited to 50 services and to the history retained (up to 30 days).
+
+### Why this state?
+
+A service's page has a **Why this state?** panel. It separates the address the card opens from the address that is
+actually checked, says who measures it (this Homora, or a named remote agent), the age of the last reading and the
+check interval, and gives one cause: current, no address, destination blocked by the network policy, in maintenance,
+reading too old, remote agent late, or not checked yet. It uses the same rule as the coverage review in Activity, so
+the two never disagree, and it works for a local service with no integration or agent. Addresses are shown without
+credentials, query strings or fragments.
+
 ## Assess potential dependency impact
 
 In the map, select a service or a guest host and choose **Assess potential impact** in its details.

@@ -54,7 +54,7 @@ ENV NODE_ENV=production HOMORA_BIND_HOST=0.0.0.0 HOMORA_DATABASE_PATH=/app/data/
 # Kept under apps/backend so `root` in config.ts (three levels above dist) is still /app.
 COPY --from=prod --chown=node:node /prod /app/apps/backend
 # The commands the guides run inside the container: backup and local recovery. They use Node alone.
-COPY --chown=node:node scripts/backup.mjs scripts/auth-reset.mjs scripts/css-reset.mjs /app/scripts/
+COPY --chown=node:node scripts/backup.mjs scripts/restore-rehearsal.mjs scripts/auth-reset.mjs scripts/css-reset.mjs /app/scripts/
 # `ping` backs the optional ICMP check; the monitor runs it as the unprivileged `node` user.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends iputils-ping \

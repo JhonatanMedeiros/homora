@@ -11,7 +11,19 @@
 export * from './types.js';
 export { isRecord, parseService, parseTransfer, withinParseBudget } from './parser.js';
 export { planImport, summaryWidgetKey } from './planner.js';
-export { serializeConfiguration } from './serializer.js';
+export {
+  buildConfigurationDocument,
+  renderConfiguration,
+  serializeConfiguration,
+  type ConfigurationDocument,
+  type SerializeSettings,
+} from './serializer.js';
+export {
+  shareableCopy,
+  LOCAL_DATA_FIELDS,
+  type ShareOptions,
+  type ShareReport,
+} from './share-copy.js';
 export {
   IMPORT_SOURCES,
   add,
@@ -24,3 +36,4 @@ export {
   parseHomepage,
 } from './importers.js';
 export type { Collector, ImportSource } from './importers.js';
+export { simulateMigration, type SimulationDestination } from './migration-simulation.js';

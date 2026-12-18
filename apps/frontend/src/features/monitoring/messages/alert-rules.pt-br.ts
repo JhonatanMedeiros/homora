@@ -119,4 +119,22 @@ export const ptBR: Record<keyof typeof en, string> = {
   'alertRules.day.4': 'Quinta-feira',
   'alertRules.day.5': 'Sexta-feira',
   'alertRules.day.6': 'Sábado',
+  'ruleComparison.title': 'Comparar com as regras salvas',
+  'ruleComparison.hint':
+    'Reexecuta eventos recentes desta instalação com as regras salvas e com este rascunho. Nada é enviado e nada é salvo até você confirmar.',
+  'ruleComparison.run': 'Comparar',
+  'ruleComparison.error': 'Não foi possível comparar as regras.',
+  'ruleComparison.sample': 'Com base em {count} eventos recentes, de {from} a {to}.',
+  'ruleComparison.sampleNone': 'Não há eventos recentes para comparar.',
+  'ruleComparison.insufficient':
+    'Histórico insuficiente: menos de {minimum} eventos. Zero mudanças não significa que o rascunho seja seguro.',
+  'ruleComparison.changed': 'Avisos que mudariam',
+  'ruleComparison.movedChannel': 'Iriam para outros canais',
+  'ruleComparison.newlySuppressed': 'Seriam suprimidos (descartados)',
+  'ruleComparison.noLongerSuppressed': 'Deixariam de ser suprimidos',
+  'ruleComparison.groupingChanged': 'Seriam agrupados de outra forma',
+  'ruleComparison.silenced': 'Já silenciados (as regras não os afetam)',
+  'ruleComparison.channel': '{label}: {gained} passariam a receber, {lost} deixariam de receber',
+  'ruleComparison.untouched':
+    'Nada foi enviado, salvo ou alterado. O resultado vale só para a amostra, não para eventos futuros.',
 };

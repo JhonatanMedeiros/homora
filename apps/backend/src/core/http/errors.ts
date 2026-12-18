@@ -112,6 +112,7 @@ export const ERROR_MESSAGES = {
     'Only a probe that Homora checks itself can be a connectivity reference.',
   'maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'maintenance-not-found': 'Maintenance window not found.',
+  'backup-not-found': 'Backup copy not found next to the database.',
   'group-not-found': 'Group not found.',
   'group-exists': 'A group with this name already exists.',
   'group-not-empty': 'Move or remove this group’s cards before deleting it.',

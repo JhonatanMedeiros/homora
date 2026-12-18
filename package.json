@@ -31,6 +31,7 @@
     "skills:check": "skills check",
     "prepare": "husky",
     "backup": "node scripts/backup.mjs",
+    "restore:rehearse": "node scripts/restore-rehearsal.mjs",
     "auth:reset": "node scripts/auth-reset.mjs",
     "css:reset": "node scripts/css-reset.mjs",
     "integration:create": "node scripts/create-integration.mjs",

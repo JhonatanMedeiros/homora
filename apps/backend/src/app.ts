@@ -41,6 +41,7 @@ import { pauseRestoredAlerts, registerNotificationsModule } from './modules/noti
 import { createOnboarding, registerOnboardingRoutes } from './modules/onboarding/index.js';
 import { createPageWidgetStore, registerPagesModule } from './modules/pages/index.js';
 import { registerReleaseNoteRoutes } from './modules/releases/index.js';
+import { registerRestoreRoutes } from './modules/restore/index.js';
 import { registerServicesModule } from './modules/services/index.js';
 import {
   createWeatherService,
@@ -71,6 +72,8 @@ export function createApp(
     apiPort?: number;
     backgroundPath?: string;
     assetsPath?: string;
+    /** The live database file; its folder is where backup copies are rehearsed from. */
+    databasePath?: string;
     developmentMocks?: boolean;
     /** The OIDC provider defined by the environment, if any (ADR 0032). */
     oidc?: OidcConfig;
@@ -210,6 +213,7 @@ export function createApp(
     ...shared,
     directory: options.assetsPath ?? (options.backgroundPath && `${options.backgroundPath}.assets`),
   });
+  registerRestoreRoutes(app, { databasePath: options.databasePath });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
   registerInventoryModule(app, { ...shared, connections, events: runtime.events });

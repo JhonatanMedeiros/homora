@@ -843,9 +843,16 @@ release page, widgets and the watch after changing servers, physical devices and
 - Decisions taken in the change and still to be confirmed by a person: a card's identity is group, address and name
   ([the import guide](user-guide/import-export-backup.md)), and a device list may be partial (ADR 0037).
 - **Open from the audit:**
-  - Six proposed features, none started: a local restore rehearsal, simulating a migration at the source, explaining a
-    service's state on its card, comparing alert rules before publishing, following recovery after maintenance, and a
-    reviewed copy to share (which also covers the optional query-stripping export left out of the export wording fix).
+  - The six proposed features are implemented on one branch ([ADRs 0063 to 0068](decisions/0063-recovery-after-maintenance.md)):
+    following recovery after maintenance, explaining a service's state on its card, a local restore rehearsal (command
+    and settings screen), comparing alert rules before publishing, a reviewed copy to share (which also covers the
+    optional query-stripping export), and simulating a migration at the source (empty destination or an uploaded export).
+    Evidence: `pnpm check`, `pnpm build`, `pnpm docs:build` and the end-to-end suite (23 tests) passed; each screen was
+    seen at 360 px (pt-BR, dark) and 1280 px (en, light) with no sideways scroll; `scripts/restore-rehearsal.mjs` ran in
+    the built image. Not verified: the cases H06 to H12 (not defined in the repository, so the F02 battery was written
+    from the audit's wording), screen readers, physical devices, real integrations, notification channels or a restore
+    of a real database, rehearsal of very large databases, and the empty-destination assumption against a real fresh
+    install. Awaiting review by a person.
   - Performance: the 30-day availability read (p95 345 ms, p99 629 ms with 500 services and 100,000 records) and the
     service list near saturation at 64 connections, from short local runs that overlapped a build. Measure with a cold
     and a warm cache before changing anything. The static YAML import in `compose-model.ts` also defeats the

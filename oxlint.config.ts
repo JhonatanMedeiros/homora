@@ -66,6 +66,7 @@ export const backendModules = [
   'onboarding',
   'pages',
   'releases',
+  'restore',
   'services',
   'weather',
 ];

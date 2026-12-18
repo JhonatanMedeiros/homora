@@ -133,6 +133,7 @@ export function RuleManagementContent({
           monitors={monitors}
           groups={groups}
           channels={channels}
+          rules={rules}
           onClose={closeEditor}
         />
       )}

@@ -114,4 +114,22 @@ export const en = {
   'alertRules.day.4': 'Thursday',
   'alertRules.day.5': 'Friday',
   'alertRules.day.6': 'Saturday',
+  'ruleComparison.title': 'Compare with the saved rules',
+  'ruleComparison.hint':
+    'Replays recent events of this installation through the saved rules and through this draft. Nothing is sent and nothing is saved until you confirm.',
+  'ruleComparison.run': 'Compare',
+  'ruleComparison.error': 'Could not compare the rules.',
+  'ruleComparison.sample': 'Based on {count} recent events, from {from} to {to}.',
+  'ruleComparison.sampleNone': 'There are no recent events to compare.',
+  'ruleComparison.insufficient':
+    'Not enough history: fewer than {minimum} events. A result of zero changes does not mean the draft is safe.',
+  'ruleComparison.changed': 'Notices that would change',
+  'ruleComparison.movedChannel': 'Would go to other channels',
+  'ruleComparison.newlySuppressed': 'Would be suppressed (discarded)',
+  'ruleComparison.noLongerSuppressed': 'Would stop being suppressed',
+  'ruleComparison.groupingChanged': 'Would be grouped differently',
+  'ruleComparison.silenced': 'Already silenced (not affected by rules)',
+  'ruleComparison.channel': '{label}: {gained} would gain, {lost} would lose',
+  'ruleComparison.untouched':
+    'Nothing was sent, saved or changed. The result covers the sample only, not future events.',
 } as const;

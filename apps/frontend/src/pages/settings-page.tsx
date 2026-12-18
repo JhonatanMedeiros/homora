@@ -4,7 +4,12 @@ import { PublicStatusSettings } from '@/features/monitoring/public-status/index'
 import { isSettingsSection, type SettingsSection } from '@/features/settings/sections';
 import { SettingsBackLink, SettingsHeader, SettingsNav } from '@/features/settings/settings-nav';
 import { SettingsPanel } from '@/features/settings/settings-panel';
-import { ConfigTransfer } from '@/features/catalog/transfer/index';
+import {
+  ConfigTransfer,
+  RestoreRehearsalCard,
+  MigrationSimulationCard,
+  ShareCopyCard,
+} from '@/features/catalog/transfer/index';
 import { isPlaygroundMode } from '@/lib/runtime-mode';
 import { t } from '@/i18n';
 
@@ -32,6 +37,9 @@ export function SettingsPage({ onImported }: { onImported: () => void | Promise<
         <SettingsPanel section={current} onHomeChanged={onImported} />
         {!playground && current === 'public' && <PublicStatusSettings />}
         {!playground && current === 'backup' && <ConfigTransfer onImported={onImported} />}
+        {!playground && current === 'backup' && <ShareCopyCard />}
+        {!playground && current === 'backup' && <RestoreRehearsalCard />}
+        {!playground && current === 'backup' && <MigrationSimulationCard />}
       </div>
     </section>
   );

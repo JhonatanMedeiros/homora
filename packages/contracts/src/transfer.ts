@@ -100,7 +100,133 @@ const importResult = z.object({
 export type ImportResult = z.output<typeof importResult>;
 
 /** Export and import of services and groups. No secrets or connections enter the file. */
+/** The choices of a reviewed copy to share; the same query reviews it and downloads it. */
+const shareQuery = {
+  // `share=true` makes the file a reviewed copy: no credentials, query strings or fragments in
+  // addresses, and no runbooks or inventory.
+  share: z.string().optional(),
+  hideHosts: z.string().optional(),
+  removeText: z.string().optional(),
+  // Comma-separated sections to leave out: widgets, css, monitoring.
+  omit: z.string().optional(),
+};
+const urlChange = z.enum(['credentials', 'query', 'fragment', 'host']);
+/** What a reviewed copy removes, before anything is downloaded. */
+export const shareReviewSchema = z.object({
+  fields: z.array(z.string()),
+  changed: z.object({
+    credentials: z.number(),
+    query: z.number(),
+    fragment: z.number(),
+    host: z.number(),
+  }),
+  removed: z.object({
+    descriptions: z.number(),
+    widgets: z.number(),
+    connectionNames: z.number(),
+    customCss: z.boolean(),
+    monitoring: z.number(),
+    runbooks: z.boolean(),
+    inventory: z.boolean(),
+  }),
+  functionLost: z.array(
+    z.object({
+      name: z.string(),
+      field: z.enum(['address', 'check-address', 'icon', 'link']),
+      linkName: z.string().nullable(),
+      changes: z.array(urlChange),
+    }),
+  ),
+  functionLostTruncated: z.boolean(),
+  notDetected: z.literal(true),
+});
+export type ShareReview = z.output<typeof shareReviewSchema>;
+
+const counted = z.object({
+  groups: z.number(),
+  services: z.number(),
+  pages: z.number(),
+  widgets: z.number(),
+  heartbeats: z.number(),
+});
+export const NOT_CARRIED = [
+  'credentials',
+  'connections',
+  'tls-exceptions',
+  'background',
+  'history',
+  'accounts',
+] as const;
+/**
+ * What importing this installation's own export into a destination would do, planned by the same
+ * code as a real import. Nothing is written anywhere.
+ */
+export const migrationSimulationSchema = z.object({
+  destination: z.enum(['empty', 'file']),
+  counts: z.object({
+    source: counted,
+    destinationBefore: counted,
+    destinationAfter: counted,
+  }),
+  /** How each portable item ends: kept, left out on purpose, or waiting for a choice. */
+  totals: z.object({ preserved: z.number(), omitted: z.number(), pending: z.number() }),
+  items: z.array(
+    z.object({
+      kind: z.enum(['group', 'page', 'card', 'widget', 'heartbeat']),
+      name: z.string(),
+      outcome: z.enum(['preserved', 'omitted', 'pending']),
+      reason: z.enum(['new', 'already-there', 'private-network', 'page-limit', 'widget-skipped']),
+    }),
+  ),
+  itemsTruncated: z.boolean(),
+  collisions: z.array(
+    z.object({
+      kind: z.enum(['card', 'group', 'page']),
+      name: z.string(),
+      group: z.string().nullable(),
+    }),
+  ),
+  pages: z.array(z.object({ name: z.string(), status: z.enum(['new', 'existing', 'no-room']) })),
+  unlinked: z.array(
+    z.object({ kind: z.literal('widget-connection'), name: z.string(), page: z.string() }),
+  ),
+  notCarried: z.array(z.enum(NOT_CARRIED)),
+  issues: z.array(
+    z.object({ path: z.string(), code: z.string(), severity: z.enum(['error', 'warning']) }),
+  ),
+  request: z.object({
+    bytes: z.number(),
+    chars: z.number(),
+    maxBytes: z.number(),
+    maxChars: z.number(),
+    fits: z.boolean(),
+    blocked: z.boolean(),
+  }),
+});
+export type MigrationSimulation = z.output<typeof migrationSimulationSchema>;
+
 export const configTransfer = {
+  /** Simulates importing this installation's export into an empty destination or an uploaded export. */
+  simulate: defineRoute({
+    method: 'POST',
+    path: '/api/config/migration/simulate',
+    access: 'session',
+    body: z
+      .object({
+        destination: z.enum(['empty', 'file']),
+        content: z.string().optional(),
+      })
+      .strict(),
+    response: migrationSimulationSchema,
+  }),
+  /** What a reviewed copy would remove, from the same choices that download it. */
+  shareReview: defineRoute({
+    method: 'GET',
+    path: '/api/config/export/share-review',
+    access: 'session',
+    query: z.object(shareQuery),
+    response: shareReviewSchema,
+  }),
   /** A file download (YAML unless `format=json`), for a link rather than a fetch. */
   export: defineRoute({
     method: 'GET',
@@ -113,6 +239,7 @@ export const configTransfer = {
       runbooks: z.string().optional(),
       // The physical inventory leaves only with `inventory=true`; it holds sensitive fields.
       inventory: z.string().optional(),
+      ...shareQuery,
     }),
     response: null,
   }),
@@ -125,6 +252,7 @@ export const configTransfer = {
       format: z.string().optional(),
       runbooks: z.string().optional(),
       inventory: z.string().optional(),
+      ...shareQuery,
     }),
     response: z.object({ bytes: z.number(), reimportable: z.boolean() }),
   }),

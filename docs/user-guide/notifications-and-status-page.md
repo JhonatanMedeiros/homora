@@ -145,6 +145,14 @@ monitoring could not reliably measure checks; they do not establish why. With no
 delivery and asks for confirmation. Use **Simulate routing** to evaluate the saved rules without sending a message;
 the chosen service and group are a hypothetical combination, so check that they belong together.
 
+While editing a rule, **Compare with the saved rules** replays up to 200 recent events of this installation (from the
+last 30 days) through the saved rules and through your draft, and reports how many notices would go to other channels,
+would newly be suppressed or stop being suppressed, and would be grouped differently, with the names of the channels
+that would gain or lose notices. Events that are already silenced are counted apart: a rule change does not affect
+them. With fewer than 20 events the answer says there is not enough history, because zero changes then proves
+nothing. The comparison sends no message, saves nothing and changes no rule; nothing is applied until you press
+**Save**. It covers only the events in the sample.
+
 A delivery rule can group events by service or probe, or by service group, for a window of one to 900 seconds. Weekly
 notification hours use an IANA time zone and may cross midnight; `24:00` means the end of the selected day. When
 clocks repeat a local minute, both occurrences match; a skipped local minute never occurs. Outside a window, delivery

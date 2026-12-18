@@ -5,16 +5,20 @@ import { Button } from '@homora/ui/button';
 import { t } from '@/i18n/index';
 import { RuleEditorFields } from './rule-editor-fields';
 import { RuleDiscardDialog } from './rule-discard-dialog';
+import { RuleComparison } from './rule-comparison';
 import type { SelectorOption } from './selector-fields';
 export type { SelectorOption } from './selector-fields';
 import { useRuleEditor } from './use-rule-editor';
 
+const NO_RULES: AlertRoutingRule[] = [];
 type RuleEditorProps = {
   rule: AlertRoutingRule | null;
   nextPriority: number;
   monitors: SelectorOption[];
   groups: SelectorOption[];
   channels: NotificationChannel[];
+  /** The saved rules, which a comparison replaces or extends with this draft. */
+  rules?: AlertRoutingRule[];
   onClose: () => void;
 };
 export function RuleEditor({
@@ -23,6 +27,7 @@ export function RuleEditor({
   monitors,
   groups,
   channels,
+  rules = NO_RULES,
   onClose,
 }: RuleEditorProps) {
   const editor = useRuleEditor(rule, nextPriority, onClose);
@@ -37,6 +42,7 @@ export function RuleEditor({
         {t(rule === null ? 'alertRules.add' : 'alertRules.edit')}
       </h3>
       <RuleEditorFields editor={editor} monitors={monitors} groups={groups} channels={channels} />
+      <RuleComparison draft={editor.draft} rule={rule} rules={rules} />
       {editor.invalid && <p role="alert">{t('alertRules.invalid')}</p>}
       {editor.save.isError && editor.confirmDiscard === null && (
         <p role="alert">{t(editor.errorKey)}</p>

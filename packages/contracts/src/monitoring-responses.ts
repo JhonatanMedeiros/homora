@@ -18,10 +18,12 @@ import {
 import { shaped } from './common.js';
 import type {
   IncidentInvestigation,
+  MaintenanceFollowed,
   MaintenanceSummary,
   MonitoringCoverage,
   MonitoringTrust,
   OperationalSummary,
+  ServiceStateExplanation,
 } from './monitoring.js';
 
 /** What the monitoring routes answer; the types live with their routes or in `@homora/shared`. */
@@ -256,5 +258,56 @@ export const maintenanceSummarySchema = shaped<MaintenanceSummary>()(
     observedAt: z.string().nullable(),
     evaluatedAt: z.string(),
     validUntil: z.string().optional(),
+  }),
+);
+
+const followedReading = z
+  .object({ status: z.enum(['available', 'unavailable']), observedAt: z.string() })
+  .nullable();
+export const maintenanceFollowedSchema = shaped<MaintenanceFollowed>()(
+  z.object({
+    hypothesis: z.literal(true),
+    evaluatedAt: z.string(),
+    truncated: z.boolean(),
+    items: z.array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        depth: z.number(),
+        baseline: followedReading,
+        first: followedReading,
+        state: z.enum(['waiting', 'recovered', 'failing', 'no-reading']),
+        dueBy: z.string().nullable(),
+      }),
+    ),
+  }),
+);
+
+export const serviceStateExplanationSchema = shaped<ServiceStateExplanation>()(
+  z.object({
+    id: z.number(),
+    kind: z.enum(['service', 'probe']),
+    evaluatedAt: z.string(),
+    cause: z.enum([
+      'ok',
+      'no-target',
+      'blocked',
+      'maintenance',
+      'stale',
+      'agent-late',
+      'not-checked',
+    ]),
+    openAddress: z.string().nullable(),
+    target: z.string().nullable(),
+    source: z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('homora') }),
+      z.object({ kind: z.literal('agent'), name: z.string() }),
+    ]),
+    observedAt: z.string().nullable(),
+    ageSeconds: z.number().nullable(),
+    intervalSeconds: z.number(),
+    reading: z
+      .object({ status: z.enum(['available', 'unavailable', 'unknown']), reason: z.string() })
+      .nullable(),
   }),
 );

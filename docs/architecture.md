@@ -60,6 +60,7 @@ translations; see [ADR 0061](decisions/0061-module-subfolders.md) for the guard 
 | `modules/weather/`       | Weather providers behind one restricted service.                                                                         |
 | `modules/onboarding/`    | The first-run checklist.                                                                                                 |
 | `modules/releases/`      | Release notes.                                                                                                           |
+| `modules/restore/`       | Restore rehearsal: checks a backup copy without restoring it (command and Settings).                                     |
 
 Modules talk through typed, synchronous events on `core/events.ts`: `connection.changed`,
 `connection.deleted`, `incident.reported`, `incident.proposed` (an approved agent proposal wrote an
