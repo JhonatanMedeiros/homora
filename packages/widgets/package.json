@@ -68,19 +68,19 @@
   },
   "devDependencies": {
     "typescript": "7.0.2",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@homora/ui": "workspace:*",
     "date-fns": "^4.4.0",
-    "lucide-react": "1.91.0",
+    "lucide-react": "1.93.0",
     "react-markdown": "^10.1.0"
   },
   "peerDependencies": {
     "@homora/ui": "workspace:*",
     "date-fns": "^4.4.0",
-    "lucide-react": "1.91.0",
+    "lucide-react": "1.93.0",
     "react-markdown": "^10.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
