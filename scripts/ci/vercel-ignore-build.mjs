@@ -13,7 +13,11 @@ export const siteInputs = [
 ];
 
 const git = (...args) =>
-  execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  execFileSync('git', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  }).trim();
 
 // A branch's first deployment has no previous one to compare with, so compare with where the
 // branch left main. Vercel's clone is shallow and may lack both main and a remote.

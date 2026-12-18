@@ -275,7 +275,7 @@ language menu), or run it locally with `pnpm docs:dev` ([details](docs/maintaine
 
 ## Development
 
-Requirements: Node.js 24 (see `.nvmrc`) and pnpm 12.4.2.
+Requirements: Node.js 24 (see `.nvmrc`) and pnpm 12.30.1.
 
 ```bash
 nvm use

@@ -35,11 +35,11 @@
   },
   "devDependencies": {
     "@simplewebauthn/server": "13.3.3",
-    "@types/node": "26.6.12",
+    "@types/node": "24.19.5",
     "ajv": "8.20.0",
     "jose": "6.3.1",
     "smtp-server": "^3.22.0",
     "tsx": "4.23.16",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

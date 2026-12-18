@@ -129,8 +129,8 @@
     "build": "node scripts/integration-catalog.mjs --check && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
-    "@types/node": "26.6.12",
-    "typescript": "7.0.2"
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "zod": "4.6.7",
