@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/JhonatanMedeiros/homora/compare/v0.12.0...v0.13.0) (2026-12-18)
+
+
+### 🚀 New features
+
+* install newer phone releases from inside the app ([#614](https://github.com/JhonatanMedeiros/homora/issues/614)) ([98e0611](https://github.com/JhonatanMedeiros/homora/commit/98e06117b13b93e5054f7c6c90639107a0f0e43c))
+* redesign the phone and watch apps around a home view ([#615](https://github.com/JhonatanMedeiros/homora/issues/615)) ([72491f7](https://github.com/JhonatanMedeiros/homora/commit/72491f749012904e693feb07bce9f7ab28ee7185))
+
+
+### 🩹 Bug fixes
+
+* improve web navigation and incident overview ([#616](https://github.com/JhonatanMedeiros/homora/issues/616)) ([d784ec2](https://github.com/JhonatanMedeiros/homora/commit/d784ec2a4ce1e94399d36488bf6e0687e4011857))
+* match host suggestions against card links ([#612](https://github.com/JhonatanMedeiros/homora/issues/612)) ([87593b2](https://github.com/JhonatanMedeiros/homora/commit/87593b24db68e5caa15a360caaf6ff4e35175144)), closes [#611](https://github.com/JhonatanMedeiros/homora/issues/611)
+
+
+### 🧩 Dependencies
+
+* update impeccable skill to 4.13.16 ([#613](https://github.com/JhonatanMedeiros/homora/issues/613)) ([3cc926d](https://github.com/JhonatanMedeiros/homora/commit/3cc926d9c0635d94d536daa8bc0fb73863116df4))
+
 ## [0.12.0](https://github.com/JhonatanMedeiros/homora/compare/v0.11.0...v0.12.0) (2026-12-18)
 
 ### Highlights
