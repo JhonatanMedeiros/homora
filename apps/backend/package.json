@@ -11,8 +11,8 @@
     "mcp": "node dist/mcp-server.js"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.30",
-    "@fastify/rate-limit": "^11.3.0",
+    "@better-auth/passkey": "catalog:",
+    "@fastify/rate-limit": "catalog:",
     "@homora/checks": "workspace:*",
     "@homora/contracts": "workspace:*",
     "@homora/db": "workspace:*",
@@ -23,23 +23,23 @@
     "@homora/shared": "workspace:*",
     "@homora/utils": "workspace:*",
     "@homora/widgets": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "better-auth": "1.7.30",
-    "drizzle-orm": "0.45.4",
-    "fastify": "5.12.10",
-    "i18next": "^27.2.13",
-    "nodemailer": "10.6.7",
-    "sharp": "^0.35.6",
-    "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "@modelcontextprotocol/sdk": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "fastify": "catalog:",
+    "i18next": "catalog:",
+    "nodemailer": "catalog:",
+    "sharp": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@simplewebauthn/server": "13.3.3",
-    "@types/node": "24.19.5",
-    "ajv": "8.20.0",
-    "jose": "6.3.1",
-    "smtp-server": "^3.22.0",
-    "tsx": "4.23.16",
-    "typescript": "7.1.2"
+    "@simplewebauthn/server": "catalog:",
+    "@types/node": "catalog:",
+    "ajv": "catalog:",
+    "jose": "catalog:",
+    "smtp-server": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
   }
 }

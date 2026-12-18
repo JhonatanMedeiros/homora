@@ -129,11 +129,11 @@
     "build": "node scripts/integration-catalog.mjs --check && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
-    "@types/node": "24.19.5",
-    "typescript": "7.1.2"
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
   },
   "dependencies": {
-    "zod": "4.6.7",
+    "zod": "catalog:",
     "@homora/utils": "workspace:*",
     "@homora/widgets": "workspace:*",
     "@homora/shared": "workspace:*"

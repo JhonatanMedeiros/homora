@@ -6,6 +6,14 @@ Você pode contribuir relatando problemas, sugerindo melhorias, escrevendo docum
 2. Consulte os [padrões de engenharia](/standards) e a [arquitetura](/architecture), também em inglês.
 3. Para criar uma integração, siga o [guia do SDK](/adapters) e a [referência de integrações](/integrations).
 
+## Versões de dependências
+
+As versões externas ficam nos [catálogos do pnpm](https://pnpm.io/catalogs), em `pnpm-workspace.yaml`; os arquivos `package.json` apenas as referenciam. Para atualizar uma dependência, edite a entrada no catálogo e execute `pnpm install`.
+
+- `catalog:` é o padrão da raiz, de `apps/` e de `packages/`.
+- `catalog:expo` reúne o que o SDK do Expo define para o app de celular, incluindo React e TypeScript próprios, para que uma atualização da web não mova o app.
+- `catalog:peer` reúne os intervalos que os pacotes do workspace aceitam como peer dependencies.
+
 ## Skills para agentes de IA
 
 Se você usa um agente de código, o repositório inclui skills opcionais para pull requests, integrações, widgets, migrações do banco e releases. Veja a [lista de skills no guia de contribuição](https://github.com/JhonatanMedeiros/homora/blob/main/CONTRIBUTING.md#ai-agent-skills), em inglês.
