@@ -299,11 +299,23 @@
   }
 }
 
-.auth-loading {
-  opacity: 0;
-  animation:
-    auth-loading-in 200ms ease 400ms forwards,
-    auth-loading-spin 900ms linear infinite;
+/* The session-check mark stays the 40px glyph `index.html` already drew. Only the ember
+   lights and the name arrives, so the mark does not vanish and rebuild. Reduced motion keeps
+   both still. `.auth-loading` stays the load marker. */
+.auth-gate-ember {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 3px var(--primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .auth-gate-ember {
+    animation: auth-gate-ember 760ms var(--ease-out-expo) both;
+  }
+
+  :root:not([data-motion='reduced']) .auth-gate-word {
+    animation: auth-gate-word 520ms var(--ease-out-expo) 280ms both;
+  }
 }
 
 /* Motion stays close to the action: a lit service responds to focus, while
@@ -371,6 +383,23 @@
 
   .motion-panel {
     animation: panel-arrive 220ms var(--ease-out-expo);
+  }
+
+  /* First signed-in frame of a visit. Header, rail and mobile nav arrive once. The content
+     panel keeps its own short arrive: overriding it and then removing `data-enter` would start
+     that animation a second time. `data-light` stays until the summary windows finish, because
+     they often arrive after the frame. Reduced motion sets neither attribute. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced']) [data-enter] [data-homora='app-header'],
+    :root:not([data-motion='reduced']) [data-enter] [data-homora='nav-rail'],
+    :root:not([data-motion='reduced']) [data-enter] [data-homora='mobile-nav'] {
+      animation: panel-arrive 400ms var(--ease-out-expo) both;
+    }
+
+    :root:not([data-motion='reduced']) [data-light] .skyline-lit {
+      animation: skyline-light 480ms var(--ease-out-expo) both;
+      animation-delay: calc(var(--sky-d, 0) * 50ms + 180ms);
+    }
   }
 
   .motion-bar-rise {
@@ -538,15 +567,30 @@
   }
 }
 
-@keyframes auth-loading-in {
+@keyframes auth-gate-ember {
+  from {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+
   to {
-    opacity: 1;
+    filter: drop-shadow(0 0 3px var(--primary));
   }
 }
 
-@keyframes auth-loading-spin {
+@keyframes auth-gate-word {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes skyline-light {
+  from {
+    fill: var(--page-roof);
+  }
+
   to {
-    transform: rotate(360deg);
+    fill: var(--homora-ember);
   }
 }
 

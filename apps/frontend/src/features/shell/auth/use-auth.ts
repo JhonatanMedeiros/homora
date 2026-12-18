@@ -19,6 +19,7 @@ import {
   SIGNED_OUT_KEY,
   stored,
   shouldRedirect,
+  clearEntrance,
 } from './auth-redirect';
 export type AuthStatus = {
   configured: boolean;
@@ -80,6 +81,11 @@ export function useAuth() {
     setExpired(true);
     setStatus((value) => (value ? { ...value, authenticated: false } : value));
   });
+
+  useEffect(() => {
+    // Signing out, or a session that ended, may play the entrance again on the next sign-in.
+    if (status && !status.authenticated) clearEntrance();
+  }, [status]);
 
   useEffect(() => {
     let active = true;

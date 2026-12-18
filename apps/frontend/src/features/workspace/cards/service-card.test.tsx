@@ -13,8 +13,12 @@ function show(
   extra: {
     list?: boolean;
     compact?: boolean;
+    grid?: boolean;
     description?: string;
     onEdit?: () => void;
+    onDetails?: () => void;
+    otherGroups?: string[];
+    onMoveToGroup?: (group: string) => void;
     openTarget?: 'new-tab' | 'same-tab';
     checkInsecure?: boolean;
   } = {},
@@ -36,8 +40,12 @@ function show(
         blocked={blocked}
         list={extra.list}
         compact={extra.compact}
+        grid={extra.grid}
         showDescription
         onEdit={extra.onEdit ?? noop}
+        onDetails={extra.onDetails}
+        otherGroups={extra.otherGroups}
+        onMoveToGroup={extra.onMoveToGroup}
       />
     </ul>,
   );
@@ -238,4 +246,35 @@ it('explains a failure in the compact tile and keeps the list layout winning ove
     list: true,
   });
   expect(document.querySelector('[data-layout="compact"]')).toBeNull();
+});
+
+it.each([{ compact: true }, { list: true }, {}, { grid: true }])(
+  'opens a menu with the shortcuts on right click in each layout',
+  async (layout) => {
+    const onEdit = vi.fn<() => void>();
+    const onDetails = vi.fn<() => void>();
+    show(undefined, false, {
+      ...layout,
+      onEdit,
+      onDetails,
+      otherGroups: ['Midia'],
+      onMoveToGroup: vi.fn<(group: string) => void>(),
+    });
+    fireEvent.contextMenu(document.getElementById('service-1')!);
+    expect(await screen.findByRole('menuitem', { name: 'Abrir' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Copiar endereço' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Mover para o grupo' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Ver detalhes' }));
+    expect(onDetails).toHaveBeenCalledOnce();
+    fireEvent.contextMenu(document.getElementById('service-1')!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Editar' }));
+    expect(onEdit).toHaveBeenCalledOnce();
+  },
+);
+
+it('offers no group move when there is no other group', async () => {
+  show(undefined, false, { otherGroups: [], onMoveToGroup: vi.fn<(group: string) => void>() });
+  fireEvent.contextMenu(document.getElementById('service-1')!);
+  await screen.findByRole('menuitem', { name: 'Abrir' });
+  expect(screen.queryByRole('menuitem', { name: 'Mover para o grupo' })).toBeNull();
 });

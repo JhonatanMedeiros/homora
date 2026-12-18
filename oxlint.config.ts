@@ -445,6 +445,8 @@ export default defineConfig({
         'apps/backend/src/modules/agents/proposals/index.ts',
         'apps/frontend/src/App.tsx',
         'apps/frontend/src/app-routes.tsx',
+        // The signed-in frame wires the shell. The entrance is one more piece, not a reason to split it.
+        'apps/frontend/src/features/shell/app-shell.tsx',
         'apps/playground/src/main.tsx',
         'packages/widgets/src/registry.ts',
         'packages/widgets/src/translations.en.ts',

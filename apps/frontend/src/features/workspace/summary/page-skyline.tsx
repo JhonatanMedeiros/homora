@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 const roofs = [131, 108, 92, 106, 72, 98, 115, 85];
 
 /** A decorative streetscape. The windows deliberately don't represent service health. */
@@ -47,16 +49,23 @@ export function PageSkyline({ pageId, variant }: { pageId: number; variant: numb
                 strokeWidth="2"
               />
             )}
-            {Array.from({ length: 8 }, (_, j) => (
-              <rect
-                key={j}
-                x={6 + (j % 4) * 13}
-                y={24 + Math.floor(j / 4) * 17}
-                width="7"
-                height="10"
-                fill={(i + j * 3 + pageId) % 5 < 2 ? 'var(--homora-ember)' : 'var(--page-roof)'}
-              />
-            ))}
+            {Array.from({ length: 8 }, (_, j) => {
+              const lit = (i + j * 3 + pageId) % 5 < 2;
+              return (
+                <rect
+                  key={j}
+                  x={6 + (j % 4) * 13}
+                  y={24 + Math.floor(j / 4) * 17}
+                  width="7"
+                  height="10"
+                  className={lit ? 'skyline-lit' : undefined}
+                  style={
+                    lit ? ({ '--sky-d': String((i * 3 + j) % 12) } as CSSProperties) : undefined
+                  }
+                  fill={lit ? 'var(--homora-ember)' : 'var(--page-roof)'}
+                />
+              );
+            })}
           </g>
         );
       })}

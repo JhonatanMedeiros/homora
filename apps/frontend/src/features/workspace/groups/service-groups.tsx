@@ -275,6 +275,8 @@ export function ServiceGroups({ data, presentation, actions }: Props) {
               showDescription={showDescriptions}
               onDetails={onDetails ? () => onDetails(service) : undefined}
               onEdit={() => onEditService(service)}
+              otherGroups={allCategories.filter((name) => name !== service.category)}
+              onMoveToGroup={(group) => onMoveServiceToGroup(service, group)}
             />
           );
         })}

@@ -126,6 +126,13 @@ Em **Serviços → Organizar** (no celular, dentro de **Opções**), adicione, e
 
 O **Mapa de serviços** é somente leitura para a sua infraestrutura e responde, em ordem: está tudo bem, onde está o problema, o que depende dele e como resolver os serviços sem host. A barra tem busca (`/` foca, `Esc` limpa), os filtros **Todos**, **Problemas** e **Sem vínculo** com contagem, **Agrupar por** host ou grupo, **Conexões** (as setas das dependências, lembrado no navegador) e **Recolher saudáveis**, que usa a mesma preferência de Serviços. Cada nó e guest mostra o estado por escrito, um resumo de saúde e medidores de CPU, RAM e disco quando o Proxmox os informa; um medidor ausente é omitido, nunca desenhado como 0 %. **Problemas** recolhe e esmaece o que está saudável sem remover nada, e o painel lateral de um serviço com falha mostra **Precisa de atenção** (motivo, há quanto tempo e por quê), onde ele roda, por onde é alcançado e ações apenas de leitura. Em **Sem vínculo**, **Buscar correspondências** mostra sugestões com a força e a evidência, **Vincular N sugeridas** vincula só as fortes e permite desfazer, e **Marcar como externo** separa serviços que não rodam em nenhum guest (nuvem, VPN). Nada disso reinicia guests nem altera o Proxmox; o zoom (de 35 % a 160 %, pelos botões ou com **Ctrl**, **Cmd** no Mac, e a roda, o que inclui o gesto de pinça no touchpad), **Ajustar** e o minimapa (exibido quando parte do mapa está fora da tela) ajudam a navegar; ao abrir, o mapa se ajusta entre 60 % e 120 %. Apontar ou selecionar um serviço destaca as conexões diretas; a seta fica vermelha e tracejada quando a dependência está fora do ar. A visão **Host** mostra a latência mais recente e um botão de lápis para editar cada serviço.
 
+### Atalhos com o botão direito
+
+Clique com o botão direito em um cartão de serviço (toque longo no celular, ou a tecla de menu de contexto) para abri-lo,
+copiar o endereço, ver os detalhes, editá-lo ou movê-lo para outro grupo. Clique com o botão direito no nome de um grupo
+para movê-lo para cima ou para baixo e, em um grupo que você criou, renomeá-lo ou removê-lo (a remoção só aparece
+enquanto o grupo está vazio). Cada atalho também existe em outro lugar da página, então nada depende do botão direito.
+
 ### Organizar e conectar no mapa
 
 - **Mover caixas.** Arraste um host ou grupo pelo cabeçalho, ou foque a alça dele e use as setas do teclado (com
