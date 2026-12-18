@@ -95,7 +95,7 @@ export function LinkTypePicker(props: Props) {
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          className="ml-auto size-7 pointer-coarse:size-9"
+                          className="ml-auto size-7 pointer-coarse:size-11"
                           aria-label={t('linkType.edit', { name: type.name })}
                           onClick={(event) => {
                             event.stopPropagation();

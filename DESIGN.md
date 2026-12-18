@@ -114,7 +114,7 @@ page** (`AppShell`). From 768px a collapsible **sidebar** (`NavRail`, 224px expa
 icon rail with tooltips) groups navigation into six focused hubs — Home and Services; Monitoring (Alerts, Probes,
 Heartbeats, Maintenance, Activity, Knowledge), Infrastructure (Integrations, Inventory), Agents and Tools — with Settings,
 the theme toggle and the account menu at its end. Every sidebar hub owns a disjoint set of routes so switching top tabs
-never jumps between sidebar items: the header shows section links (`SectionTabs`, links with `aria-current`) only for
+never jumps between sidebar items: a separate row below the header shows section links (`SectionTabs`, links with `aria-current`) only for
 multi-section hubs (Monitoring and Infrastructure) and a clean breadcrumb (`Homora / <Section>`) for single-screen hubs
 (Home, Services, Agents, Tools, Settings, Account), with the command palette centered in the bar and the status pill, the alerts and New
 service (solid ember on Home and Services, outline elsewhere so management pages keep one primary action). Pages

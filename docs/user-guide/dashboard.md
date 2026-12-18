@@ -143,6 +143,9 @@ When services are offline, **Needs attention** groups them by what they probably
 (from a linked Proxmox connection), the same error starting within ten minutes, or an address that does not answer. The
 wording always says _likely_; Homora never names a fix. The causes also appear in the health pill's popover.
 
+On the Home, each cause shows the affected service names. Open it to see the tree and the
+acknowledge and mute actions.
+
 Under each cause, a tree shows what it reaches. With a readable Proxmox connection, linked services hang from their node
 and guest, each with the state the inventory reports. Without Proxmox, without a link, or when the inventory cannot be
 read, services hang directly from the cause.

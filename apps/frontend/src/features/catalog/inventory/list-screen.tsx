@@ -18,14 +18,14 @@ export function ListScreen({ view }: { view: ListName }) {
         description={t('inventory.description')}
         actions={
           <>
+            <Button asChild size="sm">
+              <Link to={newAssetPath}>{t('inventory.add')}</Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link to={importPath}>{t('inventory.import.title')}</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
               <Link to={labelsPath}>{t('inventory.labels.title')}</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link to={newAssetPath}>{t('inventory.add')}</Link>
             </Button>
           </>
         }

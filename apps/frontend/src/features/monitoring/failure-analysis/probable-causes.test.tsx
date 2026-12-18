@@ -119,3 +119,24 @@ it('draws no host level without Proxmox', () => {
   expect(screen.queryByText('Host')).toBeNull();
   expect(screen.getByRole('button', { name: /Plex/ })).toBeTruthy();
 });
+
+it('shows a compact cause and reveals its services and actions on request', () => {
+  const onAcknowledge = vi.fn<(services: Service[], minutes?: number) => void>();
+  const { container } = render(
+    <ProbableCauses
+      compact
+      alwaysOpen
+      down={[service(1, 'Plex')]}
+      impacts={new Map()}
+      onOpen={() => {}}
+      onAcknowledge={onAcknowledge}
+    />,
+  );
+  const summary = container.querySelector('summary')!;
+  const details = summary.closest('details')!;
+  expect(details.open).toBe(false);
+  fireEvent.click(summary);
+  expect(details.open).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Reconhecer' }));
+  expect(onAcknowledge).toHaveBeenCalledWith([expect.objectContaining({ name: 'Plex' })]);
+});

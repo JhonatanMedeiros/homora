@@ -51,6 +51,7 @@ export const renderAttention: (drawing: Drawing) => SummaryView = ({
       <>
         <ProbableCauses
           alwaysOpen
+          compact
           down={downNow.filter((service) => !quietNow(service.id))}
           quiet={downNow.filter((service) => quietNow(service.id))}
           incidents={sources.overview?.open}

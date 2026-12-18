@@ -215,7 +215,7 @@ export function FilterMenu({
             type="button"
             onClick={chip.onRemove}
             aria-label={removeLabel(`${chip.groupLabel}: ${chip.label}`)}
-            className="grid size-6 p-0 cursor-pointer place-items-center rounded text-muted-foreground outline-none transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
+            className="grid size-6 p-0 cursor-pointer place-items-center rounded text-muted-foreground outline-none transition-colors hover:bg-primary/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
           >
             <X className="size-3.5" aria-hidden="true" />
           </Button>
