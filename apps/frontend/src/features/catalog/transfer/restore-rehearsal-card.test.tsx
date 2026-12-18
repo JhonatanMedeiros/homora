@@ -62,3 +62,23 @@ it('explains when there is no copy next to the database and when the check fails
   fireEvent.click(await screen.findByRole('button', { name: /a\.sqlite/ }));
   expect(await screen.findByRole('alert')).toBeTruthy();
 });
+
+it('says why a second rehearsal was refused', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        String(url).endsWith('/backups')
+          ? new Response(
+              JSON.stringify({ backups: [{ name: 'a.sqlite', bytes: 1, modifiedAt: 1 }] }),
+            )
+          : new Response(JSON.stringify({ code: 'rehearsal-busy', error: 'busy' }), {
+              status: 409,
+            }),
+      ),
+    ),
+  );
+  render(<RestoreRehearsalCard />);
+  fireEvent.click(await screen.findByRole('button', { name: /a\.sqlite/ }));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/andamento|already running/i);
+});

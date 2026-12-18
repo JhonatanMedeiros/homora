@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { alertRouting, type AlertRoutingRule, type AlertRuleComparison } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
@@ -38,25 +38,43 @@ export function RuleComparison({
   rule: AlertRoutingRule | null;
   rules: readonly AlertRoutingRule[];
 }) {
-  const [state, setState] = useState<'idle' | 'loading' | 'invalid' | 'error' | 'ready'>('idle');
-  const [result, setResult] = useState<AlertRuleComparison | null>(null);
+  // What the comparison was run for: an edit to the draft or the rules drops it for good, so that
+  // undoing the edit does not bring back a request or a result that was already abandoned.
+  const inputKey = JSON.stringify([draft, rule?.id ?? null, rules]);
+  const requests = useRef(0);
+  const [run, setRun] = useState<{
+    id: number;
+    key: string;
+    state: 'loading' | 'invalid' | 'error' | 'ready';
+    result: AlertRuleComparison | null;
+  } | null>(null);
+  if (run && run.key !== inputKey) setRun(null);
+  const active = run?.key === inputKey ? run : null;
+  const state = active?.state ?? 'idle';
+  const result = active?.result ?? null;
   async function compare() {
+    const id = ++requests.current;
+    const key = inputKey;
     const parsed = parseRuleDraft(draft);
     if (!parsed.success) {
-      setState('invalid');
+      setRun({ id, key, state: 'invalid', result: null });
       return;
     }
-    setState('loading');
-    setResult(null);
+    setRun({ id, key, state: 'loading', result: null });
+    // Only the request still on screen may answer: not a dropped one, nor one replaced by another.
+    const settle = (next: 'error' | 'ready', answer: AlertRuleComparison | null) =>
+      setRun((current) =>
+        current?.id === id ? { ...current, state: next, result: answer } : current,
+      );
     try {
-      setResult(
+      settle(
+        'ready',
         await api.request(alertRouting.compare, {
           body: { rules: withDraft(rules, rule, parsed.data) },
         }),
       );
-      setState('ready');
     } catch {
-      setState('error');
+      settle('error', null);
     }
   }
   return (

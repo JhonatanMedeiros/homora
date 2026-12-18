@@ -75,3 +75,21 @@ it('rehearses a listed copy and refuses anything else, including paths', async (
     await close();
   }
 });
+
+it('allows one rehearsal at a time and frees the slot afterwards', async () => {
+  const { app, headers, close } = await setup();
+  try {
+    const run = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/restore/rehearsal',
+        headers,
+        payload: { name: 'backup.sqlite' },
+      });
+    const codes = (await Promise.all([run(), run()])).map((response) => response.statusCode).sort();
+    expect(codes).toEqual([200, 409]);
+    expect((await run()).statusCode).toBe(200);
+  } finally {
+    await close();
+  }
+});

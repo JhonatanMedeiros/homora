@@ -67,3 +67,94 @@ it('adds a new rule with an id of its own and warns about too little history', a
   };
   expect(body.rules.map((rule) => rule.id).sort()).toEqual([4, 5]);
 });
+
+function deferred() {
+  let resolve!: (response: Response) => void;
+  const promise = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+it('drops the result when the draft changes, and ignores an answer for an older draft', async () => {
+  const first = deferred();
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockImplementationOnce(() => first.promise)
+    .mockResolvedValue(new Response(JSON.stringify(answer)));
+  vi.stubGlobal('fetch', fetchMock);
+  const draft = draftRule(saved, 20);
+  draft.channels = [2];
+  const { rerender } = render(<RuleComparison draft={draft} rule={saved} rules={[saved]} />);
+  fireEvent.click(screen.getByRole('button', { name: /comparar|compare/i }));
+  rerender(<RuleComparison draft={{ ...draft, channels: [3] }} rule={saved} rules={[saved]} />);
+  first.resolve(new Response(JSON.stringify(answer)));
+  await new Promise<void>((done) => {
+    setTimeout(done, 0);
+  });
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(
+    (screen.getByRole('button', { name: /comparar|compare/i }) as HTMLButtonElement).disabled,
+  ).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: /comparar|compare/i }));
+  expect(await screen.findByRole('status')).toBeTruthy();
+  rerender(<RuleComparison draft={{ ...draft, channels: [2] }} rule={saved} rules={[saved]} />);
+  expect(screen.queryByRole('status')).toBeNull();
+});
+
+const compareButton = () =>
+  screen.getByRole('button', { name: /comparar|compare/i }) as HTMLButtonElement;
+const settle = () =>
+  new Promise<void>((done) => {
+    setTimeout(done, 0);
+  });
+
+it('is usable again when an edit made during a request is undone', async () => {
+  const first = deferred();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>().mockImplementation(() => first.promise),
+  );
+  const draft = draftRule(saved, 20);
+  draft.channels = [2];
+  const view = (channels: number[]) => (
+    <RuleComparison draft={{ ...draft, channels }} rule={saved} rules={[saved]} />
+  );
+  const { rerender } = render(view([2]));
+  fireEvent.click(compareButton());
+  rerender(view([3]));
+  first.resolve(new Response(JSON.stringify(answer)));
+  await settle();
+  rerender(view([2]));
+  expect(compareButton().disabled).toBe(false);
+  expect(screen.queryByRole('status')).toBeNull();
+});
+
+it('does not let an abandoned request replace a newer one for the same draft', async () => {
+  const first = deferred();
+  const second = deferred();
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce(() => first.promise)
+      .mockImplementationOnce(() => second.promise),
+  );
+  const draft = draftRule(saved, 20);
+  draft.channels = [2];
+  const view = (channels: number[]) => (
+    <RuleComparison draft={{ ...draft, channels }} rule={saved} rules={[saved]} />
+  );
+  const { rerender } = render(view([2]));
+  fireEvent.click(compareButton());
+  rerender(view([3]));
+  rerender(view([2]));
+  fireEvent.click(compareButton());
+  first.resolve(new Response('{}', { status: 500 }));
+  await settle();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(compareButton().disabled).toBe(true);
+  second.resolve(new Response(JSON.stringify(answer)));
+  expect(await screen.findByRole('status')).toBeTruthy();
+});

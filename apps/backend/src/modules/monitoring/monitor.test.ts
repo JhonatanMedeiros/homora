@@ -842,6 +842,9 @@ describe('connectivity hold', () => {
         monitored(2, { url: 'https://app.example', checkUrl: null }),
       ],
       check,
+      // A frozen clock: the reference result and the failure it explains share one instant. On the
+      // real clock a millisecond can pass between them, and the reference is then checked again.
+      () => 1_800_000_000_000,
     );
     await monitor.run(true);
     expect(check).toHaveBeenCalledTimes(2);

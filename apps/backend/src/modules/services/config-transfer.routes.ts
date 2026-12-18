@@ -12,6 +12,7 @@ import {
   parseBySource,
   renderConfiguration,
   shareableCopy,
+  SimulationInputError,
   simulateMigration,
   type ExportedSettings,
   type ShareOptions,
@@ -153,8 +154,10 @@ export function registerConfigTransferRoutes(
             ? { kind: 'file', content: body.content ?? '' }
             : { kind: 'empty' },
         );
-      } catch {
-        return reply.code(400).send(errorBody('invalid-data'));
+      } catch (error) {
+        if (error instanceof SimulationInputError)
+          return reply.code(400).send(errorBody('invalid-data'));
+        throw error;
       }
     },
     transferLimit,

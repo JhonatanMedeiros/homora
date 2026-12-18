@@ -74,6 +74,7 @@ export const ptBR = {
     'Só uma sonda que o próprio Homora verifica pode ser uma referência de conectividade.',
   'apiError.maintenance-overlap': 'Este serviço já tem manutenção agendada nesse período.',
   'apiError.backup-not-found': 'Cópia de backup não encontrada ao lado do banco de dados.',
+  'apiError.rehearsal-busy': 'Já há um ensaio de restauração em andamento. Aguarde terminar.',
   'apiError.maintenance-not-found': 'Janela de manutenção não encontrada.',
   'apiError.group-not-found': 'Grupo não encontrado.',
   'apiError.group-exists': 'Já existe um grupo com esse nome.',

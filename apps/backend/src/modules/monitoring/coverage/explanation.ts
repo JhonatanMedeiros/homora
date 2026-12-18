@@ -12,7 +12,7 @@ import { coverageReason } from './coverage.js';
  */
 export function displayAddress(raw: string | null): string | null {
   if (!raw) return null;
-  if (/^https?:\/\//i.test(raw)) {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
     try {
       const url = new URL(raw);
       return `${url.protocol}//${url.host}${url.pathname}`;

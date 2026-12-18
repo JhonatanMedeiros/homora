@@ -38,8 +38,11 @@ export are never changed, and nothing leaves the machine until you download.
 - **Always removed:** sign-in details (`user:password@`), query strings and fragments in card addresses, check
   addresses, extra links and icon addresses, and the connection names of widgets. Runbooks and the physical inventory
   never go in a shared copy, even if you ask for them.
-- **Your choice:** hide the host and port of private and local addresses (replaced by `local-host.invalid`; this
-  breaks the link, so it is off by default), remove card descriptions, and leave out page widgets with their Summary
+- **Your choice:** hide the host and port of private and local addresses of any kind (web, database, `tcp://`,
+  or a host written without a
+  scheme; private ranges, Tailscale `100.64.0.0/10`, `0.0.0.0`, and names such as `.lan`, `.local`,
+  `.home.arpa`, `.internal` or without a dot), replaced by `local-host.invalid`; this
+  breaks the link, so it is off by default, remove card descriptions, and leave out page widgets with their Summary
   arrangements, the custom CSS, or the capacity and heartbeat entries.
 - **The review** counts what was removed and lists each address that changed, with what changed, because those links
   may stop working as they did (a removed query string often carries a token or a view the link needs).

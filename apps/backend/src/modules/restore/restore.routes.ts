@@ -35,9 +35,18 @@ export function registerRestoreRoutes(
   { databasePath }: { databasePath?: string },
 ) {
   registerRoute(app, restore.backups, async () => ({ backups: await listBackups(databasePath) }));
+  // The copy and the integrity check run in this process: one at a time keeps a repeated click
+  // from stacking that work on the server.
+  let running = false;
   registerRoute(app, restore.rehearse, async ({ body, reply }) => {
-    const chosen = (await listBackups(databasePath)).find((item) => item.name === body.name);
-    if (!chosen || !databasePath) return reply.code(404).send(errorBody('backup-not-found'));
-    return rehearseRestore(join(dirname(databasePath), chosen.name));
+    if (running) return reply.code(409).send(errorBody('rehearsal-busy'));
+    running = true;
+    try {
+      const chosen = (await listBackups(databasePath)).find((item) => item.name === body.name);
+      if (!chosen || !databasePath) return reply.code(404).send(errorBody('backup-not-found'));
+      return await rehearseRestore(join(dirname(databasePath), chosen.name));
+    } finally {
+      running = false;
+    }
   });
 }

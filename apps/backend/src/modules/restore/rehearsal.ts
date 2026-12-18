@@ -18,6 +18,8 @@ import {
   user,
 } from '@homora/db';
 
+import { passesIntegrityCheck } from './integrity.js';
+
 export type { RehearsalComponent, RehearsalResult } from '@homora/contracts';
 import type { RehearsalComponent, RehearsalResult } from '@homora/contracts';
 
@@ -251,11 +253,8 @@ export async function rehearseRestore(
     }
     const components: RehearsalComponent[] = [{ id: 'file', status: 'ok', code: 'file-ok' }];
     try {
+      if (!(await passesIntegrityCheck(copy))) throw new Error('integrity');
       db = new DatabaseSync(copy);
-      const [check] = syncDatabase(db).all<{ integrity_check: string }>(
-        sql`PRAGMA integrity_check`,
-      );
-      if (check?.integrity_check !== 'ok') throw new Error('integrity');
     } catch {
       return {
         verdict: 'not-ready',

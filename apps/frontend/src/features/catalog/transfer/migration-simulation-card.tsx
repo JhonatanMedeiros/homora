@@ -7,9 +7,21 @@ import { Input } from '@homora/ui/input';
 import { SectionTitle } from '@/components/section-title';
 import { t } from '@/i18n';
 import { api } from '@/lib/api-client';
+import { MAX_FILE_BYTES } from './transfer-model';
 
 const KINDS = ['groups', 'services', 'pages', 'widgets', 'heartbeats'] as const;
 const OUTCOMES = ['preserved', 'omitted', 'pending'] as const;
+
+/** Pairs each item with a key; names can repeat, so a repeat gets its count appended. */
+function uniqueKeys<T>(items: readonly T[], base: (item: T) => string): [T, string][] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const name = base(item);
+    const count = seen.get(name) ?? 0;
+    seen.set(name, count + 1);
+    return [item, count === 0 ? name : `${name}#${count}`];
+  });
+}
 
 function Result({ result }: { result: MigrationSimulation }) {
   const { counts, totals, request } = result;
@@ -42,8 +54,11 @@ function Result({ result }: { result: MigrationSimulation }) {
             <>
               <p className="text-sm font-medium">{t('simulation.collisions')}</p>
               <ul className="flex flex-col gap-1 text-sm">
-                {result.collisions.map((item) => (
-                  <li key={`${item.kind}:${item.group}:${item.name}`} className="break-words">
+                {uniqueKeys(
+                  result.collisions,
+                  (item) => `${item.kind}:${item.group}:${item.name}`,
+                ).map(([item, key]) => (
+                  <li key={key} className="break-words">
                     {item.name}
                   </li>
                 ))}
@@ -52,8 +67,8 @@ function Result({ result }: { result: MigrationSimulation }) {
           )}
           {result.pages.length > 0 && (
             <ul className="flex flex-col gap-1 text-sm">
-              {result.pages.map((page) => (
-                <li key={page.name} className="break-words">
+              {uniqueKeys(result.pages, (page) => page.name).map(([page, key]) => (
+                <li key={key} className="break-words">
                   {t('simulation.page', {
                     name: page.name,
                     status: t(`simulation.pageStatus.${page.status}`),
@@ -66,11 +81,13 @@ function Result({ result }: { result: MigrationSimulation }) {
             <>
               <p className="text-sm font-medium">{t('simulation.unlinked')}</p>
               <ul className="flex flex-col gap-1 text-sm">
-                {result.unlinked.map((item) => (
-                  <li key={`${item.page}:${item.name}`} className="break-words">
-                    {item.name} ({item.page})
-                  </li>
-                ))}
+                {uniqueKeys(result.unlinked, (item) => `${item.page}:${item.name}`).map(
+                  ([item, key]) => (
+                    <li key={key} className="break-words">
+                      {item.name} ({item.page})
+                    </li>
+                  ),
+                )}
               </ul>
             </>
           )}
@@ -82,8 +99,8 @@ function Result({ result }: { result: MigrationSimulation }) {
                   {t(`simulation.outcome.${outcome}`, { count: items.length })}
                 </summary>
                 <ul className="mt-1 flex flex-col gap-1">
-                  {items.map((item) => (
-                    <li key={`${item.kind}:${item.name}`} className="break-words">
+                  {uniqueKeys(items, (item) => `${item.kind}:${item.name}`).map(([item, key]) => (
+                    <li key={key} className="break-words">
                       {item.name} — {t(`simulation.reason.${item.reason}`)}
                     </li>
                   ))}
@@ -113,9 +130,19 @@ function Result({ result }: { result: MigrationSimulation }) {
 export function MigrationSimulationCard() {
   const [result, setResult] = useState<MigrationSimulation | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
-  async function run(destination: 'empty' | 'file', content?: string) {
+  const [message, setMessage] = useState<string | null>(null);
+  async function run(destination: 'empty' | 'file', file?: File) {
     setState('loading');
+    setMessage(null);
     setResult(null);
+    let content: string | undefined;
+    try {
+      content = file ? await file.text() : undefined;
+    } catch {
+      setMessage(t('transfer.readFailed'));
+      setState('error');
+      return;
+    }
     try {
       setResult(
         await api.request(configTransfer.simulate, {
@@ -124,13 +151,21 @@ export function MigrationSimulationCard() {
       );
       setState('idle');
     } catch {
+      setMessage(t('simulation.error'));
       setState('error');
     }
   }
   async function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (file) await run('file', await file.text());
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setResult(null);
+      setMessage(t('simulation.tooLarge'));
+      setState('error');
+      return;
+    }
+    await run('file', file);
   }
   return (
     <section aria-labelledby="simulation-title">
@@ -159,7 +194,7 @@ export function MigrationSimulationCard() {
             disabled={state === 'loading'}
             onChange={(event) => void choose(event)}
           />
-          {state === 'error' && <p role="alert">{t('simulation.error')}</p>}
+          {state === 'error' && message && <p role="alert">{message}</p>}
           {result && <Result result={result} />}
         </CardContent>
       </Card>

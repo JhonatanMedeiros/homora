@@ -69,6 +69,7 @@ export const en = {
     'Only a probe that Homora checks itself can be a connectivity reference.',
   'apiError.maintenance-overlap': 'This service already has maintenance scheduled in that period.',
   'apiError.backup-not-found': 'Backup copy not found next to the database.',
+  'apiError.rehearsal-busy': 'A restore rehearsal is already running. Wait for it to finish.',
   'apiError.maintenance-not-found': 'Maintenance window not found.',
   'apiError.group-not-found': 'Group not found.',
   'apiError.group-exists': 'A group with this name already exists.',

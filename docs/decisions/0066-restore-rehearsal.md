@@ -25,7 +25,8 @@ One engine (`apps/backend/src/modules/restore/`), two entrances. The command `pn
 runs the same engine through `GET /api/restore/rehearsal/backups` and `POST /api/restore/rehearsal`. To keep the screen
 from becoming a way to open arbitrary files or to upload a database full of credentials, it **never takes a path or an
 upload**: it lists `*.sqlite`, `*.sqlite3` and `*.db` files in the live database's own folder (other than the database)
-and opens only a name from that list. Both are session-only and read-only. The engine copies the file to a private
+and opens only a name from that list. Both are session-only and read-only. The screen runs one rehearsal at a time (409 `rehearsal-busy` otherwise); `PRAGMA
+integrity_check` runs in a worker thread, so a large copy does not stop the server from answering. The engine copies the file to a private
 temporary folder, reads the key without ever creating one, and returns closed codes and counts instead of messages, so no
 value from the data reaches the output. Reads use Drizzle (ADR 0050); a table an older backup lacks is reported as skipped.
 `@homora/db` gains `inspectMigrationHistory`, which reuses the migrator's history rules without writing.

@@ -60,11 +60,37 @@ type Rec = Record<string, unknown>;
 const isRec = (value: unknown): value is Rec =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function cleanAddress(raw: string, hideHosts: boolean): { value: string; changes: UrlChange[] } {
-  if (!/^https?:\/\//i.test(raw)) return { value: raw, changes: [] };
+const LOCAL_SUFFIXES = ['.local', '.lan', '.home.arpa', '.internal', '.localdomain', '.localhost'];
+// A scheme followed by "//" (http, postgres, redis, tcp...) or a bare host:port.
+const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+const BARE_HOST_PORT = /^(?:[^\s/?#@]*@)?(?:[^\s/?#@:[\]]+|\[[0-9a-f:]+\]):\d{1,5}(?:[/?#]|$)/i;
+// A dotted name or IPv4 address with neither scheme nor port, as in "nas.lan/status".
+const BARE_HOST = /^(?:[^\s/?#@]*@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\.?(?:[/?#]|$)/i;
+
+/** Hosts that only mean something inside one network, including Tailscale/CGNAT and 0.0.0.0. */
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  if (!host.includes('.') && !host.includes(':')) return true;
+  if (LOCAL_SUFFIXES.some((suffix) => host.endsWith(suffix))) return true;
+  if (host === '0.0.0.0' || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) return true;
+  return isPrivateHost(
+    `http://${host.startsWith('[') || !host.includes(':') ? host : `[${host}]`}`,
+  );
+}
+
+function cleanAddress(
+  raw: string,
+  hideHosts: boolean,
+  isAddress: boolean,
+): { value: string; changes: UrlChange[] } {
+  const named = isAddress ? BARE_HOST.exec(raw)?.[1] : undefined;
+  const bare =
+    !SCHEME.test(raw) &&
+    (BARE_HOST_PORT.test(raw) || (named !== undefined && isLocalHostname(named)));
+  if (!bare && !SCHEME.test(raw)) return { value: raw, changes: [] };
   let url: URL;
   try {
-    url = new URL(raw);
+    url = new URL(bare ? `tcp://${raw}` : raw);
   } catch {
     return { value: raw, changes: [] };
   }
@@ -72,10 +98,10 @@ function cleanAddress(raw: string, hideHosts: boolean): { value: string; changes
   if (url.username || url.password) changes.push('credentials');
   if (url.search) changes.push('query');
   if (url.hash) changes.push('fragment');
-  const hide = hideHosts && (isPrivateHost(raw) || !url.hostname.includes('.'));
+  const hide = hideHosts && isLocalHostname(url.hostname);
   if (hide) changes.push('host');
   const host = hide ? HIDDEN_HOST : url.host;
-  return { value: `${url.protocol}//${host}${url.pathname}`, changes };
+  return { value: `${bare ? '' : `${url.protocol}//`}${host}${url.pathname}`, changes };
 }
 
 /**
@@ -113,7 +139,7 @@ export function shareableCopy(
   ) => {
     const raw = holder[key];
     if (typeof raw !== 'string') return;
-    const { value, changes } = cleanAddress(raw, options.hideHosts);
+    const { value, changes } = cleanAddress(raw, options.hideHosts, field !== 'icon');
     if (changes.length === 0) return;
     holder[key] = value;
     for (const change of changes) report.changed[change]++;

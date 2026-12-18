@@ -63,6 +63,6 @@ export const restore = {
     access: 'session',
     body: z.object({ name: z.string().min(1).max(255) }).strict(),
     response: rehearsalResultSchema,
-    errors: ['backup-not-found'],
+    errors: ['backup-not-found', 'rehearsal-busy'],
   }),
 };

@@ -1,5 +1,5 @@
 import { Download, LoaderCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { configTransfer, type ShareReview } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@homora/ui/card';
@@ -80,23 +80,30 @@ function Review({ review }: { review: ShareReview }) {
 /** A copy to hand to someone else: reviewed before it leaves, never promising to find every secret. */
 export function ShareCopyCard() {
   const [choices, setChoices] = useState<Choices>(NONE);
-  const [review, setReview] = useState<ShareReview | null>(null);
+  // The review keeps the query it was made for: the download is built from it, not from the boxes.
+  const [reviewed, setReviewed] = useState<{ query: string; review: ShareReview } | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const query = queryOf(choices);
+  const currentQuery = useRef(query);
+  useEffect(() => {
+    currentQuery.current = query;
+  }, [query]);
+  const review = reviewed?.review ?? null;
   function choose(key: keyof Choices, value: boolean) {
     setChoices({ ...choices, [key]: value });
     // The review described other choices.
-    setReview(null);
+    setReviewed(null);
   }
   async function run() {
+    const asked = query;
     setState('loading');
-    setReview(null);
+    setReviewed(null);
     try {
-      setReview(
-        await api.request(configTransfer.shareReview, {
-          query: Object.fromEntries(new URLSearchParams(query)),
-        }),
-      );
+      const answer = await api.request(configTransfer.shareReview, {
+        query: Object.fromEntries(new URLSearchParams(asked)),
+      });
+      // An answer for choices that are no longer the ones on screen is not shown.
+      if (currentQuery.current === asked) setReviewed({ query: asked, review: answer });
       setState('idle');
     } catch {
       setState('error');
@@ -117,6 +124,7 @@ export function ShareCopyCard() {
                 key={key}
                 id={`share-${key}`}
                 checked={choices[key]}
+                disabled={state === 'loading'}
                 onChange={(value) => choose(key, value)}
               >
                 {t(`shareCopy.choice.${key}`)}
@@ -138,11 +146,11 @@ export function ShareCopyCard() {
           {state === 'error' && <p role="alert">{t('shareCopy.error')}</p>}
           {review && <Review review={review} />}
         </CardContent>
-        {review && (
+        {reviewed && (
           <CardFooter className="flex flex-wrap gap-2">
             {(['yaml', 'json'] as const).map((format) => (
               <Button key={format} asChild variant="outline">
-                <a href={`/api/config/export?${query}&format=${format}`} download>
+                <a href={`/api/config/export?${reviewed.query}&format=${format}`} download>
                   <Download data-icon="inline-start" />
                   {t(format === 'yaml' ? 'shareCopy.downloadYaml' : 'shareCopy.downloadJson')}
                 </a>
