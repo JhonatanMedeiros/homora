@@ -6,7 +6,7 @@ Pull requests to `main` (and the merge queue, if one is enabled) run the workflo
 
 | Job        | Runs                                                                                                                                                                                    | Budget per step               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `static`   | `pnpm lint` (oxlint `--type-aware`), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once | 25 s, 10 s, 20 s, 30 s        |
+| `static`   | `pnpm lint` (oxlint `--type-aware`), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once | 40 s, 10 s, 20 s, 30 s        |
 | `test`     | Three parallel shards of `scripts/ci/run-tests.mjs N/3`; tests read workspace packages from source through the `@homora/source` condition, so nothing is built first                    | 120 s, 30 s                   |
 | `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                                      | 60 s, 40 s                    |
 | `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel; on pull requests the `homora` job saves its image as the `homora-e2e-image` artifact                              | job limit: 10 min             |

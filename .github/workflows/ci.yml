@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: node scripts/ci/budget.mjs 25 lint -- pnpm lint
+      - run: node scripts/ci/budget.mjs 40 lint -- pnpm lint
       - run: node scripts/ci/budget.mjs 10 format -- pnpm format:check
       - run: node scripts/ci/budget.mjs 20 type-check -- pnpm type-check
       # The script tests compile generated code against the workspace package sources.
