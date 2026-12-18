@@ -96,6 +96,9 @@ function itemsOf(plan: ImportPlan, source: ImportDocument): Item[] {
 
 const blockedCounts: Counts = { groups: 0, services: 0, pages: 0, widgets: 0, heartbeats: 0 };
 
+/** The destination file sent for the simulation cannot be used; the caller answers 400. */
+export class SimulationInputError extends Error {}
+
 /**
  * Plans importing this installation's own export file into a destination, with the code a real
  * import uses, and says how every portable item would end. Pure: it reads two strings and writes
@@ -139,10 +142,11 @@ export function simulateMigration(
   const source = parsed.document;
   let target = nothing;
   if (destination.kind === 'file') {
-    if (!fitsTransfer(destination.content)) throw new Error('Destination file is too large.');
+    if (!fitsTransfer(destination.content))
+      throw new SimulationInputError('Destination file is too large.');
     const read = parseTransfer(destination.content);
     if (read.issues.some((issue) => issue.severity === 'error'))
-      throw new Error('Destination file is not a readable Homora export.');
+      throw new SimulationInputError('Destination file is not a readable Homora export.');
     target = read.document;
   }
   const plan = planImport(parsed, existingOf(target));

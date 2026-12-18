@@ -451,6 +451,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Veja o que importar esta instalação em outra faria, antes de mexer nela. O Homora nunca contata a outra instalação: compare com uma vazia ou com um arquivo de exportação dela. Nada é gravado.',
   'simulation.empty': 'Simular em um destino vazio',
   'simulation.file': 'Ou compare com um arquivo de exportação do destino',
+  'simulation.tooLarge': 'O arquivo é grande demais para simular: o limite é 1 MB de texto.',
   'simulation.error': 'Não foi possível simular. Confira se o arquivo é uma exportação do Homora.',
   'simulation.blocked':
     'Este arquivo tem {bytes} bytes e seria recusado por uma importação, então nada foi planejado.',

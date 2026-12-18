@@ -5,7 +5,7 @@ import { Button } from '@homora/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@homora/ui/card';
 import { SectionTitle } from '@/components/section-title';
 import { formatDateTime, formatNumber, t } from '@/i18n';
-import { api } from '@/lib/api-client';
+import { api, apiErrorText } from '@/lib/api-client';
 import { useApiQuery } from '@/lib/server-state';
 
 const ICON = { ok: CircleCheck, warning: CircleAlert, missing: CircleX, incompatible: CircleX };
@@ -63,16 +63,16 @@ function Result({ result }: { result: RehearsalResult }) {
 export function RestoreRehearsalCard() {
   const backups = useApiQuery(restore.backups);
   const [running, setRunning] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [result, setResult] = useState<RehearsalResult | null>(null);
   async function rehearse(name: string) {
     setRunning(name);
-    setFailed(false);
+    setFailure(null);
     setResult(null);
     try {
       setResult(await api.request(restore.rehearse, { body: { name } }));
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(apiErrorText(error, t('rehearsal.error')));
     } finally {
       setRunning(null);
     }
@@ -114,7 +114,7 @@ export function RestoreRehearsalCard() {
               ))}
             </ul>
           )}
-          {failed && <p role="alert">{t('rehearsal.error')}</p>}
+          {failure && <p role="alert">{failure}</p>}
           {result && <Result result={result} />}
         </CardContent>
       </Card>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { alertRouting, type AlertRoutingRule, type AlertRuleComparison } from '@homora/contracts';
 import { Button } from '@homora/ui/button';
@@ -38,25 +38,36 @@ export function RuleComparison({
   rule: AlertRoutingRule | null;
   rules: readonly AlertRoutingRule[];
 }) {
-  const [state, setState] = useState<'idle' | 'loading' | 'invalid' | 'error' | 'ready'>('idle');
-  const [result, setResult] = useState<AlertRuleComparison | null>(null);
+  // What the comparison was run for: it is shown only while the draft and the rules still match.
+  const inputKey = JSON.stringify([draft, rule?.id ?? null, rules]);
+  const currentKey = useRef(inputKey);
+  useEffect(() => {
+    currentKey.current = inputKey;
+  }, [inputKey]);
+  const [run, setRun] = useState<{
+    key: string;
+    state: 'loading' | 'invalid' | 'error' | 'ready';
+    result: AlertRuleComparison | null;
+  } | null>(null);
+  const active = run && run.key === inputKey ? run : null;
+  const state = active?.state ?? 'idle';
+  const result = active?.result ?? null;
   async function compare() {
+    const key = inputKey;
     const parsed = parseRuleDraft(draft);
     if (!parsed.success) {
-      setState('invalid');
+      setRun({ key, state: 'invalid', result: null });
       return;
     }
-    setState('loading');
-    setResult(null);
+    setRun({ key, state: 'loading', result: null });
     try {
-      setResult(
-        await api.request(alertRouting.compare, {
-          body: { rules: withDraft(rules, rule, parsed.data) },
-        }),
-      );
-      setState('ready');
+      const answer = await api.request(alertRouting.compare, {
+        body: { rules: withDraft(rules, rule, parsed.data) },
+      });
+      // The draft changed while waiting: this answer describes something else.
+      if (currentKey.current === key) setRun({ key, state: 'ready', result: answer });
     } catch {
-      setState('error');
+      if (currentKey.current === key) setRun({ key, state: 'error', result: null });
     }
   }
   return (

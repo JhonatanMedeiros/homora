@@ -67,3 +67,38 @@ it('adds a new rule with an id of its own and warns about too little history', a
   };
   expect(body.rules.map((rule) => rule.id).sort()).toEqual([4, 5]);
 });
+
+function deferred() {
+  let resolve!: (response: Response) => void;
+  const promise = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+it('drops the result when the draft changes, and ignores an answer for an older draft', async () => {
+  const first = deferred();
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockImplementationOnce(() => first.promise)
+    .mockResolvedValue(new Response(JSON.stringify(answer)));
+  vi.stubGlobal('fetch', fetchMock);
+  const draft = draftRule(saved, 20);
+  draft.channels = [2];
+  const { rerender } = render(<RuleComparison draft={draft} rule={saved} rules={[saved]} />);
+  fireEvent.click(screen.getByRole('button', { name: /comparar|compare/i }));
+  rerender(<RuleComparison draft={{ ...draft, channels: [3] }} rule={saved} rules={[saved]} />);
+  first.resolve(new Response(JSON.stringify(answer)));
+  await new Promise<void>((done) => {
+    setTimeout(done, 0);
+  });
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(
+    (screen.getByRole('button', { name: /comparar|compare/i }) as HTMLButtonElement).disabled,
+  ).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: /comparar|compare/i }));
+  expect(await screen.findByRole('status')).toBeTruthy();
+  rerender(<RuleComparison draft={{ ...draft, channels: [2] }} rule={saved} rules={[saved]} />);
+  expect(screen.queryByRole('status')).toBeNull();
+});

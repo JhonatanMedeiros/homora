@@ -443,6 +443,7 @@ export const en = {
     'See what importing this installation into another one would do, before touching it. Homora never contacts the other installation: compare against an empty one or an export file of it. Nothing is written.',
   'simulation.empty': 'Simulate into an empty destination',
   'simulation.file': 'Or compare with an export file of the destination',
+  'simulation.tooLarge': 'The file is too large to simulate: the limit is 1 MB of text.',
   'simulation.error': 'Could not simulate. Check that the file is a Homora export.',
   'simulation.blocked':
     'This file is {bytes} bytes and would be refused by an import, so nothing was planned.',

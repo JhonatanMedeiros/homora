@@ -36,4 +36,8 @@ export {
   parseHomepage,
 } from './importers.js';
 export type { Collector, ImportSource } from './importers.js';
-export { simulateMigration, type SimulationDestination } from './migration-simulation.js';
+export {
+  SimulationInputError,
+  simulateMigration,
+  type SimulationDestination,
+} from './migration-simulation.js';

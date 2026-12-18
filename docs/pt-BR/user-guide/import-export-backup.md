@@ -20,8 +20,11 @@ Sua configuração e sua exportação privada nunca são alteradas, e nada sai d
 - **Sempre removidos:** dados de acesso (`usuario:senha@`), parâmetros de consulta e fragmentos nos endereços dos cards,
   endereços de verificação, links extras e endereços de ícones, além dos nomes de conexão dos widgets. Procedimentos e o
   inventário físico nunca entram numa cópia compartilhada, mesmo que você peça.
-- **Sua escolha:** ocultar o host e a porta de endereços privados e locais (trocados por `local-host.invalid`; isso
-  quebra o link, por isso vem desligado), remover as descrições dos cards e deixar de fora os widgets das páginas com
+- **Sua escolha:** ocultar o host e a porta de endereços privados e locais de qualquer tipo (web, banco de dados,
+  `tcp://` ou um host escrito sem
+  esquema; faixas privadas, Tailscale `100.64.0.0/10`, `0.0.0.0` e nomes como `.lan`, `.local`,
+  `.home.arpa`, `.internal` ou sem ponto), trocados por `local-host.invalid`; isso
+  quebra o link, por isso vem desligado, remover as descrições dos cards e deixar de fora os widgets das páginas com
   os arranjos do Resumo, o CSS personalizado ou as entradas de capacidade e heartbeats.
 - **A revisão** conta o que foi removido e lista cada endereço que mudou, com o que mudou, porque esses links podem
   deixar de funcionar como antes (um parâmetro de consulta removido costuma carregar um token ou uma visão de que o link

@@ -75,6 +75,67 @@ describe('reviewed copy to share', () => {
     expect(hidden.report.functionLost.some((item) => item.changes.includes('host'))).toBe(true);
   });
 
+  it('hides local hosts of any scheme and of addresses without one, and counts them', () => {
+    const addresses = [
+      'postgres://INERT-USER:INERT-PASS@db.lan:5432/app',
+      'redis://10.0.0.5',
+      'tcp://nas:9000',
+      'mysql://172.20.1.2:3306',
+      'nas.lan:5000/status',
+      '10.0.0.7:8080',
+      'http://100.64.1.9:3000/',
+      'https://vault.home.arpa/',
+      'https://app.internal/',
+      'https://box.localdomain/',
+      'http://0.0.0.0:8000/',
+      'https://wiki.example.test/page',
+    ];
+    const full = buildConfigurationDocument(
+      [{ name: 'Docs' }],
+      addresses.map((url, index) =>
+        service({ id: index + 1, name: `S${index}`, url, position: index }),
+      ),
+      {},
+    );
+    const { document, report } = shareableCopy(full, { ...none, hideHosts: true });
+    const text = renderConfiguration(document, 'json');
+    for (const part of [
+      'INERT-',
+      'db.lan',
+      '10.0.0',
+      '172.20',
+      'nas',
+      '100.64',
+      'home.arpa',
+      'app.internal',
+      'localdomain',
+      '0.0.0.0',
+    ])
+      expect(text).not.toContain(part);
+    expect(text).toContain('wiki.example.test');
+    expect(report.changed.host).toBe(11);
+    expect(text).toContain('redis://local-host.invalid');
+    expect(text).toContain('"local-host.invalid/status"');
+  });
+
+  it('hides a local host written without scheme or port, but leaves icon names alone', () => {
+    const full = buildConfigurationDocument(
+      [{ name: 'Docs' }],
+      [
+        service({ id: 1, name: 'A', url: 'nas.lan/status', icon: 'logo.local' }),
+        service({ id: 2, name: 'B', url: '10.0.0.7', position: 1 }),
+        service({ id: 3, name: 'C', url: 'wiki.example.test', position: 2 }),
+      ],
+      {},
+    );
+    const { document, report } = shareableCopy(full, { ...none, hideHosts: true });
+    const text = renderConfiguration(document, 'json');
+    expect(text).not.toMatch(/nas\.lan|10\.0\.0\.7/);
+    expect(text).toContain('logo.local');
+    expect(text).toContain('wiki.example.test');
+    expect(report.changed.host).toBe(2);
+  });
+
   it('removes free text on request and says how many fields it touched', () => {
     const kept = renderConfiguration(share(none).document, 'json');
     expect(kept).toContain('INERT-NOTE');

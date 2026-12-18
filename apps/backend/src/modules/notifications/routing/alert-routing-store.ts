@@ -9,7 +9,10 @@ import {
   alertRoutingSimulationSchema,
   type AlertRoutingRule,
 } from '@homora/contracts';
-import { validateAlertSelectorReferences } from '../alert-selector-references.js';
+import {
+  AlertReferenceError,
+  validateAlertSelectorReferences,
+} from '../alert-selector-references.js';
 import { routeAlert } from './alert-routing.js';
 import { enabledChannels } from '../channels/index.js';
 
@@ -97,8 +100,8 @@ export function validateRuleReferences(db: DatabaseSync, data: RuleInput) {
     ...(data.followUps ?? []).map((step) => step.channelIds),
   ];
   for (const ids of lists) {
-    if (new Set(ids).size !== ids.length) throw new Error('Duplicate reference');
-    if (ids.some((item) => !find(item))) throw new Error('Missing reference');
+    if (new Set(ids).size !== ids.length) throw new AlertReferenceError('Duplicate reference');
+    if (ids.some((item) => !find(item))) throw new AlertReferenceError('Missing reference');
   }
 }
 

@@ -8,6 +8,7 @@ import {
 } from '@homora/contracts';
 import { alertDecisions, notificationChannels, syncDatabase } from '@homora/db';
 import { routeAlert, type AlertRoutingEvent } from './alert-routing.js';
+import { AlertReferenceError } from '../alert-selector-references.js';
 import { listAlertRules, validateRuleReferences } from './alert-routing-store.js';
 
 /** At most this many recent decisions are replayed, from at most this many days back. */
@@ -35,7 +36,7 @@ export function compareAlertRules(
   const orm = syncDatabase(db);
   const rules = draft.map((rule) => alertRoutingRuleSchema.parse(rule));
   if (new Set(rules.map((rule) => rule.id)).size !== rules.length)
-    throw new Error('Duplicate rule');
+    throw new AlertReferenceError('Duplicate rule');
   for (const { id: _id, ...rule } of rules) validateRuleReferences(db, rule);
   const saved = listAlertRules(db);
   const channels = orm
