@@ -75,7 +75,7 @@ catalogs:
   expo:
     '@expo/log-box': '~58.0.16'
     '@expo/metro-runtime': '~58.0.19'
-    '@expo/ui': '~58.2.0'
+    '@expo/ui': '~59.0.1'
     '@types/node': '^24.19.5'
     '@types/react': '~19.3.4'
     expo: '~58.1.4'
