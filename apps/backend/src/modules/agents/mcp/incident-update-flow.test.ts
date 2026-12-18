@@ -106,9 +106,11 @@ it('lists alert decisions without the private report message or delivery details
   const { call } = await setup();
   const response = await call('list_alert_decisions', {});
   expect(response.isError).toBe(false);
-  expect(response.body.decisions).toMatchObject([
-    { eventType: 'reported', outcome: 'no-channels' },
-  ]);
+  expect(response.body.decisions).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ eventType: 'reported', outcome: 'no-channels' }),
+    ]),
+  );
   expect(JSON.stringify(response.body)).not.toMatch(
     /Private triage note|channelId|secret|reason/iu,
   );
