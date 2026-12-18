@@ -19,7 +19,14 @@ async function setup() {
     databasePath: join(dir, 'homora.sqlite'),
   });
   const headers = { cookie, origin: 'http://localhost:5173' };
-  return { app, headers, close: () => Promise.all([app.close(), database.close()]) };
+  return {
+    app,
+    headers,
+    close: async () => {
+      await app.close();
+      database.close();
+    },
+  };
 }
 
 it('requires a session and lists only backup copies beside the live database', async () => {
@@ -86,7 +93,9 @@ it('allows one rehearsal at a time and frees the slot afterwards', async () => {
         headers,
         payload: { name: 'backup.sqlite' },
       });
-    const codes = (await Promise.all([run(), run()])).map((response) => response.statusCode).sort();
+    const codes = (await Promise.all([run(), run()]))
+      .map((response) => response.statusCode)
+      .sort((a, b) => a - b);
     expect(codes).toEqual([200, 409]);
     expect((await run()).statusCode).toBe(200);
   } finally {

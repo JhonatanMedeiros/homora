@@ -49,7 +49,7 @@ function createSyntheticSource(): WidgetSourceReader<SampleParams, SampleResult>
 
 it('requires an authenticated session and validates contract & query on /api/widget-sources/:contract', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
 
   expect(

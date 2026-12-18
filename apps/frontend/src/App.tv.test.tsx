@@ -61,7 +61,9 @@ it('presents without the dashboard navigation and hides idle controls', async ()
   expect(screen.queryByRole('navigation')).toBeNull();
   const toolbar = screen.getByRole('toolbar', { name: 'Controles da apresentação' });
   const hidden = () => toolbar.className.includes('opacity-0');
-  act(() => vi.advanceTimersByTime(5000));
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
   expect(hidden()).toBe(true);
   fireEvent.pointerMove(window);
   expect(hidden()).toBe(false);

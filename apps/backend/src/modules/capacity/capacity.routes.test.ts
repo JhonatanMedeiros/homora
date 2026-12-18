@@ -172,7 +172,7 @@ async function retireAndRecreate(app: App, headers: Headers, id: string, sourceI
 
 it('requires a session to enable a source and keeps unknown data distinct from zero', async () => {
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   try {
     const origin = 'http://localhost:5173';

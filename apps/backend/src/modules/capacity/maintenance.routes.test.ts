@@ -98,7 +98,7 @@ async function checkUnbind(app: App, headers: Headers, sqlite: DatabaseSync, url
 
 it('requires a session and records an explicit maintenance binding and removal', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   try {
     const headers = { origin: 'http://localhost:5173', cookie };

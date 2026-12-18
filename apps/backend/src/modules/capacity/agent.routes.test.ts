@@ -21,7 +21,7 @@ function seriesInput(sourceId: string, now: number) {
 
 it('accepts bounded reports only from the enabled source token and rejects browser origins', async () => {
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   try {
     const origin = 'http://localhost:5173';

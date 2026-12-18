@@ -67,7 +67,7 @@ it('isolates sources and enforces snapshot review, authorization and revocation 
   const { createTestSession } = await import('../../test-support/test-auth.js');
   const { createApp } = await import('../../app.js');
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) =>
@@ -400,7 +400,7 @@ it('returns a distinct source limit error and audits only successful operations'
   const { createTestSession } = await import('../../test-support/test-auth.js');
   const { createApp } = await import('../../app.js');
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   const push = createDockerPush(getSqliteHandle(db.db));
   try {
@@ -428,7 +428,7 @@ it('previews remote edits without creating anything and rejects a changed invent
   const { createTestSession } = await import('../../test-support/test-auth.js');
   const { createApp } = await import('../../app.js');
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = (method: 'GET' | 'POST', url: string, payload?: object) =>

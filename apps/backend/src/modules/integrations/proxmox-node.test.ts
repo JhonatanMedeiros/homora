@@ -109,7 +109,7 @@ it('stores, changes and clears the node through the API without touching the sec
   const dir = mkdtempSync(join(tmpdir(), 'homora-node-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth, createVault(path));
   try {

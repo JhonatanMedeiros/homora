@@ -22,7 +22,7 @@ function seriesInput(id: string, sourceId: string, now: number) {
 
 it('reports truncation only when another raw observation exists', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   try {
     const headers = { origin: 'http://localhost:5173', cookie };

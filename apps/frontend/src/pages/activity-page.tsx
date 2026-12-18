@@ -25,7 +25,9 @@ export function ActivityPage() {
         failed={failed}
         loadingMore={loadingMore}
         filtered={kind !== 'all' || outcome !== 'all'}
-        loadMore={loadMore}
+        loadMore={() => {
+          void loadMore();
+        }}
       />
       <p className="text-sm text-muted-foreground">{t('activity.retention')}</p>
     </section>

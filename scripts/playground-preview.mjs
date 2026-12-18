@@ -51,63 +51,65 @@ export function createPlaygroundStaticServer({ dir, base = '/' }) {
   const normalizedBase = normalizeBase(base);
   const rootDir = resolve(dir);
 
-  return createServer(async (req, res) => {
-    const method = req.method ?? 'GET';
-    if (method !== 'GET' && method !== 'HEAD') {
-      res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Method Not Allowed');
-      return;
-    }
+  return createServer((req, res) => {
+    void (async () => {
+      const method = req.method ?? 'GET';
+      if (method !== 'GET' && method !== 'HEAD') {
+        res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Method Not Allowed');
+        return;
+      }
 
-    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const { pathname } = url;
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      const { pathname } = url;
 
-    // Redirect bare subpath without trailing slash (e.g. `/demo` -> `/demo/`).
-    if (normalizedBase !== '/' && pathname === normalizedBase.slice(0, -1)) {
-      res.writeHead(302, { Location: normalizedBase });
-      res.end();
-      return;
-    }
+      // Redirect bare subpath without trailing slash (e.g. `/demo` -> `/demo/`).
+      if (normalizedBase !== '/' && pathname === normalizedBase.slice(0, -1)) {
+        res.writeHead(302, { Location: normalizedBase });
+        res.end();
+        return;
+      }
 
-    if (!pathname.startsWith(normalizedBase)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not Found');
-      return;
-    }
+      if (!pathname.startsWith(normalizedBase)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+      }
 
-    let relPath = pathname.slice(normalizedBase.length);
-    if (!relPath || relPath.endsWith('/')) relPath += 'index.html';
+      let relPath = pathname.slice(normalizedBase.length);
+      if (!relPath || relPath.endsWith('/')) relPath += 'index.html';
 
-    const decoded = decodeURIComponent(relPath);
-    const candidate = resolve(rootDir, normalize(decoded).replace(/^\/+/, ''));
-    if (!candidate.startsWith(`${rootDir}/`) && candidate !== rootDir) {
-      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Forbidden');
-      return;
-    }
+      const decoded = decodeURIComponent(relPath);
+      const candidate = resolve(rootDir, normalize(decoded).replace(/^\/+/, ''));
+      if (!candidate.startsWith(`${rootDir}/`) && candidate !== rootDir) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Forbidden');
+        return;
+      }
 
-    try {
-      const info = await stat(candidate);
-      if (!info.isFile()) throw new Error('Not a file');
-      const data = await readFile(candidate);
-      const ext = extname(candidate).toLowerCase();
-      const cacheControl =
-        ext === '.html' ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable';
-      res.writeHead(200, {
-        'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
-        'Cache-Control': cacheControl,
-        'X-Frame-Options': 'DENY',
-        'X-Content-Type-Options': 'nosniff',
-        'Referrer-Policy': 'strict-origin-when-cross-origin',
-        'Content-Security-Policy':
-          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'",
-      });
-      if (method === 'HEAD') res.end();
-      else res.end(data);
-    } catch {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not Found');
-    }
+      try {
+        const info = await stat(candidate);
+        if (!info.isFile()) throw new Error('Not a file');
+        const data = await readFile(candidate);
+        const ext = extname(candidate).toLowerCase();
+        const cacheControl =
+          ext === '.html' ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable';
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
+          'Cache-Control': cacheControl,
+          'X-Frame-Options': 'DENY',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'strict-origin-when-cross-origin',
+          'Content-Security-Policy':
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+        });
+        if (method === 'HEAD') res.end();
+        else res.end(data);
+      } catch {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+      }
+    })();
   });
 }
 

@@ -2,7 +2,7 @@ import type {
   FastifyInstance,
   FastifyReply,
   FastifyRequest,
-  onRequestHookHandler,
+  onRequestAsyncHookHandler,
   preHandlerHookHandler,
 } from 'fastify';
 import type { Access, BodyOf, ParamsOf, QueryOf, ResultOf, RouteContract } from '@homora/contracts';
@@ -36,7 +36,7 @@ export type ContractRouteOptions<C extends RouteContract = RouteContract> = {
   guard?(
     context: Omit<RouteContext<C>, 'body'>,
   ): FastifyReply | undefined | Promise<FastifyReply | undefined>;
-  onRequest?: onRequestHookHandler;
+  onRequest?: onRequestAsyncHookHandler;
   preHandler?: preHandlerHookHandler;
   exposeHeadRoute?: boolean;
   bodyLimit?: number;

@@ -109,13 +109,15 @@ test('reads a Docker Unix socket and sends only selected data to verified HTTPS'
     let path: string | undefined;
     const tls = createHttps(
       { key: readFileSync(join(dir, 'key')), cert: readFileSync(join(dir, 'cert')) },
-      async (req, res) => {
-        let raw = '';
-        for await (const chunk of req) raw += chunk;
-        received = { auth: req.headers.authorization, body: JSON.parse(raw) };
-        path = req.url;
-        res.writeHead(204);
-        res.end();
+      (req, res) => {
+        void (async () => {
+          let raw = '';
+          for await (const chunk of req) raw += chunk;
+          received = { auth: req.headers.authorization, body: JSON.parse(raw) };
+          path = req.url;
+          res.writeHead(204);
+          res.end();
+        })();
       },
     );
     await new Promise<void>((resolve) => {

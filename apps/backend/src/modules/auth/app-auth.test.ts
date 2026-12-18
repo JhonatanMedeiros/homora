@@ -301,7 +301,7 @@ describe('API authentication', () => {
       const results = await Promise.all(
         [1, 2, 3, 4].map((n) => setup({ origin }, { ...account, email: `admin${n}@homora.test` })),
       );
-      expect(results.map((r) => r.statusCode).sort()).toEqual([201, 403, 403, 403]);
+      expect(results.map((r) => r.statusCode).sort((a, b) => a - b)).toEqual([201, 403, 403, 403]);
       expect((await localApp.inject({ method: 'GET', url: '/api/auth/status' })).json()).toEqual({
         configured: true,
         authenticated: false,

@@ -44,7 +44,9 @@ export function ShellAlerts({
 }) {
   return (
     <AlertsBell
-      onService={(id, probe) => navigate(probe ? '/manage/probes' : `/services/${id}`)}
+      onService={(id, probe) => {
+        void navigate(probe ? '/manage/probes' : `/services/${id}`);
+      }}
       onProposals={() => go('agents')}
     />
   );
@@ -54,7 +56,7 @@ export function ShellSafeMode({ navigate }: { navigate: NavigateFunction }) {
   return (
     <SafeModeBanner
       onEdit={() => {
-        navigate(settingsPath('appearance'), { state: { advanced: true } });
+        void navigate(settingsPath('appearance'), { state: { advanced: true } });
         window.setTimeout(
           () => document.querySelector('#ui-css')?.scrollIntoView({ behavior: 'smooth' }),
           150,

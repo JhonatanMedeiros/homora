@@ -36,13 +36,15 @@ export function CopyButton({
       title={iconOnly ? currentLabel : undefined}
       className={cn(done && 'text-success hover:text-success', className)}
       {...props}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setDone(true);
-        } catch {
-          onFailed?.();
-        }
+      onClick={() => {
+        void (async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setDone(true);
+          } catch {
+            onFailed?.();
+          }
+        })();
       }}
     >
       {done ? (

@@ -99,4 +99,4 @@ for (const w of touched) {
 }
 
 console.error(`changed=${changed.length} selected=${selected.size}/${allTests.length}`);
-console.log([...selected].sort().join('\n') || 'NONE');
+console.log([...selected].sort((left, right) => left.localeCompare(right)).join('\n') || 'NONE');

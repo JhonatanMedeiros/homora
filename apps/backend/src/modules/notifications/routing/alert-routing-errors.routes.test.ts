@@ -15,7 +15,7 @@ const rule = (patch: object) => ({
 it('answers 400 to invalid references and lets unexpected failures reach the 500 handler', async () => {
   const database = createDatabase(':memory:');
   const db = getSqliteHandle(database.db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const headers = { cookie, origin: 'http://localhost:5173' };
   const compare = (rules: object[]) =>
@@ -51,7 +51,7 @@ it('answers 400 to invalid references and lets unexpected failures reach the 500
 it('does the same when saving a rule', async () => {
   const database = createDatabase(':memory:');
   const db = getSqliteHandle(database.db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const headers = { cookie, origin: 'http://localhost:5173' };
   const { id: _id, ...payload } = rule({});

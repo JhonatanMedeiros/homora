@@ -11,7 +11,7 @@ export function useAgentActivity(refreshKey: unknown) {
     const generation = refreshKey;
     requestedRefreshKey.current = generation;
     let cancelled = false;
-    api
+    void api
       .request(account.activity, { query: { kind: 'proposal', limit: 100 } })
       .catch(() => null)
       .then(

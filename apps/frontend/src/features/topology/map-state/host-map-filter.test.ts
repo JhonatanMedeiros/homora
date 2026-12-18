@@ -117,9 +117,9 @@ it('opens a collapsed guest that holds a match', () => {
 
 it('applies the same filters to services grouped by dashboard group', () => {
   const problems = groupTileView(services, healthOf, 'problems', '');
-  expect([...problems.dimmed].sort()).toEqual([2, 3, 4, 5]);
+  expect([...problems.dimmed].sort((a, b) => a - b)).toEqual([2, 3, 4, 5]);
   const unlinked = groupTileView(services, healthOf, 'unlinked', '');
-  expect([...unlinked.dimmed].sort()).toEqual([1, 2, 4, 5]);
+  expect([...unlinked.dimmed].sort((a, b) => a - b)).toEqual([1, 2, 4, 5]);
   const found = groupTileView(services, healthOf, 'all', 'notes');
   expect(found.matches).toEqual(new Set([3]));
   expect(found.groups).toEqual(new Set(['Home']));

@@ -20,7 +20,7 @@ it('validates retention configuration and reports the effective policy through t
       'HOMORA_ALERT_HISTORY_ENTRIES',
     );
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
     alertRetention: policy,
   });

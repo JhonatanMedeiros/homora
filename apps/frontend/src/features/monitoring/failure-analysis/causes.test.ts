@@ -44,7 +44,7 @@ it('does not join failures that started far apart', () => {
   const causes = groupCauses([down(1), down(2, { since: 1_000_000 + SAME_TIME_WINDOW_MS + 1 })]);
   // Not read as one event: they land in the catch-all, never as a "same error" cause.
   expect(causes.some((cause) => cause.kind === 'same-error')).toBe(false);
-  expect(causes.flatMap((cause) => cause.ids).sort()).toEqual([1, 2]);
+  expect(causes.flatMap((cause) => cause.ids).sort((a, b) => a - b)).toEqual([1, 2]);
 });
 
 it('keeps silent hosts together and orders the biggest cause first', () => {
@@ -64,7 +64,7 @@ it('keeps silent hosts together and orders the biggest cause first', () => {
 it('keeps a stable key while the same services share the same problem', () => {
   const first = groupCauses([down(1), down(2)])[0]!;
   const again = groupCauses([down(2), down(1)])[0]!;
-  expect(first.ids.slice().sort()).toEqual(again.ids.slice().sort());
+  expect(first.ids.slice().sort((a, b) => a - b)).toEqual(again.ids.slice().sort((a, b) => a - b));
   expect(first.kind).toBe(again.kind);
   expect(first.since).toBe(1_000_000);
 });

@@ -376,7 +376,54 @@ export default defineConfig({
     'eslint/max-lines-per-function': 'off',
     // `async` here implements a signature or a Fastify handler. Fastify uses the returned promise.
     'eslint/require-await': 'off',
+    'typescript/require-await': 'off',
     'oxc/no-async-endpoint-handlers': 'off',
+    // FastifyReply is a thenable, so `return reply.code(...).send(...)` inside try/catch trips this.
+    'typescript/return-await': 'off',
+    // Pedantic / style type-aware rules that fight concise React callbacks, truthiness, `Record<string, unknown>`, or Vitest mocks.
+    'typescript/consistent-return': 'off',
+    'typescript/no-base-to-string': 'off',
+    'typescript/no-confusing-void-expression': 'off',
+    'typescript/no-deprecated': 'off',
+    'typescript/no-meaningless-void-operator': 'off',
+    'typescript/no-redundant-type-constituents': 'off',
+    'typescript/no-unnecessary-boolean-literal-compare': 'off',
+    'typescript/no-unnecessary-template-expression': 'off',
+    'typescript/no-unnecessary-type-arguments': 'off',
+    'typescript/no-unnecessary-type-assertion': 'off',
+    'typescript/no-unnecessary-type-conversion': 'off',
+    'typescript/no-unnecessary-type-parameters': 'off',
+    'typescript/no-unsafe-argument': 'off',
+    'typescript/no-unsafe-assignment': 'off',
+    'typescript/no-unsafe-call': 'off',
+    'typescript/no-unsafe-member-access': 'off',
+    'typescript/no-unsafe-return': 'off',
+    'typescript/no-unsafe-type-assertion': 'off',
+    'typescript/no-useless-default-assignment': 'off',
+    'typescript/prefer-includes': 'off',
+    'typescript/prefer-nullish-coalescing': 'off',
+    'typescript/prefer-readonly-parameter-types': 'off',
+    'typescript/strict-boolean-expressions': 'off',
+    'typescript/strict-void-return': 'off',
+    'typescript/unbound-method': 'off',
+    // `node:test`'s `test()` / `it()` / `describe()` return promises that the runner tracks.
+    'typescript/no-floating-promises': [
+      'error',
+      {
+        allowForKnownSafeCalls: [
+          {
+            from: 'package',
+            name: ['test', 'it', 'describe', 'before', 'after', 'beforeEach', 'afterEach'],
+            package: 'node:test',
+          },
+        ],
+      },
+    ],
+    // A `default` branch intentionally handles remaining union variants.
+    'typescript/switch-exhaustiveness-check': [
+      'error',
+      { considerDefaultExhaustiveForUnions: true },
+    ],
     // `u` on every expression, and `Number()` in place of parseInt/parseFloat, reject strings the
     // current calls accept. In-place sort and replace, and querySelector, are rewritten by --fix
     // into a different operation or a lost element type.

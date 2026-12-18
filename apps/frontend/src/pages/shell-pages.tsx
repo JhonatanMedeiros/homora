@@ -173,9 +173,9 @@ export function AgentsRoute() {
         onApplied={data.refresh}
         token={token}
         setToken={setToken}
-        onSetupConnection={(draft) =>
-          routerNavigate('/manage/integrations', { state: { connectionDraft: draft } })
-        }
+        onSetupConnection={(draft) => {
+          void routerNavigate('/manage/integrations', { state: { connectionDraft: draft } });
+        }}
       />
     </Section>
   );

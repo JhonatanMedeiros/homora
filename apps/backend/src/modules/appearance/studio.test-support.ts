@@ -30,7 +30,7 @@ export async function setup() {
   const backgroundPath = join(dir, 'homora.sqlite.background');
   const assetsPath = join(dir, 'homora.sqlite.assets');
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
     backgroundPath,
     assetsPath,

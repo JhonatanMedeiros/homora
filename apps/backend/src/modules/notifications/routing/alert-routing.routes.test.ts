@@ -79,7 +79,7 @@ it('protects routing rules and validates references and priorities', async () =>
   const database = createDatabase(':memory:');
   const db = getSqliteHandle(database.db);
   db.exec("INSERT INTO monitors(id,name) VALUES(1,'Probe')");
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   try {
     expect((await app.inject({ method: 'GET', url: '/api/alerts/rules' })).statusCode).toBe(401);
@@ -124,7 +124,7 @@ it('protects routing rules and validates references and priorities', async () =>
 
 it('requires a session for the sanitized delivery history', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   try {
     expect((await app.inject({ method: 'GET', url: '/api/alerts/deliveries' })).statusCode).toBe(
@@ -159,7 +159,7 @@ it('simulates precedence without sending or recording an alert', async () => {
     INSERT INTO notification_channels(id,name,type,secret,created_at,enabled) VALUES
       (1,'Enabled','webhook','sealed-placeholder','2026-01-01',1),
       (2,'Disabled','webhook','sealed-placeholder','2026-01-01',0);`);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const headers = { cookie, origin: 'http://localhost:5173' };
   const event = { monitorId: 1, groupId: null, eventType: 'down', severity: 'critical' };

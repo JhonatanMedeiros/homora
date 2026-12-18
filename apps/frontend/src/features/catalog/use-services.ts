@@ -144,7 +144,7 @@ export function useServices() {
       writeStorage(PAGE_KEY, String(id));
       const search = new URLSearchParams(pathname === location.pathname ? location.search : '');
       search.set(PAGE_PARAM, String(id));
-      navigate({ pathname, search: `?${search}` });
+      void navigate({ pathname, search: `?${search}` });
     },
     [location.pathname, location.search, navigate],
   );

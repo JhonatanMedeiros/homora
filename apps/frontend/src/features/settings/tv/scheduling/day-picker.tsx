@@ -24,7 +24,11 @@ export function DayPicker({
           <Checkbox
             checked={value.includes(day)}
             onCheckedChange={(on) =>
-              onChange(on === true ? [...value, day].sort() : value.filter((item) => item !== day))
+              onChange(
+                on === true
+                  ? [...value, day].sort((a, b) => a - b)
+                  : value.filter((item) => item !== day),
+              )
             }
           />
           {name.format(SUNDAY + day * 86_400_000)}

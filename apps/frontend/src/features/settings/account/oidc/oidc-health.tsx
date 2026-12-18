@@ -30,12 +30,14 @@ function TestAgainButton({
       variant="outline"
       size="sm"
       disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        onError('');
-        const result = await onTest();
-        if (oidcFailed(result)) onError(result.error);
-        setBusy(false);
+      onClick={() => {
+        void (async () => {
+          setBusy(true);
+          onError('');
+          const result = await onTest();
+          if (oidcFailed(result)) onError(result.error);
+          setBusy(false);
+        })();
       }}
     >
       {busy && <Spinner data-icon="inline-start" />}

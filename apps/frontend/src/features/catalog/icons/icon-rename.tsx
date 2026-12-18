@@ -19,9 +19,12 @@ export function IconRename({
   return (
     <form
       className="flex flex-wrap gap-2"
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault();
-        if (valid && (await library.update(icon.id, { name: valid }))) onDone();
+        if (!valid) return;
+        void (async () => {
+          if (await library.update(icon.id, { name: valid })) onDone();
+        })();
       }}
     >
       <Input

@@ -26,7 +26,12 @@ function Harness() {
         Services
       </button>
       <Link to="/account">Account</Link>
-      <button type="button" onClick={() => back(-1)}>
+      <button
+        type="button"
+        onClick={() => {
+          void back(-1);
+        }}
+      >
         Back
       </button>
       <button type="button" onClick={() => replaceToolFields('cidr', { value: 'sentinel-cidr' })}>

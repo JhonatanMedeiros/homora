@@ -11,7 +11,7 @@ import { createVault } from '../../core/vault.js';
 async function setup() {
   const path = join(mkdtempSync(join(tmpdir(), 'homora-pages-')), 'data.sqlite');
   const { db } = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { cookie, origin: 'http://localhost:5173' };
   const app = createApp(db, 5173, auth, createVault(path));
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>

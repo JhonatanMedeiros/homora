@@ -134,7 +134,9 @@ export function PageTabMenu({ page, pages: providedPages, onChanged, triggerClas
         error={error}
         onDraft={setDraft}
         onOpenChange={setRenaming}
-        onSubmit={submitRename}
+        onSubmit={(event) => {
+          void submitRename(event);
+        }}
       />
       <DeletePageConfirm
         open={deleting}

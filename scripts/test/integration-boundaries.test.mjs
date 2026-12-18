@@ -203,7 +203,8 @@ test('application and integration runtime respect integration boundaries', async
   );
   for (const result of descriptors) {
     if (result.error) {
-      if (result.error.code !== 'ENOENT') throw result.error;
+      if (result.error.code !== 'ENOENT')
+        throw result.error instanceof Error ? result.error : new Error(String(result.error));
       continue;
     }
     const descriptor = result.descriptor;

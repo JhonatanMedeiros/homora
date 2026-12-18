@@ -69,7 +69,9 @@ export function PagesSettings({ onChanged }: { onChanged?: () => void | Promise<
                 renaming={renaming === page.id}
                 renameDraft={renameDraft}
                 onRenameDraft={setRenameDraft}
-                onSubmitRename={submitRename}
+                onSubmitRename={(event) => {
+                  void submitRename(event);
+                }}
                 onCancelRename={() => setRenaming(null)}
                 onStartRename={() => {
                   setRenaming(page.id);
@@ -81,7 +83,14 @@ export function PagesSettings({ onChanged }: { onChanged?: () => void | Promise<
             ))}
           </ul>
         )}
-        <AddPageForm draft={draft} full={full} onDraft={setDraft} onSubmit={submitAdd} />
+        <AddPageForm
+          draft={draft}
+          full={full}
+          onDraft={setDraft}
+          onSubmit={(event) => {
+            void submitAdd(event);
+          }}
+        />
         {full && (
           <p className="text-sm text-muted-foreground">{t('pages.limit', { max: MAX_PAGES })}</p>
         )}

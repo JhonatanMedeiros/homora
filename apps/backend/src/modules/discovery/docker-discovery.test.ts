@@ -182,7 +182,7 @@ async function setup(source?: DockerSource) {
   const dir = mkdtempSync(join(tmpdir(), 'homora-discovery-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth, undefined, [], source);
   const send = (method: 'GET' | 'POST', url: string, payload?: object) =>

@@ -30,7 +30,7 @@ export function useSearchParam(name: string): [string | null, (value: string | n
       queueMicrotask(() => {
         pending = null;
       });
-      navigate(pending, { replace: true });
+      void navigate(pending, { replace: true });
     },
     [name, location.pathname, location.search, navigate],
   );

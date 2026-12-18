@@ -7,7 +7,7 @@ import { createTestSession } from '../../test-support/test-auth.js';
 
 async function setup() {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const headers = { origin: 'http://localhost:5173', cookie };
   const put = (payload: unknown) =>
@@ -130,11 +130,11 @@ describe('custom CSS API', () => {
     await put({ css: CSS, enabled: true });
     await put({ enabled: false });
     const log = (await events()).filter((event) => event.action === 'custom-css-update');
-    expect(log.map((event) => event.detail).sort()).toEqual([
-      'disabled',
-      'enabled',
-      `saved ${Buffer.byteLength(CSS)} bytes`,
-    ]);
+    expect(
+      log
+        .map((event) => event.detail)
+        .sort((left, right) => String(left).localeCompare(String(right))),
+    ).toEqual(['disabled', 'enabled', `saved ${Buffer.byteLength(CSS)} bytes`]);
     expect(JSON.stringify(log)).not.toContain('border-radius');
   });
 });

@@ -62,28 +62,30 @@ export function useDiscoveryReview({
     const controller = new AbortController();
     const isCurrent = () =>
       !controller.signal.aborted && Object.is(requestedCheck.current, generation);
-    const timer = setTimeout(async () => {
-      try {
-        const body = await latestSend.current(
-          {
-            ids: items.map((item) => item.id),
-            overrides: overridesOf(items, edits),
-            preview: true,
-          },
-          controller.signal,
-        );
-        if (!isCurrent()) return;
-        if ('fingerprint' in body) setEvaluation(body);
-        else {
-          setEvaluation(null);
-          setNotice(t('discovery.reviewFailed'));
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const body = await latestSend.current(
+            {
+              ids: items.map((item) => item.id),
+              overrides: overridesOf(items, edits),
+              preview: true,
+            },
+            controller.signal,
+          );
+          if (!isCurrent()) return;
+          if ('fingerprint' in body) setEvaluation(body);
+          else {
+            setEvaluation(null);
+            setNotice(t('discovery.reviewFailed'));
+          }
+        } catch (error) {
+          if (isCurrent()) {
+            setEvaluation(null);
+            setNotice(apiErrorText(error, t('discovery.reviewFailed')));
+          }
         }
-      } catch (error) {
-        if (isCurrent()) {
-          setEvaluation(null);
-          setNotice(apiErrorText(error, t('discovery.reviewFailed')));
-        }
-      }
+      })();
     }, CHECK_DELAY_MS);
     return () => {
       clearTimeout(timer);

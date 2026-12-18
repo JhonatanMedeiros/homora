@@ -23,7 +23,7 @@ const SECRET_DESCRIPTION = 'private-description-marker';
 
 async function setup() {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const sqlite = getSqliteHandle(database.db);
   const headers = { origin: 'http://localhost:5173', cookie };

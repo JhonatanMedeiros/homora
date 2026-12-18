@@ -14,7 +14,7 @@ it('saves a Summary per page, rejects stale and foreign edits and forgets delete
   const path = join(directory, 'data.sqlite');
   const database = createDatabase(path);
   const sqlite = getSqliteHandle(database.db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, createVault(path));
   try {
     const headers = { cookie, origin: 'http://localhost:5173' };
@@ -173,7 +173,7 @@ it('carries each page Summary through export and import without rearranging exis
   const open = async (name: string) => {
     const path = join(directory, name);
     const database = createDatabase(path);
-    const { auth, cookie } = await createTestSession();
+    const { auth, cookie } = createTestSession();
     const app = createApp(database.db, 5173, auth, createVault(path));
     const headers = { cookie, origin: 'http://localhost:5173' };
     const req = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: unknown) =>

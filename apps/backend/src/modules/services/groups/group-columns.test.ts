@@ -11,7 +11,7 @@ it('sets, changes, and clears group columns, persisting values in export and imp
   const dir = mkdtempSync(join(tmpdir(), 'homora-group-columns-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth);
   const send = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>

@@ -79,7 +79,7 @@ describe('ntfy and Discord channels', () => {
         save({ type: 'ntfy', allowPrivate: true, destination: 'http://ntfy.lan/homora' }),
       ).toBeTruthy();
     } finally {
-      notifier.stop();
+      void notifier.stop();
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -101,7 +101,7 @@ describe('ntfy and Discord channels', () => {
         expect(() => save(url)).toThrow('Invalid destination');
       }
     } finally {
-      notifier.stop();
+      void notifier.stop();
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -240,7 +240,7 @@ describe('ntfy and Discord channels', () => {
         message: expect.stringContaining('https://service.example'),
       });
     } finally {
-      notifier.stop();
+      await notifier.stop();
       rmSync(dir, { recursive: true, force: true });
     }
   });

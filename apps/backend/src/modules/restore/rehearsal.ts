@@ -130,7 +130,8 @@ async function assetsComponent(db: DatabaseSync, base: string): Promise<Rehearsa
   if (ids === null) return { id: 'assets', status: 'warning', code: 'unchecked' };
   const present = await Promise.all(
     ids.map(
-      ({ id }) => /^[A-Za-z0-9_-]+$/.test(id) && exists(join(`${base}.assets`, `${id}.webp`)),
+      async ({ id }) =>
+        /^[A-Za-z0-9_-]+$/.test(id) && (await exists(join(`${base}.assets`, `${id}.webp`))),
     ),
   );
   const missing = present.filter((found) => !found).length;

@@ -34,7 +34,7 @@ it('shows the example range and explains a bad prefix without leaving the page',
 
 it('copies the current range and then treats the revision as saved', async () => {
   const writeText = vi.fn<() => Promise<unknown>>(async () => {});
-  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
   renderTool();
   fireEvent.change(screen.getByLabelText('Rede'), { target: { value: '192.0.2.0/31' } });
   expect(isToolDirty()).toBe(true);
@@ -49,7 +49,6 @@ it('copies the current range and then treats the revision as saved', async () =>
 
 it('keeps the edit when the clipboard refuses the result', async () => {
   vi.stubGlobal('navigator', {
-    ...navigator,
     clipboard: {
       writeText: () => Promise.reject(new Error('denied')),
     },

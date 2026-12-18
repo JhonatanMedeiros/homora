@@ -32,7 +32,7 @@ function capture(level: LogLevel = 'debug') {
 async function setup(level: LogLevel = 'debug') {
   const log = capture(level);
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
     logger: log.logger,
   });
@@ -199,7 +199,7 @@ describe('request logging and the error handler', () => {
     const log = capture();
     const database = createDatabase(':memory:');
     const sqlite = getSqliteHandle(database.db);
-    const { auth } = await createTestSession();
+    const { auth } = createTestSession();
     sqlite.exec(
       "INSERT INTO monitors(id,name) VALUES(1,'A'); INSERT INTO services(id,url,category,description) VALUES(1,'http://127.0.0.1:9/','x','')",
     );
@@ -225,7 +225,7 @@ describe('request logging and the error handler', () => {
 describe('/api/health', () => {
   it('is public, exposes no sensitive data and reports database and monitor state', async () => {
     const database = createDatabase(':memory:');
-    const { auth } = await createTestSession();
+    const { auth } = createTestSession();
     const app = createApp(database.db, 5173, auth);
     try {
       await vi.waitFor(async () => {
@@ -263,7 +263,7 @@ describe('/api/health', () => {
   it('reports a stalled monitor once its last cycle is too old', async () => {
     vi.useFakeTimers();
     const database = createDatabase(':memory:');
-    const { auth } = await createTestSession();
+    const { auth } = createTestSession();
     const app = createApp(database.db, 5173, auth);
     try {
       await vi.advanceTimersByTimeAsync(1_000);

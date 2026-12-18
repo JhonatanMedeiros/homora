@@ -26,7 +26,10 @@ export function splitPage<Props extends object>(
       };
     }, [page.Component]);
     // The error boundary shows a failed download, as it does for any other page.
-    if (page.error) throw page.error;
+    if (page.error)
+      throw page.error instanceof Error
+        ? page.error
+        : new Error('Failed to load page', { cause: page.error });
     return page.Component ? <page.Component {...props} /> : fallback;
   }
   /** Starts the download early; a failure is reported when the page is rendered. */

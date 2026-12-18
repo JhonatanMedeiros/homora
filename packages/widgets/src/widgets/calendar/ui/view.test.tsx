@@ -43,7 +43,9 @@ it('updates at midnight', () => {
     screen.getByRole('table', { name: 'December 2024' }).querySelector('[aria-current="date"]')
       ?.textContent,
   ).toBe('31');
-  act(() => vi.advanceTimersByTime(60_000));
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
   expect(
     screen.getByRole('table', { name: 'January 2025' }).querySelector('[aria-current="date"]')
       ?.textContent,

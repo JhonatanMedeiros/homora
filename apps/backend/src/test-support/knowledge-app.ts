@@ -10,7 +10,7 @@ const ORIGIN = 'http://localhost:5173';
 /** An application with one signed-in person, ready for monitors and incidents. */
 export async function knowledgeApp() {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   // No periodic checks: the timers scheduled while the app is built are dropped with the clock.
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval'] });
   const app = createApp(database.db, 5173, auth);

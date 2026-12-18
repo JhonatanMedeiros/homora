@@ -65,7 +65,7 @@ it('adds a new rule with an id of its own and warns about too little history', a
   const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body)) as {
     rules: AlertRoutingRule[];
   };
-  expect(body.rules.map((rule) => rule.id).sort()).toEqual([4, 5]);
+  expect(body.rules.map((rule) => rule.id).sort((a, b) => a - b)).toEqual([4, 5]);
 });
 
 function deferred() {

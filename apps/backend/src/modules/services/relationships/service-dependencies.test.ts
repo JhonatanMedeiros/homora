@@ -16,7 +16,7 @@ it('records, validates and removes manual dependencies, with authorization and a
   const dir = mkdtempSync(join(tmpdir(), 'homora-deps-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth, createVault(path));
   const send = (

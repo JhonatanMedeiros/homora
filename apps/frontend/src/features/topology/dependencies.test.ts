@@ -54,9 +54,9 @@ it('never loops on a cycle that bypassed validation', () => {
 });
 
 it('finds everything that may break when some services stop', () => {
-  expect(dependentsOf([1], deps).sort()).toEqual([2, 3, 4]);
+  expect(dependentsOf([1], deps).sort((a, b) => a - b)).toEqual([2, 3, 4]);
   expect(dependentsOf([5], deps)).toEqual([]);
-  expect(dependentsOf([1, 2], deps).sort()).toEqual([3, 4]);
+  expect(dependentsOf([1, 2], deps).sort((a, b) => a - b)).toEqual([3, 4]);
 });
 
 it('lists the path of dependencies that leads to a service, outermost first', () => {

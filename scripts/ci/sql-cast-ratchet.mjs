@@ -100,7 +100,9 @@ export function collectCasts(repo = root) {
       if (entry.isDirectory()) {
         if (entry.name !== 'node_modules' && entry.name !== 'dist') walk(path);
       } else if (entry.name.endsWith('.ts') && !/\.(test|spec)\.ts$/u.test(entry.name)) {
-        const casts = castsInSource(path, readFileSync(path, 'utf8')).toSorted();
+        const casts = castsInSource(path, readFileSync(path, 'utf8')).toSorted((left, right) =>
+          left.localeCompare(right),
+        );
         if (casts.length > 0) found[relative(repo, path).split(sep).join('/')] = casts;
       }
     }

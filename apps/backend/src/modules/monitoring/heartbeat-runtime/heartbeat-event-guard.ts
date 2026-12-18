@@ -17,10 +17,9 @@ export function heartbeatEventOptions(
   const throttle = createHeartbeatThrottle();
   return {
     bodyLimit: 4096,
-    onRequest: (request, reply, done) => {
+    onRequest: async (request, reply) => {
       if (!throttle.ip(request.ip))
         return reply.code(429).header('Retry-After', '60').send(errorBody('heartbeat-rate-limit'));
-      done();
     },
     guard: ({ params, request, reply }) => {
       const row = syncDatabase(sqlite)

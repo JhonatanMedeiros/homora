@@ -79,7 +79,7 @@ it('migrates legacy Proxmox while preserving card widgets and aggregate data', a
   const dir = mkdtempSync(join(tmpdir(), 'homora-proxmox-widget-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const vault = createVault(path);
   const app = createApp(db.db, 5173, auth, vault);

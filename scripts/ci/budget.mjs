@@ -18,7 +18,9 @@ const budget = Number(seconds);
 const started = performance.now();
 // Its own process group, so that a hung `pnpm` takes its children down with it.
 const child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true });
-const hung = setTimeout(() => process.kill(-child.pid, 'SIGKILL'), budget * 3000);
+const hung = setTimeout(() => {
+  if (child.pid !== undefined) process.kill(-child.pid, 'SIGKILL');
+}, budget * 3000);
 
 child.on('close', (code, signal) => {
   clearTimeout(hung);

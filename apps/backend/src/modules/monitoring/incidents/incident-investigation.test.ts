@@ -92,7 +92,7 @@ describe('incident investigation', () => {
       items
         .filter((item) => item.source === 'monitor-check')
         .map((item) => item.attributes.status)
-        .sort(),
+        .sort((left, right) => String(left).localeCompare(String(right))),
     ).toEqual(['available', 'unavailable']);
     expect(items.some((item) => item.kind === 'hypothesis')).toBe(false);
     expect(items.at(-1)).toMatchObject({

@@ -21,7 +21,7 @@ const containers = [
 
 async function setup() {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const source = { list: async () => containers } as unknown as DockerSource;
   const app = createApp(database.db, 5173, auth, undefined, [], source);
   closers.push(async () => {

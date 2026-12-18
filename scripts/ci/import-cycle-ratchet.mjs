@@ -32,7 +32,9 @@ export function cycleFiles(repo = root) {
     );
     const report = JSON.parse(run.stdout);
     const cycles = report.diagnostics.filter((d) => d.code === 'import(no-cycle)');
-    return [...new Set(cycles.map((d) => d.filename))].sort();
+    return [...new Set(cycles.map((d) => d.filename))].sort((left, right) =>
+      left.localeCompare(right),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -97,7 +97,7 @@ async function inspectDuplicatesAndInvalid(send: Send, body: string) {
 
 it('exports no credentials or history and imports settings as disabled drafts for explicit mapping', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = sender(app, headers);

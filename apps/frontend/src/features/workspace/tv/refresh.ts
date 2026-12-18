@@ -41,7 +41,12 @@ export function keepReading<T>({ read, done, failed }: Handlers<T>): () => void 
     } finally {
       reading = false;
     }
-    timer = window.setTimeout(run, failures ? retryDelay(failures) : REFRESH_MS);
+    timer = window.setTimeout(
+      () => {
+        void run();
+      },
+      failures ? retryDelay(failures) : REFRESH_MS,
+    );
   };
   const wake = () => void run();
   document.addEventListener('visibilitychange', wake);
