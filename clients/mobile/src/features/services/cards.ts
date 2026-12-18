@@ -70,3 +70,34 @@ export const rows = <T>(items: readonly T[], columns: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / columns) }, (_, index) =>
     items.slice(index * columns, (index + 1) * columns),
   );
+
+/** Offline first, then slow, then without status; maintenance last, since it was planned. */
+const severity = (service: DeviceServiceStatus) => {
+  if (service.maintenance) return 3;
+  if (service.status === 'unavailable') return 0;
+  return service.status === 'unknown' ? 2 : 1;
+};
+
+/** The services needing attention, the most serious first. */
+export const attentionFirst = (services: readonly DeviceServiceStatus[]) =>
+  services
+    .filter((service) => needsAttention(service))
+    .sort((a, b) => severity(a) - severity(b) || a.name.localeCompare(b.name));
+
+/** The favorites in the order the person gave them; pinned ones in the order of the web. */
+export function favoriteServices(
+  services: readonly DeviceServiceStatus[],
+  chosen: readonly number[] | null,
+): DeviceServiceStatus[] {
+  if (chosen) {
+    const byId = new Map(services.map((service) => [service.id, service]));
+    return chosen.flatMap((id) => byId.get(id) ?? []);
+  }
+  return services
+    .filter((service) => service.pinned)
+    .sort(
+      (a, b) =>
+        (a.pinnedPosition ?? Infinity) - (b.pinnedPosition ?? Infinity) ||
+        a.name.localeCompare(b.name),
+    );
+}

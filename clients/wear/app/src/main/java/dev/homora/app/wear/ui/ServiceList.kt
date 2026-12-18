@@ -14,12 +14,14 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import dev.homora.app.wear.R
+import dev.homora.app.wear.data.Availability
 import dev.homora.app.wear.data.Capacity
 import dev.homora.app.wear.data.SectionTitle
 import dev.homora.app.wear.data.Service
@@ -51,10 +53,7 @@ fun ServiceList(
                 if (snapshot.failure == null) item { Note(stringResource(R.string.loading)) }
             } else {
                 item {
-                    Note(
-                        if (status.total == 0) stringResource(R.string.no_services)
-                        else stringResource(R.string.summary_online, status.online, status.total),
-                    )
+                    if (status.total == 0) Note(stringResource(R.string.no_services)) else SummaryRing(status)
                 }
                 if (status.servicesTruncated) {
                     item { Note(stringResource(R.string.services_truncated, status.services.size, status.total)) }
@@ -71,6 +70,7 @@ fun ServiceList(
                             ListSubHeader {
                                 Text(
                                     when (title) {
+                                        SectionTitle.Attention -> stringResource(R.string.attention)
                                         SectionTitle.Favorites -> stringResource(R.string.favorites)
                                         SectionTitle.Others -> stringResource(R.string.others)
                                         is SectionTitle.Named -> title.name
@@ -123,9 +123,16 @@ fun ServiceList(
 @Composable
 private fun ServiceRow(service: Service, onShow: (Service) -> Unit) {
     val state = stateText(service)
+    val offline = service.availability == Availability.UNAVAILABLE && !service.maintenance
     FilledTonalButton(
         onClick = { onShow(service) },
         modifier = Modifier.fillMaxWidth(),
+        // An offline service stands out from the rest by more than its light.
+        colors = if (offline) {
+            ButtonDefaults.filledTonalButtonColors(containerColor = Down.copy(alpha = 0.22f))
+        } else {
+            ButtonDefaults.filledTonalButtonColors()
+        },
         icon = { StateLight(service) },
         secondaryLabel = { Text(state, color = service.color()) },
     ) {

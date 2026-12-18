@@ -34,3 +34,14 @@ export const OpenIcon = icon('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6');
 export const BackIcon = icon('M19 12H5M11 18l-6-6 6-6');
 export const HostsIcon = icon('M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01');
 export const IncidentsIcon = icon('M12 4l9 16H3zM12 10v4M12 17h.01');
+export const HomeIcon = icon('M3 11l9-7 9 7v9H3zM10 20v-5h4v5');
+export const SearchIcon = icon('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5');
+export const ListIcon = icon('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01');
+export const ChevronIcon = icon('M9 6l6 6-6 6');
+export const CheckIcon = icon('M5 12l5 5 9-9');
+export const CrossIcon = icon('M6 6l12 12M18 6L6 18');
+export const AlertIcon = icon('M12 6v8M12 18h.01');
+export const QuestionIcon = icon('M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6M12 17h.01');
+export const WrenchIcon = icon(
+  'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z',
+);

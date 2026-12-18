@@ -1,14 +1,28 @@
 import type { DeviceHeartbeat, DeviceServiceStatus } from '@homora/device-contract';
 import { layout, type NativeColors } from '@homora/design-tokens';
 import { useState } from 'react';
-import { RefreshControl, SectionList, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import {
+  RefreshControl,
+  SectionList,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useServer } from '../../data/ServerProvider';
-import { t } from '../../i18n/i18n';
-import { failureKey } from '../../i18n/messages';
+import { failureText, t } from '../../i18n/i18n';
 import { useStyles, useTheme } from '../../ui/theme';
-import { cardGroups, favoriteIds, rows, type Filter } from './cards';
+import {
+  attentionFirst,
+  cardGroups,
+  favoriteIds,
+  favoriteServices,
+  rows,
+  type Filter,
+} from './cards';
 import { ServicesHeader } from './ServicesHeader';
 import { HeartbeatRow, ServicesRow } from './ServicesRow';
+import { useServiceView } from './useServiceView';
 
 /** Two cards side by side only while each still has room for its text. */
 const columnsFor = (width: number, fontScale: number) => (width / fontScale < 320 ? 1 : 2);
@@ -30,14 +44,16 @@ export function ServicesScreen({
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const { width, fontScale } = useWindowDimensions();
-  const columns = columnsFor(width, fontScale);
+  const [view, changeView] = useServiceView();
+  const columns = view === 'list' ? 1 : columnsFor(width, fontScale);
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>(initialFilter);
-  const error = failure ? t(failureKey[failure]) : '';
+  const error = failure ? failureText(failure) : '';
 
   const services = status?.services ?? [];
   const chosen = favoriteIds(services, favorites);
+  const serverUrl = connection?.url ?? '';
   const groups = status ? cardGroups(status, { query, filter, favorites: chosen }) : [];
   const sections = groups.map((group) => ({
     key: String(group.id),
@@ -77,7 +93,8 @@ export function ServicesScreen({
           ? `heartbeat-${row.item.id}`
           : row.items.map((service) => service.id).join('-')
       }
-      contentContainerStyle={styles.screen}
+      // The lines of a list touch, so that each group reads as one card.
+      contentContainerStyle={[styles.screen, view === 'list' && styles.joined]}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       stickySectionHeadersEnabled={false}
@@ -90,17 +107,22 @@ export function ServicesScreen({
           onRefresh={pull}
         />
       }
-      renderItem={({ item }) =>
+      renderItem={({ item, index, section }) =>
         item.kind === 'heartbeat' ? (
-          <HeartbeatRow
-            heartbeat={item.item}
-            serviceName={services.find((service) => service.id === item.item.serviceId)?.name}
-          />
+          <View style={view === 'list' && styles.spaced}>
+            <HeartbeatRow
+              heartbeat={item.item}
+              serviceName={services.find((service) => service.id === item.item.serviceId)?.name}
+            />
+          </View>
         ) : (
           <ServicesRow
             row={item.items}
             columns={columns}
-            serverUrl={connection?.url ?? ''}
+            view={view}
+            first={index === 0}
+            last={index === section.data.length - 1}
+            serverUrl={serverUrl}
             stale={stale}
           />
         )
@@ -116,6 +138,11 @@ export function ServicesScreen({
         <ServicesHeader
           notice={otherServer ? t('otherServerLink') : ''}
           status={status}
+          attention={attentionFirst(services)}
+          favorites={favoriteServices(services, favorites)}
+          serverUrl={serverUrl}
+          view={view}
+          onView={changeView}
           error={error}
           stale={stale}
           query={query}
@@ -136,25 +163,19 @@ export function ServicesScreen({
 
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.sm },
-    header: { gap: layout.spacing.md },
-    top: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.sm },
-    heading: { flex: 1 },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
-    refresh: {
-      width: layout.control.touch,
-      height: layout.control.touch,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
+    screen: {
+      padding: layout.spacing.lg,
+      paddingBottom: layout.spacing.xl,
+      gap: layout.spacing.sm,
     },
-    muted: { color: colors.muted, fontSize: 13 },
-    error: { color: colors.down, fontSize: 14 },
-    section: { color: colors.muted, fontSize: 14, fontWeight: '500', marginTop: 8 },
-    row: { flexDirection: 'row', gap: layout.spacing.sm },
-    gap: { flex: 1 },
+    joined: { gap: 0 },
+    spaced: { marginBottom: layout.spacing.sm },
+    section: {
+      color: colors.muted,
+      fontSize: layout.type.caption,
+      fontWeight: '600',
+      marginTop: layout.spacing.lg,
+      marginBottom: layout.spacing.sm,
+    },
     empty: { color: colors.muted, fontSize: 14, marginTop: layout.spacing.md },
   });

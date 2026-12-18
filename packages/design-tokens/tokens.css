@@ -3,28 +3,40 @@
 [data-preview='light'] {
   --homora-background: oklch(0.985 0.004 85);
   --homora-card: oklch(1 0 0);
+  --homora-surface: oklch(0.965 0.008 80);
   --homora-border: oklch(0.906 0.012 78);
   --homora-ink: oklch(0.2 0.01 60);
   --homora-muted: oklch(0.48 0.012 65);
   --homora-ember: oklch(0.72 0.16 58);
   --homora-on-ember: oklch(0.2 0.03 60);
+  --homora-ember-text: oklch(0.5 0.14 48);
+  --homora-ember-soft: oklch(0.94 0.045 70);
   --homora-ok: oklch(0.45 0.13 155);
   --homora-down: oklch(0.5 0.19 25);
   --homora-warn: oklch(0.5 0.12 75);
+  --homora-ok-soft: oklch(0.95 0.035 155);
+  --homora-down-soft: oklch(0.95 0.03 25);
+  --homora-warn-soft: oklch(0.95 0.045 85);
 }
 
 .dark,
 [data-preview='dark'] {
   --homora-background: oklch(0.16 0.004 65);
   --homora-card: oklch(0.215 0.008 70);
+  --homora-surface: oklch(0.255 0.01 70);
   --homora-border: oklch(0.315 0.011 73);
   --homora-ink: oklch(0.95 0.006 80);
   --homora-muted: oklch(0.7 0.01 70);
   --homora-ember: oklch(0.78 0.15 62);
   --homora-on-ember: oklch(0.2 0.03 60);
+  --homora-ember-text: oklch(0.78 0.15 62);
+  --homora-ember-soft: oklch(0.3 0.05 62);
   --homora-ok: oklch(0.77 0.15 155);
   --homora-down: oklch(0.7 0.19 25);
   --homora-warn: oklch(0.85 0.15 95);
+  --homora-ok-soft: oklch(0.28 0.045 155);
+  --homora-down-soft: oklch(0.28 0.06 25);
+  --homora-warn-soft: oklch(0.3 0.05 95);
 }
 
 :root {
@@ -37,11 +49,14 @@
   --homora-radius-md: 0.5rem;
   --homora-radius-lg: 0.625rem;
   --homora-radius-xl: 0.875rem;
+  --homora-radius-xxl: 1.25rem;
   --homora-control-height: 2.5rem;
   --homora-control-touch: 3rem;
   --homora-type-caption: 0.75rem;
   --homora-type-body: 0.875rem;
   --homora-type-title: 1.5rem;
+  --homora-type-headline: 1.125rem;
+  --homora-type-display: 1.75rem;
   --homora-font-web-sans: 'Geist Variable', system-ui, sans-serif;
   --homora-font-web-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }

@@ -48,8 +48,8 @@ a sua chave, não com a do projeto, então nem a atualização dentro do app nem
 desinstale uma vez, do celular e do relógio, e conecte de novo.
 
 Uma vez por dia, enquanto aberto, o app de celular de uma release pergunta ao GitHub qual é a release mais recente.
-Quando há uma mais nova com o arquivo do celular, um aviso em **Serviços** e em **Ajustes › Sobre** oferece **Baixar e
-atualizar**. **Dispensar** o esconde em **Serviços** até a próxima versão. **Ver a release** abre a página da release,
+Quando há uma mais nova com o arquivo do celular, um aviso em **Início** e em **Ajustes › Sobre** oferece **Baixar e
+atualizar**. **Dispensar** o esconde em **Início** até a próxima versão. **Ver a release** abre a página da release,
 que também é o caminho para instalar o arquivo você mesmo.
 
 O arquivo fica só no cache privado do app. Quando a release traz um resumo SHA-256, o app confere o arquivo antes de
@@ -67,7 +67,7 @@ celular, como em qualquer visita. Compilações próprias não consultam, nem o 
 3. Com o relógio pareado e o app instalado, o celular envia a conexão sozinho. **Enviar ao relógio** envia de novo.
    Também é possível digitar os dois valores no relógio.
 
-O app do celular tem estas seções na parte de baixo: **Serviços**, **Incidentes**, **Hosts** (só quando o servidor tem
+O app do celular tem estas seções na parte de baixo: **Início**, **Incidentes**, **Hosts** (só quando o servidor tem
 uma fonte deles) e **Ajustes**. Em Ajustes ficam os servidores, **Enviar ao relógio**, o tema, os widgets, os atalhos do
 lançador, a privacidade, o histórico offline, as notificações e a versão do app.
 
@@ -95,17 +95,21 @@ como um servidor novo: favoritos, escolhas de widgets e atalhos recomeçam.
 
 ## Serviços no celular
 
-A seção **Serviços** mostra um resumo e um card para cada serviço, nos mesmos grupos da web.
+A seção **Início** abre com um resumo: uma janela acesa para cada serviço no ar, uma vazia e riscada para cada serviço
+fora do ar, uma âmbar para cada serviço lento e uma tracejada quando o estado é desconhecido. Abaixo vêm os serviços
+que precisam de atenção, os mais graves primeiro, e os seus favoritos em ícones grandes. Depois vêm todos os serviços,
+nos mesmos grupos da web, em lista; o botão ao lado dos filtros troca para cards em grade e volta, e o celular lembra a
+escolha. A aba **Incidentes** mostra quantos serviços estão fora do ar.
 
-- **Abrir um serviço:** toque na seta do card. Ele abre no navegador do celular, usando o endereço do card, que o
+- **Abrir um serviço:** toque na seta da linha ou do card. Ele abre no navegador do celular, usando o endereço do card, que o
   celular precisa alcançar (para um endereço local, pela rede de casa ou por uma VPN). Só endereços `http` e `https`
   abrem.
 - **Encontrar:** busque pelo nome ou filtre por **Precisa de atenção** (fora do ar, desconhecido, em manutenção ou
   degradado) e **Favoritos**.
-- **Detalhes:** toque em um card para ver disponibilidade, latência e as últimas quedas em 24 horas, 7 dias ou
+- **Detalhes:** toque em um serviço para ver disponibilidade, latência e as últimas quedas em 24 horas, 7 dias ou
   30 dias, os outros endereços e um botão que abre o serviço. Períodos sem verificações aparecem sem dados, nunca
   como saudáveis.
-- **Favoritos:** toque em **Favorito** nos detalhes de um serviço. Até você mudar algum, os favoritos são os serviços
+- **Favoritos:** toque na estrela nos detalhes de um serviço. Até você mudar algum, os favoritos são os serviços
   fixados na web. Eles ficam neste celular e não mudam nada no servidor.
 - **Ícones:** logos e ícones embutidos vêm com o app, e emoji e texto são desenhados como estão. Um endereço de imagem
   só é carregado quando está no seu servidor Homora; caso contrário aparece a primeira letra, para que nenhum outro
@@ -129,7 +133,10 @@ reiniciado.
 
 ## Serviços no relógio
 
-O relógio lista primeiro os favoritos e depois os grupos da web. Toque em um serviço para ver o estado, a latência e a
+O relógio abre com um anel em volta do número de serviços no ar: um segmento grosso para cada serviço no ar (âmbar
+quando lento), um fino para cada um fora do ar ou em manutenção e um tracejado quando o estado é desconhecido. A lista
+começa por **Atenção**: primeiro os serviços fora do ar, depois os lentos, depois os sem estado. Em seguida vêm os
+favoritos e os grupos da web; um serviço em manutenção fica no grupo dele. Toque em um serviço para ver o estado, a latência e a
 disponibilidade das últimas 24 horas. **Abrir no celular** mostra o mesmo serviço no Homora do celular conectado; o
 celular precisa ter o app, e somente o número do serviço e um identificador da conexão são enviados. **Favoritar** muda apenas o relógio: até você
 mudar algum nele, os favoritos são os serviços fixados na web. Deslize para a direita para voltar à lista.

@@ -10,6 +10,8 @@ fun toggleFavorite(services: List<Service>, chosen: Set<Int>?, id: Int): Set<Int
 }
 
 sealed interface SectionTitle {
+    data object Attention : SectionTitle
+
     data object Favorites : SectionTitle
 
     data class Named(val name: String) : SectionTitle
@@ -21,11 +23,26 @@ sealed interface SectionTitle {
 /** [title] is null for a lone list that needs no heading. */
 data class Section(val title: SectionTitle?, val services: List<Service>)
 
-/** Favorites first, then the groups of the web. A service appears once, in the order of the server. */
+/** Offline first, then slow, then without status. Maintenance is expected, so it never needs attention. */
+private fun Service.severity(): Int? = when {
+    maintenance -> null
+    availability == Availability.UNAVAILABLE -> 0
+    degraded -> 1
+    availability == Availability.UNKNOWN -> 2
+    else -> null
+}
+
+/**
+ * What needs attention first, then the favorites, then the groups of the web. A service appears once,
+ * otherwise in the order of the server.
+ */
 fun sections(status: Status, favorites: Set<Int>): List<Section> {
-    val (chosen, rest) = status.services.partition { it.id in favorites }
+    val (troubled, calm) = status.services.partition { it.severity() != null }
+    val (chosen, rest) = calm.partition { it.id in favorites }
     val known = status.groups.map { it.id }.toSet()
     val headed = buildList {
+        // A stable sort: services of the same severity keep the order of the server.
+        add(Section(SectionTitle.Attention, troubled.sortedBy { it.severity() }))
         add(Section(SectionTitle.Favorites, chosen))
         status.groups.forEach { group ->
             add(Section(SectionTitle.Named(group.name), rest.filter { it.groupId == group.id }))

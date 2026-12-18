@@ -1,5 +1,5 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../../i18n/i18n';
 import { BackIcon, StarIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
@@ -35,10 +35,9 @@ export function ServiceDetailTop({
           accessibilityRole="button"
           accessibilityState={{ selected: favorite }}
           onPress={onToggleFavorite}
-          style={[styles.favorite, favorite && styles.chosen]}
+          style={[styles.square, favorite && styles.chosen]}
         >
-          <StarIcon color={favorite ? colors.ember : colors.muted} filled={favorite} size={18} />
-          <Text style={styles.text}>{t('favorite')}</Text>
+          <StarIcon color={favorite ? colors.ember : colors.muted} filled={favorite} size={20} />
         </Pressable>
       )}
     </View>
@@ -53,22 +52,10 @@ const makeStyles = (colors: NativeColors) =>
       height: layout.control.touch,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.md,
+      borderRadius: layout.radius.xl,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
     },
-    favorite: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: layout.spacing.sm,
-      minHeight: layout.control.touch,
-      paddingHorizontal: layout.spacing.md,
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
-    },
-    chosen: { borderColor: colors.ember },
-    text: { color: colors.ink, fontSize: layout.type.body },
+    chosen: { borderColor: colors.ember, backgroundColor: colors.emberSoft },
   });

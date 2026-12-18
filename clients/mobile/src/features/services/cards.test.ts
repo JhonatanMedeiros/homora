@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cardGroups, favoriteIds, rows, toggleFavorite, type Filter } from './cards.ts';
+import {
+  attentionFirst,
+  cardGroups,
+  favoriteIds,
+  favoriteServices,
+  rows,
+  toggleFavorite,
+  type Filter,
+} from './cards.ts';
 import { service, status } from './test-status.ts';
 
 const answer = status(
@@ -64,4 +72,34 @@ test('starts favorites from the web pins and then follows only this phone', () =
 test('splits cards into grid rows', () => {
   assert.deepEqual(rows([1, 2, 3], 2), [[1, 2], [3]]);
   assert.deepEqual(rows([], 2), []);
+});
+
+test('puts what is offline before what is slow, unknown or in maintenance', () => {
+  const list = [
+    service(1, { name: 'Maintained', status: 'unknown', maintenance: true }),
+    service(2, { name: 'Unknown', status: 'unknown' }),
+    service(3, { name: 'Slow', degraded: true }),
+    service(4, { name: 'Down', status: 'unavailable' }),
+    service(5, { name: 'Fine' }),
+  ];
+  assert.deepEqual(
+    attentionFirst(list).map((item) => item.name),
+    ['Down', 'Slow', 'Unknown', 'Maintained'],
+  );
+});
+
+test('orders favorites as chosen on the phone, or as pinned on the web', () => {
+  const list = [
+    service(1, { name: 'B', pinned: true, pinnedPosition: 1 }),
+    service(2, { name: 'A', pinned: true, pinnedPosition: 0 }),
+    service(3, { name: 'C', pinned: true }),
+  ];
+  assert.deepEqual(
+    favoriteServices(list, null).map((item) => item.id),
+    [2, 1, 3],
+  );
+  assert.deepEqual(
+    favoriteServices(list, [3, 9, 1]).map((item) => item.id),
+    [3, 1],
+  );
 });

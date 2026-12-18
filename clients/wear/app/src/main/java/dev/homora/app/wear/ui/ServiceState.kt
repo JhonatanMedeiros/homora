@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,14 +45,23 @@ fun stateText(service: Service): String {
     }
 }
 
-/** Shape and text go with the color: the state is never told by color alone. */
+/**
+ * A window, as on the phone: lit when it answers, outlined when unknown, outlined and crossed out
+ * when offline. Shape and text go with the color: the state is never told by color alone.
+ */
 @Composable
 fun StateLight(service: Service) {
     val shape = RoundedCornerShape(3.dp)
+    val color = service.color()
     Box(
         Modifier.size(12.dp).then(
-            if (service.availability == Availability.UNKNOWN) Modifier.border(1.5.dp, service.color(), shape)
-            else Modifier.background(service.color(), shape),
+            when (service.availability) {
+                Availability.UNKNOWN -> Modifier.border(1.5.dp, color, shape)
+                Availability.UNAVAILABLE -> Modifier.border(1.5.dp, color, shape).drawBehind {
+                    drawLine(color, Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 1.5.dp.toPx())
+                }
+                else -> Modifier.background(color, shape)
+            },
         ),
     )
 }

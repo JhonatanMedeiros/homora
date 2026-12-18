@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Button } from '../../ui/components';
+import { StatusPill } from '../../ui/StatusPill';
 import { useStyles, useTheme } from '../../ui/theme';
 import { HostCard } from './HostCard';
 import { useHosts } from './useHosts';
@@ -77,7 +78,7 @@ export function HostsScreen() {
               <View accessible key={key} style={styles.card}>
                 <View style={styles.row}>
                   <Text style={styles.name}>{name}</Text>
-                  <Text style={styles.error}>{t(state)}</Text>
+                  <StatusPill tone={state === 'restarting' ? 'slow' : 'down'} label={t(state)} />
                 </View>
                 <Text style={styles.muted}>{sourceName(source)}</Text>
               </View>
@@ -101,29 +102,30 @@ export function HostsScreen() {
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.display,
+      fontWeight: '600',
+      letterSpacing: -0.5,
+    },
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.body, fontWeight: '500' },
+    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
     card: {
       gap: layout.spacing.sm,
       padding: layout.spacing.md,
-      borderRadius: layout.radius.md,
+      borderRadius: layout.radius.xl,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
     },
-    alarm: { borderColor: colors.down },
     row: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',
+      alignItems: 'center',
       gap: layout.spacing.sm,
     },
     name: { color: colors.ink, fontSize: 15, fontWeight: '500', flexShrink: 1 },
-    meter: { gap: 4 },
-    track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
-    fill: { height: 6, backgroundColor: colors.ember },
-    high: { backgroundColor: colors.warn },
     muted: { color: colors.muted, fontSize: 13 },
     warning: { color: colors.warn, fontSize: 13 },
     error: { color: colors.down, fontSize: 13 },

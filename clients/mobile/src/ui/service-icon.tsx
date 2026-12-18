@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { type NativeColors } from '@homora/design-tokens';
 import { DARK_BRAND_ICON_NAMES } from '@homora/icons';
 import { LUCIDE_ICONS } from '@homora/icons/lucide';
 import { Image } from 'expo-image';
@@ -18,7 +18,6 @@ const SHAPES: Record<string, React.ElementType> = {
   polyline: Polyline,
   rect: Rect,
 };
-const SIZE = 22;
 
 function shapeKey(tag: string, attributes: Readonly<Record<string, string>>) {
   return `${tag}:${Object.entries(attributes)
@@ -26,7 +25,7 @@ function shapeKey(tag: string, attributes: Readonly<Record<string, string>>) {
     .join(';')}`;
 }
 
-function Lucide({ name, color }: { name: string; color: string }) {
+function Lucide({ name, color, size }: { name: string; color: string; size: number }) {
   const seen = new Map<string, number>();
   const shapes = (LUCIDE_ICONS[name] ?? []).map(([tag, attributes]) => {
     const base = shapeKey(tag, attributes);
@@ -36,8 +35,8 @@ function Lucide({ name, color }: { name: string; color: string }) {
   });
   return (
     <Svg
-      width={SIZE}
-      height={SIZE}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
@@ -54,7 +53,16 @@ function Lucide({ name, color }: { name: string; color: string }) {
 }
 
 /** The icon of a card. Decorative: the name beside it says which service it is. */
-export function ServiceIcon({ source, name }: { source: IconSource; name: string }) {
+export function ServiceIcon({
+  source,
+  name,
+  size = 36,
+}: {
+  source: IconSource;
+  name: string;
+  /** The side of the box; the picture inside grows with it. */
+  size?: number;
+}) {
   const { colors, dark } = useTheme();
   const styles = useStyles(makeStyles);
   const [failed, setFailed] = useState<string | null>(null);
@@ -68,19 +76,27 @@ export function ServiceIcon({ source, name }: { source: IconSource; name: string
   return (
     <View
       importantForAccessibility="no-hide-descendants"
-      style={[styles.box, backed && styles.backing]}
+      style={[
+        styles.box,
+        { width: size, height: size, borderRadius: Math.round(size * 0.3) },
+        backed && styles.backing,
+      ]}
     >
       {source.kind === 'lucide' ? (
-        <Lucide name={source.name} color={colors.ember} />
+        <Lucide name={source.name} color={colors.ember} size={Math.round(size * 0.6)} />
       ) : image === undefined ? (
-        <Text allowFontScaling={false} numberOfLines={1} style={styles.text}>
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={[styles.text, { fontSize: Math.round(size * 0.44) }]}
+        >
           {source.kind === 'text' ? source.text : initial(name)}
         </Text>
       ) : (
         <Image
           contentFit="contain"
           source={image}
-          style={styles.image}
+          style={{ width: Math.round(size * 0.66), height: Math.round(size * 0.66) }}
           onError={() => setFailed(source.kind === 'image' ? source.url : null)}
         />
       )}
@@ -91,16 +107,13 @@ export function ServiceIcon({ source, name }: { source: IconSource; name: string
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     box: {
-      width: 36,
-      height: 36,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.md,
       borderWidth: 1,
       borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
     // Fixed white, which is what makes a near-black logo visible on the dark theme.
     backing: { backgroundColor: '#ffffff' },
-    image: { width: 24, height: 24 },
-    text: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+    text: { color: colors.ink, fontWeight: '600' },
   });

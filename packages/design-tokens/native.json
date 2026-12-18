@@ -2,25 +2,37 @@
   "light": {
     "background": "#fbfaf7",
     "card": "#ffffff",
+    "surface": "#f6f3ee",
     "border": "#e4dfd7",
     "ink": "#1a1512",
     "muted": "#635c57",
     "ember": "#ed8725",
     "onEmber": "#201308",
+    "emberText": "#a04400",
+    "emberSoft": "#ffe7cb",
     "ok": "#006933",
     "down": "#b71824",
-    "warn": "#8a5700"
+    "warn": "#8a5700",
+    "okSoft": "#ddf6e4",
+    "downSoft": "#ffe7e4",
+    "warnSoft": "#fcedcd"
   },
   "dark": {
     "background": "#0e0d0b",
     "card": "#1c1916",
+    "surface": "#26221e",
     "border": "#35312c",
     "ink": "#f1eeea",
     "muted": "#a39d98",
     "ember": "#fb9f44",
     "onEmber": "#201308",
+    "emberText": "#fb9f44",
+    "emberSoft": "#402811",
     "ok": "#56d089",
     "down": "#ff645f",
-    "warn": "#edcc48"
+    "warn": "#edcc48",
+    "okSoft": "#152f1f",
+    "downSoft": "#421c19",
+    "warnSoft": "#362d0d"
   }
 }

@@ -1,36 +1,42 @@
 import { layout, type NativeColors } from '@homora/design-tokens';
-import type { DeviceStatus } from '@homora/device-contract';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
+import { StyleSheet, Text, View } from 'react-native';
+import type { ServiceView } from '../../data/preference-values';
 import { formatTime, t } from '../../i18n/i18n';
-import type { MessageKey } from '../../i18n/messages';
-import { Choices, Input } from '../../ui/components';
-import { RefreshIcon } from '../../ui/icons';
-import { useStyles, useTheme } from '../../ui/theme';
+import { useStyles } from '../../ui/theme';
 import { UpdateNotice } from '../updates/UpdateNotice';
 import { useUpdate } from '../updates/useUpdate';
-import { FILTERS, type Filter } from './cards';
+import type { Filter } from './cards';
+import { HomeHighlights } from './HomeHighlights';
+import { HomeTitle } from './HomeTitle';
+import { ServiceFilters } from './ServiceFilters';
 import { StatusSummary } from './StatusSummary';
 
-const FILTER_LABELS: Record<Filter, MessageKey> = {
-  all: 'filterAll',
-  attention: 'attention',
-  favorites: 'filterFavorites',
-};
-
-/** The title, the refresh button, notices, the summary, the search and the filters. */
+/** The greeting, notices, the summary, what needs attention, the favorites and the search. */
 export function ServicesHeader({
   notice,
   status,
+  attention,
+  favorites,
+  serverUrl,
   error,
   stale,
   query,
   filter,
+  view,
   onQuery,
   onFilter,
+  onView,
   onRefresh,
 }: {
   notice: string;
   status: DeviceStatus | null;
+  /** Ordered, the most serious first. */
+  attention: readonly DeviceServiceStatus[];
+  favorites: readonly DeviceServiceStatus[];
+  serverUrl: string;
+  view: ServiceView;
+  onView: (view: ServiceView) => void;
   error: string;
   /** True while `status` is how things were. */
   stale: boolean;
@@ -41,30 +47,12 @@ export function ServicesHeader({
   onRefresh: () => void;
 }) {
   const update = useUpdate();
-  const { colors } = useTheme();
   const styles = useStyles(makeStyles);
+  // The shortcuts to problems and favorites are for looking around, not for a search.
+  const browsing = filter === 'all' && query.trim() === '';
   return (
     <View style={styles.header}>
-      <View style={styles.top}>
-        <View style={styles.heading}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {t('appName')}
-          </Text>
-          {status ? (
-            <Text style={styles.muted}>
-              {t('updated', { time: formatTime(status.generatedAt) })}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          accessibilityLabel={t('refresh')}
-          accessibilityRole="button"
-          onPress={onRefresh}
-          style={styles.refresh}
-        >
-          <RefreshIcon color={colors.ink} size={22} />
-        </Pressable>
-      </View>
+      <HomeTitle generatedAt={status?.generatedAt ?? null} onRefresh={onRefresh} />
       {update.release && !update.dismissed ? (
         <UpdateNotice release={update.release} onClose={update.dismiss} />
       ) : null}
@@ -97,20 +85,22 @@ export function ServicesHeader({
           {status.features.includes('cards') ? null : (
             <Text style={styles.muted}>{t('updateServer')}</Text>
           )}
-          <Input
-            accessibilityLabel={t('search')}
-            autoCapitalize="none"
-            autoCorrect={false}
-            inputMode="search"
-            placeholder={t('search')}
-            value={query}
-            onChangeText={onQuery}
-          />
-          <Choices
-            label={t('filter')}
-            options={FILTERS.map((value) => ({ value, label: t(FILTER_LABELS[value]) }))}
-            value={filter}
-            onChange={onFilter}
+          {browsing ? (
+            <HomeHighlights
+              attention={attention}
+              favorites={favorites}
+              serverUrl={serverUrl}
+              stale={stale}
+              onSeeAttention={() => onFilter('attention')}
+            />
+          ) : null}
+          <ServiceFilters
+            query={query}
+            filter={filter}
+            view={view}
+            onQuery={onQuery}
+            onFilter={onFilter}
+            onView={onView}
           />
         </>
       ) : error ? null : (
@@ -123,19 +113,6 @@ export function ServicesHeader({
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     header: { gap: layout.spacing.md },
-    top: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.sm },
-    heading: { flex: 1 },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
-    refresh: {
-      width: layout.control.touch,
-      height: layout.control.touch,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
-    },
     muted: { color: colors.muted, fontSize: 13 },
     error: { color: colors.down, fontSize: 14 },
   });

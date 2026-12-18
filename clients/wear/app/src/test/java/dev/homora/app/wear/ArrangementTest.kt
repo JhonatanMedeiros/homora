@@ -33,29 +33,58 @@ class ArrangementTest {
     }
 
     @Test
-    fun putsFavoritesFirstAndThenTheGroups() {
+    fun putsWhatNeedsAttentionFirstThenFavoritesAndThenTheGroups() {
         assertEquals(
             listOf(
+                // Backup is in maintenance, which is expected, so it stays in its group.
+                SectionTitle.Attention to listOf("Files", "Photos"),
                 SectionTitle.Favorites to listOf("Media"),
-                SectionTitle.Named("Storage") to listOf("Files", "Backup"),
-                SectionTitle.Named("Media") to listOf("Photos"),
+                SectionTitle.Named("Storage") to listOf("Backup"),
             ),
             titled(current, favoriteIds(current.services, null)),
         )
     }
 
     @Test
-    fun listsAnOlderServerWithoutHeadings() {
+    fun listsAnOlderServerWithoutGroups() {
         assertEquals(
-            listOf(null to listOf("Files", "Backup", "Media", "Photos")),
+            listOf(
+                SectionTitle.Attention to listOf("Files"),
+                SectionTitle.Others to listOf("Backup", "Media", "Photos"),
+            ),
             titled(older, favoriteIds(older.services, null)),
         )
         assertEquals(
             listOf(
+                SectionTitle.Attention to listOf("Files"),
                 SectionTitle.Favorites to listOf("Photos"),
-                SectionTitle.Others to listOf("Files", "Backup", "Media"),
+                SectionTitle.Others to listOf("Backup", "Media"),
             ),
             titled(older, setOf(3)),
+        )
+    }
+
+    @Test
+    fun listsAQuietServerWithoutHeadings() {
+        val quiet = older.copy(services = older.services.filter { it.name in setOf("Media", "Photos") })
+        assertEquals(listOf(null to listOf("Media", "Photos")), titled(quiet, emptySet()))
+    }
+
+    @Test
+    fun ordersAttentionByHowSeriousItIs() {
+        fun service(id: Int, availability: Availability, degraded: Boolean = false) =
+            Service(id = id, name = "Service $id", availability = availability, maintenance = false, downSince = null, degraded = degraded)
+        val status = older.copy(
+            services = listOf(
+                service(1, Availability.UNKNOWN),
+                service(2, Availability.AVAILABLE, degraded = true),
+                service(3, Availability.UNAVAILABLE),
+                service(4, Availability.AVAILABLE),
+            ),
+        )
+        assertEquals(
+            SectionTitle.Attention to listOf("Service 3", "Service 2", "Service 1"),
+            titled(status, emptySet()).first(),
         )
     }
 

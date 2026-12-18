@@ -49,8 +49,8 @@ key, not the project's, so neither an in-app update nor a release file will inst
 phone and the watch, and connect again.
 
 Once a day, while open, a phone app from a release asks GitHub for the latest release. When a newer one carries the
-phone file, a notice on **Services** and under **Settings › About** offers **Download and update**. **Dismiss** hides
-it on **Services** until the next version. **See the release** opens the release page, which is also the way to
+phone file, a notice on **Home** and under **Settings › About** offers **Download and update**. **Dismiss** hides
+it on **Home** until the next version. **See the release** opens the release page, which is also the way to
 install the file yourself.
 
 The file is saved only in the app's private cache. When the release includes a SHA-256 digest, the app checks the file
@@ -68,7 +68,7 @@ any visit. Builds of your own do not ask, and neither does the watch app.
 3. With the watch paired and its app installed, the phone sends the connection by itself. **Send to watch** sends it
    again. You can also type both values on the watch.
 
-The phone app has these sections at the bottom: **Services**, **Incidents**, **Hosts** (only when the server has a
+The phone app has these sections at the bottom: **Home**, **Incidents**, **Hosts** (only when the server has a
 source of them) and **Settings**. Settings has the servers, **Send to watch**, the theme, the widgets, the launcher
 shortcuts, privacy, offline history, the notifications and the app version.
 
@@ -97,16 +97,20 @@ widget choices and shortcuts start over.
 
 ## Services on the phone
 
-The **Services** section shows a summary and a card for each service, in the same groups as the web.
+The **Home** section opens with a summary: a lit window for each service that is online, an empty crossed-out one
+for each offline service, an amber one for each slow service and a dashed one when the state is unknown. Below it come
+the services that need attention, the most serious first, and your favorites as large icons. Then all the services
+follow, in the same groups as the web, as a list; the button beside the filters switches to cards in a grid and back,
+and the phone remembers the choice. The **Incidents** tab shows how many services are offline.
 
-- **Open a service:** tap the arrow on its card. It opens in the phone's browser, using the address of the card, which
+- **Open a service:** tap the arrow on its line or card. It opens in the phone's browser, using the address of the card, which
   the phone must be able to reach (for a local address, from your home network or a VPN). Only `http` and `https`
   addresses open.
 - **Find:** search by name, or filter by **Needs attention** (offline, unknown, in maintenance or degraded) and
   **Favorites**.
-- **Details:** tap a card to see availability, latency and the latest outages over 24 hours, 7 days or 30 days, its
+- **Details:** tap a service to see availability, latency and the latest outages over 24 hours, 7 days or 30 days, its
   other addresses and a button that opens it. Periods without checks show as without data, never as healthy.
-- **Favorites:** tap **Favorite** in the details of a service. Until you change one, the favorites are the services
+- **Favorites:** tap the star in the details of a service. Until you change one, the favorites are the services
   pinned in the web. They stay on this phone and change nothing on the server.
 - **Icons:** logos and built-in icons come with the app, and emoji and text are drawn as they are. An image address
   is loaded only when it is on your Homora server; otherwise the first letter is shown, so that no other site learns
@@ -129,7 +133,10 @@ cannot be read or is outdated is named, and nothing is assumed about it. Nothing
 
 ## Services on the watch
 
-The watch lists your favorites first, then the groups of the web. Tap a service to see its state, latency and the
+The watch opens with a ring around the count of services online: a thick segment for each service that is online
+(amber when slow), a thin one for each offline or in maintenance, and a dashed one when the state is unknown. The list
+starts with **Attention**: offline services first, then slow ones, then those without a state. Then come your
+favorites and the groups of the web; a service in maintenance stays in its group. Tap a service to see its state, latency and the
 availability of the last 24 hours. **Open on phone** shows the same service in Homora on the connected phone; the phone
 must have the app, and only the number of the service and an identifier of the connection are sent. **Add to favorites** changes only the watch: until you
 change one there, the favorites are the services pinned in the web. Swipe right to return to the list.

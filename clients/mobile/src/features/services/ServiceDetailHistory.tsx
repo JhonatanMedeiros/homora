@@ -96,7 +96,7 @@ export function ServiceDetailHistory({
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.body, fontWeight: '500' },
+    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
     text: { color: colors.ink, fontSize: layout.type.body },
     muted: { color: colors.muted, fontSize: 13 },
     error: { color: colors.down, fontSize: 14 },
@@ -106,10 +106,10 @@ const makeStyles = (colors: NativeColors) =>
       justifyContent: 'space-between',
       gap: layout.spacing.sm,
       padding: layout.spacing.md,
-      borderRadius: layout.radius.md,
+      borderRadius: layout.radius.xl,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
     },
-    openOutage: { borderColor: colors.down },
+    openOutage: { borderColor: colors.down, backgroundColor: colors.downSoft },
   });
