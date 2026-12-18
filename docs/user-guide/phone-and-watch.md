@@ -39,15 +39,25 @@ A [release](https://github.com/JhonatanMedeiros/homora/releases) may include two
 - **Watch:** enable wireless debugging on the watch and install the watch file from a computer with
   `adb install -r homora-watch-<version>.apk`.
 
-To update, install the newer file over the current app; the connection is kept. A tool that follows GitHub releases,
-such as Obtainium, can tell you about new versions. Android refuses an update signed with another key: if you installed
-a build of your own, uninstall it once, from the phone and the watch, and connect again.
+To update the phone, open Homora and use **Download and update** on the notice, or install the newer file over the
+current app yourself. The connection is kept. A tool that follows GitHub releases, such as Obtainium, can install new
+versions too. The watch is still updated from a computer, with `adb install -r`.
+
+Android checks that the new file is signed with the same key as the app already installed, and refuses a file signed
+with another key. The app does not replace that check. If you installed a build of your own, it is signed with your
+key, not the project's, so neither an in-app update nor a release file will install over it: uninstall once, from the
+phone and the watch, and connect again.
 
 Once a day, while open, a phone app from a release asks GitHub for the latest release. When a newer one carries the
-phone file, a notice on **Services** and under **Settings › About** links to its page; **Dismiss** hides it on
-**Services** until the next version. The app downloads and installs nothing. The request sends nothing about your server
-or services, but GitHub sees the phone's network address, as with any visit. Builds of your own do not ask, and neither
-does the watch app.
+phone file, a notice on **Services** and under **Settings › About** offers **Download and update**. **Dismiss** hides
+it on **Services** until the next version. **See the release** opens the release page, which is also the way to
+install the file yourself.
+
+The file is saved only in the app's private cache. When the release includes a SHA-256 digest, the app checks the file
+before opening Android's installer and deletes it when the digest does not match. Android then asks you to confirm the
+installation. The first time, it may refuse until you allow **Install unknown apps** for Homora; the notice opens that
+setting. The request sends nothing about your server or services, but GitHub sees the phone's network address, as with
+any visit. Builds of your own do not ask, and neither does the watch app.
 
 ## Connect
 

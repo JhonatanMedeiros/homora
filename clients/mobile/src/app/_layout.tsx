@@ -5,9 +5,11 @@ import {
   ThemeProvider as NavigationTheme,
 } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ServerProvider, useServer } from '../data/ServerProvider';
 import { useNotificationLink } from '../features/notifications/useNotificationLink';
+import { clearStaleUpdateApks } from '../features/updates/clearStaleApks';
 import { ThemeProvider, useTheme } from '../ui/theme';
 
 /** A link straight to a screen keeps the tabs under it, so that Back stays in the app. */
@@ -52,6 +54,9 @@ function Screens() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    clearStaleUpdateApks();
+  }, []);
   return (
     <SafeAreaProvider>
       <ThemeProvider>
