@@ -22,7 +22,7 @@ async function setup() {
   dirs.push(dir);
   const path = join(dir, 'homora.sqlite.background');
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
     backgroundPath: path,
   });
@@ -312,7 +312,7 @@ describe('background API', () => {
 
   it('cannot add a picture without storage configured', async () => {
     const database = createDatabase(':memory:');
-    const { auth, cookie } = await createTestSession();
+    const { auth, cookie } = createTestSession();
     const app = createApp(database.db, 5173, auth);
     const response = await app.inject({
       method: 'PUT',

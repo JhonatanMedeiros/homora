@@ -33,74 +33,78 @@ export async function createMockIdp() {
   };
   let issuer = '';
 
-  const server: Server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? '/', issuer || 'http://127.0.0.1');
-    requests.push(url.pathname);
+  const server: Server = createServer((req, res) => {
     const send = (status: number, body: unknown) => {
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
     };
-    if (state.stall) return;
-    if (state.down) return send(503, {});
-    const origin = new URL(issuer).origin;
-    if (url.pathname === '/application/o/homora/.well-known/openid-configuration')
-      return send(200, {
-        issuer,
-        authorization_endpoint: `${origin}/authorize`,
-        token_endpoint: `${origin}/token`,
-        jwks_uri: `${origin}/jwks`,
-        userinfo_endpoint: `${origin}/userinfo`,
-        response_types_supported: ['code'],
-        code_challenge_methods_supported: ['S256'],
-        id_token_signing_alg_values_supported: ['RS256'],
-        ...state.discovery,
-      });
-    if (url.pathname === '/jwks') return send(200, { keys: [jwk] });
-    // Answers with the linked subject, as an attacker without a signed token would want.
-    if (url.pathname === '/userinfo')
-      return send(200, { sub: 'subject-1', email: 'idp@example.test' });
-    if (url.pathname === '/token' && req.method === 'POST') {
-      let raw = '';
-      for await (const chunk of req) raw += chunk;
-      const form = new URLSearchParams(raw);
-      const code = form.get('code') ?? '';
-      const grant = grants.get(code);
-      grants.delete(code);
-      await state.tokenGate;
-      const basic = req.headers.authorization;
-      const secretOk =
-        basic ===
-          `Basic ${Buffer.from(`${IDP_CLIENT_ID}:${IDP_CLIENT_SECRET}`).toString('base64')}` ||
-        (form.get('client_id') === IDP_CLIENT_ID &&
-          form.get('client_secret') === IDP_CLIENT_SECRET);
-      if (
-        state.tokenStatus !== 200 ||
-        !secretOk ||
-        !grant ||
-        form.get('redirect_uri') !== grant.redirectUri ||
-        createHash('sha256')
-          .update(form.get('code_verifier') ?? '')
-          .digest('base64url') !== grant.challenge
-      )
-        return send(state.tokenStatus === 200 ? 400 : state.tokenStatus, {
-          error: 'invalid_grant',
+    void (async () => {
+      const url = new URL(req.url ?? '/', issuer || 'http://127.0.0.1');
+      requests.push(url.pathname);
+      if (state.stall) return;
+      if (state.down) return send(503, {});
+      const origin = new URL(issuer).origin;
+      if (url.pathname === '/application/o/homora/.well-known/openid-configuration')
+        return send(200, {
+          issuer,
+          authorization_endpoint: `${origin}/authorize`,
+          token_endpoint: `${origin}/token`,
+          jwks_uri: `${origin}/jwks`,
+          userinfo_endpoint: `${origin}/userinfo`,
+          response_types_supported: ['code'],
+          code_challenge_methods_supported: ['S256'],
+          id_token_signing_alg_values_supported: ['RS256'],
+          ...state.discovery,
         });
-      const jwt = new SignJWT({ nonce: grant.nonce, ...grant.claims }).setProtectedHeader({
-        alg: 'RS256',
-        kid: 'key-1',
-      });
-      if (grant.claims.iss === undefined) jwt.setIssuer(issuer);
-      if (grant.claims.aud === undefined) jwt.setAudience(IDP_CLIENT_ID);
-      if (grant.claims.iat === undefined) jwt.setIssuedAt();
-      if (grant.claims.exp === undefined) jwt.setExpirationTime('5m');
-      return send(200, {
-        access_token: 'access-token-never-stored',
-        refresh_token: 'refresh-token-never-stored',
-        token_type: 'Bearer',
-        id_token: state.withoutIdToken ? undefined : await jwt.sign(state.signingKey ?? privateKey),
-      });
-    }
-    return send(404, {});
+      if (url.pathname === '/jwks') return send(200, { keys: [jwk] });
+      // Answers with the linked subject, as an attacker without a signed token would want.
+      if (url.pathname === '/userinfo')
+        return send(200, { sub: 'subject-1', email: 'idp@example.test' });
+      if (url.pathname === '/token' && req.method === 'POST') {
+        let raw = '';
+        for await (const chunk of req) raw += chunk;
+        const form = new URLSearchParams(raw);
+        const code = form.get('code') ?? '';
+        const grant = grants.get(code);
+        grants.delete(code);
+        await state.tokenGate;
+        const basic = req.headers.authorization;
+        const secretOk =
+          basic ===
+            `Basic ${Buffer.from(`${IDP_CLIENT_ID}:${IDP_CLIENT_SECRET}`).toString('base64')}` ||
+          (form.get('client_id') === IDP_CLIENT_ID &&
+            form.get('client_secret') === IDP_CLIENT_SECRET);
+        if (
+          state.tokenStatus !== 200 ||
+          !secretOk ||
+          !grant ||
+          form.get('redirect_uri') !== grant.redirectUri ||
+          createHash('sha256')
+            .update(form.get('code_verifier') ?? '')
+            .digest('base64url') !== grant.challenge
+        )
+          return send(state.tokenStatus === 200 ? 400 : state.tokenStatus, {
+            error: 'invalid_grant',
+          });
+        const jwt = new SignJWT({ nonce: grant.nonce, ...grant.claims }).setProtectedHeader({
+          alg: 'RS256',
+          kid: 'key-1',
+        });
+        if (grant.claims.iss === undefined) jwt.setIssuer(issuer);
+        if (grant.claims.aud === undefined) jwt.setAudience(IDP_CLIENT_ID);
+        if (grant.claims.iat === undefined) jwt.setIssuedAt();
+        if (grant.claims.exp === undefined) jwt.setExpirationTime('5m');
+        return send(200, {
+          access_token: 'access-token-never-stored',
+          refresh_token: 'refresh-token-never-stored',
+          token_type: 'Bearer',
+          id_token: state.withoutIdToken
+            ? undefined
+            : await jwt.sign(state.signingKey ?? privateKey),
+        });
+      }
+      return send(404, {});
+    })();
   });
   await new Promise<void>((resolve) => {
     server.listen(0, '127.0.0.1', resolve);

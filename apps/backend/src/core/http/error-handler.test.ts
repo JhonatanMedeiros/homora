@@ -5,7 +5,7 @@ import { createTestSession } from '../../test-support/test-auth.js';
 
 it('returns a safe response for unexpected failures and preserves client errors', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   app.get('/api/test-failure', { config: { access: 'session' } }, async () => {
     throw new Error('private detail');

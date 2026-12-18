@@ -18,7 +18,7 @@ type Send = (
 async function withApp(work: (send: Send) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), 'homora-database-check-'));
   const db = createDatabase(join(dir, 'db.sqlite'));
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth);
   try {

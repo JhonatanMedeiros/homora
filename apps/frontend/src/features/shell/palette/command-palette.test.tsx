@@ -263,7 +263,7 @@ it('opens an extra address the way it is set to open and remembers the service',
 
 it('navigates the same tab for an extra address that asks for it', () => {
   const assign = vi.fn<(url: string | URL) => void>();
-  vi.stubGlobal('location', { ...window.location, assign });
+  vi.stubGlobal('location', { href: window.location.href, assign });
   setup({ services: withLinks });
   type('wiki');
   fireEvent.click(screen.getByText('Wiki · Painel'));

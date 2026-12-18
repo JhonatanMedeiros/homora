@@ -35,7 +35,7 @@ async function setup(assets?: (dir: string) => Promise<string>) {
   dirs.push(dir);
   const assetsPath = assets ? await assets(dir) : join(dir, 'homora.sqlite.assets');
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, { assetsPath });
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>

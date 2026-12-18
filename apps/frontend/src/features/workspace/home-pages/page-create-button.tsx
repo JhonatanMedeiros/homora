@@ -73,7 +73,12 @@ export function PageCreateButton({ pages, onChanged, onCreated, variant = 'icon'
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <form className="flex flex-col gap-4" onSubmit={submit}>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              void submit(event);
+            }}
+          >
             <DialogHeader>
               <DialogTitle>{t('pages.add')}</DialogTitle>
             </DialogHeader>

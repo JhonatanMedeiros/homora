@@ -187,7 +187,7 @@ describe('remote container state', () => {
 
 it('protects settings and the source route, ingests from agents only and audits no names', async () => {
   const { db, sqlite } = database();
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(
     db.db,
     5173,

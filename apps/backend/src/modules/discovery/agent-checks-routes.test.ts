@@ -15,7 +15,7 @@ async function setup() {
   const { createTestSession } = await import('../../test-support/test-auth.js');
   const { createApp } = await import('../../app.js');
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   close = async () => {
     await app.close();

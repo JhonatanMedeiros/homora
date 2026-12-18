@@ -55,7 +55,7 @@ it('persists transitions and encrypts destination without exposing it in payload
     notifier.publish([service], { 1: status('unavailable', 0) });
     await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
     expect(send.mock.calls[0][2]?.jsonBody).not.toContain('service.example');
-    notifier.stop();
+    await notifier.stop();
     notifier = createNotifications(db, createVault(path));
     notifier.publish([service], { 1: status('unavailable', 1) });
     expect(send).toHaveBeenCalledTimes(1);
@@ -65,7 +65,7 @@ it('persists transitions and encrypts destination without exposing it in payload
       event: 'up',
       outageDurationMs: 120_000,
     });
-    notifier.stop();
+    await notifier.stop();
   } finally {
     database.close();
     rmSync(dir, { recursive: true, force: true });
@@ -94,7 +94,7 @@ it('retries failures independently and exposes only a sanitized HTTP error', asy
     );
     expect(await notifier.test(channel.id)).toBe('HTTP 503');
     expect(JSON.stringify(notifier.list())).not.toContain('private-token');
-    notifier.stop();
+    await notifier.stop();
   } finally {
     database.close();
     rmSync(dir, { recursive: true, force: true });
@@ -107,7 +107,7 @@ it('protects channel routes with the session and never returns credentials', asy
   const dir = mkdtempSync(join(tmpdir(), 'homora-notification-routes-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, createVault(path));
   try {
     expect(
@@ -156,7 +156,7 @@ it('keeps Slack webhook URLs out of channel responses and exports', async () => 
   const dir = mkdtempSync(join(tmpdir(), 'homora-slack-routes-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, createVault(path));
   try {
     const destination = 'https://hooks.slack.com/services/T/B/synthetic-secret';

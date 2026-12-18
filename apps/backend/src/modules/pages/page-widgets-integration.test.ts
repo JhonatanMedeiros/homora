@@ -22,7 +22,7 @@ it('persists, validates, reorders and moves page widgets without changing legacy
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
   const sqlite = getSqliteHandle(db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>
@@ -79,7 +79,7 @@ it('exports portable clock configuration and rejects a stale import preview', as
   const path = join(mkdtempSync(join(tmpdir(), 'homora-widget-transfer-')), 'data.sqlite');
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST', url: string, payload?: unknown) =>
@@ -166,7 +166,7 @@ it('accepts only a matching integration source and protects it from deletion', a
       "INSERT INTO integration_instances(id,type,name,public_config) VALUES(7,'proxmox','Demo','{}')",
     )
     .run();
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: unknown) =>
@@ -191,7 +191,7 @@ it('holds at most the widget limit per page, for creating and for moving in', as
   const path = join(mkdtempSync(join(tmpdir(), 'homora-widget-limit-')), 'data.sqlite');
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>
@@ -226,7 +226,7 @@ it('persists, edits and transfers local notes, rejecting invalid configuration',
   const path = join(mkdtempSync(join(tmpdir(), 'homora-notes-')), 'data.sqlite');
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>
@@ -279,7 +279,7 @@ it('reads existing version-one rows without rewriting their configurations', asy
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
   const sqlite = getSqliteHandle(db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const page = (await app.inject({ method: 'GET', url: '/api/pages', headers })).json()[0].id;
@@ -313,7 +313,7 @@ it('persists, resizes, transfers, and validates rss-feed widgets', async () => {
   const path = join(mkdtempSync(join(tmpdir(), 'homora-rss-feed-')), 'data.sqlite');
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>
@@ -385,7 +385,7 @@ it('persists, resizes, transfers, and validates weather widgets without storing 
   const path = join(mkdtempSync(join(tmpdir(), 'homora-weather-widget-')), 'data.sqlite');
   const { db } = createDatabase(path);
   getSqliteHandle(db).exec('DELETE FROM page_widgets');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   const req = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: unknown) =>

@@ -16,7 +16,7 @@ const status = (at: number) => ({
 
 it('requires the existing authenticated session', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   expect((await app.inject('/api/widget-sources/monitoring/summary')).statusCode).toBe(401);
   expect((await app.inject('/api/widget-sources/monitoring/certificates')).statusCode).toBe(401);

@@ -40,7 +40,7 @@ try {
   for (const table of ['user', 'account', 'session', 'verification'])
     if (!tables.has(table))
       throw new Error('This database has no account tables. Start Homora once to migrate it.');
-  const accounts = db.prepare('SELECT COUNT(*) AS n FROM "user"').get().n;
+  const accounts = Number(db.prepare('SELECT COUNT(*) AS n FROM "user"').get()?.n ?? 0);
   // Databases from before two-factor authentication have neither the table nor the column.
   const hasTwoFactor = tables.has('twoFactor');
   // Likewise for passkeys.

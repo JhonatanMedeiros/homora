@@ -381,10 +381,11 @@ describe('OIDC sign-in', () => {
         t.callback(first, claimsOf('subject-1')),
         t.callback(second, claimsOf('subject-2')),
       ]);
-      expect([a.headers.location, b.headers.location].sort()).toEqual([
-        '/account?error=failed',
-        '/account?oidc=linked',
-      ]);
+      expect(
+        [a.headers.location, b.headers.location].sort((left, right) =>
+          String(left).localeCompare(String(right)),
+        ),
+      ).toEqual(['/account?error=failed', '/account?oidc=linked']);
       expect(t.auth.oidcLinks.list()).toHaveLength(1);
     });
 

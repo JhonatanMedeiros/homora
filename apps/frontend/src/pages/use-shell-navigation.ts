@@ -65,7 +65,7 @@ export function useShellNavigation() {
       return;
     }
     reverting.current = true;
-    routerNavigate(
+    void routerNavigate(
       { pathname: from.pathname, search: from.search, hash: from.hash },
       { replace: true, state: from.state },
     );
@@ -87,7 +87,7 @@ export function useShellNavigation() {
       if (!acceptToolLeave()) return;
       discardToolSession();
     }
-    routerNavigate({ pathname, search }, { replace, state });
+    void routerNavigate({ pathname, search }, { replace, state });
   };
   const openTv = () => void routerNavigate(TV_PATH);
   return { navigate, routerNavigate, openTv };

@@ -13,7 +13,7 @@ it('requires a session for settings and recreation and uses the persisted TTL', 
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
   const sqlite = getSqliteHandle(db.db);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth, createVault(path));
   const headers = { cookie, origin: 'http://localhost:5173' };
   try {

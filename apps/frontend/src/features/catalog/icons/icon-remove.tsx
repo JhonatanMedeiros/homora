@@ -54,8 +54,10 @@ export function IconRemove({
           variant="destructive"
           className="pointer-coarse:h-11"
           disabled={library.busy}
-          onClick={async () => {
-            if (await library.remove(icon.id, used ? replacement : undefined)) onDone();
+          onClick={() => {
+            void (async () => {
+              if (await library.remove(icon.id, used ? replacement : undefined)) onDone();
+            })();
           }}
         >
           {t('iconLibrary.confirmRemove')}

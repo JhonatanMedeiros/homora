@@ -22,7 +22,7 @@ async function setup(scopes: string[]) {
   const path = `${dir}/data.sqlite`;
   const webDb = createDatabase(path);
   const mcpDb = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { cookie, origin: 'http://localhost:5173' };
   const app = createApp(webDb.db, 5173, auth, createVault(path));
   const post = (url: string, payload: Record<string, unknown>) =>

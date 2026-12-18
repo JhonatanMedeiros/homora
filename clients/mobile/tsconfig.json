@@ -3,6 +3,8 @@
   "compilerOptions": {
     // Hermes lacks the newer array methods, such as `toSorted`; they fail only on a device.
     "lib": ["DOM", "ES2022"],
+    // Resolve workspace packages from source so type-check and type-aware lint work before dist/ is built.
+    "customConditions": ["react-native", "@homora/source"],
     "strict": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,

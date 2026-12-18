@@ -9,9 +9,9 @@ async function stageWithParents(name) {
   const stages = new Map(
     dockerfile
       .split(/^(?=FROM )/m)
-      .map((text) => [/^FROM (\S+) AS (\S+)/.exec(text), text])
-      .filter(([match]) => match)
-      .map(([match, text]) => [match[2], { parent: match[1], text }]),
+      .map((text) => ({ match: /^FROM (\S+) AS (\S+)/.exec(text), text }))
+      .filter(({ match }) => match)
+      .map(({ match, text }) => [match[2], { parent: match[1], text }]),
   );
   let text = '';
   for (let stage = stages.get(name); stage; stage = stages.get(stage.parent)) text += stage.text;
@@ -28,7 +28,7 @@ async function documentedScripts() {
   for (const text of texts)
     for (const [, script] of text.matchAll(/exec backend\s+node\s+(scripts\/[\w-]+\.mjs)/g))
       found.add(script);
-  return [...found].sort();
+  return [...found].sort((left, right) => left.localeCompare(right));
 }
 
 test('the images carry every script the guides run inside the container', async () => {

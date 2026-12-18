@@ -49,7 +49,11 @@ export function useBulkSelection({
       return;
     }
     setBusy(true);
-    const results = await Promise.allSettled(targets.map((item) => moveToGroup(item, group)));
+    const results = await Promise.allSettled(
+      targets.map(async (item) => {
+        await moveToGroup(item, group);
+      }),
+    );
     const failed = results.filter((result) => result.status === 'rejected').length;
     setBusy(false);
     clear();

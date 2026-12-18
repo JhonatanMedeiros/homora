@@ -73,7 +73,7 @@ it('uses the service default when an address does not choose', () => {
 
 it('copies an address and closes when one is opened', async () => {
   const writeText = vi.fn<() => Promise<unknown>>(async () => {});
-  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
   render(<ServiceLinksMenu service={service} />);
   fireEvent.click(screen.getByRole('button', { name: /Links for Nextcloud/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Copy http://192.168.1.5:8080/' }));

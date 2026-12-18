@@ -19,7 +19,7 @@ it('authenticates each HTTP request, enforces scopes and revocation, and rejects
   const dir = mkdtempSync(join(tmpdir(), 'homora-http-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const probe = createServer();
   await new Promise<void>((resolve) => {
     probe.listen(0, '127.0.0.1', resolve);
@@ -107,7 +107,7 @@ it('exposes remote push discovery over HTTP only to authorized MCP scopes', asyn
   const dir = mkdtempSync(join(tmpdir(), 'homora-push-http-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const probe = createServer();
   await new Promise<void>((resolve) => {
     probe.listen(0, '127.0.0.1', resolve);
@@ -202,7 +202,7 @@ it('reuses the shared integration connections instance across MCP HTTP requests'
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-reuse-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const port = await reservePort();
   const createConnectionsSpy = vi.spyOn(integrationConnections, 'createIntegrationConnections');
   const app = createApp(db.db, 5173, auth, createVault(path), [], undefined, { apiPort: port });
@@ -238,7 +238,7 @@ it('logs unexpected MCP HTTP errors and returns consistent errorBody responses',
   const dir = mkdtempSync(join(tmpdir(), 'homora-mcp-errors-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const port = await reservePort();
   const lines: string[] = [];
   const logger = createLogger({ level: 'error', stream: { write: (line) => lines.push(line) } });
@@ -309,7 +309,7 @@ it('lists only the compact tools for /mcp?tools=compact, keeps the default list,
   const dir = mkdtempSync(join(tmpdir(), 'homora-http-compact-'));
   const path = join(dir, 'data.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const probe = createServer();
   await new Promise<void>((resolve) => {
     probe.listen(0, '127.0.0.1', resolve);

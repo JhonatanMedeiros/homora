@@ -92,7 +92,12 @@ export function shareApi<C extends Read>(contract: C, signal?: AbortSignal) {
 
 const aborted = (signal: AbortSignal) =>
   new Promise<never>((_resolve, reject) => {
-    const fail = () => reject(signal.reason);
+    const fail = () =>
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new Error('Aborted', { cause: signal.reason }),
+      );
     if (signal.aborted) fail();
     else signal.addEventListener('abort', fail, { once: true });
   });

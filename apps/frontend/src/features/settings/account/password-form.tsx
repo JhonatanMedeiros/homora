@@ -36,7 +36,12 @@ export function PasswordForm({
       className="flex flex-col gap-4"
     >
       {!embedded && <SectionTitle id="account-password">{t('account.password')}</SectionTitle>}
-      <form onSubmit={submit} className="max-w-md">
+      <form
+        onSubmit={(event) => {
+          void submit(event);
+        }}
+        className="max-w-md"
+      >
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="current-password">{t('account.currentPassword')}</FieldLabel>

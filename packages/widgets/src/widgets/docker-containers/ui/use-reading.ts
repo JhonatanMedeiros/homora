@@ -55,7 +55,9 @@ export function useDockerReading(
       }
       if (controller.signal.aborted) return;
       setState({ key, reading });
-      timer = setTimeout(load, DOCKER_REFRESH_MS);
+      timer = setTimeout(() => {
+        void load();
+      }, DOCKER_REFRESH_MS);
     };
     void load();
     return () => {

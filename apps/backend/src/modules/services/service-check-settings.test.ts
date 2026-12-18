@@ -10,7 +10,7 @@ import { parseTransfer } from './transfer/index.js';
 
 it('requires private authorization for an audited per-service TLS exception', async () => {
   const db = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth);
   const base = { name: 'Private', url: 'https://192.168.1.5', category: 'Home', description: '' };
@@ -81,7 +81,7 @@ it('stores check method and interval, validates bounds, and carries values in ex
   const dir = mkdtempSync(join(tmpdir(), 'homora-check-settings-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth);
   const send = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>
@@ -193,7 +193,7 @@ it('stores check method and interval, validates bounds, and carries values in ex
 it('validates HTTP expectations and paths and preserves them through export and import', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-http-check-'));
   const db = createDatabase(join(dir, 'db.sqlite'));
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth);
   const send = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>

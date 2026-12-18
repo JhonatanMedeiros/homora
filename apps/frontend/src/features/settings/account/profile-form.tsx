@@ -42,7 +42,12 @@ export function ProfileForm({
       className="flex flex-col gap-4"
     >
       {!embedded && <SectionTitle id="account-profile">{t('account.profile')}</SectionTitle>}
-      <form onSubmit={submit} className="max-w-md">
+      <form
+        onSubmit={(event) => {
+          void submit(event);
+        }}
+        className="max-w-md"
+      >
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="account-name">{t('account.name')}</FieldLabel>

@@ -15,7 +15,7 @@ afterEach(async () => {
 
 async function setup() {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   closers.push(async () => {
     await app.close();

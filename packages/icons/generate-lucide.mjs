@@ -38,7 +38,8 @@ const drawings = await Promise.all(
 );
 for (const [index, name] of names.entries()) {
   const result = drawings[index];
-  if (result.error) throw result.error;
+  if (result.error)
+    throw result.error instanceof Error ? result.error : new Error(String(result.error));
   icons[name] = result.node.map(([tag, { key: _key, ...attributes }]) => [tag, attributes]);
 }
 

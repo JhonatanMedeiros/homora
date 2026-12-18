@@ -9,7 +9,7 @@ import { createApp } from '../../app.js';
 it('preserves the opening preference across edits and exports and imports', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'homora-open-target-'));
   const db = createDatabase(join(dir, 'db.sqlite'));
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(db.db, 5173, auth);
   const headers = { origin: 'http://localhost:5173', cookie };
   const send = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>

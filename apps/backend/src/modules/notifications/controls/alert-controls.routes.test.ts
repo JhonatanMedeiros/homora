@@ -53,7 +53,7 @@ it('requires a session and audits acknowledgement and silence changes', async ()
   db.exec(
     "INSERT INTO monitors(id,name) VALUES(1,'Probe'); INSERT INTO service_incidents(id,service_id,started_at,reason) VALUES(1,1,100,'no-response')",
   );
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth);
   try {
     expect((await app.inject({ method: 'GET', url: '/api/alerts/incidents' })).statusCode).toBe(
@@ -108,7 +108,7 @@ function discardRestore(app: ReturnType<typeof createApp>, headers: Record<strin
 
 it('requires an authenticated explicit choice to resume a restored queue', async () => {
   const database = createDatabase(':memory:');
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, undefined, [], undefined, {
     alertRestoreMode: true,
   });

@@ -88,7 +88,7 @@ it('records channel tests safely and limits repeated tests per channel', async (
   const dir = mkdtempSync(join(tmpdir(), 'homora-notification-test-history-'));
   const path = join(dir, 'db.sqlite');
   const database = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const app = createApp(database.db, 5173, auth, createVault(path));
   const send = vi
     .spyOn(network, 'getAuthorizedResponse')

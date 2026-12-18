@@ -38,7 +38,12 @@ export function useMaintenanceReading(
             .flatMap((item) => [item.startsAt, item.endsAt])
             .filter((time) => time > now),
         );
-        timer = setTimeout(refresh, Math.max(1, next - now));
+        timer = setTimeout(
+          () => {
+            void refresh();
+          },
+          Math.max(1, next - now),
+        );
       } catch {
         if (!active || request.signal.aborted) return;
         setState((previous) => ({
@@ -46,7 +51,9 @@ export function useMaintenanceReading(
           data: previous.key === key ? previous.data : null,
           failed: true,
         }));
-        timer = setTimeout(refresh, 60_000);
+        timer = setTimeout(() => {
+          void refresh();
+        }, 60_000);
       }
     };
     void refresh();

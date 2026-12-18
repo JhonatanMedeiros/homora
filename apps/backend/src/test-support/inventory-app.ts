@@ -10,7 +10,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 /** An application with one signed-in person and helpers to fill the inventory through its API. */
 export async function inventoryApp(path = ':memory:') {
   const database = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   // No periodic checks: the timers scheduled while the app is built are dropped with the clock.
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval'] });
   const app = createApp(database.db, 5173, auth);

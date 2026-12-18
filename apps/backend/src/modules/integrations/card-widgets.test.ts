@@ -11,7 +11,7 @@ it('attaches a widget to a card, switches it, detaches it, and preserves the wid
   const dir = mkdtempSync(join(tmpdir(), 'homora-card-widgets-'));
   const path = join(dir, 'db.sqlite');
   const db = createDatabase(path);
-  const { auth, cookie } = await createTestSession();
+  const { auth, cookie } = createTestSession();
   const headers = { origin: 'http://localhost:5173', cookie };
   const app = createApp(db.db, 5173, auth, createVault(path));
   const send = (method: 'POST' | 'PATCH' | 'DELETE', url: string, payload?: unknown) =>
