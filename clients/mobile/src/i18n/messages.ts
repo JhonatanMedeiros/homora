@@ -225,6 +225,15 @@ const en = {
   failureUnreachable: 'Could not reach the server.',
   failureInvalid: 'The server answered something unexpected. Check the address.',
   failureRate: 'Too many requests. Try again in a minute.',
+  home: 'Home',
+  goodMorning: 'Good morning',
+  goodAfternoon: 'Good afternoon',
+  goodEvening: 'Good evening',
+  onlineOf: '{online} of {total} online',
+  showList: 'Show as list',
+  showGrid: 'Show as grid',
+  allServices: 'All services',
+  seeAttention: 'See all ({count})',
 };
 
 export type MessageKey = keyof typeof en;
@@ -458,6 +467,15 @@ const ptBR: Record<MessageKey, string> = {
   failureUnreachable: 'Não foi possível acessar o servidor.',
   failureInvalid: 'O servidor respondeu algo inesperado. Confira o endereço.',
   failureRate: 'Muitas solicitações. Tente de novo em um minuto.',
+  home: 'Início',
+  goodMorning: 'Bom dia',
+  goodAfternoon: 'Boa tarde',
+  goodEvening: 'Boa noite',
+  onlineOf: '{online} de {total} no ar',
+  showList: 'Mostrar em lista',
+  showGrid: 'Mostrar em grade',
+  allServices: 'Todos os serviços',
+  seeAttention: 'Ver todos ({count})',
 };
 
 export const catalogs = { en, 'pt-BR': ptBR };

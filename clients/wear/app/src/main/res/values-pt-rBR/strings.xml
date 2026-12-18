@@ -36,6 +36,7 @@
     <string name="tile_connect">Abra para conectar</string>
     <string name="tile_no_data">Sem dados atuais</string>
     <string name="slow">lento</string>
+    <string name="attention">Atenção</string>
     <string name="favorites">Favoritos</string>
     <string name="others">Outros</string>
     <string name="latency">%1$d ms</string>

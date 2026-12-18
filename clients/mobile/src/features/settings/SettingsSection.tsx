@@ -19,11 +19,11 @@ export function SettingsSection({ title, children }: { title: string; children: 
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.body, fontWeight: '500' },
+    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
     card: {
       gap: layout.spacing.md,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.xl,
+      borderRadius: layout.radius.xxl,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,

@@ -112,7 +112,7 @@ const makeStyles = (colors: NativeColors) =>
     card: {
       gap: layout.spacing.sm,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.xl,
+      borderRadius: layout.radius.xxl,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
@@ -120,8 +120,8 @@ const makeStyles = (colors: NativeColors) =>
     line: { flexDirection: 'row', justifyContent: 'space-between', gap: layout.spacing.sm },
     label: { color: colors.muted, fontSize: 13 },
     figure: { color: colors.ink, fontSize: 18, fontFamily: layout.font.nativeMono },
-    bars: { flexDirection: 'row', alignItems: 'flex-end', height: 28, gap: 1 },
-    bar: { flex: 1, height: 28, borderRadius: 1 },
-    shortBar: { height: 18 },
+    bars: { flexDirection: 'row', alignItems: 'flex-end', height: 32, gap: 2 },
+    bar: { flex: 1, height: 32, borderRadius: 2 },
+    shortBar: { height: 22 },
     chart: { height: CHART_HEIGHT + 4 },
   });

@@ -4,8 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { Button } from '../../ui/components';
 import { ServiceIcon } from '../../ui/service-icon';
-import { statusColor } from '../../ui/status-color';
-import { useStyles, useTheme } from '../../ui/theme';
+import { ServiceStatusPill } from '../../ui/StatusPill';
+import { useStyles } from '../../ui/theme';
 import { iconSource } from './icon-source';
 import { openAddress } from './open-address';
 import { stateText } from './view';
@@ -21,31 +21,35 @@ export function ServiceDetailIdentity({
   /** The Homora address the icon is fetched from. */
   serverUrl: string;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   return (
     <>
       <View style={styles.identity}>
         <ServiceIcon
           name={service.name}
+          size={72}
           source={iconSource(service.icon, service.name, serverUrl)}
         />
-        <View style={styles.names}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {service.name}
-          </Text>
-          <Text style={[styles.state, { color: statusColor(colors, service) }]}>
-            {stateText(service, t, formatTime, stale)}
-          </Text>
-        </View>
-      </View>
-      {service.url ? (
-        <View style={styles.section}>
-          <Button label={t('openService')} onPress={() => openAddress(service.url ?? '')} />
-          <Text selectable style={styles.muted}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {service.name}
+        </Text>
+        {service.url ? (
+          <Text numberOfLines={1} selectable style={styles.address}>
             {service.url}
           </Text>
-        </View>
+        ) : null}
+        <ServiceStatusPill
+          service={service}
+          label={[
+            stateText(service, t, formatTime, stale),
+            service.latencyMs === null ? null : `${service.latencyMs} ms`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+      </View>
+      {service.url ? (
+        <Button label={t('openService')} onPress={() => openAddress(service.url ?? '')} />
       ) : null}
       {service.links.length > 0 ? (
         <View style={styles.section}>
@@ -68,11 +72,18 @@ export function ServiceDetailIdentity({
 
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
-    identity: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.md },
-    names: { flex: 1 },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
-    state: { fontSize: layout.type.body },
+    identity: { alignItems: 'center', gap: layout.spacing.sm, paddingBottom: layout.spacing.sm },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.title,
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+    address: {
+      color: colors.muted,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeMono,
+    },
     section: { gap: layout.spacing.sm },
     heading: { color: colors.muted, fontSize: layout.type.body, fontWeight: '500' },
-    muted: { color: colors.muted, fontSize: 13 },
   });

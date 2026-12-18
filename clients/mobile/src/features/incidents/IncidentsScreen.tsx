@@ -57,7 +57,12 @@ export function IncidentsScreen() {
 const makeStyles = (colors: NativeColors) =>
   StyleSheet.create({
     screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.display,
+      fontWeight: '600',
+      letterSpacing: -0.5,
+    },
     section: { gap: layout.spacing.sm },
     muted: { color: colors.muted, fontSize: 14 },
     error: { color: colors.down, fontSize: 14 },
