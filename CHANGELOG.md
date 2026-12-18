@@ -1,5 +1,99 @@
 # Changelog
 
+## [0.12.0](https://github.com/JhonatanMedeiros/homora/compare/v0.11.0...v0.12.0) (2026-12-18)
+
+### Highlights
+
+- Monitor capacity and heartbeats, manage alerts, and track physical homelab inventory.
+- Customize dashboards with Theme Studio, use TV Mode, and connect a Beszel hub in read-only mode.
+- Use new phone and watch widgets, shortcuts, and offline history.
+
+### Upgrading
+
+Back up your Homora data before upgrading. This release includes database migrations and adds optional alert configuration settings to the Compose files. Review your deployment configuration and the project’s backup and restore guidance before updating.
+
+
+
+### 🚀 New features
+
+* add a durable alert center ([#495](https://github.com/JhonatanMedeiros/homora/issues/495)) ([6a4f7e8](https://github.com/JhonatanMedeiros/homora/commit/6a4f7e8b9181ac9b98e4ecc406601d8c260bf84c))
+* add a read-only Beszel integration ([#544](https://github.com/JhonatanMedeiros/homora/issues/544)) ([2969715](https://github.com/JhonatanMedeiros/homora/commit/2969715d69c0c478c840e79da073eb5b2207ca45))
+* add capacity monitoring ([#491](https://github.com/JhonatanMedeiros/homora/issues/491)) ([ce6ac02](https://github.com/JhonatanMedeiros/homora/commit/ce6ac02f071cd581dc4b56a218c8a42f3a6134b4))
+* add local tools that run in the browser ([#547](https://github.com/JhonatanMedeiros/homora/issues/547)) ([df6df7a](https://github.com/JhonatanMedeiros/homora/commit/df6df7af29c6cb12cd4f7fcc063bb95364af8b0b))
+* add native heartbeat monitoring ([#494](https://github.com/JhonatanMedeiros/homora/issues/494)) ([3550857](https://github.com/JhonatanMedeiros/homora/commit/35508572d28fbc9ac10b7b1298ca911c0237f981))
+* add six audit features for recovery, state, restore, alert rules and sharing ([#597](https://github.com/JhonatanMedeiros/homora/issues/597)) ([1a11728](https://github.com/JhonatanMedeiros/homora/commit/1a11728dfd0db1108e65be97bd3417412735f459))
+* add the physical homelab inventory ([#551](https://github.com/JhonatanMedeiros/homora/issues/551)) ([df3193d](https://github.com/JhonatanMedeiros/homora/commit/df3193d60a5e4a5da2d185ea5d2bf4291388c729))
+* animate the entrance into Homora ([#596](https://github.com/JhonatanMedeiros/homora/issues/596)) ([aebc0b3](https://github.com/JhonatanMedeiros/homora/commit/aebc0b3838132d5232ff1ea6b248dfc1f23e25e9))
+* **appearance:** add Theme Studio, themes, page looks, wallpapers, icons and dense layouts ([#552](https://github.com/JhonatanMedeiros/homora/issues/552)) ([b70fa1a](https://github.com/JhonatanMedeiros/homora/commit/b70fa1abf72864eaec0fb3b1fbe26f6702b45049))
+* **frontend:** add Lamplight motion system, transitions, and reduced-motion setting ([#587](https://github.com/JhonatanMedeiros/homora/issues/587)) ([74dc5eb](https://github.com/JhonatanMedeiros/homora/commit/74dc5eb7d390091b89c6a1ba9ac2f562b0d92d63))
+* **frontend:** improve mobile-first agent creation and detail dialogs ([#590](https://github.com/JhonatanMedeiros/homora/issues/590)) ([5de0a8a](https://github.com/JhonatanMedeiros/homora/commit/5de0a8a283aae4de2702699966da968b061632ad))
+* **frontend:** polish Host Map, TV Mode, and physical Inventory surfaces ([#586](https://github.com/JhonatanMedeiros/homora/issues/586)) ([8d19a57](https://github.com/JhonatanMedeiros/homora/commit/8d19a577102846065855a870e013aa87318d423a))
+* hold alerts when Homora loses connectivity ([#563](https://github.com/JhonatanMedeiros/homora/issues/563)) ([9230778](https://github.com/JhonatanMedeiros/homora/commit/9230778811d550242dc32a90f6a84900a69fd176))
+* **knowledge:** add operational memory, reusable runbooks and reviewed MCP proposals ([#542](https://github.com/JhonatanMedeiros/homora/issues/542)) ([157ec66](https://github.com/JhonatanMedeiros/homora/commit/157ec66de4e24083cf4ca89ba90ab89f2fd7ac6a))
+* **mcp:** add an optional compact tool surface ([#568](https://github.com/JhonatanMedeiros/homora/issues/568)) ([020c387](https://github.com/JhonatanMedeiros/homora/commit/020c387bf398ed0ae647924a3e6a04255b91cdc3))
+* **mcp:** expose and propose card links ([#588](https://github.com/JhonatanMedeiros/homora/issues/588)) ([c99826c](https://github.com/JhonatanMedeiros/homora/commit/c99826cfc111d64a795219130090754eaf95ccbb))
+* **mcp:** list only the tools a token's scopes allow ([#564](https://github.com/JhonatanMedeiros/homora/issues/564)) ([b7ebbf9](https://github.com/JhonatanMedeiros/homora/commit/b7ebbf9eccf9cc237a554523b724ce949c72abc2))
+* **mobile:** add configurable widgets, shortcuts, offline history and watch complications ([#565](https://github.com/JhonatanMedeiros/homora/issues/565)) ([ba89520](https://github.com/JhonatanMedeiros/homora/commit/ba8952098a285731fea5ac313bcc714afdb9f1e2))
+* **playground:** add static interactive playground with six simulated scenarios ([#543](https://github.com/JhonatanMedeiros/homora/issues/543)) ([de6093a](https://github.com/JhonatanMedeiros/homora/commit/de6093a8eb8f5605cf45efd025e42d54e1f16e17))
+* streamline home summaries, service filters and maintenance scheduling ([#500](https://github.com/JhonatanMedeiros/homora/issues/500)) ([7e6b532](https://github.com/JhonatanMedeiros/homora/commit/7e6b5321afffaed42e254f15c2504969d7430c08))
+* **tv:** add TV Mode with rotating dashboards, local profiles and incident alerts ([#546](https://github.com/JhonatanMedeiros/homora/issues/546)) ([6d4ba37](https://github.com/JhonatanMedeiros/homora/commit/6d4ba3763e62aa1708b914f2a53084b01288a2e3))
+* **ui:** add automatic search to FormSelect and bulk group picker ([#592](https://github.com/JhonatanMedeiros/homora/issues/592)) ([eeebef9](https://github.com/JhonatanMedeiros/homora/commit/eeebef9321fe598876ddb07b2aef97083821f588))
+* **ui:** add autonomy dial, undo preview, access map and location tree ([#578](https://github.com/JhonatanMedeiros/homora/issues/578)) ([3a8b060](https://github.com/JhonatanMedeiros/homora/commit/3a8b060989dfda9082f82f2f7086197157047560))
+* **ui:** add Away Summary, unified FilterMenu and Alert Center decision funnel ([#575](https://github.com/JhonatanMedeiros/homora/issues/575)) ([7367392](https://github.com/JhonatanMedeiros/homora/commit/7367392a03b4f7c858f41f27297963fe66feb77c))
+* **ui:** add bulk actions, saved filter presets, palette commands and ergonomics polish ([#585](https://github.com/JhonatanMedeiros/homora/issues/585)) ([83dfd25](https://github.com/JhonatanMedeiros/homora/commit/83dfd25da5a44853b43a335c5f8a8921b13498d1))
+* **ui:** add latency ranges, time rulers and a cause impact tree ([#576](https://github.com/JhonatanMedeiros/homora/issues/576)) ([8490999](https://github.com/JhonatanMedeiros/homora/commit/849099906b3481eb2f898251c0f3e8eed915c64d))
+* **ui:** add operational decision tables, timelines, breakdowns and inline diffs ([#582](https://github.com/JhonatanMedeiros/homora/issues/582)) ([76c4d16](https://github.com/JhonatanMedeiros/homora/commit/76c4d169c080dd9a3df6f78bb8a450f582bbc9ec))
+* **ui:** add right-click menus to service cards and group headings ([#598](https://github.com/JhonatanMedeiros/homora/issues/598)) ([d8c4d4a](https://github.com/JhonatanMedeiros/homora/commit/d8c4d4a48099f256b8f0686d11ce134e633e1862))
+* **ui:** personalize dashboard pages and compact monitoring widgets ([#594](https://github.com/JhonatanMedeiros/homora/issues/594)) ([0ae40e2](https://github.com/JhonatanMedeiros/homora/commit/0ae40e26fbfe4b728ef4622ed2d9e3ea9b43fdbb))
+* **ui:** unify navigation, page patterns and Lamplight visual hierarchy ([#569](https://github.com/JhonatanMedeiros/homora/issues/569)) ([251f147](https://github.com/JhonatanMedeiros/homora/commit/251f147d5acdb4d9dd51d26305e87bc9cdaef6d9))
+
+
+### 🩹 Bug fixes
+
+* **beszel:** accept the system ids a real hub returns ([#545](https://github.com/JhonatanMedeiros/homora/issues/545)) ([e646930](https://github.com/JhonatanMedeiros/homora/commit/e646930972d5ac1014ead9088b1cec26d879a799))
+* **beszel:** include the stale flag the widget source requires ([#548](https://github.com/JhonatanMedeiros/homora/issues/548)) ([adf4664](https://github.com/JhonatanMedeiros/homora/commit/adf466497d08be97a6793a38403c629df1f043a3))
+* close the December audit findings on import, monitoring, alerts and device status ([#593](https://github.com/JhonatanMedeiros/homora/issues/593)) ([923e23e](https://github.com/JhonatanMedeiros/homora/commit/923e23e082e60ade15105dc1ee8de6044112fcfb))
+* close the review findings on sharing, rehearsal, alert rules and migration ([#599](https://github.com/JhonatanMedeiros/homora/issues/599)) ([36970dc](https://github.com/JhonatanMedeiros/homora/commit/36970dc1408a4473f4d1df414922abf49c2b4e65))
+* **energy:** exclude retired periods from estimates after restoration ([#570](https://github.com/JhonatanMedeiros/homora/issues/570)) ([c98604b](https://github.com/JhonatanMedeiros/homora/commit/c98604b5d5340eedda28f5ddc8bbff0a7aedb107))
+* **frontend:** center the command palette search in the header ([#591](https://github.com/JhonatanMedeiros/homora/issues/591)) ([51656a5](https://github.com/JhonatanMedeiros/homora/commit/51656a5ff47c598ae0662821b643a80c2eafbbc4))
+* **frontend:** resolve mobile layout, touch targets, tab scroll, and palette key warning ([#589](https://github.com/JhonatanMedeiros/homora/issues/589)) ([bf9b98f](https://github.com/JhonatanMedeiros/homora/commit/bf9b98ffc71117366eb62c623bffaea20e9b5256))
+* restrict forwarded address trust to configured proxies ([#562](https://github.com/JhonatanMedeiros/homora/issues/562)) ([30a49e6](https://github.com/JhonatanMedeiros/homora/commit/30a49e60b028fa0741faf1aa5801c88cc375b7e2))
+* **ui:** polish Alert Center tabs, Services card readability and Home Summary layout ([#573](https://github.com/JhonatanMedeiros/homora/issues/573)) ([c6c9c75](https://github.com/JhonatanMedeiros/homora/commit/c6c9c75d330112999b8cf260dc0672042c1b0f96))
+* **ui:** remove duplicate Home header tabs and move Maintenance under Monitoring ([#571](https://github.com/JhonatanMedeiros/homora/issues/571)) ([9ea1474](https://github.com/JhonatanMedeiros/homora/commit/9ea14746895bb2c009f85cc1b5b554fe173f6897))
+* **ui:** use shared shadcn controls across the frontend ([#574](https://github.com/JhonatanMedeiros/homora/issues/574)) ([de0c3cb](https://github.com/JhonatanMedeiros/homora/commit/de0c3cbe40a035f0475cadfd3bcb5d23ee9a6e99))
+
+
+### ⏱️ Performance
+
+* speed up loading and interaction of the web interface ([#493](https://github.com/JhonatanMedeiros/homora/issues/493)) ([7022321](https://github.com/JhonatanMedeiros/homora/commit/7022321e2e5a141b1064545109ab42deae60381d))
+* tune SQLite durability and maintenance, and prune monitoring history in batches ([#584](https://github.com/JhonatanMedeiros/homora/issues/584)) ([fe0558c](https://github.com/JhonatanMedeiros/homora/commit/fe0558c2a2249f3b834167f4539d2f99599ff4aa))
+
+
+### 🧩 Dependencies
+
+* bump googleapis/release-please-action from 5.0.0 to 5.0.1 ([#496](https://github.com/JhonatanMedeiros/homora/issues/496)) ([04e3a19](https://github.com/JhonatanMedeiros/homora/commit/04e3a1999b132767aa9d6b7fbe593ff5a6de7644))
+* bump googleapis/release-please-action from 5.0.1 to 5.0.2 ([#559](https://github.com/JhonatanMedeiros/homora/issues/559)) ([580c60b](https://github.com/JhonatanMedeiros/homora/commit/580c60bcdf0d6074387f47a597922d2e50be43c0))
+* bump gradle-wrapper from 9.9.3 to 9.9.4 in /clients/wear ([#560](https://github.com/JhonatanMedeiros/homora/issues/560)) ([4c59ecd](https://github.com/JhonatanMedeiros/homora/commit/4c59ecdd9a4b4ab5ff9d93a20cd92ab5ae38b0fe))
+* bump minimatch from 11.0.9 to 11.0.13 ([#549](https://github.com/JhonatanMedeiros/homora/issues/549)) ([2c90562](https://github.com/JhonatanMedeiros/homora/commit/2c9056294317982a4467a52d1a99c4920ac4b750))
+* bump node from `f3690d9` to `115c028` ([#558](https://github.com/JhonatanMedeiros/homora/issues/558)) ([7c39aa2](https://github.com/JhonatanMedeiros/homora/commit/7c39aa2cc97d4132c608267e0d8d84b0523436db))
+* bump the minor-and-patch group across 1 directory with 26 updates ([#550](https://github.com/JhonatanMedeiros/homora/issues/550)) ([ea2fd41](https://github.com/JhonatanMedeiros/homora/commit/ea2fd41774eab0886cfd27510c9d8e62f0862f2f))
+* bump the minor-and-patch group with 7 updates ([#561](https://github.com/JhonatanMedeiros/homora/issues/561)) ([d941037](https://github.com/JhonatanMedeiros/homora/commit/d9410374727e468c8297539d9276c5bccbe96f8c))
+* ignore @simplewebauthn/browser 14 until better-auth supports it ([#557](https://github.com/JhonatanMedeiros/homora/issues/557)) ([cf2d4dd](https://github.com/JhonatanMedeiros/homora/commit/cf2d4dddfc41f9d6f11bfe8ce8ef2dada052d308))
+* update and manage agent skills ([#583](https://github.com/JhonatanMedeiros/homora/issues/583)) ([8517a23](https://github.com/JhonatanMedeiros/homora/commit/8517a23a15e70fa7d885e12738649927c6241e55))
+* update workspace, Expo SDK 58 and Android Gradle dependencies ([#600](https://github.com/JhonatanMedeiros/homora/issues/600)) ([a9e092c](https://github.com/JhonatanMedeiros/homora/commit/a9e092c57142f616e2517578be86c01a444b339c))
+
+
+### 📝 Documentation
+
+* record the December 2026 audit and the device list limit ([#595](https://github.com/JhonatanMedeiros/homora/issues/595)) ([65295e6](https://github.com/JhonatanMedeiros/homora/commit/65295e652990e41b2b7a3ccc6b5d49966dba9d6f))
+* renumber the connectivity references ADR to 0059 ([#566](https://github.com/JhonatanMedeiros/homora/issues/566)) ([a782a07](https://github.com/JhonatanMedeiros/homora/commit/a782a0761961a78d69787a34716db740e0b5fb5d))
+* renumber the native home-screen surfaces ADR to 0060 ([#567](https://github.com/JhonatanMedeiros/homora/issues/567)) ([63c1590](https://github.com/JhonatanMedeiros/homora/commit/63c1590162767225f887b6e9c059b5198fab925a))
+
+
+### 🧰 Improvements
+
+* split large modules into subfolders and guard their size, entry points and import cycles ([#577](https://github.com/JhonatanMedeiros/homora/issues/577)) ([c538fa4](https://github.com/JhonatanMedeiros/homora/commit/c538fa4d2aa6a88fe6f647bc4124cefba157eb3a))
+
 ## [0.11.0](https://github.com/JhonatanMedeiros/homora/compare/v0.10.0...v0.11.0) (2026-12-08)
 
 Version 0.11.0 adds migration 0061 for agent auto-approval settings and proposal links. Back up your Homora data before upgrading.
