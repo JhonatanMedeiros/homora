@@ -3,10 +3,10 @@
 Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
 [ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a pnpm workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
 
-| Folder    | App                                               | Stack                                                                                            |
-| --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, three local Kotlin modules (`home-screen`, `qr-scanner`, `wear-sync`) |
-| `wear/`   | Watch app, tile, complications                    | Kotlin, Compose for Wear OS                                                                      |
+| Folder    | App                                               | Stack                                                                                                            |
+| --------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `mobile/` | Phone, widgets, sends the connection to the watch | Expo SDK 58, React Native, four local Kotlin modules (`home-screen`, `qr-scanner`, `wear-sync`, `apk-installer`) |
+| `wear/`   | Watch app, tile, complications                    | Kotlin, Compose for Wear OS                                                                                      |
 
 CI tests and builds both apps when a pull request touches this folder, shared design tokens, or root workspace configuration. Releases attach signed APKs; see the
 [release guide](../docs/maintainers/releases.md#phone-and-watch-apps). The steps below build them yourself.
@@ -61,6 +61,14 @@ cd clients/mobile/android
 ```
 
 The provider class names are what placed widgets are bound to: keep them.
+
+The in-app update installer is `mobile/modules/apk-installer`. Its path and digest checks have no Android types and
+run on the JVM, after the same prebuild:
+
+```sh
+cd clients/mobile/android
+./gradlew :apk-installer:testDebugUnitTest
+```
 
 ## Watch
 

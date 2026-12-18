@@ -38,15 +38,25 @@ Uma [release](https://github.com/JhonatanMedeiros/homora/releases) pode incluir 
 - **Relógio:** ative a depuração sem fio no relógio e instale o arquivo do relógio a partir de um computador com
   `adb install -r homora-watch-<versão>.apk`.
 
-Para atualizar, instale o arquivo novo por cima do app atual; a conexão é mantida. Uma ferramenta que acompanha releases
-do GitHub, como o Obtainium, pode avisar de versões novas. O Android recusa uma atualização assinada com outra chave: se
-você instalou uma compilação própria, desinstale-a uma vez, do celular e do relógio, e conecte de novo.
+Para atualizar o celular, abra o Homora e use **Baixar e atualizar** no aviso, ou instale o arquivo novo por cima do
+app atual. A conexão é mantida. Uma ferramenta que acompanha releases do GitHub, como o Obtainium, também pode instalar
+versões novas. O relógio continua sendo atualizado a partir de um computador, com `adb install -r`.
+
+O Android confere se o arquivo novo está assinado com a mesma chave do app já instalado e recusa um arquivo assinado
+com outra chave. O app não substitui essa conferência. Se você instalou uma compilação própria, ela está assinada com
+a sua chave, não com a do projeto, então nem a atualização dentro do app nem o arquivo da release instalam por cima:
+desinstale uma vez, do celular e do relógio, e conecte de novo.
 
 Uma vez por dia, enquanto aberto, o app de celular de uma release pergunta ao GitHub qual é a release mais recente.
-Quando há uma mais nova com o arquivo do celular, um aviso em **Serviços** e em **Ajustes › Sobre** leva à página dela;
-**Dispensar** o esconde em **Serviços** até a próxima versão. O app não baixa nem instala nada. A consulta não envia
-nada sobre o seu servidor ou serviços, mas o GitHub vê o endereço de rede do celular, como em qualquer visita.
-Compilações próprias não consultam, nem o app do relógio.
+Quando há uma mais nova com o arquivo do celular, um aviso em **Serviços** e em **Ajustes › Sobre** oferece **Baixar e
+atualizar**. **Dispensar** o esconde em **Serviços** até a próxima versão. **Ver a release** abre a página da release,
+que também é o caminho para instalar o arquivo você mesmo.
+
+O arquivo fica só no cache privado do app. Quando a release traz um resumo SHA-256, o app confere o arquivo antes de
+abrir o instalador do Android e apaga o arquivo se o resumo não bater. O Android então pede que você confirme a
+instalação. Na primeira vez, ele pode recusar até você permitir **Instalar apps desconhecidos** para o Homora; o aviso
+abre esse ajuste. A consulta não envia nada sobre o seu servidor ou serviços, mas o GitHub vê o endereço de rede do
+celular, como em qualquer visita. Compilações próprias não consultam, nem o app do relógio.
 
 ## Conectar
 
