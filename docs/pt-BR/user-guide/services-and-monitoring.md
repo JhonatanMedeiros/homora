@@ -167,7 +167,7 @@ do provedor ou uma mudança que demorou mais que o previsto.
 - Os apps de celular e relógio ainda não mostram incidentes relatados.
 - Incidentes relatados não têm investigação, porque nada foi medido.
 
-Também é possível registrar onde um serviço roda e suas dependências, para visualizá-las nas telas de host e mapa. Um serviço que não roda em nenhum guest (nuvem, VPN) pode ser marcado como **externo** no mapa; ele sai das sugestões e aparece em **Externos**. Vínculos de host, a marca de externo e dependências não vão na exportação e importação. Veja [dashboard](dashboard.md) e [alertas](notifications-and-status-page.md).
+Também é possível registrar onde um serviço roda e suas dependências, para visualizá-las nas telas de host e mapa. As sugestões de host usam o endereço da URL principal e o de cada link extra do cartão; a evidência diz qual endereço casou. Um nome parecido não basta. Um serviço que não roda em nenhum guest (nuvem, VPN) pode ser marcado como **externo** no mapa; ele sai das sugestões e aparece em **Externos**. Vínculos de host, a marca de externo e dependências não vão na exportação e importação. Veja [dashboard](dashboard.md) e [alertas](notifications-and-status-page.md).
 
 [Leia a referência completa de serviços e monitoramento em inglês](/user-guide/services-and-monitoring).
 

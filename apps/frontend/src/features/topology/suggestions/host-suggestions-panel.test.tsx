@@ -22,8 +22,8 @@ const candidate = (vmid: number, strength: 'strong' | 'medium') => ({
   evidence:
     strength === 'strong'
       ? [
-          { kind: 'config-address', address: '10.0.0.7' },
-          { kind: 'guest-agent', address: '10.0.0.7' },
+          { kind: 'config-address', address: '10.0.0.7', origin: { kind: 'link', label: 'LAN' } },
+          { kind: 'guest-agent', address: '10.0.0.7', origin: { kind: 'url' } },
         ]
       : [{ kind: 'config-address', address: '10.0.0.8' }],
   ambiguous: false,
@@ -87,7 +87,13 @@ it('shows strength with text and the evidence, and only offers manual linking wi
   const { onChooseManually } = setup();
   expect(await screen.findByText('Strong')).toBeTruthy();
   expect(screen.getByText('Medium')).toBeTruthy();
-  expect(screen.getByText(/Address 10.0.0.7 is set in the guest configuration/)).toBeTruthy();
+  expect(
+    screen.getByText('Address 10.0.0.7 from the link “LAN” is set in the guest configuration'),
+  ).toBeTruthy();
+  expect(
+    screen.getByText('Address 10.0.0.7 from the primary URL is reported by the guest agent'),
+  ).toBeTruthy();
+  expect(screen.getByText('Address 10.0.0.8 is set in the guest configuration')).toBeTruthy();
   expect(screen.getByText('Not enough evidence')).toBeTruthy();
   // Nothing is written just by opening the panel.
   expect(calls).toEqual([]);

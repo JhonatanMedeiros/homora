@@ -65,9 +65,13 @@ export type FailureDetails = {
   lastSuccess: { observedAt: number; latencyMs: number | null } | null;
 };
 
+/** Primary URL, or the extra link whose address matched a guest. */
+export type SuggestionEvidenceOrigin = { kind: 'url' } | { kind: 'link'; label: string };
 export type SuggestionEvidence = {
   kind: 'config-address' | 'guest-agent' | 'docker-source';
   address?: string;
+  /** Absent for `docker-source`, which is not an address match. */
+  origin?: SuggestionEvidenceOrigin;
 };
 export type SuggestionCandidate = {
   host: HostLink;

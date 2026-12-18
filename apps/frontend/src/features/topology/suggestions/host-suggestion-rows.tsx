@@ -3,16 +3,13 @@ import { CircleCheck, CircleHelp } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Checkbox } from '@homora/ui/checkbox';
-import type {
-  CardSuggestion,
-  SuggestionCandidate,
-  SuggestionEvidence,
-  SuggestionDecision,
+import {
+  evidenceText,
+  type CardSuggestion,
+  type SuggestionCandidate,
+  type SuggestionDecision,
 } from '@/features/topology/suggestions/host-suggestion-model';
 import { t } from '@/i18n/index';
-
-const evidenceText = (item: SuggestionEvidence) =>
-  t(`hosts.evidence.${item.kind}`, { address: item.address ?? '' });
 
 export function HostSuggestionCandidateRow({
   item,

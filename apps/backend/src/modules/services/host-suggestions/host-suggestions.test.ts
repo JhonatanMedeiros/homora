@@ -17,7 +17,13 @@ import {
   configAddresses,
   usableAddress,
 } from '@homora/integrations/proxmox/inventory';
-import { cardAddresses, rankSuggestions, type GuestFacts } from './host-suggestions.js';
+import {
+  cardAddresses,
+  describeEvidence,
+  rankSuggestions,
+  type AddressOrigin,
+  type GuestFacts,
+} from './host-suggestions.js';
 import { getAuthorizedResponse } from '../../../core/network/index.js';
 
 vi.mock('../../../core/network/network-request.js', () => ({
@@ -37,6 +43,16 @@ const guest = (vmid: number, patch: Partial<GuestFacts> = {}): GuestFacts => ({
   config: [],
   agent: [],
   ...patch,
+});
+const primaryOrigin: AddressOrigin = { kind: 'url' };
+const address = (value: string, origin: AddressOrigin = primaryOrigin) => ({
+  address: value,
+  origin,
+});
+const link = (url: string, name = ''): { url: string; name: string; type: null } => ({
+  url,
+  name,
+  type: null,
 });
 
 it('parses static addresses and guest-agent addresses, ignoring dhcp, loopback and link-local', () => {
@@ -68,9 +84,9 @@ it('parses static addresses and guest-agent addresses, ignoring dhcp, loopback a
 
 it('ranks by independent signals: strong, medium, none, never by name', () => {
   const cards = [
-    { id: 1, addresses: ['10.0.0.7'] },
-    { id: 2, addresses: ['10.0.0.8'] },
-    { id: 3, addresses: ['10.0.0.9'] },
+    { id: 1, addresses: [address('10.0.0.7')] },
+    { id: 2, addresses: [address('10.0.0.8')] },
+    { id: 3, addresses: [address('10.0.0.9')] },
     { id: 4, addresses: [] },
   ];
   const guests = [
@@ -92,12 +108,12 @@ it('ranks by independent signals: strong, medium, none, never by name', () => {
 
 it('counts a Docker association as a separate signal and flags conflicting evidence', () => {
   const [docker] = rankSuggestions(
-    [{ id: 1, addresses: ['10.0.0.7'] }],
+    [{ id: 1, addresses: [address('10.0.0.7')] }],
     [guest(100, { config: ['10.0.0.7'], dockerServiceIds: [1] })],
   );
   expect(docker.candidates[0].strength).toBe('strong');
   const [tie] = rankSuggestions(
-    [{ id: 1, addresses: ['10.0.0.7'] }],
+    [{ id: 1, addresses: [address('10.0.0.7')] }],
     [
       guest(100, { config: ['10.0.0.7'], agent: ['10.0.0.7'] }),
       guest(101, { config: ['10.0.0.7'], agent: ['10.0.0.7'] }),
@@ -108,7 +124,7 @@ it('counts a Docker association as a separate signal and flags conflicting evide
     ['medium', true],
   ]);
   const [wins] = rankSuggestions(
-    [{ id: 1, addresses: ['10.0.0.7'] }],
+    [{ id: 1, addresses: [address('10.0.0.7')] }],
     [
       guest(100, { config: ['10.0.0.7'], agent: ['10.0.0.7'] }),
       guest(101, { config: ['10.0.0.7'] }),
@@ -120,8 +136,8 @@ it('counts a Docker association as a separate signal and flags conflicting evide
 it('does not suggest a dismissed guest for that card only', () => {
   const guests = [guest(100, { config: ['10.0.0.7'] })];
   const cards = [
-    { id: 1, addresses: ['10.0.0.7'] },
-    { id: 2, addresses: ['10.0.0.7'] },
+    { id: 1, addresses: [address('10.0.0.7')] },
+    { id: 2, addresses: [address('10.0.0.7')] },
   ];
   const [one, two] = rankSuggestions(cards, guests, new Set(['1:1:lxc:100']));
   expect(one.candidates).toEqual([]);
@@ -133,7 +149,7 @@ it('uses the outbound policy for hostnames and treats a block as no signal', asy
   // IP literal: no lookup at all.
   expect(
     await cardAddresses({ url: 'http://10.0.0.7:8080/', allowPrivate: false }, resolver),
-  ).toEqual(['10.0.0.7']);
+  ).toEqual([address('10.0.0.7')]);
   expect(resolver).not.toHaveBeenCalled();
   // Hostname resolving to a private address without authorization: policy blocks, no signal.
   expect(await cardAddresses({ url: 'http://pihole.lan/', allowPrivate: false }, resolver)).toEqual(
@@ -141,7 +157,7 @@ it('uses the outbound policy for hostnames and treats a block as no signal', asy
   );
   // Authorized by the card itself: the address becomes a signal.
   expect(await cardAddresses({ url: 'http://pihole.lan/', allowPrivate: true }, resolver)).toEqual([
-    '192.168.1.5',
+    address('192.168.1.5'),
   ]);
   // Failed lookup: absent, no error.
   const failing = vi.fn<Lookup>(async () => {
@@ -149,6 +165,127 @@ it('uses the outbound policy for hostnames and treats a block as no signal', asy
   });
   expect(await cardAddresses({ url: 'http://gone.lan/', allowPrivate: true }, failing)).toEqual([]);
   expect(await cardAddresses({ url: 'not a url', allowPrivate: true }, resolver)).toEqual([]);
+});
+
+it('uses a private link when the public URL does not match, and keeps one copy of a repeated address', async () => {
+  const resolver = vi.fn<Lookup>(async (hostname) => [
+    { address: hostname === 'app.example' ? '8.8.8.8' : '10.0.0.7', family: 4 },
+  ]);
+  const card = {
+    url: 'https://app.example/',
+    allowPrivate: false,
+    links: [link('http://10.0.0.7:8080/', 'LAN'), link('not a url'), link('/relative')],
+  };
+  // Literal private IP on a link is a signal even without allowPrivate. The public name is not.
+  expect(await cardAddresses(card, resolver)).toEqual([
+    address('8.8.8.8'),
+    address('10.0.0.7', { kind: 'link', label: 'LAN' }),
+  ]);
+  const [matched] = rankSuggestions(
+    [{ id: 1, addresses: await cardAddresses(card, resolver) }],
+    [guest(101, { config: ['10.0.0.7'] })],
+  );
+  expect(matched.candidates[0]).toMatchObject({
+    strength: 'medium',
+    host: { vmid: 101 },
+    evidence: [
+      { kind: 'config-address', address: '10.0.0.7', origin: { kind: 'link', label: 'LAN' } },
+    ],
+  });
+  expect(describeEvidence(matched.candidates[0].evidence[0])).toBe(
+    'The service address 10.0.0.7 from the link "LAN" is configured on the guest.',
+  );
+
+  // The same address on the URL and a link counts once, and the primary URL is the origin.
+  expect(
+    await cardAddresses(
+      {
+        url: 'http://10.0.0.7/',
+        allowPrivate: false,
+        links: [link('http://10.0.0.7:9090/', 'LAN')],
+      },
+      resolver,
+    ),
+  ).toEqual([address('10.0.0.7')]);
+
+  // A private hostname on a link stays blocked unless the card allows private networks.
+  const named = vi.fn<Lookup>(async (hostname) => [
+    { address: hostname === 'app.example' ? '8.8.8.8' : '10.0.0.7', family: 4 },
+  ]);
+  expect(
+    await cardAddresses(
+      {
+        url: 'https://app.example/',
+        allowPrivate: false,
+        links: [link('http://lan.example/', 'LAN')],
+      },
+      named,
+    ),
+  ).toEqual([address('8.8.8.8')]);
+  expect(
+    await cardAddresses(
+      {
+        url: 'https://app.example/',
+        allowPrivate: true,
+        links: [link('http://lan.example/', 'LAN')],
+      },
+      named,
+    ),
+  ).toEqual([address('8.8.8.8'), address('10.0.0.7', { kind: 'link', label: 'LAN' })]);
+});
+
+it('ignores links past the cap, shares a lookup, and flags two different link addresses as a tie', async () => {
+  const resolver = vi.fn<Lookup>(async () => [{ address: '8.8.8.8', family: 4 }]);
+  const extra = Array.from({ length: 10 }, (_, index) =>
+    link(`http://10.1.0.${index}/`, `n${index}`),
+  );
+  expect(
+    await cardAddresses(
+      {
+        url: 'https://app.example/',
+        allowPrivate: false,
+        links: [...extra, link('http://10.0.0.7/', 'overflow')],
+      },
+      resolver,
+    ),
+  ).toEqual([
+    address('8.8.8.8'),
+    ...extra.map((item) => address(new URL(item.url).hostname, { kind: 'link', label: item.name })),
+  ]);
+  expect(resolver).toHaveBeenCalledTimes(1);
+
+  const cache = new Map<string, Promise<string | null>>();
+  await cardAddresses(
+    {
+      url: 'https://app.example/',
+      allowPrivate: true,
+      links: [link('https://app.example/admin', 'Admin')],
+    },
+    resolver,
+    cache,
+  );
+  await cardAddresses({ url: 'https://app.example/other', allowPrivate: true }, resolver, cache);
+  expect(resolver).toHaveBeenCalledTimes(2);
+
+  const [tie] = rankSuggestions(
+    [
+      {
+        id: 1,
+        addresses: [
+          address('10.0.0.7', { kind: 'link', label: 'LAN' }),
+          address('10.0.0.8', { kind: 'link', label: 'Admin' }),
+        ],
+      },
+    ],
+    [guest(100, { config: ['10.0.0.7'] }), guest(101, { config: ['10.0.0.8'] })],
+  );
+  expect(tie.candidates.map((item) => [item.host.vmid, item.ambiguous, item.strength])).toEqual([
+    [100, true, 'medium'],
+    [101, true, 'medium'],
+  ]);
+  expect(describeEvidence({ kind: 'docker-source' })).toBe(
+    'A Docker discovery source tied to this guest reports a matching container.',
+  );
 });
 
 const resources = [
@@ -203,6 +340,15 @@ it('suggests, dismisses, undoes and accepts through the API with a session only'
     const nas = await make('NAS', 'http://10.0.0.9:5000/');
     const orphan = await make('Orphan', 'http://10.9.9.9/');
     const byName = await make('dns', 'http://10.8.8.8/');
+    const published = (
+      await send('POST', '/api/services', {
+        name: 'App',
+        url: 'https://1.2.3.4/',
+        category: 'Home',
+        allowPrivate: false,
+        links: [{ name: 'LAN', url: 'http://10.0.0.7:8080/' }],
+      })
+    ).json().id as number;
 
     mockProxmox(true);
     expect((await app.inject({ method: 'GET', url: '/api/host-suggestions' })).statusCode).toBe(
@@ -214,6 +360,14 @@ it('suggests, dismisses, undoes and accepts through the API with a session only'
       first.suggestions.find((item: { serviceId: number }) => item.serviceId === id);
     expect(forCard(dns).candidates[0]).toMatchObject({ strength: 'medium', host: { vmid: 101 } });
     expect(forCard(nas).candidates[0]).toMatchObject({ strength: 'strong', host: { vmid: 100 } });
+    // A public primary URL does not match; the private address on a link does, and says which link.
+    expect(forCard(published).candidates[0]).toMatchObject({
+      strength: 'medium',
+      host: { vmid: 101 },
+      evidence: [
+        { kind: 'config-address', address: '10.0.0.7', origin: { kind: 'link', label: 'LAN' } },
+      ],
+    });
     // A card named like a guest, or with no matching address, only offers manual linking.
     expect(forCard(orphan).candidates).toEqual([]);
     expect(forCard(byName).candidates).toEqual([]);
@@ -334,6 +488,7 @@ it('lets an agent propose a link only with scopes and server-computed evidence, 
     );
     expect(listed.suggestions).toHaveLength(1);
     expect(listed.suggestions[0].candidates[0].evidence[0]).toContain('10.0.0.7');
+    expect(listed.suggestions[0].candidates[0].evidence[0]).toContain('primary URL');
     const input = {
       serviceId: card.id,
       connectionId: connection.id,

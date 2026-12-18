@@ -2,7 +2,14 @@ import { isIP } from 'node:net';
 import { noopLog, type Log } from '../../../core/logger.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { hostSuggestionDismissals, syncDatabase } from '@homora/db';
-import type { HostLink, Service } from '@homora/shared';
+import type { SuggestionEvidence, SuggestionEvidenceOrigin } from '@homora/contracts';
+import {
+  SERVICE_LINKS_MAX,
+  linkLabel,
+  type HostLink,
+  type Service,
+  type ServiceLink,
+} from '@homora/shared';
 import {
   hasInventoryDomain,
   type HostGuestAddresses,
@@ -13,7 +20,9 @@ import { authorizeDestination } from '../../../core/network/index.js';
 
 /** Independent kinds of evidence. A name match is deliberately not one of them. */
 export type EvidenceKind = 'config-address' | 'guest-agent' | 'docker-source';
-export type Evidence = { kind: EvidenceKind; address?: string };
+/** Where a matched address was read: the card URL, or one extra link. */
+export type AddressOrigin = SuggestionEvidenceOrigin;
+export type Evidence = SuggestionEvidence;
 export type Strength = 'strong' | 'medium';
 
 export type GuestFacts = {
@@ -53,7 +62,10 @@ const key = (host: { connectionId: number; vmid: number; type: string }) =>
  * Strong is reduced to Medium), because conflicting evidence must not look conclusive.
  */
 export function rankSuggestions(
-  cards: readonly { id: number; addresses: readonly string[] }[],
+  cards: readonly {
+    id: number;
+    addresses: readonly { address: string; origin: AddressOrigin }[];
+  }[],
   guests: readonly GuestFacts[],
   dismissed: ReadonlySet<string> = new Set(),
 ): CardSuggestion[] {
@@ -68,10 +80,12 @@ export function rankSuggestions(
       };
       if (dismissed.has(`${card.id}:${key(host)}`)) continue;
       const evidence: Evidence[] = [];
-      const config = card.addresses.find((address) => guest.config.includes(address));
-      if (config) evidence.push({ kind: 'config-address', address: config });
-      const agent = card.addresses.find((address) => guest.agent.includes(address));
-      if (agent) evidence.push({ kind: 'guest-agent', address: agent });
+      const config = card.addresses.find((item) => guest.config.includes(item.address));
+      if (config)
+        evidence.push({ kind: 'config-address', address: config.address, origin: config.origin });
+      const agent = card.addresses.find((item) => guest.agent.includes(item.address));
+      if (agent)
+        evidence.push({ kind: 'guest-agent', address: agent.address, origin: agent.origin });
       if (guest.dockerServiceIds?.includes(card.id)) evidence.push({ kind: 'docker-source' });
       if (evidence.length === 0) continue;
       candidates.push({
@@ -96,11 +110,18 @@ export function rankSuggestions(
 }
 
 /** Plain English for proposals, which are read by people and agents without the web locale. */
+function originPhrase(origin: AddressOrigin | undefined): string {
+  if (origin?.kind === 'url') return ' from the primary URL';
+  if (origin?.kind === 'link') return ` from the link "${origin.label}"`;
+  return '';
+}
+
 export function describeEvidence(evidence: Evidence): string {
+  const where = originPhrase(evidence.origin);
   if (evidence.kind === 'config-address')
-    return `The service address ${evidence.address} is configured on the guest.`;
+    return `The service address ${evidence.address}${where} is configured on the guest.`;
   if (evidence.kind === 'guest-agent')
-    return `The service address ${evidence.address} is reported by the guest agent.`;
+    return `The service address ${evidence.address}${where} is reported by the guest agent.`;
   return 'A Docker discovery source tied to this guest reports a matching container.';
 }
 
@@ -111,42 +132,114 @@ type Connections = {
   addressData(id: number, guests: readonly unknown[]): Promise<unknown>;
 };
 
-/**
- * Resolves the addresses a card URL points to. An IP literal needs no lookup. A hostname is
- * resolved only through the shared outbound policy (the card's own private-network
- * authorization applies); when the policy blocks or the lookup fails there is simply no signal.
- */
-export async function cardAddresses(
-  service: Pick<Service, 'url' | 'allowPrivate'>,
-  resolver?: Resolver,
-): Promise<string[]> {
+type CardSource = Pick<Service, 'url' | 'allowPrivate'> & {
+  links?: readonly Pick<ServiceLink, 'name' | 'url' | 'type'>[] | null;
+};
+type ResolvedAddress = { address: string; origin: AddressOrigin };
+/** Keeps a link label inside the suggestion contract. */
+const LINK_LABEL_MAX = 300;
+
+function parsedHost(value: string): { url: URL; host: string } | null {
   let url: URL;
   try {
-    url = new URL(service.url);
+    url = new URL(value);
   } catch {
-    // An unparseable card URL has no address to match; it simply gets no suggestion.
-    return [];
+    return null;
   }
   const host = url.hostname.replaceAll(/^\[|\]$/g, '').toLowerCase();
-  if (isIP(host)) return [host];
-  try {
-    const { address } = await authorizeDestination(
-      url.href,
-      { origins: [url.origin], allowPrivate: service.allowPrivate === true },
-      resolver,
-    );
-    return [address.address.toLowerCase()];
-  } catch {
-    // Documented above: a blocked or failed lookup means no signal, not an error.
-    return [];
-  }
+  return host ? { url, host } : null;
+}
+
+/**
+ * Resolves one hostname through the outbound policy and remembers the result for this call.
+ * The cache key includes `allowPrivate` because the same name can be allowed on one card and
+ * blocked on another.
+ */
+function lookupAddress(
+  url: URL,
+  host: string,
+  allowPrivate: boolean,
+  resolver: Resolver | undefined,
+  cache: Map<string, Promise<string | null>>,
+): Promise<string | null> {
+  const cacheKey = `${allowPrivate ? '1' : '0'}:${host}`;
+  const cached = cache.get(cacheKey);
+  if (cached) return cached;
+  const pending = authorizeDestination(url.href, { origins: [url.origin], allowPrivate }, resolver)
+    .then((result) => result.address.address.toLowerCase())
+    .catch(() => null);
+  cache.set(cacheKey, pending);
+  return pending;
+}
+
+/**
+ * An IP literal is used as written and does not consult `allowPrivate`. A hostname is resolved
+ * only through the shared outbound policy; a block or a failed lookup is no signal, never an error.
+ */
+async function readAddress(
+  value: string,
+  allowPrivate: boolean,
+  resolver: Resolver | undefined,
+  cache: Map<string, Promise<string | null>>,
+): Promise<string | null> {
+  const parsed = parsedHost(value);
+  if (!parsed) return null;
+  if (isIP(parsed.host)) return parsed.host;
+  return lookupAddress(parsed.url, parsed.host, allowPrivate, resolver, cache);
+}
+
+/**
+ * Addresses of the primary URL and of each extra link, deduplicated. The primary URL wins when
+ * both name the same address. A bad link is skipped; the other addresses still count. At most
+ * `SERVICE_LINKS_MAX` links are read. Pass one cache into every card of a single listing so a
+ * repeated hostname is resolved once.
+ */
+export async function cardAddresses(
+  service: CardSource,
+  resolver?: Resolver,
+  cache: Map<string, Promise<string | null>> = new Map(),
+): Promise<ResolvedAddress[]> {
+  const allowPrivate = service.allowPrivate === true;
+  const links = Array.isArray(service.links) ? service.links.slice(0, SERVICE_LINKS_MAX) : [];
+  // Start every lookup before awaiting, so a repeated hostname shares one resolution.
+  const [primary, fromLinks] = await Promise.all([
+    readAddress(service.url, allowPrivate, resolver, cache),
+    Promise.all(
+      links.map(async (link) => {
+        try {
+          const label = linkLabel(link).trim().slice(0, LINK_LABEL_MAX);
+          const address = await readAddress(link.url, allowPrivate, resolver, cache);
+          return address
+            ? { address, origin: { kind: 'link' as const, label: label || 'link' } }
+            : null;
+        } catch {
+          // An old or malformed link is ignored. The card's other addresses still count.
+          return null;
+        }
+      }),
+    ),
+  ]);
+  const found: ResolvedAddress[] = [];
+  const seen = new Set<string>();
+  const remember = (item: ResolvedAddress | null) => {
+    if (!item || seen.has(item.address)) return;
+    seen.add(item.address);
+    found.push(item);
+  };
+  // The primary URL is recorded first, so it wins when a link repeats its address.
+  if (primary) remember({ address: primary, origin: { kind: 'url' } });
+  for (const item of fromLinks) remember(item);
+  return found;
 }
 
 /** Orchestrates inventory, addresses, dismissals and the pure ranking. Read-only toward external systems. */
 export function createHostSuggestions(options: {
   sqlite: DatabaseSync;
   connections: Connections;
-  listServices: () => Pick<Service, 'id' | 'url' | 'allowPrivate' | 'name' | 'hostExternal'>[];
+  listServices: () => Pick<
+    Service,
+    'id' | 'url' | 'allowPrivate' | 'name' | 'hostExternal' | 'links'
+  >[];
   listHosts: () => Map<number, HostLink>;
   resolver?: Resolver;
   log?: Log;
@@ -216,10 +309,11 @@ export function createHostSuggestions(options: {
         guests.push(...item.facts);
         if (item.unavailableId !== null) unavailable.push(item.unavailableId);
       }
+      const resolutions = new Map<string, Promise<string | null>>();
       const cards = await Promise.all(
         unlinked.map(async (service) => ({
           id: service.id,
-          addresses: await cardAddresses(service, options.resolver),
+          addresses: await cardAddresses(service, options.resolver, resolutions),
         })),
       );
       return {

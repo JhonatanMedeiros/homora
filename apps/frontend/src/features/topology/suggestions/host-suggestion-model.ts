@@ -1,10 +1,20 @@
 import type { HostLink } from '@homora/shared';
 import type { GuestType } from '@homora/integrations';
+import type { SuggestionEvidence } from '@homora/contracts';
+import { t } from '@/i18n/index';
 
-export type SuggestionEvidence = {
-  kind: 'config-address' | 'guest-agent' | 'docker-source';
-  address?: string;
-};
+export type { SuggestionEvidence };
+
+/** The sentence shown for one piece of evidence, including which card address matched. */
+export function evidenceText(item: SuggestionEvidence): string {
+  const source =
+    item.origin?.kind === 'url'
+      ? t('hosts.evidence.source.url')
+      : item.origin?.kind === 'link'
+        ? t('hosts.evidence.source.link', { name: item.origin.label })
+        : '';
+  return t(`hosts.evidence.${item.kind}`, { address: item.address ?? '', source });
+}
 
 export type SuggestionCandidate = {
   host: HostLink;
