@@ -5,11 +5,13 @@ const PROGRAM = `
 const { parentPort, workerData } = require('node:worker_threads');
 const { DatabaseSync } = require('node:sqlite');
 const db = new DatabaseSync(workerData);
+let ok = false;
 try {
-  parentPort.postMessage(db.prepare('PRAGMA integrity_check').get().integrity_check === 'ok');
+  ok = db.prepare('PRAGMA integrity_check').get().integrity_check === 'ok';
 } finally {
   db.close();
 }
+parentPort.postMessage(ok);
 `;
 
 /**
@@ -19,9 +21,11 @@ try {
 export function passesIntegrityCheck(path: string): Promise<boolean> {
   return new Promise((resolve) => {
     const worker = new Worker(PROGRAM, { eval: true, workerData: path });
-    worker.once('message', (ok: unknown) => resolve(ok === true));
-    worker.once('error', () => resolve(false));
-    // After a message or an error this changes nothing.
-    worker.once('exit', () => resolve(false));
+    let passed = false;
+    worker.once('message', (ok: unknown) => (passed = ok === true));
+    // A failed check leaves `passed` false; the listener keeps the error from being thrown.
+    worker.once('error', () => {});
+    // Only now is the copy closed: answering earlier let the caller open it while it was locked.
+    worker.once('exit', () => resolve(passed));
   });
 }
