@@ -79,7 +79,7 @@ export function UnderlineTabs<T extends string>({
           role={isButtonMode ? 'tablist' : undefined}
           onScroll={measure}
           className={cn(
-            'relative flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            'relative flex flex-nowrap gap-1 overflow-x-auto',
             maskClass(edges.left, edges.right),
           )}
         >

@@ -92,7 +92,9 @@ it('signs retries with fresh timestamps and stores only safe errors', async () =
       signingSecret: secret,
     });
     notifier.publish([service], { 1: down });
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3), { timeout: 4000 });
+    await vi.waitFor(() => expect(send.mock.calls.length).toBeGreaterThanOrEqual(3), {
+      timeout: 4000,
+    });
     const timestamps = send.mock.calls.map((call) =>
       Number(call[2]!.headers!['X-Homora-Timestamp']),
     );

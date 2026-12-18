@@ -26,8 +26,7 @@ export function SectionTabs({ active, label, items, onNavigate, scrollable }: Pr
         ref={listRef}
         className={cn(
           'relative m-0 flex list-none gap-0.5 p-0 2xl:gap-1',
-          scrollable &&
-            'flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          scrollable && 'flex-nowrap overflow-x-auto',
         )}
       >
         {indicator && (

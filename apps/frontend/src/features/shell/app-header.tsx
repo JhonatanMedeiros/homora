@@ -37,7 +37,6 @@ export function AppHeader({
   const hubSections = detail ? null : headerSectionsFor(tab);
   // Reserve the solid ember fill for Home/Services so management pages keep one clear primary CTA.
   const primaryNewService = tab === 'home' || tab === 'services';
-  const showMobileSubTabs = Boolean(mobile && hubSections);
 
   return (
     <header
@@ -54,27 +53,17 @@ export function AppHeader({
         )}
         {/* Below lg the label stays compact and the search sits with the actions. From lg, this side and the action side both grow so the search field is centered. */}
         <div className="flex min-w-0 items-center gap-4 max-md:hidden lg:flex-1">
-          {hubSections ? (
-            <SectionTabs
-              active={tab}
-              label={hubSections.label}
-              items={hubSections.items}
-              onNavigate={onNavigate}
-              scrollable
-            />
-          ) : (
-            <nav aria-label={t('nav.location')} className="min-w-0">
-              <ol className="m-0 flex list-none items-center gap-2 p-0 text-sm">
-                <li className="text-sidebar-foreground/60 max-lg:hidden">Homora</li>
-                <li aria-hidden="true" className="text-sidebar-foreground/40 max-lg:hidden">
-                  /
-                </li>
-                <li aria-current="page" className="truncate font-medium">
-                  {current}
-                </li>
-              </ol>
-            </nav>
-          )}
+          <nav aria-label={t('nav.location')} className="min-w-0">
+            <ol className="m-0 flex list-none items-center gap-2 p-0 text-sm">
+              <li className="text-sidebar-foreground/60 max-lg:hidden">Homora</li>
+              <li aria-hidden="true" className="text-sidebar-foreground/40 max-lg:hidden">
+                /
+              </li>
+              <li aria-current="page" className="truncate font-medium">
+                {current}
+              </li>
+            </ol>
+          </nav>
         </div>
         <span className="mr-auto lg:hidden" />
         <Button
@@ -111,8 +100,8 @@ export function AppHeader({
           )}
         </div>
       </div>
-      {showMobileSubTabs && hubSections && (
-        <div className="border-t border-sidebar-border/60 px-3 py-1">
+      {hubSections && (
+        <div className="border-t border-sidebar-border/60 px-3 py-1 sm:px-4 md:px-6">
           <SectionTabs
             active={tab}
             label={hubSections.label}

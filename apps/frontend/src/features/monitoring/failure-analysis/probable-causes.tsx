@@ -34,6 +34,8 @@ type Props = {
   onShowAgain?: (services: Service[]) => void;
   /** Inside the status popover the causes are the point, so they stay open and cannot be hidden. */
   alwaysOpen?: boolean;
+  /** Keep each cause visible while revealing its affected services and actions on demand. */
+  compact?: boolean;
 };
 
 function detail(cause: Cause): string {
@@ -68,6 +70,7 @@ export function ProbableCauses({
   onAcknowledge,
   onShowAgain,
   alwaysOpen = false,
+  compact = false,
 }: Props) {
   const [remembered, setOpen] = useState(readOpen);
   const open = alwaysOpen || remembered;
@@ -123,17 +126,19 @@ export function ProbableCauses({
         <ul className="flex flex-col gap-3">
           {causes.map((cause) => {
             const members = cause.ids.flatMap((id) => byId.get(id) ?? []);
-            return (
-              <li key={cause.key} className="flex flex-col gap-1.5">
-                <p className="text-sm">
-                  {detail(cause)}
-                  {cause.since !== null && (
-                    <span className="text-muted-foreground">
-                      {' · '}
-                      {t('causes.since', { time: formatTime(cause.since) })}
-                    </span>
-                  )}
-                </p>
+            const heading = (
+              <>
+                {detail(cause)}
+                {cause.since !== null && (
+                  <span className="text-muted-foreground">
+                    {' · '}
+                    {t('causes.since', { time: formatTime(cause.since) })}
+                  </span>
+                )}
+              </>
+            );
+            const content = (
+              <>
                 <CauseTree services={members} paths={hostPaths} onOpen={onOpen} />
                 {onAcknowledge && (
                   <div className="flex flex-wrap justify-end gap-1.5">
@@ -154,6 +159,26 @@ export function ProbableCauses({
                       {t('attention.mute')}
                     </Button>
                   </div>
+                )}
+              </>
+            );
+            return (
+              <li key={cause.key} className="flex flex-col gap-1.5">
+                {compact ? (
+                  <details className="group">
+                    <summary className="cursor-pointer rounded text-sm focus-visible:outline-2 focus-visible:outline-ring">
+                      {heading}{' '}
+                      <span className="text-muted-foreground">
+                        · {members.map((member) => member.name).join(', ')}
+                      </span>
+                    </summary>
+                    <div className="flex flex-col gap-1.5 pt-2">{content}</div>
+                  </details>
+                ) : (
+                  <>
+                    <p className="text-sm">{heading}</p>
+                    {content}
+                  </>
                 )}
               </li>
             );
