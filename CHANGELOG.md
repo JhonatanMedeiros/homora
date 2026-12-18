@@ -2,6 +2,17 @@
 
 ## [0.12.0](https://github.com/JhonatanMedeiros/homora/compare/v0.11.0...v0.12.0) (2026-12-18)
 
+### Highlights
+
+- Monitor capacity and heartbeats, manage alerts, and track physical homelab inventory.
+- Customize dashboards with Theme Studio, use TV Mode, and connect a Beszel hub in read-only mode.
+- Use new phone and watch widgets, shortcuts, and offline history.
+
+### Upgrading
+
+Back up your Homora data before upgrading. This release includes database migrations and adds optional alert configuration settings to the Compose files. Review your deployment configuration and the project’s backup and restore guidance before updating.
+
+
 
 ### 🚀 New features
 
