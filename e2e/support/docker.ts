@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { createServer } from 'node:net';
 import { promisify } from 'node:util';
 import { e2eImage } from './image.js';
+import { freePort } from './ports.js';
 
 const run = promisify(execFile);
 
@@ -51,16 +51,6 @@ export type Instance = {
   logs(): Promise<string>;
   stop(): Promise<void>;
 };
-
-const freePort = () =>
-  new Promise<number>((resolve, reject) => {
-    const server = createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address() as { port: number };
-      server.close(() => resolve(port));
-    });
-  });
 
 /** nginx answers before the API is up, so the API health route is what says Homora is ready. */
 async function waitUntilReady(url: string, deadline = Date.now() + 30_000): Promise<void> {

@@ -44,6 +44,8 @@ with `pnpm exec playwright init-skills --loop agents` in an empty folder and cop
   Chromium on Linux, so CI disables IPv6 on new interfaces (`net.ipv6.conf.default.disable_ipv6=1`)
   before running the suite. Tests share no application state, so they run in parallel and in any
   order.
+- Published ports come from a slice per parallel worker, below the ephemeral range
+  (`support/ports.ts`), so two workers are never handed the same one before Docker binds it.
 - Everything the tests create carries the label `homora.e2e=true` and the run's id in
   `homora.e2e.run` (the process id of the Playwright runner); the run's network is
   `homora-e2e-<id>`. A run removes what it created when it ends, and at start what runs that are no
