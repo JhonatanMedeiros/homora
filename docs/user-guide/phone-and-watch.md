@@ -41,7 +41,9 @@ A [release](https://github.com/JhonatanMedeiros/homora/releases) may include two
 
 To update the phone, open Homora and use **Download and update** on the notice, or install the newer file over the
 current app yourself. The connection is kept. A tool that follows GitHub releases, such as Obtainium, can install new
-versions too. The watch is still updated from a computer, with `adb install -r`.
+versions too. Set its APK filter to `homora-phone-.*\.apk`: both files share the same app id and key, so Android accepts
+the watch file on the phone, where the app closes at the first touch. The watch is still updated from a computer, with
+`adb install -r`.
 
 Android checks that the new file is signed with the same key as the app already installed, and refuses a file signed
 with another key. The app does not replace that check. If you installed a build of your own, it is signed with your
@@ -250,8 +252,19 @@ For immediate alerts, use the server [notification channels](notifications-and-s
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
 | The server refused this token | The token was revoked or copied incompletely. Create another one.                           |
 | Could not reach the server    | Address, network or VPN, and certificate. Open the address in the phone's browser.          |
+| Only Home loads               | A proxy that asks for a login lets only some paths through. See below.                      |
 | Unexpected answer             | The address points somewhere else, or the server is older than the app.                     |
 | Send to watch fails           | Watch paired and connected, watch app installed, both from the same release or signing key. |
+
+Behind a proxy that asks for its own login, such as Cloudflare Access, let every path under `/api/device/` through,
+not only `/api/device/status`: incidents, hosts and service details use their own paths. The app refuses a redirect to
+a login page, so that the token never travels elsewhere, and reports that it could not reach the server. Homora still
+requires the device token on these paths. Do not open the whole of `/api/`, which serves the web session. To check,
+request each path without a token: Homora answers 401, while a redirect or another code comes from the proxy.
+
+```sh
+for p in status incidents hosts; do curl -s -o /dev/null -w "$p %{http_code}\n" "https://homora.example.com/api/device/$p"; done
+```
 
 To build and install the apps, follow
 [`clients/README.md`](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md).

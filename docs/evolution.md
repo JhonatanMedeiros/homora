@@ -806,8 +806,14 @@ release page, widgets and the watch after changing servers, physical devices and
 - Validated with JVM tests of the widget, shortcut and watch rules, phone tests of pairing and history, and checks on an
   Android 17 phone emulator (Pixel Launcher) and a Wear OS 5 emulator against local synthetic servers, including
   updating over widgets and a complication placed by the previous build.
-- **Pending:** validation on a physical phone, required to close #415. Also not verified: a physical watch (#417),
-  delivery from phone to watch over the Data Layer, other launchers and watch faces, and screen readers.
+- **Physical validation, 2026-12-18, by the maintainer** with the v0.13.0 release APKs: a Samsung Galaxy S23 Ultra
+  (SM-S918B, Android 17) and a Samsung Galaxy Watch (SM-R950), against a server behind Cloudflare Access. The
+  maintainer reported every physical item of #415 and #417 working: widgets, shortcuts, offline history, discreet mode,
+  server switching, the watch list, tile and complications. Delivery from phone to watch over the Data Layer was seen
+  working. Two setup pitfalls found on the way are now in [the guide](user-guide/phone-and-watch.md#problems): an
+  Obtainium without an APK filter installed the watch file on the phone, and an Access bypass for
+  `/api/device/status` alone left incidents and hosts unreachable.
+- Not verified: other launchers and watch faces, and screen readers.
 
 ### December 2026 audit (#593)
 
