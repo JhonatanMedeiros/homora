@@ -41,7 +41,7 @@
     "widget:create": "bun scripts/create-widget.mjs",
     "openapi:write": "HOMORA_WRITE_OPENAPI=1 bun run test:unit apps/backend/src/modules/agents/rest/openapi.test.ts apps/backend/src/core/http/web-openapi.test.ts && bun fmt apps/backend/openapi",
     "test:unit": "bun scripts/ci/run-tests.mjs",
-    "test:scripts": "bun test --isolate --timeout=0 ./scripts/test"
+    "test:scripts": "bun test --conditions=@homora/source --isolate --timeout=0 ./scripts/test"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
