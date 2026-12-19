@@ -1,7 +1,7 @@
 # Homora apps for Android and Wear OS
 
 Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
-[ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a pnpm workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
+[ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a Bun workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
 
 | Folder    | App                                               | Stack                                                                                                            |
 | --------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@ CI tests and builds both apps when a pull request touches this folder, shared de
 
 ## Requirements
 
-- Node from [`.nvmrc`](../.nvmrc) and the pnpm version in the root `package.json`.
+- Bun from [`.bun-version`](../.bun-version) and Node from [`.nvmrc`](../.nvmrc) for the Android Gradle toolchain.
 - JDK 17, with `JAVA_HOME` set.
 - Android SDK with `ANDROID_HOME` set. Gradle downloads missing platforms once their licenses are accepted
   (`sdkmanager --licenses`).
@@ -36,13 +36,13 @@ Changing the key later requires uninstalling the apps first. Use the same comput
 ## Phone
 
 ```sh
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 # The phone imports these compiled; repeat after changing them.
-pnpm --filter @homora/device-contract --filter @homora/icons build
-pnpm --filter homora-mobile test
-pnpm --filter homora-mobile type-check
+bun run --filter @homora/device-contract --filter @homora/icons build
+bun run --filter homora-mobile test
+bun run --filter homora-mobile type-check
 cd clients/mobile
-pnpm prebuild --no-install        # generates android/, which is not committed
+bun run prebuild --no-install        # generates android/, which is not committed
 cd android && ./gradlew :app:assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
@@ -82,7 +82,7 @@ adb -s <watch-address>:<port> install -r app/build/outputs/apk/release/app-relea
 ## Development against a local server
 
 Release builds require HTTPS. Debug builds also accept `http://10.0.2.2:<port>`, which is the computer running an Android
-emulator. Start Homora with `pnpm dev`, create a token under Settings › Devices, then:
+emulator. Start Homora with `bun run dev`, create a token under Settings › Devices, then:
 
 ```sh
 cd clients/mobile && pnpm android                 # debug build and Metro
@@ -100,8 +100,8 @@ Kotlin code, tested with the same JSON examples.
 
 ## Shared design
 
-The phone consumes `@homora/design-tokens` as a pnpm workspace dependency. After changing
-dependencies, run `pnpm install` from the repository root and commit `pnpm-lock.yaml`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
+The phone consumes `@homora/design-tokens` as a Bun workspace dependency. After changing
+dependencies, run `bun install` from the repository root and commit `pnpm-lock.yaml`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
 platform-specific components and the widget limitation.
 
 The structure of the phone app (routes, data layer, theme) is described in

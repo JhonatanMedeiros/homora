@@ -1,4 +1,4 @@
-/** Synthetic, in-memory endpoint benchmark: pnpm --filter @homora/backend exec tsx bench/incident-investigation.ts */
+/** Synthetic, in-memory endpoint benchmark: bun --cwd apps/backend --conditions=@homora/source bench/incident-investigation.ts */
 import { DatabaseSync } from 'node:sqlite';
 import { performance } from 'node:perf_hooks';
 import Fastify from 'fastify';

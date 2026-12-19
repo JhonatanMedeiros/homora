@@ -21,7 +21,7 @@ test('the vendored playwright-trace skill matches the installed Playwright', () 
     assert.equal(
       readFileSync(join(repo, file), 'utf8'),
       readFileSync(join(dir, file), 'utf8'),
-      `${file} is out of date: run "pnpm exec playwright init-skills --loop agents" in an empty ` +
+      `${file} is out of date: run "bun run --bun playwright init-skills --loop agents" in an empty ` +
         'folder and copy its playwright-trace skill over the one in the repository.',
     );
   } finally {

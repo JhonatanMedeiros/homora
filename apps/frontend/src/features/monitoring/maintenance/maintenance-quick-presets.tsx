@@ -50,6 +50,7 @@ export function MaintenanceQuickPresets({
   async function apply(id: PresetId, label: MessageKey) {
     setBusyId(id);
     try {
+      // oxlint-disable-next-line react/purity -- the preview uses the clock at render time
       const range = computeRange(id, Date.now());
       await api.request(maintenance.create, {
         params: { id: service.id },

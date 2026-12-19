@@ -22,7 +22,7 @@ function versionFor({ inventory, runbooks }: ExportedSettings, services: Service
 /**
  * Serializes groups and cards in current order. Never includes secrets, connections or IDs.
  * Appearance and custom CSS are included when given; the background picture is not (it is part of
- * the database backup, see `pnpm backup`).
+ * the database backup, see `bun run backup`).
  */
 export type SerializeSettings = ExportedSettings & {
   pages?: string[];

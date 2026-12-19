@@ -14,7 +14,7 @@ updates:
           - patch
     # @better-auth/passkey still depends on @simplewebauthn/server 13.x, so the browser
     # library must stay on 13.x until better-auth moves to the 14.x line.
-    # @types/node tracks the Node 24 runtime in .nvmrc and Dockerfile.
+    # @types/node tracks the Node-compatible APIs and the Android toolchain in .nvmrc.
     ignore:
       - dependency-name: '@simplewebauthn/browser'
         versions: ['>= 14']

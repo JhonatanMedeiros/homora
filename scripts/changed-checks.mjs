@@ -1,5 +1,5 @@
 // Format, lint and type checks limited to a set of changed files, shared by the pre-push hook and
-// `pnpm check:changed`. Output is captured so that only failures are printed.
+// `bun run check:changed`. Output is captured so that only failures are printed.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -34,13 +34,11 @@ export const run = (label, command, args) =>
     child.on('close', (code) => resolve({ label, ok: code === 0, output }));
   });
 
-const bin = (name) => new URL(`../node_modules/.bin/${name}`, import.meta.url).pathname;
-
 export function staticChecks(changed) {
   const present = changed.filter((file) => existsSync(file));
   const source = present.filter((file) => /\.(?:[cm]?[jt]s|tsx)$/.test(file));
   const formattable = present.filter((file) =>
-    /\.(?:[cm]?[jt]sx?|json|md|html|css|ya?ml)$/.test(file),
+    /\.(?:[cm]?[jt]sx?|json|md|html|css|ya?ml|toml)$/.test(file),
   );
   // A deleted file can break the types of the files that imported it.
   const typed = changed.some((file) => /\.(?:tsx?|json)$/.test(file));
@@ -48,13 +46,24 @@ export function staticChecks(changed) {
   const checks = [];
   if (formattable.length > 0)
     checks.push(
-      run('format', bin('oxfmt'), ['--check', '--no-error-on-unmatched-pattern', ...formattable]),
+      run('format', process.execPath, [
+        'fmt',
+        '--check',
+        '--no-error-on-unmatched-pattern',
+        ...formattable,
+      ]),
     );
   if (source.length > 0)
     checks.push(
-      run('lint', bin('oxlint'), ['--deny-warnings', '--no-error-on-unmatched-pattern', ...source]),
+      run('lint', process.execPath, [
+        'lint',
+        '--no-script',
+        '--deny-warnings',
+        '--no-error-on-unmatched-pattern',
+        ...source,
+      ]),
     );
-  if (typed) checks.push(run('types', 'node', ['scripts/ci/typecheck.mjs']));
+  if (typed) checks.push(run('types', process.execPath, ['scripts/ci/typecheck.mjs']));
   return { checks, typed };
 }
 

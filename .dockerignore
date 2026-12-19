@@ -16,7 +16,8 @@ propostas
 # edits from invalidating the build layers and shrinks the context sent to the builder.
 docs
 e2e
-clients
+clients/**
+!clients/mobile/package.json
 .github
 .husky
 .agent

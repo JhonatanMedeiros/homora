@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "rootDir": "../..", "types": ["node"], "noEmit": true },
+  "compilerOptions": { "rootDir": "../..", "types": ["node", "bun-types/vitest"], "noEmit": true },
   "include": ["src/**/*.test.ts"]
 }

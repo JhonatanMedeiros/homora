@@ -11,6 +11,7 @@ const browser = vi.hoisted(() => ({
   startRegistration: vi.fn<() => Promise<unknown>>(),
   startAuthentication: vi.fn<() => Promise<unknown>>(),
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: () => browser.supported,
   startRegistration: browser.startRegistration,

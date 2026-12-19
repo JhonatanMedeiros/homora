@@ -24,7 +24,11 @@ export function toggleFavorite(
 }
 
 /** Lower case and without accents, so that "midia" finds "Mídia". */
-const folded = (text: string) => text.normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
+const folded = (text: string) =>
+  text
+    .normalize('NFD')
+    .replaceAll(/[̀-ͯ]/g, '')
+    .toLowerCase();
 
 export type CardGroup = {
   /** Null for services outside every group. */

@@ -26,8 +26,8 @@ export function cycleFiles(repo = root) {
       }),
     );
     const run = spawnSync(
-      join(repo, 'node_modules/.bin/oxlint'),
-      ['-c', config, '--format=json', '.'],
+      process.execPath,
+      ['lint', '--no-script', '-c', config, '--format=json', '.'],
       { cwd: repo, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
     );
     const report = JSON.parse(run.stdout);

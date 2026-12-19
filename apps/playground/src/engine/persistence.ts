@@ -1,7 +1,6 @@
 import { DEFAULT_APPEARANCE, parseAppearance } from '@homora/shared';
 import { isRecord } from '@homora/utils';
 import { clearPrefixedStorage } from '@/lib/app-storage';
-import { PLAYGROUND_STORAGE_PREFIX } from '../playground-app';
 import {
   MAX_OBSERVATIONS_PER_SERVICE,
   SCENARIO_IDS,
@@ -9,6 +8,7 @@ import {
   type ScenarioState,
 } from '../types';
 
+export const PLAYGROUND_STORAGE_PREFIX = 'homora-playground:v1:';
 export const PERSISTENCE_VERSION = 1;
 export const PERSISTENCE_KEY = `${PLAYGROUND_STORAGE_PREFIX}state`;
 export const RESET_EPOCH_KEY = `${PLAYGROUND_STORAGE_PREFIX}reset-epoch`;

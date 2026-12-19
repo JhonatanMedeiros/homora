@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { TopBar } from './top-bar';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../widget-ui-registry', () => ({
   TopBarWidget: () => <span>synthetic top-bar widget</span>,
 }));

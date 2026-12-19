@@ -352,9 +352,9 @@ export const en = {
   'transfer.stepper.apply': '3. Apply',
   'rehearsal.title': 'Rehearse a restore',
   'rehearsal.hint':
-    'Checks a backup copy kept next to the database, on a private temporary copy, before you replace anything. Nothing is started, sent or changed; no secret is shown. The same check runs from the command line: pnpm restore:rehearse.',
+    'Checks a backup copy kept next to the database, on a private temporary copy, before you replace anything. Nothing is started, sent or changed; no secret is shown. The same check runs from the command line: bun run restore:rehearse.',
   'rehearsal.none':
-    'No backup copy was found next to the database. Create one with pnpm backup and keep it in the same folder.',
+    'No backup copy was found next to the database. Create one with bun run backup and keep it in the same folder.',
   'rehearsal.listError': 'Could not list the backup copies.',
   'rehearsal.error': 'The check could not be completed.',
   'rehearsal.check': 'Check {name}',

@@ -157,11 +157,9 @@ export async function bootServer(
     ...extra,
   });
   database.close();
-  // Heap cap so a runaway server dies on its own instead of starving the whole machine.
   const server = await startServer({
     dbPath,
     ...nextPorts(),
-    nodeArgs: ['--max-old-space-size=3072'],
   });
   const session = await authenticate(server);
   const rows = JSON.parse(

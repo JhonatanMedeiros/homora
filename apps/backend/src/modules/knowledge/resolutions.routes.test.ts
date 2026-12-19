@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { knowledgeApp } from '../../test-support/knowledge-app.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../monitoring/monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},

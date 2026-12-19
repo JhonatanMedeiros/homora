@@ -1,13 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { format } from 'oxfmt';
+import { fileURLToPath } from 'node:url';
 
-// The repository formatting rules, so generated files match `pnpm format:check`.
-const {
-  $schema: _schema,
-  ignorePatterns: _ignore,
-  ...formatOptions
-} = JSON.parse(await readFile(new URL('../../../.oxfmtrc.json', import.meta.url), 'utf8'));
+const formatConfig = fileURLToPath(new URL('../../../.oxfmtrc.json', import.meta.url));
 const identifier = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const typeName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
@@ -141,18 +137,21 @@ export async function generateCatalog(root, write = false) {
   };
   for (const [name, text] of Object.entries(outputs)) {
     const path = join(source, 'generated', name);
-    const { code: formatted, errors } = await format(path, text, formatOptions);
-    if (errors.length > 0) throw new Error(`Could not format ${name}: ${errors[0].message}`);
+    const formatted = execFileSync(
+      process.execPath,
+      ['fmt', '--config', formatConfig, '--stdin-filepath', path],
+      { input: text, encoding: 'utf8' },
+    );
     if (write) await writeFile(path, formatted);
     else if ((await readFile(path, 'utf8')) !== formatted)
-      throw new Error(`Integration catalog is stale: ${name}. Run pnpm integration:catalog.`);
+      throw new Error(`Integration catalog is stale: ${name}. Run bun run integration:catalog.`);
   }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   try {
     if (!['--check', '--write'].includes(process.argv[2]) || process.argv.length !== 3)
-      throw new Error('Usage: pnpm integration:catalog');
+      throw new Error('Usage: bun run integration:catalog');
     await generateCatalog(resolve(import.meta.dirname, '../../..'), process.argv[2] === '--write');
   } catch (error) {
     console.error(

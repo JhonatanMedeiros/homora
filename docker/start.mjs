@@ -15,7 +15,7 @@ export const SECURITY_HEADERS = [
 ];
 
 export const SHUTDOWN_SIGNALS = {
-  node: 'SIGTERM',
+  backend: 'SIGTERM',
   nginx: 'SIGQUIT',
 };
 
@@ -164,8 +164,8 @@ function main() {
   };
   const processes = [
     {
-      child: spawn('node', ['apps/backend/dist/server.js'], { env, stdio: 'inherit' }),
-      stopSignal: SHUTDOWN_SIGNALS.node,
+      child: spawn(process.execPath, ['apps/backend/dist/server.js'], { env, stdio: 'inherit' }),
+      stopSignal: SHUTDOWN_SIGNALS.backend,
     },
     {
       child: spawn('nginx', ['-c', '/tmp/homora-nginx.conf', '-g', 'daemon off;'], {

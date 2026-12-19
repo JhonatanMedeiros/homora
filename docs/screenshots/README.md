@@ -73,10 +73,10 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 ## How to refresh them
 
 When the interface changes, retake the affected screens so the documentation does not drift. On Linux, with Docker
-and the Playwright Chromium installed (`pnpm exec playwright install chromium --only-shell`):
+and the Playwright Chromium installed (`bun run --bun playwright install chromium --only-shell`):
 
 ```sh
-pnpm build
+bun run build
 e2e/screenshots/run.sh                        # everything, a few minutes
 e2e/screenshots/run.sh dashboard host-map     # only the names that contain one of these
 ```

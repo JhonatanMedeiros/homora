@@ -4,21 +4,18 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## Build and types
 
-- **Sources in development, `dist` in production.** Type checks, Vitest, `pnpm dev` and script
+- **Sources in development, `dist` in production.** Type checks, `bun test`, `bun run dev` and script
   tests read workspace packages from `src` through the `@homora/source` export condition, so no
-  pre-build is needed. `pnpm build` and the Docker images use `tsconfig.build.json`, which drops
+  pre-build is needed. `bun run build` and the Docker images use `tsconfig.build.json`, which drops
   that condition and compiles `dist`. A new package export needs both a `@homora/source` entry and
   its `dist` entries.
-- **Node refuses TypeScript syntax in a package.** Script tests run sources with Node's type
-  stripping, so `erasableSyntaxOnly` is on: no parameter properties, enums or namespaces.
 
 ## Formatting and lint
 
-- **Format with oxfmt only** (`pnpm exec oxfmt <files>`, from the repository root). Prettier does
-  not find this configuration and rewrites quotes and line widths across files.
+- **Format with Bun** (`bun fmt <files>`, from the repository root). The formatter reads `.oxfmtrc.json` in the repository root.
 - **A commit that moves files can change their code.** The pre-commit hook runs `oxlint --fix` on
   every staged file, so old code that only moved is rewritten too, and has broken types and
-  weakened assertions. After such a commit, review the non-import changes and run `pnpm type-check`.
+  weakened assertions. After such a commit, review the non-import changes and run `bun run type-check`.
 - **The pre-commit `oxlint --fix` turns `return undefined` into `return;`,** and a bare return at
   the end of a function then counts against `no-useless-return`. A test double that answers
   nothing returns `null`.
@@ -36,9 +33,8 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 - **Several URL parameters changed in one click overwrite each other** when each starts from the
   router's location, which only catches up on the next render. Change them through
   `useSearchParam` (`src/hooks/use-search-param.ts`), which starts from the last address asked for.
-- **The test worker is shared** (`isolate: false`): module state and the React Query cache outlive
-  a test file. Reset caches in `vitest.setup.ts` and run a shuffled order
-  (`pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<n>`) after touching shared state.
+- **DOM teardown must finish before the next file.** `test.setup.ts` gives deferred focus callbacks a timer turn after
+  unmounting React so they still have a document.
 - **A `Suspense` fallback stays for at least 300 ms.** React holds it even when the lazy code is
   already downloaded. A page that must show at once uses `splitPage`.
 - **Chunk grouping can break module order.** `codeSplitting.groups` without
@@ -53,14 +49,14 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## End-to-end tests
 
-- **An end-to-end run tests an image, not your working tree.** `pnpm test:e2e:build` tags the image
+- **An end-to-end run tests an image, not your working tree.** `bun run test:e2e:build` tags the image
   per checkout, so worktrees no longer replace each other's image or remove each other's containers,
   but a run against a stale image of your own still tests old code: rebuild after changing the
   application. A `HOMORA_E2E_IMAGE` shared by two worktrees brings the collision back.
 
 ## Generated files
 
-- Integration catalogs come from `pnpm integration:catalog`; never edit them by hand.
+- Integration catalogs come from `bun run integration:catalog`; never edit them by hand.
 - The shadcn CLI may write `cn` imports as `"cn"`; use `@homora/ui/lib/utils`.
 - `turbo` rewrites its managed block in `AGENTS.md`. Commit it as it is.
 
@@ -78,5 +74,5 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
 
 ## Documentation site
 
-- A link from `docs/` to a file outside it breaks `pnpm docs:build`, unless the link is mapped in
+- A link from `docs/` to a file outside it breaks `bun run docs:build`, unless the link is mapped in
   `repositoryLinks` in `docs/.vitepress/config.mts`.

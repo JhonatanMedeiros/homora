@@ -3,6 +3,7 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createApp } from '../../../app.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},

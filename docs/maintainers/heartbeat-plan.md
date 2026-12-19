@@ -216,8 +216,8 @@ crescimento de condições ativas e abuso antes de fixar limites.
 6. Testar tokens e dados sensíveis em respostas, logs, auditoria, export, MCP, proxy e backups; políticas
    de acesso e rate limiting; migração com dados reais representativos sintéticos, importações antigas,
    round-trip portátil e restore; snapshots antigos de dispositivos. Nunca usar serviços reais.
-7. Executar `pnpm check:changed`; para mudança ampla, `pnpm check` e `pnpm build`; executar
-   `pnpm test:e2e:build` e `pnpm test:e2e` por afetar frontend/contrato API e autenticação máquina.
+7. Executar `bun run check:changed`; para mudança ampla, `bun run check` e `bun run build`; executar
+   `bun run test:e2e:build` e `bun run test:e2e` por afetar frontend/contrato API e autenticação máquina.
    Aplicar `homora-ui-check` em navegador nos dois idiomas, temas, tamanhos, teclado e estados; validar
    clientes conforme `clients/README.md`. Registrar versões, resultados e limitações sem alegar que
    passou o que não foi executado. A implementação e a validação permanecem em andamento nesta branch.

@@ -5,12 +5,12 @@ import { ApiError, createApiClient } from '@homora/contracts/client';
 import { ACCENT_IDS, BACKGROUND_IDS, DEFAULT_APPEARANCE } from '@homora/shared';
 import { resetMemoryStorage } from '@/lib/app-storage';
 import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
-import { PLAYGROUND_STORAGE_PREFIX } from '../playground-app';
 import { PlaygroundController } from './controller';
 import {
   clearAllPlaygroundPersistence,
   loadPlaygroundPersistence,
   PERSISTENCE_KEY,
+  PLAYGROUND_STORAGE_PREFIX,
   RESET_EPOCH_KEY,
 } from './persistence';
 import { createPlaygroundTransport } from './router';

@@ -1,5 +1,4 @@
 import { mkdtempSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,15 +18,12 @@ it('serves the MCP protocol over a separate stdio process with scoped authentica
   );
   const identity = createProposalService(db).issue('stdio-reader', ['services:read']);
   storage.close();
-  const require = createRequire(new URL('../../../../package.json', import.meta.url));
   const transport = new StdioClientTransport({
     command: process.execPath,
     // The workspace packages are read from source, as in every other test (no build needed).
     args: [
       '--conditions=@homora/source',
-      '--import',
-      require.resolve('tsx'),
-      fileURLToPath(new URL('../../../mcp-server.js', import.meta.url)),
+      fileURLToPath(new URL('../../../mcp-server.ts', import.meta.url)),
     ],
     env: {
       HOMORA_DATABASE_PATH: path,
@@ -68,14 +64,11 @@ it('lists only the compact tools over stdio when HOMORA_MCP_TOOLS is compact, an
   );
   const identity = createProposalService(db).issue('stdio-compact', ['services:read']);
   storage.close();
-  const require = createRequire(new URL('../../../../package.json', import.meta.url));
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [
       '--conditions=@homora/source',
-      '--import',
-      require.resolve('tsx'),
-      fileURLToPath(new URL('../../../mcp-server.js', import.meta.url)),
+      fileURLToPath(new URL('../../../mcp-server.ts', import.meta.url)),
     ],
     env: {
       HOMORA_DATABASE_PATH: path,

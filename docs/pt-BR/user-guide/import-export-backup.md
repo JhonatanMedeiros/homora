@@ -63,14 +63,14 @@ imagens em si vão apenas no backup do banco.
 
 ## Backup e restauração
 
-O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (as bibliotecas de papéis de parede e de ícones; `pnpm backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
+O banco contém cartões, o conhecimento e os procedimentos com histórico e execuções, conta, sessões e credenciais criptografadas. Guarde também a chave `.key`, o segredo de sessão `.session-secret` ou o valor de `HOMORA_SESSION_SECRET`, e, quando existentes, arquivos como `.proxmox` e `.background` e o diretório `.assets` (as bibliotecas de papéis de parede e de ícones; `bun run backup` já o copia). O segredo de sessão é necessário para restaurar a verificação em duas etapas. Proteja esses arquivos como protegeria o próprio banco.
 
 Depois de uma queda de energia: o Homora grava no disco em lotes, e não a cada alteração, o que mantém a interface ágil e poupa cartões SD. Se a máquina perder energia ou o sistema operacional travar, os últimos segundos de alterações (um resultado de checagem, uma configuração recém-salva) podem se perder; o banco em si continua íntegro. Reiniciar ou parar só o Homora não perde nada. Os backups protegem contra o resto.
 
 O utilitário cria uma cópia consistente sem sobrescrever um arquivo existente:
 
 ```bash
-pnpm backup data/homora.sqlite backups/homora.sqlite
+bun run backup data/homora.sqlite backups/homora.sqlite
 ```
 
 Para restaurar, pare todos os processos do Homora que usam o banco, preserve o banco atual e restaure para um novo
@@ -82,7 +82,7 @@ A pausa persiste entre reinícios. Remova `HOMORA_ALERT_RESTORE_MODE` (ou defina
 para evitar uma nova pausa em uma inicialização posterior. Em **Configurações → Alertas**, revise as quantidades de
 entregas e acompanhamentos pendentes e escolha retomar ou descartar o trabalho restaurado. Retomar pode repetir
 notificações enviadas depois do backup; descartar cancela o trabalho pendente do backup, inclusive os alertas de capacidade (as quantidades também os listam). Novos alertas são preservados. Nenhuma notificação, alertas de capacidade incluídos, é enviada enquanto a pausa durar.
-Durante a pausa, testes de canal e entregas externas não são executados. O `pnpm backup` atual registra a data de
+Durante a pausa, testes de canal e entregas externas não são executados. O `bun run backup` atual registra a data de
 criação; em backups antigos ou externos, a data pode ser desconhecida e deve ser consultada nos seus registros.
 
 No Docker Compose, depois de restaurar o banco e suas chaves com o serviço parado, inicie uma vez com
@@ -96,8 +96,8 @@ comandos para copiar o banco e as chaves de uma instalação Docker Compose.
 Antes de substituir qualquer coisa, verifique uma cópia de backup. Pela linha de comando, com as chaves ao lado da cópia:
 
 ```bash
-pnpm restore:rehearse backups/homora.sqlite
-docker compose exec backend node scripts/restore-rehearsal.mjs /app/data/backup.sqlite
+bun run restore:rehearse backups/homora.sqlite
+docker compose exec backend bun scripts/restore-rehearsal.mjs /app/data/backup.sqlite
 ```
 
 Em **Configurações → Importar, exportar e backup**, **Ensaiar uma restauração** lista as cópias de backup guardadas

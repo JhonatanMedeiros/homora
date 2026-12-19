@@ -75,7 +75,7 @@ export const en = {
   'account.twoFactorDisabled': 'Two-step verification is off.',
   'account.twoFactorFailed': 'Could not complete this step.',
   'account.twoFactorLost':
-    'Lost the app and the recovery codes? On the server, run pnpm auth:reset --two-factor-only. Keep the session secret with your backups: without it the stored secret cannot be read.',
+    'Lost the app and the recovery codes? On the server, run bun run auth:reset --two-factor-only. Keep the session secret with your backups: without it the stored secret cannot be read.',
   'account.recoveryTitle': 'Recovery codes',
   'account.recoveryWarning':
     'Save these codes now in a safe place. Each works once and they are not shown again.',
@@ -401,7 +401,7 @@ export const en = {
   'account.passkeyWrongOrigin':
     'Passkeys only work on the address configured for them ({origins}). You are on {current}. Open Homora there, or set HOMORA_PASSKEY_RP_ID for a custom domain.',
   'account.passkeyLost':
-    'Lost a device? Remove its passkey here from another one, or sign in with your password. If you cannot sign in at all, run pnpm auth:reset --passkeys-only on the server.',
+    'Lost a device? Remove its passkey here from another one, or sign in with your password. If you cannot sign in at all, run bun run auth:reset --passkeys-only on the server.',
   'activity.event.passkey-add.success': 'Passkey added',
   'activity.event.passkey-add.failure': 'Adding a passkey failed',
   'activity.event.passkey-rename.success': 'Passkey renamed',

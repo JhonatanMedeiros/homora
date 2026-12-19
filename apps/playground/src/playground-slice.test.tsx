@@ -16,7 +16,8 @@ import { resetAppearanceStore } from '@/features/settings/appearance/use-appeara
 import { resetCustomCssStore } from '@/features/settings/custom-css/use-custom-css';
 import { createPlaygroundTransport } from './engine/router';
 import { PlaygroundStore } from './engine/store';
-import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from './playground-app';
+import { PLAYGROUND_STORAGE_PREFIX } from './engine/persistence';
+import { PlaygroundApp } from './playground-app';
 
 describe('playground vertical slice (Summary + Services + isolation)', () => {
   beforeEach(() => {

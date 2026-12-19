@@ -10,6 +10,7 @@ import { sendEmail } from './smtp-delivery.js';
 import type { createSmtpSettings } from './smtp-settings.js';
 
 // This test changes Node's process-wide TLS trust roots; use the isolated Vitest project.
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../../../core/network/index.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../core/network/index.js')>()),
   authorizeHost: vi.fn<typeof import('../../../core/network/index.js').authorizeHost>(),

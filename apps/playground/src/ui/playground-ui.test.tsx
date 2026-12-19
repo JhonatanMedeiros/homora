@@ -9,7 +9,8 @@ import { resetAppearanceStore } from '@/features/settings/appearance/use-appeara
 import { resetCustomCssStore } from '@/features/settings/custom-css/use-custom-css';
 import { PlaygroundController } from '../engine/controller';
 import { createPlaygroundTransport } from '../engine/router';
-import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from '../playground-app';
+import { PLAYGROUND_STORAGE_PREFIX } from '../engine/persistence';
+import { PlaygroundApp } from '../playground-app';
 import { canonicalPlaygroundUrl, installGuideUrl } from './links';
 
 describe('playground entry bar, scenario switching, guided tour and sharing', () => {

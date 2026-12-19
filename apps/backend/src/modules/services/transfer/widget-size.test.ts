@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { defineWidget } from '@homora/widgets';
 import { parseTransfer, planImport, serializeConfiguration } from './index.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@homora/integrations', async (importOriginal) => {
   const { defineWidget: defineSyntheticWidget } = await import('@homora/widgets');
   const synthetic = defineSyntheticWidget({

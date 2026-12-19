@@ -1,6 +1,7 @@
 import { afterAll, expect, it, vi } from 'vitest';
 import { createAppTestContext } from '../../test-support/app-test-context.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./transfer/migration-simulation.js', async (original) => ({
   ...(await original<typeof import('./transfer/migration-simulation.js')>()),
   simulateMigration: () => {

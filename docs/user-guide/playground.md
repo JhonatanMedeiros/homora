@@ -20,13 +20,13 @@ From a repository checkout (using the Node and pnpm versions in `.nvmrc` and `pa
 
 ```bash
 # Interactive development server
-pnpm playground:dev
+bun run playground:dev
 
 # Reproducible static build (outputs apps/playground/dist/)
-pnpm playground:build
+bun run playground:build
 
 # Preview the built static files locally at http://127.0.0.1:4175/
-pnpm playground:preview
+bun run playground:preview
 ```
 
 ### Preview under a subpath
@@ -34,8 +34,8 @@ pnpm playground:preview
 Playground supports serving from a non-root path such as `/homora-demo/`:
 
 ```bash
-PLAYGROUND_BASE=/homora-demo/ pnpm playground:build
-pnpm playground:preview --base /homora-demo/
+PLAYGROUND_BASE=/homora-demo/ bun run playground:build
+bun run playground:preview --base /homora-demo/
 ```
 
 All internal navigation stays in memory and bundled brand icons resolve relative to `PLAYGROUND_BASE`,

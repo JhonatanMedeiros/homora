@@ -40,7 +40,7 @@ const line = (item: RehearsalComponent) => {
 };
 
 /**
- * `pnpm restore:rehearse <backup>`: checks a backup copy without restoring it. Exit 0 when it can be
+ * `bun run restore:rehearse <backup>`: checks a backup copy without restoring it. Exit 0 when it can be
  * restored (with or without warnings), 1 when a component is missing or incompatible, 2 on usage.
  */
 export async function runRehearsalCommand(
