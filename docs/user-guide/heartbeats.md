@@ -20,6 +20,8 @@ the first accepts from activation. When windows overlap, one event satisfies the
 occurrence closest to its receipt time; a tie chooses the earlier occurrence. A single event never
 satisfies two occurrences. An event outside an eligible window does not rewrite an expired one.
 
+![Heartbeats for scheduled jobs](../screenshots/heartbeats.png)
+
 ## Send an event
 
 Send a JSON `POST` to `/api/heartbeats/<id>/events` with `Authorization: Bearer <token>` and

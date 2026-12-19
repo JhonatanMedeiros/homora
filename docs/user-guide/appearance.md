@@ -32,6 +32,8 @@ all devices** is shared.
 
 ## Theme Studio
 
+![Theme Studio with its live preview](../screenshots/theme-studio.png)
+
 Open it from **Settings → Appearance** or from the command palette (`Ctrl/⌘ K`, **Open Theme Studio**). It edits
 the look shared by all devices, with a live preview of your current page and of made-up examples (a busy grid,
 widgets, an incident and an empty state), in light or dark, next to what is saved.

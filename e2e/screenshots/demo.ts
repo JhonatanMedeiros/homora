@@ -1,3 +1,5 @@
+// Records are created in order, each depending on the one before it.
+/* oxlint-disable no-await-in-loop */
 // The synthetic installation the screenshots show: what the development seed does not create.
 import { Client } from '../../apps/backend/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js';
 import { StreamableHTTPClientTransport } from '../../apps/backend/node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js';
@@ -16,7 +18,7 @@ const DAY = 24 * HOUR;
 export async function call<T = unknown>(
   api: APIRequestContext,
   base: string,
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   data?: unknown,
 ) {
@@ -271,4 +273,89 @@ export async function mockExternalData(
       },
     }),
   );
+}
+
+/** A rack with a few machines, scheduled jobs and runbooks, for the screens the seed leaves empty. */
+export async function seedRecords(api: APIRequestContext, base: string) {
+  type Ref = { uid: string; name: string };
+  const location = await call<Ref>(api, base, 'POST', '/api/inventory/locations', {
+    name: 'Home office',
+    parentUid: null,
+  });
+  const rack = await call<Ref>(api, base, 'POST', '/api/inventory/racks', {
+    name: 'Closet rack',
+    locationUid: location.uid,
+    heightU: 12,
+  });
+  const assets = [
+    ['Edge router', 'network', 'Example', 'RT-5', 12, 1],
+    ['Core switch', 'network', 'Example', 'SW-24', 11, 1],
+    ['pve1', 'mini-pc', 'Example', 'Mini PC', 9, 1],
+    ['pve2', 'mini-pc', 'Example', 'Mini PC', 8, 1],
+    ['Family NAS', 'nas', 'Example', 'NAS 4-bay', 5, 2],
+    ['UPS', 'ups', 'Example', 'UPS 900', 1, 2],
+  ] as const;
+  for (const [name, kind, manufacturer, model, startU, heightU] of assets) {
+    const asset = await call<Ref & { version: number }>(
+      api,
+      base,
+      'POST',
+      '/api/inventory/assets',
+      { name, categoryUid: `category-${kind}`, manufacturer, model, locationUid: location.uid },
+    );
+    await call(api, base, 'PUT', `/api/inventory/assets/${asset.uid}/placement`, {
+      version: asset.version,
+      rackUid: rack.uid,
+      startU,
+      heightU,
+    });
+  }
+
+  for (const [name, hours, event] of [
+    ['Nightly backup', 24, 'success'],
+    ['Photo sync', 6, 'success'],
+    ['Certificate renewal', 168, 'failure'],
+  ] as const) {
+    const created = await call<{ token: string; heartbeat?: { id: number }; id?: number }>(
+      api,
+      base,
+      'POST',
+      '/api/heartbeats',
+      {
+        name,
+        schedule: { kind: 'interval', intervalMs: hours * HOUR, anchor: Date.now() },
+        toleranceMs: HOUR / 2,
+        maxRuntimeMs: null,
+      },
+    );
+    const id = created.heartbeat?.id ?? created.id;
+    const response = await api.post(`${base}/api/heartbeats/${id}/events`, {
+      headers: { authorization: `Bearer ${created.token}` },
+      data: { type: event, eventId: `demo-${id}` },
+    });
+    if (!response.ok()) throw new Error(`Heartbeat event: ${await response.text()}`);
+  }
+
+  for (const [title, purpose, steps] of [
+    [
+      'Restore a backup',
+      'Bring the family files back after a disk failure.',
+      ['Check the last successful backup', 'Restore to a spare folder', 'Compare and swap'],
+    ],
+    [
+      'DNS is not answering',
+      'Get name resolution working again.',
+      ['Check the resolver container', 'Switch the router to the fallback resolver'],
+    ],
+  ] as const)
+    await call(api, base, 'POST', '/api/knowledge/runbooks', {
+      content: {
+        title,
+        purpose,
+        applicability: 'Home network',
+        instructions: '',
+        steps: steps.map((step) => ({ title: step, detail: '' })),
+      },
+      monitorIds: [],
+    });
 }

@@ -7,7 +7,7 @@ The same script also writes the documentation site's social preview, `docs/publi
 
 Every screenshot comes from a **demo installation filled with synthetic data**, the development seed plus what
 `e2e/screenshots/demo.ts` adds: invented services, mock servers that answer with a chosen status code and latency, a
-mock Proxmox connection and an agent with pending proposals. Addresses are examples (`192.168.10.x`,
+mock Proxmox connection, an agent with pending proposals, a small rack, scheduled jobs and runbooks. Addresses are examples (`192.168.10.x`,
 `*.home.example`). The administrator "Alex Rivera" and the status page title are fictional. No real service, account or
 credential appears. Treat the numbers as an illustration, not a benchmark.
 
@@ -43,6 +43,12 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `host-view.png`                    | Host view with a service that may be affected                  |
 | `host-map.png`                     | Service map of nodes, guests and services                      |
 | `host-map-problem.png`             | The map filtered to problems, with a failing service's details |
+| `alert-center.png`                 | Alert center: open incidents                                   |
+| `heartbeats.png`                   | Heartbeats of scheduled jobs                                   |
+| `inventory.png`                    | Physical inventory records                                     |
+| `inventory-rack.png`               | A rack and its equipment                                       |
+| `knowledge.png`                    | Runbook library                                                |
+| `theme-studio.png`                 | Theme Studio with its preview                                  |
 | `integrations.png`                 | Integrations page                                              |
 | `agents.png`                       | Agents page with a pending proposal                            |
 | `proposal-review.png`              | A proposal's diff with Approve and Reject                      |

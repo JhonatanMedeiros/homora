@@ -60,7 +60,7 @@ function View({ config }: { config: Config }) {
                         ))}
                       </div>
                     </div>
-                    <span className="inline-flex min-w-0 items-center gap-1.5 break-all text-xs">
+                    <span className="inline-flex max-w-1/2 shrink-0 items-center gap-1.5 break-words text-xs">
                       <span
                         aria-hidden="true"
                         className={cn(

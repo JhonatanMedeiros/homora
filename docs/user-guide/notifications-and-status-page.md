@@ -107,6 +107,8 @@ Pass the unmodified body as a `Buffer` and the two header values as strings. Kee
 
 ### Alert center
 
+![The Alert center](../screenshots/alert-center.png)
+
 Open **Alert center** from the navigation to review delivery history and individual attempts, routing decisions,
 related notification groups, and scheduled reminders or escalations. Use the page controls to move through older
 records. The displayed time zone follows your browser. An accepted delivery means the provider accepted the request;

@@ -22,6 +22,8 @@ entre ela e a anterior; a primeira aceita desde a ativação. Se janelas se sobr
 anterior. Um evento nunca satisfaz duas ocorrências. Um evento fora de uma janela elegível não altera
 uma ocorrência já expirada.
 
+![Heartbeats de tarefas agendadas](../../screenshots/heartbeats.png)
+
 ## Envie um evento
 
 Envie um `POST` JSON para `/api/heartbeats/<id>/events` com `Authorization: Bearer <token>` e

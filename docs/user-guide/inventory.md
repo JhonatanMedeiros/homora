@@ -10,6 +10,8 @@ network or your hardware.
 
 Nothing is created from your existing services or hosts. The list starts empty.
 
+![Inventory records](../screenshots/inventory.png)
+
 ## Records and categories
 
 Select **Add item**. Only a name and a category are required. Everything else is optional: manufacturer, model, serial
@@ -44,6 +46,8 @@ next one. Homora lists due and overdue reviews in Inventory but sends no reminde
   name without a link, diagrams show it as missing and printed labels stop working.
 
 ## Locations and racks
+
+![A rack and what is mounted in it](../screenshots/inventory-rack.png)
 
 **Locations** are nested places such as home, office or cabinet, up to eight levels, shown as a tree with the racks and
 items of each place. Choose a place to edit it, delete it or list what is in it. With the keyboard, Up and Down move,

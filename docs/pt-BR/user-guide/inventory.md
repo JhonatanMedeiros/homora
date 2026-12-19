@@ -10,6 +10,8 @@ seu hardware.
 
 Nada é criado a partir dos seus serviços ou hosts. A lista começa vazia.
 
+![Registros do inventário](../../screenshots/inventory.png)
+
 ## Registros e categorias
 
 Selecione **Adicionar item**. Só nome e categoria são obrigatórios. O resto é opcional: fabricante, modelo, número de
@@ -44,6 +46,8 @@ próxima. O Homora lista as revisões próximas e atrasadas no Inventário, mas 
   mantêm o nome sem link, diagramas o mostram como ausente e as etiquetas impressas deixam de funcionar.
 
 ## Locais e racks
+
+![Um rack e o que está montado nele](../../screenshots/inventory-rack.png)
 
 **Locais** são lugares aninhados, como casa, escritório ou armário, com até oito níveis, mostrados em árvore com os racks e
 itens de cada local. Escolha um local para editar, excluir ou listar o que há nele. Pelo teclado, as setas para cima e

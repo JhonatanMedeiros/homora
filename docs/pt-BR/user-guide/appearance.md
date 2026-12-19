@@ -16,6 +16,8 @@ Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; 
 
 ## Estúdio de temas
 
+![O Estúdio de temas com a prévia ao vivo](../../screenshots/theme-studio.png)
+
 Abra em **Configurações → Aparência** ou pela paleta de comandos (`Ctrl/⌘ K`, **Abrir o Estúdio de temas**). Ele edita a aparência compartilhada por todos os dispositivos, com prévia da sua página atual e de exemplos fictícios (grade cheia, widgets, um incidente e um estado vazio), no claro ou no escuro, comparando com o que está salvo.
 
 - **Cores:** destaque (predefinido ou HEX) e fundo da página (predefinido ou um gradiente de duas cores por tema).
