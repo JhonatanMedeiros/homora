@@ -40,7 +40,8 @@ jobs:
       - run: node scripts/ci/budget.mjs 30 script-tests -- node --test scripts/test/*.test.mjs
 
   test:
-    if: github.event_name != 'push'
+    needs: changes
+    if: github.event_name != 'push' && needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     strategy:
@@ -72,8 +73,13 @@ jobs:
 
   # The two image targets build in parallel; each has its own layer cache. On pull requests the
   # `homora` image is also saved as an artifact for the end-to-end jobs, so the image is built once
-  # and what ships is what is tested.
+  # and what ships is what is tested. `.dockerignore` leaves documentation out of the image, so a
+  # documentation-only pull request skips it. Pushes to main have no `changes` job and always build.
   docker:
+    needs: changes
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'push' ||
+      (needs.changes.result == 'success' && needs.changes.outputs.docs_only != 'true')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     strategy:
@@ -108,8 +114,8 @@ jobs:
   # The suite is split across two runners, each starting its own containers, so the time it takes
   # stays within budget as tests are added; more shards are added the same way.
   e2e:
-    if: github.event_name != 'push'
-    needs: docker
+    needs: [docker, changes]
+    if: github.event_name != 'push' && needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     strategy:
@@ -150,13 +156,17 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Building the Android apps takes minutes, so it runs only when they can be affected.
+  # Building the Android apps takes minutes, so it runs only when they can be affected. A pull
+  # request that changes only documentation skips the tests, the images and the end-to-end suite;
+  # `static` still checks its format and `build` still builds the documentation site. The merge
+  # queue always runs everything.
   changes:
     if: github.event_name != 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     outputs:
       apps: ${{ steps.diff.outputs.apps }}
+      docs_only: ${{ steps.diff.outputs.docs_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,12 +175,18 @@ jobs:
       - id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          EVENT: ${{ github.event_name }}
         run: |
           files=$(git diff --name-only "$BASE...HEAD")
           if grep -qE '^(clients/|patches/|packages/(design-tokens|device-contract|icons)/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|\.github/workflows/(ci|clients)\.yml$|\.nvmrc$)' <<< "$files"; then
             echo 'apps=true' >> "$GITHUB_OUTPUT"
           else
             echo 'apps=false' >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$EVENT" = pull_request ] && [ -n "$files" ] && ! grep -qvE '^(docs/|[^/]+\.md$)' <<< "$files"; then
+            echo 'docs_only=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'docs_only=false' >> "$GITHUB_OUTPUT"
           fi
 
   apps:
@@ -189,7 +205,16 @@ jobs:
           APPS_OK: >-
             ${{ needs.apps.result == 'success' ||
             (needs.apps.result == 'skipped' && needs.changes.outputs.apps == 'false') }}
+          # Skipped is a pass for these only when the pull request changes nothing but documentation.
+          DOCS_ONLY: ${{ needs.changes.result == 'success' && needs.changes.outputs.docs_only == 'true' }}
         run: |
-          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }} e2e=${{ needs.e2e.result }} changes=${{ needs.changes.result }} apps=${{ needs.apps.result }}"
-          test "${{ needs.static.result }}${{ needs.test.result }}${{ needs.build.result }}${{ needs.docker.result }}${{ needs.e2e.result }}${{ needs.changes.result }}" = "successsuccesssuccesssuccesssuccesssuccess"
+          echo "static=${{ needs.static.result }} test=${{ needs.test.result }} build=${{ needs.build.result }} docker=${{ needs.docker.result }} e2e=${{ needs.e2e.result }} changes=${{ needs.changes.result }} apps=${{ needs.apps.result }} docs_only=${{ needs.changes.outputs.docs_only }}"
+          test "${{ needs.static.result }}${{ needs.build.result }}${{ needs.changes.result }}" = "successsuccesssuccess"
+          for job in "test=${{ needs.test.result }}" "docker=${{ needs.docker.result }}" "e2e=${{ needs.e2e.result }}"; do
+            result=${job#*=}
+            if [ "$result" != success ] && { [ "$result" != skipped ] || [ "$DOCS_ONLY" != true ]; }; then
+              echo "$job is not a pass"
+              exit 1
+            fi
+          done
           test "$APPS_OK" = "true"
