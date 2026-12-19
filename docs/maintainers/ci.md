@@ -4,20 +4,31 @@ Pull requests to `main` (and the merge queue, if one is enabled) run the workflo
 
 ## Jobs
 
-| Job        | Runs                                                                                                                                                                                    | Budget per step               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `static`   | `pnpm lint` (oxlint `--type-aware`), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once | 40 s, 10 s, 20 s, 30 s        |
-| `test`     | Three parallel shards of `scripts/ci/run-tests.mjs N/3`; tests read workspace packages from source through the `@homora/source` condition, so nothing is built first                    | 120 s, 30 s                   |
-| `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                                      | 60 s, 40 s                    |
-| `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel; on pull requests the `homora` job saves its image as the `homora-e2e-image` artifact                              | job limit: 10 min             |
-| `e2e`      | Pull requests only: two shards of the [end-to-end tests](e2e.md) (`--shard=N/2`), each on its own runner against the image the `docker (homora)` job built                              | 120 s each; job limit: 10 min |
-| `changes`  | Finds whether the pull request touches `clients/`, `packages/design-tokens/`, root package/workspace manifests or lockfile, `.nvmrc`, `ci.yml` or `clients.yml`                         | job limit: 2 min              |
-| `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                                          | job limits below              |
-| `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it                                                                                 | -                             |
+| Job        | Runs                                                                                                                                                                                                       | Budget per step               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `static`   | `pnpm lint` (oxlint `--type-aware`), `pnpm format:check` (oxfmt), `pnpm type-check` (TypeScript 7) and `node --test scripts/test/*.test.mjs`, in one job so that the setup is paid once                    | 40 s, 10 s, 20 s, 30 s        |
+| `test`     | Three parallel shards of `scripts/ci/run-tests.mjs N/3`; tests read workspace packages from source through the `@homora/source` condition, so nothing is built first                                       | 120 s, 30 s                   |
+| `build`    | `pnpm build` and `pnpm docs:build`                                                                                                                                                                         | 60 s, 40 s                    |
+| `docker`   | Builds the `homora` and `discovery-agent` image targets, in parallel; on pull requests the `homora` job saves its image as the `homora-e2e-image` artifact                                                 | job limit: 10 min             |
+| `e2e`      | Pull requests only: two shards of the [end-to-end tests](e2e.md) (`--shard=N/2`), each on its own runner against the image the `docker (homora)` job built                                                 | 120 s each; job limit: 10 min |
+| `changes`  | Finds whether the pull request touches `clients/`, `packages/design-tokens/`, root package/workspace manifests or lockfile, `.nvmrc`, `ci.yml` or `clients.yml`, and whether it changes only documentation | job limit: 2 min              |
+| `apps`     | Only when it does: `clients.yml` tests and builds the phone app and the watch app, in parallel                                                                                                             | job limits below              |
+| `validate` | Passes only when every job above passes; `apps` may be skipped only when `changes` found nothing for it, and `test`, `docker` and `e2e` only for a documentation-only pull request                         | -                             |
 
 The `main` ruleset requires a pull request and **only `validate`**. It aggregates everything else, so adding, splitting or renaming a job does not change the rule. `pnpm check` still runs lint, formatting and types in parallel, then the tests, locally and in the release workflow.
 
 The shared setup (Node, pnpm, dependencies and the Turborepo cache) lives in `.github/actions/setup`. The release workflow checks out a tag and does not use it, so that re-running the release of an older tag keeps working.
+
+## Documentation-only pull requests
+
+A pull request whose every changed file is under `docs/` or is a Markdown file at the root (`README.md`,
+`CHANGELOG.md`, `AGENTS.md`…) skips `test`, `docker` and `e2e`. None of them can be affected: `.dockerignore` leaves
+`docs/` and the agent files out of the image, nothing in the image is built from the root Markdown files, and a
+documentation-only change selects no test. `static` still checks formatting and the agent instructions, and `build`
+still builds the documentation site, which catches broken pages. A Markdown file anywhere else, such as a package
+`README.md` or a skill, runs everything. The merge queue and pushes to `main` ignore the rule. The filter is the
+`grep -qvE` pattern of the `changes` job; `scripts/test/docs-change-filter.test.mjs` keeps it and the `validate` rule
+from regressing.
 
 ## Android apps
 
