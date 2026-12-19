@@ -51,8 +51,8 @@ WORKDIR /app
 ARG HOMORA_BUILD_COMMIT=
 ARG HOMORA_RELEASE_TAG=
 # PostHog project token of official builds. Error reports stay off until someone turns them on.
-ARG HOMORA_POSTHOG_KEY=
-ENV NODE_ENV=production HOMORA_BIND_HOST=0.0.0.0 HOMORA_DATABASE_PATH=/app/data/homora.sqlite HOMORA_BUILD_COMMIT=${HOMORA_BUILD_COMMIT} HOMORA_RELEASE_TAG=${HOMORA_RELEASE_TAG} HOMORA_BUILD_POSTHOG_KEY=${HOMORA_POSTHOG_KEY}
+ARG HOMORA_POSTHOG_PROJECT=
+ENV NODE_ENV=production HOMORA_BIND_HOST=0.0.0.0 HOMORA_DATABASE_PATH=/app/data/homora.sqlite HOMORA_BUILD_COMMIT=${HOMORA_BUILD_COMMIT} HOMORA_RELEASE_TAG=${HOMORA_RELEASE_TAG} HOMORA_BUILD_POSTHOG_PROJECT=${HOMORA_POSTHOG_PROJECT}
 # Kept under apps/backend so `root` in config.ts (three levels above dist) is still /app.
 COPY --from=prod --chown=node:node /prod /app/apps/backend
 # The commands the guides run inside the container: backup and local recovery. They use Node alone.

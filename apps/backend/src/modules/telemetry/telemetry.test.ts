@@ -114,7 +114,7 @@ it('keeps only recognised locations of an interface failure', async () => {
 it.each([
   { HOMORA_POSTHOG_KEY: KEY, DO_NOT_TRACK: '1' },
   { HOMORA_POSTHOG_KEY: KEY, HOMORA_TELEMETRY_DISABLED: 'true' },
-  { HOMORA_BUILD_POSTHOG_KEY: KEY, CI: 'yes' },
+  { HOMORA_BUILD_POSTHOG_PROJECT: KEY, CI: 'yes' },
   {},
 ])('stays off whatever was chosen with %o', async (env) => {
   const context = setup(env);
