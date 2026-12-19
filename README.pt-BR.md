@@ -64,7 +64,7 @@ docker run -d --name homora --restart unless-stopped \
 Primeira vez por aqui? Siga [Primeiros passos](docs/pt-BR/user-guide/getting-started.md), um
 roteiro de dez minutos do primeiro card ao primeiro alerta, ou gere e visualize localmente o
 [Playground do Homora](docs/pt-BR/user-guide/playground.md) no navegador com seis cenários simulados
-(`pnpm playground:build && pnpm playground:preview`).
+(`bun run playground:build && bun run playground:preview`).
 
 ## Recursos
 
@@ -244,7 +244,7 @@ está em [docs/strategy.md](docs/strategy.md) e [docs/evolution.md](docs/evoluti
 
 ## Documentação
 
-Leia online em **[homora-dash.vercel.app](https://homora-dash.vercel.app)** ou execute o site localmente com `pnpm docs:dev`; consulte a [configuração e hospedagem](docs/maintainers/documentation.md).
+Leia online em **[homora-dash.vercel.app](https://homora-dash.vercel.app)** ou execute o site localmente com `bun run docs:dev`; consulte a [configuração e hospedagem](docs/maintainers/documentation.md).
 
 O site inclui guias em português e referências detalhadas em inglês.
 
@@ -276,22 +276,19 @@ O site inclui guias em português e referências detalhadas em inglês.
 
 ## Desenvolvimento
 
-Requisitos: Node.js 24 (veja `.nvmrc`) e pnpm 12.30.1.
+Instale a versão do Bun fixada em [`.bun-version`](.bun-version). Veja [como preparar o ambiente e migrar um checkout que usava pnpm](docs/pt-BR/contributing.md#preparar-o-ambiente).
 
 ```bash
-nvm use
-corepack enable
-pnpm install --frozen-lockfile
-pnpm dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Abra <http://localhost:5173>. O Vite encaminha `/api` ao backend Fastify na porta 3000. O `pnpm dev` usa o banco isolado
+Abra <http://localhost:5173>. O Vite encaminha `/api` ao backend Fastify na porta 3000. O `bun run dev` usa o banco isolado
 `data/homora-dev.sqlite` e cria serviços de exemplo na primeira execução; a primeira execução ainda exige criar uma conta
 de administrador. Os endereços de exemplo são ilustrativos e o monitoramento de rede privada não está ativado para eles.
 
-O monorepo usa pnpm e Turborepo: React, Vite, Tailwind CSS e shadcn/ui no frontend; Node.js, TypeScript e Fastify no
-backend; contratos compartilhados; Drizzle ORM com SQLite. Rode `pnpm check` (lint, formatação, tipos e testes) e
-`pnpm build` antes de enviar mudanças. Os commits seguem Conventional Commits (`feat: ...`), validados por Husky e
+O monorepo usa Bun e Turborepo. O frontend usa React, Vite, Tailwind CSS e shadcn/ui. O backend roda Fastify, TypeScript e Drizzle ORM com SQLite no Bun. Rode `bun run check` (lint, formatação, tipos e testes) e
+`bun run build` antes de enviar mudanças. Os commits seguem Conventional Commits (`feat: ...`), validados por Husky e
 Commitlint. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/standards.md](docs/standards.md).
 
 Rotas: o resumo do Início é `/`, os cartões `/services`, as manutenções `/maintenance`, a conta `/account` e o acesso

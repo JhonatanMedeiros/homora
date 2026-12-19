@@ -29,7 +29,7 @@ const failures: string[] = [];
 const guide = readFileSync(join(ROOT, 'docs', 'user-guide', 'widget-gallery.md'), 'utf8');
 
 function start(directory: string, command: string, args: string[]) {
-  const child = spawn(join(ROOT, directory, 'node_modules', '.bin', command), args, {
+  const child = spawn(command, args, {
     cwd: join(ROOT, directory),
     stdio: ['ignore', 'ignore', 'inherit'],
     env: { ...process.env, HOMORA_DEV_MOCKS: 'true' },
@@ -176,8 +176,8 @@ const click = (
     .click();
 
 mkdirSync(join(ROOT, 'e2e', 'ui-check', 'output'), { recursive: true });
-start('apps/backend', 'tsx', ['--conditions=@homora/source', 'src/dev-server.ts']);
-start('apps/frontend', 'vite', []);
+start('apps/backend', process.execPath, ['--conditions=@homora/source', 'src/dev-server.ts']);
+start('apps/frontend', process.execPath, ['run', 'vite', '--configLoader', 'native']);
 await ready(`${BASE}/api/auth/status`);
 
 const browser = await chromium.launch();

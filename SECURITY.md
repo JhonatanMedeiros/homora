@@ -27,11 +27,11 @@ data or real credentials. There is no established response SLA or bug bounty pol
   credentials will need to be re-entered.
 - If two-step verification is on, its secret and recovery codes are encrypted with the session
   secret (`.session-secret` or `HOMORA_SESSION_SECRET`): back it up with the database and protect it
-  like the `.key`. Recovery without it is local only (`pnpm auth:reset --two-factor-only`).
+  like the `.key`. Recovery without it is local only (`bun run auth:reset --two-factor-only`).
 - Passkeys are optional. Only their public keys are stored, so they do not depend on the session
   secret; they are bound to the RP ID (`localhost`, or `HOMORA_PASSKEY_RP_ID`) and to explicit
   origins, never to request headers. Adding or removing one asks for the password. Recovery is local
-  (`pnpm auth:reset --passkeys-only`). See ADR 0017.
+  (`bun run auth:reset --passkeys-only`). See ADR 0017.
 - OIDC sign-in is optional, runs on Better Auth's generic OAuth plugin and is configured in Account or by environment
   (`HOMORA_OIDC_*`). A client secret saved in Account is encrypted with the `.key` file and never returned or logged;
   one from the environment stays there. Every change asks for the password. The account is linked explicitly (password
@@ -39,11 +39,11 @@ data or real credentials. There is no established response SLA or bug bounty pol
   tokens are discarded before storage. Provider requests do not use the restricted network transport: whoever holds a
   session and the password can make the server request an HTTPS issuer of their choice, including a private one. An
   OIDC sign-in does not ask for the local authenticator code and logout is local. Recovery:
-  `pnpm auth:reset --oidc-only`. See ADR 0032.
+  `bun run auth:reset --oidc-only`. See ADR 0032.
 - Appearance and custom CSS are administrator-controlled. Custom CSS is validated and served from
   the same origin, but Homora sends no Content-Security-Policy that restricts scripts or styles, so
   treat the stylesheet as trusted administrator content. If it breaks the interface, open the page with
-  `?safe=1` or run `pnpm css:reset`. The background image is re-encoded (metadata removed) and is
+  `?safe=1` or run `bun run css:reset`. The background image is re-encoded (metadata removed) and is
   only served to signed-in sessions; it is included in backups.
 - Every response (interface, static files, API, `/mcp` and the public status) carries
   `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`,

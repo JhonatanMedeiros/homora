@@ -9,6 +9,7 @@ import type { Service } from '@homora/shared';
 import { createPublicStatus } from './public-status.js';
 
 // The real monitor would probe the fake URLs and overwrite the observations set up below.
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},

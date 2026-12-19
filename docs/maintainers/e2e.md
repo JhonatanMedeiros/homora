@@ -3,16 +3,16 @@
 The end-to-end tests in `e2e/` drive a real browser against the `homora` Docker image, the one users
 install. They cover what the unit tests cannot: the frontend and the API talking to each other, nginx,
 the container's start-up and its volume. They are not a second copy of the unit tests; a rule that a
-Vitest test can check belongs there.
+unit test can check belongs there.
 
 ## Running them
 
-Docker and Node (the version in `.nvmrc`) are required.
+Docker and Bun (the version in `.bun-version`) are required.
 
 ```sh
-pnpm exec playwright install chromium --only-shell   # once
-pnpm test:e2e:build                                  # builds this checkout's image
-pnpm test:e2e
+bun run --bun playwright install chromium --only-shell   # once
+bun run test:e2e:build                                  # builds this checkout's image
+bun run test:e2e
 ```
 
 Rebuild the image after changing application code: the tests exercise the image, not the working
@@ -21,7 +21,7 @@ tree. Each checkout (the main one and every worktree) builds and tests its own i
 another image, set `HOMORA_E2E_IMAGE` for both commands. `HOMORA_E2E_WORKERS` changes the number of
 parallel workers (default 2; CI uses 3).
 
-These commands are not part of `pnpm check` or `pnpm test`, which stay free of Docker. CI runs them on
+These commands are not part of `bun run check` or `bun run test`, which stay free of Docker. CI runs them on
 pull requests, split across the `e2e (1/2)` and `e2e (2/2)` jobs, against the image the
 `docker (homora)` job has just built.
 
@@ -31,9 +31,9 @@ The `playwright-trace` skill, from Playwright itself, lets an agent read a failu
 command line. Like every skill in `.agents/skills`, it reaches Codex and Antigravity there and Claude
 Code and Hermes through the links in `.claude/skills` and `.hermes/skills`. It comes from the installed
 package, so `scripts/test/playwright-skills.test.mjs` fails when an update changes it: regenerate it
-with `pnpm exec playwright init-skills --loop agents` in an empty folder and copy
+with `bun run --bun playwright init-skills --loop agents` in an empty folder and copy
 `playwright-trace` over the repository's copy. The other skills that command installs are left out:
-`playwright-cli` needs a separate global package, and components are tested with Vitest.
+`playwright-cli` needs a separate global package, and components are tested with `bun test`.
 
 ## How it works
 
@@ -91,7 +91,7 @@ all at once.
 
 ## UI check
 
-`pnpm ui:check` is not a test: it renders screens of a running development server in both languages,
+`bun run ui:check` is not a test: it renders screens of a running development server in both languages,
 both themes, a 360 px phone and a wide screen, saves screenshots and lists what it can measure
 (horizontal scrolling, touch targets under 44 px, controls without a name, page errors). It runs on
 demand, through the `homora-ui-check` skill, because the screens and their findings change with

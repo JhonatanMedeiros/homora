@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-      // Workspace packages are bundled from source, so `pnpm dev` reflects edits without a rebuild.
+      // Workspace packages are bundled from source, so `bun run dev` reflects edits without a rebuild.
       conditions: ['@homora/source', ...defaultClientConditions],
     },
     server: {

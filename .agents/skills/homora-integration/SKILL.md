@@ -26,14 +26,14 @@ header, transport method, permission, scope or destination rule, a login flow ou
 2. Choose a manifest when its vocabulary covers the API
    ([ADR 0009](../../../docs/decisions/0009-declarative-integration-adapters.md)), otherwise a code
    adapter.
-3. New integration: `pnpm integration:create <type> <manifest|code>`. Replace every placeholder.
+3. New integration: `bun run integration:create <type> <manifest|code>`. Replace every placeholder.
    In the generated test template, import the test helpers from
    `packages/integrations/test-support` as existing integrations do; integration code must not
    import from the applications.
 4. Add sourced, sanitized fixtures and the contract test. State whether each fixture is recorded,
    documented or hand-written.
 5. Rename `integration.json.example` to `integration.json`, set a unique `order`, and run
-   `pnpm integration:catalog`. Review the generated diff; never edit generated files.
+   `bun run integration:catalog`. Review the generated diff; never edit generated files.
 6. Keep service-specific behavior, widgets and translations (English and Portuguese) in the
    integration directory; brand assets go in `packages/icons`. Add no per-service branch to `apps/`.
 7. Preserve type IDs, stored fields and existing behavior unless a tested migration is part of the
@@ -44,9 +44,9 @@ header, transport method, permission, scope or destination rule, a login flow ou
 ## Validate
 
 ```sh
-pnpm exec vitest run packages/integrations/src/integrations/<type>
-pnpm check
-pnpm build
+bun run test:unit packages/integrations/src/integrations/<type>
+bun run check
+bun run build
 ```
 
 Mocked fixtures show contract behavior, not compatibility with a real service. Do not connect to

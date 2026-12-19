@@ -9,30 +9,33 @@ Adding an integration? Read [docs/adapters.md](docs/adapters.md). Follow the [en
 [architecture](docs/architecture.md) before making changes across modules,
 persistence, or integrations.
 
-Use Node.js 24 (`.nvmrc`) and pnpm 12.30.1 (`packageManager`):
+Install the version pinned in [`.bun-version`](.bun-version) using the [Bun installation guide](https://bun.com/docs/installation#installing-older-versions). Verify it with `bun --version`. Android builds also use Node.js 24 from `.nvmrc`.
 
-```sh
-nvm use
-corepack enable
-pnpm install --frozen-lockfile
-pnpm check
-pnpm build
-```
+When switching a checkout from pnpm, remove the generated `node_modules` directories at the root and in the workspaces before installing. Keep your `.env`, `data/`, backups and Docker volumes.
 
-`pnpm check` runs lint (oxlint), formatting (oxfmt) and types (TypeScript 7) in parallel, then the tests. Git
-hooks (installed by `pnpm install`) format and lint staged files on commit and check what you push in a few seconds
-before `git push`; see [maintaining CI](docs/maintainers/ci.md) for the checks the pull request runs.
-While working, `pnpm check:changed` checks only what your branch changes and prints only failures.
+Run these commands from the repository root.
+
+| Task                                               | Command                                      |
+| -------------------------------------------------- | -------------------------------------------- |
+| Install from the lockfile                          | `bun install --frozen-lockfile`              |
+| Start the development servers                      | `bun run dev`                                |
+| Run lint, formatting checks, type checks and tests | `bun run check`                              |
+| Check the changes on your branch                   | `bun run check:changed`                      |
+| Run a test file or directory                       | `bun run test:unit <path>`                   |
+| Build the workspace                                | `bun run build`                              |
+| Build and test the Docker image                    | `bun run test:e2e:build && bun run test:e2e` |
+
+`bun install` also installs the Git hooks for staged files and pushes. See the guides for [CI](docs/maintainers/ci.md) and [running Playwright end to end](docs/maintainers/e2e.md).
 
 For local development, copy `.env.example` to `.env` if you need to customize
-ports or database path, then run `pnpm dev`. Backup tests use temporary files;
+ports or database path, then run `bun run dev`. Backup tests use temporary files;
 do not use personal data or production databases in tests.
 
 ### Dependency versions
 
-External versions live in the [pnpm catalogs](https://pnpm.io/catalogs) of `pnpm-workspace.yaml`;
+External versions live in the [Bun catalogs](https://bun.com/docs/pm/catalogs) in the root `package.json`;
 `package.json` files only reference them. To update a dependency, edit its catalog entry and run
-`pnpm install`.
+`bun install`.
 
 - `catalog:` is the default for the root, `apps/` and `packages/`.
 - `catalog:expo` holds what the Expo SDK decides for the phone app, including its own React and
@@ -60,15 +63,15 @@ Third-party skills:
 
 - `shadcn`, `improve-codebase-architecture` and the official Expo skills for the phone app
   (`expo-overview`, `expo-router`, `expo-ui`, `expo-data-fetching`, `expo-module`, `expo-upgrade`)
-  are managed by the project-pinned `skills` CLI and recorded in `skills-lock.json`. After `pnpm install`,
-  run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm skills:check` to check for updates and local changes.
-  To update project skills, run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm exec skills update -p -y`;
+  are managed by the project-pinned `skills` CLI and recorded in `skills-lock.json`. After `bun install`,
+  run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 bun run skills:check` to check for updates and local changes.
+  To update project skills, run `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 bun run --bun skills update -p -y`;
   name skills before `-p` to update only those skills. Check the diff and preserve project-specific
   instructions: `shadcn` carries a Homora note that updates overwrite, so restore it after updating.
   The restored note intentionally differs from the upstream hash and may be reported as a local change.
   Add a skill for every agent with
-  `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 pnpm exec skills add <source> -s <skill> -a codex -a claude-code -a antigravity -a hermes-agent`.
-  Review the changed files, links and lockfile. Update the pinned CLI with pnpm separately when needed.
+  `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 bun run --bun skills add <source> -s <skill> -a codex -a claude-code -a antigravity -a hermes-agent`.
+  Review the changed files, links and lockfile. Update the pinned CLI with Bun separately when needed.
   The Expo skills defer to [the phone app's rules](clients/mobile/AGENTS.md).
 - `playwright-trace` comes from Playwright; see [maintaining the end-to-end tests](docs/maintainers/e2e.md).
 - `impeccable` writes a different copy for each agent, because the commands differ (`/impeccable` in
@@ -116,4 +119,4 @@ Maintainers can find the versioning and publication workflow in [the release gui
 
 ## Local widget contributions
 
-Use `pnpm widget:create <type>` and follow the [widget creation guide](docs/create-widget.md). Keep definition, logic, translations, tests and UI in the module; do not add widget-specific host branches. Future widget issues must account for the scaffold, module structure, compatibility and validation.
+Use `bun run widget:create <type>` and follow the [widget creation guide](docs/create-widget.md). Keep definition, logic, translations, tests and UI in the module; do not add widget-specific host branches. Future widget issues must account for the scaffold, module structure, compatibility and validation.

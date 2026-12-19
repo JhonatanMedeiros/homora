@@ -8,7 +8,7 @@ import { rehearseRestore } from './rehearsal.js';
 const BACKUP_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.(sqlite|sqlite3|db)$/;
 
 /**
- * The backup copies kept in the folder of the live database, where `pnpm backup` and the Docker
+ * The backup copies kept in the folder of the live database, where `bun run backup` and the Docker
  * guide put them. A name must be one of these: the screen never sends a path to open.
  */
 async function listBackups(databasePath: string | undefined) {

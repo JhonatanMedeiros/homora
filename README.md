@@ -58,7 +58,7 @@ docker run -d --name homora --restart unless-stopped \
 
 New here? Follow [Getting started](docs/user-guide/getting-started.md), a ten-minute tour, or build
 and preview the browser-only [Homora Playground](docs/user-guide/playground.md) locally with six
-simulated scenarios (`pnpm playground:build && pnpm playground:preview`).
+simulated scenarios (`bun run playground:build && bun run playground:preview`).
 
 ## Features
 
@@ -244,7 +244,7 @@ against live installations; the rest still need real-world validation. The roadm
 ## Documentation
 
 Read it online at **[homora-dash.vercel.app](https://homora-dash.vercel.app)** (English, with Portuguese guides in the
-language menu), or run it locally with `pnpm docs:dev` ([details](docs/maintainers/documentation.md)).
+language menu), or run it locally with `bun run docs:dev` ([details](docs/maintainers/documentation.md)).
 
 **User guide**
 
@@ -275,21 +275,18 @@ language menu), or run it locally with `pnpm docs:dev` ([details](docs/maintaine
 
 ## Development
 
-Requirements: Node.js 24 (see `.nvmrc`) and pnpm 12.30.1.
+Install the Bun version pinned in [`.bun-version`](.bun-version). See the [setup and migration instructions](CONTRIBUTING.md#setup-and-validation) if you are switching an existing checkout from pnpm.
 
 ```bash
-nvm use
-corepack enable
-pnpm install --frozen-lockfile
-pnpm dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Open <http://localhost:5173>. Vite forwards `/api` to the Fastify backend on port 3000. `pnpm dev` uses the isolated
+Open <http://localhost:5173>. Vite forwards `/api` to the Fastify backend on port 3000. `bun run dev` uses the isolated
 `data/homora-dev.sqlite` database and seeds example services on first creation; you still create an administrator
 account on the first run.
 
-The monorepo uses pnpm and Turborepo: React, Vite, Tailwind CSS and shadcn/ui on the frontend; Node.js, TypeScript and
-Fastify on the backend; Drizzle ORM with SQLite. Run `pnpm check` and `pnpm build` before sending changes; commits follow
+The monorepo uses Bun and Turborepo. The frontend uses React, Vite, Tailwind CSS and shadcn/ui. The backend runs Fastify, TypeScript and Drizzle ORM with SQLite on Bun. Run `bun run check` and `bun run build` before sending changes; commits follow
 Conventional Commits. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/standards.md](docs/standards.md).
 
 Routes: `/` is the Home summary, `/services` the cards, `/maintenance` the maintenance windows, `/account` the account,

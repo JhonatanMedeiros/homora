@@ -10,7 +10,8 @@ import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
 import './style.css';
 import { createPlaygroundTransport } from './engine/router';
 import { PlaygroundController } from './engine/controller';
-import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from './playground-app';
+import { PLAYGROUND_STORAGE_PREFIX } from './engine/persistence';
+import { PlaygroundApp } from './playground-app';
 
 // Register storage namespace before reading theme/style/locale preferences so Playground never
 // reads or mutates preferences belonging to an installed Homora instance.

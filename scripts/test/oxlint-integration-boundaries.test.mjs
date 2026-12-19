@@ -49,7 +49,7 @@ async function lint(file, source) {
   const target = join(sandbox, file.replace(/boundary-probe/, `boundary-probe-${probe++}`));
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, source);
-  const { stdout } = await run(join(repo, 'node_modules/.bin/oxlint'), ['-f', 'json', target], {
+  const { stdout } = await run(process.execPath, ['lint', '--no-script', '-f', 'json', target], {
     cwd: sandbox,
     maxBuffer: 1 << 24,
   }).catch((error) => error);

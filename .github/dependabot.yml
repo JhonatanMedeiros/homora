@@ -14,7 +14,7 @@ updates:
           - patch
     # @better-auth/passkey still depends on @simplewebauthn/server 13.x, so the browser
     # library must stay on 13.x until better-auth moves to the 14.x line.
-    # @types/node tracks the Node 24 runtime in .nvmrc and Dockerfile.
+    # @types/node tracks the Node-compatible APIs and the Android toolchain in .nvmrc.
     # Expo SDK 59 (with React Native 0.89) is in beta on the @next tag without a prerelease
     # suffix; keep the Expo catalog on SDK 58 until SDK 59 is stable and upgraded together.
     ignore:

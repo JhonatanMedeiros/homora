@@ -5,10 +5,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor, act } from '@testing-library/react';
 import { usePageWidgetData } from './use-page-widget-data';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@homora/widgets/registry', () => ({
   getWidget: (type: string) =>
     type === 'inventory-example' ? { connectionData: 'resources' } : undefined,
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/lib/widget-ui', () => ({ getWidgetUI: () => ({}) }));
 afterEach(() => {
   cleanup();

@@ -13,10 +13,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useViewPreferences } from '@/hooks/use-view-preferences';
 import { useI18n } from '@/i18n';
 import { isPlaygroundMode, registerPlaygroundRuntime } from '@/lib/runtime-mode';
-import { PlaygroundController } from './engine/controller';
+import { PLAYGROUND_STORAGE_PREFIX, PlaygroundController } from './engine/controller';
 import { GuidedTour, PlaygroundBar } from './ui/dialogs';
-
-export const PLAYGROUND_STORAGE_PREFIX = 'homora-playground:v1:';
 const DEFAULT_INITIAL_ENTRIES = ['/'];
 
 function noop() {

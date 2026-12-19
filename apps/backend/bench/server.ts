@@ -53,7 +53,7 @@ export type ServerHandle = {
   apiPort: number;
   webPort: number;
   origin: string;
-  mode: 'dist' | 'tsx';
+  mode: 'dist' | 'source';
   stop(): Promise<void>;
   logs(): string;
 };
@@ -62,14 +62,13 @@ export async function startServer(options: {
   dbPath: string;
   apiPort: number;
   webPort: number;
-  nodeArgs?: string[];
 }): Promise<ServerHandle> {
   const dist = join(backendDir, 'dist', 'server.js');
-  const mode = existsSync(dist) ? 'dist' : 'tsx';
-  const args = [
-    ...(options.nodeArgs ?? []),
-    ...(mode === 'dist' ? [dist] : ['--import', 'tsx', join(backendDir, 'src', 'server.ts')]),
-  ];
+  const mode = existsSync(dist) ? 'dist' : 'source';
+  const args =
+    mode === 'dist'
+      ? [dist]
+      : ['--conditions=@homora/source', join(backendDir, 'src', 'server.ts')];
   const child: ChildProcess = spawn(process.execPath, args, {
     cwd: backendDir,
     env: {

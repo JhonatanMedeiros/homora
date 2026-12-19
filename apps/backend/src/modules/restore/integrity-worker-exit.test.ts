@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { passesIntegrityCheck } from './integrity.js';
 
 const workers: Map<string, (value: unknown) => void>[] = [];
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('node:worker_threads', () => ({
   Worker: class {
     handlers = new Map<string, (value: unknown) => void>();

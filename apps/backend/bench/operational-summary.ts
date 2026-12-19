@@ -1,4 +1,4 @@
-/** Reproducible local read benchmark: `pnpm --filter @homora/backend exec tsx bench/operational-summary.ts`.
+/** Reproducible local read benchmark: `bun --cwd apps/backend --conditions=@homora/source bench/operational-summary.ts`.
  * Uses an isolated in-memory SQLite database and synthetic incident events only.
  */
 import { DatabaseSync } from 'node:sqlite';

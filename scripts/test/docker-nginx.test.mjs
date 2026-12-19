@@ -121,8 +121,8 @@ test('isValidTrustedProxy accepts IPs and CIDRs and rejects config injection', (
     assert.equal(isValidTrustedProxy(invalid), false, invalid);
 });
 
-test('start.mjs sends SIGTERM to node and SIGQUIT (graceful shutdown) to nginx', () => {
-  assert.equal(SHUTDOWN_SIGNALS.node, 'SIGTERM');
+test('start.mjs sends SIGTERM to the backend and SIGQUIT (graceful shutdown) to nginx', () => {
+  assert.equal(SHUTDOWN_SIGNALS.backend, 'SIGTERM');
   assert.equal(SHUTDOWN_SIGNALS.nginx, 'SIGQUIT');
 
   const killed = [];
@@ -136,7 +136,7 @@ test('start.mjs sends SIGTERM to node and SIGQUIT (graceful shutdown) to nginx',
   let recordedCode = null;
   const shutdown = createShutdownHandler(
     [
-      { child: makeChild('node'), stopSignal: SHUTDOWN_SIGNALS.node },
+      { child: makeChild('node'), stopSignal: SHUTDOWN_SIGNALS.backend },
       { child: makeChild('nginx'), stopSignal: SHUTDOWN_SIGNALS.nginx },
       { child: makeChild('already-exited', 0), stopSignal: 'SIGTERM' },
     ],

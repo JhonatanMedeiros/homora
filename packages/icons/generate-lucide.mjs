@@ -55,4 +55,4 @@ export type IconShape = readonly [tag: string, attributes: Readonly<Record<strin
 export const LUCIDE_ICONS: Readonly<Record<string, readonly IconShape[]>> = ${JSON.stringify(icons)};
 `,
 );
-execFileSync('pnpm', ['exec', 'oxfmt', target], { cwd: root });
+execFileSync(process.execPath, ['fmt', target], { cwd: root });

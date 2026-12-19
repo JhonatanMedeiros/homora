@@ -33,11 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: node scripts/ci/budget.mjs 40 lint -- pnpm lint
-      - run: node scripts/ci/budget.mjs 10 format -- pnpm format:check
-      - run: node scripts/ci/budget.mjs 20 type-check -- pnpm type-check
+      - run: bun scripts/ci/budget.mjs 40 lint -- bun run lint
+      - run: bun scripts/ci/budget.mjs 10 format -- bun run format:check
+      - run: bun scripts/ci/budget.mjs 20 type-check -- bun run type-check
       # The script tests compile generated code against the workspace package sources.
-      - run: node scripts/ci/budget.mjs 30 script-tests -- node --test scripts/test/*.test.mjs
+      - run: bun scripts/ci/budget.mjs 30 script-tests -- bun run test:scripts
 
   test:
     needs: changes
@@ -59,7 +59,7 @@ jobs:
           filter: blob:none
       - uses: ./.github/actions/setup
       # The tests read workspace packages from source (`@homora/source`), so nothing is built first.
-      - run: node scripts/ci/budget.mjs 120 tests -- node scripts/ci/run-tests.mjs ${{ matrix.shard }}/3
+      - run: bun scripts/ci/budget.mjs 120 tests -- bun scripts/ci/run-tests.mjs ${{ matrix.shard }}/3
 
   build:
     if: github.event_name != 'push'
@@ -68,8 +68,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: node scripts/ci/budget.mjs 60 build -- pnpm build
-      - run: node scripts/ci/budget.mjs 40 docs-build -- pnpm docs:build
+      - run: bun scripts/ci/budget.mjs 60 build -- bun run build
+      - run: bun scripts/ci/budget.mjs 40 docs-build -- bun run docs:build
 
   # The two image targets build in parallel; each has its own layer cache. On pull requests the
   # `homora` image is also saved as an artifact for the end-to-end jobs, so the image is built once
@@ -136,14 +136,14 @@ jobs:
       # The browser is downloaded on every run: restoring a cache takes as long as the download.
       # No --with-deps: the runner already has the libraries the headless shell needs, and that
       # option only added fonts through apt, whose mirror once took over 7 minutes for them.
-      - run: pnpm exec playwright install chromium --only-shell
+      - run: bun run --bun playwright install chromium --only-shell
       # Starting and stopping containers adds and removes host veth interfaces. Unless IPv6 is
       # disabled for new interfaces, Linux assigns each veth a link-local fe80:: address and emits
       # RTM_NEWADDR/RTM_DELADDR, which makes Chromium abort in-flight localhost fetches with
       # net::ERR_NETWORK_CHANGED across parallel workers.
       - run: sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
       # Most of a test is waiting for its own container, so three fit on the runner's four cores.
-      - run: node scripts/ci/budget.mjs 120 e2e -- pnpm test:e2e --shard=${{ matrix.shard }}/2
+      - run: bun scripts/ci/budget.mjs 120 e2e -- bun run test:e2e --shard=${{ matrix.shard }}/2
         env:
           HOMORA_E2E_WORKERS: 3
       - if: failure()
@@ -178,7 +178,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           files=$(git diff --name-only "$BASE...HEAD")
-          if grep -qE '^(clients/|patches/|packages/(design-tokens|device-contract|icons)/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|package\.json$|\.github/workflows/(ci|clients)\.yml$|\.nvmrc$)' <<< "$files"; then
+          if grep -qE '^(clients/|patches/|packages/(design-tokens|device-contract|icons)/|bun\.lock$|bunfig\.toml$|\.bun-version$|package\.json$|\.github/workflows/(ci|clients)\.yml$|\.nvmrc$)' <<< "$files"; then
             echo 'apps=true' >> "$GITHUB_OUTPUT"
           else
             echo 'apps=false' >> "$GITHUB_OUTPUT"

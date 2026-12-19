@@ -7,6 +7,7 @@ import { createIntegrationConnections } from './connections/integration-connecti
 import { createVault } from '../../core/vault.js';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../../core/network/network-request.js', () => ({
   getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
 }));

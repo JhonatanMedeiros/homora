@@ -11,6 +11,7 @@ import { createProposalService } from '../proposals/index.js';
 import { createVault } from '../../../core/vault.js';
 import { createMcp } from './index.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../../../core/network/network-request.js', () => ({
   getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
 }));

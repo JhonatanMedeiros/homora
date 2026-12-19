@@ -7,7 +7,7 @@ with its tests and fixtures. The `homora-integration` skill orders the steps.
 
 - Keep service behavior, widgets, translations and fixtures in `src/integrations/<type>`; bundled
   brand assets go in `packages/icons`. Add no service-specific branch or import to the apps.
-- Scaffold with `pnpm integration:create`; run `pnpm integration:catalog` after editing
+- Scaffold with `bun run integration:create`; run `bun run integration:catalog` after editing
   descriptors. Never edit generated files.
 - A new generic host capability, network method or permission needs a separate design and review.
 - Preserve type IDs, stored fields, least privilege and the restricted transport.

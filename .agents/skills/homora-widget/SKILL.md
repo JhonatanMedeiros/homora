@@ -20,7 +20,7 @@ widget-specific route, `WidgetHost` method or branch in the host.
 
 ## Steps
 
-1. New widget: `pnpm widget:create <type>`, then review every registration change it made.
+1. New widget: `bun run widget:create <type>`, then review every registration change it made.
 2. `definition.ts`: versioned defaults and a strict `parseConfig`. Compiled files import neither
    React nor `@homora/ui`. Provide `portableConfig` when the configuration references things local
    to one installation.
@@ -39,9 +39,9 @@ widget-specific route, `WidgetHost` method or branch in the host.
 ## Validate
 
 ```sh
-pnpm exec vitest run packages/widgets/src/widgets/<type>
-pnpm check
-pnpm build
+bun run test:unit packages/widgets/src/widgets/<type>
+bun run check
+bun run build
 ```
 
 Check the gallery and the layouts the widget supports in a browser, including a narrow screen. Say

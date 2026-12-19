@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": true,
   "singleQuote": true,
   "tabWidth": 2,
@@ -20,7 +19,7 @@
     ".github/skills",
     ".impeccable",
     "data",
-    "pnpm-lock.yaml",
+    "bun.lock",
     "packages/db/migrations",
     "coverage",
     ".codex",

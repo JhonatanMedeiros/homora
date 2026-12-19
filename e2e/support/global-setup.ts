@@ -40,7 +40,7 @@ async function remove(chosen: (run: string | undefined) => boolean) {
  */
 export default async function globalSetup() {
   if (!(await docker('image', 'ls', '--quiet', IMAGE))) {
-    throw new Error(`Image ${IMAGE} not found. Build it with "pnpm test:e2e:build".`);
+    throw new Error(`Image ${IMAGE} not found. Build it with "bun run test:e2e:build".`);
   }
   const run = String(process.pid);
   process.env.HOMORA_E2E_RUN = run;

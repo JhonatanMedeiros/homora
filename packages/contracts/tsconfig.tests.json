@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "rootDir": "../..",
-    "types": ["node"],
+    "types": ["node", "bun-types/vitest"],
     "noEmit": true,
     "lib": ["ES2023", "DOM"]
   },

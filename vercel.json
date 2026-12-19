@@ -1,13 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vitepress",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm docs:build",
+  "installCommand": "bun x \"bun@$(cat .bun-version)\" install --frozen-lockfile",
+  "buildCommand": "bun x \"bun@$(cat .bun-version)\" run docs:build",
   "outputDirectory": "docs/.vitepress/dist",
-  "ignoreCommand": "node scripts/ci/vercel-ignore-build.mjs",
-  "build": {
-    "env": {
-      "ENABLE_EXPERIMENTAL_COREPACK": "1"
-    }
-  }
+  "ignoreCommand": "bun scripts/ci/vercel-ignore-build.mjs"
 }

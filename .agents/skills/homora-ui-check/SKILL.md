@@ -12,11 +12,11 @@ what a screen must do. This skill runs it against the screens. Colors, type and 
 ## 1. Start Homora with synthetic data
 
 ```sh
-pnpm exec playwright install chromium --only-shell   # once
-pnpm dev                                             # http://localhost:5173
+bun run --bun playwright install chromium --only-shell   # once
+bun run dev                                             # http://localhost:5173
 ```
 
-`pnpm dev` always uses `data/homora-dev.sqlite` (it ignores `HOMORA_DATABASE_PATH`). When it creates
+`bun run dev` always uses `data/homora-dev.sqlite` (it ignores `HOMORA_DATABASE_PATH`). When it creates
 that file, it fills it with synthetic services, hosts, incidents and maintenance; an existing one
 keeps what it has. To start over, delete `data/homora-dev.sqlite`. Never point
 the check at a real installation: it signs in and, on a local Homora without an account, creates
@@ -26,9 +26,9 @@ the check at a real installation: it signs in and, on a local Homora without an 
 ## 2. Render every variant
 
 ```sh
-pnpm ui:check                                  # the main screens
-pnpm ui:check /manage/settings/home /account        # the screens you changed
-pnpm ui:check --url http://localhost:5174 /    # another port
+bun run ui:check                                  # the main screens
+bun run ui:check /manage/settings/home /account        # the screens you changed
+bun run ui:check --url http://localhost:5174 /    # another port
 ```
 
 Each route is rendered in 8 variants (English and Brazilian Portuguese, light and dark, 360 px phone
@@ -43,7 +43,7 @@ screenshot of each and `report.md`, which lists each problem once with the scree
 - `still loading after 10 s`: the screenshot shows the page as it was.
 
 The command exits with 1 when anything is listed. The session is saved in `e2e/ui-check/.session/`
-(ignored by git), because Homora limits sign-in to 10 attempts in 15 minutes; restarting `pnpm dev`
+(ignored by git), because Homora limits sign-in to 10 attempts in 15 minutes; restarting `bun run dev`
 resets the limit.
 
 ## 3. Read the screenshots

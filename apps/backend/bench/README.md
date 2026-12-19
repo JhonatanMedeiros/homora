@@ -6,11 +6,11 @@ closed-loop load generator. It never touches real infrastructure; monitored targ
 servers on a private address of this machine (Homora refuses loopback targets by policy).
 
 ```sh
-pnpm build
-pnpm --filter @homora/backend bench --profile quick            # about 2 min, smoke
-pnpm --filter @homora/backend bench --profile heavy            # 20-40 min, 5k services, 1M history rows
-pnpm --filter @homora/backend bench --profile extreme          # over 1 h, 20k+ services, up to 60k connections
-pnpm --filter @homora/backend bench --profile heavy --suite http,write --dir /some/disk
+bun run build
+bun run --filter @homora/backend bench --profile quick            # about 2 min, smoke
+bun run --filter @homora/backend bench --profile heavy            # 20-40 min, 5k services, 1M history rows
+bun run --filter @homora/backend bench --profile extreme          # over 1 h, 20k+ services, up to 60k connections
+bun run --filter @homora/backend bench --profile heavy --suite http,write --dir /some/disk
 ```
 
 Suites: `db`, `monitor`, `http`, `write`, `blocking`, `monitor-real`, `connections`, `abuse`, `soak`.
@@ -21,8 +21,7 @@ Results print as tables and are written as JSON (`--out`).
 Large responses and thousands of connections can exhaust a small machine (a WSL instance froze
 during development). The run aborts itself, killing the server, when free memory drops below
 `--min-free-mb` (default 3000) or the server's RSS passes `--max-server-rss-mb` (default 3500). An
-abort is reported as a finding, not a benchmark error. The server also runs with a 3 GB V8 heap
-cap. Raise the limits deliberately; do not run `extreme` on a machine you cannot afford to lose.
+abort is reported as a finding, not a benchmark error. Raise the limits deliberately; do not run `extreme` on a machine you cannot afford to lose.
 
 ## Reading the numbers
 

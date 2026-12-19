@@ -105,6 +105,7 @@ log.info(
   {
     version: build.version,
     commit: build.commit,
+    bun: process.versions.bun,
     node: process.version,
     bindHost: config.bindHost,
     apiPort: config.apiPort,

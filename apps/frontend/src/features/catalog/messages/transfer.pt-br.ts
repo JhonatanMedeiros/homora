@@ -358,9 +358,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.stepper.apply': '3. Aplicar',
   'rehearsal.title': 'Ensaiar uma restauração',
   'rehearsal.hint':
-    'Verifica uma cópia de backup guardada ao lado do banco de dados, numa cópia temporária privada, antes de você substituir qualquer coisa. Nada é iniciado, enviado ou alterado; nenhum segredo é exibido. A mesma verificação roda pela linha de comando: pnpm restore:rehearse.',
+    'Verifica uma cópia de backup guardada ao lado do banco de dados, numa cópia temporária privada, antes de você substituir qualquer coisa. Nada é iniciado, enviado ou alterado; nenhum segredo é exibido. A mesma verificação roda pela linha de comando: bun run restore:rehearse.',
   'rehearsal.none':
-    'Nenhuma cópia de backup foi encontrada ao lado do banco de dados. Crie uma com pnpm backup e guarde na mesma pasta.',
+    'Nenhuma cópia de backup foi encontrada ao lado do banco de dados. Crie uma com bun run backup e guarde na mesma pasta.',
   'rehearsal.listError': 'Não foi possível listar as cópias de backup.',
   'rehearsal.error': 'Não foi possível concluir a verificação.',
   'rehearsal.check': 'Verificar {name}',

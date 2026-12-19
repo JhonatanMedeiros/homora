@@ -59,4 +59,5 @@ who wants the details.
 
 - **Bold** is a label you can click, such as **Settings → Alerts**. `Code` is something you type or a file name.
 - Shortcuts use `Ctrl`; on macOS use `⌘`.
-- Commands starting with `pnpm` run in a repository checkout. With Docker Compose, use `docker compose exec backend …`.
+- Run `bun run …` commands in a source checkout. For Docker Compose installations, use the `docker compose exec backend …` examples in each guide.
+  For images published before the Bun migration, use `node` in place of `bun` inside the container.

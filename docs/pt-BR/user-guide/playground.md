@@ -16,18 +16,19 @@ sem instalar Docker, configurar banco de dados ou criar uma conta.
 
 ## Executar ou pré-visualizar localmente
 
-A partir de um clone do repositório (usando as versões de Node e pnpm definidas em `.nvmrc` e
-`package.json`):
+Na raiz do clone do repositório, use a versão do Bun fixada em `.bun-version`.
 
 ```bash
+bun install --frozen-lockfile
+
 # Servidor interativo de desenvolvimento
-pnpm playground:dev
+bun run playground:dev
 
 # Build estático reproduzível (gera apps/playground/dist/)
-pnpm playground:build
+bun run playground:build
 
 # Prévia local dos arquivos estáticos em http://127.0.0.1:4175/
-pnpm playground:preview
+bun run playground:preview
 ```
 
 ### Pré-visualizar em um subcaminho
@@ -35,8 +36,8 @@ pnpm playground:preview
 O Playground suporta execução em um caminho diferente da raiz, como `/homora-demo/`:
 
 ```bash
-PLAYGROUND_BASE=/homora-demo/ pnpm playground:build
-pnpm playground:preview --base /homora-demo/
+PLAYGROUND_BASE=/homora-demo/ bun run playground:build
+bun run playground:preview --base /homora-demo/
 ```
 
 Toda a navegação interna ocorre em memória e os ícones de marca empacotados respeitam

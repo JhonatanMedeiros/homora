@@ -113,7 +113,7 @@ The formats were checked against those projects' documentation; real files may v
 Create a consistent copy of the database (existing files are never overwritten):
 
 ```bash
-pnpm backup data/homora.sqlite backups/homora.sqlite
+bun run backup data/homora.sqlite backups/homora.sqlite
 ```
 
 ### What to keep
@@ -126,8 +126,8 @@ Copy these files next to it into a protected backup, and restore them under the 
 | `<database>.key`            | The encryption key. Without it you must configure credentials again.                                         |
 | `<database>.session-secret` | Needed to restore two-step verification. Absent if you set `HOMORA_SESSION_SECRET`; keep that value instead. |
 | `<database>.proxmox`        | Used by the original Proxmox integration. May not exist.                                                     |
-| `<database>.background`     | The background image. May not exist. `pnpm backup` already copies it next to the database copy.              |
-| `<database>.assets/`        | The wallpaper and icon libraries (a directory). May not exist. `pnpm backup` copies it too.                  |
+| `<database>.background`     | The background image. May not exist. `bun run backup` already copies it next to the database copy.           |
+| `<database>.assets/`        | The wallpaper and icon libraries (a directory). May not exist. `bun run backup` copies it too.               |
 
 A `.auth` file from earlier versions is no longer read and can be deleted. Keep the key as protected as the database.
 
@@ -138,7 +138,7 @@ Homora writes to the disk in batches rather than on every save, which keeps the 
 ### Restore
 
 Stop every Homora process using the database, keep the current database and use the backup as the source of a new
-file, for example `pnpm backup backups/homora.sqlite data/restored.sqlite`. Restore the matching keys beside the
+file, for example `bun run backup backups/homora.sqlite data/restored.sqlite`. Restore the matching keys beside the
 new database. Point `HOMORA_DATABASE_PATH` at it and start Homora with `HOMORA_ALERT_RESTORE_MODE=true` so that
 external alert delivery is paused before workers start. Homora cannot detect an old backup reliably: this mode must
 be enabled explicitly on the first start of the restored database.
@@ -148,7 +148,7 @@ choice, so a later restart does not create another pause. In **Settings → Aler
 follow-up counts and choose whether to resume or discard the restored work. Resuming may repeat notifications sent
 after the backup; discarding cancels pending work from that snapshot, including its capacity alerts (the counts list them too). New alerts
 are preserved. No notification, capacity alerts included, is sent while the pause lasts. During the pause,
-channel tests and external alert delivery do not run. Backup files produced by the current `pnpm backup` record their
+channel tests and external alert delivery do not run. Backup files produced by the current `bun run backup` record their
 creation time; older or externally produced backups may have an unknown date. Use your own backup records in that case.
 Do a test restore before relying on a backup.
 
@@ -157,8 +157,8 @@ Do a test restore before relying on a backup.
 Before replacing anything, check a backup copy. From the command line, with the keys beside the copy:
 
 ```bash
-pnpm restore:rehearse backups/homora.sqlite
-docker compose exec backend node scripts/restore-rehearsal.mjs /app/data/backup.sqlite
+bun run restore:rehearse backups/homora.sqlite
+docker compose exec backend bun scripts/restore-rehearsal.mjs /app/data/backup.sqlite
 ```
 
 In **Settings → Import, export and backup**, **Rehearse a restore** lists the backup copies kept in the same folder as
@@ -202,7 +202,7 @@ Use a new protected directory on the host (the commands do not overwrite backups
 
 ```bash
 mkdir -p backups/backup-2026-11-10
-docker compose exec backend node scripts/backup.mjs /app/data/homora.sqlite /app/data/backup.sqlite
+docker compose exec backend bun scripts/backup.mjs /app/data/homora.sqlite /app/data/backup.sqlite
 docker compose cp backend:/app/data/backup.sqlite backups/backup-2026-11-10/homora.sqlite
 docker compose cp backend:/app/data/homora.sqlite.key backups/backup-2026-11-10/homora.sqlite.key
 docker compose cp backend:/app/data/homora.sqlite.session-secret backups/backup-2026-11-10/homora.sqlite.session-secret

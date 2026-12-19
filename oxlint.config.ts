@@ -1,4 +1,3 @@
-import { defineConfig } from 'oxlint';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, relative, sep } from 'node:path';
 
@@ -334,7 +333,7 @@ const boundaryOverrides = backendSourceDirs
     );
   });
 
-export default defineConfig({
+export default {
   plugins: ['typescript', 'react', 'import', 'unicorn', 'oxc', 'promise', 'node', 'vitest'],
   categories: { correctness: 'error', suspicious: 'error', perf: 'error', pedantic: 'error' },
   ignorePatterns: [
@@ -357,6 +356,14 @@ export default defineConfig({
   ],
   env: { node: true, es2022: true },
   rules: {
+    // Bun includes additional checks in these categories. Keep the existing React and
+    // Unicorn policy when loading the same configuration in the new linter.
+    'react/capitalized-calls': 'off',
+    'react/globals': 'off',
+    'react/immutability': 'off',
+    'react/memo-dependencies': 'off',
+    'react/refs': 'off',
+    'unicorn/no-useless-undefined': 'off',
     // Counts runtime dependencies only: a type import adds no coupling at run time. Composition
     // roots, tests, test support, benchmarks and generated files are exempt below.
     'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
@@ -366,6 +373,8 @@ export default defineConfig({
     'import/no-cycle': ['error', { ignoreTypes: true }],
     // A new await in a loop says why it must run in turn, in a disable comment.
     'eslint/no-await-in-loop': 'error',
+    // Render callback properties are invoked as functions by their hosts.
+    'react/no-unstable-nested-components': ['error', { allowAsProps: true }],
     // The JSX runtime is automatic, so React does not need to be in scope.
     'react/react-in-jsx-scope': 'off',
     // These stay off. A frozen warning budget would not make them rules, and several of the
@@ -466,6 +475,11 @@ export default defineConfig({
   },
   jsPlugins: ['./scripts/lint/homora.mjs'],
   overrides: [
+    {
+      files: ['clients/mobile/src/ui/icons.tsx'],
+      // The icon factory is private and every export is a component.
+      rules: { 'react/only-export-components': 'off' },
+    },
     {
       files: ['apps/frontend/src/**/*.{jsx,tsx}', 'packages/widgets/src/**/*.{jsx,tsx}'],
       rules: { 'homora/shared-controls': 'error' },
@@ -660,7 +674,6 @@ export default defineConfig({
       ],
       rules: {
         'react/only-export-components': 'off',
-        'react/purity': 'off',
         // Upstream names a variant prop `size`, which explicit-length-check reads as a collection,
         // and the context value is the object shadcn passes through.
         'react/jsx-no-constructed-context-values': 'off',
@@ -675,4 +688,4 @@ export default defineConfig({
     },
     ...boundaryOverrides,
   ],
-});
+};

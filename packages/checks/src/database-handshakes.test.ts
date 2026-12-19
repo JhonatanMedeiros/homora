@@ -5,6 +5,7 @@ import { authorizeDestination } from './network-policy.js';
 import { databaseHandshake, readAnswer } from './database-handshakes.js';
 import { checkService } from './check-service.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./network-policy.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-policy.js')>()),
   authorizeDestination: vi.fn<(typeof import('./network-policy.js'))['authorizeDestination']>(),

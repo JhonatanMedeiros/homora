@@ -59,7 +59,7 @@ test.describe('Homora Playground static artifact E2E', () => {
   test.beforeAll(() => {
     if (!existsSync(join(DIST_PLAYGROUND, 'index.html'))) {
       throw new Error(
-        `Missing built Playground static artifact at ${DIST_PLAYGROUND}. Run pnpm playground:build first.`,
+        `Missing built Playground static artifact at ${DIST_PLAYGROUND}. Run bun run playground:build first.`,
       );
     }
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -342,18 +342,26 @@ test.describe('Homora Playground static artifact E2E', () => {
   }) => {
     const subpathDir = join(tmpdir(), `homora-playground-subpath-${Date.now()}`);
     try {
-      execFileSync('pnpm', ['--filter', '@homora/playground', 'exec', 'vite', 'build'], {
-        cwd: REPO_ROOT,
-        env: { ...process.env, PLAYGROUND_BASE: '/homora-demo/' },
-        stdio: 'pipe',
-      });
+      execFileSync(
+        process.execPath,
+        ['--cwd', 'apps/playground', 'run', 'vite', 'build', '--configLoader', 'native'],
+        {
+          cwd: REPO_ROOT,
+          env: { ...process.env, PLAYGROUND_BASE: '/homora-demo/' },
+          stdio: 'pipe',
+        },
+      );
       cpSync(DIST_PLAYGROUND, subpathDir, { recursive: true });
       // Restore root build right after copying subpath snapshot so apps/playground/dist stays root-configured.
-      execFileSync('pnpm', ['--filter', '@homora/playground', 'exec', 'vite', 'build'], {
-        cwd: REPO_ROOT,
-        env: { ...process.env, PLAYGROUND_BASE: '/' },
-        stdio: 'pipe',
-      });
+      execFileSync(
+        process.execPath,
+        ['--cwd', 'apps/playground', 'run', 'vite', 'build', '--configLoader', 'native'],
+        {
+          cwd: REPO_ROOT,
+          env: { ...process.env, PLAYGROUND_BASE: '/' },
+          stdio: 'pipe',
+        },
+      );
 
       const { server, url } = await startStatic(subpathDir, '/homora-demo/');
       const origin = new URL(url).origin;

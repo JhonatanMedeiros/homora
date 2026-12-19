@@ -26,7 +26,7 @@ async function documentedScripts() {
   const texts = await Promise.all(['README.md', ...files].map((file) => readFile(file, 'utf8')));
   const found = new Set();
   for (const text of texts)
-    for (const [, script] of text.matchAll(/exec backend\s+node\s+(scripts\/[\w-]+\.mjs)/g))
+    for (const [, script] of text.matchAll(/exec backend\s+bun\s+(scripts\/[\w-]+\.mjs)/g))
       found.add(script);
   return [...found].sort((left, right) => left.localeCompare(right));
 }
@@ -66,8 +66,8 @@ test('the scripts run in the container import nothing but Node and the backend b
 
 test('the backend image keeps its build where the scripts import it from', async () => {
   const backend = await stageWithParents('backend');
-  assert.match(backend, /^COPY --from=prod --chown=node:node \/prod \/app\/apps\/backend$/mu);
-  assert.match(backend, /^CMD \["node", "apps\/backend\/dist\/server\.js"\]$/mu);
+  assert.match(backend, /^COPY --from=prod --chown=bun:bun \/app \/app$/mu);
+  assert.match(backend, /^CMD \["bun", "apps\/backend\/dist\/server\.js"\]$/mu);
 });
 
 test('the deps stage copies every workspace package manifest including packages/utils', async () => {
@@ -86,12 +86,9 @@ test('the combined image configures the backend to trust only its loopback proxy
   assert.match(source, /HOMORA_TRUST_PROXY:\s*'127\.0\.0\.1'/u);
 });
 
-test('the database package excludes snapshots and the production deploy checks for them', async () => {
-  const ignore = await readFile('packages/db/.npmignore', 'utf8');
-  assert.match(ignore, /^migrations\/meta\/\*_snapshot\.json$/mu);
-  const dockerfile = await readFile('Dockerfile', 'utf8');
-  assert.match(
-    dockerfile,
-    /find \/prod -path '\*\/migrations\/meta\/\*_snapshot\.json' -print -quit/u,
-  );
+test('the production image copies migrations without schema snapshots', async () => {
+  const production = await stageWithParents('prod');
+  assert.match(production, /^COPY packages\/db\/migrations\/\*\.sql /mu);
+  assert.match(production, /^COPY packages\/db\/migrations\/meta\/_journal\.json /mu);
+  assert.doesNotMatch(production, /^COPY .*packages\/db\/migrations\/? /mu);
 });

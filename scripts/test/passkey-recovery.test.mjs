@@ -32,7 +32,7 @@ async function call(auth, method, path, body, cookie) {
         origin,
         ...(cookie ? { cookie } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      ...(body ? { body: JSON.stringify(body) } : {}),
     }),
   );
   const cookies = response.headers

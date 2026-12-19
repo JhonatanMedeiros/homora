@@ -6,7 +6,7 @@ import { freePort } from './ports.js';
 
 const run = promisify(execFile);
 
-/** Built by `pnpm test:e2e:build`, one tag per checkout; CI names the image it has just built. */
+/** Built by `bun run test:e2e:build`, one tag per checkout; CI names the image it has just built. */
 export const IMAGE = e2eImage();
 /** Marks everything the tests create, so an interrupted run can be cleaned up. */
 export const LABEL = 'homora.e2e=true';

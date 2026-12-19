@@ -12,11 +12,14 @@ import {
   rememberEntrance,
 } from './entrance';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/features/agents/use-pending-proposals', () => ({ usePendingProposals: () => 0 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/hooks/use-build-version', () => ({
   useBuildVersion: () => ({ version: '0.1.0', releaseTag: 'v0.1.0' }),
   releaseUrl: (tag: string) => `https://github.com/JhonatanMedeiros/homora/releases/tag/${tag}`,
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/features/shell/releases/use-release-feed', () => ({
   useReleaseFeed: () => ({ status: 'ready', demo: false, releases: [], retry: () => {} }),
 }));

@@ -165,27 +165,15 @@ Import shared primitives by subpath, e.g. `@homora/ui/button`, and `cn` from `@h
   Do not depend on live networks or external infrastructure in standard test suites.
 - When modifying authorization, contracts, persistence, integrations, or security,
   include negative and failure test cases alongside happy paths.
-- Execute checks commensurate with the scope of changes (`pnpm check` and `pnpm build`
+- Execute checks commensurate with the scope of changes (`bun run check` and `bun run build`
   for broad changes; targeted unit tests for isolated edits) and report exact test results.
-  `pnpm test` imports the compiled workspace packages, so run `pnpm type-check` (which compiles
-  them) or `pnpm build` first in a fresh checkout.
-- The shared test setup gives Testing Library async queries 4 seconds and Vitest tests 15 seconds
-  for CPU contention. In happy-dom, unexpected `fetch` calls fail the test; stub each intended
-  request. Use fake clocks for deadline behavior and restore them after each test.
-- Test files share one worker, module graph and DOM (`isolate: false` in `vitest.config.ts`) and run
-  in random order in CI, so a test must leave nothing behind. `vitest.setup.ts` resets, after every
-  file, mocks, stubs, fake timers, environment variables, module state, the DOM, storage, the
-  locale and the viewport. What it cannot see is yours to clean up:
-  - Change globals with `vi.stubGlobal` and `vi.stubEnv`, not by assignment. When a test must use
-    `Object.defineProperty` on `window`, `navigator` or `document`, pass `configurable: true` and
-    `writable: true`: the default makes the property read-only for every later file.
-  - Stop what a test starts outside React: intervals, event listeners on `window` or `document`,
-    servers and open database handles, in `afterEach`.
-  - Do not read a value another test file computed; each file builds its own data and temporary
-    databases.
-  - A file that uses `vi.mock` runs in an isolated project automatically, so it needs no list entry.
-  - To reproduce an order-dependent failure, use the seed printed by CI:
-    `pnpm exec vitest run --sequence.shuffle.files --sequence.seed=<seed>`.
+  Tests resolve workspace packages from source through the `@homora/source` export condition.
+- Testing Library async queries have 4 seconds and unit tests have 15 seconds for CPU contention.
+  In Happy DOM, unexpected `fetch` calls fail the test. Stub each intended request.
+- Bun isolates each test file. Within each file, restore fake clocks and stubs, close servers and
+  database handles, and clean up timers and event listeners after each test. The shared
+  `test.setup.ts` clears the web query cache and lets deferred focus callbacks finish after React unmounts.
+  Cases within each file run in declaration order.
 - End-to-end tests (`e2e/`) check the shipped Docker image in a real browser: use them for what
   unit tests cannot see, such as the frontend and API together, nginx and the container's start-up.
   See [maintaining the end-to-end tests](maintainers/e2e.md).
@@ -212,4 +200,4 @@ Keep each local widget's definition, configuration logic, translations and UI in
 
 ## Local widget contributions
 
-Use `pnpm widget:create <type>` and follow the [widget creation guide](create-widget.md). Keep definition, logic, translations, tests and UI in the module; do not add widget-specific host branches. Future widget issues must account for the scaffold, module structure, compatibility and validation.
+Use `bun run widget:create <type>` and follow the [widget creation guide](create-widget.md). Keep definition, logic, translations, tests and UI in the module; do not add widget-specific host branches. Future widget issues must account for the scaffold, module structure, compatibility and validation.

@@ -4,6 +4,7 @@ import { createApp } from '../../../app.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 
 // The real monitor would probe the fake URL and race with the rows set up below.
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},

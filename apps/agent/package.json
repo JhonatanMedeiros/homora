@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/main.js"
+    "start": "bun dist/main.js"
   },
   "dependencies": {
     "@homora/checks": "workspace:*",
