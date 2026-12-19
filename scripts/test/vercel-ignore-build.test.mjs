@@ -1,18 +1,32 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-const script = resolve(import.meta.dirname, '../ci/vercel-ignore-build.mjs');
+const script = 'scripts/ci/vercel-ignore-build.mjs';
+const repo = resolve(import.meta.dirname, '../..');
+const { ignoreCommand } = JSON.parse(readFileSync(join(repo, 'vercel.json'), 'utf8'));
 const SKIP = 0;
 const BUILD = 1;
 
 const root = mkdtempSync(join(tmpdir(), 'homora-ignore-build-'));
 after(() => rmSync(root, { recursive: true, force: true }));
 const origin = join(root, 'origin');
+const bin = join(root, 'bin');
+mkdirSync(bin);
+symlinkSync(process.execPath, join(bin, 'bun'));
+symlinkSync(Bun.which('git'), join(bin, 'git'));
 
 const gitEnv = {
   ...process.env,
@@ -47,16 +61,21 @@ function branch(name, ...files) {
   return commits;
 }
 
-/** Runs the script the way Vercel does: in a shallow, single-branch clone without a remote. */
+/** Runs the configured command before installation, in a shallow clone without Node.js or a remote. */
 function run(ref, env = {}) {
   const clone = mkdtempSync(join(root, 'clone-'));
   git(root, 'clone', '-q', '--depth=10', '--branch', ref, pathToFileURL(origin).href, clone);
   git(clone, 'remote', 'remove', 'origin');
-  return spawnSync(process.execPath, [script], {
+  const clonedScript = join(clone, script);
+  mkdirSync(dirname(clonedScript), { recursive: true });
+  copyFileSync(join(repo, script), clonedScript);
+  return spawnSync(ignoreCommand, {
     cwd: clone,
     encoding: 'utf8',
+    shell: true,
     env: {
       ...gitEnv,
+      PATH: bin,
       // Serves the GitHub address the script fetches from the local repository.
       GIT_CONFIG_COUNT: '1',
       GIT_CONFIG_KEY_0: `url.${pathToFileURL(origin).href}.insteadOf`,

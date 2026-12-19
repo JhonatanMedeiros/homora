@@ -4,5 +4,5 @@
   "installCommand": "bun x \"bun@$(cat .bun-version)\" install --frozen-lockfile",
   "buildCommand": "bun x \"bun@$(cat .bun-version)\" run docs:build",
   "outputDirectory": "docs/.vitepress/dist",
-  "ignoreCommand": "node scripts/ci/vercel-ignore-build.mjs"
+  "ignoreCommand": "bun scripts/ci/vercel-ignore-build.mjs"
 }
