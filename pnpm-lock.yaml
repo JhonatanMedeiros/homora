@@ -429,8 +429,8 @@ catalogs:
       specifier: ~58.0.7
       version: 58.0.7
     expo-task-manager:
-      specifier: ~58.0.16
-      version: 58.0.16
+      specifier: ~59.0.1
+      version: 59.0.1
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -921,7 +921,7 @@ importers:
         version: 58.0.7(expo@58.1.4)(react-native@0.88.2)(supports-color@8.1.1)
       expo-task-manager:
         specifier: catalog:expo
-        version: 58.0.16(expo@58.1.4)(react-native@0.88.2)
+        version: 59.0.1(expo@58.1.4)(react-native@0.88.2)
       react:
         specifier: catalog:expo
         version: 19.3.1
@@ -5934,6 +5934,12 @@ packages:
       expo: '*'
       react-native: '*'
 
+  expo-task-manager@59.0.1:
+    resolution: {integrity: sha512-yOY4z9rHcWhNM0k0lrpQi3CSG+/rSRmz2YGDtN2JJFunjETtgCIw1tlAfbEOM640DWkxwKBb/nAFdWsjHp/BdA==}
+    peerDependencies:
+      expo: '*'
+      react-native: '*'
+
   expo@58.1.4:
     resolution: {integrity: sha512-I0Ou4jhkz/8w/wrhFnJgyHLSjiAXOrkGnE8d37FuOKLl2BgZXjLYBOxD3h2XEwGvFgaasUeJXdKGS3vjyuMACQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0}
@@ -7756,6 +7762,9 @@ packages:
 
   unimodules-app-loader@58.0.2:
     resolution: {integrity: sha512-d7vZN9/awIwPCqzfw1qR/geJEzv3ElW0VdwXFnPw29QZYoAZI0jqXGKPZVG1vQCfhEiWJtBX/nVm1XI8wshrDg==}
+
+  unimodules-app-loader@59.0.0:
+    resolution: {integrity: sha512-UbBVQ2Js8nDZFpCul9F4W13vdW8WT9y7EsR+GdYUrxR5Tq5+4GZo7pORXhV8tOxDKYpPcijGBecqGTpS5+3Iew==}
 
   unist-util-is@6.0.1:
     resolution: {integrity: sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==}
@@ -12583,6 +12592,12 @@ snapshots:
       react-native: 0.88.2(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
       unimodules-app-loader: 58.0.2
 
+  expo-task-manager@59.0.1(expo@58.1.4)(react-native@0.88.2):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.16)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.1)(react-native@0.88.2)(react@19.3.1)(supports-color@8.1.1)(typescript@7.1.2)
+      react-native: 0.88.2(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
+      unimodules-app-loader: 59.0.0
+
   expo@58.1.4(@babel/core@7.29.16)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.1)(react-native@0.88.2)(react@19.3.1)(supports-color@8.1.1)(typescript@7.1.2):
     dependencies:
       '@babel/runtime': 7.29.13
@@ -14964,6 +14979,8 @@ snapshots:
       vfile: 6.0.3
 
   unimodules-app-loader@58.0.2: {}
+
+  unimodules-app-loader@59.0.0: {}
 
   unist-util-is@6.0.1:
     dependencies:
