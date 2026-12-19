@@ -1,5 +1,6 @@
 package dev.homora.app.wear.data
 
+import dev.homora.app.wear.BuildConfig
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -45,6 +46,7 @@ private fun get(connection: Connection, path: String): Answer {
             // A redirect could carry the token somewhere else.
             instanceFollowRedirects = false
             setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "HomoraWatch/${BuildConfig.VERSION_NAME} (Wear OS)")
             setRequestProperty("Authorization", "Bearer ${connection.token}")
         }
         when (http.responseCode) {

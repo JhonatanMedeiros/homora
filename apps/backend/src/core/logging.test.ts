@@ -6,6 +6,7 @@ import { createDatabase, getSqliteHandle, MigrationHistoryError } from '@homora/
 import { createApp, HEALTH_PATH } from '../app.js';
 import { loadConfig } from '../config.js';
 import { createLogger, parseLogLevel, type LogLevel } from './logger.js';
+import { requestClient, SLOW_REQUEST_MS } from './request-logging.js';
 import { createNotifications } from '../modules/notifications/index.js';
 import * as network from './network/network-request.js';
 import { createVault } from './vault.js';
@@ -61,6 +62,22 @@ describe('logger configuration', () => {
     silent.logger.error('nothing');
     silent.logger.fatal('nothing either');
     expect(silent.text()).toBe('');
+  });
+});
+
+describe('requestClient', () => {
+  it('recognises the Homora clients, browsers and MCP, and trusts nothing else', () => {
+    expect(requestClient('HomoraPhone/0.13.0 (Android)', '/api/device/status')).toEqual({
+      client: 'phone',
+      clientVersion: '0.13.0',
+    });
+    expect(requestClient('HomoraAgent/1.2.3-rc.1', '/docker-push/state')).toEqual({
+      client: 'agent',
+      clientVersion: '1.2.3-rc.1',
+    });
+    expect(requestClient('node', '/mcp')).toEqual({ client: 'mcp' });
+    expect(requestClient('HomoraPhone/secret-value', '/api/x')).toEqual({ client: 'unknown' });
+    expect(requestClient(undefined, '/api/x')).toEqual({ client: 'unknown' });
   });
 });
 
@@ -192,6 +209,83 @@ describe('request logging and the error handler', () => {
       expect(silent.log.text()).toBe('');
     } finally {
       await silent.close();
+    }
+  });
+
+  it('writes one line per request, naming the client without its query string', async () => {
+    const { log, app, cookie, close } = await setup('info');
+    try {
+      await app.inject({
+        url: '/api/heartbeats?token=query-canary',
+        headers: { cookie, 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64)' },
+      });
+      await app.inject({
+        url: '/api/device/status',
+        headers: { 'user-agent': 'HomoraWatch/0.13.0 (Wear OS)' },
+      });
+      const requests = log.lines().filter((line) => line.reqId !== undefined);
+      expect(requests).toMatchObject([
+        {
+          level: 30,
+          msg: 'request completed',
+          req: { method: 'GET', url: '/api/heartbeats' },
+          res: { statusCode: 200 },
+          route: '/api/heartbeats',
+          client: 'web',
+        },
+        { level: 40, res: { statusCode: 401 }, client: 'watch', clientVersion: '0.13.0' },
+      ]);
+      expect(typeof requests[0].responseTime).toBe('number');
+      expect(requests[0]).not.toHaveProperty('userAgent');
+      expect(log.text()).not.toContain('query-canary');
+    } finally {
+      await close();
+    }
+  });
+
+  it('answers with the id of its log line and names the device, never its token', async () => {
+    const { log, app, cookie, close } = await setup('info');
+    try {
+      const issued = await app.inject({
+        method: 'POST',
+        url: '/api/devices',
+        headers: { cookie, origin: 'http://localhost:5173' },
+        payload: { name: 'synthetic-name-canary' },
+      });
+      const device = issued.json<{ id: string; token: string }>();
+      const response = await app.inject({
+        url: '/api/device/hosts',
+        headers: { authorization: `Bearer ${device.token}`, 'x-request-id': 'chosen-by-caller' },
+      });
+      expect(response.statusCode).toBe(200);
+      const id = response.headers['x-request-id'];
+      expect(id).not.toBe('chosen-by-caller');
+      expect(log.lines().find((line) => line.reqId === id)).toMatchObject({ deviceId: device.id });
+      const refused = await app.inject({ url: '/api/device/hosts' });
+      const refusal = log.lines().find((line) => line.reqId === refused.headers['x-request-id']);
+      expect(refusal).toBeDefined();
+      expect(refusal).not.toHaveProperty('deviceId');
+      expect(log.text()).not.toContain(device.token);
+    } finally {
+      await close();
+    }
+  });
+
+  it('leaves successful polling to debug and warns about slow requests', async () => {
+    const { log, app, cookie, close } = await setup('debug');
+    app.get('/api/slow', { config: { access: 'session' } }, async (_request, reply) => {
+      vi.spyOn(reply, 'elapsedTime', 'get').mockReturnValue(SLOW_REQUEST_MS);
+      return {};
+    });
+    try {
+      await app.inject({ url: '/api/inbox', headers: { cookie } });
+      await app.inject({ url: '/api/slow', headers: { cookie, 'user-agent': 'curl/8' } });
+      expect(log.lines().filter((line) => line.reqId !== undefined)).toMatchObject([
+        { level: 20, req: { url: '/api/inbox' } },
+        { level: 40, msg: 'slow request', client: 'unknown', userAgent: 'curl/8' },
+      ]);
+    } finally {
+      await close();
     }
   });
 

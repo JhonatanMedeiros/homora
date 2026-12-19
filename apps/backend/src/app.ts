@@ -1,10 +1,12 @@
-import Fastify, { LogController, type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
+import { randomUUID } from 'node:crypto';
+import Fastify, { type FastifyBaseLogger, type FastifyServerOptions } from 'fastify';
 import { z } from 'zod';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { createVault } from './core/vault.js';
 import { health } from '@homora/contracts';
 import { errorBody, registerRoute, sendSanitizedError } from './core/http/index.js';
-import { buildInfo, isQuietRequest } from './core/logger.js';
+import { buildInfo } from './core/logger.js';
+import { RequestLog } from './core/request-logging.js';
 import { setSecurityHeaders } from './core/http/security-headers.js';
 import { installAccessGuard } from './core/auth-guard.js';
 import { createRuntime, monitorHealthStatus } from './runtime.js';
@@ -87,11 +89,13 @@ export function createApp(
 ) {
   const serverOptions: FastifyServerOptions = {
     bodyLimit: 100_000,
+    // Unique across restarts, so an id quoted from a response finds exactly one line.
+    genReqId: () => randomUUID(),
     trustProxy: options.trustProxy ?? false,
     ...(options.logger
       ? {
           loggerInstance: options.logger,
-          logController: new LogController({ disableRequestLogging: isQuietRequest }),
+          logController: new RequestLog(),
         }
       : {}),
   };
@@ -106,8 +110,10 @@ export function createApp(
     `http://localhost:${webPort}`,
     ...configuredOrigins,
   ]);
-  app.addHook('onRequest', async (_request, reply) => {
-    setSecurityHeaders(reply.header('Cache-Control', 'no-store'));
+  app.addHook('onRequest', async (request, reply) => {
+    setSecurityHeaders(
+      reply.header('Cache-Control', 'no-store').header('X-Request-Id', request.id),
+    );
   });
   // Installed before the first route: a route without a declared access policy fails startup.
   installAccessGuard(app, {

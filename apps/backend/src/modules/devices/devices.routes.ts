@@ -33,8 +33,9 @@ export function registerDeviceRoutes(
 ) {
   const requireDevice = async (request: FastifyRequest, reply: FastifyReply) => {
     const token = /^Bearer ([A-Za-z0-9_-]+)$/i.exec(request.headers.authorization ?? '')?.[1];
-    if (!token || !devices.authenticate(token))
-      return reply.code(401).send(errorBody('auth-required'));
+    const deviceId = token ? devices.authenticate(token) : null;
+    if (deviceId === null) return reply.code(401).send(errorBody('auth-required'));
+    request.deviceId = deviceId;
   };
   // Authenticated by the device token instead of the web session (see the hook in `app.ts`).
   // Encapsulated so the limiter only ever applies to these routes.
