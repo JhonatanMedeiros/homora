@@ -16,9 +16,11 @@ configuring a database, or creating an account.
 
 ## Run or preview locally
 
-From a repository checkout (using the Node and pnpm versions in `.nvmrc` and `package.json`):
+From the root of a repository checkout, use the Bun version pinned in `.bun-version`.
 
 ```bash
+bun install --frozen-lockfile
+
 # Interactive development server
 bun run playground:dev
 

@@ -276,7 +276,7 @@ O site inclui guias em português e referências detalhadas em inglês.
 
 ## Desenvolvimento
 
-Instale o Bun 1.5.0, fixado em `.bun-version`. Se estiver migrando um checkout que usava pnpm, remova os diretórios gerados `node_modules` dos workspaces antes da instalação.
+Instale a versão do Bun fixada em [`.bun-version`](.bun-version). Veja [como preparar o ambiente e migrar um checkout que usava pnpm](docs/pt-BR/contributing.md#preparar-o-ambiente).
 
 ```bash
 bun install --frozen-lockfile

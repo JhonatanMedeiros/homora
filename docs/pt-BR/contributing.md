@@ -1,12 +1,30 @@
 # Contribuindo com o Homora
 
-Para instalar as dependências, use o Bun 1.5.0, fixado em `.bun-version`, e execute `bun install --frozen-lockfile` na raiz. Execute `bun run check` para validar a mudança. O build Android também usa o Node.js 24 de `.nvmrc`.
-
 Você pode contribuir relatando problemas, sugerindo melhorias, escrevendo documentação ou propondo código.
 
 1. Leia o [guia de contribuição no GitHub](https://github.com/JhonatanMedeiros/homora/blob/main/CONTRIBUTING.md) para configurar o ambiente e conhecer os testes e o processo de pull request. O guia está em inglês.
 2. Consulte os [padrões de engenharia](/standards) e a [arquitetura](/architecture), também em inglês.
 3. Para criar uma integração, siga o [guia do SDK](/adapters) e a [referência de integrações](/integrations).
+
+## Preparar o ambiente
+
+Instale a versão fixada em `.bun-version` seguindo o [guia de instalação do Bun (em inglês)](https://bun.com/docs/installation#installing-older-versions) e confira com `bun --version`. O build Android também usa o Node.js 24 de `.nvmrc`.
+
+Se o checkout usava pnpm, remova os diretórios gerados `node_modules` da raiz e dos workspaces antes de instalar. Preserve seu `.env`, `data/`, backups e volumes Docker.
+
+Execute os comandos na raiz do repositório.
+
+| Tarefa                                                | Comando                                      |
+| ----------------------------------------------------- | -------------------------------------------- |
+| Instalar as dependências a partir do lockfile         | `bun install --frozen-lockfile`              |
+| Iniciar o ambiente de desenvolvimento                 | `bun run dev`                                |
+| Rodar lint, verificação de formatação, tipos e testes | `bun run check`                              |
+| Verificar as mudanças da branch                       | `bun run check:changed`                      |
+| Testar um arquivo ou diretório                        | `bun run test:unit <caminho>`                |
+| Compilar o workspace                                  | `bun run build`                              |
+| Construir e testar a imagem Docker                    | `bun run test:e2e:build && bun run test:e2e` |
+
+`bun install` também instala os hooks do Git para commits e pushes. Consulte os guias de [CI (em inglês)](/maintainers/ci) e [testes ponta a ponta com Playwright (em inglês)](/maintainers/e2e).
 
 ## Versões de dependências
 

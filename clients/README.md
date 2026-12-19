@@ -85,7 +85,7 @@ Release builds require HTTPS. Debug builds also accept `http://10.0.2.2:<port>`,
 emulator. Start Homora with `bun run dev`, create a token under Settings › Devices, then:
 
 ```sh
-cd clients/mobile && pnpm android                 # debug build and Metro
+cd clients/mobile && bun run android                 # debug build and Metro
 cd clients/wear && ./gradlew :app:installDebug
 ```
 
@@ -101,7 +101,7 @@ Kotlin code, tested with the same JSON examples.
 ## Shared design
 
 The phone consumes `@homora/design-tokens` as a Bun workspace dependency. After changing
-dependencies, run `bun install` from the repository root and commit `pnpm-lock.yaml`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
+dependencies, run `bun install` from the repository root and commit `bun.lock`. See the [token workflow](../packages/design-tokens/README.md) for generated CSS,
 platform-specific components and the widget limitation.
 
 The structure of the phone app (routes, data layer, theme) is described in

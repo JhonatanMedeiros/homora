@@ -9,18 +9,23 @@ Adding an integration? Read [docs/adapters.md](docs/adapters.md). Follow the [en
 [architecture](docs/architecture.md) before making changes across modules,
 persistence, or integrations.
 
-Use Bun 1.5.0 (pinned in `.bun-version`). Android builds also use Node.js 24 from `.nvmrc`.
+Install the version pinned in [`.bun-version`](.bun-version) using the [Bun installation guide](https://bun.com/docs/installation#installing-older-versions). Verify it with `bun --version`. Android builds also use Node.js 24 from `.nvmrc`.
 
-```sh
-bun install --frozen-lockfile
-bun run check
-bun run build
-```
+When switching a checkout from pnpm, remove the generated `node_modules` directories at the root and in the workspaces before installing. Keep your `.env`, `data/`, backups and Docker volumes.
 
-`bun run check` runs Bun’s lint, format and type checks in parallel, then runs the unit tests and script tests. Git
-hooks (installed by `bun install`) format and lint staged files on commit and check what you push in a few seconds
-before `git push`; see [maintaining CI](docs/maintainers/ci.md) for the checks the pull request runs.
-While working, `bun run check:changed` checks only what your branch changes and prints only failures.
+Run these commands from the repository root.
+
+| Task                                               | Command                                      |
+| -------------------------------------------------- | -------------------------------------------- |
+| Install from the lockfile                          | `bun install --frozen-lockfile`              |
+| Start the development servers                      | `bun run dev`                                |
+| Run lint, formatting checks, type checks and tests | `bun run check`                              |
+| Check the changes on your branch                   | `bun run check:changed`                      |
+| Run a test file or directory                       | `bun run test:unit <path>`                   |
+| Build the workspace                                | `bun run build`                              |
+| Build and test the Docker image                    | `bun run test:e2e:build && bun run test:e2e` |
+
+`bun install` also installs the Git hooks for staged files and pushes. See the guides for [CI](docs/maintainers/ci.md) and [running Playwright end to end](docs/maintainers/e2e.md).
 
 For local development, copy `.env.example` to `.env` if you need to customize
 ports or database path, then run `bun run dev`. Backup tests use temporary files;

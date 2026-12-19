@@ -16,10 +16,11 @@ sem instalar Docker, configurar banco de dados ou criar uma conta.
 
 ## Executar ou pré-visualizar localmente
 
-A partir de um clone do repositório (usando as versões de Node e pnpm definidas em `.nvmrc` e
-`package.json`):
+Na raiz do clone do repositório, use a versão do Bun fixada em `.bun-version`.
 
 ```bash
+bun install --frozen-lockfile
+
 # Servidor interativo de desenvolvimento
 bun run playground:dev
 

@@ -275,7 +275,7 @@ language menu), or run it locally with `bun run docs:dev` ([details](docs/mainta
 
 ## Development
 
-Install Bun 1.5.0, pinned in `.bun-version`. If switching an existing checkout from pnpm, remove its generated workspace `node_modules` directories before installing.
+Install the Bun version pinned in [`.bun-version`](.bun-version). See the [setup and migration instructions](CONTRIBUTING.md#setup-and-validation) if you are switching an existing checkout from pnpm.
 
 ```bash
 bun install --frozen-lockfile
