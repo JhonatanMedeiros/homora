@@ -53,7 +53,12 @@ import {
 
 export const HEALTH_PATH = health.path;
 const migrationCountRow = z.object({ n: z.number() }).strict();
-
+import {
+  createTelemetry,
+  parseTelemetryConfig,
+  registerTelemetryModule,
+  type Telemetry,
+} from './modules/telemetry/index.js';
 type Database = ReturnType<typeof createDatabase>['db'];
 
 export function createApp(
@@ -85,6 +90,8 @@ export function createApp(
     oidcAllowLoopbackHttp?: boolean;
     /** Process logger (see `createLogger`). Without one the application logs nothing, as in tests. */
     logger?: FastifyBaseLogger;
+    /** Opt-in error reports (ADR 0069). Without one nothing can be sent. */
+    telemetry?: Telemetry;
   } = {},
 ) {
   const serverOptions: FastifyServerOptions = {
@@ -160,6 +167,10 @@ export function createApp(
 
   const shared = { ...runtime, db, auth, vault, log, developmentMocks };
   registerReleaseNoteRoutes(app, { developmentMocks });
+  registerTelemetryModule(
+    app,
+    options.telemetry ?? createTelemetry(sqlite, parseTelemetryConfig({})),
+  );
   registerAuthModule(app, {
     ...shared,
     webPort,

@@ -6,6 +6,11 @@ import { loadConfig } from './config.js';
 import { createDockerSource } from './modules/discovery/index.js';
 import { createAuth, loadSessionSecret } from './modules/auth/index.js';
 import { createVault } from './core/vault.js';
+import {
+  createTelemetry,
+  parseTelemetryConfig,
+  type Telemetry,
+} from './modules/telemetry/index.js';
 import { migrateLegacyConnectionsAtStartup } from './modules/integrations/index.js';
 import { createShutdownHandler, installFatalErrorHandlers } from './shutdown.js';
 import { buildInfo, createLogger } from './core/logger.js';
@@ -25,8 +30,13 @@ const shutdown = createShutdownHandler({
   exit: (code) => process.exit(code),
   log: (message) => log.info(message),
 });
+// Set once the database is open; a failure before that is only logged.
+const reporting: { telemetry?: Telemetry } = {};
 installFatalErrorHandlers({
-  logFatal: (error, event) => log.fatal({ err: error, event }, 'unrecoverable error'),
+  logFatal: (error, event) => {
+    log.fatal({ err: error, event }, 'unrecoverable error');
+    reporting.telemetry?.capture(error);
+  },
   shutdown: (signal, code) => shutdown(signal, code),
 });
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
@@ -55,6 +65,11 @@ log.info(
     ? `applied ${database.migrations.appliedNow} database migration(s)`
     : 'database schema is up to date',
 );
+// After `loadConfig`, which reads the .env file.
+const telemetry = createTelemetry(getSqliteHandle(database.db), parseTelemetryConfig(process.env), {
+  version: build.version,
+});
+reporting.telemetry = telemetry;
 const vault = createVault(config.databasePath);
 migrateLegacyConnectionsAtStartup(database.db, vault);
 const app = createApp(
@@ -84,6 +99,7 @@ const app = createApp(
     backgroundPath: `${config.databasePath}.background`,
     assetsPath: `${config.databasePath}.assets`,
     logger: log,
+    telemetry,
   },
 );
 // Planner statistics drift as history grows and is pruned; refreshing them hourly costs little.

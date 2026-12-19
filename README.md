@@ -27,8 +27,9 @@ answers the question you actually have when something feels off: **what is down,
   maintenance windows and alerts.
 - **Agents propose, you decide.** Connect an AI agent over MCP with scoped, revocable tokens. It can suggest
   cards, groups and widgets, but nothing changes until you approve the exact proposal, and every step is audited.
-- **Local-first and private.** SQLite on your disk, brand icons served locally, no telemetry, and
-  credentials encrypted at rest.
+- **Local-first and private.** SQLite on your disk, brand icons served locally, error reports off
+  unless you [turn them on](docs/user-guide/accounts-and-security.md#error-reports), and credentials encrypted
+  at rest.
 - **Bring your setup with you.** Import supported configurations with a preview, and export to YAML or JSON.
 
 ## Quick start

@@ -6,6 +6,7 @@ import {
   Home,
   Keyboard,
   Palette,
+  ShieldCheck,
   Tv,
   Watch,
   type LucideIcon,
@@ -13,7 +14,16 @@ import {
 
 /** Subpages of Settings. Each one is a route of its own so it can be linked and reached from the palette. */
 export const settingsSections: {
-  id: 'appearance' | 'home' | 'topbar' | 'alerts' | 'devices' | 'public' | 'tv' | 'backup';
+  id:
+    | 'appearance'
+    | 'home'
+    | 'topbar'
+    | 'alerts'
+    | 'devices'
+    | 'public'
+    | 'tv'
+    | 'privacy'
+    | 'backup';
   icon: LucideIcon;
   title: MessageKey;
   description: MessageKey;
@@ -59,6 +69,12 @@ export const settingsSections: {
     icon: Tv,
     title: 'settings.section.tv',
     description: 'settings.section.tvHint',
+  },
+  {
+    id: 'privacy',
+    icon: ShieldCheck,
+    title: 'settings.section.privacy',
+    description: 'settings.section.privacyHint',
   },
   {
     id: 'backup',

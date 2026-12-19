@@ -32,7 +32,8 @@ entrada única e responde à pergunta que você realmente tem quando algo parece
   incidentes, janelas de manutenção e alertas.
 - **Agentes propõem, você decide.** Conecte um agente de IA por MCP com tokens restritos e revogáveis. Ele pode sugerir
   cards, grupos e widgets, mas nada muda até você aprovar a proposta exata, e cada passo fica registrado.
-- **Local e privado.** SQLite no seu disco, logos servidos localmente, sem telemetria e credenciais criptografadas em repouso.
+- **Local e privado.** SQLite no seu disco, logos servidos localmente, relatórios de erro desligados até você
+  [ativá-los](docs/pt-BR/user-guide/accounts-and-security.md#relatórios-de-erro) e credenciais criptografadas em repouso.
 - **Traga sua configuração.** Importe configurações compatíveis com pré-visualização e exporte para YAML ou JSON quando quiser.
 
 ## Início rápido

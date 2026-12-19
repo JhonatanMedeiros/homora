@@ -8,6 +8,8 @@ import { initTheme } from './hooks/use-theme';
 import { initInterfaceStyle } from './hooks/use-interface-style';
 import { initMotionPreference } from './hooks/use-motion-preference';
 import { loadLocale } from './i18n';
+import { watchErrors } from './lib/error-reporting';
+watchErrors();
 initTheme();
 initInterfaceStyle();
 initMotionPreference();

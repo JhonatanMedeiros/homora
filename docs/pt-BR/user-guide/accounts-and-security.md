@@ -41,6 +41,23 @@ Pontos de atenção: o login pelo provedor não pede o código do autenticador (
 
 Sem acesso ao provedor ou sem conseguir entrar, remova o vínculo e a configuração salva: execute no servidor `pnpm auth:reset --oidc-only` e depois repita com `--yes` (com Compose: `docker compose exec backend node scripts/auth-reset.mjs --oidc-only --yes`). Detalhes e variáveis completas no [guia em inglês](/user-guide/accounts-and-security) e na [decisão 0032](https://github.com/JhonatanMedeiros/homora/blob/main/docs/decisions/0032-oidc-sign-in.md).
 
+## Relatórios de erro
+
+O Homora não envia nada sobre a sua instalação até alguém ativar os relatórios de erro em **Configurações → Privacidade**. Eles vão do servidor do Homora para o [PostHog](https://posthog.com) (nuvem dos EUA); o navegador nunca fala com ele.
+
+Um relatório leva o tipo e o código do erro (como `TypeError` ou `ECONNREFUSED`), o arquivo, a função e a linha do código, o padrão da rota (como `/api/services/:id`), a versão do Homora e um identificador aleatório da instalação. Nunca leva mensagens de erro, dados da requisição, endereços, nomes de máquinas ou de serviços, nem dados da conta. O PostHog recebe o IP público de onde a requisição sai; o projeto pode ser configurado para descartá-lo.
+
+São cobertas as requisições à API que falham (status 500 ou maior), as falhas que derrubam o servidor e os erros da interface web. Desativar interrompe o envio na hora e apaga o identificador da instalação. Não apaga os relatórios já enviados.
+
+| Variável                    | Efeito                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `DO_NOT_TRACK=1`            | Mantém os relatórios desligados, independentemente da opção                  |
+| `HOMORA_TELEMETRY_DISABLED` | O mesmo, com `true` ou `1`                                                   |
+| `HOMORA_POSTHOG_KEY`        | Envia para o seu projeto PostHog em vez do projeto da imagem                 |
+| `HOMORA_POSTHOG_HOST`       | Endereço HTTPS de outro PostHog, como a nuvem europeia ou uma instalação sua |
+
+Uma variável `CI` preenchida também os mantém desligados. Uma imagem que você mesmo compila não tem projeto, então nada pode ser enviado até definir `HOMORA_POSTHOG_KEY`.
+
 ## Recuperação e rotação
 
 A recuperação é local, no servidor. `pnpm auth:reset` inicia o fluxo de redefinição; há opções específicas para remover apenas a segunda etapa, as passkeys ou o vínculo OIDC. Antes de executar, leia os comandos completos e suas consequências no [guia em inglês](/user-guide/accounts-and-security).

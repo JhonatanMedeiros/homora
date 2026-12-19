@@ -3,6 +3,7 @@ import { Button } from '@homora/ui/button';
 import { BrandMark } from '@/components/brand-mark';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { useI18n } from '@/i18n';
+import { reportError } from '@/lib/error-reporting';
 
 function Recovery() {
   const { t } = useI18n();
@@ -28,6 +29,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    reportError(error);
   }
   render() {
     return this.state.failed ? <Recovery /> : this.props.children;
