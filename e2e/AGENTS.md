@@ -11,3 +11,5 @@ Playwright tests that drive the `homora` Docker image. Read
 - Run: `pnpm test:e2e:build` after changing application code, then `pnpm test:e2e`.
 - `ui-check/` is the on-demand UI check (`pnpm ui:check`), not a test; only its measurements are
   tested, in `tests/ui-check-findings.spec.ts`.
+- `screenshots/` retakes the documentation images (`e2e/screenshots/run.sh`), not a test; see
+  [the screenshot guide](../docs/screenshots/README.md).

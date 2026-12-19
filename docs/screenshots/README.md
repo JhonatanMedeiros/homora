@@ -1,15 +1,15 @@
 # Screenshots
 
 The images in this folder are used by the [README](../../README.md) and the [user guide](../user-guide/README.md).
+The same script also writes the documentation site's social preview, `docs/public/og.png`.
 
 ## What they show
 
-Every screenshot comes from a **demo installation filled with synthetic data**: invented services on a private
-network, mock servers that answer with a chosen status code and latency, a mock Proxmox connection and a scripted
-agent proposal. Addresses shown are example addresses (`192.168.10.x`); the capture script rewrites the real test address in API
-responses before the page renders. The Proxmox nodes and guests on the Host view and map are a fictional inventory
-returned in place of the mock connection's. The administrator "Alex Rivera", the status page title and the notification channel are fictional.
-No real service, account or credential appears. Treat the numbers as an illustration, not a benchmark.
+Every screenshot comes from a **demo installation filled with synthetic data**, the development seed plus what
+`e2e/screenshots/demo.ts` adds: invented services, mock servers that answer with a chosen status code and latency, a
+mock Proxmox connection and an agent with pending proposals. Addresses are examples (`192.168.10.x`,
+`*.home.example`). The administrator "Alex Rivera" and the status page title are fictional. No real service, account or
+credential appears. Treat the numbers as an illustration, not a benchmark.
 
 Two parts of the history are generated for illustration, because a fresh installation has none: the 14 days of check
 results and the 90-day hourly counts behind the uptime figures, heatmaps and incident log.
@@ -47,15 +47,12 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `agents.png`                       | Agents page with a pending proposal                            |
 | `proposal-review.png`              | A proposal's diff with Approve and Reject                      |
 | `proposal-review-mobile.png`       | The same review on a phone                                     |
-| `activity.png`                     | Activity log                                                   |
 | `account.png`                      | Account page                                                   |
 | `login.png`                        | Sign-in page                                                   |
 | `public-status.png`                | Public status page (anonymous view)                            |
 | `settings-appearance.png`          | Settings → Appearance                                          |
 | `settings-home.png`                | Settings → Home and pages                                      |
-| `settings-topbar.png`              | Settings → Top bar and shortcuts                               |
 | `settings-alerts.png`              | Settings → Alerts                                              |
-| `settings-public.png`              | Settings → Public status                                       |
 | `settings-backup.png`              | Settings → Export and import                                   |
 | `tv-picker.png`                    | TV Mode: choosing a preset or profile                          |
 | `tv-services.png`                  | TV Mode: services screen with the incident banner              |
@@ -64,43 +61,33 @@ results and the 90-day hourly counts behind the uptime figures, heatmaps and inc
 | `widgets-gallery-integrations.png` | Gallery of integration widgets                                 |
 | `widgets-gallery-local.png`        | Gallery of page widgets that need no connection                |
 | `widgets-gallery-monitoring.png`   | Gallery of monitoring widgets                                  |
-| `widgets/<name>.png`               | One image per widget (32), for the widget gallery page         |
+| `widgets/<name>.png`               | The widgets the widget gallery page shows on their own         |
 | `tools/catalog.png`                | Tools catalog, dark theme                                      |
-| `tools/json.png`                   | JSON formatter, dark theme                                     |
-| `tools/compose.png`                | Compose viewer, dark theme                                     |
-| `tools/qr.png`                     | QR code tool before a code is generated, dark theme            |
-| `tools/regex.png`                  | Regular expression tester, dark theme                          |
 
 ## How to refresh them
 
-When the interface changes, retake the affected screens so the documentation does not drift:
+When the interface changes, retake the affected screens so the documentation does not drift. On Linux, with Docker
+and the Playwright Chromium installed (`pnpm exec playwright install chromium --only-shell`):
 
-1. Start a development build with an empty database: `pnpm build`, then `pnpm dev` (the backend runs with
-   `HOMORA_DEV_MOCKS=true`, which provides the mock Proxmox connection).
-2. Create the administrator account and import a Homora configuration file whose services point at small local
-   HTTP servers on a private address, with **allow private network** set (`allowPrivate: true`). Let those servers
-   answer with different status codes and latencies, leave one port closed and return a 5xx on another, so the
-   dashboard shows both online and failing cards.
-3. Add the page widgets, the notification channel and an agent with a pending proposal through the interface or the
-   API, and enable the public status page for a few services.
-4. Capture each screen with a headless browser at the sizes above, signed in (except the sign-in and status pages).
-5. Look at every image before committing it, and make sure it shows no real address, name or secret.
+```sh
+pnpm build
+e2e/screenshots/run.sh                        # everything, a few minutes
+e2e/screenshots/run.sh dashboard host-map     # only the names that contain one of these
+```
 
-Keep the images small: each should stay well under 250 KB.
+The script runs Homora and the browser in a container with **no network**, so nothing real can be reached, the demo
+services get an example address and your own `data/` directory and running servers are left alone. It borrows the
+host's `/usr`, Node and browser; `HOMORA_SHOTS_IMAGE` picks the base image (any local Debian or Ubuntu based one).
+
+Name filters: `widgets` retakes the widget images and galleries, `og` the social preview, which uses the current
+`dashboard-dark.png`.
+
+Look at every image before committing it: the script fails when a screen cannot be reached, not when a widget shows
+an error. Keep each image small, ideally under 250 KB.
 
 ## The widget images
 
-The widget gallery uses extra images made from a second demo setup, on top of the one above:
-
-- One connection per integration, added with a fictional `*.home.example` address and no credentials. The capture
-  replaced each connection's data response with a hand-written example (for instance 18,423 DNS queries for Pi-hole),
-  so no real service is contacted. Proxmox, Uptime Kuma and Coolify use the demo data built into the development
-  server.
-- The news feed and public IP responses were replaced the same way. The address is `203.0.113.42`, reserved for
-  documentation. The weather and domain-expiry widgets showed live data for a chosen place and for `example.com`
-  and `example.org`; retake them if you prefer fully offline captures.
-- The latency and availability history of the sample services is synthetic, like the history above.
-- Widgets were placed on four demo pages (integrations, services, local widgets and monitoring), at most 12 per page.
-  Each page was captured in dark theme at 1440 × 2600 and 2× density with the widget panel open, then every widget
-  was cropped from that image. The galleries tile the crops on a dark background. Take one capture per page rather
-  than one per widget: capturing a single element made the page reload its widgets into the loading state.
+Each integration gets a connection with a fictional `*.home.example` address and placeholder credentials, and the
+browser answers its data request with a hand-written example, so no real service is contacted. The news feed, public
+IP, weather and domain answers are replaced the same way (`203.0.113.42` is reserved for documentation). Widgets are
+placed on one demo page per kind; only those the guide shows on their own are saved, and the rest feed the galleries.
