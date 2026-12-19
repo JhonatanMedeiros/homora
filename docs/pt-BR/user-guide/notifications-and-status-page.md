@@ -19,6 +19,8 @@ reinício. O sino também mostra eventos no próprio aplicativo, sem exigir cana
 
 ### Central de alertas
 
+![A Central de alertas](../../screenshots/alert-center.png)
+
 Abra **Central de alertas** na navegação para revisar o histórico de entregas e suas tentativas, decisões de
 encaminhamento, grupos de notificações relacionadas e lembretes ou escalonamentos programados. Use os controles de
 página para consultar registros anteriores. O fuso exibido acompanha o navegador. Uma entrega aceita indica aceite

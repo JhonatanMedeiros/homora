@@ -10,6 +10,8 @@ public status page, in notifications or in the logs.
 
 Nothing here runs a command or changes your infrastructure. A runbook is text and a checklist you tick by hand.
 
+![The runbook library](../screenshots/knowledge.png)
+
 ## Record a solution
 
 1. Open the incident: use **Knowledge** (or **Past solutions**) on an incident row, in the service details or in

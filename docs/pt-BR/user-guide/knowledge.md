@@ -10,6 +10,8 @@ aparece na página pública de status, em notificações ou nos logs.
 
 Nada aqui executa comandos ou altera sua infraestrutura. Um procedimento é texto e uma lista que você marca à mão.
 
+![A biblioteca de runbooks](../../screenshots/knowledge.png)
+
 ## Registrar uma solução
 
 1. Abra o incidente: use **Conhecimento** (ou **Soluções anteriores**) na linha do incidente, nos detalhes do serviço ou

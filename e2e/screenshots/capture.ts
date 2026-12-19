@@ -14,6 +14,7 @@ import {
   mockExternalData,
   seedHistory,
   seedProposals,
+  seedRecords,
 } from './demo.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -287,8 +288,27 @@ await shot(browser, 'tv-privacy', '/tv', {}, async (page) => {
 const tools = { height: 900, width: 1280 };
 await shot(browser, 'tools/catalog', '/tools', tools);
 
-// The integrations page is taken before the demo connections of the gallery crowd it.
+// The integrations page is taken before the demo connections of the gallery crowd it, and without
+// the ones the development seed makes to fail or to answer nothing.
+for (const { id, name } of await call<Named[]>(api, BASE, 'GET', '/api/connections'))
+  if (/empty|error/u.test(name)) await call(api, BASE, 'DELETE', `/api/connections/${id}`);
 await shot(browser, 'integrations', '/manage/integrations');
+
+// Seeded this late so that the screens above do not change with it.
+await seedRecords(api, BASE);
+await shot(browser, 'inventory', '/inventory');
+await shot(browser, 'inventory-rack', '/inventory/racks', {}, (page) =>
+  page
+    .getByRole('link', { name: /Closet rack/u })
+    .first()
+    .click(),
+);
+await shot(browser, 'heartbeats', '/manage/heartbeats');
+await shot(browser, 'alert-center', '/manage/alerts');
+await shot(browser, 'knowledge', '/manage/knowledge');
+await shot(browser, 'theme-studio', '/manage/settings/appearance', {}, (page) =>
+  click(page, 'Open Theme Studio'),
+);
 
 /* Widget gallery: one page per kind, each widget cropped from a tall capture of its page. */
 if (wanted('widgets')) {
@@ -312,9 +332,7 @@ if (wanted('widgets')) {
     'GET',
     '/api/connections',
   );
-  // The development seed also has Coolify connections that fail or answer nothing on purpose.
-  const connectionOf = (type: string) =>
-    connections.find((item) => item.type === type && !/empty|error/u.test(item.name))?.id;
+  const connectionOf = (type: string) => connections.find((item) => item.type === type)?.id;
 
   connectionTypes.set(connectionOf('coolify')!, 'coolify');
 
