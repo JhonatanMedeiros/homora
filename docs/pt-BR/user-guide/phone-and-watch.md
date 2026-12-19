@@ -40,7 +40,9 @@ Uma [release](https://github.com/JhonatanMedeiros/homora/releases) pode incluir 
 
 Para atualizar o celular, abra o Homora e use **Baixar e atualizar** no aviso, ou instale o arquivo novo por cima do
 app atual. A conexão é mantida. Uma ferramenta que acompanha releases do GitHub, como o Obtainium, também pode instalar
-versões novas. O relógio continua sendo atualizado a partir de um computador, com `adb install -r`.
+versões novas. Configure o filtro de APK dela como `homora-phone-.*\.apk`: os dois arquivos têm o mesmo identificador
+e a mesma chave, então o Android aceita o arquivo do relógio no celular, onde o app fecha ao primeiro toque. O relógio
+continua sendo atualizado a partir de um computador, com `adb install -r`.
 
 O Android confere se o arquivo novo está assinado com a mesma chave do app já instalado e recusa um arquivo assinado
 com outra chave. O app não substitui essa conferência. Se você instalou uma compilação própria, ela está assinada com
@@ -254,8 +256,20 @@ com mais de 20 minutos: aparece um traço, que não significa queda. Para alerta
 | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
 | O servidor recusou este token       | O token foi revogado ou copiado incompleto. Crie outro.                                         |
 | Não foi possível acessar o servidor | Endereço, rede ou VPN e certificado. Abra o endereço no navegador do celular.                   |
+| Só o Início carrega                 | Um proxy que pede login deixa passar só alguns caminhos. Veja abaixo.                           |
 | Resposta inesperada                 | O endereço aponta para outro lugar, ou o servidor é mais antigo que o app.                      |
 | Falha ao enviar ao relógio          | Relógio pareado e conectado, app instalado nele, ambos da mesma release ou chave de assinatura. |
+
+Atrás de um proxy que pede o próprio login, como o Cloudflare Access, libere todos os caminhos em `/api/device/`, não
+só `/api/device/status`: incidentes, hosts e detalhes de serviço usam caminhos próprios. O app recusa um redirecionamento
+para uma página de login, para que o token nunca vá para outro lugar, e informa que não foi possível acessar o servidor.
+O Homora continua exigindo o token do dispositivo nesses caminhos. Não libere todo o `/api/`, que atende a sessão da
+web. Para conferir, peça cada caminho sem token: o Homora responde 401, e um redirecionamento ou outro código vem do
+proxy.
+
+```sh
+for p in status incidents hosts; do curl -s -o /dev/null -w "$p %{http_code}\n" "https://homora.example.com/api/device/$p"; done
+```
 
 Para compilar e instalar os apps, siga o
 [`clients/README.md`](https://github.com/JhonatanMedeiros/homora/blob/main/clients/README.md) (em inglês).
