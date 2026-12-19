@@ -13,8 +13,11 @@ application is up" from "the monitor stopped".
 
 - **Format.** One JSON object per line on stdout, written by the Fastify logger (pino). The Docker
   or Coolify log driver collects it; Homora writes no log files and keeps no rotation of its own.
-  Fields: `level` (numeric), ISO `time`, `msg`, plus structured context. Request lines carry
-  `reqId`, method and path.
+  Fields: `level` (numeric), ISO `time`, `msg`, plus structured context. Each request writes one
+  line when it ends, with `reqId`, method, path, route, status, duration and the client named by its
+  `User-Agent` (diagnosis only, never access). 4xx and requests of one second or longer are `warn`,
+  5xx `error`, and successful polling reads `debug`. `reqId` is a UUID the server chooses, returned
+  as `X-Request-Id`; device requests add the pairing's random `deviceId`.
 - **Level.** `HOMORA_LOG_LEVEL`: `debug`, `info` (default), `warn`, `error`, `fatal`, `silent`.
   Tests run with no logger at all.
 - **One logger per process.** `server.ts` creates it before the database opens, so migrations and

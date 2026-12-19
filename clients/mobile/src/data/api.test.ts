@@ -7,6 +7,7 @@ import {
   fetchServiceDetail,
   fetchStatus,
   normalizeServerUrl,
+  identifyAs,
 } from './api.ts';
 
 const example = (name: string): unknown =>
@@ -65,6 +66,16 @@ test('sends the token only in the Authorization header', async () => {
     Accept: 'application/json',
     Authorization: 'Bearer hmd_example',
   });
+});
+
+test('names the app and its version once it is identified', async () => {
+  identifyAs('HomoraPhone/0.13.0 (Android)');
+  let headers: unknown;
+  await fetchStatus(connection, (async (_url: string, init?: RequestInit) => {
+    headers = init?.headers;
+    return new Response(JSON.stringify(status));
+  }) as typeof fetch);
+  assert.equal((headers as Record<string, string>)['User-Agent'], 'HomoraPhone/0.13.0 (Android)');
 });
 
 test('reads the answer of a current and of an older server', async () => {

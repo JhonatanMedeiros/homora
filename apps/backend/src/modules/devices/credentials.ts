@@ -39,18 +39,19 @@ export function createDeviceStore(sqlite: DatabaseSync, now: () => number = Date
         .run(id, name, hash(token), createdAt);
       return { id, name, createdAt, lastUsedAt: null, token };
     },
-    authenticate(token: string): boolean {
-      if (!token.startsWith(TOKEN_PREFIX) || token.length > 128) return false;
+    /** The id of the device the token belongs to, or null. */
+    authenticate(token: string): string | null {
+      if (!token.startsWith(TOKEN_PREFIX) || token.length > 128) return null;
       const row = db
         .select({ id: deviceTokens.id, lastUsedAt: deviceTokens.lastUsedAt })
         .from(deviceTokens)
         .where(eq(deviceTokens.tokenHash, hash(token)))
         .get();
-      if (!row) return false;
+      if (!row) return null;
       const at = now();
       if (row.lastUsedAt === null || at - row.lastUsedAt >= LAST_USED_RESOLUTION_MS)
         sqlite.prepare('UPDATE device_tokens SET last_used_at=? WHERE id=?').run(at, row.id);
-      return true;
+      return row.id;
     },
     revoke(id: string): boolean {
       return sqlite.prepare('DELETE FROM device_tokens WHERE id=?').run(id).changes > 0;

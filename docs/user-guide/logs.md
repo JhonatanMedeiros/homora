@@ -47,8 +47,15 @@ An invalid level stops the backend at startup with a clear message. Restart afte
 
 - **Startup (`info`)**: version and commit, database path, migrations applied, bind address and ports, and enabled
   features. A database written by a **newer** build logs a `fatal` line and the backend refuses to start.
-- **Requests (`info`)**: one line on arrival and one on completion (`/api/health` is not logged). Use `warn` to hide
-  them.
+- **Requests**: one line when each request ends (`/api/health` is not logged), with the method, path, route, status,
+  time in milliseconds and `client`. A `4xx` is `warn`, a `5xx` is `error`, and a request taking one second or longer is
+  `warn` with `slow request`. Successful polling of the inbox, proposals and device status is `debug`; everything else
+  is `info`. Use `warn` to keep only the problems.
+- **Who asked**: `client` is `web`, `phone`, `watch`, `agent`, `mcp` or `unknown`, read from the `User-Agent` header,
+  with `clientVersion` for the Homora apps and agent. Apps and agents from before this was added show as `unknown`.
+  The header can claim anything, so use it for diagnosis only. At `debug` the line also carries the header itself.
+- **Finding a request**: every response carries an `X-Request-Id` header, equal to `reqId` in the log. Requests made
+  with a device token also log `deviceId`, the random id of that pairing, never its token or name.
 - **Errors (`error`)**: every unexpected 5xx logs the error with stack, route, method and request id; the browser only
   sees `internal-error`.
 - **Monitoring**: a line when a service changes state (`warn` when unavailable, `info` on recovery) with the raw failure

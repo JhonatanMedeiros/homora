@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import https from 'node:https';
 import {
   AGENT_CAPACITY_BODY_MAX,
@@ -6,6 +7,10 @@ import {
   type AgentChecksReport,
 } from '@homora/shared';
 import { readResponse } from './response.js';
+
+const { version } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { version: string };
 
 async function post(
   url: string,
@@ -34,6 +39,7 @@ async function post(
     agent: false,
     headers: {
       authorization: `Bearer ${token}`,
+      'user-agent': `HomoraAgent/${version}`,
       'content-type': 'application/json',
       'content-length': Buffer.byteLength(body),
     },

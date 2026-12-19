@@ -27,6 +27,13 @@ export type Server = { url: string; token: string; name?: string };
  */
 export type Connection = Server & { id: string };
 
+let userAgent: string | undefined;
+
+/** How the app names itself to the server's logs. Set at start-up: this module has no native parts. */
+export function identifyAs(value: string) {
+  userAgent = value;
+}
+
 export type FetchFailure = 'unauthorized' | 'unreachable' | 'invalid-answer' | 'rate-limited';
 
 /** `revoked`: the server itself said the token is no longer accepted. */
@@ -137,7 +144,11 @@ async function ask<T>(
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
     const response = await request(`${connection.url}${path}`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${connection.token}` },
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${connection.token}`,
+        ...(userAgent && { 'User-Agent': userAgent }),
+      },
       // A redirect could carry the Bearer token to another origin.
       redirect: 'error',
       signal: abort.signal,
