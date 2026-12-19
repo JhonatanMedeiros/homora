@@ -2,6 +2,7 @@ import { AlertsSettings } from './notifications/index';
 import { DeviceSettings } from './devices/index';
 import { HomeSettings } from './pages/index';
 import { InterfaceSettings } from './interface/index';
+import { PrivacySettings } from './privacy/index';
 import type { SettingsSection } from './sections';
 import { TopBarSettings } from './interface/index';
 import { TvSettings } from './tv/index';
@@ -25,6 +26,8 @@ export function SettingsPanel({
       return <AlertsSettings />;
     case 'devices':
       return <DeviceSettings />;
+    case 'privacy':
+      return <PrivacySettings />;
     case 'tv':
       return <TvSettings />;
     default:

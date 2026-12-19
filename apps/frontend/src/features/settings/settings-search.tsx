@@ -33,6 +33,7 @@ const entries: { section: SettingsSection; label: MessageKey }[] = [
   { section: 'alerts', label: 'settings.trust.title' },
   { section: 'devices', label: 'devices.title' },
   { section: 'public', label: 'settings.section.public' },
+  { section: 'privacy', label: 'privacy.errors' },
   { section: 'backup', label: 'settings.section.backup' },
 ];
 

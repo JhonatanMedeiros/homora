@@ -71,3 +71,4 @@ export * from './inventory-diagrams.js';
 export * from './inventory-energy.js';
 export * from './inventory-import.js';
 export * from './inventory-transfer.js';
+export * from './telemetry.js';

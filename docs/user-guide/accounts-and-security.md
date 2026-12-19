@@ -159,6 +159,23 @@ configuration in Account. If you cannot sign in, run `pnpm auth:reset --oidc-onl
 `docker compose exec backend node scripts/auth-reset.mjs --oidc-only --yes`). Details:
 [ADR 0032](../decisions/0032-oidc-sign-in.md).
 
+## Error reports
+
+Homora sends nothing about your installation unless someone turns error reports on in **Settings → Privacy**. The reports go from the Homora server to [PostHog](https://posthog.com) (US cloud); the browser never contacts it.
+
+A report carries the error type and code (such as `TypeError` or `ECONNREFUSED`), the file, function and line in the code, the route pattern (such as `/api/services/:id`), the Homora version and a random installation id. It never carries error messages, request data, addresses, host names, service names or account data. PostHog receives the public IP address the request comes from; the project can be set to discard it.
+
+It covers failed API requests (status 500 and above), crashes that stop the server and errors in the web interface. Turning reports off stops them at once and forgets the installation id. It does not delete reports already sent.
+
+| Variable                    | Effect                                                             |
+| --------------------------- | ------------------------------------------------------------------ |
+| `DO_NOT_TRACK=1`            | Keeps reports off, whatever the setting says                       |
+| `HOMORA_TELEMETRY_DISABLED` | The same, with `true` or `1`                                       |
+| `HOMORA_POSTHOG_KEY`        | Sends to your own PostHog project instead of the one in the image  |
+| `HOMORA_POSTHOG_HOST`       | HTTPS address of another PostHog, such as the EU cloud or your own |
+
+A non-empty `CI` also keeps them off. An image you build yourself has no project, so nothing can be sent until you set `HOMORA_POSTHOG_KEY`.
+
 ## Rotating secrets
 
 - **Connection credentials:** rotating the encryption key itself is not supported, and removing `<database>.key` while

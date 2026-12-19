@@ -15,7 +15,11 @@
     "HOMORA_API_PORT",
     "HOMORA_WEB_PORT",
     "HOMORA_DATABASE_PATH",
-    "HOMORA_DOCKER_HOST"
+    "HOMORA_DOCKER_HOST",
+    "HOMORA_POSTHOG_KEY",
+    "HOMORA_POSTHOG_HOST",
+    "HOMORA_TELEMETRY_DISABLED",
+    "DO_NOT_TRACK"
   ],
   "globalDependencies": [".env"]
 }

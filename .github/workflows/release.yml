@@ -124,6 +124,7 @@ jobs:
           build-args: |
             HOMORA_BUILD_COMMIT=${{ steps.commit.outputs.sha }}
             HOMORA_RELEASE_TAG=${{ inputs.tag }}
+            HOMORA_POSTHOG_PROJECT=${{ vars.HOMORA_POSTHOG_KEY }}
           outputs: type=image,name=${{ steps.image.outputs.name }},push-by-digest=true,name-canonical=true,push=true
           provenance: mode=max
           sbom: true
