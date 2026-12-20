@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "cd ../.. && pnpm playground:build",
+  "installCommand": "cd ../.. && bun x \"bun@$(cat .bun-version)\" install --frozen-lockfile",
+  "buildCommand": "cd ../.. && bun x \"bun@$(cat .bun-version)\" run playground:build",
   "outputDirectory": "dist",
   "headers": [
     {

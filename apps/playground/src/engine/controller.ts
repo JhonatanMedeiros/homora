@@ -20,6 +20,7 @@ import {
   RESET_EPOCH_KEY,
   savePlaygroundPersistence,
 } from './persistence';
+export { PLAYGROUND_STORAGE_PREFIX } from './persistence';
 import { PlaygroundStore } from './store';
 
 export type StorageHealth = 'persisted' | 'memory-only';

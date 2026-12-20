@@ -1,7 +1,6 @@
-// `pnpm check:changed [--base <ref>]`: format, lint and types on what the branch changes, then the
+// `bun run check:changed [--base <ref>]`: format, lint and types on what the branch changes, then the
 // script tests and the tests the diff can reach. Prints only failures. The base defaults to
 // origin/main; uncommitted and untracked files are always included.
-import { readdirSync } from 'node:fs';
 import { changedSince, git, reportFailures, run, staticChecks } from './changed-checks.mjs';
 
 const args = process.argv.slice(2);
@@ -31,12 +30,9 @@ const { checks } = staticChecks(changed);
 finish(await Promise.all(checks));
 // Tests read workspace packages from source (`@homora/source`), so nothing needs building first.
 
-const scriptTests = readdirSync('scripts/test')
-  .filter((file) => file.endsWith('.test.mjs'))
-  .map((file) => `scripts/test/${file}`);
-finish([await run('script tests', 'node', ['--test', ...scriptTests])]);
+finish([await run('script tests', process.execPath, ['run', 'test:scripts'])]);
 
-const selection = await run('test selection', 'node', [
+const selection = await run('test selection', process.execPath, [
   'scripts/ci/select-tests.mjs',
   '--base',
   baseRef,
@@ -50,7 +46,7 @@ if (selected.length === 0)
   finish([{ ...selection, ok: false, label: 'test selection returned nothing' }]);
 if (!selected.includes('NONE')) {
   const files = selected.includes('ALL') ? [] : selected;
-  finish([await run('tests', 'pnpm', ['exec', 'vitest', 'run', ...files])]);
+  finish([await run('tests', process.execPath, ['run', 'test:unit', ...files])]);
 }
 
 const seconds = ((performance.now() - started) / 1000).toFixed(1);

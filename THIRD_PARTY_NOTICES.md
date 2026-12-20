@@ -2,9 +2,8 @@
 
 Homora is distributed under the MIT license (see [LICENSE](LICENSE)). This
 file summarizes licenses of production dependencies, according to
-`pnpm licenses list --prod` on 2026-11-10. Re-run this command when updating
-dependencies; the full text of each license accompanies the corresponding
-package in `node_modules`.
+`pnpm licenses list --prod` on 2026-11-10. When updating production dependencies in
+`bun.lock`, review their license files in `node_modules` and update this summary as needed.
 
 | License      | Packages                                                                   |
 | ------------ | -------------------------------------------------------------------------- |

@@ -19,4 +19,4 @@ ${names.map((name) => `  '${name}': require('@homora/icons/assets/${name}.svg'),
 };
 `,
 );
-execFileSync('pnpm', ['exec', 'oxfmt', target], { cwd: here });
+execFileSync(process.execPath, ['fmt', target], { cwd: here });

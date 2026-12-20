@@ -37,8 +37,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "prebuild": "expo prebuild --platform android",
-    "type-check": "tsc --noEmit",
-    "test": "node --test 'src/**/*.test.ts'"
+    "type-check": "bun check --no-script -p tsconfig.json",
+    "test": "bun test --isolate ./src"
   },
   "private": true,
   "license": "MIT"

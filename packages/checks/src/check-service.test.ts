@@ -6,17 +6,21 @@ import { readCertificate, tcpConnect } from './network-checks.js';
 import { authorizeDestination } from './network-policy.js';
 import { getAuthorizedResponse } from './network-request.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./network-request.js', () => ({
   getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./network-policy.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-policy.js')>()),
   authorizeDestination: vi.fn<typeof authorizeDestination>(),
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./network-checks.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./network-checks.js')>()),
   readCertificate: vi.fn<typeof readCertificate>(),
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('node:child_process', () => ({ execFile: vi.fn<typeof execFile>() }));
 
 const DAY = 86_400_000;

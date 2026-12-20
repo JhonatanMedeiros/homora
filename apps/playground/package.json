@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "preview": "node ../../scripts/playground-preview.mjs"
+    "dev": "vite --host 127.0.0.1 --configLoader native",
+    "build": "tsc --noEmit && vite build --configLoader native",
+    "preview": "bun ../../scripts/playground-preview.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",

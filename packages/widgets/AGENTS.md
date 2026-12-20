@@ -4,7 +4,7 @@ Before creating or changing a widget, read [the creation guide](../../docs/creat
 [the catalog](../../docs/widget-catalog.md), [ADR 0019](../../docs/decisions/0019-widget-sdk.md) and
 [ADR 0026](../../docs/decisions/0026-widget-modules.md). The `homora-widget` skill orders the steps.
 
-- Scaffold with `pnpm widget:create <type>` and check the generated registration.
+- Scaffold with `bun run widget:create <type>` and check the generated registration.
 - Definition, logic, messages, UI and tests stay in `src/widgets/<type>`. Use the registry and host
   context; no widget-specific branches in host routes, transfer, layout, gallery or dialog.
 - External data: implement `WidgetSourceReader` in `source.ts`, register it in

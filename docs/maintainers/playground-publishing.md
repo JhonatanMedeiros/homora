@@ -15,14 +15,14 @@ credentials or unverified live URL are stored in this repository.
 
 ## 1. Build the static artifact
 
-Use the pinned Node and pnpm versions from `.nvmrc` and `package.json`:
+Use the Bun version pinned in `.bun-version`.
 
 ```bash
 # Root path deployment (/)
-pnpm playground:build
+bun run playground:build
 
 # Subpath deployment (e.g. /homora-demo/)
-PLAYGROUND_BASE=/homora-demo/ pnpm playground:build
+PLAYGROUND_BASE=/homora-demo/ bun run playground:build
 ```
 
 The output directory `apps/playground/dist/` contains:
@@ -58,13 +58,13 @@ requirements:
 Verify the artifact locally before uploading:
 
 ```bash
-pnpm playground:preview
+bun run playground:preview
 # or for a subpath build:
-pnpm playground:preview --base /homora-demo/
+bun run playground:preview --base /homora-demo/
 
 # Automated isolation and static browser E2E checks:
-node --test scripts/test/playground-isolation.test.mjs
-pnpm test:playground:e2e
+bun test scripts/test/playground-isolation.test.mjs
+bun run test:playground:e2e
 ```
 
 ### Deploying on Vercel
@@ -76,7 +76,7 @@ strict CSP (`connect-src 'none'`). To publish the standalone app on Vercel:
    (never the same origin as a real Homora instance).
 2. Set **Root Directory** to `apps/playground`.
 3. Keep Node.js pinned to `24.x` (matching `.nvmrc`). Vercel reads `apps/playground/vercel.json`
-   automatically (`buildCommand: "cd ../.. && pnpm playground:build"`, `outputDirectory: "dist"`,
+   automatically (`buildCommand: "cd ../.. && bun run playground:build"`, `outputDirectory: "dist"`,
    and the security/cache headers).
 4. Optional: set `PLAYGROUND_BASE` as an environment variable only if serving under a non-root
    subpath.

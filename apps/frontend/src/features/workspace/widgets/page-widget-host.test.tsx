@@ -18,6 +18,7 @@ function ConnectedView() {
   );
 }
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@homora/integrations', async (original) => ({
   ...(await original<typeof import('@homora/integrations')>()),
   resolveWidget: (type: string) =>
@@ -28,6 +29,7 @@ vi.mock('@homora/integrations', async (original) => ({
         : undefined,
 }));
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/lib/widget-ui', () => {
   const entry = {
     name: 'Synthetic',

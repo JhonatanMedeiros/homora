@@ -9,6 +9,7 @@ import { createApp } from '../../app.js';
 import { summarizeProxmox } from '@homora/integrations/proxmox/summary';
 import { getAuthorizedResponse } from '../../core/network/index.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../../core/network/network-request.js', () => ({
   getAuthorizedResponse: vi.fn<typeof getAuthorizedResponse>(),
 }));

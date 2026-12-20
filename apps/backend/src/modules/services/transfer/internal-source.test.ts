@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { createServiceConfiguration } from '../service-configuration.js';
 import { parseTransfer, serializeConfiguration } from './index.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@homora/integrations', async (original) => {
   const actual = await original<typeof import('@homora/integrations')>();
   return {

@@ -1,23 +1,19 @@
 import { spawn } from 'node:child_process';
 
-const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
-
 function run(script) {
   return new Promise((resolve) => {
-    const child = spawn(pnpm, [script], {
+    const child = spawn(process.execPath, ['run', script], {
       stdio: 'inherit',
-      shell: process.platform === 'win32',
     });
     child.on('error', (error) => {
-      console.error(`Could not start pnpm ${script}:`, error.message);
+      console.error(`Could not start bun run ${script}:`, error.message);
       resolve(1);
     });
     child.on('close', (code) => resolve(code ?? 1));
   });
 }
 
-// Fast enough to run side by side. `type-check` also compiles the workspace packages, which the
-// tests import, so it must finish before them.
+// Run the static checks side by side before the tests.
 const staticChecks = ['lint', 'format:check', 'type-check'];
 const staticResults = await Promise.all(staticChecks.map((script) => run(script)));
 

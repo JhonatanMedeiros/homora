@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const select = (...files) =>
-  execFileSync('node', ['scripts/ci/select-tests.mjs', '--files', files.join(',')], {
+  execFileSync(process.execPath, ['scripts/ci/select-tests.mjs', '--files', files.join(',')], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   })
@@ -12,13 +12,13 @@ const select = (...files) =>
 
 test('files that tests do not import but that can change any result run the whole suite', () => {
   for (const file of [
-    'pnpm-lock.yaml',
+    'bun.lock',
     'package.json',
     'packages/shared/package.json',
     'tsconfig.json',
     'apps/frontend/tsconfig.json',
-    'vitest.config.ts',
-    'vitest.setup.ts',
+    'bunfig.toml',
+    'test.setup.ts',
     'turbo.json',
     'packages/db/migrations/0001_init.sql',
     'scripts/ci/run-tests.mjs',
@@ -33,8 +33,7 @@ test('a documentation-only change reaches no test', () => {
 });
 
 test('a change in a workspace package selects the tests of every package and app that depends on it', () => {
-  // Integrations depend on widgets and on shared. Shared does not depend on widgets. Tests import
-  // compiled `dist`, so only the workspace graph connects the packages.
+  // Integrations depend on widgets and shared. Shared does not depend on widgets.
   const fromWidgets = select('packages/widgets/src/clock.ts');
   for (const area of ['packages/integrations/', 'apps/backend/', 'apps/frontend/'])
     assert.ok(

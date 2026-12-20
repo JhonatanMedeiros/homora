@@ -5,10 +5,12 @@ import { AppShell } from '@/features/shell/app-shell';
 
 const feedState = vi.hoisted(() => ({ demo: false }));
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/hooks/use-build-version', () => ({
   useBuildVersion: () => ({ version: '0.1.0', releaseTag: 'v0.1.0' }),
   releaseUrl: (tag: string) => `https://github.com/JhonatanMedeiros/homora/releases/tag/${tag}`,
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('./use-release-feed', () => ({
   useReleaseFeed: () => ({
     status: 'ready',
@@ -24,6 +26,7 @@ vi.mock('./use-release-feed', () => ({
     retry: () => {},
   }),
 }));
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('@/features/agents/use-pending-proposals', () => ({ usePendingProposals: () => 0 }));
 afterEach(() => {
   cleanup();

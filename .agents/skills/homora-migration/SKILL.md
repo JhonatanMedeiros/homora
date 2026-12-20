@@ -20,8 +20,8 @@ files in `packages/db/src/`, and the migrator in `packages/db/src/index.ts`.
 ## Steps
 
 1. Change the schema in `packages/db/src/`.
-2. Run `pnpm db:generate`. For SQL that Drizzle does not derive from the schema (data backfills,
-   triggers, some views), use `pnpm db:generate --custom` and write it.
+2. Run `bun run db:generate`. For SQL that Drizzle does not derive from the schema (data backfills,
+   triggers, some views), use `bun run db:generate --custom` and write it.
 3. Read the generated SQL. Check table rebuilds (every row, index, view and trigger survives),
    defaults for new `NOT NULL` columns, and foreign keys. Foreign keys are off while migrations
    run, and new violations roll the whole run back.
@@ -43,10 +43,10 @@ An older upgrade test may undo later migrations to rebuild its starting point. I
 extend that rollback; do not weaken the assertions.
 
 ```sh
-pnpm --filter @homora/db build
-pnpm exec vitest run packages/db
-pnpm check
-pnpm build
+bun run --filter @homora/db build
+bun run test:unit packages/db
+bun run check
+bun run build
 ```
 
 ## Report

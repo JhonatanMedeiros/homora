@@ -1,6 +1,6 @@
 # Homora architecture
 
-Homora is a modular monolith: one Node process, a React application and one SQLite database.
+Homora is a modular monolith: one Bun process, a React application and one SQLite database.
 Fastify routes are grouped by capability. Drizzle owns the schema and migrations. Queries are
 `node:sqlite` SQL inside the capability that owns the table. There is no generic repository and no
 dependency-injection container.
@@ -20,10 +20,10 @@ Integration design is in [integrations](integrations.md). Security limits are in
 | `@homora/widgets`                                                      | Widget definitions and source readers. The compiled entries do not import React.                                                                                         |
 | `@homora/device-contract`                                              | What the phone and watch apps read.                                                                                                                                      |
 | `@homora/checks`                                                       | Check execution and destination policy, shared with the remote agent.                                                                                                    |
-| `@homora/utils`                                                        | Pure helpers. `@homora/utils/node` is Node-only.                                                                                                                         |
+| `@homora/utils`                                                        | Pure helpers. `@homora/utils/node` uses Node-compatible APIs.                                                                                                            |
 | `@homora/i18n`, `@homora/icons`, `@homora/ui`, `@homora/design-tokens` | Messages, icons, shadcn primitives and the shared color roles.                                                                                                           |
 
-`clients/` holds the Android phone app (pnpm workspace) and the Wear OS app (Gradle). Root commands
+`clients/` holds the Android phone app (Bun workspace) and the Wear OS app (Gradle). Root commands
 do not build APKs.
 
 ## Module map

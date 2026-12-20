@@ -24,4 +24,7 @@ Este guia reúne orientações em português para instalar, usar e administrar o
 - [Instalação e atualizações](deployment.md), [importação, exportação e backup](import-export-backup.md).
 - [Conta e segurança](accounts-and-security.md), [logs e verificação de saúde](logs.md).
 
+Execute comandos `bun run …` em um clone do código-fonte. Para instalações com Docker Compose, use os exemplos com `docker compose exec backend …` de cada guia.
+Em imagens publicadas antes da migração para Bun, use `node` no lugar de `bun` dentro do contêiner.
+
 O Homora pode ser usado sem Proxmox ou agente de IA. Recursos experimentais e limitações de validação são identificados nos guias.

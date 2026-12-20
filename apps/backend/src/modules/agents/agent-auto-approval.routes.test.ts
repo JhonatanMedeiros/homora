@@ -4,6 +4,7 @@ import { createApp } from '../../app.js';
 import { createProposalService } from './proposals/index.js';
 import { createTestSession } from '../../test-support/test-auth.js';
 
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun awaits the hoisted mock factory.
 vi.mock('../monitoring/monitor.js', () => ({
   createServiceMonitor: () => ({
     run: async () => {},

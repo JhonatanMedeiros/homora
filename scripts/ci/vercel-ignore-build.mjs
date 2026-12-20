@@ -2,14 +2,15 @@
 // Anything uncertain builds, so a documentation change is never left unpublished.
 import { execFileSync } from 'node:child_process';
 
-// Everything `pnpm docs:build` reads. Add to it when the site starts using a file elsewhere.
+// Everything `bun run docs:build` reads. Add to it when the site starts using a file elsewhere.
 export const siteInputs = [
   'docs',
   'scripts/ci/vercel-ignore-build.mjs',
   'vercel.json',
   'package.json',
-  'pnpm-lock.yaml',
-  'pnpm-workspace.yaml',
+  'bun.lock',
+  'bunfig.toml',
+  '.bun-version',
 ];
 
 const git = (...args) =>

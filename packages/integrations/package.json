@@ -126,7 +126,7 @@
     }
   },
   "scripts": {
-    "build": "node scripts/integration-catalog.mjs --check && tsc -p tsconfig.build.json"
+    "build": "bun scripts/integration-catalog.mjs --check && tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "catalog:",

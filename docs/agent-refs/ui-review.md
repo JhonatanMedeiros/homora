@@ -23,7 +23,7 @@ What to check on a screen before calling it done. Colors, type and components ar
 
 ## Check in a browser
 
-`pnpm ui:check` renders the screens in each theme, width and language and lists what it can
+`bun run ui:check` renders the screens in each theme, width and language and lists what it can
 measure; the `homora-ui-check` skill runs this review with it.
 
 - Light and dark themes; a narrow phone screen and a wide one.

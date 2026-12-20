@@ -9,14 +9,13 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 
 ## Checks
 
-- Use the Node version in `.nvmrc` and the pnpm version in `package.json`.
-- **While iterating:** `pnpm exec vitest run <path>`, `pnpm exec oxlint <files>`,
-  `pnpm exec oxfmt <files>`. Tests import compiled workspace packages: run `pnpm type-check` first
-  in a fresh checkout or after changing a package.
-- **Gate:** `pnpm check:changed` checks format, lint and types on your branch, then runs the script
+- Use the Bun version in `.bun-version`. The Android build also uses Node from `.nvmrc`.
+- **While iterating:** `bun run test:unit <path>`, `bun lint --no-script <files>`,
+  `bun fmt <files>`. Tests read workspace packages from source through the `@homora/source` condition.
+- **Gate:** `bun run check:changed` checks format, lint and types on your branch, then runs the script
   tests and the tests your diff can reach, printing only failures. Run it when you are done editing.
-- **Broad changes:** `pnpm check` (everything) and `pnpm build`.
-- **End to end:** `pnpm test:e2e:build` then `pnpm test:e2e` (needs Docker); run it when a change
+- **Broad changes:** `bun run check` (everything) and `bun run build`.
+- **End to end:** `bun run test:e2e:build` then `bun run test:e2e` (needs Docker); run it when a change
   touches the image, nginx, start-up, authentication or the frontend and API contract. CI runs it
   on pull requests. See [the guide](docs/maintainers/e2e.md).
 - Never use `--no-verify`, retry or skip a test, widen a timeout or raise a CI budget to get a green
@@ -69,7 +68,7 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
 
 - Reuse or extend existing logic before writing a parallel version.
 - Prefer simple solutions consistent with the existing structure; avoid new dependencies.
-- External versions live in the pnpm catalogs (`pnpm-workspace.yaml`); `package.json` files use
+- External versions live in the Bun catalogs in the root `package.json`; workspace manifests use
   `catalog:`. See [CONTRIBUTING.md](CONTRIBUTING.md#dependency-versions).
 - Comment why, not what, and only when the code cannot say it.
 - Name files and modules after what they contain. Do not add generic `helpers`, `common` or `misc`
@@ -86,7 +85,7 @@ Directories with their own rules have an `AGENTS.md`; read it before changing fi
   probes), `device-contract` (what the device apps read), `utils`, `integrations` (SDK), `widgets`
   (local widgets), `i18n`, `icons`, `design-tokens`.
 - `scripts/`: backup, scaffolding, CI and their tests.
-- `clients/`: Android phone app (pnpm workspace) and Wear OS app (Gradle); root commands do not build APKs
+- `clients/`: Android phone app (Bun workspace) and Wear OS app (Gradle); root commands do not build APKs
   (see [clients/README.md](clients/README.md)).
 
 ## Read when

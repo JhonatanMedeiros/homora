@@ -10,9 +10,9 @@ import { registerPlaygroundRuntime } from '@/lib/runtime-mode';
 import { resetAppearanceStore } from '@/features/settings/appearance/use-appearance';
 import { resetCustomCssStore } from '@/features/settings/custom-css/use-custom-css';
 import { PlaygroundController } from './controller';
-import { PERSISTENCE_KEY } from './persistence';
+import { PERSISTENCE_KEY, PLAYGROUND_STORAGE_PREFIX } from './persistence';
 import { createPlaygroundTransport } from './router';
-import { PLAYGROUND_STORAGE_PREFIX, PlaygroundApp } from '../playground-app';
+import { PlaygroundApp } from '../playground-app';
 
 describe('playground security, hostile input and corrupted storage recovery', () => {
   beforeEach(() => {

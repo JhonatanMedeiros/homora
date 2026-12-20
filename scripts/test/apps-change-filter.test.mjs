@@ -14,11 +14,12 @@ test('Android CI runs for the phone, its shared tokens, and its workflow', () =>
     'packages/device-contract/fixtures/status.json',
     'packages/icons/src/index.ts',
     'patches/expo-widgets@58.0.30.patch',
-    'pnpm-lock.yaml',
-    'pnpm-workspace.yaml',
+    'bun.lock',
+    'bunfig.toml',
     'package.json',
     '.github/workflows/clients.yml',
     '.nvmrc',
+    '.bun-version',
   ])
     assert.equal(matches(path), true, path);
   for (const path of ['packages/ui/src/components/button.tsx', 'docs/architecture.md'])
