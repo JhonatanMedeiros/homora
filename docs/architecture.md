@@ -74,7 +74,8 @@ stale-monitor check the health route reports. Shutdown stops the monitor before 
 
 The root keeps the process wiring: `app`, `runtime`, `config`, `server`, `mcp-server` and
 `shutdown`. `mcp-server.ts` is also
-the stdio entry (`dist/mcp-server.js`). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
+the stdio entry (`dist/mcp-server.js`). The container images run the server compiled ahead of time
+([ADR 0070](decisions/0070-ahead-of-time-backend.md)). `dev-scenario.ts` and `dev-seed.ts` are development fixtures.
 
 Data access is [ADR 0050](decisions/0050-drizzle-query-layer.md): stores query through typed Drizzle
 on `syncDatabase(sqlite)`, and new prepared SQL is written only for the analytical queries of

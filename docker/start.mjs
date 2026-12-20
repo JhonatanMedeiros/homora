@@ -164,7 +164,10 @@ function main() {
   };
   const processes = [
     {
-      child: spawn(process.execPath, ['apps/backend/dist/server.js'], { env, stdio: 'inherit' }),
+      child: spawn(process.execPath, ['--aot-program-file', 'apps/backend/dist/server.aot'], {
+        env,
+        stdio: 'inherit',
+      }),
       stopSignal: SHUTDOWN_SIGNALS.backend,
     },
     {

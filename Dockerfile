@@ -52,6 +52,12 @@ COPY --from=build /app/packages/widgets/dist /app/packages/widgets/dist
 COPY --from=build /app/packages/utils/src/trusted-proxy.mjs /app/packages/utils/src/trusted-proxy.mjs
 COPY packages/db/migrations/*.sql /app/packages/db/migrations/
 COPY packages/db/migrations/meta/_journal.json /app/packages/db/migrations/meta/_journal.json
+# The server is compiled ahead of time and run by the image's own Bun, which starts it faster and with
+# less memory. Compiled here, on the target platform, because AOT cannot cross-compile. In place, so
+# modules keep their paths on disk: without it, relative database paths and /app/.env stop resolving.
+# The MCP server and the scripts still run from dist.
+RUN bun build --compile --aot --no-compile-runtime --compile-in-place --target=bun \
+    apps/backend/dist/server.js --outfile=apps/backend/dist/server.aot
 
 FROM base AS backend
 LABEL org.opencontainers.image.title="Homora backend" \
@@ -80,7 +86,7 @@ USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["bun", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-CMD ["bun", "apps/backend/dist/server.js"]
+CMD ["bun", "--aot-program-file", "apps/backend/dist/server.aot"]
 
 # Runtime tree of the optional remote agent: compiled code and the workspace packages it runs
 # (@homora/checks, @homora/shared), so its checks are the backend's own code (ADR 0045).
