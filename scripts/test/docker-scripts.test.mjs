@@ -67,7 +67,17 @@ test('the scripts run in the container import nothing but Node and the backend b
 test('the backend image keeps its build where the scripts import it from', async () => {
   const backend = await stageWithParents('backend');
   assert.match(backend, /^COPY --from=prod --chown=bun:bun \/app \/app$/mu);
-  assert.match(backend, /^CMD \["bun", "apps\/backend\/dist\/server\.js"\]$/mu);
+  assert.match(
+    backend,
+    /^CMD \["bun", "--aot-program-file", "apps\/backend\/dist\/server\.aot"\]$/mu,
+  );
+});
+
+// Compiled any other way, modules move to a virtual folder: a relative database path stops the
+// server from starting and /app/.env is silently ignored.
+test('the ahead-of-time server keeps its modules at their paths on disk', async () => {
+  const production = await stageWithParents('prod');
+  assert.match(production, /^RUN bun build .*--aot .*--compile-in-place/mu);
 });
 
 test('the deps stage copies every workspace package manifest including packages/utils', async () => {
