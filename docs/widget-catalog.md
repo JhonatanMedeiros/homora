@@ -4,7 +4,7 @@ This is a living inventory and a list of product hypotheses, not an implementati
 Last reviewed: 2026-11-16. Priorities express product judgment, not measured user demand; revisit
 them with maintainer feedback. A candidate may be split, combined, deferred, or rejected. Do not
 implement this catalog wholesale: create and scope a separate issue before starting each item.
-Tracking epic: [issue #177](https://github.com/JhonatanMedeiros/homora/issues/177).
+Former tracking epic: [issue #177](https://github.com/JhonatanMedeiros/homora/issues/177), now closed. Tracking moved to the maintainer's private planning, and this catalog stays the public record of candidates and status.
 Source and connection candidates are tracked separately in [integration catalog](integration-catalog.md).
 
 ## Existing capabilities
@@ -124,7 +124,7 @@ as noted in each issue; execution order is in the epic.
 
 Past evaluation: [issue #163](https://github.com/JhonatanMedeiros/homora/issues/163), a bounded
 integration-selection and validation round, was closed without completion; its pending work moved to
-[epic #178](https://github.com/JhonatanMedeiros/homora/issues/178). The integration reference and
+the former [epic #178](https://github.com/JhonatanMedeiros/homora/issues/178), now closed and tracked privately. The integration reference and
 code are authoritative for current implementation and validation.
 
 ## Local widget contributions
