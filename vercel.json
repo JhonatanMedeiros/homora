@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vitepress",
-  "installCommand": "bun x \"bun@$(cat .bun-version)\" install --frozen-lockfile",
-  "buildCommand": "bun x \"bun@$(cat .bun-version)\" run docs:build",
+  "installCommand": "bash -o pipefail -c 'export BUN_INSTALL=\"$PWD/.vercel/bun\"; curl -fsSL https://bun.com/install | bash -s \"bun-v$(cat .bun-version)\" && \"$BUN_INSTALL/bin/bun\" --version && \"$BUN_INSTALL/bin/bun\" install --frozen-lockfile'",
+  "buildCommand": "./.vercel/bun/bin/bun run docs:build",
   "outputDirectory": "docs/.vitepress/dist",
   "ignoreCommand": "bun scripts/ci/vercel-ignore-build.mjs"
 }
