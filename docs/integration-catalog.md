@@ -18,10 +18,11 @@ Stable IDs are planning identifiers, not API names. Priority H/M/L is relative p
 implementation effort or promised order. `Idea` means unscoped; `Deferred` identifies a known
 decision or limitation. On creation record the issue link and update status to `Scoped`, `In
 progress`, `Implemented`, `Deferred`, or `Rejected`, with evidence and outstanding validation.
-The [tracking epic #178](https://github.com/JhonatanMedeiros/homora/issues/178) describes the issue workflow and holds
-the pending validation and prioritization from
+The former [tracking epic #178](https://github.com/JhonatanMedeiros/homora/issues/178), now closed,
+described the issue workflow and held the pending validation and prioritization from
 [#163](https://github.com/JhonatanMedeiros/homora/issues/163), a bounded round closed without
-completion. [#177](https://github.com/JhonatanMedeiros/homora/issues/177) tracks widgets.
+completion. That tracking moved to the maintainer's private planning, as did the widget epic
+[#177](https://github.com/JhonatanMedeiros/homora/issues/177). This catalog stays the public record.
 
 ## Existing integrations and validation priorities
 

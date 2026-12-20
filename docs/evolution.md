@@ -324,7 +324,7 @@ The catalog is a prioritization aid, not authorization to implement its candidat
 issues must establish scope, dependencies and validation. Existing integration live-validation
 gaps remain recorded in [integrations](integrations.md).
 Integration candidates are tracked in the [integration catalog](integration-catalog.md) and
-[epic #178](https://github.com/JhonatanMedeiros/homora/issues/178).
+the former [epic #178](https://github.com/JhonatanMedeiros/homora/issues/178), now closed and tracked privately.
 
 Origin: [strategy.md](strategy.md), phase R1 and real-world migration validation.
 Mark items only with stated implementation and verification evidence.
