@@ -144,3 +144,11 @@ salva ou limpe o usuário e salve para desativar a autenticação. Guarde juntos
 da chave do cofre. Configurações SMTP e destinatários não entram nas exportações portáveis. O teste
 envia um e-mail real. A aceitação pelo relay não garante a entrega na caixa de entrada; novas
 tentativas podem duplicar mensagens após uma aceitação parcial ou perda de resposta.
+
+### Indicadores de status
+
+Para cada monitor público, as configurações da página oferecem trechos Markdown e HTML para um
+indicador com o nome e o estado atual. Ele só está disponível enquanto a página estiver ativada e
+o monitor for público. O endereço usa um identificador aleatório; qualquer pessoa com o endereço
+pode ver o indicador. As respostas podem ficar em cache por 15 segundos. O gateway também precisa
+permitir `/api/public/badge/<slug>.svg` para que visitantes vejam os indicadores.

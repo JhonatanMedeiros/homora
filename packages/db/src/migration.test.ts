@@ -1036,7 +1036,11 @@ it('splits cards from monitors keeping every row, id and relation, and lets a pr
       (check.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
 
     // Same ids and values, split by what each table is for.
-    expect(rows('SELECT * FROM monitors ORDER BY id')).toEqual([
+    expect(
+      rows(
+        'SELECT id,name,check_type,check_interval,expected_status,check_path,check_url,check_match,allow_private,check_insecure,is_public,connectivity_reference FROM monitors ORDER BY id',
+      ),
+    ).toEqual([
       {
         id: 7,
         name: 'Nextcloud',

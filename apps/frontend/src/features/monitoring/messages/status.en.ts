@@ -43,6 +43,8 @@ export const en = {
   'form.publicHint':
     'Only the name, group and online/offline state become visible to anyone with the link. The page must also be enabled in Settings.',
   'error.savePublic': 'The service was saved, but its public visibility could not be changed.',
+  'settings.public.badges': 'Status badges',
+  'settings.public.copySnippet': 'Copy',
   'settings.public.title': 'Public status page',
   'settings.public.hint':
     'A read-only page at /status that shows whether chosen services are online. It is closed until you enable it and mark each service.',

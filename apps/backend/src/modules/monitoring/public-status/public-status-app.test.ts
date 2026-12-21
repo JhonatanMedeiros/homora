@@ -353,3 +353,54 @@ describe('public status', () => {
     await app.close();
   });
 });
+
+it('serves private-safe badges only for public monitors and keeps neighbouring paths authenticated', async () => {
+  const { app, create, share, configure, observe, headers } = await setup();
+  try {
+    const id = await create('Media & <TV>');
+    await share(id, true);
+    const admin = await app.inject({ method: 'GET', url: '/api/public-status/admin', headers });
+    const slug = admin.json<{ badges: { slug: string }[] }>().badges[0].slug;
+    expect(slug).toMatch(/^[0-9a-f]{32}$/);
+    const url = `/api/public/badge/${slug}.svg`;
+    const missing = await app.inject({
+      method: 'GET',
+      url: `/api/public/badge/${'0'.repeat(32)}.svg`,
+    });
+    expect((await app.inject({ method: 'GET', url })).body).toBe(missing.body);
+    await configure({ enabled: true });
+    observe(id, 'available');
+    const badge = await app.inject({ method: 'GET', url });
+    expect(badge.statusCode).toBe(200);
+    expect(badge.headers['content-type']).toContain('image/svg+xml');
+    expect(badge.headers['x-content-type-options']).toBe('nosniff');
+    expect(badge.headers['cache-control']).toBe('public, max-age=15');
+    expect(badge.body).toContain('Media &amp; &lt;TV&gt;');
+    expect(badge.body).toContain('up');
+    expect(badge.body).not.toContain(SECRET_URL);
+    for (const path of [
+      `${url}/extra`,
+      `/api/public/badge/${slug}`,
+      `/api/public/badge/${slug}.svg/extra`,
+      '/api/public/badge',
+    ]) {
+      expect((await app.inject({ method: 'GET', url: path })).statusCode).toBe(401);
+    }
+    await share(id, false);
+    expect((await app.inject({ method: 'GET', url })).body).toBe(missing.body);
+  } finally {
+    await app.close();
+  }
+});
+
+it('rate limits anonymous badge requests', async () => {
+  const { app } = await setup();
+  try {
+    const url = `/api/public/badge/${'0'.repeat(32)}.svg`;
+    for (let i = 0; i < 60; i++)
+      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(429);
+  } finally {
+    await app.close();
+  }
+});

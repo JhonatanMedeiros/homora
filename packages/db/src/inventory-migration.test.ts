@@ -124,12 +124,15 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
             (2,'gone','equipment',1,'Gone','active',70,'2026-02-10',20,70),
             (3,'live','equipment',1,'Live','active',NULL,NULL,30,90);
     DROP TABLE inventory_stoppages;
-    DELETE FROM __drizzle_migrations WHERE id = (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1);
+    DROP INDEX monitors_public_slug_unique;
+    ALTER TABLE monitors DROP COLUMN public_slug;
+    ALTER TABLE monitors DROP COLUMN connectivity_reference;
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(upgraded.migrations.appliedNow).toBe(3);
   expect(
     db
       .prepare(
