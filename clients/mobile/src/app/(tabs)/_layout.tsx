@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
-import { HomeIcon, HostsIcon, IncidentsIcon, SettingsIcon } from '../../ui/icons';
+import { HomeIcon, HostsIcon, IncidentsIcon, ListIcon, SettingsIcon } from '../../ui/icons';
 import { useTheme } from '../../ui/theme';
 
 type TabIcon = { focused: boolean; size: number };
@@ -61,6 +61,10 @@ export default function TabsLayout() {
           // Only a server with a source of hosts or containers has this section.
           href: hosts ? undefined : null,
         }}
+      />
+      <Tabs.Screen
+        name="proposals"
+        options={{ title: t('reviewInbox'), tabBarIcon: tabIcon(ListIcon, colors) }}
       />
       <Tabs.Screen
         name="settings"

@@ -57,6 +57,8 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'page-widget-delete',
     'device-create',
     'device-revoke',
+    'device-review-create',
+    'device-review-revoke',
     'service-monitoring-update',
     'summary-layout-update',
     'page-widget-update',

@@ -22,7 +22,7 @@ import {
   sameConnection,
   selectConnection,
 } from './connections';
-import { beginBackgroundRefresh, leaveServer, redrawWidgets, showStored, forgetLeft } from './server-effects';
+import { beginBackgroundRefresh, leaveServer, redrawWidgets, showStored, forgetLeft, revokeRemovedReviewCredentials } from './server-effects';
 import { loadConnections, saveConnections } from './storage';
 import { connectionChanged, syncStatus } from './sync';
 
@@ -130,6 +130,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     async (next: Connection[]) => {
       const [active] = next;
       const changed = !active || !connection || !sameConnection(active, connection);
+      await revokeRemovedReviewCredentials(servers ?? [], next);
       if (changed) connectionChanged();
       await saveConnections(next);
       forgetLeft(servers ?? [], next);

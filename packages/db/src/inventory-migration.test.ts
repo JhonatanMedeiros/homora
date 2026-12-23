@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
-import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
+import { LATER_MIGRATIONS, UNDO_LATER } from './appearance-migrations.test-support.js';
 import { INVENTORY_TABLES, UNDO_INVENTORY } from './inventory-rollback.js';
 
 let directory: string;
@@ -26,9 +26,9 @@ beforeEach(() => {
     INSERT INTO agent_identities(id,name,token_hash,scopes,created_at)
       VALUES('a','Agent','hash','["services:read","hosts:read"]',1);
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
-    ${UNDO_APPEARANCE}
+    ${UNDO_LATER}
     ${UNDO_INVENTORY}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + APPEARANCE_MIGRATIONS});
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${3 + LATER_MIGRATIONS});
   `);
   first.close();
 });
@@ -61,7 +61,7 @@ function preserved(db: ReturnType<typeof getSqliteHandle>) {
 it('adds an empty inventory with starter categories and converts nothing that exists', () => {
   const upgraded = createDatabase(path);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(3 + APPEARANCE_MIGRATIONS);
+  expect(upgraded.migrations.appliedNow).toBe(3 + LATER_MIGRATIONS);
   preserved(db);
   expect(db.prepare('SELECT connectivity_reference FROM monitors').get()).toEqual({
     connectivity_reference: 0,
@@ -124,15 +124,16 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
             (2,'gone','equipment',1,'Gone','active',70,'2026-02-10',20,70),
             (3,'live','equipment',1,'Live','active',NULL,NULL,30,90);
     DROP TABLE inventory_stoppages;
+    DROP TABLE device_review_tokens;
     DROP INDEX monitors_public_slug_unique;
     ALTER TABLE monitors DROP COLUMN public_slug;
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(3);
+  expect(upgraded.migrations.appliedNow).toBe(4);
   expect(
     db
       .prepare(

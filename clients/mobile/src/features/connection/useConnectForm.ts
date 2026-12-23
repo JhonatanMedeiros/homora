@@ -22,8 +22,12 @@ export function useConnectForm(onDone?: () => void) {
     const result = await fetchStatus(connection);
     setBusy(false);
     if (!result.ok) return setError(t(failureKey[result.failure]));
-    await onConnected(connection);
-    onDone?.();
+    try {
+      await onConnected(connection);
+      onDone?.();
+    } catch {
+      setError(t('reviewForgetError'));
+    }
   }
 
   function connect() {

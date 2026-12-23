@@ -1,7 +1,8 @@
 # Phone and watch apps
 
-Homora has two small Android apps that answer one question: are my services up? They are **read only** and are not in
-any store: you install their APK files yourself.
+Homora has two small Android apps for checking services. The watch and the device status token are
+read-only; the phone can also review supported proposals when granted a separate credential. They
+are not in any store: you install their APK files yourself.
 
 | App                        | Shows                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------- |
@@ -81,6 +82,42 @@ lost device, revoke its token in **Settings › Devices**.
 
 The QR code holds the server address and the token, so treat it like the token. The scanner is provided by Google Play
 services: the app asks for no camera permission, and the first use may need a moment while the scanner is downloaded.
+
+## Review agent proposals on the phone
+
+The phone can review individual service creation, editing and deletion proposals. It shows the
+current and proposed fields, the author and deadline, and asks for confirmation before approving
+or rejecting. Deleting a service also deletes its monitoring history and links. Proposals with
+addresses containing credentials, a query or a fragment, batches, identity changes and other kinds
+must be reviewed on the web. A stale, expired or already decided proposal cannot be applied. After
+an uncertain result, refresh the proposal before deciding again.
+
+First connect the phone with its ordinary device token. In the web interface open **Settings ›
+Devices** over HTTPS, choose that device under **Phone proposal review**, and confirm the grant.
+The separate review token appears once, as a QR code and as text. On the phone, open **Settings ›
+Proposal review**, scan the code or type the token. The phone checks that the token belongs to its
+selected server and device before saving it in secure storage. The token is never sent to the
+watch. The device status token remains read-only, including when shared with a watch.
+
+Anyone holding a review token can decide supported proposals. A screen lock does not replace server
+authorization. Revoke review access in web settings if a phone or token is lost. The phone can also
+revoke and forget its review credential while connected. Removing or replacing a paired server first
+requires the server to confirm revocation; if it cannot be reached, reconnect or revoke access on
+the web. An older server has no phone review capability, and an older phone continues to use the
+read-only status routes.
+
+Under **Settings › Notifications**, turn on **New proposals** separately from service alerts and
+allow Android notifications. The first successful check records existing pending proposals without
+announcing them. Later checks announce new valid proposals with generic text and only opaque IDs in
+the notification. Android schedules checks at intervals of at least 15 minutes and may delay them;
+delivery is not immediate or exactly once. A tap reloads the proposal before a decision. If it came
+from a different server, choose that server yourself first. The remembered IDs are local to each
+pairing; turning the option off and on starts a new baseline. A failed check does not advance it.
+Reinstallation loses the local baseline and credentials.
+
+Portable configuration exports do not contain review credentials. A full database backup contains
+their hashes: restoring an older backup can restore access revoked since that backup. Review and
+revoke affected credentials after a restore.
 
 ## More than one server
 

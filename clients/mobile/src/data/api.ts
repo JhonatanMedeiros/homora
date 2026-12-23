@@ -92,7 +92,7 @@ async function readStreamCapped(
   return readStreamCapped(reader, chunks, nextTotal);
 }
 
-async function readJsonCapped(response: Response): Promise<unknown> {
+export async function readJsonCapped(response: Response): Promise<unknown> {
   const lengthHeader = response.headers.get('content-length');
   if (lengthHeader !== null) {
     const declared = Number(lengthHeader);

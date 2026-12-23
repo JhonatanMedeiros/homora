@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
-import { APPEARANCE_MIGRATIONS, UNDO_APPEARANCE } from './appearance-migrations.test-support.js';
+import { LATER_MIGRATIONS, UNDO_LATER } from './appearance-migrations.test-support.js';
 
 const LOOK = '{"version":2,"accent":"violet","background":"sand","cardOpacity":80,"image":null}';
 
@@ -16,15 +16,15 @@ it('adds the appearance tables without touching the stored look or the pages', (
       INSERT INTO pages(id,name,position) VALUES(9,'Lab',1);
       INSERT INTO app_settings(key,value) VALUES('appearance','${LOOK}');
       ALTER TABLE monitors DROP COLUMN connectivity_reference;
-      ${UNDO_APPEARANCE}
+      ${UNDO_LATER}
       DROP TABLE inventory_stoppages;
-      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${APPEARANCE_MIGRATIONS + 2});
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${LATER_MIGRATIONS + 2});
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const sqlite = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(APPEARANCE_MIGRATIONS + 2);
+      expect(upgraded.migrations.appliedNow).toBe(LATER_MIGRATIONS + 2);
       expect(sqlite.prepare('SELECT connectivity_reference FROM monitors').all()).toEqual([]);
       expect(sqlite.prepare("SELECT value FROM app_settings WHERE key='appearance'").get()).toEqual(
         {

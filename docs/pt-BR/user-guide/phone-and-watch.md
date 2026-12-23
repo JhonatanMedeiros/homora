@@ -1,7 +1,8 @@
 # Apps de celular e relógio
 
-O Homora tem dois apps Android pequenos que respondem uma pergunta: meus serviços estão no ar? Eles são **somente
-leitura** e não estão em nenhuma loja: você mesmo instala os arquivos APK.
+O Homora tem dois apps Android pequenos para acompanhar serviços. O relógio e o token de status
+são somente leitura; o celular também pode revisar propostas compatíveis quando recebe uma
+credencial separada. Eles não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
 | App                              | Mostra                                                   |
 | -------------------------------- | -------------------------------------------------------- |
@@ -79,6 +80,44 @@ aparelho perdido, revogue o token em **Configurações › Dispositivos**.
 
 O QR code contém o endereço do servidor e o token, então trate-o como o token. O leitor é do Google Play Services: o app
 não pede permissão de câmera, e o primeiro uso pode levar um instante enquanto o leitor é baixado.
+
+## Revisar propostas de agentes no celular
+
+O celular pode revisar propostas individuais de criação, edição e exclusão de serviços. Ele mostra
+os campos atuais e propostos, o autor e o prazo, e pede confirmação antes de aprovar ou rejeitar.
+Excluir um serviço também apaga seu histórico de monitoramento e seus links. Propostas com
+endereços que tenham credenciais, consulta ou fragmento, lotes, alterações de identidade e outros
+tipos devem ser revisados na web. Uma proposta desatualizada, expirada ou já decidida não é
+aplicada. Se o resultado for incerto, atualize a proposta antes de decidir novamente.
+
+Conecte primeiro o celular com o token normal de dispositivo. Na interface web, abra
+**Configurações › Dispositivos** por HTTPS, escolha o dispositivo em **Revisão de propostas no
+celular** e confirme a concessão. O token separado aparece uma vez, em QR code e texto. No celular,
+abra **Configurações › Revisão de propostas** e leia o código ou digite o token. O celular verifica
+se o token pertence ao servidor e ao dispositivo escolhidos antes de salvá-lo no armazenamento
+seguro. O token nunca é enviado ao relógio. O token de status continua somente leitura, inclusive
+quando compartilhado com o relógio.
+
+Quem possui um token de revisão pode decidir propostas compatíveis. O bloqueio de tela não substitui
+a autorização no servidor. Se um celular ou token for perdido, revogue o acesso de revisão na web.
+O celular também pode revogar e esquecer sua credencial de revisão enquanto estiver conectado. Para
+remover ou trocar um servidor pareado, o servidor precisa confirmar a revogação; se estiver
+indisponível, reconecte ou revogue o acesso na web. Um servidor antigo não oferece revisão pelo
+celular e um celular antigo continua usando as rotas de status somente leitura.
+
+Em **Configurações › Notificações**, ative **Novas propostas** independentemente dos alertas de
+serviços e permita as notificações do Android. A primeira consulta bem-sucedida registra as
+propostas pendentes existentes sem avisar. Consultas posteriores avisam novas propostas válidas com
+texto genérico e apenas identificadores opacos na notificação. O Android agenda verificações com
+intervalos de pelo menos 15 minutos e pode atrasá-las; a entrega não é imediata nem exatamente uma
+vez. O toque recarrega a proposta antes da decisão. Se ela for de outro servidor, escolha esse
+servidor primeiro. Os IDs vistos são locais a cada pareamento; desligar e ligar a opção inicia uma
+nova referência. Uma consulta com falha não a atualiza. A reinstalação perde a referência local e
+as credenciais.
+
+As exportações portáteis de configuração não contêm credenciais de revisão. Um backup completo do
+banco contém seus hashes: restaurar um backup antigo pode restaurar acesso revogado depois dele.
+Revise e revogue as credenciais afetadas após uma restauração.
 
 ## Mais de um servidor
 

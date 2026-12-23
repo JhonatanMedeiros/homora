@@ -4,7 +4,7 @@ import { Input } from '@homora/ui/input';
 import { SectionSkeleton } from '@/components/skeletons';
 import { t } from '@/i18n/index';
 import { DeviceCreateForm } from './device-create-form';
-import { DeviceList } from './device-list';
+import { DeviceLists } from './device-lists';
 import { IssuedDeviceCard } from './issued-device-card';
 import { RevokeDeviceDialog } from './revoke-device-dialog';
 import { useDevices } from './use-devices';
@@ -54,7 +54,7 @@ export function DeviceSettings() {
         />
       )}
       {devices === null && !error && <SectionSkeleton label={t('devices.loading')} />}
-      {devices && <DeviceList devices={devices} busy={busy} onRevoke={setRevoking} />}
+      {devices && <DeviceLists devices={devices} busy={busy} onRevoke={setRevoking} />}
       <RevokeDeviceDialog
         device={revoking}
         onCancel={() => setRevoking(null)}

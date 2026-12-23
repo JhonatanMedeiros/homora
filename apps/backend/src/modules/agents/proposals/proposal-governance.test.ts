@@ -65,6 +65,111 @@ it('allows exactly one terminal decision when approval and rejection compete', (
   }
 });
 
+it('requires a collective decision for both approval and rejection of batch items', () => {
+  const t = twoConnections();
+  try {
+    const agent = t.one.issue('bot', ['proposals:create']);
+    const batch = t.one.proposeBatch(agent.id, [
+      { kind: 'service', change: { op: 'create', service: card } },
+      { kind: 'service', change: { op: 'create', service: { ...card, name: 'Other' } } },
+    ]);
+    expect(() => t.one.decide(batch.proposals[0].id, true, 'user:first')).toThrow('collective');
+    expect(() => t.two.decide(batch.proposals[1].id, false, 'user:second')).toThrow('collective');
+    expect(
+      t.first
+        .prepare("SELECT count(*) AS n FROM service_proposals WHERE batch_id=? AND state='pending'")
+        .get(batch.batchId),
+    ).toEqual({ n: 2 });
+    expect(t.first.prepare('SELECT count(*) AS n FROM services').get()).toEqual({ n: 0 });
+    expect(t.two.decideBatch(batch.batchId, false, 'user:second')).toBe('rejected');
+    expect(() => t.one.decideBatch(batch.batchId, true, 'user:first')).toThrow('unavailable');
+  } finally {
+    t.close();
+  }
+});
+
+it('binds phone decisions to the reviewed service and checks authorization inside the transaction', () => {
+  const t = twoConnections();
+  try {
+    const agent = t.one.issue('bot', ['proposals:create']);
+    const proposal = t.one.propose(agent.id, { op: 'create', service: card });
+    const reviewed = t.one.phoneReview(proposal.id);
+    expect(reviewed).toMatchObject({ id: proposal.id, before: null, change: { op: 'create' } });
+    expect(() =>
+      t.one.decidePhone(proposal.id, true, 'device:phone', reviewed.version, () => false),
+    ).toThrow('Credential unavailable');
+    expect(() =>
+      t.one.decidePhone(proposal.id, false, 'device:phone', 'wrong', () => true),
+    ).toThrow('Configuration has changed');
+    expect(t.two.decide(proposal.id, false, 'user:web')).toBe('rejected');
+    expect(() =>
+      t.one.decidePhone(proposal.id, true, 'device:phone', reviewed.version, () => true),
+    ).toThrow('unavailable');
+    expect(t.first.prepare('SELECT count(*) AS n FROM services').get()).toEqual({ n: 0 });
+
+    const next = t.one.propose(agent.id, { op: 'create', service: { ...card, name: 'Next' } });
+    const nextReview = t.one.phoneReview(next.id);
+    expect(t.one.decidePhone(next.id, true, 'device:phone', nextReview.version, () => true)).toBe(
+      'approved',
+    );
+    expect(t.first.prepare('SELECT count(*) AS n FROM services').get()).toEqual({ n: 1 });
+    expect(audit(t.first, next.id)).toContainEqual({ action: 'review', result: 'approved' });
+  } finally {
+    t.close();
+  }
+});
+
+it('refuses a stale phone review and unsupported or batched proposals', () => {
+  const t = twoConnections();
+  try {
+    const agent = t.one.issue('bot', ['proposals:create']);
+    const pending = t.one.propose(agent.id, { op: 'create', service: card });
+    const reviewed = t.one.phoneReview(pending.id);
+    const competing = t.two.propose(agent.id, {
+      op: 'create',
+      service: { ...card, name: 'Competing' },
+    });
+    expect(t.two.decide(competing.id, true, 'user:web')).toBe('approved');
+    expect(() =>
+      t.one.decidePhone(pending.id, false, 'device:phone', reviewed.version, () => true),
+    ).toThrow('Configuration has changed');
+    const batch = t.one.proposeBatch(agent.id, [
+      { kind: 'service', change: { op: 'create', service: { ...card, name: 'Batch' } } },
+    ]);
+    expect(() => t.one.phoneReview(batch.proposals[0].id)).toThrow('unavailable');
+    expect(t.one.phonePending().items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: pending.id, author: 'bot', supported: true }),
+        expect.objectContaining({ id: batch.proposals[0].id, author: 'bot', supported: false }),
+      ]),
+    );
+  } finally {
+    t.close();
+  }
+});
+
+it('rejects a decision when the displayed representation changes without a configuration revision', () => {
+  const t = twoConnections();
+  try {
+    const agent = t.one.issue('Before', ['proposals:create']);
+    const proposal = t.one.propose(agent.id, { op: 'create', service: card });
+    const displayed = t.one.phoneReview(proposal.id);
+    t.second.prepare('UPDATE agent_identities SET name=? WHERE id=?').run('After', agent.id);
+    expect(t.two.phoneReview(proposal.id).author).toBe('After');
+    expect(() =>
+      t.one.decidePhone(proposal.id, true, 'device:phone', displayed.version, () => true),
+    ).toThrow('Configuration has changed');
+    expect(() =>
+      t.one.decidePhone(proposal.id, false, 'device:phone', displayed.version, () => true),
+    ).toThrow('Configuration has changed');
+    expect(
+      t.first.prepare('SELECT state FROM service_proposals WHERE id=?').get(proposal.id),
+    ).toEqual({ state: 'pending' });
+  } finally {
+    t.close();
+  }
+});
+
 it('lets only one of several proposals built on the same state be approved', () => {
   const t = twoConnections();
   try {

@@ -3,18 +3,25 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, expect, it, vi } from 'vitest';
 import { DeviceSettings } from './device-settings';
 import { setLocale } from '@/i18n/index';
+import { queryClient } from '@/lib/server-state';
 
 afterEach(() => {
   cleanup();
+  queryClient.clear();
   vi.unstubAllGlobals();
 });
 
 const device = { id: 'a1', name: 'Watch', createdAt: 1_700_000_000_000, lastUsedAt: null };
 const ok = (body: unknown) => ({ ok: true, json: async () => body });
+const installFetch = (deviceFetch: (...args: never[]) => unknown) =>
+  vi.stubGlobal('fetch', (url: string, init: never) =>
+    url === '/api/device-reviews'
+      ? Promise.resolve(ok({ devices: [] }))
+      : deviceFetch(url as never, init),
+  );
 
 const create = async () => {
-  vi.stubGlobal(
-    'fetch',
+  installFetch(
     vi
       .fn()
       .mockResolvedValueOnce(ok({ devices: [] }))
@@ -40,7 +47,7 @@ it('shows a new token once and hides it when done', async () => {
     .mockResolvedValueOnce(ok({ devices: [] }))
     .mockResolvedValueOnce(ok({ ...device, token: 'hmd_example' }))
     .mockResolvedValueOnce(ok({ devices: [device] }));
-  vi.stubGlobal('fetch', fetchMock);
+  installFetch(fetchMock);
   render(<DeviceSettings />);
   await screen.findByText('No device has access.');
   fireEvent.change(screen.getByLabelText('Device name'), { target: { value: 'Watch' } });
@@ -60,7 +67,9 @@ it('offers a QR code for a new token only over HTTPS', async () => {
 
   await create();
   expect(screen.queryByRole('img', code)).toBeNull();
-  expect(screen.getByText(/over HTTPS/)).toBeTruthy();
+  expect(
+    screen.getByText('Open Homora over HTTPS to connect the phone app with a QR code.'),
+  ).toBeTruthy();
   cleanup();
 
   vi.stubGlobal('location', { protocol: 'https:', origin: 'https://homora.example.com' });
@@ -82,7 +91,7 @@ it('revokes a device only after confirmation', async () => {
     .mockResolvedValueOnce(ok({ devices: [device] }))
     .mockResolvedValueOnce(ok(null))
     .mockResolvedValueOnce(ok({ devices: [] }));
-  vi.stubGlobal('fetch', fetchMock);
+  installFetch(fetchMock);
   render(<DeviceSettings />);
   fireEvent.click(await screen.findByRole('button', { name: 'Revoke' }));
   expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -94,8 +103,7 @@ it('revokes a device only after confirmation', async () => {
 
 it('explains why a token could not be created', async () => {
   setLocale('en');
-  vi.stubGlobal(
-    'fetch',
+  installFetch(
     vi
       .fn()
       .mockResolvedValueOnce(ok({ devices: [] }))
