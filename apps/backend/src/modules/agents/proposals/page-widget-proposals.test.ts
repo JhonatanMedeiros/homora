@@ -85,6 +85,23 @@ describe('page widget proposals', () => {
       db.close();
     }
   });
+  it('creates the generic widget of a connection, which declares no default configuration', () => {
+    const { db, api, agent } = fixture();
+    try {
+      const proposal = api.proposeManaged(
+        agent.id,
+        create({ type: 'jellyfin', connectionId: 2, position: 3 }),
+      );
+      api.decide(proposal.id, true, 'local-admin');
+      expect(
+        db
+          .prepare('SELECT type,config,connection_id,position FROM page_widgets WHERE name=?')
+          .get('New'),
+      ).toEqual({ type: 'jellyfin', config: '{}', connection_id: 2, position: 3 });
+    } finally {
+      db.close();
+    }
+  });
   it.each([
     ['unknown-page', { pageId: 99 }],
     ['unknown-connection', { type: 'coolify-resources', connectionId: 99 }],
@@ -92,6 +109,9 @@ describe('page widget proposals', () => {
     ['unsupported-type', { type: 'no-such-widget' }],
     ['unsupported-type', { type: 'coolify-resources', connectionId: 2 }],
     ['unsupported-type', { type: 'clock', connectionId: 1 }],
+    ['unknown-connection', { type: 'jellyfin', connectionId: null }],
+    ['unknown-connection', { type: 'jellyfin', connectionId: 99 }],
+    ['unsupported-type', { type: 'jellyfin', connectionId: 1 }],
     ['invalid-position', { position: 4 }],
   ])('rejects %s with a stable reason code', (code, extra) => {
     const { db, api, agent } = fixture();
