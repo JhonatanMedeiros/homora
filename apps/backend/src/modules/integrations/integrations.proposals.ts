@@ -104,7 +104,8 @@ function createPageTile(db: Db, change: Extract<WidgetChange, { op: 'page-create
     pageId: change.pageId,
     type: change.type,
     name: change.name,
-    config: resolveWidget(change.type)?.defaultConfig,
+    // Generic connection widgets declare no default and accept only an empty object, as the gallery sends.
+    config: resolveWidget(change.type)?.defaultConfig ?? {},
     connectionId: change.connectionId,
     size: 'normal',
   });
