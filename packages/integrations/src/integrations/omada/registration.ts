@@ -24,7 +24,7 @@ export function createOmadaRegistration(inputError: InputErrorFactory) {
         client_secret: { source: 'secret' },
       },
       successCode: { path: ['errorCode'], value: 0 },
-      tokenPath: ['result', 'accessToken'],
+      tokenFrom: { type: 'body', path: ['result', 'accessToken'] },
       validityPath: ['result', 'expiresIn'],
       tokenFormat: 'printable',
       sendAs: { type: 'authorization', scheme: 'access-token' },

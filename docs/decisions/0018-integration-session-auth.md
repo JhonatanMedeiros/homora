@@ -39,7 +39,8 @@ header. The host validates these declarations and keeps authentication and its s
 inside the restricted transport. Pi-hole owns its particular mapping. A second, synthetic login
 contract is tested with a username and Bearer token; it is not a real service compatibility claim.
 Nested request bodies, cookies, form encoding, challenge flows, arbitrary headers and arbitrary
-methods remain unsupported and need a separate design and review. There is no
+methods remain unsupported and need a separate design and review
+([ADR 0071](0071-integration-session-cookie.md) later allowed one named session cookie). There is no
 remote logout: discarded sessions expire on Pi-hole, which limits concurrent sessions. Integration
 contract, transport, connection and network tests cover the implementation. A user reported a
 successful live test; a detailed validation record remains pending. See the integration reference for the current validation record.

@@ -522,7 +522,7 @@ describe('registration', () => {
       client_id: { source: 'tokenId' },
       client_secret: { source: 'secret' },
     });
-    expect(auth.tokenPath).toEqual(['result', 'accessToken']);
+    expect(auth.tokenFrom).toEqual({ type: 'body', path: ['result', 'accessToken'] });
     expect(auth.validityPath).toEqual(['result', 'expiresIn']);
     expect(auth.successCode).toEqual({ path: ['errorCode'], value: 0 });
     expect(auth.sendAs).toEqual({ type: 'authorization', scheme: 'access-token' });

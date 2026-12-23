@@ -1,6 +1,6 @@
 import type { ConnectionData, Credentials } from './connections/index.js';
 import type { IntegrationTransport, IntegrationRegistration } from '@homora/integrations/backend';
-import { getAuthorizedResponse } from '../../core/network/index.js';
+import { getAuthorizedResponse, isCookieName } from '../../core/network/index.js';
 
 /** Builds the JSON transport shared by integration reads and host address lookups. */
 /** Closed set of authorization formats a built-in profile may choose (ADR 0028). */
@@ -71,6 +71,33 @@ export function createIntegrationTransport(
       )
     );
   }
+  /** The declared cookie name, resolved against the connection; undefined when unusable. */
+  function cookieName(from: unknown): string | undefined {
+    if (typeof from === 'string') return isCookieName(from) ? from : undefined;
+    const { configKey, fallback } = (from ?? {}) as { configKey?: string; fallback?: string };
+    if (!safeKey(configKey ?? '') || !isCookieName(fallback)) return undefined;
+    const given = Object.hasOwn(data, configKey!) ? data[configKey!] : undefined;
+    if (given === undefined || given === '') return fallback;
+    return isCookieName(given) ? given : undefined;
+  }
+  function validTokenSource(from: NonNullable<typeof sessionAuth>['tokenFrom']): boolean {
+    if (from?.type === 'body') return safePath(from.path);
+    return from?.type === 'cookie' && cookieName(from.name) !== undefined;
+  }
+  function validSendAs(p: NonNullable<typeof sessionAuth>): boolean {
+    switch (p.sendAs?.type) {
+      case 'bearer':
+        return true;
+      case 'authorization':
+        return Object.hasOwn(AUTHORIZATION_SCHEMES, p.sendAs.scheme);
+      case 'header':
+        return ['x-ftl-sid', 'x-api-key'].includes(p.sendAs.name);
+      case 'cookie':
+        return p.tokenFrom.type === 'cookie';
+      default:
+        return false;
+    }
+  }
   function validateProfile(): NonNullable<typeof sessionAuth> {
     const p = sessionAuth;
     if (
@@ -94,7 +121,7 @@ export function createIntegrationTransport(
             (field.source === 'config' && safeKey(field.key))),
       ) ||
       !Object.values(p.body).some((field) => field.source === 'secret') ||
-      !safePath(p.tokenPath) ||
+      !validTokenSource(p.tokenFrom) ||
       (p.validPath !== undefined && !safePath(p.validPath)) ||
       (p.validityPath !== undefined && !safePath(p.validityPath)) ||
       (p.validityPath === undefined &&
@@ -102,11 +129,7 @@ export function createIntegrationTransport(
           !Number.isFinite(p.defaultValiditySeconds) ||
           p.defaultValiditySeconds <= 0)) ||
       !['base64', 'printable'].includes(p.tokenFormat) ||
-      !p.sendAs ||
-      (p.sendAs.type === 'authorization'
-        ? !Object.hasOwn(AUTHORIZATION_SCHEMES, p.sendAs.scheme)
-        : p.sendAs.type !== 'bearer' &&
-          (p.sendAs.type !== 'header' || !['x-ftl-sid', 'x-api-key'].includes(p.sendAs.name))) ||
+      !validSendAs(p) ||
       typeof p.refreshOnSuccess !== 'boolean'
     )
       throw new Error('Integration authentication unavailable.');
@@ -137,18 +160,32 @@ export function createIntegrationTransport(
         sensitiveBody: true,
         maxBodyBytes: 16384,
         ca: credentials.ca,
+        ...(profile.tokenFrom.type === 'cookie'
+          ? { captureCookie: cookieName(profile.tokenFrom.name) }
+          : {}),
       });
       if (result.status !== 200) throw new Error('Integration authentication failed.');
+      // A cookie login may answer with an empty body; parse only when the profile reads from it.
       let parsed: unknown;
-      try {
-        parsed = JSON.parse(result.body) as unknown;
-      } catch {
-        throw new Error('Integration authentication failed.');
-      }
-      const token = readPath(parsed, profile.tokenPath);
+      if (
+        profile.tokenFrom.type === 'body' ||
+        profile.validPath ||
+        profile.validityPath ||
+        profile.successCode
+      )
+        try {
+          parsed = JSON.parse(result.body) as unknown;
+        } catch {
+          throw new Error('Integration authentication failed.');
+        }
+      const token =
+        profile.tokenFrom.type === 'body'
+          ? readPath(parsed, profile.tokenFrom.path)
+          : result.cookie?.value;
       const validity = profile.validityPath
         ? readPath(parsed, profile.validityPath)
-        : profile.defaultValiditySeconds;
+        : ((profile.tokenFrom.type === 'cookie' ? result.cookie?.lifetimeSeconds : undefined) ??
+          profile.defaultValiditySeconds);
       const tokenPattern =
         profile.tokenFormat === 'base64'
           ? /^[A-Za-z0-9+/=_-]{1,256}$/
@@ -192,6 +229,9 @@ export function createIntegrationTransport(
             ? { authorization: `${AUTHORIZATION_SCHEMES[sessionAuth.sendAs.scheme]}${sid}` }
             : {}),
         },
+        ...(sid && sessionAuth?.sendAs.type === 'cookie' && sessionAuth.tokenFrom.type === 'cookie'
+          ? { sessionCookie: { name: cookieName(sessionAuth.tokenFrom.name)!, value: sid } }
+          : {}),
         ca: credentials.ca,
         ...((request.maxBodyBytes ?? defaultMaxBodyBytes)
           ? { maxBodyBytes: request.maxBodyBytes ?? defaultMaxBodyBytes }

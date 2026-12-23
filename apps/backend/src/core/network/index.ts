@@ -9,4 +9,5 @@ export {
   type AuthorizedResponse,
   type RequestOptions,
   getAuthorizedResponse,
+  isCookieName,
 } from './network-request.js';

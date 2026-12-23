@@ -12,8 +12,8 @@ host or resource links must be removed first. The operation is audited and never
 external service. If the proposal becomes stale, create a new one for review.
 
 The following existing integrations use the same static SDK catalog for definitions, forms and
-widgets. Declarative integrations use the shared manifest interpreter; the five code adapters
-(Beszel, Coolify, TP-Link Omada, Pi-hole and Proxmox) provide registered backend and presentation factories. Each has a contract test with mocked
+widgets. Declarative integrations use the shared manifest interpreter; the six code adapters
+(Beszel, Coolify, Frigate, TP-Link Omada, Pi-hole and Proxmox) provide registered backend and presentation factories. Each has a contract test with mocked
 transport and sanitized fixtures. This describes the implementation, not live-service validation.
 
 | Integration       | Adapter      |
@@ -33,6 +33,7 @@ transport and sanitized fixtures. This describes the implementation, not live-se
 | Pi-hole v6        | Code adapter |
 | TP-Link Omada     | Code adapter |
 | Beszel            | Code adapter |
+| Frigate           | Code adapter |
 
 Brand logos used by integrations and service cards live in `packages/icons`; they remain local
 assets and keep their existing URLs. See [the adapter guide](adapters.md) for contribution steps
@@ -469,6 +470,51 @@ Validated by: —          Homora commit: —
 Notes / deviations: contract tests and hand-written fixtures only.
 ```
 
+### Frigate
+
+**Implemented, unvalidated.** Code adapter (`packages/integrations/src/integrations/frigate`). It
+reports camera availability and event counts, never images, snapshots, clips or thumbnails.
+
+- **Login:** `POST /api/login` with `{ user, password }`. Frigate returns the JWT only as a cookie,
+  which the host reads and sends back as `Authorization: Bearer`
+  ([ADR 0071](decisions/0071-integration-session-cookie.md)). The cookie name defaults to
+  `frigate_token`; set **Session cookie name** only if you changed `auth.cookie_name`. The session
+  lasts for the cookie's `Max-Age`, at most 24 hours. After a rejected login Homora pauses that
+  connection for 60 seconds, because Frigate can rate limit the login route.
+- **Reads:** `GET /api/config` (only the camera names and `enabled`), `GET /api/stats` (frame rate,
+  connection quality, reconnects and stalls) and `GET /api/events` for the last 24 hours with
+  `include_thumbnails=0` (only the label and start time are used). Events are read in pages of 200,
+  up to 1000; above that the counts are shown as a lower bound (`1000+`). Each response is limited
+  to 2 MB and the adapter reads at most 64 cameras; beyond either limit the read fails.
+- **Camera state:** disabled in the configuration is **disabled**. Otherwise at least 0.1 frames per
+  second is **online** and less is **offline**, the same threshold Frigate uses for an unusable
+  connection. A camera absent from the statistics is **unknown**.
+- **Least privilege:** a dedicated user with the `viewer` role, never `admin`. A role limited to some
+  cameras gets statistics and events for those only; the others show as unknown.
+- **Network and TLS:** use the authenticated port (8971 by default), never port 5000. HTTPS is
+  required. For Frigate's self-signed certificate, attach its CA; validation stays on. A LAN address
+  needs the private-network opt-in.
+- **What it shows:** the card shows cameras online, events and the three most frequent labels, total
+  reconnects and stalls in the last hour when there are any, and up to eight cameras, problems first,
+  each with its state or frame rate and connection quality. Long camera names are shortened.
+- **Fixtures:** hand-written from the Frigate v0.18.4 source (`frigate/api/auth.py`,
+  `frigate/api/app.py`, `frigate/api/event.py`, `frigate/stats/util.py`), read 2026-12-23. No live
+  instance was contacted.
+
+```text
+Integration: Frigate    Service version: (not checked)     Date: —
+Validated by: —          Homora commit: —
+- [ ] Connection saved with a viewer user
+- [ ] Bearer token taken from the login cookie is accepted on port 8971
+- [ ] Widget shows the expected values, and a disabled camera is not offline
+- [ ] An unplugged camera shows as offline
+- [ ] Wrong credential gives a generic error
+- [ ] Unreachable host gives a generic error
+- [ ] TLS validation with an attached CA behaved as documented
+- [ ] No credential visible in the UI, logs or API responses
+Notes / deviations: contract tests and hand-written fixtures only.
+```
+
 ## Integration status
 
 | Integration       | Kind     | Status                                                                 | Needs                                 |
@@ -488,6 +534,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | Pi-hole v6        | code     | Partially validated (user reports it works)                            | Application password, HTTPS           |
 | TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
 | Beszel            | code     | Implemented, unvalidated                                               | Readonly user, HTTPS                  |
+| Frigate           | code     | Implemented, unvalidated                                               | Viewer user, HTTPS                    |
 | TrueNAS           | —        | Skipped (see above)                                                    | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in

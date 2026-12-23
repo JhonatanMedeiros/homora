@@ -50,6 +50,7 @@ and successful compilation do not prove compatibility.
 | Cloudflare        | Zone and active counts.                                                 | Validated live; read-only scope not inspected. Tunnel management or public exposure is a separate design.           | —           |
 | Healthchecks      | Check counts by state; page widget listing jobs.                        | Validate a real read-only key, check states and job name visibility.                                                | NEW-01      |
 | Beszel            | Host counts by state; page widget lists systems that need attention.    | Validate a real readonly user, Bearer login, paused and stale states, and pagination.                               | NEW-02      |
+| Frigate           | Camera availability and 24-hour event counts by label; no media.        | Validate a real viewer user, Bearer from the login cookie, disabled and offline cameras, and TLS.                   | —           |
 
 First consider a real-service validation issue for a connection the maintainer can test with
 authorization and least privilege. If none is available, record that blocker and specific scenarios;

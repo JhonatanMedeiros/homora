@@ -23,5 +23,6 @@ export {
   type RequestOptions,
   getAuthorizedJson,
   getAuthorizedResponse,
+  isCookieName,
   parseRetryAfter,
 } from './network-request.js';

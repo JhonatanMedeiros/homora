@@ -38,6 +38,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Cloudflare**        | The number of zones and of active zones                                                                  | Token with _Zone Read_, HTTPS                 |
 | **Healthchecks**      | How many scheduled-job checks exist and how many are up, late, down, paused or new                       | Read-only project API key, HTTPS              |
 | **Beszel**            | How many systems are up, down, paused, pending or stale, and which ones need attention                   | Readonly user and password, HTTPS             |
+| **Frigate**           | Cameras online, offline or disabled and event counts for 24 hours; no images or video                    | A `viewer` user and password, HTTPS           |
 | **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
 

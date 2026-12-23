@@ -9,6 +9,7 @@ import { en as en6 } from '../integrations/pi-hole/messages.en.js';
 import { en as en7 } from '../integrations/healthchecks/messages.en.js';
 import { en as en8 } from '../integrations/omada/messages.en.js';
 import { en as en9 } from '../integrations/beszel/messages.en.js';
+import { en as en10 } from '../integrations/frigate/messages.en.js';
 export const integrationEnglish = {
   ...en0,
   ...en1,
@@ -20,4 +21,5 @@ export const integrationEnglish = {
   ...en7,
   ...en8,
   ...en9,
+  ...en10,
 } as const;

@@ -1,0 +1,17 @@
+export const en = {
+  'frigate.username': 'User',
+  'frigate.password': 'Password',
+  'frigate.cookieName': 'Session cookie name',
+  'frigate.camerasOnline': 'Cameras online',
+  'frigate.events': 'Events (24 h)',
+  'frigate.online': 'Online',
+  'frigate.offline': 'Offline',
+  'frigate.disabled': 'Disabled',
+  'frigate.unknown': 'Unknown',
+  'frigate.quality.excellent': 'Excellent',
+  'frigate.quality.fair': 'Fair',
+  'frigate.quality.poor': 'Poor',
+  'frigate.quality.unusable': 'Unusable',
+  'frigate.reconnects': 'Reconnects (1 h)',
+  'frigate.stalls': 'Stalls (1 h)',
+} as const;
