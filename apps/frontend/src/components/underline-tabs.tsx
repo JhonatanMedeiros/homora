@@ -24,7 +24,7 @@ type Props<T extends string> = {
 };
 
 const TAB_BASE =
-  '-mb-px inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11';
+  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11';
 
 const TAB_ACTIVE = 'border-primary text-foreground';
 
@@ -79,7 +79,8 @@ export function UnderlineTabs<T extends string>({
           role={isButtonMode ? 'tablist' : undefined}
           onScroll={measure}
           className={cn(
-            'relative flex flex-nowrap gap-1 overflow-x-auto',
+            // The overlap with the border belongs here: on a tab it would scroll vertically by 1 px.
+            'relative -mb-px flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             maskClass(edges.left, edges.right),
           )}
         >
