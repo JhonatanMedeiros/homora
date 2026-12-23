@@ -252,3 +252,49 @@ it('executes ping only on authorized IP, without shell, and parses latency', asy
   vi.mocked(authorizeDestination).mockRejectedValue(new Error('Destination not authorized.'));
   await expect(checkService('http://nas.lan/', false, 'ping')).rejects.toThrow('authorized');
 });
+
+const failPing = (code: string | number, stderr = '') =>
+  vi.mocked(execFile).mockImplementation(((
+    _file: string,
+    _args: string[],
+    _opts: unknown,
+    cb: (e: Error, out: string, err: string) => void,
+  ) => {
+    cb(Object.assign(new Error('x'), { code }), '', stderr);
+  }) as never);
+
+it.each([
+  'ping: socktype: SOCK_RAW\nping: socket: Operation not permitted\nping: => missing cap_net_raw+p capability or setuid?\n',
+  'ping: socket: Permission denied\n',
+])('ping: a refused socket means ping is unavailable, not the host (%s)', async (stderr) => {
+  authorize();
+  failPing(2, stderr);
+  await expect(checkService('http://nas.lan/', true, 'ping')).rejects.toBeInstanceOf(
+    PingUnavailableError,
+  );
+});
+
+it.each([
+  [1, ''],
+  [1, 'ping: sendmsg: Operation not permitted\n'],
+  [2, 'ping: connect: Network is unreachable\n'],
+])('ping: exit %i with %j is a host that did not answer', async (code, stderr) => {
+  authorize();
+  failPing(code, stderr);
+  await expect(checkService('http://nas.lan/', true, 'ping')).rejects.toThrow(
+    'No response to ping.',
+  );
+});
+
+it.each(['EPERM', 'EACCES'])(
+  'ping: a binary that cannot be started (%s) is unavailable',
+  async (code) => {
+    authorize();
+    vi.mocked(execFile).mockImplementation((() => {
+      throw Object.assign(new Error('spawn'), { code });
+    }) as never);
+    await expect(checkService('http://nas.lan/', true, 'ping')).rejects.toBeInstanceOf(
+      PingUnavailableError,
+    );
+  },
+);

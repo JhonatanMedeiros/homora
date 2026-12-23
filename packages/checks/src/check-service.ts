@@ -71,6 +71,17 @@ export type CheckResult = {
 /** The `ping` binary is missing or cannot be used: this is not a service failure. */
 export class PingUnavailableError extends Error {}
 
+/** Separates "this process cannot ping" from "the host did not answer", which iputils exits 1 for. */
+function isPingUnusable(error: unknown, stderr = ''): boolean {
+  const { code } = error as { code?: unknown };
+  if (code === 'ENOENT' || code === 'EACCES' || code === 'EPERM' || code === 126) return true;
+  // Exit 2 also covers network errors, so only a refused socket counts.
+  return (
+    code === 2 &&
+    /socket: (?:Operation not permitted|Permission denied)|missing cap_net_raw/.test(stderr)
+  );
+}
+
 /** Translates HTTP status into displayed state. Responding services, even demanding login, are online. */
 export function classify(
   httpStatus: number,
@@ -97,29 +108,35 @@ export function classify(
 function ping(address: string, family: number): Promise<CheckResult> {
   return new Promise((resolve, reject) => {
     const startedAt = Date.now();
-    // No shell: address is a validated IP passed as an isolated argument.
-    execFile(
-      'ping',
-      [family === 6 ? '-6' : '-4', '-c', '1', '-W', '2', '-n', address],
-      { timeout: 5000 },
-      (error, stdout) => {
-        if (error) {
-          reject(
-            // ENOENT: missing binary; 126: permission denied (e.g. container lacking NET_RAW).
-            (error as { code?: unknown }).code === 'ENOENT' ||
-              (error as { code?: unknown }).code === 126
-              ? new PingUnavailableError()
-              : new Error('No response to ping.'),
-          );
-          return;
-        }
-        const reported = /time[=<]\s*([\d.]+)\s*ms/.exec(stdout)?.[1];
-        resolve({
-          httpStatus: null,
-          latencyMs: Math.round(reported ? Number(reported) : Date.now() - startedAt),
-        });
-      },
-    );
+    const fail = (error: unknown, stderr?: string) =>
+      reject(
+        isPingUnusable(error, stderr)
+          ? new PingUnavailableError()
+          : new Error('No response to ping.'),
+      );
+    try {
+      // No shell: address is a validated IP passed as an isolated argument.
+      execFile(
+        'ping',
+        [family === 6 ? '-6' : '-4', '-c', '1', '-W', '2', '-n', address],
+        // The C locale keeps the permission messages in English on any host.
+        { timeout: 5000, env: { ...process.env, LC_ALL: 'C' } },
+        (error, stdout, stderr) => {
+          if (error) {
+            fail(error, stderr);
+            return;
+          }
+          const reported = /time[=<]\s*([\d.]+)\s*ms/.exec(stdout)?.[1];
+          resolve({
+            httpStatus: null,
+            latencyMs: Math.round(reported ? Number(reported) : Date.now() - startedAt),
+          });
+        },
+      );
+    } catch (error) {
+      // Some spawn errors, such as EPERM, are thrown instead of reaching the callback.
+      fail(error);
+    }
   });
 }
 

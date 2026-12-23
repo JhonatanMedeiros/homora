@@ -77,9 +77,13 @@ ENV NODE_ENV=production HOMORA_BIND_HOST=0.0.0.0 HOMORA_DATABASE_PATH=/app/data/
 COPY --from=prod --chown=bun:bun /app /app
 # The commands the guides run inside the container: backup and local recovery. They use Bun’s Node API compatibility.
 COPY --chown=bun:bun scripts/backup.mjs scripts/restore-rehearsal.mjs scripts/auth-reset.mjs scripts/css-reset.mjs /app/scripts/
-# `ping` backs the optional ICMP check; the monitor runs it as the unprivileged `bun` user.
+# `ping` backs the optional ICMP check; the monitor runs it as the unprivileged `bun` user, so the
+# binary needs CAP_NET_RAW wherever `ping_group_range` leaves that user out. Permitted only (`+p`),
+# which ping raises itself: with `+ep`, a container that drops the capability could not even start it.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends iputils-ping \
+    && apt-get install -y --no-install-recommends iputils-ping libcap2-bin \
+    && setcap cap_net_raw+p /usr/bin/ping \
+    && apt-get purge -y --auto-remove libcap2-bin \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /app/data && chown bun:bun /app/data
 USER bun
@@ -95,6 +99,8 @@ RUN --mount=type=cache,id=homora-bun-cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --production --omit peer --filter @homora/agent
 COPY --from=build /app/apps/agent/dist /app/apps/agent/dist
 COPY --from=build /app/packages/checks/dist /app/packages/checks/dist
+COPY --from=build /app/packages/device-contract/dist /app/packages/device-contract/dist
+COPY --from=build /app/packages/icons/dist /app/packages/icons/dist
 COPY --from=build /app/packages/shared/dist /app/packages/shared/dist
 COPY --from=build /app/packages/utils/dist /app/packages/utils/dist
 
@@ -102,12 +108,16 @@ COPY --from=build /app/packages/utils/dist /app/packages/utils/dist
 # token file and HTTPS origin at runtime; the Docker socket only when Docker is used.
 FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS discovery-agent
 WORKDIR /app
-# `ping` backs the optional ICMP check, as in the main image.
+# `ping` backs the optional ICMP check, with the same capability as in the main image.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends iputils-ping \
+    && apt-get install -y --no-install-recommends iputils-ping libcap2-bin \
+    && setcap cap_net_raw+p /usr/bin/ping \
+    && apt-get purge -y --auto-remove libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=agent-prod --chown=bun:bun /app /app
 USER bun
+# CI builds this image but does not run it: fail the build if a package it loads was not copied.
+RUN cd apps/agent && bun -e "await import('@homora/checks')"
 CMD ["bun", "apps/agent/dist/main.js"]
 
 FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS frontend

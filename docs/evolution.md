@@ -488,6 +488,20 @@ appears monitored without being checked, and reference migration benchmark can b
   (where `ping_group_range` may restrict non-root ICMP), published multi-arch images. Latencies
   below 1ms display as 0ms.
 
+### R1 Log — ICMP permission in the images (2026-12-23, [#657](https://github.com/JhonatanMedeiros/homora/issues/657))
+
+- Corrects the entry above: the images gave `ping` no capability, and iputils exits 2 (not 126) when its socket is
+  refused, so where `ping_group_range` excludes the `bun` user every ping monitor read `no-response`.
+- `backend`, `homora` and `discovery-agent` images run `setcap cap_net_raw+p` on `ping`. Not `+ep`: with `NET_RAW`
+  dropped, that makes the binary fail to start even where unprivileged ICMP sockets are allowed. Not setuid root: it
+  grants more than ping needs.
+- A refused socket (exit 2), or a binary that cannot be started, is `unchecked`; exit 1 stays `no-response`.
+- Found while validating: the `discovery-agent` image did not start, lacking the built `@homora/device-contract` and
+  `@homora/icons` packages. Both are copied now, and the image build imports the checks to catch a missing one.
+- Validation: unit tests for each path; an end-to-end test pings with the ICMP socket group disabled; in the image,
+  also checked with `NET_RAW` dropped and with `no-new-privileges`.
+- Not validated: rootless Docker, user namespace remapping, the published multi-arch images.
+
 ### R1 Log — Docker Label Discovery (2026-11-10)
 
 - Scope: Settings page lists running containers with `homora.url` (or `homepage.href`) labels

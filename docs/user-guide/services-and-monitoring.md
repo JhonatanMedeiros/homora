@@ -177,6 +177,25 @@ reads as unavailable. They never log in and never run a query, so they need no u
   see "host is blocked", raise `max_connect_errors` or lengthen the check interval.
 - Older Homora versions import these cards with the default HTTP check of the card URL.
 
+### When ping is unavailable
+
+A host that does not answer is **Offline** (no response). A Homora that cannot send ICMP at all is a different thing: the
+service stays **Waiting**, it opens no incident and sends no alert, and the backend log repeats
+`ping check unavailable: ping is missing or not permitted to send ICMP`. A remote agent reports such a check the same way.
+
+The official images give `ping` the `cap_net_raw` capability, so the unprivileged user can use it. It still cannot when
+the container drops `NET_RAW` (`cap_drop`) or sets `no-new-privileges`, **and** the container's
+`net.ipv4.ping_group_range` leaves that user out. Allow one of the two, or use a TCP check. Outside the official images,
+install `ping` and let the user that runs Homora use it.
+
+To test from the official image, replace the name and address:
+
+```sh
+docker exec <backend-container> ping -c 1 -W 2 <host>
+```
+
+An incident opened by an older version for this reason closes after the next successful check.
+
 ### HTTP options
 
 On the Monitoring tab, included in exports and subject to the destination policy:
