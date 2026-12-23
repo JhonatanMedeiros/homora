@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,10 +27,19 @@ import dev.homora.app.wear.data.Snapshot
 import java.time.Instant
 
 fun Service.color(): Color = when {
+    maintenance -> Ember
     availability == Availability.UNAVAILABLE -> Down
     availability == Availability.UNKNOWN -> Muted
     degraded -> Warn
     else -> Ok
+}
+
+fun Service.softBackground(): Color = when {
+    maintenance -> EmberSoft
+    availability == Availability.UNAVAILABLE -> DownSoft
+    availability == Availability.UNKNOWN -> Card
+    degraded -> WarnSoft
+    else -> OkSoft
 }
 
 @Composable
@@ -51,16 +61,18 @@ fun stateText(service: Service): String {
  */
 @Composable
 fun StateLight(service: Service) {
-    val shape = RoundedCornerShape(3.dp)
     val color = service.color()
+    val square = RoundedCornerShape(3.dp)
     Box(
-        Modifier.size(12.dp).then(
-            when (service.availability) {
-                Availability.UNKNOWN -> Modifier.border(1.5.dp, color, shape)
-                Availability.UNAVAILABLE -> Modifier.border(1.5.dp, color, shape).drawBehind {
-                    drawLine(color, Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 1.5.dp.toPx())
-                }
-                else -> Modifier.background(color, shape)
+        Modifier.size(11.dp).then(
+            when {
+                service.availability == Availability.UNKNOWN -> Modifier.border(1.6.dp, color, CircleShape)
+                service.availability == Availability.UNAVAILABLE && !service.maintenance ->
+                    Modifier.border(1.6.dp, color, square).drawBehind {
+                        drawLine(color, Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 1.6.dp.toPx())
+                    }
+                service.maintenance -> Modifier.border(1.6.dp, color, square)
+                else -> Modifier.background(color, CircleShape)
             },
         ),
     )

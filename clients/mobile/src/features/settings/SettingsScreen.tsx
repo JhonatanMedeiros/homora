@@ -1,13 +1,13 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { t } from '../../i18n/i18n';
-import { useStyles } from '../../ui/theme';
+import { DOCK_CLEARANCE, useStyles } from '../../ui/theme';
 import { AboutSettings } from './AboutSettings';
 import { AppearanceSettings } from './AppearanceSettings';
+import { DeviceSettings } from './DeviceSettings';
 import { NotificationSettingsSection } from './NotificationSettingsSection';
 import { ServerSettingsSection } from './ServerSettingsSection';
 import { WatchSettings } from './WatchSettings';
-import { DeviceSettings } from './DeviceSettings';
 
 export function SettingsScreen() {
   const styles = useStyles(makeStyles);
@@ -26,8 +26,13 @@ export function SettingsScreen() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
+    screen: { padding: layout.spacing.lg, paddingBottom: DOCK_CLEARANCE, gap: layout.spacing.lg },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.display,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.6,
+    },
   });

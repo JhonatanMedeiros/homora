@@ -1,4 +1,4 @@
-import { type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceIncidents } from '@homora/device-contract';
 import { StyleSheet, Text } from 'react-native';
 import { formatDay, formatTime, t } from '../../i18n/i18n';
@@ -62,7 +62,11 @@ export function IncidentTimeline({ value, saved }: { value: DeviceIncidents; sav
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    muted: { color: colors.muted, fontSize: 14 },
+    muted: {
+      color: colors.muted,
+      fontSize: 14,
+      fontFamily: layout.font.nativeSansMedium,
+    },
   });

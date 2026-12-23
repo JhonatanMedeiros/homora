@@ -33,8 +33,10 @@ test('never invents the time of an answer', () => {
 test('carries both palettes, the theme and the discreet choice', () => {
   const look = homeAppearance('light', true);
   assert.deepEqual([look.theme, look.discreet], ['light', true]);
-  assert.equal(look.dark.card, '#1c1916');
+  assert.equal(look.dark.card, '#211c18');
   assert.equal(look.light.card, '#ffffff');
+  assert.equal(look.light.hero, '#231c17');
+  assert.equal(look.dark.hero, '#2c221c');
 });
 
 test('hands the shared widget choice to the native side', () => {

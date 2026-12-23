@@ -1,6 +1,13 @@
 package dev.homora.app.wear.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,14 +15,20 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import dev.homora.app.wear.R
@@ -57,14 +70,50 @@ fun ServiceDetailScreen(
                 notes.forEach { (text, color) -> item { Note(text, color) } }
                 return@TransformingLazyColumn
             }
-            item { ListHeader { Text(service.name) } }
-            item { Note(stateText(service), if (service.maintenance) Warn else service.color()) }
+            item { ListHeader { Text(service.name, maxLines = 2, overflow = TextOverflow.Ellipsis) } }
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Row(
+                        modifier = Modifier
+                            .background(service.softBackground(), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        StateLight(service)
+                        Text(
+                            stateText(service),
+                            color = service.color(),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
             notes.forEach { (text, color) -> item { Note(text, color) } }
-            service.latencyMs?.let { item { Note(stringResource(R.string.latency, it)) } }
-            uptime?.let { value ->
+            if (uptime != null || service.latencyMs != null) {
                 item {
-                    val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
-                    Note(stringResource(R.string.available_day, percent.format(value / 100)))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        uptime?.let { value ->
+                            val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
+                            MetricPill(
+                                label = stringResource(R.string.metric_day),
+                                value = percent.format(value / 100),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        service.latencyMs?.let { ms ->
+                            MetricPill(
+                                label = stringResource(R.string.metric_latency),
+                                value = stringResource(R.string.latency, ms),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
             item {
@@ -85,5 +134,35 @@ fun ServiceDetailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MetricPill(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .background(Card, RoundedCornerShape(18.dp))
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            label.uppercase(),
+            color = Muted,
+            fontSize = 9.sp,
+            fontFamily = BodyFont,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.6.sp,
+            maxLines = 1,
+        )
+        Text(
+            value,
+            color = Ink,
+            fontFamily = DisplayFont,
+            fontWeight = FontWeight.Black,
+            fontSize = 15.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

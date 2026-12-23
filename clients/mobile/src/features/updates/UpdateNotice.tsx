@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { apkInstaller } from '../../../modules/apk-installer';
 import { t } from '../../i18n/i18n';
@@ -64,17 +64,27 @@ export function UpdateNotice({ release, onClose }: { release: Release; onClose?:
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     notice: {
       gap: layout.spacing.sm,
-      padding: layout.spacing.md,
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.ember,
-      backgroundColor: colors.card,
+      padding: layout.spacing.lg,
+      borderRadius: layout.radius.card,
+      backgroundColor: colors.emberSoft,
     },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    status: { color: colors.muted, fontSize: layout.type.body },
-    error: { color: colors.down, fontSize: layout.type.body },
+    text: {
+      color: colors.ink,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    status: {
+      color: colors.muted,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansMedium,
+    },
+    error: {
+      color: colors.down,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
   });

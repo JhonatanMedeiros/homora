@@ -1,9 +1,9 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey } from '../../i18n/messages';
 import { Button } from '../../ui/components';
-import { useStyles, useTheme } from '../../ui/theme';
+import { DOCK_CLEARANCE, useStyles, useTheme } from '../../ui/theme';
 import { IncidentTimeline } from './IncidentTimeline';
 import { useIncidents } from './useIncidents';
 
@@ -54,17 +54,17 @@ export function IncidentsScreen() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
+    screen: { padding: layout.spacing.lg, paddingBottom: DOCK_CLEARANCE, gap: layout.spacing.lg },
     title: {
       color: colors.ink,
       fontSize: layout.type.display,
-      fontWeight: '600',
-      letterSpacing: -0.5,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.6,
     },
     section: { gap: layout.spacing.sm },
-    muted: { color: colors.muted, fontSize: 14 },
-    error: { color: colors.down, fontSize: 14 },
-    saved: { color: colors.warn, fontSize: 14 },
+    muted: { color: colors.muted, fontSize: 14, fontFamily: layout.font.nativeSansMedium },
+    error: { color: colors.down, fontSize: 14, fontFamily: layout.font.nativeSansSemiBold },
+    saved: { color: colors.warn, fontSize: 13.5, fontFamily: layout.font.nativeSansSemiBold },
   });

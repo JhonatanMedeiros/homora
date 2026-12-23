@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../../i18n/i18n';
 import { BackIcon, StarIcon } from '../../ui/icons';
@@ -25,9 +25,9 @@ export function ServiceDetailTop({
         accessibilityLabel={t('back')}
         accessibilityRole="button"
         onPress={onBack}
-        style={styles.square}
+        style={({ pressed }) => [styles.circle, pressed && styles.pressed]}
       >
-        <BackIcon color={colors.ink} size={22} />
+        <BackIcon color={colors.ink} size={21} />
       </Pressable>
       {name === null ? null : (
         <Pressable
@@ -35,7 +35,11 @@ export function ServiceDetailTop({
           accessibilityRole="button"
           accessibilityState={{ selected: favorite }}
           onPress={onToggleFavorite}
-          style={[styles.square, favorite && styles.chosen]}
+          style={({ pressed }) => [
+            styles.circle,
+            favorite && styles.chosen,
+            pressed && styles.pressed,
+          ]}
         >
           <StarIcon color={favorite ? colors.ember : colors.muted} filled={favorite} size={20} />
         </Pressable>
@@ -44,18 +48,17 @@ export function ServiceDetailTop({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     top: { flexDirection: 'row', justifyContent: 'space-between', gap: layout.spacing.sm },
-    square: {
+    circle: {
       width: layout.control.touch,
       height: layout.control.touch,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.pill,
       backgroundColor: colors.card,
     },
-    chosen: { borderColor: colors.ember, backgroundColor: colors.emberSoft },
+    chosen: { backgroundColor: colors.emberSoft },
+    pressed: { opacity: 0.65 },
   });

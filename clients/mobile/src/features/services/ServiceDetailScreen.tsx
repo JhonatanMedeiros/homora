@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey } from '../../i18n/messages';
@@ -65,9 +65,9 @@ export function ServiceDetailScreen({ id }: { id: number }) {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.md },
-    muted: { color: colors.muted, fontSize: 13 },
-    error: { color: colors.down, fontSize: 14 },
+    screen: { padding: layout.spacing.lg, paddingBottom: layout.spacing.xl, gap: 14 },
+    muted: { color: colors.muted, fontSize: 13, fontFamily: layout.font.nativeSansMedium },
+    error: { color: colors.down, fontSize: 14, fontFamily: layout.font.nativeSansSemiBold },
   });

@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceTimelineIncident } from '@homora/device-contract';
 import { useRouter } from 'expo-router';
 import { Children, Fragment, type ReactNode } from 'react';
@@ -92,35 +92,41 @@ export function Outage({ incident, saved }: { incident: DeviceTimelineIncident; 
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
     card: {
       overflow: 'hidden',
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.card,
       backgroundColor: colors.card,
     },
-    rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 56 },
+    rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 58 },
     entry: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: layout.spacing.md,
-      minHeight: 60,
-      paddingHorizontal: layout.spacing.md,
-      paddingVertical: layout.spacing.sm,
+      minHeight: 62,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
     },
-    pressed: { opacity: 0.6 },
+    pressed: { opacity: 0.65 },
     marker: {
-      width: 30,
-      height: 30,
+      width: 34,
+      height: 34,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 15,
+      borderRadius: layout.radius.pill,
     },
     names: { flex: 1, gap: 2 },
-    name: { color: colors.ink, fontSize: 15, fontWeight: '500' },
-    detail: { fontSize: 13 },
+    name: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    detail: { fontSize: 12.5, fontFamily: layout.font.nativeSansSemiBold },
   });

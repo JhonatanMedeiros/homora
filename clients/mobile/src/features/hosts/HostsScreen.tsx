@@ -1,11 +1,11 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceSourceProblem, DeviceWorkload } from '@homora/device-contract';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { failureKey, type MessageKey } from '../../i18n/messages';
 import { Button } from '../../ui/components';
 import { StatusPill } from '../../ui/StatusPill';
-import { useStyles, useTheme } from '../../ui/theme';
+import { DOCK_CLEARANCE, useStyles, useTheme } from '../../ui/theme';
 import { HostCard } from './HostCard';
 import { useHosts } from './useHosts';
 
@@ -99,23 +99,25 @@ export function HostsScreen() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
+    screen: { padding: layout.spacing.lg, paddingBottom: DOCK_CLEARANCE, gap: layout.spacing.lg },
     title: {
       color: colors.ink,
       fontSize: layout.type.display,
-      fontWeight: '600',
-      letterSpacing: -0.5,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.6,
     },
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
     card: {
-      gap: layout.spacing.sm,
-      padding: layout.spacing.md,
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      gap: 6,
+      padding: 14,
+      borderRadius: layout.radius.xxl,
       backgroundColor: colors.card,
     },
     row: {
@@ -125,8 +127,13 @@ const makeStyles = (colors: NativeColors) =>
       alignItems: 'center',
       gap: layout.spacing.sm,
     },
-    name: { color: colors.ink, fontSize: 15, fontWeight: '500', flexShrink: 1 },
-    muted: { color: colors.muted, fontSize: 13 },
-    warning: { color: colors.warn, fontSize: 13 },
-    error: { color: colors.down, fontSize: 13 },
+    name: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+      flexShrink: 1,
+    },
+    muted: { color: colors.muted, fontSize: 13, fontFamily: layout.font.nativeSansMedium },
+    warning: { color: colors.warn, fontSize: 13, fontFamily: layout.font.nativeSansSemiBold },
+    error: { color: colors.down, fontSize: 13, fontFamily: layout.font.nativeSansSemiBold },
   });

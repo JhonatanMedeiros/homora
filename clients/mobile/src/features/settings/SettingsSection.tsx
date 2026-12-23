@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useStyles } from '../../ui/theme';
@@ -16,16 +16,18 @@ export function SettingsSection({ title, children }: { title: string; children: 
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
     card: {
       gap: layout.spacing.md,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.xxl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.card,
       backgroundColor: colors.card,
     },
   });

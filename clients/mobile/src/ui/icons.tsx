@@ -11,7 +11,7 @@ const icon = (path: string) =>
         viewBox="0 0 24 24"
         fill={filled ? color : 'none'}
         stroke={color}
-        strokeWidth={2}
+        strokeWidth={2.2}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -19,6 +19,25 @@ const icon = (path: string) =>
       </Svg>
     );
   };
+
+/** The three-facet isometric Homora node with one ember-lit face. */
+export function BrandMark({
+  color,
+  accent,
+  size = 18,
+}: {
+  color: string;
+  accent: string;
+  size?: number;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28" fill="none">
+      <Path fill={color} d="M14 3.4 22.36 8.23 14 13.05 5.64 8.23Z" />
+      <Path fill={color} d="M4.82 9.65 13.18 14.48v9.65L4.82 19.3Z" />
+      <Path fill={accent} d="M23.18 9.65v9.65l-8.36 4.83v-9.65Z" />
+    </Svg>
+  );
+}
 
 export const ServicesIcon = icon('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z');
 export const SettingsIcon = icon(
@@ -33,7 +52,7 @@ export const StarIcon = icon(
 export const OpenIcon = icon('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6');
 export const BackIcon = icon('M19 12H5M11 18l-6-6 6-6');
 export const HostsIcon = icon('M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01');
-export const IncidentsIcon = icon('M12 4l9 16H3zM12 10v4M12 17h.01');
+export const IncidentsIcon = icon('M3 12h4l3-7 4 14 3-7h4');
 export const HomeIcon = icon('M3 11l9-7 9 7v9H3zM10 20v-5h4v5');
 export const SearchIcon = icon('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5');
 export const ListIcon = icon('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01');

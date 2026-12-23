@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { wearSync } from '../../../modules/wear-sync';
@@ -30,7 +30,7 @@ export function WatchSettings() {
   return (
     <SettingsSection title={t('watch')}>
       <Text style={styles.muted}>{t('watchHint')}</Text>
-      <Button variant="outline" label={t('sendToWatch')} onPress={() => void sendToWatch()} />
+      <Button label={t('sendToWatch')} onPress={() => void sendToWatch()} />
       {notice ? (
         <Text accessibilityLiveRegion="polite" style={styles.text}>
           {notice}
@@ -40,8 +40,12 @@ export function WatchSettings() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: layout.type.body },
+    text: {
+      color: colors.ink,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    muted: { color: colors.muted, fontSize: 13.5, fontFamily: layout.font.nativeSansMedium },
   });

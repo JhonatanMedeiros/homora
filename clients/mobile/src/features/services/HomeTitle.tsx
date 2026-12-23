@@ -1,8 +1,8 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
-import { RefreshIcon } from '../../ui/icons';
+import { BrandMark, RefreshIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
 import { greeting } from './view';
 
@@ -22,11 +22,14 @@ export function HomeTitle({
   return (
     <View style={styles.top}>
       <View style={styles.heading}>
-        <Text style={styles.eyebrow}>
-          {generatedAt
-            ? `${t('appName')} · ${t('updated', { time: formatTime(generatedAt) })}`
-            : t('appName')}
-        </Text>
+        <View style={styles.eyebrowRow}>
+          <BrandMark color={colors.ink} accent={colors.ember} size={15} />
+          <Text numberOfLines={1} style={styles.eyebrow}>
+            {generatedAt
+              ? `${t('appName')} · ${t('updated', { time: formatTime(generatedAt) })}`
+              : t('appName')}
+          </Text>
+        </View>
         <Text accessibilityRole="header" style={styles.title}>
           {greeting(hour, t)}
         </Text>
@@ -35,33 +38,38 @@ export function HomeTitle({
         accessibilityLabel={t('refresh')}
         accessibilityRole="button"
         onPress={onRefresh}
-        style={styles.button}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <RefreshIcon color={colors.ink} size={22} />
+        <RefreshIcon color={colors.ink} size={20} />
       </Pressable>
     </View>
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     top: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.sm },
-    heading: { flex: 1 },
-    eyebrow: { color: colors.muted, fontSize: layout.type.caption },
+    heading: { flex: 1, gap: 2 },
+    eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    eyebrow: {
+      flexShrink: 1,
+      color: colors.muted,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
     title: {
       color: colors.ink,
       fontSize: layout.type.display,
-      fontWeight: '600',
-      letterSpacing: -0.5,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.6,
     },
     button: {
       width: layout.control.touch,
       height: layout.control.touch,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.pill,
       backgroundColor: colors.card,
     },
+    pressed: { opacity: 0.65 },
   });

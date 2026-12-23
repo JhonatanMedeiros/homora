@@ -29,11 +29,14 @@ import java.util.concurrent.Executors
 
 private const val RESOURCES_VERSION = "1"
 private const val FRESHNESS_MS = 15 * 60_000L
-private const val OK = 0xFF54D08B.toInt()
-private const val DOWN = 0xFFFF6159.toInt()
-private const val INK = 0xFFF0EDE8.toInt()
-private const val MUTED = 0xFFA49D96.toInt()
-private const val WARN = 0xFFECCB52.toInt()
+private const val OK = 0xFF5DD68F.toInt()
+private const val OK_SOFT = 0xFF173221.toInt()
+private const val DOWN = 0xFFFF6B68.toInt()
+private const val DOWN_SOFT = 0xFF441C1B.toInt()
+private const val INK = 0xFFF5F0EA.toInt()
+private const val MUTED = 0xFFA39990.toInt()
+private const val WARN = 0xFFF3CD52.toInt()
+private const val WARN_SOFT = 0xFF3B2D08.toInt()
 private val executor = Executors.newSingleThreadExecutor()
 
 /** A ring with the share of each state, the online count and the main problem. */
@@ -90,10 +93,17 @@ class StatusTileService : TileService() {
                 .addContent(text(getString(R.string.online), 14f, MUTED))
             val problem = mainProblem(status, favoriteIds(status.services, chosen))
             if (problem == null) {
-                column.addContent(text(quietText(status), 16f, INK))
+                column.addContent(pill("● ${quietText(status)}", OK, OK_SOFT))
             } else {
                 val offline = problem.availability == Availability.UNAVAILABLE
-                column.addContent(text(problemText(problem, discreet), 16f, if (offline) DOWN else WARN))
+                val mark = if (offline) "■" else "▲"
+                column.addContent(
+                    pill(
+                        "$mark ${problemText(problem, discreet)}",
+                        if (offline) DOWN else WARN,
+                        if (offline) DOWN_SOFT else WARN_SOFT,
+                    ),
+                )
                 note(status, problem)?.let { column.addContent(text(it, 12f, MUTED)) }
             }
         }
@@ -137,6 +147,42 @@ class StatusTileService : TileService() {
             }
         return arc.build()
     }
+
+    private fun pill(value: String, color: Int, background: Int) =
+        LayoutElementBuilders.Box.Builder()
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(
+                        ModifiersBuilders.Padding.Builder()
+                            .setStart(dp(12f))
+                            .setEnd(dp(12f))
+                            .setTop(dp(4f))
+                            .setBottom(dp(4f))
+                            .build(),
+                    )
+                    .setBackground(
+                        ModifiersBuilders.Background.Builder()
+                            .setColor(argb(background))
+                            .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(999f)).build())
+                            .build(),
+                    )
+                    .build(),
+            )
+            .addContent(
+                LayoutElementBuilders.Text.Builder()
+                    .setText(value)
+                    .setMaxLines(1)
+                    .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE)
+                    .setFontStyle(
+                        LayoutElementBuilders.FontStyle.Builder()
+                            .setSize(sp(13f))
+                            .setWeight(LayoutElementBuilders.FONT_WEIGHT_BOLD)
+                            .setColor(argb(color))
+                            .build(),
+                    )
+                    .build(),
+            )
+            .build()
 
     private fun text(value: String, size: Float, color: Int) =
         LayoutElementBuilders.Text.Builder()

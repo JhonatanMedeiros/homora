@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import {
   DEVICE_RANGES,
   type DeviceIncident,
@@ -93,23 +93,43 @@ export function ServiceDetailHistory({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: 13 },
-    error: { color: colors.down, fontSize: 14 },
-    saved: { color: colors.warn, fontSize: 14 },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
+    text: {
+      color: colors.ink,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    muted: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansMedium,
+    },
+    error: {
+      color: colors.down,
+      fontSize: 13.5,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    saved: {
+      color: colors.warn,
+      fontSize: 13.5,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
     outage: {
       flexDirection: 'row',
       justifyContent: 'space-between',
+      alignItems: 'center',
       gap: layout.spacing.sm,
-      padding: layout.spacing.md,
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      paddingHorizontal: layout.spacing.lg,
+      paddingVertical: 14,
+      borderRadius: layout.radius.xxl,
       backgroundColor: colors.card,
     },
-    openOutage: { borderColor: colors.down, backgroundColor: colors.downSoft },
+    openOutage: { backgroundColor: colors.downSoft },
   });

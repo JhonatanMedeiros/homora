@@ -13,6 +13,7 @@
     "expo-background-task": "catalog:expo",
     "expo-constants": "catalog:expo",
     "expo-file-system": "catalog:expo",
+    "expo-font": "catalog:expo",
     "expo-image": "catalog:expo",
     "expo-linking": "catalog:expo",
     "expo-notifications": "catalog:expo",

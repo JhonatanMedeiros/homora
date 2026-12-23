@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import Constants from 'expo-constants';
 import { StyleSheet, Text } from 'react-native';
 import { t } from '../../i18n/i18n';
@@ -21,7 +21,7 @@ export function AboutSettings() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    text: { color: colors.ink, fontSize: layout.type.body },
+    text: { color: colors.ink, fontSize: layout.type.body, fontFamily: layout.font.nativeMono },
   });
