@@ -1,4 +1,4 @@
-import { type NativeColors, layout } from '@homora/design-tokens';
+import { type MobileColors, layout } from '@homora/design-tokens';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { loadPreferences } from '../../data/preferences';
@@ -35,7 +35,7 @@ export function PrivacySettings() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    muted: { color: colors.muted, fontSize: layout.type.body },
+    muted: { color: colors.muted, fontSize: 13.5, fontFamily: layout.font.nativeSansMedium },
   });

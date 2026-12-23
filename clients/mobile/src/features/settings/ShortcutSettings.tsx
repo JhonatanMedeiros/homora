@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
@@ -84,10 +84,10 @@ function Shortcuts({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     shortcut: { gap: layout.spacing.sm },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.spacing.sm },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: layout.type.body },
+    text: { color: colors.ink, fontSize: layout.type.body, fontFamily: layout.font.nativeSansBold },
+    muted: { color: colors.muted, fontSize: 13.5, fontFamily: layout.font.nativeSansMedium },
   });

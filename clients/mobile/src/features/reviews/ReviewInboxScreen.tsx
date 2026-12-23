@@ -1,11 +1,11 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Connection } from '../../data/api';
 import { useServer } from '../../data/ServerProvider';
 import { formatTime, t } from '../../i18n/i18n';
 import { Button } from '../../ui/components';
-import { useStyles } from '../../ui/theme';
+import { DOCK_CLEARANCE, useStyles } from '../../ui/theme';
 import { useReviews } from './useReviews';
 
 export function ReviewInboxScreen() {
@@ -71,18 +71,34 @@ function Inbox({ connection }: { connection: Connection }) {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-    title: { color: colors.ink, fontSize: layout.type.display, fontWeight: '600' },
+    screen: { padding: layout.spacing.lg, paddingBottom: DOCK_CLEARANCE, gap: layout.spacing.lg },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.display,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.6,
+    },
     card: {
       gap: layout.spacing.sm,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.card,
+      backgroundColor: colors.card,
     },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: layout.type.body },
-    error: { color: colors.down, fontSize: layout.type.body },
+    text: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    muted: {
+      color: colors.muted,
+      fontSize: 13.5,
+      fontFamily: layout.font.nativeSansMedium,
+    },
+    error: {
+      color: colors.down,
+      fontSize: 13.5,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
   });

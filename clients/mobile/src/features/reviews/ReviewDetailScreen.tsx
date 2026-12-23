@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { ReviewService } from '@homora/device-contract';
 import { useRouter } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -141,19 +141,39 @@ function Detail({ connection, id }: { connection: Connection; id: string }) {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    screen: { padding: layout.spacing.lg, gap: layout.spacing.lg },
-    title: { color: colors.ink, fontSize: layout.type.title, fontWeight: '600' },
-    heading: { color: colors.ink, fontSize: layout.type.body, fontWeight: '600' },
-    card: {
-      gap: layout.spacing.sm,
-      padding: layout.spacing.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: layout.radius.lg,
+    screen: { padding: layout.spacing.lg, paddingBottom: layout.spacing.xl, gap: 14 },
+    title: {
+      color: colors.ink,
+      fontSize: layout.type.title,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.4,
     },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: layout.type.body },
-    error: { color: colors.down, fontSize: layout.type.body },
+    heading: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeDisplay,
+    },
+    card: {
+      gap: 10,
+      padding: layout.spacing.lg,
+      borderRadius: layout.radius.card,
+      backgroundColor: colors.card,
+    },
+    text: {
+      color: colors.ink,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    muted: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansMedium,
+    },
+    error: {
+      color: colors.down,
+      fontSize: 13.5,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
   });

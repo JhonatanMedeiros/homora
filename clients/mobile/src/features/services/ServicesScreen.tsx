@@ -1,5 +1,5 @@
 import type { DeviceHeartbeat, DeviceServiceStatus } from '@homora/device-contract';
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useState } from 'react';
 import {
   RefreshControl,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
 import { failureText, t } from '../../i18n/i18n';
-import { useStyles, useTheme } from '../../ui/theme';
+import { DOCK_CLEARANCE, useStyles, useTheme } from '../../ui/theme';
 import {
   attentionFirst,
   cardGroups,
@@ -161,21 +161,26 @@ export function ServicesScreen({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     screen: {
       padding: layout.spacing.lg,
-      paddingBottom: layout.spacing.xl,
-      gap: layout.spacing.sm,
+      paddingBottom: DOCK_CLEARANCE,
+      gap: 10,
     },
     joined: { gap: 0 },
     spaced: { marginBottom: layout.spacing.sm },
     section: {
       color: colors.muted,
-      fontSize: layout.type.caption,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
       marginTop: layout.spacing.lg,
       marginBottom: layout.spacing.sm,
     },
-    empty: { color: colors.muted, fontSize: 14, marginTop: layout.spacing.md },
+    empty: {
+      color: colors.muted,
+      fontSize: 14,
+      fontFamily: layout.font.nativeSansMedium,
+      marginTop: layout.spacing.md,
+    },
   });

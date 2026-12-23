@@ -1,15 +1,24 @@
 package dev.homora.app.wear.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.items
@@ -18,6 +27,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListSubHeader
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import dev.homora.app.wear.R
@@ -124,22 +134,28 @@ fun ServiceList(
 private fun ServiceRow(service: Service, onShow: (Service) -> Unit) {
     val state = stateText(service)
     val offline = service.availability == Availability.UNAVAILABLE && !service.maintenance
+    val slow = service.degraded && service.availability == Availability.AVAILABLE && !service.maintenance
     FilledTonalButton(
         onClick = { onShow(service) },
         modifier = Modifier.fillMaxWidth(),
-        // An offline service stands out from the rest by more than its light.
-        colors = if (offline) {
-            ButtonDefaults.filledTonalButtonColors(containerColor = Down.copy(alpha = 0.22f))
-        } else {
-            ButtonDefaults.filledTonalButtonColors()
+        // Offline and degraded services stand out with warm tinted capsules.
+        colors = when {
+            offline -> ButtonDefaults.filledTonalButtonColors(containerColor = DownSoft, contentColor = Ink)
+            slow -> ButtonDefaults.filledTonalButtonColors(containerColor = WarnSoft, contentColor = Ink)
+            else -> ButtonDefaults.filledTonalButtonColors(containerColor = Card, contentColor = Ink)
         },
         icon = { StateLight(service) },
-        secondaryLabel = { Text(state, color = service.color()) },
+        secondaryLabel = { Text(state, color = service.color(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) {
-        Text(service.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            service.name,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            fontFamily = BodyFont,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
-
 
 @Composable
 private fun CapacityNote(entry: Capacity, cached: Boolean) {
@@ -164,16 +180,88 @@ private fun CapacityNote(entry: Capacity, cached: Boolean) {
         "missing" -> " · " + stringResource(R.string.capacity_maintenance_missing)
         else -> ""
     }
-    Note("${entry.name} · $metric\n$value · $state$maintenance$observed")
+    val valueColor = when {
+        entry.severity == "critical" -> Down
+        entry.severity == "attention" -> Warn
+        else -> Ember
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Card, RoundedCornerShape(20.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "${entry.name} · $metric",
+                color = Ink,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                value,
+                color = valueColor,
+                fontFamily = DisplayFont,
+                fontWeight = FontWeight.Black,
+                fontSize = 15.sp,
+            )
+        }
+        Text(
+            "$state$maintenance$observed",
+            color = Muted,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
 private fun HeartbeatRow(heartbeat: Heartbeat, serviceName: String?) {
     val service = Service(heartbeat.id, heartbeat.name, heartbeat.availability, heartbeat.maintenance, null)
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(heartbeat.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(stateText(service), color = service.color())
-        if (serviceName != null) Text(stringResource(R.string.heartbeat_service, serviceName))
-        if (heartbeat.manuallyResolved) Text(stringResource(R.string.heartbeat_manual))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Card, RoundedCornerShape(20.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StateLight(service)
+            Text(
+                heartbeat.name,
+                color = Ink,
+                fontFamily = BodyFont,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(stateText(service), color = service.color(), style = MaterialTheme.typography.labelSmall)
+        if (serviceName != null) {
+            Text(
+                stringResource(R.string.heartbeat_service, serviceName),
+                color = Muted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (heartbeat.manuallyResolved) {
+            Text(
+                stringResource(R.string.heartbeat_manual),
+                color = Warn,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }

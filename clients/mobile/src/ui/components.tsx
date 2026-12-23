@@ -1,8 +1,8 @@
-import { layout, type ButtonVariant, type NativeColors } from '@homora/design-tokens';
+import { layout, type ButtonVariant, type MobileColors } from '@homora/design-tokens';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useStyles, useTheme } from './theme';
 
-/** Same named variants as the web Button; native controls keep a 48dp touch target. */
+/** Same named variants as the web Button; tactile pill geometry with a 48dp touch target. */
 export function Button({
   label,
   onPress,
@@ -17,7 +17,6 @@ export function Button({
   variant?: ButtonVariant;
   disabled?: boolean;
 }) {
-  const filled = variant === 'default' || variant === 'destructive';
   const styles = useStyles(makeStyles);
   return (
     <Pressable
@@ -31,7 +30,7 @@ export function Button({
       <Text
         style={[
           styles.label,
-          filled && styles.filledLabel,
+          variant === 'default' && styles.defaultLabel,
           variant === 'destructive' && styles.destructiveLabel,
           variant === 'link' && styles.linkLabel,
         ]}
@@ -50,7 +49,7 @@ export function Input(props: TextInputProps) {
   );
 }
 
-/** One choice among a few, always visible. */
+/** One choice among a few, rendered as tactile pill chips. */
 export function Choices<T extends string>({
   label,
   options,
@@ -73,7 +72,7 @@ export function Choices<T extends string>({
             accessibilityState={{ checked: chosen }}
             key={option.value}
             onPress={() => onChange(option.value)}
-            style={[styles.choice, chosen && styles.chosen]}
+            style={({ pressed }) => [styles.choice, chosen && styles.chosen, pressed && styles.dim]}
           >
             <Text style={[styles.choiceLabel, chosen && styles.chosenLabel]}>{option.label}</Text>
           </Pressable>
@@ -83,51 +82,57 @@ export function Choices<T extends string>({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     button: {
       minHeight: layout.control.touch,
-      paddingHorizontal: layout.spacing.lg,
+      paddingHorizontal: 20,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.lg,
-      borderWidth: 1,
+      borderRadius: layout.radius.pill,
     },
-    default: { backgroundColor: colors.ember, borderColor: colors.ember },
-    destructive: { backgroundColor: colors.down, borderColor: colors.down },
-    outline: { backgroundColor: colors.card, borderColor: colors.border },
-    secondary: { backgroundColor: colors.border, borderColor: colors.border },
-    ghost: { backgroundColor: 'transparent', borderColor: 'transparent' },
-    link: { backgroundColor: 'transparent', borderColor: 'transparent' },
-    dim: { opacity: 0.6 },
-    label: { color: colors.ink, fontSize: layout.type.body, fontWeight: '600' },
-    filledLabel: { color: colors.onEmber },
-    // The background color contrasts with the red of both themes.
-    destructiveLabel: { color: colors.background },
-    linkLabel: { color: colors.ember, textDecorationLine: 'underline' },
+    default: { backgroundColor: colors.cta },
+    destructive: { backgroundColor: colors.down },
+    outline: { backgroundColor: colors.surface },
+    secondary: { backgroundColor: colors.cardSoft },
+    ghost: { backgroundColor: 'transparent' },
+    link: { backgroundColor: 'transparent' },
+    dim: { opacity: 0.65 },
+    label: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeDisplay,
+    },
+    defaultLabel: { color: colors.ctaInk },
+    destructiveLabel: { color: colors.heroInk },
+    linkLabel: { color: colors.emberText, textDecorationLine: 'underline' },
     input: {
       minHeight: layout.control.touch,
-      paddingHorizontal: layout.spacing.md,
-      borderRadius: layout.radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
+      paddingHorizontal: layout.spacing.lg,
+      borderRadius: layout.radius.pill,
       backgroundColor: colors.card,
       color: colors.ink,
       fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansMedium,
     },
     choices: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.spacing.sm },
     choice: {
       flexGrow: 1,
-      minHeight: layout.control.touch,
+      minHeight: 44,
       paddingHorizontal: layout.spacing.md,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: layout.radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.surface,
     },
-    // The border and the weight change too, so the choice does not depend on color.
-    chosen: { borderWidth: 2, borderColor: colors.ink },
-    choiceLabel: { color: colors.muted, fontSize: layout.type.body },
-    chosenLabel: { color: colors.ink, fontWeight: '700' },
+    chosen: { backgroundColor: colors.cta },
+    choiceLabel: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    chosenLabel: {
+      color: colors.ctaInk,
+      fontFamily: layout.font.nativeDisplay,
+    },
   });

@@ -5,4 +5,6 @@ const native = require('./native.json');
 const { layout } = require('./tokens.json');
 exports.nativeLight = native.light;
 exports.nativeDark = native.dark;
+exports.mobileLight = native.mobile.light;
+exports.mobileDark = native.mobile.dark;
 exports.layout = layout;

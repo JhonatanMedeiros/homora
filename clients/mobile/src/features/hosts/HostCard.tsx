@@ -1,12 +1,12 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceHost } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { locale, t } from '../../i18n/i18n';
 import type { MessageKey } from '../../i18n/messages';
-import type { Tone } from '../../ui/status-color';
 import { AlertIcon } from '../../ui/icons';
 import { StatusPill } from '../../ui/StatusPill';
+import type { Tone } from '../../ui/status-color';
 import { useStyles, useTheme } from '../../ui/theme';
 import { meters, size, type Meter } from './meters';
 
@@ -22,7 +22,7 @@ const HOST_TONES: Record<DeviceHost['status'], Tone> = {
   unknown: 'unknown',
 };
 
-const RING = 68;
+const RING = 66;
 const STROKE = 7;
 const RADIUS = (RING - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -37,7 +37,7 @@ function UsageRing({ percent, high }: Pick<Meter, 'percent' | 'high'>) {
         cy={RING / 2}
         r={RADIUS}
         fill="none"
-        stroke={colors.border}
+        stroke={colors.surface}
         strokeWidth={STROKE}
       />
       <Circle
@@ -55,13 +55,13 @@ function UsageRing({ percent, high }: Pick<Meter, 'percent' | 'high'>) {
       />
       <SvgText
         x={RING / 2}
-        y={RING / 2 + 6}
+        y={RING / 2 + 5}
         fill={colors.ink}
-        fontFamily={layout.font.nativeMono}
-        fontSize={17}
+        fontFamily={layout.font.nativeDisplayBlack}
+        fontSize={15}
         textAnchor="middle"
       >
-        {String(percent)}
+        {`${percent}%`}
       </SvgText>
     </Svg>
   );
@@ -116,30 +116,54 @@ export function HostCard({ host }: { host: DeviceHost }) {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     card: {
-      gap: layout.spacing.md,
+      gap: 14,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.xxl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.card,
       backgroundColor: colors.card,
     },
-    alarm: { borderColor: colors.down },
+    alarm: { backgroundColor: colors.downSoft },
     top: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.sm },
     names: { flex: 1, gap: 2 },
-    name: { color: colors.ink, fontSize: 16, fontWeight: '600' },
-    rings: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: 8 },
-    meter: { alignItems: 'center', gap: 4, minWidth: 84 },
+    name: {
+      color: colors.ink,
+      fontSize: 17,
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.2,
+    },
+    rings: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.spacing.sm },
+    meter: {
+      flexGrow: 1,
+      flexBasis: 90,
+      alignItems: 'center',
+      gap: 5,
+      paddingVertical: 12,
+      paddingHorizontal: 6,
+      borderRadius: 18,
+      backgroundColor: colors.cardSoft,
+    },
     label: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    labelText: { color: colors.muted, fontSize: layout.type.caption },
-    warning: { color: colors.warn, fontSize: layout.type.caption, fontWeight: '600' },
+    labelText: {
+      color: colors.ink,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    warning: {
+      color: colors.warn,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansBold,
+    },
     amount: {
       color: colors.muted,
-      fontSize: 11,
+      fontSize: 10.5,
       fontFamily: layout.font.nativeMono,
       maxWidth: 100,
     },
-    muted: { color: colors.muted, fontSize: layout.type.caption },
+    muted: {
+      color: colors.muted,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansMedium,
+    },
   });

@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceDetail, DeviceSlot } from '@homora/device-contract';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -7,7 +7,7 @@ import { formatPercent, formatTime, t } from '../../i18n/i18n';
 import { useStyles, useTheme } from '../../ui/theme';
 import { availabilitySummary, latencyPath } from './detail-view';
 
-const CHART_HEIGHT = 56;
+const CHART_HEIGHT = 60;
 
 /** Availability and latency of one period. */
 export function Availability({
@@ -25,7 +25,7 @@ export function Availability({
     up: colors.ok,
     partial: colors.warn,
     down: colors.down,
-    unknown: colors.border,
+    unknown: colors.surface,
   };
   const { p50Ms, p95Ms } = detail.latency;
   const origin = Date.parse(detail.start);
@@ -37,11 +37,12 @@ export function Availability({
         ? String(origin + index * detail.slotMs)
         : `slot-${index + 1}`,
   }));
+  const line = width > 0 ? latencyPath(detail.slots, width, CHART_HEIGHT) : '';
   return (
     <>
       <View style={styles.card}>
         <View accessible style={styles.line}>
-          <Text style={styles.label}>{t('availability')}</Text>
+          <Text style={styles.heading}>{t('availability')}</Text>
           <Text style={styles.figure}>
             {detail.uptimePct === null ? t('noData') : formatPercent(detail.uptimePct)}
           </Text>
@@ -66,20 +67,24 @@ export function Availability({
         </View>
         <Text style={styles.label}>{availabilitySummary(detail.slots, t)}</Text>
         <View style={styles.line}>
-          <Text style={styles.label}>{t('periodStart', { time: formatTime(detail.start) })}</Text>
-          <Text style={styles.label}>
+          <Text style={styles.caption}>{t('periodStart', { time: formatTime(detail.start) })}</Text>
+          <Text style={styles.caption}>
             {savedAt === null ? t('now') : formatTime(new Date(savedAt).toISOString())}
           </Text>
         </View>
       </View>
       <View style={styles.card}>
-        <View accessible>
-          <Text style={styles.label}>{t('latencyTitle')}</Text>
-          <Text style={styles.figure}>
-            {p50Ms === null ? t('noData') : t('latencyMedian', { value: p50Ms })}
-          </Text>
+        <View accessible style={styles.latencyHead}>
+          <View>
+            <Text style={styles.heading}>{t('latencyTitle')}</Text>
+            <Text style={styles.figure}>
+              {p50Ms === null ? t('noData') : t('latencyMedian', { value: p50Ms })}
+            </Text>
+          </View>
           {p95Ms === null ? null : (
-            <Text style={styles.label}>{t('latencyP95', { value: p95Ms })}</Text>
+            <View style={styles.p95Pill}>
+              <Text style={styles.p95Text}>{t('latencyP95', { value: p95Ms })}</Text>
+            </View>
           )}
         </View>
         <View
@@ -87,17 +92,19 @@ export function Availability({
           onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
           style={styles.chart}
         >
-          {width > 0 ? (
+          {line ? (
             <Svg
               width={width}
-              height={CHART_HEIGHT + 4}
-              viewBox={`0 -2 ${width} ${CHART_HEIGHT + 4}`}
+              height={CHART_HEIGHT + 6}
+              viewBox={`0 -3 ${width} ${CHART_HEIGHT + 6}`}
             >
               <Path
-                d={latencyPath(detail.slots, width, CHART_HEIGHT)}
+                d={line}
                 fill="none"
                 stroke={colors.ember}
-                strokeWidth={2}
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </Svg>
           ) : null}
@@ -107,21 +114,61 @@ export function Availability({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     card: {
-      gap: layout.spacing.sm,
+      gap: 10,
       padding: layout.spacing.lg,
-      borderRadius: layout.radius.xxl,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: layout.radius.card,
       backgroundColor: colors.card,
     },
-    line: { flexDirection: 'row', justifyContent: 'space-between', gap: layout.spacing.sm },
-    label: { color: colors.muted, fontSize: 13 },
-    figure: { color: colors.ink, fontSize: 18, fontFamily: layout.font.nativeMono },
-    bars: { flexDirection: 'row', alignItems: 'flex-end', height: 32, gap: 2 },
-    bar: { flex: 1, height: 32, borderRadius: 2 },
+    line: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: layout.spacing.sm,
+    },
+    latencyHead: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: layout.spacing.sm,
+    },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    label: {
+      color: colors.muted,
+      fontSize: 12.5,
+      fontFamily: layout.font.nativeSansMedium,
+    },
+    caption: {
+      color: colors.muted,
+      fontSize: 11.5,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
+    figure: {
+      color: colors.ink,
+      fontSize: 22,
+      fontFamily: layout.font.nativeDisplayBlack,
+      fontVariant: ['tabular-nums'],
+    },
+    p95Pill: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: layout.radius.pill,
+      backgroundColor: colors.emberSoft,
+    },
+    p95Text: {
+      color: colors.emberText,
+      fontSize: 11.5,
+      fontFamily: layout.font.nativeMono,
+      fontVariant: ['tabular-nums'],
+    },
+    bars: { flexDirection: 'row', alignItems: 'flex-end', height: 34, gap: 3 },
+    bar: { flex: 1, height: 34, borderRadius: layout.radius.pill },
     shortBar: { height: 22 },
-    chart: { height: CHART_HEIGHT + 4 },
+    chart: { height: CHART_HEIGHT + 6 },
   });

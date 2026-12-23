@@ -41,6 +41,8 @@
     <string name="others">Others</string>
     <string name="latency">%1$d ms</string>
     <string name="available_day">%1$s available in 24 h</string>
+    <string name="metric_day">24 h</string>
+    <string name="metric_latency">Latency</string>
     <string name="open_on_phone">Open on phone</string>
     <string name="phone_asking">Asking the phone</string>
     <string name="phone_sent">Continue on the phone</string>

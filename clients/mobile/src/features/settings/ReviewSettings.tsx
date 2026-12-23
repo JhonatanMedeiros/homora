@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { Connection } from '../../data/api';
 import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
@@ -40,6 +40,7 @@ function ReviewSettingsForConnection({ connection }: { connection: Connection })
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
+            style={styles.input}
             value={token}
             onChangeText={setToken}
             placeholder="hmr_…"
@@ -61,8 +62,9 @@ function ReviewSettingsForConnection({ connection }: { connection: Connection })
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    text: { color: colors.muted, fontSize: layout.type.body },
-    error: { color: colors.down, fontSize: layout.type.body },
+    text: { color: colors.muted, fontSize: 13.5, fontFamily: layout.font.nativeSansMedium },
+    input: { backgroundColor: colors.cardSoft },
+    error: { color: colors.down, fontSize: 13.5, fontFamily: layout.font.nativeSansSemiBold },
   });

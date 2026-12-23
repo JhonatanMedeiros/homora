@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
@@ -46,6 +46,7 @@ export function ServiceListItem({
       >
         <ServiceIcon
           name={service.name}
+          size={40}
           source={iconSource(service.icon, service.name, serverUrl)}
         />
         <View style={styles.names}>
@@ -68,7 +69,7 @@ export function ServiceListItem({
           onPress={() => openAddress(url)}
           style={({ pressed }) => [styles.open, pressed && styles.pressed]}
         >
-          <OpenIcon color={colors.muted} size={18} />
+          <OpenIcon color={colors.muted} size={17} />
         </Pressable>
       ) : (
         <View style={styles.spacer} />
@@ -77,41 +78,44 @@ export function ServiceListItem({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     item: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.card,
-      borderLeftWidth: 1,
-      borderRightWidth: 1,
-      borderColor: colors.border,
     },
     first: {
-      borderTopWidth: 1,
-      borderTopLeftRadius: layout.radius.xl,
-      borderTopRightRadius: layout.radius.xl,
+      borderTopLeftRadius: layout.radius.card,
+      borderTopRightRadius: layout.radius.card,
     },
     last: {
-      borderBottomWidth: 1,
-      borderBottomLeftRadius: layout.radius.xl,
-      borderBottomRightRadius: layout.radius.xl,
+      borderBottomLeftRadius: layout.radius.card,
+      borderBottomRightRadius: layout.radius.card,
     },
-    // A thin line between neighbours instead of a box around each.
-    rule: { borderTopWidth: StyleSheet.hairlineWidth },
+    // Subtle divider between neighbours inside one soft card.
+    rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
     body: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: layout.spacing.md,
-      minHeight: 60,
-      paddingVertical: layout.spacing.sm,
-      paddingLeft: layout.spacing.md,
+      minHeight: 62,
+      paddingVertical: 10,
+      paddingLeft: 14,
     },
-    pressed: { opacity: 0.6 },
+    pressed: { opacity: 0.65 },
     names: { flex: 1, gap: 2 },
-    name: { color: colors.ink, fontSize: 15, fontWeight: '500' },
-    detail: { color: colors.muted, fontSize: layout.type.caption },
+    name: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    detail: {
+      color: colors.muted,
+      fontSize: 11.5,
+      fontFamily: layout.font.nativeMono,
+    },
     open: {
       width: layout.control.touch,
       height: layout.control.touch,

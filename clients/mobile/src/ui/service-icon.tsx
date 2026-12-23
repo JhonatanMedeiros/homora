@@ -1,4 +1,4 @@
-import { type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { DARK_BRAND_ICON_NAMES } from '@homora/icons';
 import { LUCIDE_ICONS } from '@homora/icons/lucide';
 import { Image } from 'expo-image';
@@ -40,7 +40,7 @@ function Lucide({ name, color, size }: { name: string; color: string; size: numb
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
-      strokeWidth={2}
+      strokeWidth={2.1}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -56,12 +56,15 @@ function Lucide({ name, color, size }: { name: string; color: string; size: numb
 export function ServiceIcon({
   source,
   name,
-  size = 36,
+  size = 40,
+  surface = 'soft',
 }: {
   source: IconSource;
   name: string;
   /** The side of the box; the picture inside grows with it. */
   size?: number;
+  /** `card` stands out against the screen background (e.g. Favorites strip); `soft` sits inside cards. */
+  surface?: 'soft' | 'card';
 }) {
   const { colors, dark } = useTheme();
   const styles = useStyles(makeStyles);
@@ -78,17 +81,18 @@ export function ServiceIcon({
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.box,
-        { width: size, height: size, borderRadius: Math.round(size * 0.3) },
+        surface === 'card' && styles.cardBox,
+        { width: size, height: size, borderRadius: Math.round(size * 0.34) },
         backed && styles.backing,
       ]}
     >
       {source.kind === 'lucide' ? (
-        <Lucide name={source.name} color={colors.ember} size={Math.round(size * 0.6)} />
+        <Lucide name={source.name} color={colors.ember} size={Math.round(size * 0.56)} />
       ) : image === undefined ? (
         <Text
           allowFontScaling={false}
           numberOfLines={1}
-          style={[styles.text, { fontSize: Math.round(size * 0.44) }]}
+          style={[styles.text, { fontSize: Math.round(size * 0.42) }]}
         >
           {source.kind === 'text' ? source.text : initial(name)}
         </Text>
@@ -96,7 +100,7 @@ export function ServiceIcon({
         <Image
           contentFit="contain"
           source={image}
-          style={{ width: Math.round(size * 0.66), height: Math.round(size * 0.66) }}
+          style={{ width: Math.round(size * 0.64), height: Math.round(size * 0.64) }}
           onError={() => setFailed(source.kind === 'image' ? source.url : null)}
         />
       )}
@@ -104,16 +108,15 @@ export function ServiceIcon({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     box: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.cardSoft,
     },
+    cardBox: { backgroundColor: colors.card },
     // Fixed white, which is what makes a near-black logo visible on the dark theme.
     backing: { backgroundColor: '#ffffff' },
-    text: { color: colors.ink, fontWeight: '600' },
+    text: { color: colors.ink, fontFamily: layout.font.nativeDisplay },
   });

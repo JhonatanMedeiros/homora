@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -24,6 +24,7 @@ function ServerName({ server }: { server: Connection }) {
         maxLength={MAX_SERVER_NAME}
         placeholder={serverName({ ...server, name: undefined })}
         returnKeyType="done"
+        style={styles.input}
         value={name}
         onChangeText={setName}
         onEndEditing={() => {
@@ -98,21 +99,33 @@ export function ServerSettings() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     list: { gap: layout.spacing.sm },
     server: {
-      gap: 2,
+      gap: 3,
       minHeight: layout.control.touch,
       justifyContent: 'center',
-      padding: layout.spacing.md,
-      borderRadius: layout.radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
+      padding: 14,
+      borderRadius: 18,
+      backgroundColor: colors.cardSoft,
     },
-    inUse: { borderColor: colors.ember },
-    name: { color: colors.ink, fontSize: layout.type.body, fontWeight: '500' },
+    inUse: { backgroundColor: colors.emberSoft },
+    name: {
+      color: colors.ink,
+      fontSize: layout.type.body,
+      fontFamily: layout.font.nativeSansBold,
+    },
     field: { gap: 6 },
-    label: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: 13 },
+    label: {
+      color: colors.ink,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    input: { backgroundColor: colors.cardSoft },
+    muted: {
+      color: colors.muted,
+      fontSize: 12.5,
+      fontFamily: layout.font.nativeMono,
+    },
   });

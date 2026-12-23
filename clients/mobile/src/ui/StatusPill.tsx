@@ -1,7 +1,7 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
+import type { DeviceServiceStatus } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import { AlertIcon, CheckIcon, CrossIcon, QuestionIcon, WrenchIcon } from './icons';
-import type { DeviceServiceStatus } from '@homora/device-contract';
 import { serviceTone, toneColors, type Tone } from './status-color';
 import { useStyles, useTheme } from './theme';
 
@@ -33,7 +33,7 @@ export function StatusPill({ tone, label }: { tone: Tone; label: string }) {
         tone === 'unknown' && styles.unknown,
       ]}
     >
-      <ToneMark tone={tone} color={color} size={12} />
+      <ToneMark tone={tone} color={color} size={11} />
       <Text numberOfLines={1} style={[styles.label, { color }]}>
         {label}
       </Text>
@@ -52,17 +52,21 @@ export function ServiceStatusPill({
   return <StatusPill tone={serviceTone(service)} label={label} />;
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
       flexShrink: 1,
-      gap: layout.spacing.xs,
-      paddingHorizontal: layout.spacing.sm,
-      paddingVertical: 3,
-      borderRadius: 999,
+      gap: 4,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      borderRadius: layout.radius.pill,
     },
     unknown: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted },
-    label: { flexShrink: 1, fontSize: layout.type.caption, fontWeight: '600' },
+    label: {
+      flexShrink: 1,
+      fontSize: 11.5,
+      fontFamily: layout.font.nativeSansBold,
+    },
   });

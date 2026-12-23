@@ -119,11 +119,12 @@ class WidgetRenderer(
             Kind.COMPACT -> R.layout.homora_widget_compact
             Kind.SINGLE -> R.layout.homora_widget_single
         }
+        val heroSurface = kind == Kind.SUMMARY || kind == Kind.COMPACT
         val views = RemoteViews(context.packageName, layout)
-        painter.paint(views, R.id.homora_background, "setColorFilter", Palette::card)
+        painter.paint(views, R.id.homora_background, "setColorFilter", if (heroSurface) Palette::hero else Palette::card)
         views.setOnClickPendingIntent(R.id.homora_root, appLink(context, ""))
         views.setOnClickPendingIntent(R.id.homora_refresh, refresh)
-        painter.paint(views, R.id.homora_refresh, "setColorFilter", Palette::ink)
+        painter.paint(views, R.id.homora_refresh, "setColorFilter", if (heroSurface) Palette::heroInk else Palette::ink)
         views.setImageViewResource(
             R.id.homora_refresh,
             if (refreshing) R.drawable.homora_ic_waiting else R.drawable.homora_ic_refresh,
@@ -204,33 +205,33 @@ class WidgetRenderer(
     private fun summary(views: RemoteViews, content: Content, plan: SizePlan) {
         val counts = content.counts
         val online = context.getString(R.string.homora_online)
-        show(views, R.id.homora_title, context.label(content.title).takeIf { plan.header }, Palette::muted)
-        painter.text(views, R.id.homora_count, countText(content), Palette::ink)
+        show(views, R.id.homora_title, context.label(content.title).takeIf { plan.header }, Palette::heroMuted)
+        painter.text(views, R.id.homora_count, countText(content), Palette::ember)
         views.setContentDescription(
             R.id.homora_count,
             counts?.let { context.getString(R.string.homora_count_description, it.online, it.total) }
                 ?: content.notice?.let(context::notice).orEmpty(),
         )
-        show(views, R.id.homora_online, "● $online".takeIf { counts != null }, Palette::ok)
+        // Bright status tones stay legible on the dark espresso hero surface in both light and dark modes.
+        show(views, R.id.homora_online, "● $online".takeIf { counts != null }) { 0xFF5DD68F.toInt() }
         show(
             views,
             R.id.homora_offline,
             counts?.let { "■ ${context.getString(R.string.homora_offline_count, it.offline)}" },
-            Palette::down,
-        )
+        ) { 0xFFFF6B68.toInt() }
         val note = content.notice?.let(context::notice)
         val detail = listOfNotNull(note, updated(content).takeIf { plan.detail }).joinToString("\n")
-        show(views, R.id.homora_updated, detail.takeIf { note != null || plan.detail }, Palette::muted)
+        show(views, R.id.homora_updated, detail.takeIf { note != null || plan.detail }, Palette::heroMuted)
     }
 
     private fun compact(views: RemoteViews, content: Content, plan: SizePlan) {
         val counts = content.counts
-        painter.text(views, R.id.homora_count, countText(content), Palette::ink)
+        painter.text(views, R.id.homora_count, countText(content), Palette::ember)
         val (status, color) = when {
-            content.notice != null -> context.notice(content.notice) to Palette::muted
+            content.notice != null -> context.notice(content.notice) to Palette::heroMuted
             counts != null && counts.offline > 0 ->
-                "■ ${context.getString(R.string.homora_offline_count, counts.offline)}" to Palette::down
-            else -> "● ${context.getString(R.string.homora_online)}" to Palette::ok
+                "■ ${context.getString(R.string.homora_offline_count, counts.offline)}" to { _: Palette -> 0xFFFF6B68.toInt() }
+            else -> "● ${context.getString(R.string.homora_online)}" to { _: Palette -> 0xFF5DD68F.toInt() }
         }
         views.setContentDescription(
             R.id.homora_count,
@@ -238,7 +239,7 @@ class WidgetRenderer(
                 ?: status,
         )
         show(views, R.id.homora_status, status.takeIf { plan.stateText }, color)
-        show(views, R.id.homora_updated, updated(content).takeIf { plan.detail }, Palette::muted)
+        show(views, R.id.homora_updated, updated(content).takeIf { plan.detail }, Palette::heroMuted)
     }
 
     private fun single(views: RemoteViews, content: Content, plan: SizePlan) {

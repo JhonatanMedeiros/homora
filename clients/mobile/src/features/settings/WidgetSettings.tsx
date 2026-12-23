@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { homeScreen } from '../../../modules/home-screen';
@@ -57,10 +57,10 @@ export function WidgetSettings() {
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     widget: { flexDirection: 'row', alignItems: 'center', gap: layout.spacing.md },
-    words: { flex: 1 },
-    text: { color: colors.ink, fontSize: layout.type.body },
-    muted: { color: colors.muted, fontSize: layout.type.body },
+    words: { flex: 1, gap: 2 },
+    text: { color: colors.ink, fontSize: layout.type.body, fontFamily: layout.font.nativeSansBold },
+    muted: { color: colors.muted, fontSize: 13, fontFamily: layout.font.nativeSansMedium },
   });

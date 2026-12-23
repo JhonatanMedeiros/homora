@@ -1,4 +1,4 @@
-import { type NativeColors } from '@homora/design-tokens';
+import { type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ import { balancedWidth } from './view';
 
 /** Past this many services the windows get smaller, so the house stays a glance. */
 const CROWDED = 60;
-const GAP = 4;
+const GAP = 5;
 
 /**
  * The house at night: one window per service, lit while it is online. Each state has its own shape
@@ -28,7 +28,7 @@ export function WindowStrip({ services }: { services: readonly DeviceServiceStat
         style={[
           styles.strip,
           available > 0 && {
-            maxWidth: balancedWidth(services.length, available, crowded ? 9 : 14, GAP),
+            maxWidth: balancedWidth(services.length, available, crowded ? 10 : 14, GAP),
           },
         ]}
       >
@@ -45,31 +45,35 @@ export function WindowStrip({ services }: { services: readonly DeviceServiceStat
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+// High-contrast window accents tuned for the dark hero anchor card.
+const HERO_DOWN = '#ff6b68';
+const HERO_WARN = '#f3cd52';
+
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     strip: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
     window: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 3,
+      borderRadius: 5,
       overflow: 'hidden',
     },
     large: { width: 14, height: 14 },
-    small: { width: 9, height: 9, borderRadius: 2 },
+    small: { width: 10, height: 10, borderRadius: 3 },
     up: { backgroundColor: colors.ember },
-    slow: { backgroundColor: colors.warn },
+    slow: { backgroundColor: HERO_WARN },
     // An empty window, crossed out.
-    down: { borderWidth: 1.5, borderColor: colors.down },
+    down: { borderWidth: 1.8, borderColor: HERO_DOWN },
     crossed: {
       width: 20,
-      height: 1.5,
-      backgroundColor: colors.down,
+      height: 1.8,
+      backgroundColor: HERO_DOWN,
       transform: [{ rotate: '-45deg' }],
     },
-    unknown: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted },
+    unknown: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.heroMuted },
     maintenance: {
       borderWidth: 1.5,
-      borderColor: colors.emberText,
-      backgroundColor: colors.emberSoft,
+      borderColor: colors.ember,
+      backgroundColor: colors.heroPill,
     },
   });

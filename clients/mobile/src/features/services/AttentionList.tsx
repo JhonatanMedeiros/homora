@@ -1,11 +1,11 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { ChevronIcon } from '../../ui/icons';
-import { serviceTone, TONE_WORDS, toneColors } from '../../ui/status-color';
-import { StatusPill } from '../../ui/StatusPill';
+import { serviceTone, toneColors } from '../../ui/status-color';
+import { ToneMark } from '../../ui/StatusPill';
 import { useStyles, useTheme } from '../../ui/theme';
 import { stateText } from './view';
 
@@ -50,19 +50,21 @@ export function AttentionList({
             onPress={() => router.push(`/service/${service.id}`)}
             style={({ pressed }) => [
               styles.item,
-              { backgroundColor: background, borderColor: color },
+              { backgroundColor: background },
               pressed && styles.pressed,
             ]}
           >
+            <View style={[styles.badge, { backgroundColor: color }]}>
+              <ToneMark tone={tone} color={colors.heroInk} size={15} />
+            </View>
             <View style={styles.names}>
               <Text numberOfLines={1} style={styles.name}>
                 {service.name}
               </Text>
-              <Text numberOfLines={1} style={styles.detail}>
+              <Text numberOfLines={1} style={[styles.detail, { color }]}>
                 {state}
               </Text>
             </View>
-            <StatusPill tone={tone} label={t(TONE_WORDS[tone])} />
             <ChevronIcon color={colors.muted} size={18} />
           </Pressable>
         );
@@ -71,25 +73,46 @@ export function AttentionList({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
     top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
     more: { minHeight: layout.control.touch, justifyContent: 'center' },
-    link: { color: colors.emberText, fontSize: 13, fontWeight: '600' },
+    link: {
+      color: colors.emberText,
+      fontSize: 13,
+      fontFamily: layout.font.nativeSansBold,
+    },
     item: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: layout.spacing.sm,
-      minHeight: 56,
-      paddingHorizontal: layout.spacing.md,
-      paddingVertical: layout.spacing.sm,
-      borderRadius: layout.radius.xl,
-      borderWidth: 1,
+      gap: layout.spacing.md,
+      minHeight: 62,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderRadius: layout.radius.xxl,
     },
-    pressed: { opacity: 0.6 },
+    badge: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: { opacity: 0.7 },
     names: { flex: 1, gap: 2 },
-    name: { color: colors.ink, fontSize: 15, fontWeight: '500' },
-    detail: { color: colors.muted, fontSize: layout.type.caption },
+    name: {
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    detail: {
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansSemiBold,
+    },
   });

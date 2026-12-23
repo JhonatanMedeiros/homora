@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus, DeviceStatus } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ServiceView } from '../../data/preference-values';
@@ -110,9 +110,9 @@ export function ServicesHeader({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    header: { gap: layout.spacing.md },
-    muted: { color: colors.muted, fontSize: 13 },
-    error: { color: colors.down, fontSize: 14 },
+    header: { gap: 14 },
+    muted: { color: colors.muted, fontSize: 13, fontFamily: layout.font.nativeSansMedium },
+    error: { color: colors.down, fontSize: 14, fontFamily: layout.font.nativeSansSemiBold },
   });

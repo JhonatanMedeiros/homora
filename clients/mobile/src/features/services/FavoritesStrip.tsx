@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,7 +10,7 @@ import { useStyles, useTheme } from '../../ui/theme';
 import { iconSource } from './icon-source';
 import { stateText } from './view';
 
-/** The favorites as big icons in a row, each with a badge that marks its state. */
+/** The favorites as tactile squircle tiles in a row, each with a badge that marks its state. */
 export function FavoritesStrip({
   services,
   serverUrl,
@@ -47,11 +47,12 @@ export function FavoritesStrip({
               <View>
                 <ServiceIcon
                   name={service.name}
-                  size={52}
+                  size={54}
+                  surface="card"
                   source={iconSource(service.icon, service.name, serverUrl)}
                 />
                 <View style={[styles.badge, { backgroundColor: color }]}>
-                  <ToneMark tone={tone} color={colors.card} size={10} />
+                  <ToneMark tone={tone} color={colors.heroInk} size={10} />
                 </View>
               </View>
               <Text numberOfLines={1} style={styles.name}>
@@ -65,24 +66,33 @@ export function FavoritesStrip({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.caption, fontWeight: '600' },
-    row: { gap: layout.spacing.xs },
-    item: { width: 76, alignItems: 'center', gap: 6, paddingVertical: layout.spacing.xs },
-    pressed: { opacity: 0.6 },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
+    row: { gap: layout.spacing.sm },
+    item: { width: 74, alignItems: 'center', gap: 6, paddingVertical: layout.spacing.xs },
+    pressed: { opacity: 0.65 },
     badge: {
       position: 'absolute',
-      right: -4,
-      bottom: -4,
-      width: 18,
-      height: 18,
+      right: -3,
+      bottom: -3,
+      width: 20,
+      height: 20,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 9,
-      borderWidth: 2,
+      borderRadius: layout.radius.pill,
+      borderWidth: 2.5,
       borderColor: colors.background,
     },
-    name: { color: colors.ink, fontSize: layout.type.caption, maxWidth: 72 },
+    name: {
+      color: colors.ink,
+      fontSize: layout.type.caption,
+      fontFamily: layout.font.nativeSansSemiBold,
+      maxWidth: 72,
+    },
   });

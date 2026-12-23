@@ -1,7 +1,9 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceHeartbeat } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
+import { StatusPill } from '../../ui/StatusPill';
+import type { Tone } from '../../ui/status-color';
 import { useStyles } from '../../ui/theme';
 
 /** Passive job state is readable without exposing its token or configuration. */
@@ -13,6 +15,13 @@ export function HeartbeatRow({
   serviceName?: string;
 }) {
   const styles = useStyles(makeStyles);
+  const tone: Tone = heartbeat.maintenance
+    ? 'maintenance'
+    : heartbeat.status === 'available'
+      ? 'up'
+      : heartbeat.status === 'unavailable'
+        ? 'down'
+        : 'unknown';
   const state = heartbeat.maintenance
     ? t('maintenance')
     : heartbeat.status === 'available'
@@ -35,8 +44,10 @@ export function HeartbeatRow({
         .filter(Boolean)
         .join(', ')}
     >
-      <Text style={styles.name}>{heartbeat.name}</Text>
-      <Text style={styles.state}>{state}</Text>
+      <View style={styles.top}>
+        <Text style={styles.name}>{heartbeat.name}</Text>
+        <StatusPill tone={tone} label={state} />
+      </View>
       {serviceName && (
         <Text style={styles.muted}>{t('heartbeatService', { name: serviceName })}</Text>
       )}
@@ -49,17 +60,30 @@ export function HeartbeatRow({
     </View>
   );
 }
-const makeStyles = (colors: NativeColors) =>
+
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
     row: {
-      gap: layout.spacing.sm,
-      padding: layout.spacing.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: layout.radius.md,
+      gap: 6,
+      padding: 14,
+      borderRadius: layout.radius.xxl,
       backgroundColor: colors.card,
     },
-    name: { color: colors.ink, fontSize: 15, fontWeight: '500' },
-    state: { color: colors.ink, fontSize: 13 },
-    muted: { color: colors.muted, fontSize: 12 },
+    top: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: layout.spacing.sm,
+    },
+    name: {
+      flex: 1,
+      color: colors.ink,
+      fontSize: 15,
+      fontFamily: layout.font.nativeSansBold,
+    },
+    muted: {
+      color: colors.muted,
+      fontSize: 12,
+      fontFamily: layout.font.nativeSansMedium,
+    },
   });

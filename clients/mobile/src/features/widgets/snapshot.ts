@@ -1,4 +1,4 @@
-import { nativeDark, nativeLight, type NativeColors } from '@homora/design-tokens';
+import { mobileDark, mobileLight, type MobileColors } from '@homora/design-tokens';
 import type { DeviceStatus } from '@homora/device-contract';
 import type { ThemePreference, WidgetScope } from '../../data/preference-values.ts';
 
@@ -28,10 +28,25 @@ export function homeSnapshot(
   };
 }
 
-const palette = ({ ink, muted, card, ok, down, warn }: NativeColors) => ({
+const palette = ({
   ink,
   muted,
   card,
+  hero,
+  heroInk,
+  heroMuted,
+  ember,
+  ok,
+  down,
+  warn,
+}: MobileColors) => ({
+  ink,
+  muted,
+  card,
+  hero,
+  heroInk,
+  heroMuted,
+  ember,
   ok,
   down,
   warn,
@@ -40,8 +55,8 @@ const palette = ({ ink, muted, card, ok, down, warn }: NativeColors) => ({
 export const homeAppearance = (theme: ThemePreference, discreet: boolean) => ({
   theme,
   discreet,
-  light: palette(nativeLight),
-  dark: palette(nativeDark),
+  light: palette(mobileLight),
+  dark: palette(mobileDark),
 });
 
 /** The choice every widget shared before each one had its own, as the native side reads it. */

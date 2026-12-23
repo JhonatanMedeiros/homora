@@ -1,4 +1,4 @@
-import { layout, type NativeColors } from '@homora/design-tokens';
+import { layout, type MobileColors } from '@homora/design-tokens';
 import type { DeviceServiceStatus } from '@homora/device-contract';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
@@ -27,7 +27,7 @@ export function ServiceDetailIdentity({
       <View style={styles.identity}>
         <ServiceIcon
           name={service.name}
-          size={72}
+          size={76}
           source={iconSource(service.icon, service.name, serverUrl)}
         />
         <Text accessibilityRole="header" style={styles.title}>
@@ -70,13 +70,21 @@ export function ServiceDetailIdentity({
   );
 }
 
-const makeStyles = (colors: NativeColors) =>
+const makeStyles = (colors: MobileColors) =>
   StyleSheet.create({
-    identity: { alignItems: 'center', gap: layout.spacing.sm, paddingBottom: layout.spacing.sm },
+    identity: {
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: layout.spacing.lg,
+      paddingVertical: 20,
+      borderRadius: layout.radius.card,
+      backgroundColor: colors.card,
+    },
     title: {
       color: colors.ink,
       fontSize: layout.type.title,
-      fontWeight: '600',
+      fontFamily: layout.font.nativeDisplayBlack,
+      letterSpacing: -0.4,
       textAlign: 'center',
     },
     address: {
@@ -85,5 +93,9 @@ const makeStyles = (colors: NativeColors) =>
       fontFamily: layout.font.nativeMono,
     },
     section: { gap: layout.spacing.sm },
-    heading: { color: colors.muted, fontSize: layout.type.body, fontWeight: '500' },
+    heading: {
+      color: colors.muted,
+      fontSize: 13,
+      fontFamily: layout.font.nativeDisplay,
+    },
   });
