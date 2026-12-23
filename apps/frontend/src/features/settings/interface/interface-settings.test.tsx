@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HomeSettings } from '../pages/home-settings';
+import { DateTimeSettingsGroup } from './date-time-settings-group';
 import { TopBarSettings } from './top-bar-settings';
-import { setLocale } from '@/i18n/index';
+import { formatDateTime, setLocale } from '@/i18n/index';
+import { readDatePreferences } from '@/lib/date-preferences';
 import { chooseSelectOption } from '@/test-select';
 
 beforeEach(() => {
@@ -26,23 +28,46 @@ it('keeps the clock options hidden until the top bar is on', () => {
   fireEvent.click(screen.getByRole('switch', { name: /Show the top bar/ }));
   expect(localStorage.getItem('homora-top-bar')).toBe('on');
   expect(screen.getByRole('switch', { name: 'Show seconds' })).toBeTruthy();
-  expect(screen.getByLabelText('Time zone')).toBeTruthy();
+  expect(screen.getByLabelText('Clock time zone')).toBeTruthy();
 });
 
 it(
-  'saves the hour format, seconds and time zone in this browser',
+  'saves the clock seconds and its own time zone in this browser',
   { timeout: 20_000 },
   async () => {
     localStorage.setItem('homora-top-bar', 'on');
     render(<TopBarSettings />);
-    fireEvent.click(screen.getByRole('radio', { name: '24 h', checked: false }));
     fireEvent.click(screen.getByRole('switch', { name: 'Show seconds' }));
-    await chooseSelectOption('Time zone', 'UTC');
-    expect(localStorage.getItem('homora-clock-hours')).toBe('24h');
+    await chooseSelectOption('Clock time zone', 'UTC');
     expect(localStorage.getItem('homora-clock-seconds')).toBe('on');
     expect(localStorage.getItem('homora-clock-timezone')).toBe('UTC');
+    expect(localStorage.getItem('homora-time-zone')).toBeNull();
   },
 );
+
+it(
+  'applies the date order, hour format and time zone to every date',
+  { timeout: 20_000 },
+  async () => {
+    render(<DateTimeSettingsGroup />);
+    for (const [label, option, id] of [
+      ['Date order', '2026-12-31', 'ui-date-order'],
+      ['Hour format', '24 h', 'ui-hour-format'],
+      ['Time zone', 'Asia/Tokyo', 'ui-time-zone'],
+    ] as const) {
+      await chooseSelectOption(label, option);
+      // The focus returns to the field that changed once the screens have redrawn.
+      await waitFor(() => expect(document.activeElement?.id).toBe(id));
+    }
+    expect(formatDateTime(Date.UTC(2026, 11, 23, 17, 5))).toBe('2026-12-24, 02:05');
+  },
+);
+
+it('ignores a stored preference it does not recognize', () => {
+  localStorage.setItem('homora-time-zone', 'Mars/Olympus');
+  localStorage.setItem('homora-date-order', 'sideways');
+  expect(readDatePreferences()).toEqual({ dateOrder: 'auto', hourFormat: 'auto', timeZone: '' });
+});
 
 it('saves the home layout and only allows descriptions in cards', () => {
   render(<HomeSettings />);

@@ -1,4 +1,6 @@
+import { addDays, zonedTimeOn } from '@homora/utils';
 import type { Maintenance } from '@homora/shared';
+import { dates } from '@/i18n/index';
 
 const HOUR = 3_600_000;
 
@@ -26,17 +28,16 @@ export type MaintenanceRulerView = {
   ticks: { at: number; position: number }[];
 };
 
-/** Local midnights (week) or every sixth local hour (day) inside the ruler. */
+/** Midnights (week) or every sixth hour (day) of the chosen time zone, inside the ruler. */
 function ticksBetween(start: number, end: number, span: RulerSpan) {
-  const step = span === 'day' ? 6 : 24;
-  const cursor = new Date(start);
-  cursor.setHours(0, 0, 0, 0);
+  const { dayKey, zone } = dates();
+  const hours = span === 'day' ? [0, 6, 12, 18] : [0];
   const ticks: { at: number; position: number }[] = [];
-  while (cursor.getTime() <= end) {
-    const at = cursor.getTime();
-    if (at >= start) ticks.push({ at, position: (at - start) / (end - start) });
-    cursor.setHours(cursor.getHours() + step);
-  }
+  for (let day = dayKey(start); day <= dayKey(end); day = addDays(day, 1))
+    for (const hour of hours) {
+      const at = zonedTimeOn(day, hour, 0, zone());
+      if (at >= start && at <= end) ticks.push({ at, position: (at - start) / (end - start) });
+    }
   return ticks;
 }
 

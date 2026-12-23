@@ -17,7 +17,7 @@ import {
 } from '../definition.js';
 
 function View({ config }: { config: LatencyHistoryConfig }) {
-  const { monitoring, t, locale } = useWidgetHost();
+  const { monitoring, t, locale, dates } = useWidgetHost();
   const readLatency = monitoring?.readLatency;
   const [result, setResult] = useState<{
     key: string;
@@ -100,10 +100,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
                 ? 'latencyWidget.current'
                 : 'latencyWidget.lastValid',
             )}{' '}
-            ·{' '}
-            {new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-              valid.observedAt,
-            )}
+            · {dates.format(valid.observedAt, { dateStyle: 'short', timeStyle: 'short' })}
           </span>
         </p>
       ) : (
@@ -161,11 +158,7 @@ function View({ config }: { config: LatencyHistoryConfig }) {
           <ul className="mt-2 max-h-40 overflow-auto">
             {target.points.map((point) => (
               <li key={point.start}>
-                {new Intl.DateTimeFormat(locale, {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                }).format(point.start)}
-                :{' '}
+                {dates.format(point.start, { dateStyle: 'short', timeStyle: 'short' })}:{' '}
                 {point.p50 === null
                   ? t('latencyWidget.gap')
                   : `${new Intl.NumberFormat(locale).format(point.p50)} ms`}

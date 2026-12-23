@@ -4,7 +4,7 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@homora/ui/tooltip';
-import { formatDateTime, formatTime, getLocale, t } from '@/i18n';
+import { formatDateTime, formatTime, t, dates } from '@/i18n';
 import { maintenanceRuler, type RulerRow, type RulerSpan } from './ruler-view';
 import { RulerAxis, RulerTrack } from './ruler-track';
 
@@ -93,7 +93,6 @@ export function MaintenanceRuler({
   const [span, setSpan] = useState<RulerSpan>('day');
   const view = maintenanceRuler(windows, now, span);
   const names = new Map(services.map((service) => [service.id, service.name]));
-  const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: 'short' });
   const rows = view.rows.filter((row) => names.has(row.serviceId));
   const overlaps = countOverlappingPairs(
     windows.filter((item) => names.has(item.serviceId) && item.endsAt > now),
@@ -147,7 +146,10 @@ export function MaintenanceRuler({
             <RulerAxis
               ticks={view.ticks.map((tick) => ({
                 position: tick.position,
-                label: span === 'day' ? formatTime(tick.at) : weekday.format(tick.at),
+                label:
+                  span === 'day'
+                    ? formatTime(tick.at)
+                    : dates().format(tick.at, { weekday: 'short' }),
               }))}
             />
             <ul className="m-0 flex list-none flex-col p-0">

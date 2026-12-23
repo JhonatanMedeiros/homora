@@ -15,7 +15,7 @@ function formatMetric(value: number | null): string {
 }
 
 function View({ config }: { config: Config }) {
-  const { t, locale, connectionId, readSource } = useWidgetHost();
+  const { t, dates, connectionId, readSource } = useWidgetHost();
   const [reading, setReading] = useState<{
     connectionId: number;
     data: SummaryResult | null;
@@ -68,9 +68,7 @@ function View({ config }: { config: Config }) {
   const data = reading.data;
   const rows = data.worst.slice(0, config.limit);
   const formatTime = (value: number | string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-      new Date(value),
-    );
+    dates.format(value, { dateStyle: 'short', timeStyle: 'short' });
   const counts: { state: keyof Counts; count: number }[] = countStates.map((state) => ({
     state,
     count: data.counts[state],

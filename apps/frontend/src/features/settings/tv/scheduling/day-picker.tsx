@@ -1,6 +1,6 @@
 import { Label } from '@homora/ui/label';
 import { Checkbox } from '@homora/ui/checkbox';
-import { useI18n } from '@/i18n/index';
+import { useI18n, dates } from '@/i18n/index';
 
 /** A Sunday, to name the weekdays in the current language. */
 const SUNDAY = Date.UTC(2026, 0, 4);
@@ -14,8 +14,7 @@ export function DayPicker({
   value: number[];
   onChange: (days: number[]) => void;
 }) {
-  const { locale } = useI18n();
-  const name = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  useI18n();
   return (
     <fieldset className="flex flex-wrap gap-x-3 gap-y-1">
       <legend className="sr-only">{legend}</legend>
@@ -31,7 +30,7 @@ export function DayPicker({
               )
             }
           />
-          {name.format(SUNDAY + day * 86_400_000)}
+          {dates().format(SUNDAY + day * 86_400_000, { weekday: 'short', timeZone: 'UTC' })}
         </Label>
       ))}
     </fieldset>

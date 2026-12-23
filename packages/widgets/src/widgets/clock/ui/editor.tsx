@@ -11,7 +11,7 @@ export function Editor({
   config: ClockConfig;
   onChange: (config: ClockConfig) => void;
 }) {
-  const { t } = useWidgetHost();
+  const { t, dates } = useWidgetHost();
   const setConfig = (patch: Partial<ClockConfig>) => onChange({ ...config, ...patch });
   return (
     <>
@@ -23,9 +23,7 @@ export function Editor({
           onChange={(event) => setConfig({ timeZone: event.target.value })}
         >
           <FormSelectOption value="">
-            {t('settings.ui.timeZoneBrowser', {
-              zone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-            })}
+            {t('settings.ui.timeZoneGeneral', { zone: dates.zone() })}
           </FormSelectOption>
           {listTimeZones().map((zone) => (
             <FormSelectOption key={zone} value={zone}>

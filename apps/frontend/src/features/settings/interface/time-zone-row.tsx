@@ -1,28 +1,28 @@
-import { browserTimeZone, listTimeZones } from '@homora/widgets/clock';
+import { listTimeZones } from '@homora/widgets/clock';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { SettingRow } from '@/components/setting-row';
 import type { useClockPreferences } from '@/hooks/use-clock-preferences';
-import { t } from '@/i18n/index';
+import { dates, t } from '@/i18n/index';
 
 const timeZones = listTimeZones();
 
-/** The zone the top bar clock shows; the browser's own by default. */
+/** The zone the top bar clock shows, when it differs from the one for every date. */
 export function TimeZoneRow({ clock }: { clock: ReturnType<typeof useClockPreferences> }) {
   return (
     <SettingRow
       htmlFor="top-bar-zone"
-      label={t('settings.ui.timeZone')}
-      description={t('settings.ui.timeZoneHint')}
+      label={t('settings.ui.clockTimeZone')}
+      description={t('settings.ui.clockTimeZoneHint')}
     >
       <FormSelect
         id="top-bar-zone"
-        aria-label={t('settings.ui.timeZone')}
+        aria-label={t('settings.ui.clockTimeZone')}
         className="sm:w-64"
         value={clock.timeZone}
         onChange={(event) => clock.setTimeZone(event.target.value)}
       >
         <FormSelectOption value="">
-          {t('settings.ui.timeZoneBrowser', { zone: browserTimeZone() })}
+          {t('settings.ui.timeZoneGeneral', { zone: dates().zone() })}
         </FormSelectOption>
         {timeZones.map((zone) => (
           <FormSelectOption key={zone} value={zone}>

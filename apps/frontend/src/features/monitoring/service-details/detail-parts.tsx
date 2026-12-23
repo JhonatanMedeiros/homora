@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { type ServiceInsights } from '@homora/shared';
 import { LoadingRegion } from '@/components/skeletons';
 import { Skeleton } from '@homora/ui/skeleton';
-import { t } from '@/i18n/index';
+import { t, dates } from '@/i18n/index';
 import { heatDays } from './detail-view';
 import { cn } from '@homora/ui/lib/utils';
 import { pct, HEAT_CLASS } from './detail-format';
@@ -78,11 +78,11 @@ export function HeatMap({ insights, now }: { insights: ServiceInsights; now: num
       >
         {days.map((day) => {
           const label = t('detail.heat.day', {
-            date: new Intl.DateTimeFormat(undefined, {
+            date: dates().format(day.date, {
               weekday: 'short',
               day: '2-digit',
               month: '2-digit',
-            }).format(day.date),
+            }),
             uptime: day.pct === null ? t('detail.heat.noData') : `${pct(day.pct)}%`,
           });
           return (

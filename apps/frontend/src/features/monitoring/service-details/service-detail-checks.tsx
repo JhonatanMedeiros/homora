@@ -2,7 +2,7 @@ import { isDegraded } from '@homora/shared';
 import { Badge } from '@homora/ui/badge';
 import { Skeleton } from '@homora/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@homora/ui/table';
-import { formatNumber, t } from '@/i18n/index';
+import { formatNumber, t, dates } from '@/i18n/index';
 import { reasonText } from '@/lib/failure-text';
 import { Panel } from '@/features/monitoring/service-details/detail-parts';
 
@@ -16,7 +16,7 @@ function CheckRow({ check, monitor }: { check: Check; monitor: ServiceDetailView
   return (
     <TableRow>
       <TableCell className="font-mono">
-        {new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' }).format(check.observedAt)}
+        {dates().format(check.observedAt, { timeStyle: 'medium' })}
       </TableCell>
       <TableCell>
         <Badge

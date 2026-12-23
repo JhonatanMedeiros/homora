@@ -17,7 +17,7 @@ import {
 } from '../definition.js';
 
 export function CertificateView({ config }: { config: CertificateConfig }) {
-  const { t, locale, monitoring, openMonitor } = useWidgetHost();
+  const { t, locale, dates, monitoring, openMonitor } = useWidgetHost();
   const read = monitoring?.readCertificates;
   const key = JSON.stringify({ pages: config.pages, groups: config.groups });
   const [reading, setReading] = useState<{
@@ -70,7 +70,7 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
     );
   if (!reading.data) return <p role="alert">{t('certificate.error')}</p>;
   const { data, now } = reading;
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const date = (at: number) => dates.format(at, { dateStyle: 'medium', timeStyle: 'short' });
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -118,12 +118,12 @@ export function CertificateView({ config }: { config: CertificateConfig }) {
                       </Badge>
                       <span className="text-xs font-normal text-muted-foreground">
                         {t(`certificate.state.${item.state}`)}
-                        {item.expiresAt !== null && ` · ${date.format(item.expiresAt)} · ${time}`}
+                        {item.expiresAt !== null && ` · ${date(item.expiresAt)} · ${time}`}
                       </span>
                     </span>
                     {item.stale && item.observedAt !== null && (
                       <span className="text-xs text-muted-foreground">
-                        {t('certificate.prior', { time: date.format(item.observedAt) })}
+                        {t('certificate.prior', { time: date(item.observedAt) })}
                       </span>
                     )}
                   </span>

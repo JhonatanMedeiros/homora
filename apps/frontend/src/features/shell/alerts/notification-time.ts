@@ -1,8 +1,8 @@
-import { formatDateTime, formatTime } from '@/i18n/index';
+import { formatDateTime, formatTime, dates } from '@/i18n/index';
 
 /** The time alone for today's entries, with the date for older ones. */
 export function formatWhen(value: number) {
-  return new Date(value).toDateString() === new Date().toDateString()
+  return dates().dayKey(value) === dates().dayKey(Date.now())
     ? formatTime(value)
     : formatDateTime(value);
 }

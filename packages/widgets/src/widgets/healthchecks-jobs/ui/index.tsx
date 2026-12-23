@@ -18,7 +18,7 @@ function keyedJobs(rows: readonly Job[]) {
 }
 
 function View({ config }: { config: Config }) {
-  const { t, locale, connectionId, readSource } = useWidgetHost();
+  const { t, dates, connectionId, readSource } = useWidgetHost();
   const [reading, setReading] = useState<{
     connectionId: number;
     data: JobsResult | null;
@@ -71,9 +71,7 @@ function View({ config }: { config: Config }) {
   const data = reading.data;
   const rows = data.checks.slice(0, config.limit);
   const formatTime = (value: number | string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-      new Date(value),
-    );
+    dates.format(value, { dateStyle: 'short', timeStyle: 'short' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className="text-xs text-muted-foreground">{t('healthchecksJobs.reported')}</p>

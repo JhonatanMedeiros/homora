@@ -4,7 +4,7 @@ import { countdownRemaining, type CountdownConfig } from '../../../countdown.js'
 import { useWidgetHost } from '../../../ui/host.js';
 
 export function Countdown({ config }: { config: CountdownConfig }) {
-  const { locale } = useWidgetHost();
+  const { locale, dates } = useWidgetHost();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let timer: number;
@@ -33,11 +33,13 @@ export function Countdown({ config }: { config: CountdownConfig }) {
     result.hours >= 1 && result.days < 1 && result.minutes > 0
       ? ` ${new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(result.minutes)}`
       : '';
-  const date = new Intl.DateTimeFormat(locale, {
+  // A countdown without its own zone is read in the browser's, so it is shown in that one too.
+  const zone = config.timeZone || new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const date = dates.format(result.target, {
     dateStyle: 'medium',
     timeStyle: 'short',
-    timeZone: config.timeZone || undefined,
-  }).format(result.target);
+    timeZone: zone,
+  });
   return (
     <div
       className={result.past ? 'flex flex-col gap-1 text-muted-foreground' : 'flex flex-col gap-1'}
@@ -48,7 +50,7 @@ export function Countdown({ config }: { config: CountdownConfig }) {
         {extra}
       </span>
       <time dateTime={result.target.toISOString()} className="text-sm text-muted-foreground">
-        {date} ({config.timeZone || new Intl.DateTimeFormat().resolvedOptions().timeZone})
+        {date} ({zone})
       </time>
     </div>
   );

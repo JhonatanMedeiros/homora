@@ -2,6 +2,7 @@ export * from './appearance-advanced-settings';
 export * from './appearance-entries';
 export * from './appearance-settings';
 export * from './card-appearance-rows';
+export * from './date-time-settings-group';
 export * from './interface-settings';
 export * from './interface-style-settings';
 export * from './theme-mode-settings';

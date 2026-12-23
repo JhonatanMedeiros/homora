@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WidgetHostProvider } from '../../../ui/host.js';
-import { MaintenanceContent, maintenanceFormatter } from './index.js';
+import { MaintenanceContent } from './index.js';
 import { en } from '../messages.en.js';
 import { ptBR } from '../messages.pt-br.js';
 import type { MaintenanceReading } from './use-reading.js';
@@ -63,12 +63,6 @@ it('presents dates in the browser zone including DST and navigates by keyboard-a
   fireEvent.click(button);
   expect(open).toHaveBeenCalledWith(9, true);
   expect(screen.getByText('Mostrando 1 de 2')).toBeTruthy();
-});
-
-it('formats the DST transition in the specified browser timezone', () => {
-  const format = maintenanceFormatter('en-US', 'America/New_York');
-  expect(format.format(Date.parse('2026-03-08T06:30:00Z'))).toContain('1:30 AM');
-  expect(format.format(Date.parse('2026-03-08T07:30:00Z'))).toContain('3:30 AM');
 });
 
 it('labels a standalone probe and opens probe management through the host', () => {

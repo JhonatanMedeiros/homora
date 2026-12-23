@@ -1,5 +1,5 @@
 import type { MonitoringTrust as Trust } from '@homora/contracts';
-import { t } from '@/i18n/index';
+import { t, dates } from '@/i18n/index';
 
 function listedCertificates(certificates: Trust['certificates']) {
   const seen = new Map<string, number>();
@@ -20,8 +20,8 @@ export function TrustCertificates({ certificates }: { certificates: Trust['certi
           <p className="break-all">{certificate.subject}</p>
           <p className="text-muted-foreground">
             {t('settings.trust.validity', {
-              from: new Date(certificate.validFrom).toLocaleDateString(),
-              to: new Date(certificate.validTo).toLocaleDateString(),
+              from: dates().format(certificate.validFrom, { dateStyle: 'short' }),
+              to: dates().format(certificate.validTo, { dateStyle: 'short' }),
             })}
           </p>
         </div>

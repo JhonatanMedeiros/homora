@@ -4,7 +4,7 @@ import { Button } from '@homora/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@homora/ui/empty';
 import { FormError } from '@/components/form-error';
 import { SectionSkeleton } from '@/components/skeletons';
-import { t, type MessageKey } from '@/i18n';
+import { t, type MessageKey, dates } from '@/i18n';
 import { HeartbeatRow } from './heartbeat-row';
 import type { useHeartbeatsController } from './use-heartbeats-controller';
 import type { useHeartbeatQuery } from './use-heartbeat-query';
@@ -13,7 +13,7 @@ type Controller = ReturnType<typeof useHeartbeatsController>;
 
 function localTimezone() {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    return dates().zone();
   } catch {
     return 'UTC';
   }

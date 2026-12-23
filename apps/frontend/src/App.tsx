@@ -9,6 +9,7 @@ import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { FormSelectLabelsProvider } from '@homora/ui/form-select';
 import { Toaster } from '@homora/ui/sonner';
 import { splitPage } from '@/components/split-page';
+import { useDatePreferencesKey } from '@/lib/date-preferences';
 
 // The public status page, the sign-in page and the signed-in app are separate downloads, so a
 // visitor of one does not wait for the others.
@@ -84,6 +85,7 @@ function SignedInRoutes() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [token]);
   const { locale } = useI18n();
+  const datePreferences = useDatePreferencesKey();
   const location = useLocation();
   const onLogout = () => {
     if (token && !window.confirm(t('token.leaveWarning'))) return;
@@ -122,7 +124,7 @@ function SignedInRoutes() {
     return <Navigate replace to={validDestination(destination) ? destination : '/'} />;
   }
   return (
-    <Fragment key={locale}>
+    <Fragment key={`${locale}|${datePreferences}`}>
       <FormSelectLabelsProvider
         searchPlaceholder={t('common.searchOptions')}
         emptyLabel={t('common.noOptions')}

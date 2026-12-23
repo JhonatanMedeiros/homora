@@ -37,20 +37,21 @@ function useToday(zone: string) {
   return todayInZone(now, zone);
 }
 export function CalendarView({ config }: { config: CalendarConfig }) {
-  const { locale, t } = useWidgetHost();
-  const today = useToday(config.timeZone);
+  const { locale, t, dates } = useWidgetHost();
+  const today = useToday(config.timeZone || dates.zone());
   const [display, setDisplay] = useState<{ year: number; month: number } | null>(null);
   const year = display?.year ?? today.getUTCFullYear();
   const month = display?.month ?? today.getUTCMonth();
   const first = firstWeekday(locale, config.weekStart);
   const days = monthDays(year, month, first);
-  const monthLabel = new Intl.DateTimeFormat(locale, {
+  const monthLabel = dates.format(Date.UTC(year, month, 1), {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, month, 1)));
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
+  });
+  const weekday = (day: Date, width: 'short' | 'long') =>
+    dates.format(day, { weekday: width, timeZone: 'UTC' });
+  const fullDate = (day: Date) => dates.format(day, { dateStyle: 'full', timeZone: 'UTC' });
   const move = (amount: number) => {
     const date = new Date(Date.UTC(year, month + amount, 1));
     setDisplay({ year: date.getUTCFullYear(), month: date.getUTCMonth() });
@@ -93,12 +94,9 @@ export function CalendarView({ config }: { config: CalendarConfig }) {
                   key={i}
                   scope="col"
                   className="h-auto p-0 py-1 text-center font-normal text-muted-foreground"
-                  title={new Intl.DateTimeFormat(locale, {
-                    weekday: 'long',
-                    timeZone: 'UTC',
-                  }).format(date)}
+                  title={weekday(date, 'long')}
                 >
-                  {weekday.format(date)}
+                  {weekday(date, 'short')}
                 </TableHead>
               );
             })}
@@ -112,7 +110,7 @@ export function CalendarView({ config }: { config: CalendarConfig }) {
                 return (
                   <TableCell
                     key={day.toISOString()}
-                    aria-label={fullDate.format(day)}
+                    aria-label={fullDate(day)}
                     aria-current={current ? 'date' : undefined}
                     className="h-9 p-0"
                   >
@@ -143,9 +141,8 @@ function Editor({
   config: CalendarConfig;
   onChange: (config: CalendarConfig) => void;
 }) {
-  const { t, locale } = useWidgetHost();
+  const { t, dates } = useWidgetHost();
   const invalidZone = !!config.timeZone && !isTimeZone(config.timeZone);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   return (
     <>
       <Field>
@@ -161,7 +158,7 @@ function Editor({
           <FormSelectOption value="auto">{t('pageWidgets.calendarAuto')}</FormSelectOption>
           {Array.from({ length: 7 }, (_, i) => (
             <FormSelectOption key={i} value={String(i)}>
-              {weekday.format(new Date(Date.UTC(2023, 0, 1 + i)))}
+              {dates.format(Date.UTC(2023, 0, 1 + i), { weekday: 'long', timeZone: 'UTC' })}
             </FormSelectOption>
           ))}
         </FormSelect>
@@ -177,9 +174,7 @@ function Editor({
             <FormSelectOption value={config.timeZone}>{config.timeZone}</FormSelectOption>
           )}
           <FormSelectOption value="">
-            {t('settings.ui.timeZoneBrowser', {
-              zone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-            })}
+            {t('settings.ui.timeZoneGeneral', { zone: dates.zone() })}
           </FormSelectOption>
           {listTimeZones().map((zone) => (
             <FormSelectOption key={zone} value={zone}>

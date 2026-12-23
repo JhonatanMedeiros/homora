@@ -124,6 +124,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'maint.notePlaceholder': 'Troca de disco',
   'maint.save': 'Agendar janela',
   'maint.saving': 'Agendando…',
+  'maint.timesIn': 'Horários em {zone}.',
   'maint.invalid': 'Escolha um fim depois do início, com duração entre 1 minuto e 30 dias.',
   'maint.scheduled': 'Manutenção agendada.',
   'maint.cancelled': 'Manutenção cancelada.',

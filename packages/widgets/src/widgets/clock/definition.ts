@@ -1,3 +1,4 @@
+import { createDateTime, type DateTime } from '@homora/utils';
 import { definePresenter, defineWidget } from '../../index.js';
 
 export type ClockConfig = {
@@ -52,30 +53,36 @@ export const clockWidget = defineWidget<ClockConfig>({
 
 export const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** Time, date and the zone abbreviation, formatted for the given preferences. */
-export function formatClock(locale: string, prefs: ClockConfig, now: Date) {
+/** Time, date and the zone abbreviation; what the clock leaves automatic follows `dates`. */
+export function formatClock(
+  locale: string,
+  prefs: ClockConfig,
+  now: Date,
+  dates: DateTime = createDateTime(locale),
+) {
   const timeZone = isTimeZone(prefs.timeZone) ? prefs.timeZone : undefined;
-  const time = new Intl.DateTimeFormat(locale, {
+  const time = dates.format(now, {
     hour: '2-digit',
     minute: '2-digit',
     ...(prefs.seconds ? { second: '2-digit' } : {}),
     ...(prefs.hourFormat === 'auto' ? {} : { hour12: prefs.hourFormat === '12h' }),
     timeZone,
-  }).format(now);
-  const date = new Intl.DateTimeFormat(locale, {
+  });
+  const date = dates.format(now, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     timeZone,
-  }).format(now);
+  });
+  // The abbreviation is read from its own part, which `dates.format` does not expose.
   const zone =
-    new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone })
+    new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone: timeZone ?? dates.zone() })
       .formatToParts(now)
       .find((part) => part.type === 'timeZoneName')?.value ?? '';
   return { time, date, zone };
 }
 
 export const clockPresentation = definePresenter({
-  present: (input: { locale: string; config: ClockConfig; now: Date }) =>
-    formatClock(input.locale, input.config, input.now),
+  present: (input: { locale: string; config: ClockConfig; now: Date; dates?: DateTime }) =>
+    formatClock(input.locale, input.config, input.now, input.dates),
 });

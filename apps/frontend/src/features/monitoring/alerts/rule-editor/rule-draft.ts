@@ -1,4 +1,5 @@
 import { alertRoutingInputSchema, type AlertRoutingRule } from '@homora/contracts';
+import { dates } from '@/i18n/index';
 
 type Step = NonNullable<AlertRoutingRule['followUps']>[number];
 type Window = NonNullable<AlertRoutingRule['schedule']>['windows'][number];
@@ -57,7 +58,7 @@ export function draftRule(rule: AlertRoutingRule | null, nextPriority: number): 
     grouping: rule?.grouping?.by ?? 'off',
     groupingSeconds: String((rule?.grouping?.windowMs ?? 60_000) / 1000),
     scheduleEnabled: !!rule?.schedule,
-    timeZone: rule?.schedule?.timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone: rule?.schedule?.timeZone ?? dates().zone(),
     windows: rule?.schedule?.windows.map((window) => ({
       key: nextDraftKey(),
       day: window.day,

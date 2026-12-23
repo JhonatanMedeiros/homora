@@ -39,7 +39,7 @@ export function RssFeedContent({
   config: RssFeedConfig;
   reading: FeedReading;
 }) {
-  const { t, locale, wide } = useWidgetHost();
+  const { t, dates, wide } = useWidgetHost();
 
   if (reading.status === 'unconfigured') {
     return <p className="text-sm text-muted-foreground">{t('rssWidget.unconfigured')}</p>;
@@ -79,10 +79,9 @@ export function RssFeedContent({
 
   const { data, stale } = reading;
   const heading = config.title.trim() || data.feedTitle;
-  const dateFormatter = new Intl.DateTimeFormat(
-    locale,
-    wide ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' },
-  );
+  const dateOptions: Intl.DateTimeFormatOptions = wide
+    ? { dateStyle: 'medium', timeStyle: 'short' }
+    : { dateStyle: 'medium' };
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -112,7 +111,7 @@ export function RssFeedContent({
             const formattedDate =
               entry.publishedAt === null
                 ? t('rssWidget.noDate')
-                : dateFormatter.format(entry.publishedAt);
+                : dates.format(entry.publishedAt, dateOptions);
             const content = (
               <span
                 className={

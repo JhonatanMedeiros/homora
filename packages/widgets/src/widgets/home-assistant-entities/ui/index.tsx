@@ -1,3 +1,4 @@
+import type { DateTime } from '@homora/utils';
 import { useEffect, useState } from 'react';
 import { Home } from 'lucide-react';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@homora/ui/field';
@@ -79,15 +80,15 @@ function useEntityStates(config: Config): Reading {
   };
 }
 
-function formatUpdated(value: string | null, locale: string): string | null {
+function formatUpdated(value: string | null, dates: DateTime): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(date);
+  return dates.format(date, { dateStyle: 'short', timeStyle: 'short' });
 }
 
 function View({ config }: { config: Config }) {
-  const { t, locale, connectionId } = useWidgetHost();
+  const { t, dates, connectionId } = useWidgetHost();
   const reading = useEntityStates(config);
   if (reading.status === 'unconfigured') {
     return (
@@ -122,7 +123,7 @@ function View({ config }: { config: Config }) {
       <ul className="flex min-w-0 flex-col gap-2">
         {reading.data.entities.map((entity) => {
           const updated =
-            entity.status === 'ready' ? formatUpdated(entity.lastUpdated ?? null, locale) : null;
+            entity.status === 'ready' ? formatUpdated(entity.lastUpdated ?? null, dates) : null;
           return (
             <li
               key={entity.entityId}
