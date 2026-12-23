@@ -285,7 +285,7 @@ export function createServiceMonitor(
             states.set(service.id, { ...unchecked(), lastAttempt: attemptedAt });
             log.warn(
               { service: service.id, name: service.name },
-              'ping check unavailable: the ping binary cannot be used',
+              'ping check unavailable: ping is missing or not permitted to send ICMP',
             );
             return null;
           }

@@ -109,6 +109,26 @@ Uma verificação TCP da porta de um banco só mostra que algo escuta ali. As ve
 - O MySQL e o MariaDB contam conexões encerradas antes do login e, depois de `max_connect_errors` seguidas (100 por padrão), podem bloquear o endereço do Homora até um `FLUSH HOSTS`. Uma verificação TCP da porta faz o mesmo. Se aparecer "host is blocked", aumente `max_connect_errors` ou o intervalo da verificação.
 - Versões mais antigas do Homora importam esses cartões com a verificação HTTP padrão da URL do cartão.
 
+### Quando o ping não está disponível
+
+Um host que não responde aparece como indisponível (sem resposta). Um Homora que não consegue enviar ICMP é outra coisa: o
+serviço continua **Aguardando**, sem abrir incidente nem enviar alerta, e o log do backend repete
+`ping check unavailable: ping is missing or not permitted to send ICMP`. O agente remoto informa essa verificação da mesma
+forma.
+
+As imagens oficiais dão ao `ping` a capability `cap_net_raw`, para o usuário sem privilégios poder usá-lo. Ele ainda não
+consegue quando o contêiner remove `NET_RAW` (`cap_drop`) ou usa `no-new-privileges`, **e** o
+`net.ipv4.ping_group_range` do contêiner deixa esse usuário de fora. Libere um dos dois ou use uma verificação TCP. Fora
+das imagens oficiais, instale o `ping` e permita que o usuário que executa o Homora o use.
+
+Para testar na imagem oficial, troque o nome e o endereço:
+
+```sh
+docker exec <conteiner-do-backend> ping -c 1 -W 2 <host>
+```
+
+Um incidente aberto por uma versão anterior por esse motivo é encerrado depois da próxima verificação bem-sucedida.
+
 Endereços privados exigem autorização explícita no serviço; loopback, link-local e outras faixas proibidas continuam bloqueados. Um destino não autorizado aparece como **Sem monitoramento**, sem abrir incidente nem enviar notificação. A validação de TLS permanece ativa. Consulte as regras e limites detalhados no [guia em inglês](/user-guide/services-and-monitoring).
 
 ## Estados e incidentes
