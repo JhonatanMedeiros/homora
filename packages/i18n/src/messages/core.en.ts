@@ -21,6 +21,8 @@ export const en = {
   'common.loading': 'Loading...',
   'common.searchOptions': 'Search...',
   'common.noOptions': 'No results found.',
+  'common.hourOf': '{name}: hour',
+  'common.minuteOf': '{name}: minute',
   'auth.welcomeBack': 'Welcome back.',
   'auth.createAdmin': 'Create your account.',
   'auth.signInHint': 'Sign in to access your services.',

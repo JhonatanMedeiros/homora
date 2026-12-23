@@ -23,6 +23,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'common.loading': 'Carregando...',
   'common.searchOptions': 'Buscar...',
   'common.noOptions': 'Nenhum resultado encontrado.',
+  'common.hourOf': '{name}: hora',
+  'common.minuteOf': '{name}: minuto',
   'auth.welcomeBack': 'Bem-vindo de volta.',
   'auth.createAdmin': 'Crie sua conta.',
   'auth.signInHint': 'Entre para acessar seus serviços.',

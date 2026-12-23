@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { HomeSettings } from '../pages/home-settings';
 import { DateTimeSettingsGroup } from './date-time-settings-group';
 import { TopBarSettings } from './top-bar-settings';
+import { ThemeModeSettings } from './theme-mode-settings';
 import { formatDateTime, setLocale } from '@/i18n/index';
 import { readDatePreferences } from '@/lib/date-preferences';
 import { chooseSelectOption } from '@/test-select';
@@ -124,4 +125,17 @@ it('enables AI shortcuts separately and stores the preferred service', async () 
   expect(localStorage.getItem('homora-ai-search')).toBe('on');
   await chooseSelectOption('Preferred AI service', 'Claude');
   expect(localStorage.getItem('homora-ai-search-destination')).toBe('claude');
+});
+
+it('chooses the theme switching times in the chosen hour format', { timeout: 20_000 }, async () => {
+  localStorage.setItem('homora-theme', 'schedule');
+  localStorage.setItem('homora-clock-hours', '24h');
+  render(<ThemeModeSettings />);
+  await chooseSelectOption('Dark from: hour', '21');
+  // The closing menu returns the focus first, or it would dismiss the next one.
+  const hour = screen.getByRole('combobox', { name: 'Dark from: hour' });
+  await waitFor(() => expect(document.activeElement).toBe(hour));
+  await chooseSelectOption('Dark from: minute', '45');
+  expect(hour.textContent).toBe('21');
+  expect(Object.values(localStorage).join()).toContain('"dark":"21:45"');
 });
