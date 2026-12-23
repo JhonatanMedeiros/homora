@@ -22,7 +22,7 @@ it('lists nothing until you type, then links to the tab that holds the setting',
     target: { value: 'time zone' },
   });
   const link = screen.getByRole('link', { name: /Time zone/ });
-  expect(link.getAttribute('href')).toBe('/manage/settings/topbar');
+  expect(link.getAttribute('href')).toBe('/manage/settings/appearance');
 });
 
 it('ignores accents and case, and says when nothing matches', () => {

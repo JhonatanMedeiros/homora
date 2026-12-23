@@ -4,7 +4,7 @@ import { Badge } from '@homora/ui/badge';
 import { Button } from '@homora/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@homora/ui/collapsible';
 import { SectionTitle } from '@/components/section-title';
-import { getLocale, t } from '@/i18n';
+import { t, dates } from '@/i18n';
 import { foldBursts, formatEventTime, nodeDotClass } from './activity-burst';
 import { eventTitleKey, groupByDay, type ActivityEvent } from './activity-model';
 import { TrailEventRow } from './activity-trail-row';
@@ -14,7 +14,7 @@ const dayLabel = (label: 'today' | 'yesterday' | Date) =>
     ? t('activity.today')
     : label === 'yesterday'
       ? t('activity.yesterday')
-      : new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' }).format(label);
+      : dates().format(label, { dateStyle: 'long' });
 
 function BurstRow({ events }: { events: ActivityEvent[] }) {
   const [open, setOpen] = useState(false);

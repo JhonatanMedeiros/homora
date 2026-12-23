@@ -1,3 +1,4 @@
+import type { DateTime } from '@homora/utils';
 import type { WeatherUnit } from '../../../weather.js';
 import type { WeatherErrorCode } from '../../../ui/host.js';
 
@@ -28,24 +29,24 @@ export function formatShortTemp(value: number, locale: string): string {
   return `${formatted}°`;
 }
 
-export function formatForecastDate(dateStr: string, locale: string, wide: boolean): string {
+export function formatForecastDate(dateStr: string, dates: DateTime, wide: boolean): string {
   const date = new Date(`${dateStr}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return dateStr;
-  return new Intl.DateTimeFormat(
-    locale,
+  return dates.format(
+    date,
     wide
       ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }
       : { weekday: 'short', timeZone: 'UTC' },
-  ).format(date);
+  );
 }
 
-export function formatFullForecastDate(dateStr: string, locale: string): string {
+export function formatFullForecastDate(dateStr: string, dates: DateTime): string {
   const date = new Date(`${dateStr}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return dateStr;
-  return new Intl.DateTimeFormat(locale, {
+  return dates.format(date, {
     weekday: 'long',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
-  }).format(date);
+  });
 }

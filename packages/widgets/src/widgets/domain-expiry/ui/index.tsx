@@ -64,7 +64,7 @@ export function DomainExpiryContent({
   reading: DomainExpiryReading;
   now?: number;
 }) {
-  const { t, locale, wide } = useWidgetHost();
+  const { t, dates, wide } = useWidgetHost();
 
   if (reading.status === 'unconfigured') {
     return (
@@ -109,7 +109,6 @@ export function DomainExpiryContent({
 
   const { data, stale } = reading;
   const heading = config.title.trim();
-  const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -134,7 +133,9 @@ export function DomainExpiryContent({
         {data.domains.map((entry) => {
           const state = classifyEntry(entry, config.warnDays, now);
           const formattedDate =
-            entry.expiresAt === null ? null : dateFormatter.format(entry.expiresAt);
+            entry.expiresAt === null
+              ? null
+              : dates.format(entry.expiresAt, { dateStyle: 'medium' });
 
           let badgeVariant: 'destructive' | 'secondary' | 'outline';
           let badgeLabel: string;

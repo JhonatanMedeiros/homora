@@ -10,6 +10,7 @@ import type { Connection } from './api';
 import { history } from './offline-history';
 import { forgetPairing } from './pairing-data';
 import { loadPreferences, savePreferences } from './preferences';
+export { revokeRemovedReviewCredentials } from './review-lifecycle';
 
 /** Optional steps must not keep the person from connecting or disconnecting. */
 const attempt = (step: Promise<unknown> | undefined) =>

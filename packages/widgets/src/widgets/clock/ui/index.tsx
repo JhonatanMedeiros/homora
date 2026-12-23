@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Clock as ClockIcon } from 'lucide-react';
-import { browserTimeZone, clockPresentation, type ClockConfig } from '../../../clock.js';
+import { clockPresentation, type ClockConfig } from '../../../clock.js';
 import { useWidgetHost } from '../../../ui/host.js';
 
 function useNow(seconds: boolean) {
@@ -19,10 +19,15 @@ function useNow(seconds: boolean) {
 
 /** Time and date in the chosen format and time zone. */
 export function Clock({ preferences }: { preferences: ClockConfig }) {
-  const { locale } = useWidgetHost();
+  const { locale, dates } = useWidgetHost();
   const now = useNow(preferences.seconds);
-  const { time, date, zone } = clockPresentation.present({ locale, config: preferences, now });
-  const custom = preferences.timeZone && preferences.timeZone !== browserTimeZone();
+  const { time, date, zone } = clockPresentation.present({
+    locale,
+    config: preferences,
+    now,
+    dates,
+  });
+  const custom = preferences.timeZone && preferences.timeZone !== dates.zone();
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <time

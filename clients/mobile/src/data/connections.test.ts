@@ -32,6 +32,14 @@ test('reads back what it stores', () => {
   assert.deepEqual(parseConnections(serializeConnections([connection])), [connection]);
 });
 
+test('does not serialize fields outside the read-only connection', () => {
+  const reviewToken = `hmr_${'a'.repeat(43)}`;
+  const unexpected = { ...connection, reviewToken };
+  const stored = serializeConnections([unexpected]);
+  assert.equal(stored.includes(reviewToken), false);
+  assert.deepEqual(parseConnections(stored), [connection]);
+});
+
 test('asks to connect again when the entry cannot be read', () => {
   for (const text of [null, '', 'null', '{', '[]', '{"url":1}', '{"connections":"x"}'])
     assert.deepEqual(parseConnections(text), [], String(text));

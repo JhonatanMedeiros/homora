@@ -33,7 +33,7 @@ export function EventDateField({
   config: CountdownConfig;
   setConfig: (patch: Partial<CountdownConfig>) => void;
 }) {
-  const { t, locale } = useWidgetHost();
+  const { t, dates } = useWidgetHost();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const calendar = useEventCalendar();
   return (
@@ -44,9 +44,10 @@ export function EventDateField({
           <Button id="pw-target" type="button" variant="outline" className="justify-start">
             <CalendarDays data-icon="inline-start" />
             {config.localDateTime
-              ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-                  new Date(`${config.localDateTime.slice(0, 10)}T12:00:00`),
-                ) + `, ${config.localDateTime.slice(11)}`
+              ? dates.format(`${config.localDateTime.slice(0, 10)}T12:00:00Z`, {
+                  dateStyle: 'medium',
+                  timeZone: 'UTC',
+                }) + `, ${config.localDateTime.slice(11)}`
               : t('pageWidgets.chooseDate')}
           </Button>
         </PopoverTrigger>

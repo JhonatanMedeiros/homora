@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@homora/ui/button';
 import { Badge } from '@homora/ui/badge';
 import { useNow } from '@/hooks/use-now';
-import { formatDateTime, formatShortDateTime, formatTime, t } from '@/i18n';
+import { formatDateTime, formatShortDateTime, formatTime, t, dates } from '@/i18n';
 import { averageUptime, pct } from '@/features/monitoring/availability-figures';
 import { ChangeSummary, ErrorBudget, HealthFigures } from '@/features/monitoring/health-figures';
 import type { ServiceStatus } from '@/lib/services';
@@ -59,8 +59,9 @@ const WINDOW_ORDER: WindowState[] = ['down', 'degraded', 'unknown', 'maintenance
 const MAX_WINDOWS = 40;
 /** "today 23:00 – 23:30" style range of a window, with the date only when it is not today. */
 function whenText(item: Maintenance) {
-  const today = new Date().toDateString() === new Date(item.startsAt).toDateString();
-  const sameDay = new Date(item.startsAt).toDateString() === new Date(item.endsAt).toDateString();
+  const { dayKey } = dates();
+  const today = dayKey(Date.now()) === dayKey(item.startsAt);
+  const sameDay = dayKey(item.startsAt) === dayKey(item.endsAt);
   return t('maint.range', {
     start: today ? formatTime(item.startsAt) : formatShortDateTime(item.startsAt),
     end: sameDay ? formatTime(item.endsAt) : formatDateTime(item.endsAt),

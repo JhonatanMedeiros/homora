@@ -1,6 +1,6 @@
 # Homora apps for Android and Wear OS
 
-Read-only apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
+Phone and watch apps described in the [user guide](../docs/user-guide/phone-and-watch.md) and
 [ADR 0034](../docs/decisions/0034-device-apps.md). The phone is a Bun workspace package; the watch uses Gradle independently. Root commands do not build the APKs.
 
 | Folder    | App                                               | Stack                                                                                                            |

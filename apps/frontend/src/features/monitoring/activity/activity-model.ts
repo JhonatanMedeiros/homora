@@ -1,5 +1,7 @@
+import { addDays } from '@homora/utils';
 import type { AuditKind, AuditOutcome } from '@homora/shared';
 import type { MessageKey } from '@/i18n';
+import { dates } from '@/i18n/index';
 
 export type ActivityKind = AuditKind;
 export type ActivityOutcome = AuditOutcome;
@@ -123,12 +125,10 @@ export function eventTitleKey(event: Pick<ActivityEvent, 'action' | 'outcome'>):
   return `activity.event.${key}` as MessageKey;
 }
 
-const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-
 /** Groups newest-first events by local calendar day. */
 export function groupByDay(events: ActivityEvent[], now = new Date()) {
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
+  const { dayKey } = dates();
+  const yesterday = addDays(dayKey(now), -1);
   const groups: { key: string; label: 'today' | 'yesterday' | Date; events: ActivityEvent[] }[] =
     [];
   for (const event of events) {
@@ -138,7 +138,7 @@ export function groupByDay(events: ActivityEvent[], now = new Date()) {
     if (!group) {
       group = {
         key,
-        label: key === dayKey(now) ? 'today' : key === dayKey(yesterday) ? 'yesterday' : date,
+        label: key === dayKey(now) ? 'today' : key === yesterday ? 'yesterday' : date,
         events: [],
       };
       groups.push(group);

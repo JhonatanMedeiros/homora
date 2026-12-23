@@ -52,7 +52,8 @@ export function ServerSettings() {
         {
           text: t(only ? 'disconnect' : 'removeServer'),
           style: 'destructive',
-          onPress: () => void disconnect().catch(warn),
+          onPress: () =>
+            void disconnect().catch(() => Alert.alert(t('reviewTitle'), t('reviewForgetError'))),
         },
       ],
     );

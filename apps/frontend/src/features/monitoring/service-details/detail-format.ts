@@ -1,4 +1,4 @@
-import { formatNumber, t } from '@/i18n/index';
+import { formatNumber, t, dates } from '@/i18n/index';
 import type { HeatLevel } from './detail-view';
 import { deltaText } from '@/features/monitoring/uptime/index';
 
@@ -8,7 +8,7 @@ export const pct = (value: number) =>
 export const ms = (value: number | null) =>
   value === null ? t('uptime.none') : formatNumber(Math.round(value));
 export const shortDate = (value: number) =>
-  new Intl.DateTimeFormat(undefined, { day: '2-digit', month: '2-digit' }).format(new Date(value));
+  dates().format(new Date(value), { day: '2-digit', month: '2-digit' });
 export const INITIAL_INCIDENTS = 8;
 
 export const HEAT_CLASS: Record<HeatLevel, string> = {

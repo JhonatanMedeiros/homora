@@ -4,6 +4,8 @@ import { createDeviceStore } from './credentials.js';
 import { createDeviceReaders, type DeviceReaderSources } from './device-readers.js';
 import { registerDeviceRoutes } from './devices.routes.js';
 import { createDeviceHosts } from './hosts.js';
+import { createDeviceReviewStore } from './review-credentials.js';
+import { registerReviewCredentialRoutes } from './review-credentials.routes.js';
 
 type DeviceRoutes = Parameters<typeof registerDeviceRoutes>;
 
@@ -24,4 +26,5 @@ export function registerDevicesModule(app: FastifyInstance, deps: DevicesModuleD
     deps.auth,
     deps.audit,
   );
+  registerReviewCredentialRoutes(app, createDeviceReviewStore(deps.sqlite), deps.auth, deps.audit);
 }

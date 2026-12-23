@@ -15,6 +15,9 @@ export type Preferences = {
   /** The choice every widget shared before each one had its own; read once, after updating. */
   widgets: WidgetScope;
   notifications: NotificationChoice;
+  /** New agent proposals; independent from service outage alerts. */
+  proposalNotifications: boolean;
+  proposalNotificationsVersion: number;
   /** Generic labels instead of names on widgets, shortcuts, notifications and the watch. */
   discreet: boolean;
   /** Whether answers of the server are kept to be read without a connection. */
@@ -41,6 +44,8 @@ export function parsePreferences(text: string | null): Preferences {
     theme?: unknown;
     widgets?: unknown;
     notifications?: unknown;
+    proposalNotifications?: unknown;
+    proposalNotificationsVersion?: unknown;
     discreet?: unknown;
     offlineHistory?: unknown;
     servicesView?: unknown;
@@ -55,6 +60,8 @@ export function parsePreferences(text: string | null): Preferences {
     theme: THEMES.find((item) => item === stored?.theme) ?? 'system',
     widgets: readScope(stored?.widgets),
     notifications: NOTIFICATION_CHOICES.find((item) => item === stored?.notifications) ?? 'off',
+    proposalNotifications: stored?.proposalNotifications === true,
+    proposalNotificationsVersion: typeof stored?.proposalNotificationsVersion === 'number' && Number.isSafeInteger(stored.proposalNotificationsVersion) && stored.proposalNotificationsVersion >= 0 ? stored.proposalNotificationsVersion : 0,
     discreet: stored?.discreet === true,
     offlineHistory: stored?.offlineHistory !== false,
     servicesView: SERVICE_VIEWS.find((item) => item === stored?.servicesView) ?? 'list',

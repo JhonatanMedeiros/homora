@@ -79,17 +79,17 @@ uma estão na [referência de integrações](/integrations#integration-status) (
 
 ![Galeria de widgets de página: feed de notícias, calendário, clima, domínios, nota, contagem regressiva, IP público, links rápidos e relógio](../../screenshots/widgets-gallery-local.png)
 
-| Widget                   | O que faz                                                       | Bom saber                                            |
-| ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------- |
-| **Relógio**              | Hora e data, 12 ou 24 horas, segundos opcionais e qualquer fuso | Também disponível na barra superior                  |
-| **Calendário**           | O mês atual, com o primeiro dia da semana à sua escolha         | Usa o relógio do dispositivo                         |
-| **Contagem regressiva**  | Tempo restante até um evento com nome                           | Escolha o fuso do evento                             |
-| **Nota**                 | Texto curto com Markdown básico, até 4.000 caracteres           | Bom para runbooks e lembretes                        |
-| **Links rápidos**        | Até 12 links para suas ferramentas                              | Apenas links HTTP(S)                                 |
-| **Clima**                | Condições atuais e previsão curta para um local à sua escolha   | Consulta um provedor de clima                        |
-| **Feed RSS / Atom**      | Entradas recentes de um feed RSS ou Atom                        | Buscado pelo backend, nunca pelo navegador           |
-| **IP público**           | Seu endereço IP público, ocultado por padrão                    | Consulta um serviço externo, por isso exige ativação |
-| **Expiração de domínio** | Quando os registros dos seus domínios expiram                   | Expiração do registro, não do certificado TLS        |
+| Widget                   | O que faz                                                     | Bom saber                                            |
+| ------------------------ | ------------------------------------------------------------- | ---------------------------------------------------- |
+| **Relógio**              | Hora e data, segundos opcionais e fuso próprio                | Também disponível na barra superior                  |
+| **Calendário**           | O mês atual, com o primeiro dia da semana à sua escolha       | Usa o relógio do dispositivo                         |
+| **Contagem regressiva**  | Tempo restante até um evento com nome                         | Escolha o fuso do evento                             |
+| **Nota**                 | Texto curto com Markdown básico, até 4.000 caracteres         | Bom para runbooks e lembretes                        |
+| **Links rápidos**        | Até 12 links para suas ferramentas                            | Apenas links HTTP(S)                                 |
+| **Clima**                | Condições atuais e previsão curta para um local à sua escolha | Consulta um provedor de clima                        |
+| **Feed RSS / Atom**      | Entradas recentes de um feed RSS ou Atom                      | Buscado pelo backend, nunca pelo navegador           |
+| **IP público**           | Seu endereço IP público, ocultado por padrão                  | Consulta um serviço externo, por isso exige ativação |
+| **Expiração de domínio** | Quando os registros dos seus domínios expiram                 | Expiração do registro, não do certificado TLS        |
 
 Clima, feed de notícias, IP público e expiração de domínio contatam serviços externos a partir do backend do Homora. Leia
 as observações em [Integrações e widgets](integrations-and-widgets.md) antes de ativá-los.

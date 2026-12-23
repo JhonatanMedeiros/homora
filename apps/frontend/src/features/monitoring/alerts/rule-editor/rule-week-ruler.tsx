@@ -1,5 +1,5 @@
 import { useNow } from '@/hooks/use-now';
-import { getLocale, t } from '@/i18n';
+import { t, dates } from '@/i18n';
 import { RulerAxis, RulerTrack } from '@/features/monitoring/rulers/index';
 import { DAY_MINUTES, weekSegments, zonedMoment } from '@/features/monitoring/rulers/index';
 import { minuteValue, type DraftWindow } from './rule-draft';
@@ -24,7 +24,9 @@ export function RuleWeekRuler({ windows, timeZone }: { windows: DraftWindow[]; t
     moment !== null &&
     (days[moment.day] ?? []).some((s) => moment.minute >= s.start && moment.minute < s.end);
   // 4 January 1970 was a Sunday, day 0 of a schedule.
-  const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: 'short', timeZone: 'UTC' });
+  const weekday = {
+    format: (day: Date | number) => dates().format(day, { weekday: 'short', timeZone: 'UTC' }),
+  };
   return (
     <figure className="m-0 flex flex-col gap-1.5 rounded-lg border p-3">
       <figcaption className="text-sm text-muted-foreground">

@@ -3,7 +3,6 @@ import { SettingRow, SettingsGroup } from '@/components/setting-row';
 import { useClockPreferences } from '@/hooks/use-clock-preferences';
 import { useTopBar } from '@/hooks/use-top-bar';
 import { t } from '@/i18n/index';
-import { Segmented } from '../segmented';
 import { TimeZoneRow } from './time-zone-row';
 import { TopBarPreview } from './top-bar-preview';
 import { TopBarSourceRow } from './top-bar-source-row';
@@ -43,18 +42,6 @@ export function TopBarSettingsGroup() {
               id="top-bar-seconds"
               checked={clock.seconds}
               onCheckedChange={clock.setSeconds}
-            />
-          </SettingRow>
-          <SettingRow label={t('settings.ui.hours')} description={t('settings.ui.hoursHint')}>
-            <Segmented
-              label={t('settings.ui.hours')}
-              value={clock.hourFormat}
-              onChange={clock.setHourFormat}
-              options={[
-                { value: 'auto', label: t('settings.ui.hoursAuto') },
-                { value: '12h', label: t('settings.ui.hours12') },
-                { value: '24h', label: t('settings.ui.hours24') },
-              ]}
             />
           </SettingRow>
           <TimeZoneRow clock={clock} />

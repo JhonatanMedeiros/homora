@@ -56,7 +56,14 @@ export function identify(list: readonly StoredConnection[], newId: () => string 
 }
 
 export const serializeConnections = (connections: readonly StoredConnection[]) =>
-  JSON.stringify({ connections });
+  JSON.stringify({
+    connections: connections.map(({ url, token, name, id }) => ({
+      url,
+      token,
+      ...(name === undefined ? {} : { name }),
+      ...(id === undefined ? {} : { id }),
+    })),
+  });
 
 export const sameConnection = (a: Connection | null, b: Connection) =>
   a?.id === b.id && a.url === b.url && a.token === b.token;

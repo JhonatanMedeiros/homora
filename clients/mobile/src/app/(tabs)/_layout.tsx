@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
-import { HomeIcon, HostsIcon, IncidentsIcon, SettingsIcon } from '../../ui/icons';
+import { HomeIcon, HostsIcon, IncidentsIcon, ListIcon, SettingsIcon } from '../../ui/icons';
 import { useStyles, useTheme } from '../../ui/theme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -13,6 +13,7 @@ const TAB_ICONS = {
   index: HomeIcon,
   incidents: IncidentsIcon,
   hosts: HostsIcon,
+  proposals: ListIcon,
   settings: SettingsIcon,
 } as const;
 
@@ -107,6 +108,7 @@ export default function TabsLayout() {
           href: hosts ? undefined : null,
         }}
       />
+      <Tabs.Screen name="proposals" options={{ title: t('reviewInbox') }} />
       <Tabs.Screen name="settings" options={{ title: t('settings') }} />
     </Tabs>
   );
@@ -125,7 +127,7 @@ const makeStyles = (colors: MobileColors) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       width: '100%',
-      maxWidth: 380,
+      maxWidth: 400,
       padding: 6,
       borderRadius: layout.radius.pill,
       backgroundColor: colors.dock,
@@ -140,14 +142,15 @@ const makeStyles = (colors: MobileColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      minWidth: layout.control.touch,
+      minWidth: 44,
       height: layout.control.touch,
-      paddingHorizontal: 14,
+      paddingHorizontal: 10,
       borderRadius: layout.radius.pill,
     },
     activeItem: {
       backgroundColor: colors.ember,
-      paddingHorizontal: 18,
+      paddingHorizontal: 14,
+      flexShrink: 1,
     },
     pressed: { opacity: 0.78 },
     iconWrap: { position: 'relative' },

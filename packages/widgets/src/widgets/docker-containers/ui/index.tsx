@@ -61,7 +61,7 @@ function ContainerList({ list }: { list: DockerStateReading['attention'] }) {
 }
 
 export function DockerContainersContent({ reading }: { reading: DockerReading }) {
-  const { t, locale, wide } = useWidgetHost();
+  const { t, dates, wide } = useWidgetHost();
   if (reading.status === 'loading')
     return (
       <div role="status" aria-label={t('dockerContainers.loading')}>
@@ -75,7 +75,6 @@ export function DockerContainersContent({ reading }: { reading: DockerReading })
       </p>
     );
   const { data, outdated } = reading;
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const { status, readAt } = data.source;
   const name = data.source.name || t('dockerContainers.local');
   const notice = status === 'current' || status === 'stale' ? null : notices[status];
@@ -88,7 +87,8 @@ export function DockerContainersContent({ reading }: { reading: DockerReading })
         </p>
       </div>
     );
-  const time = readAt === null ? '' : format.format(readAt);
+  const time =
+    readAt === null ? '' : dates.format(readAt, { dateStyle: 'medium', timeStyle: 'short' });
   const { counts, attention, inactive } = data;
   const empty = counts?.total === 0 && !data.incomplete;
   return (

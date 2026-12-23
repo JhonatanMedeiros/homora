@@ -1,4 +1,6 @@
+import { addDays, zonedTimeOn } from '@homora/utils';
 import type { Incident, LatencySeries, ServiceInsights } from '@homora/shared';
+import { dates } from '@/i18n/index';
 
 export const CHART = { width: 1120, height: 240, left: 48, top: 20, bottom: 210 } as const;
 
@@ -101,24 +103,22 @@ export function heatLevel(pct: number | null): HeatLevel {
   return 'down';
 }
 
-/** Hourly counts grouped into the viewer's own calendar days, oldest first, ending today. */
+/** Hourly counts grouped into the calendar days of the chosen time zone, oldest first, ending today. */
 export function heatDays(heat: ServiceInsights['heat'], now: number, days = 91): HeatDay[] {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
+  const { dayKey, zone } = dates();
+  const today = dayKey(now);
   const counts = new Map<string, { up: number; down: number }>();
   for (const row of heat) {
-    const day = new Date(row.hour);
-    day.setHours(0, 0, 0, 0);
-    const key = day.getTime().toString();
+    const key = dayKey(row.hour);
     const entry = counts.get(key) ?? { up: 0, down: 0 };
     entry.up += row.up;
     entry.down += row.down;
     counts.set(key, entry);
   }
   return Array.from({ length: days }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (days - 1 - index));
-    const entry = counts.get(date.getTime().toString());
+    const key = addDays(today, index - (days - 1));
+    const date = new Date(zonedTimeOn(key, 0, 0, zone()));
+    const entry = counts.get(key);
     const total = entry ? entry.up + entry.down : 0;
     const pct = entry && total > 0 ? Math.round((entry.up / total) * 10_000) / 100 : null;
     return { date, pct, level: heatLevel(pct) };

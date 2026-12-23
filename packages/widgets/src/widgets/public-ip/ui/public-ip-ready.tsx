@@ -15,7 +15,7 @@ export function PublicIpReady({
   config: PublicIpConfig;
   reading: Extract<PublicIpReading, { status: 'ready' }>;
 }) {
-  const { t, locale } = useWidgetHost();
+  const { t, dates } = useWidgetHost();
   const [revealed, setRevealed] = useState(!config.maskByDefault);
   const [maskByDefault, setMaskByDefault] = useState(config.maskByDefault);
   const [copiedFamily, setCopiedFamily] = useState<'ipv4' | 'ipv6' | null>(null);
@@ -54,9 +54,7 @@ export function PublicIpReady({
   const hasAnyIp = (showIpv4 && data.ipv4 !== null) || (showIpv6 && data.ipv6 !== null);
   const masked = !revealed;
 
-  const formattedTime = new Intl.DateTimeFormat(locale, {
-    timeStyle: 'short',
-  }).format(data.fetchedAt);
+  const formattedTime = dates.format(data.fetchedAt, { timeStyle: 'short' });
 
   return (
     <div className="flex min-w-0 flex-col gap-2">

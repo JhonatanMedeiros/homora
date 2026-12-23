@@ -315,7 +315,7 @@ export function createProposalReviewService({
         `${change.change.serviceId}:${change.change.op === 'cancel' ? change.change.id : `${change.change.startsAt}/${change.change.endsAt}`}`,
       );
   }
-  function decide(id: string, accept: boolean, human: string) {
+  function decide(id: string, accept: boolean, human: string, guard?: () => void) {
     try {
       return configuration.transaction(() => {
         const p = proposalById(sqlite, id);
@@ -323,7 +323,8 @@ export function createProposalReviewService({
         if (!p || p.state !== 'pending' || p.expires_at <= now)
           throw new Error('Proposal is unavailable');
         if (human === p.author_id) throw new Error('Agent cannot approve its own proposal');
-        if (p.batch_id && accept) throw new Error('Batch requires collective review');
+        if (p.batch_id) throw new Error('Batch requires collective review');
+        guard?.();
         if (!accept) {
           sqlite
             .prepare(
