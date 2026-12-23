@@ -211,3 +211,15 @@ export const deviceTokens = sqliteTable('device_tokens', {
   createdAt: integer('created_at').notNull(),
   lastUsedAt: integer('last_used_at'),
 });
+
+/** A separate credential for a phone's review access, never shared with the watch. */
+export const deviceReviewTokens = sqliteTable('device_review_tokens', {
+  id: text('id').primaryKey(),
+  deviceId: text('device_id')
+    .notNull()
+    .references(() => deviceTokens.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  createdAt: integer('created_at').notNull(),
+  lastUsedAt: integer('last_used_at'),
+});

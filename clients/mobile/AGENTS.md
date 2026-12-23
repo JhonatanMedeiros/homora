@@ -1,6 +1,7 @@
 # Phone app
 
-Expo SDK 58 app for Android, read-only. Read [the apps guide](../README.md) and
+Expo SDK 58 app for Android. Its status token is read-only; a separate phone-only credential can
+review supported agent proposals. Read [the apps guide](../README.md) and
 [ADR 0038](../../docs/decisions/0038-phone-app-architecture.md) before changing it.
 
 - The official Expo skills (`expo-overview`, `expo-router`, `expo-ui`, `expo-data-fetching`,

@@ -17,7 +17,7 @@ import {
 } from '../../services/index.js';
 import { createManagedProposalCreator } from './managed-proposal-creator.js';
 import { createProposalReviewService } from './proposal-review.js';
-import { managedHash } from './managed-proposals.js';
+import { isIndependentChange, managedChangeSchema, managedHash } from './managed-proposals.js';
 import { runbookBaseState } from '../../knowledge/index.js';
 import { inventoryBaseState } from '../../inventory/index.js';
 import { configurationBaseState, isConfigurationChange } from './configuration-proposals.js';
@@ -27,8 +27,18 @@ import { createProposalReverts } from './proposal-revert.js';
 import { createAutoApprovals } from './auto-approval.js';
 export { RevertError } from './proposal-revert.js';
 import { createProposalBatches } from './proposal-batches.js';
+import { proposalById, proposalsOfBatch, type ProposalRow } from './proposal-rows.js';
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const addressWithoutCredentials = (value: string | null | undefined) => {
+  if (!value) return true;
+  try {
+    const address = new URL(value);
+    return !address.username && !address.password && !address.search && !address.hash;
+  } catch {
+    return false;
+  }
+};
 type Diff = ServiceChange;
 import { agentChangeSchema } from '../agent-changes.js';
 import { AGENT_SCOPES } from '@homora/contracts';
@@ -446,14 +456,14 @@ export function createProposalService(
     if (decision === 'approved') announce();
     return decision;
   }
-  function decide(id: string, accept: boolean, human: string) {
+  function decide(id: string, accept: boolean, human: string, guard?: () => void) {
     const row = orm
       .select({ diff: serviceProposals.diff })
       .from(serviceProposals)
       .where(eq(serviceProposals.id, id))
       .get();
     const announce = incidentAnnouncements(sqlite, row ? [row.diff] : [], onIncidentWrite);
-    const decision = review(id, accept, human);
+    const decision = review(id, accept, human, guard);
     if (decision === 'approved') announce();
     if (decision === 'approved' && row) {
       const decoded = JSON.parse(row.diff) as {
@@ -468,6 +478,180 @@ export function createProposalService(
         onConnectionDeleted(decoded.change.change.id);
     }
     return decision;
+  }
+  /** The exact service change and current card reviewed on the phone. */
+  function phoneReview(id: string) {
+    const row = proposalById(sqlite, id);
+    if (!row || row.state !== 'pending' || row.expires_at <= Date.now() || row.batch_id)
+      throw new Error('Proposal is unavailable');
+    const parsed = serviceProposalSchema.safeParse(JSON.parse(row.diff) as unknown);
+    if (!parsed.success) throw new Error('Proposal is unavailable');
+    if (row.base_version !== configuration.version() || row.base_hash !== configHash())
+      throw new Error('Configuration has changed');
+    const change = parsed.data;
+    if (
+      change.op !== 'delete' &&
+      (!addressWithoutCredentials(change.service.url) ||
+        !addressWithoutCredentials(change.service.checkUrl))
+    )
+      throw new Error('Proposal is unavailable');
+    const before =
+      change.op === 'create'
+        ? null
+        : (configuration.listServices().find((item) => item.id === change.id) ?? null);
+    if (change.op !== 'create' && !before) throw new Error('Proposal is unavailable');
+    if (
+      before &&
+      (!addressWithoutCredentials(before.url) ||
+        !addressWithoutCredentials(before.checkUrl) ||
+        before.links.some((link) => !addressWithoutCredentials(link.url)))
+    )
+      throw new Error('Proposal is unavailable');
+    const author = orm
+      .select({ name: agentIdentities.name })
+      .from(agentIdentities)
+      .where(eq(agentIdentities.id, row.author_id))
+      .get();
+    const representation = {
+      id: row.id,
+      author: author?.name ?? row.author_id,
+      expiresAt: row.expires_at,
+      before,
+      change,
+    };
+    return { ...representation, version: hash([representation, row.base_version, row.base_hash]) };
+  }
+  const phoneStateOf = (item: ProposalRow, batch: boolean): 'pending' | 'stale' | 'unknown' => {
+    if (item.state !== 'pending' || item.expires_at <= Date.now()) return 'stale';
+    try {
+      const decoded: unknown = JSON.parse(item.diff);
+      if (typeof decoded !== 'object' || decoded === null) return 'unknown';
+      if ('kind' in decoded && decoded.kind === 'agent' && 'change' in decoded) {
+        const parsed = agentChangeSchema.safeParse(decoded.change);
+        if (!parsed.success || batch) return 'unknown';
+        const target =
+          'id' in parsed.data
+            ? (orm
+                .select({
+                  id: agentIdentities.id,
+                  name: agentIdentities.name,
+                  scopes: agentIdentities.scopes,
+                  revokedAt: agentIdentities.revokedAt,
+                  tokenHash: agentIdentities.tokenHash,
+                })
+                .from(agentIdentities)
+                .where(eq(agentIdentities.id, parsed.data.id))
+                .get() ?? null)
+            : null;
+        return hash(target) === item.base_hash &&
+          (!('id' in parsed.data) || (target && target.revokedAt === null))
+          ? 'pending'
+          : 'stale';
+      }
+      if ('kind' in decoded && decoded.kind === 'managed' && 'change' in decoded) {
+        const parsed = managedChangeSchema.safeParse(decoded.change);
+        if (!parsed.success) return 'unknown';
+        const versionMatches =
+          item.base_version === configuration.version() ||
+          (!batch && isIndependentChange(parsed.data));
+        return versionMatches && item.base_hash === managedBaseHash(parsed.data)
+          ? 'pending'
+          : 'stale';
+      }
+      if (!serviceProposalSchema.safeParse(decoded).success) return 'unknown';
+      return item.base_version === configuration.version() && item.base_hash === configHash()
+        ? 'pending'
+        : 'stale';
+    } catch {
+      return 'unknown';
+    }
+  };
+  function phonePendingState(row: ProposalRow): 'pending' | 'stale' | 'unknown' {
+    if (!row.batch_id) return phoneStateOf(row, false);
+    const states = proposalsOfBatch(sqlite, row.batch_id).map((item) => phoneStateOf(item, true));
+    return states.includes('stale')
+      ? 'stale'
+      : states.length > 0 && states.every((state) => state === 'pending')
+        ? 'pending'
+        : 'unknown';
+  }
+  /** Pending items only, in stable bounded pages; unsupported changes remain web-only. */
+  function phonePending(after?: string) {
+    const rows = orm
+      .select({
+        id: serviceProposals.id,
+        author: serviceProposals.authorId,
+        name: agentIdentities.name,
+        expiresAt: serviceProposals.expiresAt,
+        diff: serviceProposals.diff,
+        batchId: serviceProposals.batchId,
+      })
+      .from(serviceProposals)
+      .leftJoin(agentIdentities, eq(serviceProposals.authorId, agentIdentities.id))
+      .where(
+        and(
+          eq(serviceProposals.state, 'pending'),
+          gt(serviceProposals.expiresAt, Date.now()),
+          after ? gt(serviceProposals.id, after) : undefined,
+        ),
+      )
+      .orderBy(asc(serviceProposals.id))
+      .limit(51)
+      .all();
+    const page = rows.slice(0, 50);
+    return {
+      items: page.map((row) => {
+        let supported: boolean;
+        const proposal = proposalById(sqlite, row.id);
+        const state = proposal ? phonePendingState(proposal) : 'unknown';
+        try {
+          supported = !row.batchId && serviceProposalSchema.safeParse(JSON.parse(row.diff)).success;
+          if (supported && state === 'pending') phoneReview(row.id);
+        } catch {
+          supported = false;
+        }
+        return {
+          id: row.id,
+          author: row.name ?? row.author,
+          expiresAt: row.expiresAt,
+          supported,
+          state,
+        };
+      }),
+      next: rows.length > page.length ? (page.at(-1)?.id ?? null) : null,
+    };
+  }
+  function decidePhone(
+    id: string,
+    accept: boolean,
+    human: string,
+    version: string,
+    authorize: () => boolean,
+  ) {
+    return decide(id, accept, human, () => {
+      if (!authorize()) throw new Error('Credential unavailable');
+      if (phoneReview(id).version !== version) throw new Error('Configuration has changed');
+    });
+  }
+  function phoneReviewAs(id: string, authorize: () => boolean) {
+    return configuration.transaction(() => {
+      if (!authorize()) throw new Error('Credential unavailable');
+      return phoneReview(id);
+    });
+  }
+  function phonePendingAs(after: string | undefined, authorize: () => boolean) {
+    return configuration.transaction(() => {
+      if (!authorize()) throw new Error('Credential unavailable');
+      return phonePending(after);
+    });
+  }
+  function phonePendingStateAs(id: string, authorize: () => boolean) {
+    return configuration.transaction(() => {
+      if (!authorize()) throw new Error('Credential unavailable');
+      const row = proposalById(sqlite, id);
+      if (!row) throw new Error('Proposal is unavailable');
+      return phonePendingState(row);
+    });
   }
   const { refresh, refreshStale, reasonFor } = createProposalRefresh({
     sqlite,
@@ -518,6 +702,12 @@ export function createProposalService(
     proposalTtlMinutes,
     setProposalTtlMinutes,
     decide,
+    phoneReview,
+    decidePhone,
+    phonePending,
+    phoneReviewAs,
+    phonePendingAs,
+    phonePendingStateAs,
     decideBatch: decideBatchAndAnnounce,
     undoRejection,
     list,

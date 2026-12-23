@@ -2,6 +2,9 @@
 
 **Status:** Accepted
 
+The separate phone review credential and the limited exception to read-only behavior are described
+in [ADR 0072](0072-phone-proposal-review.md). Device status tokens and the watch remain read-only.
+
 ## Context
 
 People want to check from an Android phone and a Wear OS watch whether their services are up. The web session is made

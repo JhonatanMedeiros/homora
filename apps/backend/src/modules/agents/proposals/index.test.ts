@@ -228,6 +228,10 @@ it('creates a bounded atomic batch without applying proposals', () => {
     count: 20,
   });
   expect(() => api.decide(batch.proposals[0].id, true, 'user:admin')).toThrow('collective');
+  expect(() => api.decide(batch.proposals[0].id, false, 'user:admin')).toThrow('collective');
+  expect(
+    db.prepare("SELECT COUNT(*) AS count FROM service_proposals WHERE state='pending'").get(),
+  ).toEqual({ count: 20 });
   api.decideBatch(batch.batchId, true, 'user:admin');
   expect(
     db.prepare("SELECT COUNT(*) AS count FROM service_proposals WHERE state='pending'").get(),

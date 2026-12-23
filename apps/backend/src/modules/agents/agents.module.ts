@@ -4,6 +4,7 @@ import { registerAgentAutoApprovalRoutes } from './agent-auto-approval.routes.js
 import { registerAgentProposalRoutes } from './agent-proposals.routes.js';
 import { registerMcpHttp } from './mcp/index.js';
 import { registerRestRoutes } from './rest/index.js';
+import { registerPhoneReviewRoutes } from './agent-phone.routes.js';
 
 type McpHttp = Parameters<typeof registerMcpHttp>;
 
@@ -37,4 +38,5 @@ export function registerAgentsModule(app: FastifyInstance, deps: AgentsModuleDep
   );
   registerAgentProposalRoutes(app, proposals, deps.serviceMonitor, deps.auth, audit);
   registerAgentAutoApprovalRoutes(app, proposals, deps.auth);
+  registerPhoneReviewRoutes(app, sqlite, proposals, deps.serviceMonitor, audit);
 }
