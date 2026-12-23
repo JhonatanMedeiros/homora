@@ -11,19 +11,19 @@ import {
   type WallpaperPlan,
   type WallpaperSchedules,
 } from '@homora/shared';
-import { t, type MessageKey } from '@/i18n';
+import { t, type MessageKey, dates } from '@/i18n';
 import { scheduleContext } from '../backgrounds/index';
 import { entryName } from './names';
 
 const formatMoment = (instant: number, timeZone: string) =>
-  new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+  dates().format(instant, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     timeZone,
-  }).format(instant);
+  });
 
 /** A clock that moves once a minute, the finest step a schedule has. */
 function useMinute() {

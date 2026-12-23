@@ -1,6 +1,6 @@
 /** How the wallpaper editor names pictures and days. */
 import type { LibraryEntry } from '@homora/shared';
-import { t } from '@/i18n';
+import { t, dates } from '@/i18n';
 
 export const entryName = (library: readonly LibraryEntry[], id: string) => {
   const index = library.findIndex((entry) => entry.id === id);
@@ -9,7 +9,7 @@ export const entryName = (library: readonly LibraryEntry[], id: string) => {
 
 /** The day names of the reader's language; 2026-03-01 was a Sunday. */
 export const weekdayName = (day: number) =>
-  new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+  dates().format(Date.UTC(2026, 2, 1 + day), {
     weekday: 'short',
     timeZone: 'UTC',
-  }).format(Date.UTC(2026, 2, 1 + day));
+  });

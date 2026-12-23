@@ -1,11 +1,11 @@
-import { getLocale } from '@/i18n';
+import { dates } from '@/i18n';
 import type { ActivityEvent } from './activity-model';
 
 const BURST_WINDOW_MS = 10 * 60_000;
 const MIN_BURST_SIZE = 3;
 
 export const formatEventTime = (value: number) =>
-  new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(value));
+  dates().format(new Date(value), { timeStyle: 'short' });
 
 export function nodeDotClass(outcome: ActivityEvent['outcome']) {
   return outcome === 'success'

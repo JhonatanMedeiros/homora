@@ -2,7 +2,9 @@ import { createInstance } from 'i18next';
 import { locales, supportedLocales, type Locale } from '@homora/i18n';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, useTranslation } from 'react-i18next';
+import { createDateTime } from '@homora/utils';
 import { readStorage, writeStorage } from '@/lib/app-storage';
+import { readDatePreferences } from '@/lib/date-preferences';
 import type { MessageKey } from './en';
 
 export { apiError } from './api-errors';
@@ -123,24 +125,20 @@ export function useI18n() {
   return { t, locale: getLocale(), setLocale };
 }
 
+/** Dates in the language on screen, with this browser's date preferences. */
+export const dates = () => createDateTime(getLocale(), readDatePreferences());
+
 export const formatDateTime = (value: Date | string | number) =>
-  new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(value),
-  );
+  dates().format(value, { dateStyle: 'short', timeStyle: 'short' });
 
 /** "12/11 21:08": day, month and time, for events close enough that the year is obvious. */
 export const formatShortDateTime = (value: Date | string | number) =>
-  new Intl.DateTimeFormat(getLocale(), {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-    .format(new Date(value))
+  dates()
+    .format(value, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     .replace(',', '');
 
 export const formatTime = (value: Date | string | number) =>
-  new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(value));
+  dates().format(value, { timeStyle: 'short' });
 
 /** "3 minutes ago" for past instants; coarse on purpose (minutes, hours, days). */
 export function formatAgo(value: Date | string | number, now = Date.now()) {

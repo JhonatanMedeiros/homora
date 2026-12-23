@@ -1,3 +1,4 @@
+import { createDateTime, type DateTime } from '@homora/utils';
 import type {
   AvailabilityRange,
   MonitoringAvailability,
@@ -15,7 +16,7 @@ import type {
   WeatherProviderSummary,
   WeatherUnit,
 } from '../weather.js';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode, useMemo } from 'react';
 
 export type MonitoringQuery = {
   days: number;
@@ -179,6 +180,8 @@ export type WidgetHost = {
     | { status: 'ready'; data: unknown; stale: boolean };
   connectionId?: number | null;
   locale: string;
+  /** Formats every date and time, with the person's date preferences applied. */
+  dates: DateTime;
   incidentReading?: MonitoringReading;
   openMonitor?: (id: number, hasService: boolean, isHeartbeat?: boolean) => void;
   groups?: { name: string; pageId: number | null }[];
@@ -191,10 +194,15 @@ export function WidgetHostProvider({
   value,
   children,
 }: {
-  value: WidgetHost;
+  /** Without `dates`, the host formats by its locale alone. */
+  value: Omit<WidgetHost, 'dates'> & { dates?: DateTime };
   children: ReactNode;
 }) {
-  return <HostContext.Provider value={value}>{children}</HostContext.Provider>;
+  const host = useMemo(
+    () => ({ ...value, dates: value.dates ?? createDateTime(value.locale) }),
+    [value],
+  );
+  return <HostContext.Provider value={host}>{children}</HostContext.Provider>;
 }
 export function useWidgetHost(): WidgetHost {
   const host = useContext(HostContext);

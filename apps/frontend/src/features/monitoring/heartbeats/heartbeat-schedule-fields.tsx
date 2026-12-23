@@ -2,7 +2,7 @@ import type { HeartbeatInput } from '@homora/contracts';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
-import { t } from '@/i18n';
+import { dates, t } from '@/i18n';
 
 type ScheduleKind = HeartbeatInput['schedule']['kind'];
 type Props = {
@@ -67,6 +67,7 @@ function IntervalFields({ interval, setInterval, anchor, setAnchor }: Props) {
           value={anchor}
           onChange={(event) => setAnchor(event.target.value)}
         />
+        <FieldDescription>{t('maint.timesIn', { zone: dates().zone() })}</FieldDescription>
       </Field>
     </>
   );

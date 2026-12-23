@@ -95,7 +95,7 @@ Services they sit at the top of the right column on wide screens, above your gro
 1. On the Summary, press **Customize** and **Add widget**. On Services, press the dashed **Add widget** tile (on a
    phone, open **Organize** first).
 2. Pick a widget from the searchable gallery (Homora's own, and those offered by your connections).
-3. Set its options. A **clock** offers 12 or 24-hour format, seconds, the date and any time zone, with a live preview.
+3. Set its options. A **clock** offers seconds, the date and its own time zone, with a live preview; the hour format comes from [Date and time](appearance.md#date-and-time).
 4. For a **note**, enter up to 4,000 characters of basic Markdown. An optional name appears above it. Paragraphs, line breaks, emphasis, lists and HTTP(S) links are supported; HTML, images, tables and code blocks are not rendered as such.
 5. Save.
 
@@ -106,7 +106,7 @@ widgets appear as skipped in the import preview and must be recreated with a con
 ## The top bar
 
 Turn it on in **Settings → Top bar and shortcuts**. It shows the date, the time, and CPU, memory and disk usage from a
-selected Proxmox connection. The clock can show seconds, use a 12 or 24-hour format and follow another time zone. The
+selected Proxmox connection. The clock can show seconds and follow another time zone. The
 choice is saved in the browser only.
 
 ## Docker discovery
@@ -150,7 +150,7 @@ counts toward the total and the bar. Select a state to filter Services. A stale 
 
 Outages from monitoring, ongoing first, then newest. Choose 24 hours, 7 days or 30 days, up to 10 entries (5 by default), an
 optional minimum duration and page and group filters (a card must match both). The period includes incidents that overlap
-it. Each incident is its own row; the wide size adds the short failure reason. Dates use the browser's time zone. A failed
+it. Each incident is its own row; the wide size adds the short failure reason. Dates follow [Date and time](appearance.md#date-and-time). A failed
 refresh keeps the last result, marked as outdated.
 
 ### Current problems
@@ -199,7 +199,7 @@ extra checks.
 
 ### Maintenance schedule
 
-Ongoing and upcoming maintenance windows in your browser's time zone. Choose a horizon of 24 hours, 7 days or 30 days, up to
+Ongoing and upcoming maintenance windows in the time zone from [Date and time](appearance.md#date-and-time). Choose a horizon of 24 hours, 7 days or 30 days, up to
 10 rows, and page and group filters. Ongoing windows are included whenever they started. A failed refresh is shown
 separately from an empty schedule, and a kept reading is marked outdated. Unfiltered results may include standalone probes.
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { heartbeatInputSchema, type Heartbeat, type HeartbeatInput } from '@homora/contracts';
 import { fromLocalInput, toLocalInput } from '@/features/monitoring/maintenance/index';
+import { dates } from '@/i18n/index';
 
 type ScheduleKind = HeartbeatInput['schedule']['kind'];
 export function useHeartbeatFormValues(draft: Heartbeat | null, preset?: HeartbeatInput) {
@@ -30,7 +31,13 @@ export function useHeartbeatFormValues(draft: Heartbeat | null, preset?: Heartbe
   );
   const [isPublic, setPublic] = useState(initial?.isPublic ?? false);
   const key = JSON.stringify([kind, interval, anchor, times, cron, timezone, tolerance]);
+  // An untouched field keeps its instant: the input has no seconds and cannot tell repeated hours apart.
+  const keptAnchor =
+    original?.kind === 'interval' && anchor === toLocalInput(original.anchor)
+      ? original.anchor
+      : null;
   return {
+    keptAnchor,
     name,
     setName,
     serviceId,
@@ -63,7 +70,11 @@ export function parseHeartbeatForm(values: HeartbeatFormValues): HeartbeatInput 
     values;
   const schedule =
     kind === 'interval'
-      ? { kind, intervalMs: Number(interval) * 60_000, anchor: fromLocalInput(anchor) }
+      ? {
+          kind,
+          intervalMs: Number(interval) * 60_000,
+          anchor: values.keptAnchor ?? fromLocalInput(anchor),
+        }
       : kind === 'times'
         ? { kind, times: times.split(',').map((value) => value.trim()), timezone }
         : { kind, expression: cron.trim(), timezone };
@@ -84,7 +95,5 @@ function serviceIdOf(draft: Heartbeat | null) {
 
 function initialTimezone(draft: Heartbeat | null) {
   const schedule = draft?.schedule;
-  return schedule && schedule.kind !== 'interval'
-    ? schedule.timezone
-    : new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  return schedule && schedule.kind !== 'interval' ? schedule.timezone : dates().zone();
 }

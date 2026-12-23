@@ -1,4 +1,4 @@
-import { getLocale, t } from '@/i18n';
+import { t, dates } from '@/i18n';
 import type { HeartbeatFormValues } from './use-heartbeat-form-values';
 
 type Preview = { scheduledAt: number; deadline: number }[];
@@ -11,7 +11,7 @@ export function HeartbeatPreview({
 }) {
   if (preview.length === 0) return null;
   const format = (at: number) =>
-    new Intl.DateTimeFormat(getLocale(), {
+    dates().format(at, {
       timeZone: values.kind === 'interval' ? undefined : values.timezone,
       year: 'numeric',
       month: 'short',
@@ -19,7 +19,7 @@ export function HeartbeatPreview({
       hour: '2-digit',
       minute: '2-digit',
       timeZoneName: 'short',
-    }).format(at);
+    });
   return (
     <div>
       <p className="font-medium">{t('heartbeat.previewTitle')}</p>

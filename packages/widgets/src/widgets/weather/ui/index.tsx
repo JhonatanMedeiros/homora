@@ -27,7 +27,7 @@ export function WeatherContent({
   config: WeatherConfig;
   reading: WeatherReading;
 }) {
-  const { t, locale, wide } = useWidgetHost();
+  const { t, locale, dates, wide } = useWidgetHost();
 
   if (reading.status === 'unconfigured') {
     return <p className="text-sm text-muted-foreground">{t('weatherWidget.unconfigured')}</p>;
@@ -156,8 +156,8 @@ export function WeatherContent({
           }
         >
           {forecastDays.map((day) => {
-            const dayLabel = formatForecastDate(day.date, locale, Boolean(wide));
-            const fullDate = formatFullForecastDate(day.date, locale);
+            const dayLabel = formatForecastDate(day.date, dates, Boolean(wide));
+            const fullDate = formatFullForecastDate(day.date, dates);
             const dayCondition = t(`weatherWidget.condition.${day.condition}`);
             const maxText = formatShortTemp(day.tempMax, locale);
             const minText = formatShortTemp(day.tempMin, locale);

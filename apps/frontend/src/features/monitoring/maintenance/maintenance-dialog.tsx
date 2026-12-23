@@ -9,10 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@homora/ui/dialog';
-import { Field, FieldGroup, FieldLabel } from '@homora/ui/field';
+import { Field, FieldGroup, FieldLabel, FieldDescription } from '@homora/ui/field';
 import { Input } from '@homora/ui/input';
 import { Spinner } from '@homora/ui/spinner';
-import { t } from '@/i18n/index';
+import { dates, t } from '@/i18n/index';
 import { MaintenanceReview } from './maintenance-review';
 import { useMaintenanceForm } from './use-maintenance-form';
 
@@ -56,6 +56,7 @@ export function MaintenanceDialog({
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
               />
+              <FieldDescription>{t('maint.timesIn', { zone: dates().zone() })}</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="maintenance-end">{t('maint.finish')}</FieldLabel>

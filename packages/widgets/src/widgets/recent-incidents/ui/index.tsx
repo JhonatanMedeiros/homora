@@ -17,7 +17,7 @@ import {
 } from '../definition.js';
 
 export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig }) {
-  const { t, locale, incidentReading, openMonitor, wide } = useWidgetHost();
+  const { t, locale, dates, incidentReading, openMonitor, wide } = useWidgetHost();
   const reading = incidentReading ?? { status: 'error' as const };
   if (reading.status === 'loading')
     return (
@@ -36,7 +36,7 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
   // oxlint-disable-next-line react/purity -- durations are measured from the time of this render
   const now = Date.now();
   const items = recentIncidents(reading.data.items, config, now);
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const format = (at: number) => dates.format(at, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {reading.stale && (
@@ -49,8 +49,8 @@ export function RecentIncidentsView({ config }: { config: RecentIncidentsConfig 
       ) : (
         <ul className="flex flex-col gap-1">
           {items.map((item) => {
-            const start = format.format(item.startedAt);
-            const end = item.endedAt === null ? null : format.format(item.endedAt);
+            const start = format(item.startedAt);
+            const end = item.endedAt === null ? null : format(item.endedAt);
             const duration = incidentDuration((item.endedAt ?? now) - item.startedAt, locale);
             const spokenDuration = incidentDuration(
               (item.endedAt ?? now) - item.startedAt,

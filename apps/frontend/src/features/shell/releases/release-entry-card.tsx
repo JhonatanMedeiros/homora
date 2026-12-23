@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { Badge } from '@homora/ui/badge';
 import { releaseUrl } from '@/hooks/use-build-version';
-import { getLocale, t } from '@/i18n';
+import { t, dates } from '@/i18n';
 import { Notes } from './release-notes';
 import { compareVersions, type Release } from './release-feed';
 
@@ -37,9 +37,7 @@ export function ReleaseEntryCard({
         )}
         <time className="text-xs text-muted-foreground" dateTime={current.date}>
           {t('releases.updated', {
-            date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(
-              new Date(current.date),
-            ),
+            date: dates().format(new Date(current.date), { dateStyle: 'medium' }),
           })}
         </time>
       </div>

@@ -126,6 +126,7 @@ export const en = {
   'maint.notePlaceholder': 'Disk swap',
   'maint.save': 'Schedule window',
   'maint.saving': 'Scheduling…',
+  'maint.timesIn': 'Times in {zone}.',
   'maint.invalid': 'Choose an end after the start, between 1 minute and 30 days long.',
   'maint.scheduled': 'Maintenance scheduled.',
   'maint.cancelled': 'Maintenance cancelled.',

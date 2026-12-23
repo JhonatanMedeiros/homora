@@ -14,6 +14,20 @@ Em **Configurações → Aparência**, escolha o estilo **Clássico** ou **Linea
 
 Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; é o padrão) ou **Por horário**, com os horários em que o claro e o escuro começam. O horário usa o relógio e o fuso do navegador, acompanha o horário de verão e se atualiza quando o computador volta da suspensão. O botão de contraste troca manualmente: no modo Sistema, até o dispositivo mudar; no modo Por horário, até a próxima troca programada.
 
+## Data e hora
+
+**Configurações → Aparência → Data e hora** define como este navegador escreve as datas:
+
+- **Ordem da data:** **Automático** segue o idioma, ou escolha dia/mês/ano, mês/dia/ano ou ano-mês-dia. Os nomes dos
+  meses continuam no idioma da interface.
+- **Formato da hora:** automático, 12 ou 24 horas.
+- **Fuso horário:** o do navegador por padrão. O fuso escolhido vale para os horários, para o agrupamento do histórico
+  por dia e para os campos de data de manutenção e heartbeats.
+
+Widgets, regras de alerta e heartbeats com fuso próprio continuam com ele. Os campos de data nativos são desenhados
+pelo navegador, então a ordem deles não muda. O claro e escuro por horário, as agendas do modo TV e os apps de celular
+e relógio seguem o aparelho, e as notificações não mudam.
+
 ## Estúdio de temas
 
 ![O Estúdio de temas com a prévia ao vivo](../../screenshots/theme-studio.png)

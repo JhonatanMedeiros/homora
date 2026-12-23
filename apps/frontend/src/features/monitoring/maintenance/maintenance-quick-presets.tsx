@@ -1,3 +1,4 @@
+import { addDays, zonedTimeOn } from '@homora/utils';
 import { useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -6,29 +7,22 @@ import type { Service } from '@homora/shared';
 import { Button } from '@homora/ui/button';
 import { api } from '@/lib/api-client';
 import { invalidate } from '@/lib/server-state';
-import { t, type MessageKey } from '@/i18n/index';
+import { t, type MessageKey, dates } from '@/i18n/index';
 
 type PresetId = '30m' | 'tonight' | 'sunday';
 
 function computeRange(id: PresetId, now: number): { startsAt: number; endsAt: number } {
   if (id === '30m') return { startsAt: now, endsAt: now + 30 * 60_000 };
-  const date = new Date(now);
+  const { dayKey, parts, zone } = dates();
+  const today = dayKey(now);
   if (id === 'tonight') {
-    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 2, 0, 0, 0);
-    if (start.getTime() <= now) start.setDate(start.getDate() + 1);
-    return { startsAt: start.getTime(), endsAt: start.getTime() + 60 * 60_000 };
+    let startsAt = zonedTimeOn(today, 2, 0, zone());
+    if (startsAt <= now) startsAt = zonedTimeOn(addDays(today, 1), 2, 0, zone());
+    return { startsAt, endsAt: startsAt + 60 * 60_000 };
   }
-  const daysUntilSunday = (7 - date.getDay()) % 7 || 7;
-  const start = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate() + daysUntilSunday,
-    3,
-    0,
-    0,
-    0,
-  );
-  return { startsAt: start.getTime(), endsAt: start.getTime() + 2 * 60 * 60_000 };
+  const daysUntilSunday = (7 - parts(now).weekday) % 7 || 7;
+  const startsAt = zonedTimeOn(addDays(today, daysUntilSunday), 3, 0, zone());
+  return { startsAt, endsAt: startsAt + 2 * 60 * 60_000 };
 }
 
 const PRESETS: { id: PresetId; label: MessageKey }[] = [

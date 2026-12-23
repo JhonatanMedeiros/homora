@@ -76,17 +76,17 @@ and the validation status of each one are in the [integration reference](../inte
 
 ![A gallery of page widgets: News feed, Calendar, Weather, Domains, Runbook note, Countdown, Public IP, Quick links and Clock](../screenshots/widgets-gallery-local.png)
 
-| Widget                | What it does                                                      | Good to know                                 |
-| --------------------- | ----------------------------------------------------------------- | -------------------------------------------- |
-| **Clock**             | Time and date, 12 or 24 hours, optional seconds and any time zone | Also available in the top bar                |
-| **Calendar**          | The current month, with your choice of first weekday              | Runs on the device clock                     |
-| **Countdown**         | Time left until a named event                                     | Pick the event's time zone                   |
-| **Note**              | Short text with basic Markdown, up to 4,000 characters            | Good for runbooks and reminders              |
-| **Quick links**       | Up to 12 links to your own tools                                  | Only HTTP(S) links                           |
-| **Weather**           | Current conditions and a short forecast for a place you choose    | Asks a weather provider; see below           |
-| **RSS / Atom feed**   | Recent entries from an RSS or Atom feed                           | Fetched by the backend, never by the browser |
-| **Public IP**         | Your public IP address, masked by default                         | Asks an outside service, so you must opt in  |
-| **Domain expiration** | When your domain registrations expire                             | Registration expiry, not the TLS certificate |
+| Widget                | What it does                                                   | Good to know                                 |
+| --------------------- | -------------------------------------------------------------- | -------------------------------------------- |
+| **Clock**             | Time and date, optional seconds and its own time zone          | Also available in the top bar                |
+| **Calendar**          | The current month, with your choice of first weekday           | Runs on the device clock                     |
+| **Countdown**         | Time left until a named event                                  | Pick the event's time zone                   |
+| **Note**              | Short text with basic Markdown, up to 4,000 characters         | Good for runbooks and reminders              |
+| **Quick links**       | Up to 12 links to your own tools                               | Only HTTP(S) links                           |
+| **Weather**           | Current conditions and a short forecast for a place you choose | Asks a weather provider; see below           |
+| **RSS / Atom feed**   | Recent entries from an RSS or Atom feed                        | Fetched by the backend, never by the browser |
+| **Public IP**         | Your public IP address, masked by default                      | Asks an outside service, so you must opt in  |
+| **Domain expiration** | When your domain registrations expire                          | Registration expiry, not the TLS certificate |
 
 Weather, the news feed, the public IP and domain expiry contact outside services from the Homora backend. Read their
 notes in [Integrations and widgets](integrations-and-widgets.md) before enabling them.

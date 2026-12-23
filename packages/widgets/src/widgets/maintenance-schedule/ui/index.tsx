@@ -12,10 +12,6 @@ import {
 import { useMaintenanceReading, type MaintenanceReading } from './use-reading.js';
 import { Editor } from './editor.js';
 
-export function maintenanceFormatter(locale: string, timeZone?: string) {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone });
-}
-
 export function MaintenanceView({ config }: { config: MaintenanceConfig }) {
   const { monitoring } = useWidgetHost();
   return (
@@ -23,7 +19,7 @@ export function MaintenanceView({ config }: { config: MaintenanceConfig }) {
   );
 }
 export function MaintenanceContent({ reading }: { reading: MaintenanceReading }) {
-  const { t, locale, openMonitor } = useWidgetHost();
+  const { t, dates, openMonitor } = useWidgetHost();
   if (reading.status === 'loading')
     return (
       <div role="status" aria-label={t('maintenance.loading')}>
@@ -37,17 +33,17 @@ export function MaintenanceContent({ reading }: { reading: MaintenanceReading })
       </p>
     );
   const { data, stale } = reading;
-  const format = maintenanceFormatter(locale);
+  const format = (at: number) => dates.format(at, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {stale && (
         <p role="status" className="text-xs text-muted-foreground">
-          {t('maintenance.stale', { time: format.format(data.generatedAt) })}
+          {t('maintenance.stale', { time: format(data.generatedAt) })}
         </p>
       )}
       {data.items.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          {t('maintenance.timezone', { zone: format.resolvedOptions().timeZone })}
+          {t('maintenance.timezone', { zone: dates.zone() })}
         </p>
       )}
       {data.items.length === 0 ? (
@@ -62,8 +58,8 @@ export function MaintenanceContent({ reading }: { reading: MaintenanceReading })
             const state = t(
               item.startsAt <= data.generatedAt ? 'maintenance.ongoing' : 'maintenance.scheduled',
             );
-            const start = t('maintenance.start', { time: format.format(item.startsAt) });
-            const end = t('maintenance.end', { time: format.format(item.endsAt) });
+            const start = t('maintenance.start', { time: format(item.startsAt) });
+            const end = t('maintenance.end', { time: format(item.endsAt) });
             const action = t(
               item.isHeartbeat
                 ? 'maintenance.openHeartbeat'

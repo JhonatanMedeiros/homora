@@ -8,10 +8,10 @@ description: 'Theme Studio, light and dark modes, colors, backgrounds, custom CS
 
 ## Two kinds of settings
 
-| Kind                      | Where it is saved | What it covers                                                                                                  |
-| ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Per browser**           | The browser       | Light or dark mode, interface style, language, service layout, descriptions, uptime period, keyboard shortcuts. |
-| **Shared by all devices** | The Homora server | Accent, page background, surfaces, borders, corners, spacing, cards, background image and custom CSS.           |
+| Kind                      | Where it is saved | What it covers                                                                                                                 |
+| ------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Per browser**           | The browser       | Light or dark mode, interface style, language, date and time, service layout, descriptions, uptime period, keyboard shortcuts. |
+| **Shared by all devices** | The Homora server | Accent, page background, surfaces, borders, corners, spacing, cards, background image and custom CSS.                          |
 
 Open **Settings → Appearance** for both. The first card, **Theme and language**, is per browser; **Look for
 all devices** is shared.
@@ -29,6 +29,20 @@ all devices** is shared.
   Notifications use the language chosen for each channel.
 
 ![The dashboard in the light theme](../screenshots/dashboard-light.png)
+
+## Date and time
+
+**Settings → Appearance → Date and time** decides how this browser writes dates:
+
+- **Date order:** **Auto** follows the language, or choose day/month/year, month/day/year or year-month-day. Month
+  names stay in the interface language.
+- **Hour format:** Auto, 12 or 24 hours.
+- **Time zone:** the browser's own by default. The chosen zone applies to times, to the grouping of history by day and
+  to the maintenance and heartbeat date fields.
+
+Widgets, alert rules and heartbeats that have their own time zone keep it. The native date fields are drawn by the
+browser, so their order does not change. Scheduled light and dark, TV schedules and the phone and watch apps follow the
+device, and notifications are not affected.
 
 ## Theme Studio
 

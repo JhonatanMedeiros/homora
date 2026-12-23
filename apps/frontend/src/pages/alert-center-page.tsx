@@ -9,7 +9,7 @@ import {
   GroupHistory,
   FollowUpHistory,
 } from '@/features/monitoring/alerts/index';
-import { t } from '@/i18n';
+import { t, dates } from '@/i18n';
 import { IncidentHistory } from '@/features/monitoring/alerts/index';
 import { SilenceHistory } from '@/features/monitoring/alerts/index';
 import { RuleManagement } from '@/features/monitoring/alerts/index';
@@ -45,7 +45,7 @@ function HistoryView({ view }: { view: View }) {
 
 export function AlertCenterPage() {
   const [view, setView] = useState<View>('incidents');
-  const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timeZone = dates().zone();
   return (
     <section aria-label={t('alertCenter.title')} className="flex flex-col gap-6">
       <PageHeader
