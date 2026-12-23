@@ -51,6 +51,7 @@ export type PublicStatusAdmin = {
   title: string;
   description: string;
   preview: PublicStatus;
+  badges?: { id: number; name: string; slug: string }[];
 };
 
 const publicState = z.enum(['up', 'down', 'unknown']);
@@ -110,16 +111,25 @@ const publicStatusAdmin = shaped<PublicStatusAdmin>()(
     title: z.string(),
     description: z.string(),
     preview: publicStatusSchema,
+    badges: z.array(z.object({ id: z.number(), name: z.string(), slug: z.string() })).optional(),
   }),
 );
 
 export const publicStatus = {
-  /** The only anonymous API path, rate limited per client. */
+  /** Anonymous status endpoints are rate limited per client. */
   read: defineRoute({
     method: 'GET',
     path: '/api/public/status',
     access: 'public',
     response: publicStatusSchema,
+  }),
+  badge: defineRoute({
+    method: 'GET',
+    path: '/api/public/badge/:slug.svg',
+    access: 'public',
+    params: z.object({ slug: z.string().regex(/^[0-9a-f]{32}$/) }),
+    invalidParams: { status: 404, code: 'not-found' },
+    response: z.string(),
   }),
   admin: defineRoute({
     method: 'GET',

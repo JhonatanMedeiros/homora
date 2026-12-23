@@ -12,7 +12,7 @@ for each service and a minimal anonymous response.
 
 ## Decision
 
-The page is disabled by default. `GET /api/public/status` is the only anonymous
+The page is disabled by default. `GET /api/public/status` was the original anonymous
 API path: the authentication hook allows the exact path and GET only. It returns
 404 when disabled or when no services are public. `services.is_public` defaults
 to false; an administrator opts each service in.
@@ -54,3 +54,11 @@ privacy, authorization, auditing, rate limit and exact-path allowlist. The UI
 was not manually exercised in a browser, and a real Cloudflare Access hostname
 was not validated. The later title and description UI was also not browser
 reviewed.
+
+## Amendment: status badges
+
+`GET /api/public/badge/:slug.svg` is a second anonymous GET route. Each public monitor has an
+opaque random slug, independent of its internal ID. A badge contains only the monitor name and
+coarse state. Disabled pages, private monitors and unknown slugs return the same 404 body. The
+route uses the public status rate limit and 15-second cache; existing framing policies remain in
+force. Administrators can copy Markdown and HTML snippets from the public status settings.

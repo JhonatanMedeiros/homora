@@ -197,7 +197,7 @@ when its service is public and it has at least one public update.
 
 ### How it works
 
-- The page calls only `GET /api/public/status`, the one anonymous API path, limited to 60 requests per minute per client
+- The page calls only `GET /api/public/status`, one anonymous API path, limited to 60 requests per minute per client
   and cached for 15 seconds.
 - With the page disabled or no public service, it answers `404 not-found`.
 - Imports and agent proposals never make a service public.
@@ -214,3 +214,11 @@ preview of exactly what visitors will see. Changes are recorded in the activity 
 - Behind Cloudflare Access or a similar gateway, `/status` and `/api/public/status` need a separate hostname or a bypass
   policy, or visitors are still asked to sign in.
 - Exposing the page to the internet is your decision: review what is marked public first.
+
+### Status badges
+
+For each public monitor, the public status settings offer Markdown and HTML snippets for a small
+badge showing its name and current state. The badge is available only while the page is enabled and
+the monitor is public. Its address uses a random identifier; anyone with the address can see the
+badge. Responses may be cached for 15 seconds. Your gateway must also permit
+`/api/public/badge/<slug>.svg` for visitors to see badges.

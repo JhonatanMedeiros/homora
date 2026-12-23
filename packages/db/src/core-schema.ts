@@ -60,6 +60,7 @@ export const monitors = sqliteTable('monitors', {
   checkInsecure: integer('check_insecure', { mode: 'boolean' }).notNull().default(false),
   // Opt-in to the read-only public status page. Never set by imports or agent proposals.
   isPublic: integer('is_public', { mode: 'boolean' }).notNull().default(false),
+  publicSlug: text('public_slug').unique(),
   // A probe Homora checks itself, used to tell a local outage from Homora being offline
   // (ADR 0059). Never set by imports or agent proposals. Cards and agent-fed probes stay false.
   connectivityReference: integer('connectivity_reference', { mode: 'boolean' })

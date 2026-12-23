@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { INCIDENT_PHASES, PUBLIC_INCIDENT_UPDATES_MAX, type IncidentPhase } from '@homora/shared';
@@ -54,8 +55,11 @@ const idRow = z.object({ id: z.number() }).strict();
 /** The one place `monitors.is_public` is written: the UI route and approved proposals both use it. */
 export function setMonitorPublic(sqlite: DatabaseSync, id: number, isPublic: boolean) {
   return (
-    sqlite.prepare('UPDATE monitors SET is_public=? WHERE id=?').run(isPublic ? 1 : 0, id).changes >
-    0
+    sqlite
+      .prepare(
+        'UPDATE monitors SET is_public=?, public_slug=CASE WHEN ?=1 THEN COALESCE(public_slug, ?) ELSE public_slug END WHERE id=?',
+      )
+      .run(isPublic ? 1 : 0, isPublic ? 1 : 0, randomBytes(16).toString('hex'), id).changes > 0
   );
 }
 
@@ -94,6 +98,10 @@ export function createPublicStatus(
       )
       .run(key, value);
   let cache: { at: number; version: number; body: ReturnType<typeof build> } | null = null;
+  const badgeCache = new Map<
+    string,
+    { at: number; version: number; body: { name: string; status: PublicState } }
+  >();
   // An approved proposal changes visibility without this instance: its version bump drops the cache.
   const configVersion = () =>
     versionRow
@@ -226,11 +234,55 @@ export function createPublicStatus(
 
   return {
     settings,
+    badges() {
+      return z
+        .array(z.object({ id: z.number(), name: z.string(), slug: z.string() }).strict())
+        .parse(
+          sqlite
+            .prepare(
+              'SELECT id,name,public_slug AS slug FROM monitors WHERE is_public=1 AND public_slug IS NOT NULL ORDER BY name,id',
+            )
+            .all(),
+        );
+    },
+    badge(slug: string, now = Date.now()) {
+      if (!settings().enabled) return null;
+      const record = z
+        .object({ id: z.number() })
+        .strict()
+        .optional()
+        .parse(
+          sqlite.prepare('SELECT id FROM monitors WHERE is_public=1 AND public_slug=?').get(slug),
+        );
+      if (!record) return null;
+      const version = configVersion();
+      const cached = badgeCache.get(slug);
+      if (cached && cached.version === version && now >= cached.at && now - cached.at <= CACHE_MS)
+        return cached.body;
+      const row = monitors
+        .list({ audience: 'public', now })
+        .monitors.find((item) => item.id === record.id);
+      if (!row) return null;
+      const blind = row.state.reason.startsWith('heartbeat-')
+        ? null
+        : measurement?.currentFor
+          ? (measurement.currentFor(row.id)?.startedAt ?? null)
+          : (measurement?.current()?.startedAt ?? null);
+      const body = {
+        name: row.name,
+        status:
+          blind === null ? stateOf(row.state.status, row.state.stale) : ('unknown' as PublicState),
+      };
+      badgeCache.set(slug, { at: now, version, body });
+      return body;
+    },
     /** Drops the cached page after an incident update, so visitors see it at the next request. */
     invalidate() {
+      badgeCache.clear();
       cache = null;
     },
     setEnabled(enabled: boolean) {
+      badgeCache.clear();
       setSetting(ENABLED_KEY, enabled ? 'true' : 'false');
       cache = null;
     },
@@ -252,6 +304,7 @@ export function createPublicStatus(
     },
     setServicePublic(id: number, isPublic: boolean) {
       const changed = setMonitorPublic(sqlite, id, isPublic);
+      badgeCache.clear();
       cache = null;
       return changed;
     },

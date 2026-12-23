@@ -872,16 +872,18 @@ it('adds the connectivity reference flag without changing monitors, settings or 
       INSERT INTO service_observation_history(service_id,signature,observed_at,observation)
         VALUES (102,'sig',1,'{"status":"unavailable"}');
       ${UNDO_CONNECTIVITY}
+      DROP INDEX monitors_public_slug_unique;
+      ALTER TABLE monitors DROP COLUMN public_slug;
       DROP TABLE inventory_stoppages;
       DELETE FROM __drizzle_migrations WHERE id IN (
-        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2
+        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3
       );
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
       expect(
         db
           .prepare(
@@ -977,3 +979,40 @@ function assertHeartbeatLinkDeletion(sqlite: ReturnType<typeof getSqliteHandle>)
     service_id: null,
   });
 }
+
+it('upgrades public monitors with opaque slugs while preserving data', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'homora-badge-upgrade-'));
+  const path = join(directory, 'db.sqlite');
+  try {
+    const first = createDatabase(path);
+    const sqlite = getSqliteHandle(first.db);
+    sqlite.exec(`INSERT INTO monitors(id,name,is_public) VALUES (1,'Shared',1),(2,'Private',0);
+      DROP INDEX monitors_public_slug_unique;
+      ALTER TABLE monitors DROP COLUMN public_slug;
+      DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);`);
+    first.close();
+    const upgraded = createDatabase(path);
+    try {
+      const db = getSqliteHandle(upgraded.db);
+      const rows = db
+        .prepare('SELECT id,name,is_public,public_slug FROM monitors ORDER BY id')
+        .all();
+      expect(rows[0]).toMatchObject({
+        id: 1,
+        name: 'Shared',
+        is_public: 1,
+        public_slug: expect.stringMatching(/^[0-9a-f]{32}$/),
+      });
+      expect(rows[1]).toEqual({ id: 2, name: 'Private', is_public: 0, public_slug: null });
+      expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+      expect(upgraded.migrations.appliedNow).toBe(1);
+    } finally {
+      upgraded.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

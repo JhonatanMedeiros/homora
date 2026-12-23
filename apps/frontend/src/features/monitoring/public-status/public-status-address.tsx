@@ -49,3 +49,5 @@ export function PublicStatusAddress({
     </div>
   );
 }
+
+export { PublicStatusBadges } from './public-status-badges';

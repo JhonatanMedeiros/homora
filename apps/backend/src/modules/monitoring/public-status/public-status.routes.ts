@@ -8,9 +8,30 @@ import type { createPublicStatus } from './public-status.js';
 
 type Auth = ReturnType<typeof createAuth>;
 type PublicStatus = ReturnType<typeof createPublicStatus>;
-/** The only anonymous API path. Matched exactly: never a prefix. */
+/**
+ * The anonymous API paths are this one and the badge route (`/api/public/badge/:slug.svg`). Each is
+ * declared on its contract and matched exactly: never a prefix.
+ */
 export const PUBLIC_STATUS_PATH = '/api/public/status';
 export const PUBLIC_RATE_LIMIT = { max: 60, timeWindow: '1 minute' } as const;
+
+const escapeXml = (value: string) =>
+  Array.from(value)
+    .filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return (
+        code === 9 ||
+        code === 10 ||
+        code === 13 ||
+        (code >= 32 && (code < 0xd800 || code > 0xdfff) && code !== 0xfffe && code !== 0xffff)
+      );
+    })
+    .join('')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
 
 export function registerPublicStatusRoutes(
   app: FastifyInstance,
@@ -32,6 +53,19 @@ export function registerPublicStatusRoutes(
         return reply.code(429).header('Retry-After', '60').send(errorBody('too-many-requests'));
       return sendSanitizedError(error, request, reply);
     });
+    registerRoute(scope, routes.badge, ({ params, reply }) => {
+      const badge = publicStatus.badge(params.slug);
+      if (!badge) return reply.code(404).send(errorBody('not-found'));
+      const name = escapeXml(badge.name);
+      const status = escapeXml(badge.status);
+      const width = Math.max(40, Math.min(500, badge.name.length * 7 + 14));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width + 70}" height="20" role="img" aria-label="${name}: ${status}"><rect width="${width}" height="20" fill="#555"/><rect x="${width}" width="70" height="20" fill="#444"/><g fill="#fff" font-family="Verdana,sans-serif" font-size="11" text-anchor="middle"><text x="${width / 2}" y="14">${name}</text><text x="${width + 35}" y="14">${status}</text></g></svg>`;
+      return reply
+        .header('Cache-Control', 'public, max-age=15')
+        .header('X-Content-Type-Options', 'nosniff')
+        .type('image/svg+xml')
+        .send(svg);
+    });
     registerRoute(scope, routes.read, ({ reply }) => {
       const body = publicStatus.snapshot();
       // Off or nothing shared: indistinguishable from a route that does not exist.
@@ -44,7 +78,11 @@ export function registerPublicStatusRoutes(
     const session = await auth.session(headers);
     return session ? `user:${session.userId}` : 'user:unknown';
   };
-  const admin = () => ({ ...publicStatus.settings(), preview: publicStatus.preview() });
+  const admin = () => ({
+    ...publicStatus.settings(),
+    preview: publicStatus.preview(),
+    badges: publicStatus.badges(),
+  });
 
   registerRoute(app, routes.admin, () => admin());
   registerRoute(app, routes.setAdmin, async ({ body, request }) => {

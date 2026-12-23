@@ -8,6 +8,7 @@ const admin = (enabled: boolean) => ({
   enabled,
   title: 'Lab',
   description: '',
+  badges: [{ id: 1, name: 'Jellyfin', slug: '0123456789abcdef0123456789abcdef' }],
   preview: {
     title: 'Lab',
     description: '',
@@ -74,4 +75,21 @@ it('warns that the page is closed while it is off, and saves title and descripti
     title: 'Lab',
     description: 'Home services',
   });
+});
+
+it('copies Markdown and HTML badge snippets', async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(admin(true)))),
+  );
+  render(<PublicStatusSettings />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy Markdown' }));
+  const url = `${window.location.origin}/api/public/badge/0123456789abcdef0123456789abcdef.svg`;
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(`![Jellyfin](${url})`));
+  fireEvent.click(screen.getByRole('button', { name: 'Copy HTML' }));
+  await waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(`<img src="${url}" alt="Jellyfin" />`),
+  );
 });

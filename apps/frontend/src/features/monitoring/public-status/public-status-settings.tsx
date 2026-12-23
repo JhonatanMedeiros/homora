@@ -3,7 +3,7 @@ import { Alert, AlertDescription } from '@homora/ui/alert';
 import { Badge } from '@homora/ui/badge';
 import { Switch } from '@homora/ui/switch';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';
-import { PublicStatusAddress } from './public-status-address';
+import { PublicStatusAddress, PublicStatusBadges } from './public-status-address';
 import { PublicStatusContentForm } from './public-status-content-form';
 import { PublicStatusView } from './public-status-view';
 import { t } from '@/i18n';
@@ -78,6 +78,11 @@ export function PublicStatusSettings() {
           <p className="text-sm text-muted-foreground">{t('settings.public.sharedHint')}</p>
         </div>
       </SettingsGroup>
+
+      <PublicStatusBadges
+        badges={admin.badges ?? []}
+        onCopyFailed={() => setMessage({ kind: 'error', text: t('settings.public.copyFailed') })}
+      />
 
       <Alert>
         <AlertDescription>{t('settings.public.notice')}</AlertDescription>

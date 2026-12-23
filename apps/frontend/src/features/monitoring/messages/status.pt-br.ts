@@ -45,6 +45,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Somente o nome, o grupo e o estado no ar/fora do ar ficam visíveis para quem tiver o link. A página também precisa estar ativada em Configurações.',
   'error.savePublic':
     'O serviço foi salvo, mas não foi possível alterar a visibilidade pública dele.',
+  'settings.public.badges': 'Indicadores de status',
+  'settings.public.copySnippet': 'Copiar',
   'settings.public.title': 'Página pública de status',
   'settings.public.hint':
     'Uma página somente leitura em /status que mostra se os serviços escolhidos estão no ar. Fica fechada até você ativar e marcar cada serviço.',
