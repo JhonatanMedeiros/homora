@@ -112,7 +112,7 @@ loopback addresses such as `127.0.0.1` are always blocked.
 ### Monitoring changes
 
 In **Activity**, select **Show monitoring changes** to inspect recorded incident starts
-and recoveries over the last 24 hours or 7 days. Times use your browser's time zone. Service links
+and recoveries over the last 24 hours or 7 days. Times use the time zone chosen in [Date and time](appearance.md#date-and-time). Service links
 open service details; select a probe incident to inspect its recorded start and end. The list shows at most 100 events
 and indicates when it is truncated. The view shows when it was updated, offers a refresh button and warns when its result is
 more than two minutes old (the warning is checked every 30 seconds). Incident records do not establish

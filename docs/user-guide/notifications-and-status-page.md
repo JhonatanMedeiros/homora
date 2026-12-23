@@ -111,7 +111,7 @@ Pass the unmodified body as a `Buffer` and the two header values as strings. Kee
 
 Open **Alert center** from the navigation to review delivery history and individual attempts, routing decisions,
 related notification groups, and scheduled reminders or escalations. Use the page controls to move through older
-records. The displayed time zone follows your browser. An accepted delivery means the provider accepted the request;
+records. The displayed time zone follows [Date and time](appearance.md#date-and-time). An accepted delivery means the provider accepted the request;
 it does not prove the final recipient received it. An unknown outcome means Homora cannot establish whether that
 attempt reached the provider. Grouping reflects shared selection and timing, not a demonstrated cause.
 

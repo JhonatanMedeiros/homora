@@ -396,5 +396,5 @@ investigation: nothing was measured.
 The timeline shows the recorded incident, up to 100 retained checks and up to 20 overlapping
 incidents; it marks truncated or invalid records and unknown coverage. Overlap is a hypothesis,
 not proof of a shared cause. Check history is retained for 30 days; historical dependencies and
-the root cause may be unknown. Times use your browser's time zone. The view is deterministic,
+the root cause may be unknown. Times follow [Date and time](appearance.md#date-and-time). The view is deterministic,
 requires no model, starts no checks and makes no external changes.
