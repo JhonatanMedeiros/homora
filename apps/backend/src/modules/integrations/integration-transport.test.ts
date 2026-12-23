@@ -7,7 +7,7 @@ const credentials = { secret: 'private-app-password' };
 const profile = {
   loginPath: '/api/auth',
   body: { password: { source: 'secret' } },
-  tokenPath: ['session', 'sid'],
+  tokenFrom: { type: 'body', path: ['session', 'sid'] },
   validPath: ['session', 'valid'],
   validityPath: ['session', 'validity'],
   tokenFormat: 'base64',
@@ -156,7 +156,7 @@ describe('integration session transport', () => {
     const otherProfile = {
       loginPath: '/v1/login',
       body: { identity: { source: 'config', key: 'username' }, password: { source: 'secret' } },
-      tokenPath: ['access_token'],
+      tokenFrom: { type: 'body', path: ['access_token'] },
       defaultValiditySeconds: 60,
       tokenFormat: 'printable',
       sendAs: { type: 'bearer' },
@@ -188,7 +188,10 @@ describe('integration session transport', () => {
   });
   it('rejects unsafe profile paths and missing credential fields before any network request', async () => {
     const send = vi.spyOn(network, 'getAuthorizedResponse');
-    const unsafe = { ...profile, tokenPath: ['constructor', 'name'] };
+    const unsafe = {
+      ...profile,
+      tokenFrom: { type: 'body' as const, path: ['constructor', 'name'] },
+    };
     await expect(
       createIntegrationTransport(data, credentials, 'error', undefined, unsafe)(request),
     ).rejects.toThrow('authentication unavailable');
@@ -219,7 +222,10 @@ describe('integration session transport', () => {
       status: 200,
       body: '{"session":{"valid":true,"validity":300}}',
     });
-    const inherited = { ...profile, tokenPath: ['session', 'toString'] };
+    const inherited = {
+      ...profile,
+      tokenFrom: { type: 'body' as const, path: ['session', 'toString'] },
+    };
     await expect(
       createIntegrationTransport(data, credentials, 'error', undefined, inherited)(request),
     ).rejects.toThrow('authentication failed');
@@ -240,7 +246,7 @@ describe('integration session transport with a fixed query and a response code',
       client_id: { source: 'tokenId' },
       client_secret: { source: 'secret' },
     },
-    tokenPath: ['result', 'accessToken'],
+    tokenFrom: { type: 'body', path: ['result', 'accessToken'] },
     validityPath: ['result', 'expiresIn'],
     successCode: { path: ['errorCode'], value: 0 },
     tokenFormat: 'printable',
@@ -407,5 +413,92 @@ describe('integration session transport with a fixed query and a response code',
     await createIntegrationTransport(data, credentials, 'error', undefined, profile)(request);
     expect(send.mock.calls[0]?.[0]).toBe(`${data.url}/api/auth`);
     expect(send.mock.calls[1]?.[2]?.headers).toEqual({ 'x-ftl-sid': 'session123' });
+  });
+});
+
+const loggedIn = (value: string, lifetimeSeconds?: number) => ({
+  status: 200,
+  body: '',
+  cookie: { value, ...(lifetimeSeconds === undefined ? {} : { lifetimeSeconds }) },
+});
+
+describe('integration session transport with a cookie', () => {
+  const cookieData = { ...data, cookie: '' };
+  const cookieProfile = {
+    loginPath: '/api/login',
+    body: { password: { source: 'secret' } },
+    tokenFrom: { type: 'cookie', name: { configKey: 'cookie', fallback: 'session_token' } },
+    tokenFormat: 'printable',
+    sendAs: { type: 'bearer' },
+    defaultValiditySeconds: 600,
+    refreshOnSuccess: false,
+  } as const;
+  const make = (candidate: unknown = cookieProfile, config: typeof cookieData = cookieData) =>
+    createIntegrationTransport(
+      config,
+      credentials,
+      'error',
+      undefined,
+      candidate as typeof cookieProfile,
+    );
+
+  it('captures the named cookie from an empty response and sends it as Bearer', async () => {
+    const send = vi
+      .spyOn(network, 'getAuthorizedResponse')
+      .mockResolvedValueOnce(loggedIn('jwt-1', 300))
+      .mockResolvedValue(summary);
+    await make()(request);
+    expect(send.mock.calls[0]?.[2]).toMatchObject({ captureCookie: 'session_token' });
+    expect(send.mock.calls[1]?.[2]?.headers).toEqual({ authorization: 'Bearer jwt-1' });
+    expect(send.mock.calls[1]?.[2]?.sessionCookie).toBeUndefined();
+  });
+
+  it('can send it back as a cookie, under the configured name', async () => {
+    const send = vi
+      .spyOn(network, 'getAuthorizedResponse')
+      .mockResolvedValueOnce(loggedIn('jwt-1'))
+      .mockResolvedValue(summary);
+    await make(
+      { ...cookieProfile, sendAs: { type: 'cookie' } },
+      { ...cookieData, cookie: 'renamed' },
+    )(request);
+    expect(send.mock.calls[0]?.[2]).toMatchObject({ captureCookie: 'renamed' });
+    expect(send.mock.calls[1]?.[2]?.sessionCookie).toEqual({ name: 'renamed', value: 'jwt-1' });
+    expect(send.mock.calls[1]?.[2]?.headers).toEqual({});
+  });
+
+  it('logs in again when the cookie lifetime ends', async () => {
+    const send = vi
+      .spyOn(network, 'getAuthorizedResponse')
+      .mockResolvedValueOnce(loggedIn('jwt-1', 100))
+      .mockResolvedValueOnce(summary)
+      .mockResolvedValueOnce(loggedIn('jwt-2', 100))
+      .mockResolvedValue(summary);
+    const transport = make();
+    await transport(request);
+    vi.advanceTimersByTime(96_000);
+    await transport(request);
+    expect(send.mock.calls[3]?.[2]?.headers).toEqual({ authorization: 'Bearer jwt-2' });
+  });
+
+  it.each([
+    ['no cookie', { status: 200, body: '' }],
+    ['an expired cookie', loggedIn('jwt-1', 0)],
+    ['a rejected login', { status: 401, body: '' }],
+  ])('fails generically with %s', async (_label, response) => {
+    vi.spyOn(network, 'getAuthorizedResponse').mockResolvedValue(response);
+    await expect(make()(request)).rejects.toThrow('Integration authentication failed.');
+  });
+
+  it('refuses unusable cookie profiles before any request', async () => {
+    const send = vi.spyOn(network, 'getAuthorizedResponse');
+    const profiles = [
+      [{ ...cookieProfile, tokenFrom: { type: 'cookie', name: 'a;b' } }, cookieData],
+      [cookieProfile, { ...cookieData, cookie: 'a b' }],
+      [{ ...profile, sendAs: { type: 'cookie' } }, cookieData],
+    ] as const;
+    for (const [candidate, config] of profiles)
+      await expect(make(candidate, config)(request)).rejects.toThrow('authentication unavailable');
+    expect(send).not.toHaveBeenCalled();
   });
 });

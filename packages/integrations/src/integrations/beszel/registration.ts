@@ -28,7 +28,7 @@ export function createBeszelRegistration(inputError: InputErrorFactory) {
         identity: { source: 'config', key: 'identity' },
         password: { source: 'secret' },
       },
-      tokenPath: ['token'],
+      tokenFrom: { type: 'body', path: ['token'] },
       tokenFormat: 'printable',
       sendAs: { type: 'bearer' },
       defaultValiditySeconds: 3600,

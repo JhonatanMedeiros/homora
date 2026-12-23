@@ -42,6 +42,7 @@ const CATEGORY_OF: Partial<Record<Kind, Exclude<Category, 'all'>>> = {
   'speedtest-tracker': 'monitoring',
   'home-assistant': 'media',
   jellyfin: 'media',
+  frigate: 'monitoring',
 };
 
 const fold = (value: string) =>

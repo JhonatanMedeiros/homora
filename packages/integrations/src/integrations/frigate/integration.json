@@ -1,0 +1,8 @@
+{
+  "type": "frigate",
+  "order": 160,
+  "definition": "frigateDefinition",
+  "backend": "createFrigateRegistration",
+  "frontend": "createFrigatePresentation",
+  "translations": true
+}

@@ -309,3 +309,90 @@ it('does not expose Retry-After for other statuses and still rejects extra reque
     }),
   ).rejects.toThrow('headers');
 });
+
+const exchange = async (
+  setCookie: string[] | undefined,
+  options: Parameters<typeof getAuthorizedResponse>[2],
+  statusCode = 200,
+) => {
+  vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
+    url: new URL('https://service.test/'),
+    address: { address: '10.0.0.4', family: 4 },
+  });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), {
+    statusCode,
+    headers: { 'set-cookie': setCookie },
+    destroy: vi.fn<() => void>(),
+  });
+  const spy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
+    queueMicrotask(() => {
+      (args[2] as (response: typeof res) => void)(res);
+      res.emit('end');
+      req.emit('close');
+    });
+    return req as unknown as ReturnType<typeof https.get>;
+  });
+  const response = await getAuthorizedResponse(
+    'https://service.test/',
+    { origins: ['https://service.test'], allowPrivate: true },
+    options,
+  );
+  return { response, sent: spy.mock.calls[0]?.[1] as { headers: Record<string, string> } };
+};
+
+it.each([
+  [['sid=abc; Path=/; HttpOnly'], { value: 'abc' }],
+  [['other=1', 'sid="abc"; Max-Age=60'], { value: 'abc', lifetimeSeconds: 60 }],
+  [['sid=abc; max-age=0'], { value: 'abc', lifetimeSeconds: 0 }],
+  [['sid=abc', 'sid=def'], undefined],
+  [['sid='], undefined],
+  [['sid=a b'], undefined],
+  [['SID=abc'], undefined],
+  [undefined, undefined],
+])('returns only the requested, well-formed cookie from %j', async (lines, expected) => {
+  const { response } = await exchange(lines, { captureCookie: 'sid' });
+  expect(response.cookie).toEqual(expected);
+});
+
+it('reads Expires when there is no Max-Age', async () => {
+  const expires = new Date(Date.now() + 120_000).toUTCString();
+  const { response } = await exchange([`sid=abc; Expires=${expires}`], { captureCookie: 'sid' });
+  expect(response.cookie?.lifetimeSeconds).toBeGreaterThan(110);
+  expect(response.cookie?.lifetimeSeconds).toBeLessThanOrEqual(120);
+});
+
+it('hides cookies that were not asked for or came with a failed status', async () => {
+  expect((await exchange(['sid=abc'], {})).response).not.toHaveProperty('cookie');
+  vi.restoreAllMocks();
+  const failed = await exchange(['sid=abc'], { captureCookie: 'sid' }, 401);
+  expect(failed.response).not.toHaveProperty('cookie');
+});
+
+it('sends a session cookie, but not a caller-supplied cookie header', async () => {
+  const { sent } = await exchange(undefined, { sessionCookie: { name: 'sid', value: 'abc' } });
+  expect(sent.headers).toEqual({ cookie: 'sid=abc' });
+  await expect(exchange(undefined, { headers: { cookie: 'sid=abc' } })).rejects.toThrow(
+    'Invalid integration headers.',
+  );
+  await expect(
+    exchange(undefined, { sessionCookie: { name: 'sid', value: 'a;b' } }),
+  ).rejects.toThrow('Invalid integration headers.');
+});
+
+it.each([{ sessionCookie: { name: 'sid', value: 'abc' } }, { captureCookie: 'sid' }])(
+  'requires HTTPS for %j',
+  async (options) => {
+    vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
+      url: new URL('http://service.test/'),
+      address: { address: '10.0.0.4', family: 4 },
+    });
+    await expect(
+      getAuthorizedResponse(
+        'http://service.test/',
+        { origins: ['http://service.test'], allowPrivate: true },
+        options,
+      ),
+    ).rejects.toThrow('Credentials require an HTTPS connection.');
+  },
+);

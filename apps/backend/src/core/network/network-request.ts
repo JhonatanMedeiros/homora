@@ -4,5 +4,6 @@ export {
   type RequestOptions,
   getAuthorizedJson,
   getAuthorizedResponse,
+  isCookieName,
   parseRetryAfter,
 } from '@homora/checks';

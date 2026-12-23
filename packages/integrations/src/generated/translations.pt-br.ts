@@ -10,6 +10,7 @@ import { ptBR as pt6 } from '../integrations/pi-hole/messages.pt-br.js';
 import { ptBR as pt7 } from '../integrations/healthchecks/messages.pt-br.js';
 import { ptBR as pt8 } from '../integrations/omada/messages.pt-br.js';
 import { ptBR as pt9 } from '../integrations/beszel/messages.pt-br.js';
+import { ptBR as pt10 } from '../integrations/frigate/messages.pt-br.js';
 export const integrationPortuguese: Record<keyof typeof integrationEnglish, string> = {
   ...pt0,
   ...pt1,
@@ -21,4 +22,5 @@ export const integrationPortuguese: Record<keyof typeof integrationEnglish, stri
   ...pt7,
   ...pt8,
   ...pt9,
+  ...pt10,
 };

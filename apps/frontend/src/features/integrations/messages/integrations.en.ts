@@ -8,6 +8,7 @@ export const en = {
   'catalog.entity-state': 'Device and entity state',
   'catalog.status-page': 'Service status',
   'catalog.dns-status': 'DNS status',
+  'catalog.camera-status': 'Camera status',
   'catalog.speedtest-results': 'Internet speed results',
   'catalog.container-environments': 'Container environments',
   'catalog.network-peers': 'VPN peers',

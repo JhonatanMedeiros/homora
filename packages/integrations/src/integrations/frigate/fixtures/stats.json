@@ -1,0 +1,29 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://docs.frigate.video/integrations/api/",
+    "note": "Hand-written from the Frigate v0.18.4 source (frigate/stats/util.py, frigate/api/app.py, frigate/api/event.py), read 2026-12-23. Not a recording of a live instance; names and numbers are placeholders."
+  },
+  "body": {
+    "cameras": {
+      "front": {
+        "camera_fps": 10.1,
+        "connection_quality": "excellent",
+        "reconnects_last_hour": 0,
+        "stalls_last_hour": 1
+      },
+      "garage": {
+        "camera_fps": 0,
+        "connection_quality": "unusable",
+        "reconnects_last_hour": 12,
+        "stalls_last_hour": 3
+      },
+      "attic": {
+        "camera_fps": 0,
+        "connection_quality": "unusable",
+        "reconnects_last_hour": 0,
+        "stalls_last_hour": 0
+      }
+    }
+  }
+}

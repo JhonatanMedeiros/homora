@@ -1,0 +1,17 @@
+export const ptBR = {
+  'frigate.username': 'Usuário',
+  'frigate.password': 'Senha',
+  'frigate.cookieName': 'Nome do cookie de sessão',
+  'frigate.camerasOnline': 'Câmeras no ar',
+  'frigate.events': 'Eventos (24 h)',
+  'frigate.online': 'No ar',
+  'frigate.offline': 'Fora do ar',
+  'frigate.disabled': 'Desabilitada',
+  'frigate.unknown': 'Desconhecido',
+  'frigate.quality.excellent': 'Excelente',
+  'frigate.quality.fair': 'Regular',
+  'frigate.quality.poor': 'Ruim',
+  'frigate.quality.unusable': 'Inutilizável',
+  'frigate.reconnects': 'Reconexões (1 h)',
+  'frigate.stalls': 'Paradas (1 h)',
+} as const;

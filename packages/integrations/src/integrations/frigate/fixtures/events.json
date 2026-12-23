@@ -1,0 +1,33 @@
+{
+  "source": {
+    "kind": "hand-written",
+    "docs": "https://docs.frigate.video/integrations/api/",
+    "note": "Hand-written from the Frigate v0.18.4 source (frigate/stats/util.py, frigate/api/app.py, frigate/api/event.py), read 2026-12-23. Not a recording of a live instance; names and numbers are placeholders."
+  },
+  "body": [
+    {
+      "id": "event-1",
+      "camera": "front",
+      "label": "person",
+      "start_time": 1780315100.5,
+      "has_clip": true,
+      "has_snapshot": true
+    },
+    {
+      "id": "event-2",
+      "camera": "front",
+      "label": "car",
+      "start_time": 1780315000.25,
+      "has_clip": false,
+      "has_snapshot": true
+    },
+    {
+      "id": "event-3",
+      "camera": "garage",
+      "label": "person",
+      "start_time": 1780314000.75,
+      "has_clip": true,
+      "has_snapshot": false
+    }
+  ]
+}

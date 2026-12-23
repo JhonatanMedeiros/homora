@@ -21,7 +21,14 @@ export type SessionAuthProfile = {
   body: Readonly<
     Record<string, { source: 'secret' | 'tokenId' } | { source: 'config'; key: string }>
   >;
-  tokenPath: readonly string[];
+  /** Where the session token is: a JSON body path, or one named cookie (ADR 0071). */
+  tokenFrom:
+    | { type: 'body'; path: readonly string[] }
+    | {
+        type: 'cookie';
+        /** Fixed, or read from a public connection field with a default. */
+        name: string | { configKey: string; fallback: string };
+      };
   validityPath?: readonly string[];
   validPath?: readonly string[];
   /** The login response must hold exactly this integer at the path (for example `errorCode: 0`). */
@@ -33,7 +40,9 @@ export type SessionAuthProfile = {
     | { type: 'header'; name: 'x-ftl-sid' | 'x-api-key' }
     | { type: 'bearer' }
     /** `Authorization: <scheme>=<token>`; the scheme is one of a closed, enumerated set. */
-    | { type: 'authorization'; scheme: 'access-token' };
+    | { type: 'authorization'; scheme: 'access-token' }
+    /** Back as `Cookie`, under the captured name; only with a cookie `tokenFrom`. */
+    | { type: 'cookie' };
   refreshOnSuccess: boolean;
 };
 export type IntegrationTransport = (request: {

@@ -9,6 +9,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'catalog.entity-state': 'Estado de dispositivos e entidades',
   'catalog.status-page': 'Estado dos serviços',
   'catalog.dns-status': 'Estado do DNS',
+  'catalog.camera-status': 'Estado das câmeras',
   'catalog.speedtest-results': 'Resultados de velocidade da internet',
   'catalog.container-environments': 'Ambientes de contêineres',
   'catalog.network-peers': 'Dispositivos da VPN',

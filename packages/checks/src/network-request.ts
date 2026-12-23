@@ -24,13 +24,59 @@ export type RequestOptions = {
   jsonBody?: string;
   /** The request body contains credentials and must never travel over HTTP. */
   sensitiveBody?: boolean;
+  /** Name of the one cookie to return from a 2xx response; every other cookie stays hidden. */
+  captureCookie?: string;
+  /** Session credential sent as `Cookie`, kept out of the caller-supplied headers (ADR 0071). */
+  sessionCookie?: { name: string; value: string };
+};
+export type CapturedCookie = {
+  value: string;
+  /** From `Max-Age`, else `Expires`; zero or negative when already expired. */
+  lifetimeSeconds?: number;
 };
 export type AuthorizedResponse = {
   status: number;
   body: string;
   /** Seconds from a valid `Retry-After` header of a 429 response, clamped to 1..3600. */
   retryAfterSeconds?: number;
+  cookie?: CapturedCookie;
 };
+
+/** RFC 6265 token and cookie-octet, bounded so `name=value` fits one header. */
+const COOKIE_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,64}$/;
+const COOKIE_VALUE = /^[\u0021\u0023-\u002B\u002D-\u003A\u003C-\u005B\u005D-\u007E]{1,4000}$/;
+
+export const isCookieName = (name: unknown): name is string =>
+  typeof name === 'string' && COOKIE_NAME.test(name);
+
+/** Fails closed: a missing, repeated or malformed cookie yields nothing. */
+function readCookie(
+  lines: readonly string[] | undefined,
+  name: string,
+  now = Date.now(),
+): CapturedCookie | undefined {
+  const found = (lines ?? []).flatMap((line) => {
+    const [pair = '', ...attributes] = line.split(';');
+    const separator = pair.indexOf('=');
+    return separator > 0 && pair.slice(0, separator).trim() === name
+      ? [{ raw: pair.slice(separator + 1).trim(), attributes }]
+      : [];
+  });
+  if (found.length !== 1) return undefined;
+  const { raw, attributes } = found[0]!;
+  const value = raw.length > 1 && raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw;
+  if (!COOKIE_VALUE.test(value)) return undefined;
+  const attribute = (wanted: string) =>
+    attributes
+      .map((part) => part.split('='))
+      .find(([key]) => key?.trim().toLowerCase() === wanted)?.[1]
+      ?.trim();
+  const maxAge = attribute('max-age');
+  if (maxAge !== undefined && /^-?\d{1,10}$/.test(maxAge))
+    return { value, lifetimeSeconds: Number(maxAge) };
+  const expires = Date.parse(attribute('expires') ?? '');
+  return Number.isNaN(expires) ? { value } : { value, lifetimeSeconds: (expires - now) / 1000 };
+}
 
 /** Integer seconds only; an HTTP date, a fraction or any other text is ignored. */
 export function parseRetryAfter(value: string | string[] | undefined): number | undefined {
@@ -64,6 +110,14 @@ export async function getAuthorizedResponse(
       throw new Error('Invalid integration headers.');
     headers[name] = value;
   }
+  const { sessionCookie, captureCookie } = options;
+  if (
+    (captureCookie !== undefined && !isCookieName(captureCookie)) ||
+    (sessionCookie !== undefined &&
+      (!isCookieName(sessionCookie.name) || !COOKIE_VALUE.test(sessionCookie.value)))
+  )
+    throw new Error('Invalid integration headers.');
+  if (sessionCookie) headers.cookie = `${sessionCookie.name}=${sessionCookie.value}`;
   const dnsTimer = AbortSignal.timeout(timeoutMs);
   const { url, address } = await Promise.race([
     authorizeDestination(destination, policy),
@@ -77,7 +131,12 @@ export async function getAuthorizedResponse(
   if (remainingMs <= 0) throw new Error('Timeout exceeded.');
   if (
     url.protocol !== 'https:' &&
-    (headers.authorization || headers['x-api-key'] || headers['x-ftl-sid'] || options.sensitiveBody)
+    (headers.authorization ||
+      headers['x-api-key'] ||
+      headers['x-ftl-sid'] ||
+      headers.cookie ||
+      captureCookie !== undefined ||
+      options.sensitiveBody)
   )
     throw new Error('Credentials require an HTTPS connection.');
   const pinnedLookup: LookupFunction = (_host, lookupOptions, callback) => {
@@ -141,7 +200,16 @@ export async function getAuthorizedResponse(
         });
         res.on('aborted', () => reject(new Error('Incomplete response.')));
         res.on('error', () => reject(new Error('Incomplete response.')));
-        res.on('end', () => resolve({ status, body: Buffer.concat(chunks).toString('utf8') }));
+        res.on('end', () => {
+          const cookie = captureCookie
+            ? readCookie(res.headers['set-cookie'], captureCookie)
+            : undefined;
+          resolve({
+            status,
+            body: Buffer.concat(chunks).toString('utf8'),
+            ...(cookie ? { cookie } : {}),
+          });
+        });
       },
     );
     const timer = setTimeout(() => req.destroy(new Error('Timeout exceeded.')), remainingMs);

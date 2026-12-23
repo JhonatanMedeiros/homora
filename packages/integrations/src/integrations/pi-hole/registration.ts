@@ -12,7 +12,7 @@ export function createPiHoleRegistration(inputError: InputErrorFactory) {
     sessionAuth: {
       loginPath: '/api/auth',
       body: { password: { source: 'secret' } },
-      tokenPath: ['session', 'sid'],
+      tokenFrom: { type: 'body', path: ['session', 'sid'] },
       validPath: ['session', 'valid'],
       validityPath: ['session', 'validity'],
       tokenFormat: 'base64',
