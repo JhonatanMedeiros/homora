@@ -155,6 +155,36 @@ does not carry them.
 (Mbps) and latency (ms) charted apart, for 7, 30 or 90 days or all of it. Homora reads it when you
 open the page and does not store it. A test that failed shows no values.
 
+## Events and incidents
+
+**Network → Events** puts in one list, newest first, what your network sources saw change and what
+Homora's monitoring recorded. Each entry says where it came from. It works with no integration, and
+then lists incidents only.
+
+- **Presence**: a client connected, or is no longer listed as connected. These need an Omada or
+  OpenWrt connection with individual collection on.
+- **Access point changes**: a client moved from one access point to another.
+- **Connectivity failures**: an access point a controller reports offline, incidents of your services
+  and probes, times Homora could not measure, and times a source could not be read.
+
+Filter by period (24 hours, 7 or 30 days), category and device. A device filter shows the changes of
+that device and the incidents of the probes linked to it. An incident entry opens its updates and
+investigation, like on the service page.
+
+Read it with these limits in mind:
+
+- A change happened **between** the two readings shown, about a minute apart. A client is only said
+  to be gone after two complete readings without it.
+- A **gap** is a time with no readings, for example while Homora was stopped or a source could not be
+  reached. What happened in it is unknown: nothing is recorded as disconnected.
+- **Incomplete** readings did not cover every client, so a missing client may still be connected.
+- Several opposite changes close together are one entry with their count.
+- Entries close in time are not necessarily related. Homora names no cause.
+
+Client changes are kept for 24 hours; access point changes and gaps for 30 days. Turning collection
+off, erasing a source or a device, editing or deleting the connection removes them. Backups made with
+`bun run backup` leave them out, and portable exports never carry them.
+
 ## Energy
 
 **Energy** estimates consumption from the watts and daily hours you enter, each applied from its date, and prices it with

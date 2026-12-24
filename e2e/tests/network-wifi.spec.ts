@@ -43,6 +43,11 @@ test('collects from a synthetic controller only after consent, per access point'
     await page.goto('/network/devices');
     await expect(page.getByText('synthetic-desktop')).toBeVisible();
     await expect(page.getByText('Synthetic AP hall').first()).toBeVisible();
+
+    // The first reading is the starting point: it is covered, and announces nobody.
+    await page.goto('/network/events');
+    await expect(page.getByText(/Synthetic controller: readings kept since/u)).toBeVisible();
+    await expect(page.getByText('Nothing recorded in this period.')).toBeVisible();
   } finally {
     await controller.stop();
   }

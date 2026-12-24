@@ -109,7 +109,8 @@ sua conexão neste momento.
 
 **Dispositivos** lista os [dispositivos de rede](inventory.md#dispositivos-de-rede) que você cadastra, sem precisar de
 integração. **Wi-Fi** mostra os [clientes por ponto de acesso](inventory.md#dispositivos-de-rede), com banda e sinal,
-para uma conexão Omada ou OpenWrt em que você ligou a coleta individual. **Topologia** abre o mapa de serviços existente.
+para uma conexão Omada ou OpenWrt em que você ligou a coleta individual. **Eventos** mostra
+[o que mudou e quando](inventory.md#eventos-e-incidentes), ao lado dos incidentes do Homora. **Topologia** abre o mapa de serviços existente.
 **Tráfego** mostra [o que as interfaces do seu roteador trafegaram](inventory.md#trafego), depois que você liga o
 registro, e os maiores consumidores. A página não existe no Playground.
 

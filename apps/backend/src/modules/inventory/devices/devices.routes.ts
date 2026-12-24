@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   networkConsumerRoutes as consumers,
   networkDeviceRoutes as devices,
+  networkEventRoutes as events,
   networkSourceRoutes as sources,
   networkWifiRoutes as wifi,
 } from '@homora/contracts';
@@ -10,6 +11,7 @@ import { registerRoute } from '../../../core/http/index.js';
 import type { PersonWriter } from '../../../core/person-writer.js';
 import { answer } from '../errors.js';
 import { listConsumers } from './consumer-views.js';
+import { listNetworkEvents } from './event-views.js';
 import type { MonitorStates } from '../monitor-links.js';
 import { listDeviceSources, setDeviceSource, type Collects } from './device-sources.js';
 import { getDevice, listDevices } from './device-views.js';
@@ -20,7 +22,7 @@ import {
   removeDevice,
   updateDevice,
 } from './device-writes.js';
-import { linkSighting, unlinkSighting } from './sightings.js';
+import { linkSighting, unlinkSighting } from './sighting-links.js';
 import { listWifi } from './wifi-views.js';
 
 const BODY = { bodyLimit: 100_000 };
@@ -131,6 +133,9 @@ export function registerDeviceRoutes(
     );
   registerRoute(app, sources.list, () => listDeviceSources(db, collects));
   registerRoute(app, wifi.list, () => listWifi(db, collects));
+  registerRoute(app, events.list, ({ query, reply }) =>
+    answer(reply, () => listNetworkEvents(db, collects, query)),
+  );
   registerRoute(app, consumers.list, ({ query }) => ({
     period: query.period,
     sources: listConsumers(db, collects, query.period),

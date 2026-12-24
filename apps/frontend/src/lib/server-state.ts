@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   QueryClient,
   useMutation,
   useQuery,
@@ -43,6 +44,8 @@ export type ApiQueryOptions<Data = unknown> = {
    * function picks the pace from the last answer.
    */
   refetchInterval?: number | false | ((data: Data | undefined) => number);
+  /** Keeps the last answer on screen while a different query of the same route is read. */
+  keepPrevious?: boolean;
 };
 
 /** Reads a GET route through the cache. */
@@ -61,6 +64,7 @@ export function useApiQuery<C extends Read>(
       refetchInterval:
         typeof interval === 'function' ? (query) => interval(query.state.data) : interval,
       refetchOnWindowFocus: polled,
+      placeholderData: options.keepPrevious ? keepPreviousData : undefined,
     },
     queryClient,
   );

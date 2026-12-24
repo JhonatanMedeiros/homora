@@ -155,6 +155,38 @@ Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run
 com velocidade (Mbps) e latência (ms) em gráficos separados, de 7, 30 ou 90 dias ou tudo. O Homora o
 lê quando você abre a página e não o guarda. Um teste que falhou não mostra valores.
 
+## Eventos e incidentes
+
+**Rede → Eventos** reúne em uma lista, do mais recente ao mais antigo, o que as suas fontes de rede
+viram mudar e o que o monitoramento do Homora registrou. Cada entrada diz de onde veio. Funciona sem
+nenhuma integração e, nesse caso, lista apenas os incidentes.
+
+- **Presença**: um cliente se conectou ou não aparece mais na lista de conectados. Exige uma conexão
+  Omada ou OpenWrt com a coleta individual ligada.
+- **Mudança de ponto de acesso**: um cliente passou de um ponto de acesso para outro.
+- **Falhas de conectividade**: um ponto de acesso que o controlador informa como fora do ar,
+  incidentes dos seus serviços e verificações, períodos em que o Homora não conseguiu medir e períodos
+  em que uma fonte não pôde ser lida.
+
+Filtre por período (24 horas, 7 ou 30 dias), categoria e dispositivo. O filtro de dispositivo mostra
+as mudanças dele e os incidentes das verificações vinculadas a ele. A entrada de um incidente abre as
+atualizações e a investigação, como na página do serviço.
+
+Leia a lista com estes limites em mente:
+
+- Uma mudança aconteceu **entre** as duas leituras indicadas, com cerca de um minuto entre elas. Um
+  cliente só é dado como ausente depois de duas leituras completas sem ele.
+- Uma **lacuna** é um período sem leituras, por exemplo com o Homora parado ou uma fonte
+  inalcançável. Não se sabe o que aconteceu nele: nada é registrado como desconectado.
+- Leituras **incompletas** não cobriram todos os clientes, então um cliente ausente ainda pode estar
+  conectado.
+- Várias mudanças opostas e próximas viram uma entrada só, com a contagem.
+- Entradas próximas no tempo não estão necessariamente relacionadas. O Homora não aponta causa.
+
+Mudanças de clientes são guardadas por 24 horas; as de pontos de acesso e as lacunas, por 30 dias.
+Desligar a coleta, apagar uma fonte ou um dispositivo, editar ou excluir a conexão as remove.
+Backups feitos com `bun run backup` não as levam, e exportações portáteis nunca as incluem.
+
 ## Energia
 
 **Energia** estima o consumo a partir dos watts e horas por dia que você informa, cada um a partir da sua data, e calcula

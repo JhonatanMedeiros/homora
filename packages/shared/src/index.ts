@@ -35,5 +35,6 @@ export * from './heartbeat-schedule.js';
 export * from './inventory.js';
 export * from './network-device.js';
 export * from './network-traffic.js';
+export * from './network-events.js';
 export * from './ip-address.js';
 export * from './energy.js';

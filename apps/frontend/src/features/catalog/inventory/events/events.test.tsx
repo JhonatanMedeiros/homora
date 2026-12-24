@@ -1,0 +1,190 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { NetworkEventEntry, NetworkEvents } from '@homora/contracts';
+import { setLocale } from '@/i18n';
+import { queryClient } from '@/lib/server-state';
+import { NetworkEventsView } from './events-view';
+
+const now = Date.parse('2026-01-01T10:00:00.000Z');
+const minute = 60_000;
+const source = { connectionId: 1, name: 'Synthetic controller' };
+
+const change = (more: object = {}): NetworkEventEntry => ({
+  type: 'change',
+  id: 'change-1',
+  at: now - 2 * minute,
+  since: now - 3 * minute,
+  lastAt: now - 2 * minute,
+  changes: 1,
+  kind: 'left',
+  present: false,
+  source,
+  client: { name: 'synthetic-phone', deviceUid: 'device-1' },
+  fromAccessPoint: null,
+  toAccessPoint: null,
+  ...more,
+});
+const gap: NetworkEventEntry = {
+  type: 'gap',
+  id: 'unread-1',
+  at: now - 40 * minute,
+  until: now - 20 * minute,
+  kind: 'unread',
+  failure: 'auth',
+  stretches: 1,
+  source,
+};
+const incident: NetworkEventEntry = {
+  type: 'incident',
+  id: 'incident-7',
+  at: now - 50 * minute,
+  name: 'Synthetic panel',
+  hasService: true,
+  isHeartbeat: false,
+  incident: {
+    id: 7,
+    serviceId: 3,
+    startedAt: now - 50 * minute,
+    endedAt: now - 45 * minute,
+    reason: 'no-response',
+    httpStatus: null,
+    failedChecks: 2,
+    origin: 'automatic',
+  },
+};
+
+const answer = (more: Partial<NetworkEvents> = {}): NetworkEvents => ({
+  from: now - 24 * 60 * minute,
+  to: now,
+  entries: [change(), gap, incident],
+  truncated: false,
+  sources: [{ ...source, consented: true, since: now - 60 * minute }],
+  devices: [{ uid: 'device-1', name: 'Synthetic phone' }],
+  ...more,
+});
+
+function serve(response: NetworkEvents | null) {
+  const searches: URLSearchParams[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string) => {
+      const { pathname, searchParams } = new URL(input, 'http://localhost');
+      if (pathname === '/api/inventory/network-events' && response) {
+        searches.push(searchParams);
+        return Response.json(response);
+      }
+      if (pathname.endsWith('/updates')) return Response.json({ updates: [] });
+      return Response.json({ error: 'internal-error' }, { status: 500 });
+    }),
+  );
+  return searches;
+}
+
+const show = (path = '/network/events') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <NetworkEventsView />
+    </MemoryRouter>,
+  );
+const rows = () =>
+  within(screen.getByRole('list', { name: 'Events, newest first' })).getAllByRole('listitem');
+
+beforeEach(() => setLocale('en'));
+afterEach(() => {
+  cleanup();
+  queryClient.clear();
+  vi.unstubAllGlobals();
+});
+
+it('lists changes, gaps and incidents in one order, each with where it comes from', async () => {
+  serve(answer());
+  show();
+  await screen.findByText('synthetic-phone is no longer listed as connected');
+  const [left, unread, recorded] = rows();
+  expect(left!.textContent).toContain('Source: Synthetic controller');
+  expect(left!.textContent).toContain('Happened between');
+  expect(unread!.textContent).toContain('No readings from');
+  expect(unread!.textContent).toContain('What happened in this time is unknown.');
+  expect(unread!.textContent).toContain('the source rejected the credential.');
+  expect(recorded!.textContent).toContain('Synthetic panel: incident recovered');
+  expect(recorded!.textContent).toContain('Source: Homora monitoring');
+  expect(
+    within(recorded!).getByRole('link', { name: 'Open service: Synthetic panel' }),
+  ).toHaveProperty('href', 'http://localhost:3000/services/3');
+});
+
+it.each([
+  ['Updates of incident 7', 'Incident timeline'],
+  ['Investigate incident 7', 'Investigate incident'],
+])('opens the incident from its entry and gives the focus back (%s)', async (name, title) => {
+  serve(answer());
+  show();
+  const opener = await screen.findByRole('button', { name });
+  opener.focus();
+  fireEvent.click(opener);
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog.textContent).toContain(title);
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() => expect(document.activeElement).toBe(opener));
+});
+
+it('sends the filters of the address, and the ones chosen', async () => {
+  const searches = serve(answer({ truncated: true }));
+  show('/network/events?period=7d&category=presence&device=device-1');
+  await screen.findByRole('list', { name: 'Events, newest first' });
+  expect(Object.fromEntries(searches[0]!)).toEqual({
+    period: '7d',
+    category: 'presence',
+    device: 'device-1',
+    limit: '50',
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Show older entries' }));
+  await waitFor(() => expect(searches.at(-1)!.get('limit')).toBe('100'));
+  fireEvent.click(screen.getByRole('radio', { name: '30 days' }));
+  await waitFor(() => expect(searches.at(-1)!.get('period')).toBe('30d'));
+  expect(searches.at(-1)!.get('limit')).toBe('50');
+});
+
+it('explains having no source and still shows incidents', async () => {
+  serve(answer({ entries: [incident], sources: [], devices: [] }));
+  show();
+  await screen.findByRole('heading', { name: 'No source reports clients' });
+  expect(rows()).toHaveLength(1);
+});
+
+it('says collection is off, and that nothing was recorded', async () => {
+  serve(answer({ entries: [], sources: [{ ...source, consented: false, since: null }] }));
+  show();
+  await screen.findByRole('heading', { name: 'Client collection is off' });
+  expect(screen.getByText('Nothing recorded in this period.')).toBeTruthy();
+});
+
+it('offers to try again when events cannot be read', async () => {
+  serve(null);
+  show();
+  expect((await screen.findByRole('alert')).textContent).toContain('Events could not be read.');
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+});
+
+it('speaks Portuguese', async () => {
+  setLocale('pt-BR');
+  serve(
+    answer({
+      entries: [
+        change({
+          kind: 'roamed',
+          changes: 3,
+          fromAccessPoint: 'Sala',
+          toAccessPoint: 'Escritório',
+        }),
+      ],
+    }),
+  );
+  show();
+  await screen.findByText(
+    'synthetic-phone alternou entre Sala e Escritório, por último em Escritório',
+  );
+  expect(screen.getByText(/3 mudanças, a última em/)).toBeTruthy();
+});

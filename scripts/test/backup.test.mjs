@@ -313,13 +313,20 @@ test('a copy drops what the last collection found along with the consent', async
   }
 });
 
-test('a copy keeps interface totals and drops who used how much', async () => {
+test('a copy keeps interface totals and drops who used how much and who came and went', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'homora-backup-traffic-'));
   try {
     const source = join(dir, 'source.sqlite');
     const target = join(dir, 'backup.sqlite');
     const db = new DatabaseSync(source);
-    const tables = ['network_traffic_buckets', 'network_client_traffic', 'network_client_counters'];
+    const tables = [
+      'network_traffic_buckets',
+      'network_client_traffic',
+      'network_client_counters',
+      'network_events',
+      'network_event_states',
+      'network_source_periods',
+    ];
     for (const table of tables)
       db.exec(`CREATE TABLE ${table}(value INTEGER); INSERT INTO ${table} VALUES (1);`);
     db.close();
@@ -335,9 +342,9 @@ test('a copy keeps interface totals and drops who used how much', async () => {
       open.close();
       return found;
     };
-    assert.deepEqual(counts(target), [1, 0, 0]);
+    assert.deepEqual(counts(target), [1, 0, 0, 0, 0, 0]);
     // The running database is only read.
-    assert.deepEqual(counts(source), [1, 1, 1]);
+    assert.deepEqual(counts(source), [1, 1, 1, 1, 1, 1]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

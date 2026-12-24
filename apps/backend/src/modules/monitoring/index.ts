@@ -20,6 +20,11 @@ export {
 export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore, type IncidentTransition } from './incidents/index.js';
+export {
+  incidentsBetween,
+  measurementFailuresBetween,
+  type WindowedIncident,
+} from './incidents/index.js';
 export { createIncidentUpdateStore } from './incident-updates.js';
 export {
   IncidentUpdateError,

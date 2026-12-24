@@ -50027,6 +50027,510 @@
         }
       }
     },
+    "/api/inventory/network-events": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "default": "24h",
+              "type": "string",
+              "enum": ["24h", "7d", "30d"]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["presence", "access-point", "connectivity"]
+            }
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,3}$"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "to": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "change"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "since": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "lastAt": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "changes": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "connected",
+                                  "left",
+                                  "intermittent",
+                                  "roamed",
+                                  "ap-offline",
+                                  "ap-online",
+                                  "ap-intermittent"
+                                ]
+                              },
+                              "present": {
+                                "type": "boolean"
+                              },
+                              "source": {
+                                "type": "object",
+                                "properties": {
+                                  "connectionId": {
+                                    "type": "number"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["connectionId", "name"],
+                                "additionalProperties": false
+                              },
+                              "client": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "deviceUid": {
+                                        "type": ["string", "null"]
+                                      }
+                                    },
+                                    "required": ["name", "deviceUid"],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "fromAccessPoint": {
+                                "type": ["string", "null"]
+                              },
+                              "toAccessPoint": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "id",
+                              "at",
+                              "since",
+                              "lastAt",
+                              "changes",
+                              "kind",
+                              "present",
+                              "source",
+                              "client",
+                              "fromAccessPoint",
+                              "toAccessPoint"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "gap"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "until": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["unread", "incomplete"]
+                              },
+                              "failure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "auth",
+                                      "refused",
+                                      "unsupported",
+                                      "certificate",
+                                      "rate-limited",
+                                      "site",
+                                      "unavailable"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "stretches": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "source": {
+                                "type": "object",
+                                "properties": {
+                                  "connectionId": {
+                                    "type": "number"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["connectionId", "name"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "id",
+                              "at",
+                              "until",
+                              "kind",
+                              "failure",
+                              "stretches",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "incident"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "hasService": {
+                                "type": "boolean"
+                              },
+                              "isHeartbeat": {
+                                "type": "boolean"
+                              },
+                              "incident": {
+                                "$ref": "#/components/schemas/IncidentRecord"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "id",
+                              "at",
+                              "name",
+                              "hasService",
+                              "isHeartbeat",
+                              "incident"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "measurement"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "until": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "failing": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "measured": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "remote": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "id",
+                              "at",
+                              "until",
+                              "reason",
+                              "failing",
+                              "measured",
+                              "remote"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "connectionId": {
+                            "type": "number"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "consented": {
+                            "type": "boolean"
+                          },
+                          "since": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["connectionId", "name", "consented", "since"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "devices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "uid": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["uid", "name"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["from", "to", "entries", "truncated", "sources", "devices"],
+                  "additionalProperties": false,
+                  "$defs": {
+                    "IncidentRecord": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "serviceId": {
+                          "type": "number"
+                        },
+                        "startedAt": {
+                          "type": "number"
+                        },
+                        "endedAt": {
+                          "type": ["number", "null"]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "httpStatus": {
+                          "type": ["number", "null"]
+                        },
+                        "failedChecks": {
+                          "type": "number"
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": ["automatic", "manual"]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "serviceId",
+                        "startedAt",
+                        "endedAt",
+                        "reason",
+                        "httpStatus",
+                        "failedChecks",
+                        "origin"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inventory/network-sources": {
       "get": {
         "security": [

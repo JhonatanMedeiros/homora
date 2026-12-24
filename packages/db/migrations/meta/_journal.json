@@ -540,6 +540,13 @@
       "when": 1798142101392,
       "tag": "0076_talented_carnage",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1798145274029,
+      "tag": "0077_brown_magneto",
+      "breakpoints": true
     }
   ]
 }

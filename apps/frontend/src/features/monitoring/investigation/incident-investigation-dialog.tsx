@@ -58,9 +58,11 @@ function gapText(key: string): string {
 export function IncidentInvestigationDialog({
   incidentId,
   onClose,
+  onCloseAutoFocus,
 }: {
   incidentId: number | null;
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const [value, setValue] = useState<Investigation | null>(null);
   const monitorName = useMonitorNames(incidentId !== null && value?.incidentId === incidentId);
@@ -106,7 +108,11 @@ export function IncidentInvestigationDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        showCloseButton={false}
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
+      >
         <DialogHeader>
           <div className="flex items-center justify-between gap-3">
             <DialogTitle>{t('investigation.title')}</DialogTitle>

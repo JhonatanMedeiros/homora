@@ -12,6 +12,7 @@ import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
 import { eraseClientTraffic } from './client-traffic.js';
 import { collectionView } from './collection-report.js';
+import { eraseNetworkEvents } from './event-recording.js';
 import { purgeSightings } from './sightings.js';
 import { readSightings, sightingView } from './sighting-status.js';
 
@@ -98,7 +99,10 @@ export function setDeviceSource(
       .onConflictDoUpdate({ target: sources.connectionId, set: values })
       .run();
     // Usage history goes with the consent; who was seen stays until erased or expired.
-    if (!input.individual || input.erase) eraseClientTraffic(db, connectionId);
+    if (!input.individual || input.erase) {
+      eraseClientTraffic(db, connectionId);
+      eraseNetworkEvents(db, connectionId);
+    }
     if (input.erase) store.delete(sightings).where(eq(sightings.connectionId, connectionId)).run();
   });
 }
@@ -106,6 +110,7 @@ export function setDeviceSource(
 /** An edited connection may point somewhere else: consent is asked again, identities do not carry. */
 export function resetDeviceSource(db: DatabaseSync, connectionId: number) {
   eraseClientTraffic(db, connectionId);
+  eraseNetworkEvents(db, connectionId);
   syncDatabase(db)
     .update(sources)
     .set({
@@ -121,6 +126,7 @@ export function resetDeviceSource(db: DatabaseSync, connectionId: number) {
 /** A restored database never resumes collecting on the strength of an old answer. */
 export function withdrawAllConsent(db: DatabaseSync) {
   eraseClientTraffic(db);
+  eraseNetworkEvents(db);
   syncDatabase(db)
     .update(sources)
     .set({ individual: false, consentedAt: null, collection: null })

@@ -1,6 +1,7 @@
 import { en as devices } from './devices.en';
 import { en as icons } from './icons.en';
 import { en as inventory } from './inventory.en';
+import { en as networkEvents } from './network-events.en';
 import { en as serviceForm } from './service-form.en';
 import { en as serviceLinks } from './service-links.en';
 import { en as traffic } from './traffic.en';
@@ -12,6 +13,7 @@ export const en = {
   ...devices,
   ...icons,
   ...inventory,
+  ...networkEvents,
   ...serviceForm,
   ...serviceLinks,
   ...traffic,

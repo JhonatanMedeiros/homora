@@ -20,7 +20,10 @@ POST transport with a closed list of reads
 ([ADR 0076](decisions/0076-ubus-read-transport.md)).
 Interface traffic of connections a person chose to record lives in `modules/traffic`, and traffic
 per consented client beside its sightings in `modules/inventory/devices`
-([ADR 0077](decisions/0077-network-traffic-history.md)).
+([ADR 0077](decisions/0077-network-traffic-history.md)). Changes seen by those sources, and the
+stretches no reading covers, are stored there too and served beside the monitor's incidents, which
+are read through the monitoring module's interface
+([ADR 0078](decisions/0078-network-events.md)).
 
 ## Packages
 

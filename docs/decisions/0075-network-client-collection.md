@@ -38,7 +38,9 @@ widgets and notifications.
   collection off, editing the connection and a restored backup copy clear it.
 - **No inference.** The Wi-Fi view lists only clients in the latest reading of each source. A client
   that is missing has no state: no roaming, departure or disconnection is concluded from it, and
-  nothing links the same hardware address seen by two sources.
+  nothing links the same hardware address seen by two sources. The events tab does record that a
+  client is no longer listed, under the conditions of [ADR 0078](0078-network-events.md); the Wi-Fi
+  and device views are unchanged.
 
 ## Consequences
 

@@ -2,9 +2,16 @@
  * The appearance and later migrations, for upgrade tests that rebuild an older schema by undoing
  * the newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const LATER_MIGRATIONS = 7;
-/** The traffic history tables, the newest migration. */
+export const LATER_MIGRATIONS = 8;
+/** The network change tables, the newest migration. */
+export const UNDO_EVENTS = `
+  DROP TABLE network_events;
+  DROP TABLE network_event_states;
+  DROP TABLE network_source_periods;
+`;
+/** The traffic history tables and everything added after them. */
 export const UNDO_TRAFFIC = `
+  ${UNDO_EVENTS}
   DROP TABLE network_client_counters;
   DROP TABLE network_client_traffic;
   DROP TABLE network_traffic_buckets;

@@ -19,6 +19,7 @@ import {
   type ReadingReport,
 } from './collection-report.js';
 import { recordClientTraffic } from './client-traffic.js';
+import { recordSourceFailure, recordTransitions } from './event-recording.js';
 import { recordSightings } from './sightings.js';
 
 /**
@@ -99,6 +100,13 @@ export function createNetworkCollector({ db, read, onFailure, clock = Date.now }
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
 
+  /** Kept with the consent for the source's card, and as the reason of a gap in its history. */
+  function fail(connectionId: number, generation: number, reason: NetworkReadFailure, at: number) {
+    saveFailure(db, connectionId, generation, reason, at);
+    recordSourceFailure(db, connectionId, generation, at, reason);
+    onFailure(connectionId, reason);
+  }
+
   async function readAndRecord(connectionId: number, generation: number) {
     const startedAt = clock();
     let reading;
@@ -107,8 +115,7 @@ export function createNetworkCollector({ db, read, onFailure, clock = Date.now }
     } catch (error) {
       const failure = networkReadFailureOf(error);
       if (stopped || failure === 'changed') return;
-      saveFailure(db, connectionId, generation, failure, startedAt);
-      onFailure(connectionId, failure);
+      fail(connectionId, generation, failure, startedAt);
       return;
     }
     if (!reading || stopped) return;
@@ -124,16 +131,22 @@ export function createNetworkCollector({ db, read, onFailure, clock = Date.now }
       },
       clock(),
     );
-    if (recorded.status === 'invalid') {
-      saveFailure(db, connectionId, generation, 'unavailable', startedAt);
-      onFailure(connectionId, 'unavailable');
-    }
+    if (recorded.status === 'invalid') fail(connectionId, generation, 'unavailable', startedAt);
     if (recorded.status !== 'stored') return;
     recordClientTraffic(db, connectionId, generation, startedAt, clients);
     const extra: NetworkReadingGap[] = [];
     if (clients.length < reading.clients.length) extra.push('truncated');
     if (recorded.skipped > 0) extra.push('waiting-limit');
-    saveReading(db, connectionId, generation, summarize({ ...reading, clients }, startedAt, extra));
+    const summary = summarize({ ...reading, clients }, startedAt, extra);
+    saveReading(db, connectionId, generation, summary);
+    recordTransitions(db, {
+      connectionId,
+      generation,
+      observedAt: startedAt,
+      clients,
+      accessPoints: reading.accessPoints,
+      gaps: summary.gaps,
+    });
   }
 
   /** Never rejects: it runs on a timer and after a consent, with nobody waiting for it. */

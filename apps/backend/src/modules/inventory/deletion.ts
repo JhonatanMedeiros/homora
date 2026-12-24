@@ -25,6 +25,7 @@ import { atomically } from '../../core/atomically.js';
 import { serverToday } from './assets/index.js';
 import { keepNameInDiagrams } from './diagrams/index.js';
 import { InventoryError } from './errors.js';
+import { restartComparisonFor } from './network-comparison.js';
 import { activeInstallation, closeInstallation } from './history/index.js';
 import { assetRow } from './lookups.js';
 import { retirementPreview } from './history/index.js';
@@ -91,6 +92,7 @@ export function deleteAsset(db: DatabaseSync, uid: string, fingerprint: string) 
         installed.id,
         today < installed.installedOn ? installed.installedOn : today,
       );
+    restartComparisonFor(db, row.id);
     // What outlives the record remembers the name it had last.
     store
       .update(installs)

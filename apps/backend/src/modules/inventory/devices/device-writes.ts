@@ -19,6 +19,7 @@ import { atomically } from '../../../core/atomically.js';
 import { insertAsset } from '../assets/index.js';
 import { deleteAsset, deletionImpact } from '../deletion.js';
 import { InventoryError } from '../errors.js';
+import { restartComparisonFor } from '../network-comparison.js';
 import { assetRow, requireVersion, type AssetRow } from '../lookups.js';
 
 const devices = inventoryDevices;
@@ -131,6 +132,7 @@ export function updateDevice(
 /** Deletes what sources said about one record, including what links them to it. */
 export function eraseDeviceHistory(db: DatabaseSync, uid: string) {
   const row = assetRow(db, uid);
+  restartComparisonFor(db, row.id);
   syncDatabase(db)
     .delete(inventoryDeviceSightings)
     .where(eq(inventoryDeviceSightings.assetId, row.id))

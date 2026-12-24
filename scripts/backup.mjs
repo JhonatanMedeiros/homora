@@ -18,9 +18,15 @@ function withdrawCollectionConsent(snapshot) {
     snapshot.exec('UPDATE inventory_device_sources SET collection=NULL');
 }
 
-/** Who used how much goes with the consent; the interface totals, which name nobody, stay. */
-function dropClientTraffic(snapshot) {
-  for (const table of ['network_client_traffic', 'network_client_counters'])
+/** Who used how much, and who came and went, go with the consent. The interface totals stay. */
+function dropCollectedHistory(snapshot) {
+  for (const table of [
+    'network_client_traffic',
+    'network_client_counters',
+    'network_events',
+    'network_event_states',
+    'network_source_periods',
+  ])
     if (snapshot.prepare('SELECT 1 FROM sqlite_master WHERE type=? AND name=?').get('table', table))
       snapshot.exec(`DELETE FROM ${table}`);
 }
@@ -62,7 +68,7 @@ if (!sourceArg || !targetArg) {
           )
           .run(String(Date.now()));
       withdrawCollectionConsent(snapshot);
-      dropClientTraffic(snapshot);
+      dropCollectedHistory(snapshot);
     } finally {
       snapshot.close();
     }

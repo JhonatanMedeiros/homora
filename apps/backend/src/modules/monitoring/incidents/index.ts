@@ -5,3 +5,8 @@ export * from './incident-investigation.routes.js';
 export * from './incidents.routes.js';
 export * from './incidents.mcp.js';
 export * from './incidents.js';
+export {
+  incidentsBetween,
+  measurementFailuresBetween,
+  type WindowedIncident,
+} from './incident-window.js';

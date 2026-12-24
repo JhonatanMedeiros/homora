@@ -4,6 +4,7 @@ import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
 import {
   DevicesView,
+  NetworkEventsView,
   TopConsumers,
   TrafficView,
   WifiView,
@@ -41,7 +42,7 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
         <WifiView />
       </>
     );
-  if (section === 'events') return <NetworkIncidents days={30} />;
+  if (section === 'events') return <NetworkEventsView />;
   return (
     <>
       <NetworkReferences />
