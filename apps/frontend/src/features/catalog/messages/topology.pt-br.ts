@@ -84,6 +84,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'topo.since': 'Desde {time}',
   'topo.atLeastSince': 'Registrado assim pelo menos desde {time}',
   'topo.noSince': 'Não há início registrado',
+  'topo.reportedAccessPoint': '{source} informa o mesmo ponto de acesso desde {time}',
+  'topo.reportedAddress': '{source} informa este endereço desde {time}',
   'topo.seen': 'Visto por último em {time}',
   'topo.expired': 'Vencido',
   'topo.conflict.sources-disagree': 'As fontes divergem',
@@ -93,6 +95,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'topo.endedHint':
     'Vínculos adicionados aqui que não valem mais, com o período em que cada um valeu.',
   'topo.endedEntry': '{from} e {to}: de {since} até {until}',
+  'topo.endedAccessPoint': '{from} como ponto de acesso de {to}: de {since} até {until}',
   'topo.add': 'Adicionar vínculo',
   'topo.addHint': 'Registra um vínculo como válido a partir de agora.',
   'topo.from': 'De',

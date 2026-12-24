@@ -4,7 +4,7 @@
  * stored, merged or inferred from an absence.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, type SQL } from 'drizzle-orm';
 import type {
   NetworkDevice,
   NetworkDeviceDetail,
@@ -139,9 +139,9 @@ function primaryMonitors(db: DatabaseSync, states: MonitorStates) {
 }
 
 /** Everything the devices are read with, loaded once rather than per row. */
-function loadDevices(db: DatabaseSync, states: MonitorStates, now: number) {
+function loadDevices(db: DatabaseSync, states: MonitorStates, now: number, where?: SQL) {
   const rows = deviceRows(db);
-  const sightings = readSightings(db, now, isNotNull(inventoryDeviceSightings.assetId));
+  const sightings = readSightings(db, now, and(isNotNull(inventoryDeviceSightings.assetId), where));
   const names = new Map(
     syncDatabase(db)
       .select({ id: assets.id, uid: assets.uid, name: assets.name })
@@ -305,9 +305,12 @@ function searchable(loaded: Loaded, row: DeviceRow, device: NetworkDevice) {
     .toLocaleLowerCase('en');
 }
 
-/** Every device with what its own views say of it, and the sightings behind that. */
+/**
+ * Every device with what its own views say of it, and the open sightings behind that. Ended
+ * intervals change none of it, and a roaming client leaves many, so they are not read.
+ */
 export function summarizeDevices(db: DatabaseSync, states: MonitorStates, now = Date.now()) {
-  const read = loadDevices(db, states, now);
+  const read = loadDevices(db, states, now, isNull(inventoryDeviceSightings.endedAt));
   return read.rows.map((row) => ({
     assetId: row.profile.assetId,
     hostId: row.profile.hostId,

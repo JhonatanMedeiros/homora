@@ -99,7 +99,6 @@ export function logicalView(
   assets: Assets,
   summaries: readonly DeviceSummaryRow[],
   rows: readonly LinkRow[],
-  networkOf: (sightingId: number) => number | null,
 ) {
   const devices = new Map(summaries.map((item) => [item.assetId, item]));
   const node = (id: number) => assetNode(graph, assets, devices, id);
@@ -153,7 +152,7 @@ export function logicalView(
     if (!from) continue;
     const observed: { link: TopologyLink; subnet: Subnet }[] = [];
     for (const item of sightings.filter((held) => speaks(held))) {
-      const found = fitting(subnets, networkOf(item.id), item.address!);
+      const found = fitting(subnets, item.networkId, item.address!);
       if (found.length > 1) ambiguous += 1;
       if (found.length !== 1) continue;
       const subnet = found[0]!;
@@ -173,7 +172,7 @@ export function logicalView(
         origin: 'source',
         confirmation: 'derived',
         source: item.source,
-        since: item.firstSeenAt,
+        reportedSince: item.firstSeenAt,
         seenAt: item.lastSeenAt,
         validUntil: item.validUntil,
         stale: item.status === 'expired',

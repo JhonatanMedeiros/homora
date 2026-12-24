@@ -3,7 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { desc, isNotNull, isNull } from 'drizzle-orm';
 import type { DeviceSource, Topology, TopologyLink } from '@homora/contracts';
 import {
-  inventoryDeviceSightings,
+  integrationInstances,
+  inventoryAssets,
   inventorySubnets,
   inventoryTopologyLinks,
   inventoryVlans,
@@ -13,7 +14,7 @@ import { TOPOLOGY_LIMITS, type TopologyView } from '@homora/shared';
 import { listDeviceSources, summarizeDevices, type Collects } from '../devices/index.js';
 import type { MonitorStates } from '../monitor-links.js';
 import { cyclicEdges } from './cycles.js';
-import { assetsInUse, createGraph, type Assets } from './graph.js';
+import { assetsInUse, createGraph } from './graph.js';
 import { logicalView } from './logical.js';
 import { physicalView } from './physical.js';
 import { servicesView } from './services.js';
@@ -39,11 +40,20 @@ function sourceStates(db: DatabaseSync, collects: Collects, now: number): Topolo
   });
 }
 
-/** Manual links of this view that are over, newest first, with the names they join now. */
-function endedLinks(db: DatabaseSync, view: TopologyView, assets: Assets): Topology['ended'] {
+type NamedTable =
+  | typeof inventoryAssets
+  | typeof inventorySubnets
+  | typeof inventoryVlans
+  | typeof integrationInstances;
+
+/**
+ * Manual links of this view that are over, newest first, with the names they join now. An
+ * archived record is still named: its history has to stay in reach to be erased.
+ */
+function endedLinks(db: DatabaseSync, view: TopologyView): Topology['ended'] {
   if (view === 'services') return [];
   const store = syncDatabase(db);
-  const names = (table: typeof inventorySubnets | typeof inventoryVlans) =>
+  const names = (table: NamedTable) =>
     new Map(
       store
         .select({ id: table.id, name: table.name })
@@ -51,8 +61,11 @@ function endedLinks(db: DatabaseSync, view: TopologyView, assets: Assets): Topol
         .all()
         .map((row) => [row.id, row.name]),
     );
+  const assets = names(inventoryAssets);
   const subnets = names(inventorySubnets);
   const vlans = names(inventoryVlans);
+  const connections = names(integrationInstances);
+  const physical = view === 'physical';
   return store
     .select()
     .from(links)
@@ -60,21 +73,24 @@ function endedLinks(db: DatabaseSync, view: TopologyView, assets: Assets): Topol
     .orderBy(desc(links.endedAt), desc(links.id))
     .all()
     .flatMap((row) => {
-      const physical = view === 'physical';
-      if ((row.peerAssetId !== null) !== physical || row.accessPointKey !== null) return [];
-      const fromName = assets.get(row.assetId)?.name;
-      const toName = physical
-        ? assets.get(row.peerAssetId!)?.name
-        : row.subnetId === null
-          ? vlans.get(row.vlanId!)
-          : subnets.get(row.subnetId);
+      const identified = row.accessPointKey !== null;
+      if ((row.peerAssetId !== null || identified) !== physical) return [];
+      const fromName = assets.get(row.assetId);
+      // The access point's key may be a hardware address; the connection is enough to name it.
+      const toName = identified
+        ? connections.get(row.connectionId!)
+        : physical
+          ? assets.get(row.peerAssetId!)
+          : row.subnetId === null
+            ? vlans.get(row.vlanId!)
+            : subnets.get(row.subnetId);
       if (fromName === undefined || toName === undefined) return [];
       return [
         {
           linkId: row.id,
           fromName,
           toName,
-          kind: row.medium ?? ('member' as const),
+          kind: identified ? ('access-point' as const) : (row.medium ?? ('member' as const)),
           label: row.label,
           since: row.createdAt,
           until: row.endedAt!,
@@ -109,31 +125,14 @@ export function readTopology(
     if (view === 'physical') {
       physicalView(graph, db, assets, summaries, open, now);
       markHostingLoops(graph.links);
-    } else {
-      const networks = new Map(
-        syncDatabase(db)
-          .select({ id: inventoryDeviceSightings.id, network: inventoryDeviceSightings.networkId })
-          .from(inventoryDeviceSightings)
-          .where(isNull(inventoryDeviceSightings.endedAt))
-          .all()
-          .map((row) => [row.id, row.network]),
-      );
-      ambiguousAddresses = logicalView(
-        graph,
-        db,
-        assets,
-        summaries,
-        open,
-        (id) => networks.get(id) ?? null,
-      );
-    }
+    } else ambiguousAddresses = logicalView(graph, db, assets, summaries, open);
   }
   return {
     view,
     generatedAt: now,
     nodes: [...graph.nodes.values()].sort((a, b) => a.name.localeCompare(b.name)),
     links: graph.links,
-    ended: endedLinks(db, view, assets),
+    ended: endedLinks(db, view),
     sources,
     ambiguousAddresses,
   };

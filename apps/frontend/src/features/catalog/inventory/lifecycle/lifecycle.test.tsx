@@ -90,3 +90,30 @@ it('deletes only after showing what it affects, confirming that exact preview', 
   await waitFor(() => expect(navigate).toHaveBeenCalled());
   expect(sent).toEqual([{ fingerprint: impact.fingerprint }]);
 });
+
+it.each([
+  ['Archive', 1],
+  ['Retire', 0],
+] as const)('%s says what happens to the topology links', async (action, lines) => {
+  setLocale('en');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      let body: unknown = { assets: [] };
+      if (url.endsWith('/history')) body = { installations: [], maintenance: [] };
+      else if (url.endsWith('/retirement'))
+        body = { installedIn: null, rack: null, addresses: [], parts: [], topologyLinks: 2 };
+      else if (url.includes(disk.uid)) body = disk;
+      return { ok: true, status: 200, json: async () => body };
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <InventoryScreen view="asset" params={{ uid: disk.uid }} navigate={() => {}} />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: action }));
+  const dialog = await screen.findByRole('dialog');
+  await within(dialog).findByRole('list');
+  expect(within(dialog).queryAllByText(/2 topology links are ended/u)).toHaveLength(lines);
+});

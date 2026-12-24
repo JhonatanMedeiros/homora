@@ -3,7 +3,7 @@
  * and a new one never changes it.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, count, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, count, eq, isNull, or } from 'drizzle-orm';
 import type { TopologyLinkInput } from '@homora/contracts';
 import {
   integrationInstances,
@@ -19,6 +19,7 @@ import { atomically } from '../../../core/atomically.js';
 import { collectionView, readSightings } from '../devices/index.js';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
+import { endOpenLinks } from '../topology-intervals.js';
 
 const links = inventoryTopologyLinks;
 export type LinkRow = typeof links.$inferSelect;
@@ -111,21 +112,6 @@ export function hasTopologyLink(db: DatabaseSync, input: TopologyLinkInput, now 
   return syncDatabase(db).select({ id: links.id }).from(links).where(same).get() !== undefined;
 }
 
-/** The oldest ended links go once more are kept than the history holds. */
-function trimEnded(db: DatabaseSync) {
-  const store = syncDatabase(db);
-  const extra = store
-    .select({ id: links.id })
-    .from(links)
-    .where(isNotNull(links.endedAt))
-    .orderBy(desc(links.endedAt), desc(links.id))
-    // SQLite takes an offset only after a limit.
-    .limit(Number.MAX_SAFE_INTEGER)
-    .offset(TOPOLOGY_LIMITS.endedKept)
-    .all();
-  for (const { id } of extra) store.delete(links).where(eq(links.id, id)).run();
-}
-
 export function createTopologyLink(db: DatabaseSync, input: TopologyLinkInput, now = Date.now()) {
   return atomically(db, () => {
     const store = syncDatabase(db);
@@ -158,15 +144,8 @@ function linkRow(db: DatabaseSync, id: number) {
 
 export function endTopologyLink(db: DatabaseSync, id: number, now = Date.now()) {
   atomically(db, () => {
-    const row = linkRow(db, id);
-    if (row.endedAt !== null) throw new InventoryError('inventory-conflict');
-    syncDatabase(db)
-      .update(links)
-      // A clock set back never makes an interval end before it began.
-      .set({ endedAt: Math.max(now, row.createdAt) })
-      .where(eq(links.id, id))
-      .run();
-    trimEnded(db);
+    if (linkRow(db, id).endedAt !== null) throw new InventoryError('inventory-conflict');
+    endOpenLinks(db, eq(links.id, id), now);
   });
 }
 
@@ -180,9 +159,5 @@ export function removeTopologyLink(db: DatabaseSync, id: number) {
  * longer known. What held until now stays in the history.
  */
 export function endAccessPointLinks(db: DatabaseSync, connectionId: number, now = Date.now()) {
-  syncDatabase(db)
-    .update(links)
-    .set({ endedAt: now })
-    .where(and(eq(links.connectionId, connectionId), isNull(links.endedAt)))
-    .run();
+  endOpenLinks(db, eq(links.connectionId, connectionId), now);
 }

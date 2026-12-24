@@ -1,4 +1,4 @@
-/** The order of an import: what others refer to comes first, archiving comes last. */
+/** The order of an import: what others refer to comes first, archiving after their history. */
 import type { InventorySection } from '@homora/contracts';
 import type { ImportContext } from '../transfer-context.js';
 import { finishAssets, writeAssets } from './transfer-write-assets.js';
@@ -56,8 +56,8 @@ export function writeSection(
   writeEnergy(context, section);
   writeMonitorLinks(context, section, incoming);
   writeDevices(context, section);
-  // Before the archiving: a link joins records in use.
-  writeTopologyLinks(context, section);
   finishAssets(context, section);
+  // After the archiving: a link in force never names an archived record.
+  writeTopologyLinks(context, section);
   writeDiagrams(context, section, { copy, incoming });
 }

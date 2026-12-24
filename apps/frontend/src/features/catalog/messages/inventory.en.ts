@@ -193,6 +193,12 @@ export const en = {
   'inventory.retire.leavesRack': 'Its units in rack {name} are freed.',
   'inventory.retire.releases': 'Addresses released: {addresses}.',
   'inventory.retire.keepsParts': 'Installed parts stay in it: {parts}.',
+  'inventory.retire.endsLinks':
+    '{count} topology links are ended. Restoring does not bring them back.',
+  'inventory.retire.endsLinks_one':
+    '{count} topology link is ended. Restoring does not bring it back.',
+  'inventory.retire.endsLinks_other':
+    '{count} topology links are ended. Restoring does not bring them back.',
   'inventory.retire.nothingHeld': 'It holds no rack units, addresses or place in another item.',
   'inventory.restore.action': 'Restore',
   'inventory.restore.hint':

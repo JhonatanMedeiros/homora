@@ -77,7 +77,7 @@ export function EndedLinks({ ended }: { ended: Topology['ended'] }) {
         {ended.map((link) => (
           <li key={link.linkId} className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 text-sm break-words">
-              {t('topo.endedEntry', {
+              {t(link.kind === 'access-point' ? 'topo.endedAccessPoint' : 'topo.endedEntry', {
                 from: link.fromName,
                 to: link.toName,
                 since: formatShortDateTime(link.since),

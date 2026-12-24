@@ -69,7 +69,12 @@ export const topologyLinkSchema = z.object({
    * about any earlier time.
    */
   since: timestamp.nullable(),
-  /** For what a source reports: when it last did, and until when that counts as current. */
+  /**
+   * For what a source reports: since when it has listed the same access point or address. It dates
+   * the source's item, never the link to a record or subnet, which a person may have said later.
+   */
+  reportedSince: timestamp.nullable(),
+  /** When it last did, and until when that counts as current. */
   seenAt: timestamp.nullable(),
   validUntil: timestamp.nullable(),
   stale: z.boolean(),
@@ -86,13 +91,16 @@ export const topologySchema = z.object({
   generatedAt: timestamp,
   nodes: z.array(topologyNodeSchema),
   links: z.array(topologyLinkSchema),
-  /** Manual links of this view that were ended: what held, and between which times. */
+  /**
+   * Manual links of this view that were ended: what held, and between which times. For an
+   * `access-point` entry, `toName` is the connection that reported the access point.
+   */
   ended: z.array(
     z.object({
       linkId: z.number(),
       fromName: z.string(),
       toName: z.string(),
-      kind: z.enum(TOPOLOGY_LINK_KINDS),
+      kind: z.enum([...TOPOLOGY_LINK_KINDS, 'access-point']),
       label: z.string(),
       since: timestamp,
       until: timestamp,

@@ -25,6 +25,7 @@ export function createGraph() {
       links.push({
         source: null,
         since: null,
+        reportedSince: null,
         seenAt: null,
         validUntil: null,
         stale: false,

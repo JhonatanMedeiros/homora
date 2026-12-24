@@ -40,8 +40,9 @@ próxima. O Homora lista as revisões próximas e atrasadas no Inventário, mas 
 
 - **Aposentar** mantém o item na lista como fora de uso.
 - **Arquivar** tira o item das listas e preserva o histórico. As unidades de rack, a posição dentro de outro item e os
-  endereços IP são liberados, como a confirmação mostra. As peças instaladas nele continuam nele. **Restaurar** oferece
-  retomar o que ainda estiver livre; nada é retomado sozinho.
+  endereços IP são liberados e os vínculos de [topologia](#topologia) são encerrados, como a confirmação mostra. As peças
+  instaladas nele continuam nele. **Restaurar** oferece retomar o que ainda estiver livre; nada é retomado sozinho, e os
+  vínculos encerrados não são oferecidos de volta.
 - **Excluir permanentemente** não tem volta. Antes é preciso remover as peças instaladas. Históricos que citavam o item
   mantêm o nome sem link, diagramas o mostram como ausente e as etiquetas impressas deixam de funcionar.
 
@@ -218,13 +219,15 @@ endereço informado; nenhum dos dois é confirmado. No diagrama eles são linhas
 pontilhadas.
 
 Selecione um nó para abrir a ficha dele. **Diagrama** e **Lista** mostram os mesmos vínculos; a lista
-também diz desde quando cada um é conhecido, encerra vínculos e é a que se usa com teclado ou leitor
-de tela. A busca reduz as duas, e uma rede com mais de 150 itens fica em lista até você reduzi-la.
+também diz desde quando cada um é conhecido (para o que uma fonte informa, desde quando ela lista o
+mesmo ponto de acesso ou endereço, e não desde quando você disse que registro ou sub-rede é aquele),
+encerra vínculos e é a que se usa com teclado ou leitor de tela. A busca reduz as duas, e uma rede com mais de 150 itens fica em lista até você reduzi-la.
 
 Para adicionar, use **Adicionar vínculo** (física e lógica) ou **Adicionar dependência** (serviços).
 Num ponto de acesso informado por uma fonte, **Qual dispositivo é?** o liga ao seu registro; editar a
 conexão encerra isso. **Encerrar vínculo** mantém o vínculo em **Vínculos encerrados** com o período
-em que valeu; **Apagar** remove um adicionado por engano.
+em que valeu, assim como as respostas sobre pontos de acesso que foram encerradas; **Apagar** remove
+um adicionado por engano.
 
 Leia com estes limites em mente:
 

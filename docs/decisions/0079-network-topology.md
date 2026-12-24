@@ -27,9 +27,12 @@ of little use without Proxmox. Lines of an inventory diagram are a drawing and c
   access point is. Service dependencies and monitor links are added and removed where they already
   live.
 - **Validity is an interval.** A manual link starts when it is recorded and ending it keeps the
-  interval. A new link never changes a closed one. The newest 2,000 ended links are kept, and one
-  added by mistake can be erased. Records that keep only their last edit (hosting, the address
+  interval. A new link never changes a closed one. The newest 2,000 ended links are kept, access
+  point identifications included, and one added by mistake can be erased. Archiving a record ends
+  its links, as it releases its addresses and rack units; restoring does not reopen them. Records that keep only their last edit (hosting, the address
   plan) show it as the earliest time they are known to have held; monitor links show no start.
+  Nor does a link a source reports: the time a source has listed the same access point or address
+  is shown as the source's, because which record or subnet that is may have been said later.
 - **The view is the present.** It takes no past instant, and nothing in it is evidence about an
   earlier one. A later view of the past has to follow [ADR 0078](0078-network-events.md) and answer
   unknown outside what was recorded then.

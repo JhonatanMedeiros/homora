@@ -14,9 +14,10 @@ import { isRandomizedMac } from '@homora/shared';
 const sightings = inventoryDeviceSightings;
 const sources = inventoryDeviceSources;
 
-/** A sighting with the record it is linked to, which no response carries. */
+/** A sighting with the record and network ids, which no response carries. */
 export type HeldSighting = DeviceSighting & {
   assetId: number | null;
+  networkId: number | null;
   accessPointKey: string | null;
 };
 
@@ -51,6 +52,7 @@ export function readSightings(db: DatabaseSync, now: number, where?: SQL): HeldS
     .map(({ row, connectionName, individual, generation, networkUid, networkName }) => ({
       id: row.id,
       assetId: row.assetId,
+      networkId: row.networkId,
       accessPointKey: row.accessPointKey,
       source: { connectionId: row.connectionId, name: connectionName },
       network: networkUid ? { uid: networkUid, name: networkName! } : null,

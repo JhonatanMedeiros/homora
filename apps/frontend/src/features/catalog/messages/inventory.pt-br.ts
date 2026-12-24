@@ -196,6 +196,12 @@ export const ptBR: Record<keyof typeof en, string> = {
   'inventory.retire.leavesRack': 'As unidades dele no rack {name} são liberadas.',
   'inventory.retire.releases': 'Endereços liberados: {addresses}.',
   'inventory.retire.keepsParts': 'As peças instaladas continuam nele: {parts}.',
+  'inventory.retire.endsLinks':
+    '{count} vínculos de topologia são encerrados. Restaurar não os traz de volta.',
+  'inventory.retire.endsLinks_one':
+    '{count} vínculo de topologia é encerrado. Restaurar não o traz de volta.',
+  'inventory.retire.endsLinks_other':
+    '{count} vínculos de topologia são encerrados. Restaurar não os traz de volta.',
   'inventory.retire.nothingHeld':
     'Ele não ocupa unidades de rack, endereços nem posição em outro item.',
   'inventory.restore.action': 'Restaurar',

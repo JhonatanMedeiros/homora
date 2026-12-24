@@ -35051,9 +35051,12 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "topologyLinks": {
+                      "type": "number"
                     }
                   },
-                  "required": ["installedIn", "rack", "addresses", "parts"],
+                  "required": ["installedIn", "rack", "addresses", "parts", "topologyLinks"],
                   "additionalProperties": false
                 }
               }
@@ -51775,6 +51778,18 @@
                               }
                             ]
                           },
+                          "reportedSince": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "seenAt": {
                             "anyOf": [
                               {
@@ -51836,6 +51851,7 @@
                           "confirmation",
                           "source",
                           "since",
+                          "reportedSince",
                           "seenAt",
                           "validUntil",
                           "stale",
@@ -51873,7 +51889,8 @@
                               "member",
                               "part-of",
                               "depends-on",
-                              "linked-service"
+                              "linked-service",
+                              "access-point"
                             ]
                           },
                           "label": {

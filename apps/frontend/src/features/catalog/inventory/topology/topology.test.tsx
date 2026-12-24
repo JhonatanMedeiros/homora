@@ -34,6 +34,7 @@ const link = (from: string, to: string, more: Partial<TopologyLink> = {}): Topol
   confirmation: 'confirmed',
   source: null,
   since: now,
+  reportedSince: null,
   seenAt: null,
   validUntil: null,
   stale: false,
@@ -67,6 +68,8 @@ const physical: Topology = {
       confirmation: 'observed',
       source: { connectionId: 1, name: 'Synthetic controller' },
       stale: true,
+      since: null,
+      reportedSince: now,
       seenAt: now,
       linkId: null,
       conflicts: ['sources-disagree'],
@@ -175,6 +178,34 @@ describe('the topology view', () => {
     const alone = screen.getByRole('region', { name: 'Not joined to anything in this view' });
     expect(within(alone).getByRole('link', { name: 'Loose' })).toBeTruthy();
     expect(screen.getByText(/Desk and Loose: from/u)).toBeTruthy();
+  });
+
+  it.each([
+    ['en', 'wireless', /Synthetic controller has reported the same access point since/u],
+    ['en', 'address', /Synthetic controller has reported this address since/u],
+    ['pt-BR', 'wireless', /Synthetic controller informa o mesmo ponto de acesso desde/u],
+    ['pt-BR', 'address', /Synthetic controller informa este endereço desde/u],
+  ] as const)('%s: dates what the source reports, not the %s link', async (locale, kind, text) => {
+    setLocale(locale);
+    const reported = { ...physical.links[1]!, kind, stale: false, conflicts: [] };
+    serve({ physical: { ...physical, links: [reported] } });
+    const { container } = show('/network/topology?as=list');
+    await waitFor(() => expect(container.textContent).toMatch(text));
+    expect(container.textContent).not.toMatch(/Since |Desde |No start time|Não há início/u);
+  });
+
+  it('names an ended access point identification for what it was', async () => {
+    const identification = {
+      ...physical.ended[0]!,
+      fromName: 'Room AP',
+      toName: 'Synthetic controller',
+      kind: 'access-point' as const,
+    };
+    serve({ physical: { ...physical, ended: [identification] } });
+    show('/network/topology?as=list');
+    expect(
+      await screen.findByText(/^Room AP as an access point of Synthetic controller: from/u),
+    ).toBeTruthy();
   });
 
   it('records a link and ends one after asking', async () => {

@@ -40,8 +40,9 @@ next one. Homora lists due and overdue reviews in Inventory but sends no reminde
 
 - **Retire** keeps the item listed as no longer in use.
 - **Archive** takes it out of the lists and keeps its history. Its rack units, place in another item and IP addresses are
-  released, as the confirmation shows. Parts installed in it stay in it. **Restore** offers to take back what is still
-  free; nothing is reclaimed on its own.
+  released and its [topology](#topology) links are ended, as the confirmation shows. Parts installed in it stay in it.
+  **Restore** offers to take back what is still free; nothing is reclaimed on its own, and ended links are not offered
+  back.
 - **Delete permanently** cannot be undone. Installed parts must be removed first. Histories that named the item keep its
   name without a link, diagrams show it as missing and printed labels stop working.
 
@@ -211,13 +212,14 @@ one is what a source reports, and a **derived** one is a subnet worked out from 
 neither is confirmed. In the diagram they are solid, dashed and dotted lines.
 
 Select a node to open its record. **Diagram** and **List** show the same links; the list also says
-since when each is known, ends links and is the one to use with a keyboard or a screen reader. Search
+since when each is known (for what a source reports, since when it has listed the same access point or
+address, not since when you said which record or subnet that is), ends links and is the one to use with a keyboard or a screen reader. Search
 narrows both, and a network with more than 150 items is listed until you narrow it.
 
 To add one, use **Add link** (physical and logical) or **Add dependency** (services). For an access
 point a source reports, **Which device is it?** joins it to your record; editing the connection ends
-that. **End link** keeps the link in **Ended links** with the time it held; **Erase** removes one
-added by mistake.
+that. **End link** keeps the link in **Ended links** with the time it held, as do the access point
+answers that ended; **Erase** removes one added by mistake.
 
 Read it with these limits in mind:
 

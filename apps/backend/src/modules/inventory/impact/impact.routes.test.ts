@@ -588,3 +588,49 @@ describe('a large set', () => {
     expect(report.gaps).toContain('truncated');
   });
 });
+
+// What a source reports is dated by the item it lists, not by any record, so none of it is read.
+it.each([
+  ['before', 100, 1],
+  ['after', 5, 0],
+] as const)(
+  'takes the direction of a past wireless link from an identification made %s it',
+  async (_, identified, causes) => {
+    const point = await equipment('Room AP');
+    const client = await equipment('Client');
+    const indicator = localService('Point', 1);
+    const service = localService('Media', 2);
+    link(point, indicator, true);
+    link(client, service);
+    const source = run(
+      "INSERT INTO integration_instances(type,name) VALUES ('synthetic','Controller')",
+    );
+    run(
+      `INSERT INTO inventory_device_sightings(connection_id,generation,external_id,asset_id,
+         presence,link_type,access_point_key,first_seen_at,last_seen_at,valid_until)
+       VALUES (?,1,'client',?,1,'wifi','ap-1',?,?,?)`,
+      source,
+      client.id,
+      ago(1000),
+      ago(1),
+      ago(-1),
+    );
+    run(
+      `INSERT INTO inventory_topology_links(asset_id,peer_asset_id,medium,created_at)
+       VALUES (?,?,'wireless',?)`,
+      client.id,
+      point.id,
+      ago(100),
+    );
+    run(
+      `INSERT INTO inventory_topology_links(asset_id,connection_id,access_point_key,created_at)
+       VALUES (?,?,'ap-1',?)`,
+      point.id,
+      source,
+      ago(identified),
+    );
+    incident(indicator, 31, 20);
+    const id = incident(service, 30, 20);
+    expect((await impact(id)).causes).toHaveLength(causes);
+  },
+);

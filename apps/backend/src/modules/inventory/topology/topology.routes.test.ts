@@ -283,7 +283,7 @@ describe('without any source or integration', () => {
 });
 
 describe('with sources', () => {
-  it('reports a wireless link as observed, from its first sight, and lets it expire', async () => {
+  it('reports a wireless link as observed, with what the source dates, and lets it expire', async () => {
     const source = connection('Controller');
     await consent(source);
     const phone = await register('Phone');
@@ -295,7 +295,8 @@ describe('with sources', () => {
     expect(physical.links[0]).toMatchObject({
       origin: 'source',
       confirmation: 'observed',
-      since: seen,
+      since: null,
+      reportedSince: seen,
       stale: false,
       band: '5',
       source: { name: 'Controller' },
@@ -441,20 +442,27 @@ describe('with sources', () => {
   });
 });
 
-it.each(['physical', 'logical'] as const)(
+it.each(['physical', 'logical', 'services'] as const)(
   'does not load the history of sightings to draw the %s view',
   async (name) => {
     const id = connection('Lab controller');
     await consent(id);
+    const uid = await register('Roaming phone');
+    const { asset } = lab.sqlite
+      .prepare('SELECT id AS asset FROM inventory_assets WHERE uid = ?')
+      .get(uid)!;
     const insert = lab.sqlite.prepare(
-      `INSERT INTO inventory_device_sightings(connection_id,generation,external_id,presence,
+      `INSERT INTO inventory_device_sightings(connection_id,generation,external_id,asset_id,presence,
          link_type,access_point_key,first_seen_at,last_seen_at,valid_until,ended_at)
-       VALUES(?,1,?,1,'wifi','ap-1',?,?,?,?)`,
+       VALUES(?,1,?,?,1,'wifi','ap-1',?,?,?,?)`,
     );
     const past = Date.now() - 60_000;
     lab.sqlite.exec('BEGIN');
-    for (let index = 0; index < 500; index++)
-      insert.run(id, `past-${index}`, past, past, past, past);
+    for (let index = 0; index < 500; index++) {
+      insert.run(id, `past-${index}`, null, past, past, past, past);
+      // Every roam of a registered device leaves one of these for a day.
+      insert.run(id, `roam-${index}`, asset!, past, past, past, past);
+    }
     lab.sqlite.exec('COMMIT');
 
     let most = 0;
@@ -526,6 +534,143 @@ it('carries manual links in a portable file, once, under a new version', async (
     target.sqlite.prepare('UPDATE inventory_topology_links SET ended_at = created_at').run();
     await target.send('POST', '/api/config/import/apply', { content });
     expect(held()).toHaveLength(2);
+  } finally {
+    await target.close();
+  }
+});
+
+const identify = (uid: string, connectionId: number, key: string) =>
+  addLink(uid, { type: 'access-point', connectionId, key });
+const archive = async (uid: string) => {
+  const { version } = lab.sqlite
+    .prepare('SELECT version FROM inventory_assets WHERE uid = ?')
+    .get(uid)!;
+  await lab.send('POST', `/api/inventory/assets/${uid}/retirement`, {
+    version: Number(version),
+    mode: 'archive',
+    on: new Date().toISOString().slice(0, 10),
+  });
+};
+const storedLinks = () =>
+  lab.sqlite
+    .prepare('SELECT created_at, ended_at FROM inventory_topology_links ORDER BY id')
+    .all()
+    .map((row) => ({ createdAt: Number(row.created_at), endedAt: row.ended_at as number | null }));
+
+/** A consented source with one access point, and a record said to be it. */
+async function identifiedPoint() {
+  const source = connection('Controller');
+  await consent(source);
+  collect(source, [wifi('someone', 'ap-1')]);
+  const room = await register('Room AP');
+  expect((await identify(room, source, 'ap-1')).statusCode).toBe(201);
+  return { source, room };
+}
+
+it('never dates a link to a record or subnet by when the source first saw the item', async () => {
+  const source = connection('Controller');
+  await consent(source);
+  const phone = await register('Phone');
+  const tv = await register('TV');
+  const seen = Date.now() - 10_000;
+  collect(
+    source,
+    [wifi('phone', 'ap-1'), { externalId: 'tv', presence: true, address: '192.0.2.20' }],
+    seen,
+  );
+  // Everything below is recorded after the source saw both.
+  await claim(phone, 'phone', source);
+  await claim(tv, 'tv', source);
+  await identify(await register('Room AP'), source, 'ap-1');
+  await addressPlan('Home');
+
+  const dated = { since: null, reportedSince: seen };
+  expect((await view('physical')).links).toMatchObject([dated]);
+  expect((await view('logical')).links).toMatchObject([dated]);
+});
+
+it('ends identifications of an edited connection when the clock went back', async () => {
+  const { source } = await identifiedPoint();
+  lab.sqlite
+    .prepare('UPDATE inventory_topology_links SET created_at = ?')
+    .run(Date.now() + 3_600_000);
+  expect(() => endAccessPointLinks(lab.sqlite, source)).not.toThrow();
+  const [held] = storedLinks();
+  expect(held!.endedAt).toBe(held!.createdAt);
+});
+
+it('keeps ended identifications within the history cap and lets a person erase them', async () => {
+  const { source } = await identifiedPoint();
+  const ids = lab.sqlite.prepare('SELECT id FROM inventory_assets ORDER BY id').all();
+  const other = await register('Other');
+  await register('Another');
+  await cable(other, (await view('physical')).nodes.find((n) => n.name === 'Another')!.uid!);
+  const insert = lab.sqlite.prepare(
+    `INSERT INTO inventory_topology_links(asset_id,vlan_id,connection_id,access_point_key,
+       created_at,ended_at) VALUES (?, NULL, ?, ?, 1, ?)`,
+  );
+  lab.sqlite.exec('BEGIN');
+  for (let index = 0; index < TOPOLOGY_LIMITS.endedKept; index++)
+    insert.run(ids[0]!.id, source, `old-${index}`, 2 + index);
+  lab.sqlite.exec('COMMIT');
+
+  endAccessPointLinks(lab.sqlite, source);
+  expect(storedLinks().filter((row) => row.endedAt !== null)).toHaveLength(
+    TOPOLOGY_LIMITS.endedKept,
+  );
+  const [newest] = (await view('physical')).ended;
+  expect(newest).toMatchObject({
+    fromName: 'Room AP',
+    toName: 'Controller',
+    kind: 'access-point',
+  });
+  // The vendor's key is not needed to say which entry this is.
+  expect(JSON.stringify(newest)).not.toContain('ap-1');
+  await lab.send('DELETE', `/api/inventory/topology/links/${newest!.linkId}`);
+  expect((await view('physical')).ended[0]!.linkId).not.toBe(newest!.linkId);
+});
+
+it('ends the links of an archived record and keeps them in reach', async () => {
+  const { source, room } = await identifiedPoint();
+  const laptop = await register('Laptop');
+  const hub = await register('Switch');
+  await cable(laptop, hub);
+  expect(await lab.send('GET', `/api/inventory/assets/${laptop}/retirement`)).toMatchObject({
+    topologyLinks: 1,
+  });
+
+  await archive(laptop);
+  await archive(room);
+  expect(storedLinks().filter((row) => row.endedAt === null)).toEqual([]);
+  const physical = await view('physical');
+  expect(physical.ended.map((item) => `${item.fromName} > ${item.toName}`).sort()).toEqual([
+    'Laptop > Switch',
+    'Room AP > Controller',
+  ]);
+  // The access point is free to be said to be another record.
+  expect((await identify(await register('New AP'), source, 'ap-1')).statusCode).toBe(201);
+});
+
+it('does not import a link in force onto an archived record', async () => {
+  const a = await register('Desk');
+  const b = await register('Router');
+  await cable(a, b);
+  const file = JSON.parse(
+    (await lab.call('GET', '/api/config/export?format=json&inventory=true')).body,
+  ) as { inventory: { assets: { uid: string; archived: boolean }[] } };
+  file.inventory.assets.find((item) => item.uid === b)!.archived = true;
+
+  const target = await inventoryApp(':memory:', options);
+  try {
+    const content = JSON.stringify(file);
+    const preview = await target.send<ImportPreview>('POST', '/api/config/import/preview', {
+      content,
+    });
+    expect(preview.plan.inventory!.notices).toMatchObject([{ code: 'not-added' }]);
+    await target.send('POST', '/api/config/import/apply', { content });
+    expect(
+      target.sqlite.prepare('SELECT count(*) AS n FROM inventory_topology_links').get(),
+    ).toEqual({ n: 0 });
   } finally {
     await target.close();
   }

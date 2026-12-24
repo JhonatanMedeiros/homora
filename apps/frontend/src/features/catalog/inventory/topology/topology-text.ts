@@ -24,13 +24,23 @@ export const originText = ({ origin, confirmation, source }: TopologyLink) =>
       })
     : t(`topo.from.${origin}`);
 
-/** Since when it is known. Records that only keep their last edit give a lower bound. */
-export function validityText({ since, origin, seenAt, stale }: TopologyLink) {
+/** A source dates what it lists, which says nothing about when that became this link. */
+function startText({ since, reportedSince, origin, kind, source }: TopologyLink) {
+  if (reportedSince !== null)
+    return t(kind === 'address' ? 'topo.reportedAddress' : 'topo.reportedAccessPoint', {
+      source: source!.name,
+      time: formatShortDateTime(reportedSince),
+    });
+  if (since === null) return t('topo.noSince');
+  // Records that only keep their last edit give a lower bound.
   const lowerBound = origin === 'device-host' || origin === 'address-plan';
+  return t(lowerBound ? 'topo.atLeastSince' : 'topo.since', { time: formatShortDateTime(since) });
+}
+
+export function validityText(link: TopologyLink) {
+  const { seenAt, stale } = link;
   return [
-    since === null
-      ? t('topo.noSince')
-      : t(lowerBound ? 'topo.atLeastSince' : 'topo.since', { time: formatShortDateTime(since) }),
+    startText(link),
     seenAt === null ? '' : t('topo.seen', { time: formatShortDateTime(seenAt) }),
     stale ? t('topo.expired') : '',
   ]

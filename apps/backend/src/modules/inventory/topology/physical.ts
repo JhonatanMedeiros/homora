@@ -4,7 +4,7 @@
  * a name or an absence.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, isNotNull, isNull, type SQL } from 'drizzle-orm';
+import { and, isNotNull, isNull } from 'drizzle-orm';
 import type { TopologyLink, TopologyNode } from '@homora/contracts';
 import { inventoryDeviceSightings, inventoryDeviceSources, syncDatabase } from '@homora/db';
 import type { AccessPointState, TopologyNodeStatus } from '@homora/shared';
@@ -36,10 +36,6 @@ type Reported = {
   unregistered: number;
 };
 
-/** Ended intervals say nothing about now, so they are not even read. */
-const openSightings = (db: DatabaseSync, now: number, where: SQL) =>
-  readSightings(db, now, and(isNull(inventoryDeviceSightings.endedAt), where));
-
 /** A sighting that says which access point, from a source that may still speak. */
 const onAccessPoint = (item: HeldSighting) =>
   item.accessPointKey !== null &&
@@ -66,8 +62,13 @@ function reportedAccessPoints(db: DatabaseSync, now: number) {
         unregistered: 0,
       });
   }
-  // One only a client names, such as past the reading's own list.
-  for (const item of openSightings(db, now, isNotNull(inventoryDeviceSightings.accessPointKey))) {
+  // One only a client names, such as past the reading's own list. Ended intervals say nothing
+  // about now, so they are not even read.
+  const open = and(
+    isNull(inventoryDeviceSightings.endedAt),
+    isNotNull(inventoryDeviceSightings.accessPointKey),
+  );
+  for (const item of readSightings(db, now, open)) {
     if (!onAccessPoint(item)) continue;
     const id = apKey(item.source.connectionId, item.accessPointKey!);
     const held = found.get(id) ?? {
@@ -77,13 +78,9 @@ function reportedAccessPoints(db: DatabaseSync, now: number) {
       status: 'unknown' as const,
       unregistered: 0,
     };
+    if (item.assetId === null && item.status === 'current') held.unregistered += 1;
     found.set(id, held);
   }
-  for (const item of openSightings(db, now, isNull(inventoryDeviceSightings.assetId)))
-    if (item.status === 'current' && onAccessPoint(item)) {
-      const point = found.get(apKey(item.source.connectionId, item.accessPointKey!));
-      if (point) point.unregistered += 1;
-    }
   return found;
 }
 
@@ -181,7 +178,7 @@ export function physicalView(
         origin: 'source',
         confirmation: 'observed',
         source: item.source,
-        since: item.firstSeenAt,
+        reportedSince: item.firstSeenAt,
         seenAt: item.lastSeenAt,
         validUntil: item.validUntil,
         stale: item.status === 'expired',

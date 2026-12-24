@@ -77,6 +77,8 @@ export const retirementPreviewSchema = z.object({
   addresses: z.array(z.string()),
   /** Parts that stay inside. */
   parts: z.array(z.string()),
+  /** Manual topology links in force, which archiving ends. */
+  topologyLinks: z.number(),
 });
 export type RetirementPreview = z.output<typeof retirementPreviewSchema>;
 

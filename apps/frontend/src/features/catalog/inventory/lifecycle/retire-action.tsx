@@ -9,7 +9,7 @@ import { RecordFields } from '../record-fields';
 import { Loaded } from '../section';
 import { useInventoryAction } from '../use-inventory';
 
-function Effects({ preview }: { preview: RetirementPreview }) {
+function Effects({ preview, archiving }: { preview: RetirementPreview; archiving: boolean }) {
   const lines = [
     preview.installedIn && t('inventory.retire.leavesHost', { name: preview.installedIn.name }),
     preview.rack && t('inventory.retire.leavesRack', { name: preview.rack.name }),
@@ -17,6 +17,10 @@ function Effects({ preview }: { preview: RetirementPreview }) {
       t('inventory.retire.releases', { addresses: preview.addresses.join(', ') }),
     preview.parts.length > 0 &&
       t('inventory.retire.keepsParts', { parts: preview.parts.join(', ') }),
+    // Retiring keeps the record in the topology, with its links.
+    archiving &&
+      preview.topologyLinks > 0 &&
+      t('inventory.retire.endsLinks', { count: preview.topologyLinks }),
   ].filter((line): line is string => Boolean(line));
   return (
     <ul className="list-disc pl-5 text-sm">
@@ -62,7 +66,9 @@ export function RetireAction({ asset, mode }: { asset: Asset; mode: 'archive' | 
         },
       }}
     >
-      <Loaded query={preview}>{(data) => <Effects preview={data} />}</Loaded>
+      <Loaded query={preview}>
+        {(data) => <Effects preview={data} archiving={mode === 'archive'} />}
+      </Loaded>
       <RecordFields
         fields={[{ name: 'on', label: t('inventory.retire.on'), type: 'date', required: true }]}
         values={{ on }}
