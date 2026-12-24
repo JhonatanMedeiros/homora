@@ -10,7 +10,8 @@ import { formatDateTime, getLocale, t } from '@/i18n/index';
 
 type Series = ResponseOf<typeof capacity.list>['series'][number];
 
-function useCapacityMaintenance(item: Series, onError: () => void) {
+function useCapacityMaintenance(item: Series) {
+  const [failed, setFailed] = useState(false);
   const serviceList = useApiQuery(services.list);
   const probeList = useApiQuery(probes.list);
   const [selected, setSelected] = useState(item.maintenanceServiceId?.toString() ?? '');
@@ -20,6 +21,7 @@ function useCapacityMaintenance(item: Series, onError: () => void) {
     selected !== '' && !monitors.some((monitor) => String(monitor.id) === selected);
   async function save(event: FormEvent) {
     event.preventDefault();
+    setFailed(false);
     setBusy(true);
     try {
       await api.request(capacity.bindMaintenance, {
@@ -28,16 +30,35 @@ function useCapacityMaintenance(item: Series, onError: () => void) {
       });
       await invalidate(capacity.list);
     } catch {
-      onError();
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
-  return { serviceList, probeList, selected, setSelected, busy, monitors, missingSelection, save };
+  return {
+    serviceList,
+    probeList,
+    selected,
+    setSelected,
+    busy,
+    failed,
+    monitors,
+    missingSelection,
+    save,
+  };
 }
-export function CapacityMaintenance({ item, onError }: { item: Series; onError: () => void }) {
-  const { serviceList, probeList, selected, setSelected, busy, monitors, missingSelection, save } =
-    useCapacityMaintenance(item, onError);
+export function CapacityMaintenance({ item }: { item: Series }) {
+  const {
+    serviceList,
+    probeList,
+    selected,
+    setSelected,
+    busy,
+    failed,
+    monitors,
+    missingSelection,
+    save,
+  } = useCapacityMaintenance(item);
   return (
     <form onSubmit={(event) => void save(event)} className="flex flex-col gap-3">
       <Field>
@@ -71,6 +92,11 @@ export function CapacityMaintenance({ item, onError }: { item: Series; onError: 
       )}
       {item.maintenanceStatus === 'missing' && (
         <p role="alert">{t('capacitySettings.maintenanceMissing')}</p>
+      )}
+      {failed && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('capacitySettings.maintenanceSaveError')}
+        </p>
       )}
       <Button
         type="submit"

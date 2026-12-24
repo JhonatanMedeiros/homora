@@ -41,14 +41,7 @@ it('lets a person explicitly bind a metric to a monitor', async () => {
   setLocale('en');
   const requests: { url: string; body: unknown }[] = [];
   vi.stubGlobal('fetch', vi.fn(mockFetch(requests)));
-  render(
-    <CapacityMaintenance
-      item={item}
-      onError={() => {
-        throw new Error('unexpected failure');
-      }}
-    />,
-  );
+  render(<CapacityMaintenance item={item} />);
   fireEvent.click(screen.getByRole('combobox', { name: 'Maintenance schedule' }));
   fireEvent.click(await screen.findByRole('option', { name: 'Server' }));
   fireEvent.click(screen.getByRole('button', { name: 'Save maintenance link' }));

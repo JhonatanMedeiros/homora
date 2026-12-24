@@ -5,6 +5,7 @@ import { StatusLight } from '@/components/status-light';
 import { useApiQuery } from '@/lib/server-state';
 import { formatDateTime, getLocale, t } from '@/i18n';
 import { SummaryCard } from '@/features/workspace/summary-cards';
+import { labelOf, stateOf } from '@/features/monitoring/capacity/index';
 
 type Series = ResponseOf<typeof capacity.list>['series'][number];
 const rank = { critical: 0, attention: 1, normal: 3 } as const;
@@ -23,30 +24,6 @@ function topCapacity(series: Series[]) {
   return top;
 }
 
-function stateOf(item: Series, error: boolean) {
-  return error || item.freshness !== 'fresh'
-    ? 'unknown'
-    : item.severity === 'critical'
-      ? 'unavailable'
-      : item.severity === 'attention'
-        ? 'degraded'
-        : item.severity === 'normal'
-          ? 'available'
-          : 'unknown';
-}
-function labelOf(item: Series, error: boolean) {
-  return error || item.freshness === 'stale'
-    ? t('capacity.stale')
-    : item.freshness === 'unavailable'
-      ? t('capacity.unavailable')
-      : item.severity === 'critical'
-        ? t('capacity.critical')
-        : item.severity === 'attention'
-          ? t('capacity.attention')
-          : item.severity === 'normal'
-            ? t('capacity.normal')
-            : t('capacity.noRule');
-}
 function CapacityRow({ item, error }: { item: Series; error: boolean }) {
   const state = stateOf(item, error);
   const label = labelOf(item, error);

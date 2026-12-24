@@ -38,6 +38,7 @@ export const en = {
   'nav.home': 'Home',
   'nav.map': 'Map',
   'nav.maintenance': 'Maintenance',
+  'nav.capacity': 'Capacity',
   'nav.newService': 'New service',
   'nav.summary': 'Summary',
   'nav.monitoring': 'Monitoring',

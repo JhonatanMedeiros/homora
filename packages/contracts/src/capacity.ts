@@ -14,14 +14,17 @@ export const capacityPolicySchema = z
     recoverMs: z.number().int().min(0).max(86_400_000),
     intervalMs: z.number().int().min(60_000).max(3_600_000),
   })
-  .refine(
-    (p) =>
-      p.critical > p.attention &&
-      p.attentionRecovery < p.attention &&
-      p.criticalRecovery >= p.attention &&
-      p.criticalRecovery < p.critical &&
-      3_600_000 % p.intervalMs === 0,
-  );
+  // One issue per broken relation, so a form can point at the field to fix.
+  .superRefine((p, context) => {
+    const relations = [
+      ['critical', p.critical > p.attention],
+      ['attentionRecovery', p.attentionRecovery < p.attention],
+      ['criticalRecovery', p.criticalRecovery >= p.attention && p.criticalRecovery < p.critical],
+      ['intervalMs', 3_600_000 % p.intervalMs === 0],
+    ] as const;
+    for (const [field, holds] of relations)
+      if (!holds) context.addIssue({ code: 'custom', path: [field], message: 'Invalid limit' });
+  });
 export const portableCapacitySchema = z
   .strictObject({
     source: z.strictObject({

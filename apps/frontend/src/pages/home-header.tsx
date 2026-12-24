@@ -79,7 +79,7 @@ export function HomeHeader({
       {empty && (
         <ServicesEmpty hasServices={false} onAdd={() => navigate('/manage/services/new')} />
       )}
-      {empty && <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />}
+      {empty && <CapacitySummary onManage={() => navigate('/manage/capacity')} />}
     </>
   );
 }

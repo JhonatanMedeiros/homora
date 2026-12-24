@@ -4,7 +4,6 @@ import { ptBR as settings } from './settings.pt-br';
 import { ptBR as appearance } from './appearance.pt-br';
 import { ptBR as account } from './account.pt-br';
 import { ptBR as onboarding } from './onboarding.pt-br';
-import { ptBR as capacity } from './capacity.pt-br';
 import { ptBR as devices } from './devices.pt-br';
 import { ptBR as tvSetup } from './tv-setup.pt-br';
 import { ptBR as privacy } from './privacy.pt-br';
@@ -17,7 +16,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...account,
   ...onboarding,
   ...devices,
-  ...capacity,
   ...alertRestore,
   ...tvSetup,
   ...personalization,

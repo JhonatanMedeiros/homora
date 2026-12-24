@@ -1,6 +1,7 @@
 import { Input } from '@homora/ui/input';
 import { Field, FieldDescription, FieldLabel } from '@homora/ui/field';
 import { FormSelect, FormSelectOption } from '@homora/ui/form-select';
+import { ToggleGroup, ToggleGroupItem } from '@homora/ui/toggle-group';
 import { t } from '@/i18n/index';
 import type { SourceOption } from './capacity-import';
 
@@ -53,19 +54,22 @@ export function NameField({ value, set }: StringField) {
 export function MetricField({ value, set }: { value: Metric; set: (value: Metric) => void }) {
   return (
     <Field>
-      <FieldLabel htmlFor="capacity-metric">{t('capacitySettings.metric')}</FieldLabel>
-      <FormSelect
-        id="capacity-metric"
+      <FieldLabel id="capacity-metric">{t('capacitySettings.metric')}</FieldLabel>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        aria-labelledby="capacity-metric"
         value={value}
-        onChange={(event) => {
-          const next = event.target.value;
+        onValueChange={(next) => {
           if (next === 'cpu' || next === 'memory' || next === 'disk') set(next);
         }}
       >
-        <FormSelectOption value="cpu">{t('capacity.cpu')}</FormSelectOption>
-        <FormSelectOption value="memory">{t('capacity.memory')}</FormSelectOption>
-        <FormSelectOption value="disk">{t('capacity.disk')}</FormSelectOption>
-      </FormSelect>
+        {(['cpu', 'memory', 'disk'] as const).map((metric) => (
+          <ToggleGroupItem key={metric} value={metric} className="pointer-coarse:min-h-11">
+            {t(`capacity.${metric}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </Field>
   );
 }

@@ -46,6 +46,9 @@ const ActivityPage = lazy(() =>
 const AlertCenterPage = lazy(() =>
   import('@/pages/alert-center-page').then((module) => ({ default: module.AlertCenterPage })),
 );
+const CapacityPage = lazy(() =>
+  import('@/pages/capacity-page').then((module) => ({ default: module.CapacityPage })),
+);
 const IntegrationsPage = lazy(() =>
   import('@/pages/integrations-page').then((module) => ({ default: module.IntegrationsPage })),
 );
@@ -117,6 +120,15 @@ export function ServiceDetailRoute() {
         </Suspense>
       ) : null}
     </div>
+  );
+}
+
+export function CapacityRoute() {
+  const { id } = useParams();
+  return (
+    <Section>
+      <CapacityPage id={id} />
+    </Section>
   );
 }
 

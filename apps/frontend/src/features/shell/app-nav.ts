@@ -7,6 +7,7 @@ import {
   BellRing,
   BookOpen,
   CalendarClock,
+  Gauge,
   House,
   HeartPulse,
   LayoutGrid,
@@ -22,6 +23,7 @@ export type Tab =
   | 'home'
   | 'services'
   | 'maintenance'
+  | 'capacity'
   | 'probes'
   | 'heartbeats'
   | 'integrations'
@@ -45,6 +47,7 @@ export const navItems: NavItem[] = [
   { id: 'services', label: 'nav.services', icon: LayoutGrid },
   { id: 'map', label: 'nav.map', icon: Waypoints },
   { id: 'maintenance', label: 'nav.maintenance', icon: CalendarClock },
+  { id: 'capacity', label: 'nav.capacity', icon: Gauge },
   { id: 'inventory', label: 'nav.inventory', icon: Boxes },
   { id: 'probes', label: 'nav.probes', icon: Radar },
   { id: 'heartbeats', label: 'nav.heartbeats', icon: HeartPulse },
@@ -88,7 +91,7 @@ export const sidebarOpsHubs: SidebarHub[] = [
     label: 'nav.monitoring',
     icon: Activity,
     target: 'alerts',
-    matches: ['alerts', 'probes', 'heartbeats', 'maintenance', 'activity', 'knowledge'],
+    matches: ['alerts', 'capacity', 'probes', 'heartbeats', 'maintenance', 'activity', 'knowledge'],
   },
   {
     id: 'infrastructure',
@@ -115,6 +118,7 @@ export const moreNavItems = pick([
   'maintenance',
   'map',
   'alerts',
+  'capacity',
   'probes',
   'heartbeats',
   'activity',
@@ -131,7 +135,15 @@ export const moreNavGroups: MoreNavGroup[] = [
   { label: 'nav.services', items: pick(['map']) },
   {
     label: 'nav.monitoring',
-    items: pick(['alerts', 'probes', 'heartbeats', 'maintenance', 'activity', 'knowledge']),
+    items: pick([
+      'alerts',
+      'capacity',
+      'probes',
+      'heartbeats',
+      'maintenance',
+      'activity',
+      'knowledge',
+    ]),
   },
   { label: 'nav.infrastructure', items: pick(['integrations', 'inventory']) },
   { label: 'nav.system', items: pick(['tools', 'settings']) },
@@ -144,6 +156,7 @@ export const offered = (items: NavItem[]) =>
 /** Sub-sections rendered in the top bar for multi-screen sidebar hubs. */
 export const monitoringSections = pick([
   'alerts',
+  'capacity',
   'probes',
   'heartbeats',
   'maintenance',
@@ -157,6 +170,7 @@ export const isHomeSection = (tab: Tab) => tab === 'home' || tab === 'services';
 
 export const isMonitoringSection = (tab: Tab) =>
   tab === 'alerts' ||
+  tab === 'capacity' ||
   tab === 'probes' ||
   tab === 'heartbeats' ||
   tab === 'maintenance' ||

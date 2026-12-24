@@ -1,4 +1,4 @@
-import type { en } from './checks.en';
+import type { checksEn as en } from '../english/index';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'check.type.http': 'HTTP(S)',

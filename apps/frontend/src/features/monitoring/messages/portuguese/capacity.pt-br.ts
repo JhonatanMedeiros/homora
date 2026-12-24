@@ -1,4 +1,4 @@
-import type { en } from './capacity.en';
+import type { capacityEn as en } from '../english/index';
 
 export const ptBR: Record<keyof typeof en, string> = {
   'capacitySettings.suppressedEvents': 'Transições suprimidas (últimas 100)',
@@ -14,7 +14,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'O monitor vinculado não existe mais. Os alertas continuam suspensos até você alterar o vínculo.',
   'capacitySettings.maintenanceMissingOption': 'Monitor indisponível',
   'capacitySettings.maintenanceLoadError': 'Não foi possível carregar os monitores.',
-  'capacitySettings.title': 'Monitoramento de capacidade',
+  'capacitySettings.title': 'Capacidade',
   'capacitySettings.hint':
     'Escolha uma fonte e um recurso. A coleta começa somente para métricas selecionadas; regras de alerta são opcionais.',
   'capacitySettings.source': 'Fonte',
@@ -44,6 +44,48 @@ export const ptBR: Record<keyof typeof en, string> = {
   'capacitySettings.recover': 'Duração da recuperação em minutos',
   'capacitySettings.saveRule': 'Salvar regra de alerta',
   'capacitySettings.disableRule': 'Desativar regra de alerta',
+  'capacitySettings.criticalInvalid': 'O crítico deve ser maior que a atenção.',
+  'capacitySettings.attentionRecoveryInvalid':
+    'A recuperação da atenção deve ser menor que a atenção.',
+  'capacitySettings.criticalRecoveryInvalid':
+    'A saída do crítico deve ser igual ou maior que a atenção e menor que o crítico.',
+  'capacitySettings.ruleSaveError': 'Não foi possível salvar a regra de alerta. Tente novamente.',
+  'capacitySettings.ruleDisableError':
+    'Não foi possível desativar a regra de alerta. Tente novamente.',
+  'capacitySettings.pageHint':
+    'Uso e regras de alerta da CPU, memória e discos que você escolher coletar.',
+  'capacitySettings.noReading': 'Sem leitura atual ou sem regra',
+  'capacitySettings.ruleSummary': 'Alerta {attention} / {critical}%',
+  'capacitySettings.currentUsage': 'Uso atual: {value}',
+  'capacitySettings.ruleOff':
+    'Esta métrica não tem regra de alerta ativa. Revise os limites e salve para ativar.',
+  'capacitySettings.ruleSaved': 'Regra salva.',
+  'capacitySettings.presets': 'Modelos:',
+  'capacitySettings.presetDefault': 'Padrão',
+  'capacitySettings.presetRelaxed': 'Tolerante',
+  'capacitySettings.presetEarly': 'Avisar cedo',
+  'capacitySettings.timing': 'Tempo, vale para os dois níveis',
+  'capacitySettings.alertAbove': 'Avisar quando passar de',
+  'capacitySettings.backToNormal': 'Voltar ao normal em',
+  'capacitySettings.leaveCritical': 'Sair do crítico em',
+  'capacitySettings.percentUnit': '%',
+  'capacitySettings.orLess': '% ou menos',
+  'capacitySettings.openAfter': 'Abrir o alerta após',
+  'capacitySettings.closeAfter': 'Encerrar após',
+  'capacitySettings.minutesAbove': 'min acima do limite',
+  'capacitySettings.minutesRecovering': 'min de recuperação',
+  'capacitySettings.advanced': 'Avançado: intervalo de coleta',
+  'capacitySettings.withDefaultRule': 'Criar já com a regra padrão (atenção 80%, crítico 90%)',
+  'capacitySettings.defaultRuleError':
+    'A métrica foi adicionada, mas a regra padrão não foi salva. Salve a regra abaixo.',
+  'capacitySettings.importError':
+    'Não foi possível atualizar a configuração importada. Tente novamente.',
+  'capacitySettings.maintenanceSaveError':
+    'Não foi possível salvar o vínculo de manutenção. Tente novamente.',
+  'capacitySettings.retireError': 'Não foi possível parar a coleta. Tente novamente.',
+  'capacitySettings.notFound': 'Esta métrica não é mais coletada.',
+  'capacitySettings.moved':
+    'O monitoramento de capacidade agora tem página própria em Monitoramento.',
   'capacitySettings.retire': 'Parar coleta',
   'capacitySettings.retireTitle': 'Parar a coleta desta métrica?',
   'capacitySettings.retireHint':
