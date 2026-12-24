@@ -57,7 +57,10 @@ export type SightingBatch = z.input<typeof batchSchema>;
 /** A source clock slightly ahead is tolerated; further ahead is not a reading. */
 const SKEW_MS = 60_000;
 
-/** Drops history that is no longer current and unlinked items nobody has seen lately. */
+/**
+ * Drops history that is no longer current and unlinked items nobody has seen lately. One a person
+ * just unlinked has not been judged again yet, so its age counts from that instead.
+ */
 export function purgeSightings(db: DatabaseSync, now = Date.now()) {
   const limit = now - DEVICE_LIMITS.historyMs;
   syncDatabase(db)
@@ -65,7 +68,11 @@ export function purgeSightings(db: DatabaseSync, now = Date.now()) {
     .where(
       or(
         lt(sightings.endedAt, limit),
-        and(isNull(sightings.assetId), lt(sightings.lastSeenAt, limit)),
+        and(
+          isNull(sightings.assetId),
+          lt(sightings.lastSeenAt, limit),
+          or(isNull(sightings.unlinkedAt), lt(sightings.unlinkedAt, limit)),
+        ),
       ),
     )
     .run();
@@ -221,7 +228,11 @@ export function linkSighting(db: DatabaseSync, uid: string, id: number) {
       .get();
     if (row.assetId !== null || !policy?.individual || policy.generation !== row.generation)
       throw new InventoryError('inventory-conflict');
-    syncDatabase(db).update(sightings).set({ assetId: asset.id }).where(eq(sightings.id, id)).run();
+    syncDatabase(db)
+      .update(sightings)
+      .set({ assetId: asset.id, unlinkedAt: null })
+      .where(eq(sightings.id, id))
+      .run();
   });
 }
 
@@ -236,7 +247,7 @@ export function unlinkSighting(db: DatabaseSync, uid: string, id: number, now = 
     const { id: _, assetId: __, endedAt: ___, ...rest } = row;
     store
       .insert(sightings)
-      .values({ ...rest, firstSeenAt: row.lastSeenAt })
+      .values({ ...rest, firstSeenAt: row.lastSeenAt, unlinkedAt: now })
       .run();
   });
 }

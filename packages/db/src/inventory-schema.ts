@@ -589,6 +589,8 @@ export const inventoryDeviceSightings = sqliteTable(
     lastSeenAt: integer('last_seen_at').notNull(),
     validUntil: integer('valid_until').notNull(),
     endedAt: integer('ended_at'),
+    /** When a person unlinked it: it waits a full retention from then, however old the reading. */
+    unlinkedAt: integer('unlinked_at'),
   },
   (table) => [
     uniqueIndex('inventory_device_sightings_identity_idx')

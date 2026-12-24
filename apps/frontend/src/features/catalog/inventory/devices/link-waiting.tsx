@@ -13,8 +13,12 @@ export function LinkWaiting({ uid }: { uid: string }) {
   return (
     <WaitingReadings
       items={sources.data?.unlinked ?? []}
-      action={(sighting) => (
-        <LinkButton disabled={link.isPending} onClick={() => link.mutate(sighting.id)} />
+      action={(sighting, item) => (
+        <LinkButton
+          item={item}
+          disabled={link.isPending}
+          onClick={() => link.mutate(sighting.id)}
+        />
       )}
     />
   );

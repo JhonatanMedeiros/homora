@@ -52,6 +52,26 @@ function deviceRows(db: DatabaseSync) {
 }
 type DeviceRow = ReturnType<typeof deviceRows>[number];
 
+/**
+ * The addresses, each within one network, and stable hardware addresses a device holds by what a
+ * person typed or a consented source says. A source that stopped speaking claims nothing.
+ */
+function claimsOf(
+  recorded: readonly Recorded[],
+  macs: readonly string[],
+  sightings: readonly HeldSighting[],
+) {
+  const addresses = recorded.map((item) => `${item.network.uid}|${item.address}`);
+  const hardware = macs.filter((mac) => !isRandomizedMac(mac));
+  for (const item of sightings) {
+    if (item.status === 'current' && item.network && item.address)
+      addresses.push(`${item.network.uid}|${item.address}`);
+    if ((item.status === 'current' || item.status === 'expired') && item.mac && !item.randomized)
+      hardware.push(item.mac);
+  }
+  return { addresses, hardware };
+}
+
 /** Who says they hold each key; a key with two owners is a conflict. */
 type Claims = Map<string, Set<number>>;
 const claim = (map: Claims, key: string, id: number) =>
@@ -133,22 +153,19 @@ function loadDevices(db: DatabaseSync, states: MonitorStates, now: number) {
   const held = grouped(sightings, (item) => item.assetId!);
   const monitorsOf = primaryMonitors(db, states);
 
-  // Which devices claim each address within one network, and each stable hardware address.
+  const claims = new Map(
+    rows.map(({ profile }) => {
+      const id = profile.assetId;
+      return [id, claimsOf(recorded.get(id) ?? [], storedList(profile.macs), held.get(id) ?? [])];
+    }),
+  );
   const addressOwners: Claims = new Map();
   const macOwners: Claims = new Map();
-  for (const { profile } of rows) {
-    const id = profile.assetId;
-    for (const item of recorded.get(id) ?? [])
-      claim(addressOwners, `${item.network.uid}|${item.address}`, id);
-    for (const mac of storedList(profile.macs))
-      if (!isRandomizedMac(mac)) claim(macOwners, mac, id);
-    for (const item of held.get(id) ?? []) {
-      if (item.status === 'current' && item.network && item.address)
-        claim(addressOwners, `${item.network.uid}|${item.address}`, id);
-      if (item.status !== 'ended' && item.mac && !item.randomized) claim(macOwners, item.mac, id);
-    }
+  for (const [id, { addresses, hardware }] of claims) {
+    for (const key of addresses) claim(addressOwners, key, id);
+    for (const mac of hardware) claim(macOwners, mac, id);
   }
-  return { rows, names, recorded, held, monitorsOf, addressOwners, macOwners };
+  return { rows, names, recorded, held, monitorsOf, claims, addressOwners, macOwners };
 }
 type Loaded = ReturnType<typeof loadDevices>;
 
@@ -179,7 +196,14 @@ function deviceState(sightings: readonly HeldSighting[], primary: Primary | unde
   if (present && !contradicted) [state, basis] = ['online', 'source'];
   else if (!present && measured)
     [state, basis] = [measured.status === 'available' ? 'online' : 'offline', 'monitor'];
-  else if (!contradicted && (primary?.stale || sightings.some((item) => item.status !== 'ended')))
+  // Out of date is evidence that expired: a reading just taken is not, and one from a source
+  // that stopped speaking is no evidence at all.
+  else if (
+    !contradicted &&
+    (primary?.stale ||
+      (!sightings.some((item) => item.status === 'current') &&
+        sightings.some((item) => item.status === 'expired')))
+  )
     state = 'stale';
   return { state, stateBasis: basis, contradicted };
 }
@@ -240,17 +264,12 @@ function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice
     (item) => `${item.origin}|${item.mac}`,
   );
 
+  const claimed = loaded.claims.get(id)!;
   const found: [DeviceConflict, boolean][] = [
     ['presence', contradicted],
-    [
-      'address-shared',
-      addresses.some(
-        (item) =>
-          item.network && shared(loaded.addressOwners, `${item.network.uid}|${item.address}`),
-      ),
-    ],
+    ['address-shared', claimed.addresses.some((key) => shared(loaded.addressOwners, key))],
     ['address-mismatch', addressMismatch(recorded, current)],
-    ['mac-shared', macs.some((item) => shared(loaded.macOwners, item.mac))],
+    ['mac-shared', claimed.hardware.some((mac) => shared(loaded.macOwners, mac))],
   ];
 
   return {

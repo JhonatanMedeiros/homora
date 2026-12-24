@@ -227,5 +227,25 @@ it('shows unlinked readings a screenful at a time, with access point, band and s
   expect(screen.queryByText('client-21')).toBeNull();
   expect(screen.getAllByText(/Access point Synthetic AP · 5 GHz · -61 dBm/).length).toBe(20);
   fireEvent.click(screen.getByRole('button', { name: 'Show more (5 left)' }));
-  expect(screen.getByText('client-25')).toBeTruthy();
+  // Every item can be judged, and the keyboard carries on from the first one revealed.
+  expect(screen.getByRole('button', { name: /^Add as device: client-25,/ })).toBeTruthy();
+  expect(document.activeElement?.getAttribute('aria-label')).toMatch(/: client-21,/);
+});
+
+it.each([
+  ['the list', undefined, 'Add as device'],
+  ['a device sheet', box.uid, 'Link to this device'],
+])('names each waiting button after its item on %s', async (_, uid, action) => {
+  const waiting = { ...reading, status: 'current' as const };
+  serve({
+    unlinked: [
+      { ...waiting, id: 1, hostname: 'pixel', address: '192.0.2.51' },
+      { ...waiting, id: 2, hostname: 'iphone', address: null, mac: '00:00:5e:00:53:02' },
+      { ...waiting, id: 3, hostname: null, address: '192.0.2.53' },
+    ],
+  });
+  show(uid);
+  await screen.findByRole('button', { name: `${action}: pixel, 192.0.2.51` });
+  expect(screen.getByRole('button', { name: `${action}: iphone, 00:00:5e:00:53:02` })).toBeTruthy();
+  expect(screen.getByRole('button', { name: `${action}: Unnamed item, 192.0.2.53` })).toBeTruthy();
 });

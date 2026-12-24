@@ -171,12 +171,12 @@ it('adds the network device tables to a filled inventory without changing its re
     INSERT INTO inventory_addresses(id,uid,network_id,subnet_id,address,address_key,asset_id,status,created_at,updated_at)
       VALUES(1,'a',1,1,'192.0.2.10','4:000000000000000000000000c000020a',1,'assigned',1,1);
     ${UNDO_DEVICES}
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(2);
+  expect(upgraded.migrations.appliedNow).toBe(3);
   expect(db.prepare('SELECT name,notes,version FROM inventory_assets').all()).toEqual([
     { name: 'Office NAS', notes: 'Kept', version: 3 },
   ]);
@@ -209,12 +209,13 @@ it('adds the Wi-Fi columns to kept readings without changing them or the consent
     ALTER TABLE inventory_device_sightings DROP COLUMN signal_dbm;
     ALTER TABLE inventory_device_sightings DROP COLUMN signal_percent;
     ALTER TABLE inventory_device_sources DROP COLUMN collection;
-    DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);
+    ALTER TABLE inventory_device_sightings DROP COLUMN unlinked_at;
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(upgraded.migrations.appliedNow).toBe(2);
   expect(db.prepare('SELECT * FROM inventory_device_sources').all()).toEqual([
     { connection_id: 7, individual: 1, generation: 3, consented_at: 100, collection: null },
   ]);
@@ -234,6 +235,34 @@ it('adds the Wi-Fi columns to kept readings without changing them or the consent
       signal_dbm: null,
       signal_percent: null,
     },
+  ]);
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  upgraded.close();
+});
+
+it('adds the moment of unlinking without dating the readings already waiting', () => {
+  const other = join(directory, 'unlinked.sqlite');
+  const first = createDatabase(other);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO integration_instances(id,type,name) VALUES(7,'omada','Controller');
+    INSERT INTO inventory_device_sightings(id,connection_id,generation,external_id,hostname,presence,first_seen_at,last_seen_at,valid_until,ended_at)
+      VALUES(1,7,1,'a','ended',1,10,20,30,40),(2,7,1,'a','waiting',1,20,20,30,NULL);
+    ALTER TABLE inventory_device_sightings DROP COLUMN unlinked_at;
+    DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);
+  `);
+  first.close();
+  const upgraded = createDatabase(other);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(
+    db
+      .prepare(
+        'SELECT hostname,last_seen_at,ended_at,unlinked_at FROM inventory_device_sightings ORDER BY id',
+      )
+      .all(),
+  ).toEqual([
+    { hostname: 'ended', last_seen_at: 20, ended_at: 40, unlinked_at: null },
+    { hostname: 'waiting', last_seen_at: 20, ended_at: null, unlinked_at: null },
   ]);
   expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   upgraded.close();

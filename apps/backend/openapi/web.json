@@ -15947,7 +15947,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -16339,7 +16340,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -18226,7 +18228,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -18672,7 +18675,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -19830,7 +19834,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -20560,7 +20565,8 @@
                                       "not-added",
                                       "monitor-missing",
                                       "source-reconnect",
-                                      "possible-duplicate"
+                                      "possible-duplicate",
+                                      "network-profile-skipped"
                                     ]
                                   },
                                   "name": {
@@ -65161,7 +65167,8 @@
                         "not-added",
                         "monitor-missing",
                         "source-reconnect",
-                        "possible-duplicate"
+                        "possible-duplicate",
+                        "network-profile-skipped"
                       ]
                     },
                     "name": {

@@ -18,10 +18,11 @@ export function NetworkSources({ onRegistered }: { onRegistered: (uid: string) =
         <>
           <WaitingReadings
             items={data.unlinked}
-            action={(sighting) => (
+            action={(sighting, item) => (
               <DeviceDialog
                 variant="outline"
                 trigger={t('netdev.registerIt')}
+                triggerName={t('netdev.registerItNamed', { item })}
                 sighting={sighting}
                 onSaved={onRegistered}
               />

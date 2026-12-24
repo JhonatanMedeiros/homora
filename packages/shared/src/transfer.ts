@@ -79,6 +79,7 @@ export const INVENTORY_NOTICES = [
   'monitor-missing',
   'source-reconnect',
   'possible-duplicate',
+  'network-profile-skipped',
 ] as const;
 export type InventoryNoticeCode = (typeof INVENTORY_NOTICES)[number];
 

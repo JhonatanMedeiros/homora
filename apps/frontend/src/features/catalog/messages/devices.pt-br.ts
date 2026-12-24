@@ -53,7 +53,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.basis.monitor': 'Segundo a verificação de disponibilidade dele.',
   'netdev.basis.stale': 'A última evidência venceu. Isso não significa que está desligado.',
   'netdev.basis.unknown':
-    'Nada observa este dispositivo. Ligue uma sonda e marque-a como indicador de disponibilidade.',
+    'Nada mostra se este dispositivo está ligado. Ligue uma sonda e marque-a como indicador de disponibilidade.',
   'netdev.conflict.presence':
     'Uma fonte vê este dispositivo, mas a verificação de disponibilidade não responde. O estado fica desconhecido.',
   'netdev.conflict.address-shared':
@@ -129,7 +129,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.waitingHint':
     'Nada aqui pertence a um dispositivo até você dizer. Leituras sem vínculo são descartadas após 24 horas.',
   'netdev.linkHere': 'Vincular a este dispositivo',
+  'netdev.linkHereNamed': 'Vincular a este dispositivo: {item}',
   'netdev.registerIt': 'Cadastrar como dispositivo',
+  'netdev.registerItNamed': 'Cadastrar como dispositivo: {item}',
   'netdev.unnamed': 'Item sem nome',
   'netdev.sources': 'Fontes de dispositivos individuais',
   'netdev.noSources':

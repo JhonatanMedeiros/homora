@@ -350,6 +350,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'transfer.inventory.notice.source-reconnect':
     'Reconecte a origem de “{name}” depois de conectar a integração.',
   'transfer.inventory.notice.possible-duplicate': '“{name}” tem um número de série já registrado.',
+  'transfer.inventory.notice.network-profile-skipped':
+    '“{name}” já existe, então os dados de rede do arquivo não são aplicados a ele. Informe-os manualmente ou importe uma cópia.',
   'transfer.inventoryDone': 'Itens de inventário adicionados: {count}',
   'transfer.issue.inventory-invalid': 'A seção de inventário não é válida e foi ignorada.',
   'transfer.stepper.label': 'Etapas da importação',

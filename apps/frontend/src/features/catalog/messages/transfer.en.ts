@@ -344,6 +344,8 @@ export const en = {
     'Reconnect the source of “{name}” after connecting the integration.',
   'transfer.inventory.notice.possible-duplicate':
     '“{name}” has a serial number that is already recorded.',
+  'transfer.inventory.notice.network-profile-skipped':
+    '“{name}” already exists, so the network data in the file is not applied to it. Add it by hand, or import a copy.',
   'transfer.inventoryDone': 'Inventory entries added: {count}',
   'transfer.issue.inventory-invalid': 'The inventory section is not valid and was left out.',
   'transfer.stepper.label': 'Import steps',

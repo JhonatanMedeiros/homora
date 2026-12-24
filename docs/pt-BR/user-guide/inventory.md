@@ -86,12 +86,12 @@ Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conex�
 e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Busque por nome, tag, endereço, MAC ou host e
 filtre por estado, tipo de conexão e fonte. Abra um dispositivo para ver sua ficha.
 
-| Estado           | Em que se baseia                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| **Online**       | Uma fonte conectada informa agora que ele está presente, ou sua verificação de disponibilidade responde. |
-| **Sem resposta** | A verificação de disponibilidade não responde e nenhuma fonte diz que ele está lá.                       |
-| **Dado vencido** | A última evidência não vale mais. Isso não significa que o dispositivo está desligado.                   |
-| **Desconhecido** | Nada o observa, ou uma fonte e a verificação de disponibilidade discordam.                               |
+| Estado           | Em que se baseia                                                                                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Online**       | Uma fonte conectada informa agora que ele está presente, ou sua verificação de disponibilidade responde.                                                                                        |
+| **Sem resposta** | A verificação de disponibilidade não responde e nenhuma fonte diz que ele está lá.                                                                                                              |
+| **Dado vencido** | A última evidência não vale mais. Isso não significa que o dispositivo está desligado.                                                                                                          |
+| **Desconhecido** | Nada mostra se está ligado: nada o observa, uma fonte apenas o lista (um lease de endereço, por exemplo) ou teve a coleta desligada, ou uma fonte e a verificação de disponibilidade discordam. |
 
 Registros nunca são unidos nem vinculados porque um endereço, um nome ou um MAC coincide. O mesmo endereço em duas redes
 pertence a dois dispositivos, um dispositivo mantém as anotações quando o endereço muda, e um MAC privado ou aleatório é
@@ -104,6 +104,7 @@ host e, para clientes Wi-Fi, o ponto de acesso, a banda e o sinal. Você pode de
 quando quiser. Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são vinculados até você dizer
 qual dispositivo são. Itens sem vínculo (no máximo 500 por conexão) e leituras substituídas são descartados após 24
 horas. A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
+Uma leitura desvinculada volta à lista de espera por mais 24 horas, por mais antiga que seja.
 
 **Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) agrupa por ponto de acesso os clientes Wi-Fi da última leitura, com a
 contagem por banda. Um cliente que não está nessa leitura não aparece, e o Homora não supõe se ele mudou de ponto, saiu
@@ -171,7 +172,9 @@ grande demais para o limite de 1 MB não pode ser exportado assim.
 Arquivos com inventário usam a versão 13 do formato, ou a 14 quando há dispositivos de rede; versões anteriores recusam
 uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
 registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
-de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar.
+de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar. Um registro que já existe aqui não recebe
+os dados de rede do arquivo; a prévia da importação nomeia cada um cujos dados guardados são diferentes, para você
+informá-los manualmente ou importar uma cópia.
 
 ## Atualização e retorno
 

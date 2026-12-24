@@ -28,8 +28,10 @@ monitor links, and [ADR 0073](0073-network-observations.md) sets the rules for i
   hardware address never merge or link records. Shared addresses within one network, shared stable
   hardware addresses and disagreeing readings are reported as conflicts.
 - **State is derived on read.** Online needs a current reading with presence or a current
-  availability check. A lease without presence is not presence. Expired evidence is out of date,
-  not offline. A source that sees a device whose check fails leaves it unknown.
+  availability check. A lease without presence is not presence, and a current one is not out of
+  date either. Expired evidence is out of date, not offline. A source that sees a device whose
+  check fails leaves it unknown. A source without consent, or edited since it was read, decides
+  neither state nor conflicts, though what it said stays on the sheet.
 - **Consent.** Off by default, per connection. Editing the connection turns it off and starts a new
   generation, even for a change of name. Deleting the connection deletes consent and sightings in
   the same statement, by foreign key. `scripts/backup.mjs` clears consent in the copy, and so does
@@ -37,13 +39,16 @@ monitor links, and [ADR 0073](0073-network-observations.md) sets the rules for i
 - **Retention.** Ended intervals and unlinked items unseen for 24 hours are deleted. The latest
   open interval of a linked device is kept, so its sheet can say when it was last observed. This is
   the one exception to the 24-hour limit of ADR 0073, and a person can erase it at any time.
+  Unlinking it starts 24 hours in the waiting list, counted from the unlink, so it can be linked to
+  the right device; the observation keeps its own time.
 - **Privacy.** A record registered as a device is not listed, read or proposed on over MCP.
   Equipment that only gained a profile stays visible as before. Audit entries name a record or a
   connection, never an address or a hardware identifier. Nothing here reaches the public status
   page, device routes, TV mode, widgets or notifications.
 - **Portability.** The inventory section of a portable file carries typed profiles only. A file
   with devices uses format version 14; without them it stays 13. Sightings and consent never
-  travel.
+  travel. A record already in the installation receives no profile; the import names the ones whose
+  stored profile differs from the file.
 
 ## Consequences
 

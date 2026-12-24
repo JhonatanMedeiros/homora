@@ -50,7 +50,7 @@ export const en = {
   'netdev.basis.monitor': 'As measured by its availability check.',
   'netdev.basis.stale': 'The last evidence is no longer current. That does not mean it is off.',
   'netdev.basis.unknown':
-    'Nothing observes this device. Link a probe and mark it as the availability indicator.',
+    'Nothing shows whether this device is on. Link a probe and mark it as the availability indicator.',
   'netdev.conflict.presence':
     'A source sees this device, but its availability check does not answer. The state stays unknown.',
   'netdev.conflict.address-shared':
@@ -125,7 +125,9 @@ export const en = {
   'netdev.waitingHint':
     'Nothing here belongs to a device until you say so. Unlinked readings are dropped after 24 hours.',
   'netdev.linkHere': 'Link to this device',
+  'netdev.linkHereNamed': 'Link to this device: {item}',
   'netdev.registerIt': 'Add as device',
+  'netdev.registerItNamed': 'Add as device: {item}',
   'netdev.unnamed': 'Unnamed item',
   'netdev.sources': 'Sources of individual devices',
   'netdev.noSources':

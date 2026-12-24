@@ -8,9 +8,15 @@ import { DeviceForm, type DeviceTarget } from './device-form';
 /** A button that opens the form; it starts from what is stored each time it opens. */
 export function DeviceDialog({
   trigger,
+  triggerName,
   variant = 'default',
   ...props
-}: DeviceTarget & { trigger: string; variant?: 'default' | 'outline' }) {
+}: DeviceTarget & {
+  trigger: string;
+  /** The accessible name, where the same button repeats in a list. */
+  triggerName?: string;
+  variant?: 'default' | 'outline';
+}) {
   const [open, setOpen] = useState(false);
   const opener = useReturnFocus();
   const title = props.device ? t('netdev.edit') : t('netdev.add');
@@ -22,6 +28,7 @@ export function DeviceDialog({
         size="sm"
         variant={variant}
         className="pointer-coarse:h-11"
+        aria-label={triggerName}
         onClick={() => setOpen(true)}
       >
         {trigger}

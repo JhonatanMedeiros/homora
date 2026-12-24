@@ -1,6 +1,7 @@
 /** Items a source reports that no person has linked to a record yet. */
 import { Button } from '@homora/ui/button';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { DeviceSighting } from '@homora/contracts';
 import { formatDateTime, t } from '@/i18n';
 import { Section } from '../section';
@@ -28,19 +29,29 @@ export function ReadingFacts({ sighting }: { sighting: DeviceSighting }) {
 
 const SHOWN = 20;
 
+/** What tells one waiting item from another in the name of its button. */
+const itemName = (item: DeviceSighting) =>
+  [item.hostname ?? t('netdev.unnamed'), item.address ?? item.mac].filter(Boolean).join(', ');
+
 export function WaitingReadings({
   items,
   action,
 }: {
   items: readonly DeviceSighting[];
-  action: (sighting: DeviceSighting) => ReactNode;
+  action: (sighting: DeviceSighting, item: string) => ReactNode;
 }) {
   const [shown, setShown] = useState(SHOWN);
+  const list = useRef<HTMLUListElement>(null);
+  // The new items appear above the button, which goes away with the last of them.
+  const showMore = () => {
+    flushSync(() => setShown(shown + SHOWN));
+    list.current?.children[shown]?.querySelector('button')?.focus();
+  };
   if (items.length === 0) return null;
   return (
     <Section title={t('netdev.waiting')}>
       <p className="text-sm text-muted-foreground">{t('netdev.waitingHint')}</p>
-      <ul className="flex flex-col divide-y">
+      <ul ref={list} className="flex flex-col divide-y">
         {items.slice(0, shown).map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <div className="min-w-0">
@@ -53,7 +64,7 @@ export function WaitingReadings({
                 })}
               </p>
             </div>
-            {action(item)}
+            {action(item, itemName(item))}
           </li>
         ))}
       </ul>
@@ -62,7 +73,7 @@ export function WaitingReadings({
           type="button"
           variant="outline"
           className="self-start pointer-coarse:h-11"
-          onClick={() => setShown((count) => count + SHOWN)}
+          onClick={showMore}
         >
           {t('netdev.showMore', { count: items.length - shown })}
         </Button>
@@ -71,13 +82,16 @@ export function WaitingReadings({
   );
 }
 
-export function LinkButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+type LinkButtonProps = { item: string; onClick: () => void; disabled: boolean };
+
+export function LinkButton({ item, onClick, disabled }: LinkButtonProps) {
   return (
     <Button
       type="button"
       size="sm"
       variant="outline"
       className="pointer-coarse:h-11"
+      aria-label={t('netdev.linkHereNamed', { item })}
       disabled={disabled}
       onClick={onClick}
     >

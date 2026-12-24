@@ -85,12 +85,12 @@ A device can have an icon from the built-in set, tags, a connection type (wired,
 **host**. The host is something you confirm; Homora never guesses it. Search by name, tag, address, MAC or host, and
 filter by state, connection type and source. Open a device for its sheet.
 
-| State             | What it rests on                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| **Online**        | A connected source currently reports it as present, or its availability check answers. |
-| **Not answering** | Its availability check does not answer and no source says it is there.                 |
-| **Out of date**   | The last evidence is no longer current. That does not mean the device is off.          |
-| **Unknown**       | Nothing observes it, or a source and the availability check disagree.                  |
+| State             | What it rests on                                                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Online**        | A connected source currently reports it as present, or its availability check answers.                                                                                                         |
+| **Not answering** | Its availability check does not answer and no source says it is there.                                                                                                                         |
+| **Out of date**   | The last evidence is no longer current. That does not mean the device is off.                                                                                                                  |
+| **Unknown**       | Nothing shows whether it is on: nothing observes it, a source only lists it (an address lease, for example) or had its collection turned off, or a source and the availability check disagree. |
 
 Records are never merged or linked because an address, a name or a MAC address matches. The same address in two networks
 belongs to two devices, a device keeps its notes when its address changes, and a private or random MAC address is marked
@@ -102,7 +102,8 @@ then reads the client list about once a minute and keeps addresses, MAC addresse
 the access point, band and signal. You can turn it off and erase what it collected at any time. Devices, notes and
 services stay. Items a source sees are not linked until you say which device they are. Unlinked items (at most 500 per
 connection) and replaced readings are dropped after 24 hours. The latest reading of a linked device is kept until you
-erase it, unlink it or remove the connection.
+erase it, unlink it or remove the connection. A reading you unlink goes back to the waiting list for another 24 hours,
+however old it is.
 
 **Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) groups the Wi-Fi clients of the latest reading by access point, with
 the count per band. A client that is not in that reading is not shown, and Homora does not guess whether it moved, left
@@ -168,7 +169,8 @@ this way.
 Files with an inventory use format version 13, or 14 when it holds network devices; older releases refuse a version they
 do not know, and files without an inventory are unchanged. The file carries the out-of-use periods of each record, so
 estimates stay the same after an import. It carries what you typed about network devices, and never what a source
-collected or your consent to collect.
+collected or your consent to collect. A record that is already here does not receive the network data in the file; the
+import preview names each one whose stored data differs, so you can add it by hand or import a copy.
 
 ## Upgrade and rollback
 

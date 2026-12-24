@@ -4,6 +4,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type {
   DeviceSource,
+  ImportPreview,
   NetworkDeviceDetail,
   NetworkDevicePage,
   DeviceSighting,
@@ -13,7 +14,7 @@ import { inventoryApp, type InventoryApp } from '../../../test-support/inventory
 import { createMcp } from '../../agents/mcp/index.js';
 import { getDevice } from './device-views.js';
 import { resetDeviceSource, withdrawAllConsent } from './device-sources.js';
-import { recordSightings, type SightingBatch } from './sightings.js';
+import { purgeSightings, recordSightings, type SightingBatch } from './sightings.js';
 
 const SYNTHETIC = 'synthetic-controller';
 const PHONE_MAC = 'da:11:22:33:44:55';
@@ -95,6 +96,8 @@ const item = (externalId: string, more: Partial<Item> = {}): Item => ({
   presence: true,
   ...more,
 });
+const sightingPath = (uid: string, id: number, action: 'link' | 'unlink') =>
+  `/api/inventory/network-devices/${uid}/sightings/${id}/${action}`;
 const linkFirst = async (uid: string) => {
   const [waiting] = (await sources()).unlinked;
   await lab.send('POST', `/api/inventory/network-devices/${uid}/sightings/${waiting!.id}/link`);
@@ -312,11 +315,50 @@ describe('freshness and state', () => {
     const now = Date.now();
     collect(id, [item('lease', { presence: false })], {}, now);
     await linkFirst(uid);
-    expect(await device(uid)).toMatchObject({ state: 'stale', stateBasis: null });
+    // The lease has just arrived, so nothing about it is out of date.
+    expect(await device(uid)).toMatchObject({
+      state: 'unknown',
+      stateBasis: null,
+      sightings: [{ status: 'current', presence: false }],
+    });
     collect(id, [item('lease', { presence: true })], { observedAt: now }, now);
     collect(id, [item('lease', { presence: true })], { observedAt: now - 1000 }, now);
     expect((await device(uid)).sightings).toMatchObject([{ presence: false }]);
     expect(held()).toBe(1);
+  });
+
+  it.each([
+    ['consent is withdrawn', async (id: number) => void (await consent(id, false))],
+    ['the connection is edited', async (id: number) => resetDeviceSource(lab.sqlite, id)],
+  ])('lets no reading decide state or conflicts once %s', async (_, stop) => {
+    const home = await network('Home');
+    const id = connection();
+    await consent(id);
+    const uid = await register('Phone');
+    const facts = { networkUid: home.uid, address: '192.0.2.40', mac: NAS_MAC };
+    collect(id, [item('phone', facts)]);
+    await linkFirst(uid);
+    const twin = await register('Twin', { macs: [NAS_MAC] });
+    const namesake = await register('Namesake');
+    await lab.send('POST', '/api/inventory/addresses', {
+      subnetUid: home.subnet,
+      address: '192.0.2.40',
+      status: 'assigned',
+      assetUid: namesake,
+    });
+    expect((await device(twin)).conflicts).toEqual(['mac-shared']);
+    expect((await device(uid)).conflicts).toEqual(['address-shared', 'mac-shared']);
+    expect((await device(namesake)).conflicts).toEqual(['address-shared']);
+
+    await stop(id);
+    expect(await device(uid)).toMatchObject({
+      state: 'unknown',
+      conflicts: [],
+      // What it said stays on the sheet until erased.
+      sightings: [{ status: 'paused' }],
+    });
+    expect((await device(twin)).conflicts).toEqual([]);
+    expect((await device(namesake)).conflicts).toEqual([]);
   });
 
   it('believes neither side when a source and the primary monitor disagree', async () => {
@@ -417,6 +459,34 @@ describe('consent and history', () => {
     await sources();
     expect((await device(uid)).sightings).toMatchObject([{ address: '192.0.2.2' }]);
     expect(held()).toBe(1);
+  });
+
+  it('puts an unlinked reading back in the queue, however old it is', async () => {
+    const id = connection();
+    await consent(id);
+    const wrong = await register('Wrong');
+    const right = await register('Right');
+    const then = Date.now() - 3 * DEVICE_LIMITS.historyMs;
+    collect(id, [item('laptop', { hostname: 'laptop' })], {}, then);
+    // Linked directly: reading the waiting list would already have dropped so old an item.
+    const { id: sighting } = lab.sqlite.prepare('SELECT id FROM inventory_device_sightings').get()!;
+    await lab.send('POST', sightingPath(wrong, Number(sighting), 'link'));
+    await lab.send('POST', sightingPath(wrong, Number(sighting), 'unlink'));
+
+    const [waiting] = (await sources()).unlinked;
+    // Still the old observation: unlinking is not a new one.
+    expect(waiting).toMatchObject({ hostname: 'laptop', lastSeenAt: then, status: 'expired' });
+    await lab.send('POST', sightingPath(right, waiting!.id, 'link'));
+    expect((await device(right)).sightings).toMatchObject([
+      { firstSeenAt: then, lastSeenAt: then },
+    ]);
+
+    // Left unjudged, it goes a full retention after it was unlinked.
+    await lab.send('POST', sightingPath(right, waiting!.id, 'unlink'));
+    purgeSightings(lab.sqlite, Date.now() + DEVICE_LIMITS.historyMs - 60_000);
+    expect((await sources()).unlinked).toHaveLength(1);
+    purgeSightings(lab.sqlite, Date.now() + DEVICE_LIMITS.historyMs + 60_000);
+    expect(held()).toBe(0);
   });
 
   it('asks again after the connection changes or the database is restored', async () => {
@@ -535,5 +605,34 @@ describe('portable file', () => {
     } finally {
       await target.close();
     }
+  });
+
+  it('says which network data a record that is already here did not receive', async () => {
+    const nas = await lab.asset('Office NAS', 'category-nas');
+    const host = await lab.asset('Host', 'category-server');
+    const profile = { tags: ['lab'], macs: [NAS_MAC], hostUid: host.uid };
+    await lab.send('POST', `/api/inventory/network-devices/${nas.uid}`, profile);
+    const content = (await lab.call('GET', '/api/config/export?format=json&inventory=true')).body;
+    const skipped = async (path: 'preview' | 'apply', body: object = {}) =>
+      (
+        await lab.send<ImportPreview>('POST', `/api/config/import/${path}`, { content, ...body })
+      ).plan.inventory!.notices.filter((entry) => entry.code === 'network-profile-skipped');
+
+    // The same profile is already here: nothing is lost, so nothing is said.
+    expect(await skipped('preview')).toEqual([]);
+
+    const notice = { code: 'network-profile-skipped', name: 'Office NAS' };
+    await lab.send('DELETE', `/api/inventory/network-devices/${nas.uid}`);
+    expect(await skipped('preview')).toEqual([notice]);
+    expect(await skipped('apply')).toEqual([notice]);
+    expect((await list()).registered).toBe(0);
+
+    await lab.send('POST', `/api/inventory/network-devices/${nas.uid}`, {
+      ...profile,
+      macs: [PHONE_MAC],
+    });
+    expect(await skipped('preview')).toEqual([notice]);
+    // A copy receives the file's profile, so there is nothing to report.
+    expect(await skipped('apply', { copyInventory: [nas.uid] })).toEqual([]);
   });
 });
