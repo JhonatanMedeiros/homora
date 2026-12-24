@@ -155,6 +155,21 @@ describe('openwrt clients', () => {
     expect(reading.notObserved).toEqual(['wired']);
   });
 
+  it('counts a floor when a radio could not be asked who is on it', async () => {
+    const { adapter } = setup({ 'iwinfo info phy0-ap0': { status: 'failed' } });
+    const reading = await adapter.collectClients(config);
+    expect(reading.gaps).toEqual(
+      expect.arrayContaining(['access-points-unavailable', 'page-failed']),
+    );
+  });
+
+  it('does not measure zero when no interface name could be read', async () => {
+    const { adapter } = setup({ 'iwinfo devices': ok({ devices: ['wlan0;reboot'] }) });
+    const reading = await adapter.collectClients(config);
+    expect(reading.accessPoints).toBeNull();
+    expect(reading.notObserved).toEqual(['wired', 'wireless']);
+  });
+
   it('measures zero on a router with no wireless interface', async () => {
     const { adapter } = setup({ 'iwinfo devices': ok({ devices: [] }) });
     const reading = await adapter.collectClients(config);

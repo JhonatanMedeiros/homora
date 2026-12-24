@@ -222,6 +222,25 @@ it('says nothing about where a missing client went and never calls it roaming', 
   ]);
 });
 
+it('keeps one interval when an access point is only renamed', async () => {
+  const id = await lab.connect('Site A', SITE_A);
+  const before = await lab.collect(id);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  sites[SITE_A] = { clients: [phone(AP_1, 'Synthetic AP corridor')] };
+  later(60_000);
+  await lab.collect(id, before.collection!.attemptedAt);
+  expect(
+    lab.sqlite
+      .prepare(
+        `SELECT access_point_name AS ap, first_seen_at AS first, ended_at AS ended
+         FROM inventory_device_sightings WHERE external_id='00:00:5e:00:53:01' ORDER BY id`,
+      )
+      .all(),
+  ).toEqual([
+    { ap: 'Synthetic AP corridor', first: before.collection!.reading!.observedAt, ended: null },
+  ]);
+});
+
 it('keeps the last reading, out of date, when a site is refused, and leaves the other alone', async () => {
   const a = await lab.connect('Site A', SITE_A);
   const b = await lab.connect('Site B', SITE_B);

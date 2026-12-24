@@ -25,11 +25,17 @@ const has = (reading: NetworkReading, gaps: readonly NetworkReading['gaps'][numb
 function Totals({ reading, atLeast }: { reading: NetworkReading; atLeast: boolean }) {
   const { connected, wired, wireless } = reading;
   if (wireless === null) return null;
+  if (connected === null || wired === null)
+    return (
+      <p className="text-sm">
+        {t(atLeast ? 'netwifi.wifiOnlyAtLeast' : 'netwifi.wifiOnly', { wireless })}
+      </p>
+    );
+  const key = atLeast ? 'netwifi.totalsAtLeast' : 'netwifi.totals';
+  // Chosen here: the Portuguese plural rules would also make zero singular.
   return (
     <p className="text-sm">
-      {connected === null || wired === null
-        ? t(atLeast ? 'netwifi.wifiOnlyAtLeast' : 'netwifi.wifiOnly', { wireless })
-        : t(atLeast ? 'netwifi.totalsAtLeast' : 'netwifi.totals', { connected, wireless, wired })}
+      {t(connected === 1 ? `${key}_one` : key, { connected, wireless, wired })}
     </p>
   );
 }
@@ -44,7 +50,13 @@ function Reading({ source, reading }: { source: WifiSource; reading: NetworkRead
     <>
       {counted ? <Totals reading={reading} atLeast={atLeast} /> : null}
       {reading.accessPoints.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('netwifi.noAccessPoints')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(
+            has(reading, ['access-points-unavailable'])
+              ? 'netwifi.accessPointsUnread'
+              : 'netwifi.noAccessPoints',
+          )}
+        </p>
       ) : (
         <ul
           aria-label={t('netwifi.accessPoints', { name: source.name })}
@@ -63,7 +75,11 @@ function Reading({ source, reading }: { source: WifiSource; reading: NetworkRead
       )}
       {reading.unattributed > 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t('netwifi.unattributed', { count: reading.unattributed })}
+          {t('netwifi.unattributed', {
+            count: atLeast
+              ? t('netwifi.atLeast', { count: reading.unattributed })
+              : reading.unattributed,
+          })}
         </p>
       ) : null}
     </>

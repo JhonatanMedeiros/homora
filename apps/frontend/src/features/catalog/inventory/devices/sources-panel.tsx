@@ -24,9 +24,13 @@ export function Consent({ source }: { source: DeviceSource }) {
   const id = useId();
   const on = source.individual;
   if (!on && !source.collects) return <p className="text-sm">{t('netdev.sourceUnsupported')}</p>;
+  // One button per source, on screens that list several.
+  const named = t(on ? 'netdev.turnOffNamed' : 'netdev.turnOnNamed', { name: source.name });
   return (
     <ConfirmDialog
       trigger={t(on ? 'netdev.turnOff' : 'netdev.turnOn')}
+      triggerLabel={named}
+      confirmLabel={named}
       title={t(on ? 'netdev.turnOffTitle' : 'netdev.turnOnTitle', { name: source.name })}
       description={t(on ? 'netdev.turnOffHint' : 'netdev.turnOnHint')}
       confirm={t(on ? 'netdev.turnOff' : 'netdev.turnOn')}
@@ -56,6 +60,8 @@ function Erase({ source }: { source: DeviceSource }) {
     <ConfirmDialog
       destructive
       trigger={t('netdev.eraseSource')}
+      triggerLabel={t('netdev.eraseSourceNamed', { name: source.name })}
+      confirmLabel={t('netdev.eraseNamed', { name: source.name })}
       title={t('netdev.eraseSourceTitle', { name: source.name })}
       description={t('netdev.eraseSourceHint')}
       confirm={t('netdev.erase')}

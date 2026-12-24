@@ -12,7 +12,9 @@ export const en = {
     'Individual collection is off. Turn it on to see clients per access point, with their band and signal.',
   'netwifi.manage': 'Collection settings',
   'netwifi.totals': '{connected} connected, {wireless} on Wi-Fi, {wired} wired',
+  'netwifi.totals_one': '{connected} connected, {wireless} on Wi-Fi, {wired} wired',
   'netwifi.totalsAtLeast': 'At least {connected} connected, {wireless} on Wi-Fi, {wired} wired',
+  'netwifi.totalsAtLeast_one': 'At least {connected} connected, {wireless} on Wi-Fi, {wired} wired',
   'netwifi.wifiOnly':
     '{wireless} connected on Wi-Fi. This source does not see which wired devices are connected.',
   'netwifi.wifiOnlyAtLeast':
@@ -20,6 +22,8 @@ export const en = {
   'netwifi.noWifiData': 'Wi-Fi could not be read from this source, so nothing is counted.',
   'netwifi.accessPoints': 'Access points of {name}',
   'netwifi.noAccessPoints': 'The source reported no access point.',
+  'netwifi.accessPointsUnread':
+    'The access point list could not be read, so it is not known which ones there are.',
   'netwifi.unattributed': 'Wi-Fi clients with no access point reported: {count}',
   'netwifi.wifiClients': 'Wi-Fi clients',
   'netwifi.unknownBand': 'Band not reported',

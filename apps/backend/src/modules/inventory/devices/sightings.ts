@@ -102,7 +102,7 @@ function facts(db: DatabaseSync, reading: Reading) {
     band: reading.band,
   };
 }
-type Facts = ReturnType<typeof facts>;
+type Facts = Omit<ReturnType<typeof facts>, 'accessPointName'>;
 type Held = typeof sightings.$inferSelect;
 
 const unchanged = (held: Held, next: Facts) =>
@@ -161,14 +161,16 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
       }
       // Repeated or late batches confirm nothing.
       if (held && observedAt <= held.lastSeenAt) continue;
-      const next = facts(db, reading);
-      // Signal moves on every reading: the interval keeps the latest one and is not split by it.
-      const signal = { signalDbm: reading.signalDbm, signalPercent: reading.signalPercent };
+      // Signal moves on every reading, and the access point's name is only the label of its key:
+      // the interval keeps the latest of each and is not split by them.
+      const { accessPointName, ...next } = facts(db, reading);
+      const { signalDbm, signalPercent } = reading;
+      const latest = { accessPointName, signalDbm, signalPercent };
       const validUntil = observedAt + 2 * batch.intervalSeconds * 1000;
       if (held && unchanged(held, next)) {
         store
           .update(sightings)
-          .set({ ...signal, lastSeenAt: observedAt, validUntil })
+          .set({ ...latest, lastSeenAt: observedAt, validUntil })
           .where(eq(sightings.id, held.id))
           .run();
       } else {
@@ -182,7 +184,7 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
           .insert(sightings)
           .values({
             ...next,
-            ...signal,
+            ...latest,
             connectionId,
             generation,
             externalId: reading.externalId,

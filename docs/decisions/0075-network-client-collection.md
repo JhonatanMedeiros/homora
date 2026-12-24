@@ -28,8 +28,9 @@ widgets and notifications.
   are recorded per reading and 500 unlinked items are kept per connection. Passing a bound is
   reported as a gap, never silently.
 - **Band and access point are facts; signal is a measurement.** A change of access point or band
-  ends the sighting interval and starts another, like a change of address. Signal is updated in
-  place with the latest value, so it has no history.
+  ends the sighting interval and starts another, like a change of address. An access point is
+  identified by its key, so renaming it starts no interval. Signal and the access point's name are
+  updated in place with the latest value, so they have no history.
 - **The last reading is stored beside the consent.** It holds the time, the gaps, totals and, per
   access point, the client count per band. It names no client. Counts are computed from the whole
   reading, so they stay correct when the unlinked limit leaves rows out. A failed attempt keeps the

@@ -10,10 +10,19 @@ import { OmadaInvalid, STATUS_KEYS, parseEnvelope, type OmadaDeviceRow } from '.
 export const CLIENT_PAGE_SIZE = 100;
 export const CLIENT_MAX_PAGES = 10;
 
-export function parseClientPage(body: unknown): { totalRows: number; rows: unknown[] } {
+/** How full the page is gets judged over the whole list, which may move while it is read. */
+export function parseClientPage(
+  body: unknown,
+  page: number,
+): { totalRows: number; rows: unknown[] } {
   const { errorCode, result } = parseEnvelope(body);
   if (errorCode !== 0 || !result || typeof result !== 'object') throw new OmadaInvalid();
-  const { totalRows, data } = result as { totalRows?: unknown; data?: unknown };
+  const { totalRows, data, currentPage } = result as {
+    totalRows?: unknown;
+    data?: unknown;
+    currentPage?: unknown;
+  };
+  if (currentPage !== undefined && currentPage !== page) throw new OmadaInvalid();
   if (typeof totalRows !== 'number' || !Number.isSafeInteger(totalRows) || totalRows < 0)
     throw new OmadaInvalid();
   if (!Array.isArray(data) || data.length > CLIENT_PAGE_SIZE) throw new OmadaInvalid();

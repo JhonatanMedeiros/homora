@@ -181,6 +181,43 @@ describe('individual client collection', () => {
     expect(new Set(moving.clients.map((client) => client.id)).size).toBe(moving.clients.length);
   });
 
+  it.each([
+    [
+      'a later page repeats the first',
+      (path: string) =>
+        grid(
+          Array.from({ length: 100 }, (_, i) => row(i)),
+          200,
+          pageOf(path),
+        ),
+    ],
+    [
+      'there are more rows than announced',
+      () =>
+        grid(
+          Array.from({ length: 100 }, (_, i) => row(i)),
+          0,
+        ),
+    ],
+    ['one page lists a client twice', () => grid([row(1), row(1)])],
+  ])('does not count the list as whole when %s', async (_name, clients) => {
+    const reading = await setup({ clients }).collect();
+    expect(reading.gaps).toEqual(['list-changed']);
+  });
+
+  it('does not take the answer to another page as the one it asked for', async () => {
+    const first = (i: number) => Array.from({ length: 100 }, (_, n) => row(n + i));
+    const later = await setup({
+      clients: (path) => grid(first((pageOf(path) - 1) * 100), 200, 1),
+    }).collect();
+    expect(later.clients).toHaveLength(100);
+    expect(later.gaps).toEqual(['page-failed']);
+
+    await expect(setup({ clients: grid([row(1)], 1, 2) }).collect()).rejects.toMatchObject({
+      networkFailure: 'unavailable',
+    });
+  });
+
   it('reports a missing device list as incomplete coverage, not as no access points', async () => {
     const reading = await setup({ devices: { status: 500 } }).collect();
     expect(reading.accessPoints).toBeNull();

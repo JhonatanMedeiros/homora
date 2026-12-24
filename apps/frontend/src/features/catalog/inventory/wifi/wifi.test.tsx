@@ -108,10 +108,12 @@ it('asks for consent before anything is collected', async () => {
   show();
   expect(await screen.findByText(/Individual collection is off/)).toBeTruthy();
   expect(screen.queryByRole('heading', { name: 'Hall' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Turn on collection' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Turn on collection: Synthetic controller' }));
   const dialog = await screen.findByRole('dialog');
   expect(sent.some((request) => request.method === 'PUT')).toBe(false);
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Turn on collection' }));
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Turn on collection: Synthetic controller' }),
+  );
   await waitFor(() =>
     expect(sent.find((request) => request.method === 'PUT')?.body).toEqual({
       individual: true,
@@ -203,6 +205,63 @@ it('marks partial counts as floors and uncounted ones with a dash', async () => 
   expect(figure(await point('Attic'), 'Wi-Fi clients')).toBe('—');
   expect(screen.getByText(/so an empty list is not a zero/)).toBeTruthy();
   expect(screen.queryByText(/^0 connected/)).toBeNull();
+});
+
+it('does not say there is no access point when the list could not be read', async () => {
+  serve([
+    source({
+      clients: [],
+      collection: collected({
+        gaps: ['access-points-unavailable'],
+        connected: 3,
+        wired: 3,
+        wireless: 0,
+        accessPoints: [],
+      }),
+    }),
+  ]);
+  show();
+  expect(
+    await screen.findByText(
+      'The access point list could not be read, so it is not known which ones there are.',
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText('The source reported no access point.')).toBeNull();
+});
+
+it('marks clients with no access point as a floor when the reading is partial', async () => {
+  serve([source({ collection: collected({ gaps: ['truncated'], unattributed: 4 }) })]);
+  show();
+  expect(await screen.findByText('Wi-Fi clients with no access point reported: ≥ 4')).toBeTruthy();
+});
+
+it.each([
+  [1, [], '1 conectado, 1 no Wi-Fi, 0 no cabo'],
+  [1, ['truncated'], 'Ao menos 1 conectado, 1 no Wi-Fi, 0 no cabo'],
+  [2, [], '2 conectados, 1 no Wi-Fi, 0 no cabo'],
+  [0, [], '0 conectados, 1 no Wi-Fi, 0 no cabo'],
+  [0, ['truncated'], 'Ao menos 0 conectados, 1 no Wi-Fi, 0 no cabo'],
+] as const)('agrees the Portuguese total with %i connected %j', async (connected, gaps, text) => {
+  setLocale('pt-BR');
+  serve([source({ collection: collected({ connected, wired: 0, gaps: [...gaps] }) })]);
+  show();
+  expect(await screen.findByText(text)).toBeTruthy();
+});
+
+it('names the source in each consent button, so two are told apart', async () => {
+  const off = { individual: false, collection: null, clients: [], records: 0 };
+  const sent = serve([
+    source({ ...off, name: 'Site A' }),
+    source({ ...off, connectionId: 2, name: 'Site B' }),
+  ]);
+  show();
+  expect(await screen.findByRole('button', { name: 'Turn on collection: Site B' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Turn on collection: Site A' }));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Turn on collection: Site A' }));
+  await waitFor(() =>
+    expect(sent.some((request) => request.path === '/api/inventory/network-sources/1')).toBe(true),
+  );
 });
 
 it('offers an honest alternative with no compatible source', async () => {

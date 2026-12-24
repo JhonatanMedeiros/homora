@@ -13,7 +13,10 @@ export const ptBR: Record<keyof typeof en, string> = {
     'A coleta individual está desligada. Ligue-a para ver os clientes por ponto de acesso, com banda e sinal.',
   'netwifi.manage': 'Ajustes da coleta',
   'netwifi.totals': '{connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
+  'netwifi.totals_one': '{connected} conectado, {wireless} no Wi-Fi, {wired} no cabo',
   'netwifi.totalsAtLeast': 'Ao menos {connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
+  'netwifi.totalsAtLeast_one':
+    'Ao menos {connected} conectado, {wireless} no Wi-Fi, {wired} no cabo',
   'netwifi.wifiOnly':
     'Conectados no Wi-Fi: {wireless}. Esta origem não enxerga quais aparelhos com cabo estão conectados.',
   'netwifi.wifiOnlyAtLeast':
@@ -21,6 +24,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netwifi.noWifiData': 'Não foi possível ler o Wi-Fi desta origem, então nada é contado.',
   'netwifi.accessPoints': 'Pontos de acesso de {name}',
   'netwifi.noAccessPoints': 'A origem não informou nenhum ponto de acesso.',
+  'netwifi.accessPointsUnread':
+    'Não foi possível ler a lista de pontos de acesso, então não se sabe quais existem.',
   'netwifi.unattributed': 'Clientes Wi-Fi sem ponto de acesso informado: {count}',
   'netwifi.wifiClients': 'Clientes Wi-Fi',
   'netwifi.unknownBand': 'Banda não informada',

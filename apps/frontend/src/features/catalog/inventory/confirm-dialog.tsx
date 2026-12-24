@@ -21,6 +21,7 @@ export function ConfirmDialog({
   title,
   description,
   confirm,
+  confirmLabel,
   destructive = false,
   disabled = false,
   action,
@@ -31,6 +32,8 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirm: string;
+  /** Names the buttons for assistive technology where their visible text repeats on screen. */
+  confirmLabel?: string;
   destructive?: boolean;
   disabled?: boolean;
   action: Action;
@@ -73,6 +76,7 @@ export function ConfirmDialog({
               <Button
                 type="button"
                 variant={destructive ? 'destructive' : 'default'}
+                aria-label={confirmLabel}
                 disabled={disabled || action.isPending}
                 onClick={() => action.mutate(close)}
               >

@@ -232,6 +232,22 @@ it('shows unlinked readings a screenful at a time, with access point, band and s
   expect(document.activeElement?.getAttribute('aria-label')).toMatch(/: client-21,/);
 });
 
+it('names each source in its consent and erase buttons', async () => {
+  const collected = { provider: 'synthetic', collects: true, records: 1, collection: null };
+  serve({
+    sources: [
+      { ...collected, connectionId: 1, name: 'Site A', individual: true },
+      { ...collected, connectionId: 2, name: 'Site B', individual: true },
+    ],
+  });
+  show();
+  expect(await screen.findByRole('button', { name: 'Turn off collection: Site A' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Turn off collection: Site B' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Erase collected history: Site B' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByRole('button', { name: 'Erase: Site B' })).toBeTruthy();
+});
+
 it.each([
   ['the list', undefined, 'Add as device'],
   ['a device sheet', box.uid, 'Link to this device'],

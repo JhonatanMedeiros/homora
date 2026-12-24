@@ -757,11 +757,12 @@ it asks for one of the two.
 From the device list, `mac`, `name`, `type` (`ap`) and `status` are used. The list also publishes
 SSID, channel, traffic, uptime and switch or gateway attachment; Homora does not read them.
 
-**Coverage.** The screens name each gap: more than 1,000 clients, a page that failed, a list that
-changed while it was read, unreadable rows, rows without `active`, an access point list that failed,
-an empty list while client history is off or unknown, and more than 500 unlinked readings. A first
-page that fails keeps the previous reading with its own time and shows one of: credential rejected,
-request refused (HTTP 403 or a non-zero `errorCode`), certificate, rate limit, site or unavailable.
+**Coverage.** The screens name each gap: more than 1,000 clients, a page that failed or answered for
+another page number, a list that changed while it was read (including repeated clients and pages that
+do not add up to the announced total), unreadable rows, rows without `active`, an access point list
+that failed, an empty list while client history is off or unknown, and more than 500 unlinked
+readings. A first page that fails keeps the previous reading with its own time and shows one of:
+credential rejected, request refused (HTTP 403 or a non-zero `errorCode`), certificate, rate limit, site or unavailable.
 A reading older than two minutes is marked out of date. A client missing from a reading is not
 reported as moved or disconnected.
 

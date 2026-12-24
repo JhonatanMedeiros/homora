@@ -223,7 +223,9 @@ export function createOpenWrtAdapter(
       // oxlint-disable-next-line eslint/no-await-in-loop -- one request at a time on a small router
       const info = await read({ object: 'iwinfo', method: 'info', device }, parseWireless);
       if (info.value === null) {
+        // Nor were its stations read, so what is counted elsewhere is only part of them.
         gaps.add('access-points-unavailable');
+        gaps.add('page-failed');
         failed += 1;
         continue;
       }
@@ -252,7 +254,7 @@ export function createOpenWrtAdapter(
       }
     }
     return {
-      observed: failed > 0 && readable === 0 ? null : { points, stations },
+      observed: (failed > 0 || unreadable > 0) && readable === 0 ? null : { points, stations },
       read: devices,
     };
   }

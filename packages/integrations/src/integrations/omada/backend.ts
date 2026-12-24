@@ -247,7 +247,7 @@ export function createOmadaAdapter(
     const body = await get(config, path, MAX_BODY);
     if (parseEnvelope(body).errorCode !== 0) throw new OmadaError('refused');
     try {
-      return parseClientPage(body);
+      return parseClientPage(body, page);
     } catch {
       throw new OmadaError('unavailable');
     }
@@ -279,8 +279,8 @@ export function createOmadaAdapter(
       }
     }
     if (total > CLIENT_MAX_PAGES * CLIENT_PAGE_SIZE) gaps.add('truncated');
-    // Fewer than announced, with no page left to ask for.
-    else if (rows.length < total) gaps.add('list-changed');
+    // The pages do not add up to what was announced, with no page left to ask for.
+    else if (rows.length !== total) gaps.add('list-changed');
     return rows;
   }
 
@@ -312,6 +312,8 @@ export function createOmadaAdapter(
         continue;
       }
       if (!parsed.onlineKnown) gaps.add('presence-unknown');
+      // A client listed twice took the place of one that was not read.
+      if (clients.has(parsed.client.id)) gaps.add('list-changed');
       clients.set(parsed.client.id, parsed.client);
     }
     if (rows.length === 0) {
