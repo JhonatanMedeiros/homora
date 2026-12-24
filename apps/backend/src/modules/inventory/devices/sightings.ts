@@ -25,6 +25,7 @@ import {
 import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
+import { purgeClientTraffic } from './client-traffic.js';
 import { deviceProfile } from './device-writes.js';
 
 const sightings = inventoryDeviceSightings;
@@ -62,6 +63,7 @@ const SKEW_MS = 60_000;
  * just unlinked has not been judged again yet, so its age counts from that instead.
  */
 export function purgeSightings(db: DatabaseSync, now = Date.now()) {
+  purgeClientTraffic(db, now);
   const limit = now - DEVICE_LIMITS.historyMs;
   syncDatabase(db)
     .delete(sightings)

@@ -170,21 +170,32 @@ export function createManifestRegistration(
 ): IntegrationRegistration {
   assertValidDefinition(manifest, host);
   return defineBackendIntegration(manifest, {
-    prepare(context) {
-      if (!context.transport) throw new Error('Integration transport unavailable.');
-      const adapter = createManifestAdapter(manifest, context.transport, host.inputError);
-      const values: ManifestConfig = {};
-      for (const field of manifest.fields) {
-        const raw =
-          field.key === 'secret'
-            ? context.credentials.secret
-            : field.key === 'tokenId'
-              ? context.credentials.tokenId
-              : context.publicConfig[field.key];
-        if (typeof raw === 'string') values[field.key] = raw;
-      }
-      const config = adapter.validate(values);
-      return () => adapter.collect(config);
-    },
+    prepare: prepareManifest(manifest, host.inputError),
   });
+}
+
+/**
+ * The summary read of a manifest, for a registration that adds a capability the manifest
+ * vocabulary does not cover.
+ */
+export function prepareManifest(
+  manifest: IntegrationManifest,
+  inputError: ManifestHost['inputError'],
+): NonNullable<IntegrationRegistration['prepare']> {
+  return (context) => {
+    if (!context.transport) throw new Error('Integration transport unavailable.');
+    const adapter = createManifestAdapter(manifest, context.transport, inputError);
+    const values: ManifestConfig = {};
+    for (const field of manifest.fields) {
+      const raw =
+        field.key === 'secret'
+          ? context.credentials.secret
+          : field.key === 'tokenId'
+            ? context.credentials.tokenId
+            : context.publicConfig[field.key];
+      if (typeof raw === 'string') values[field.key] = raw;
+    }
+    const config = adapter.validate(values);
+    return () => adapter.collect(config);
+  };
 }

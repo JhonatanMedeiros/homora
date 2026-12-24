@@ -7,6 +7,7 @@ import { createObservationCache, IntegrationInvalidatedError } from '../observat
 import { integrationRegistry } from '../integration-registry.js';
 import { createIntegrationWidgets } from '../integration-widgets.js';
 import { createConnectionTransports } from './connection-transports.js';
+import type { SpeedtestHistoryQuery } from '@homora/integrations/backend';
 import {
   parseConnectionData,
   prepareConnection,
@@ -199,10 +200,31 @@ export function createIntegrationConnections(
     return reading && { observedAt, ...reading };
   }
 
+  /**
+   * One page of past speed tests. Null when the connection is missing and 'unsupported-history' when
+   * its type has none; a paused connection fails like its other reads.
+   */
+  async function speedtestHistory(id: number, query: SpeedtestHistoryQuery) {
+    const row = await find(id);
+    if (!row) return null;
+    if (!integrationRegistry.get(row.type)?.prepareSpeedtestHistory)
+      return 'unsupported-history' as const;
+    const page = await uncached(id, (registration) => {
+      const prepareHistory = registration.prepareSpeedtestHistory;
+      return prepareHistory && ((context) => () => prepareHistory(context)(query));
+    });
+    if (!page) throw new Error('Integration temporarily unavailable.');
+    return page;
+  }
+
   return {
     invalidateConnection,
     networkClients,
     networkCounters,
+    speedtestHistory,
+    /** Whether this version can read interface counters from a kind of connection. */
+    collectsNetworkCounters: (type: string) =>
+      integrationRegistry.get(type)?.prepareNetworkCounters !== undefined,
     /** Whether this version can collect individual clients from a kind of connection. */
     collectsNetworkClients: (type: string) =>
       integrationRegistry.get(type)?.prepareNetworkClients !== undefined,

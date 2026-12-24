@@ -118,8 +118,42 @@ The fields depend on the Controller version and on what the credential may see. 
 [Omada reference](../integrations.md#tp-link-omada-controller) and the [OpenWrt reference](../integrations.md#openwrt),
 which also list what has not been verified on real equipment.
 
+The individual consent also covers how much data each client moved, when the source counts it
+(see [Traffic](#traffic)).
+
 **Removing.** A device registered here is deleted entirely, with its notes. Equipment that was already in the inventory
 only loses its network profile and readings. Services and probes stay in both cases.
+
+## Traffic
+
+**Network → Traffic** (`/network/traffic`) shows how much each network interface of your router
+received and sent over time. It needs an [OpenWrt connection](../integrations.md#openwrt); other
+connections do not report interface counters yet.
+
+Recording is **off** until you turn it on for a connection. Homora then reads the byte counters about
+once a minute and keeps totals per minute for 24 hours, per 5 minutes for 7 days and per hour for 90
+days. No client is identified. Stopping keeps what was recorded until it expires; **Erase history**
+removes it at once. Deleting the connection removes it too.
+
+- Choose the interface and the period: 1 hour, 24 hours, 7, 30 or 90 days. The WAN interface comes
+  selected: there, received is download and sent is upload. Interfaces that share a device, such as
+  `wan` and `wan6`, are one entry, because they count the same bytes.
+- Rates are averages in Mbps over the time actually measured; totals are in bytes. They are not a
+  speed test.
+- A restart, a counter that started over, a changed device or more than two and a half minutes
+  between readings adds nothing. The chart shows a gap, which is unknown, not zero.
+- One source is never added to another.
+
+**Top consumers** lists, per connection, the clients that moved the most data in the last hour or 24
+hours. It needs individual collection turned on for that connection, and a source that counts per
+client: OpenWrt for its Wi-Fi stations, or an Omada Controller 6.2 or later. The figures include
+traffic inside your network, so they are not internet usage. They are kept for 24 hours. Turning
+collection off or editing the connection removes them, and a backup made with `bun run backup`
+does not carry them.
+
+**Speed tests.** **Network → Internet** lists the history kept by your Speedtest Tracker, with speed
+(Mbps) and latency (ms) charted apart, for 7, 30 or 90 days or all of it. Homora reads it when you
+open the page and does not store it. A test that failed shows no values.
 
 ## Energy
 

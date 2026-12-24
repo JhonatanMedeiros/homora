@@ -2,24 +2,36 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
-import { DevicesView, WifiView } from '@/features/catalog/inventory/index';
-import { NetworkSources } from '@/features/integrations/network/index';
+import {
+  DevicesView,
+  TopConsumers,
+  TrafficView,
+  WifiView,
+} from '@/features/catalog/inventory/index';
+import { NetworkSources, SpeedtestHistorySection } from '@/features/integrations/network/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
-import { TopologyCard, TrafficUnavailable } from './network-cards';
+import { TopologyCard } from './network-cards';
 
 type ViewProps = { section: NetworkSection; deviceUid?: string; onOpenMap: () => void };
 
 function View({ section, deviceUid, onOpenMap }: ViewProps) {
   if (section === 'devices') return <DevicesView uid={deviceUid} />;
-  if (section === 'traffic') return <TrafficUnavailable />;
+  if (section === 'traffic')
+    return (
+      <>
+        <TrafficView />
+        <TopConsumers />
+      </>
+    );
   if (section === 'topology') return <TopologyCard onOpenMap={onOpenMap} />;
   if (section === 'internet')
     return (
       <>
         <NetworkReferences />
         <NetworkSources kind="speed" />
+        <SpeedtestHistorySection />
       </>
     );
   if (section === 'wifi')

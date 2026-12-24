@@ -112,13 +112,14 @@ network ones.
 
 An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
 each, and a Speedtest Tracker connection adds the
-last test result with the time it ran. Each source is read on its own, so one that fails does not
+last test result with the time it ran, and on **Internet** its history. Each source is read on its own, so one that fails does not
 hide the others. A speed test is not the traffic on your connection at this moment.
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
 **Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection
-where you turned individual collection on. **Topology** opens the existing service map and **Traffic** says that current
-traffic is not measured. The page does not exist in the Playground.
+where you turned individual collection on. **Topology** opens the existing service map. **Traffic** shows
+[what your router's interfaces moved](inventory.md#traffic), once you turn recording on, and the top consumers. The page
+does not exist in the Playground.
 
 Two page widgets show the same sources elsewhere: **Connectivity references** and **Network
 clients** (needs an Omada connection).

@@ -1,0 +1,196 @@
+/** Per client traffic: what counts, what resets it, the ranking and every way it is removed. */
+import { createDatabase, getSqliteHandle } from '@homora/db';
+import type { NetworkClientsReading } from '@homora/integrations/backend';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { recordClientTraffic } from './client-traffic.js';
+import { listConsumers } from './consumer-views.js';
+import { resetDeviceSource, setDeviceSource, withdrawAllConsent } from './device-sources.js';
+import { purgeSightings, recordSightings } from './sightings.js';
+
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+const START = Date.UTC(2026, 2, 10, 12);
+const collects = () => true;
+
+let database: ReturnType<typeof createDatabase>;
+let db: ReturnType<typeof getSqliteHandle>;
+let id: number;
+
+beforeEach(() => {
+  database = createDatabase(':memory:');
+  db = getSqliteHandle(database.db);
+  id = Number(
+    db
+      .prepare(
+        `INSERT INTO integration_instances(type, name, public_config) VALUES('omada', 'Controller', '{}')`,
+      )
+      .run().lastInsertRowid,
+  );
+  setDeviceSource(db, collects, id, { individual: true, erase: false }, START);
+});
+afterEach(() => database.close());
+
+type Client = { n: number; down: number; up?: number; connected?: number | null; ap?: string };
+
+const client = ({ n, down, up = 0, connected, ap = 'ap1' }: Client, minutes: number) => ({
+  id: `client-${n}`,
+  mac: `00:00:5e:00:53:0${n}`,
+  hostname: `synthetic-${n}`,
+  address: null,
+  linkType: 'wifi' as const,
+  online: true,
+  accessPoint: { id: ap, name: ap },
+  band: '5' as const,
+  signalDbm: -60,
+  signalPercent: null,
+  traffic: {
+    downloadBytes: down,
+    uploadBytes: up,
+    connectedSeconds: connected === undefined ? 3600 + minutes * 60 : connected,
+  },
+});
+
+/** One reading `minutes` after the start, stored the way the collector stores it. */
+function read(minutes: number, list: Client[]) {
+  const observedAt = START + minutes * MINUTE;
+  const clients: NetworkClientsReading['clients'] = list.map((item) => client(item, minutes));
+  recordSightings(
+    db,
+    {
+      connectionId: id,
+      generation: 1,
+      observedAt,
+      intervalSeconds: 60,
+      sightings: clients.map((item) => ({
+        externalId: item.id,
+        mac: item.mac,
+        hostname: item.hostname,
+        linkType: item.linkType,
+        presence: item.online,
+        accessPointKey: item.accessPoint!.id,
+      })),
+    },
+    observedAt,
+  );
+  recordClientTraffic(db, id, 1, observedAt, clients);
+}
+const ranking = (minutes: number, period: '1h' | '24h' = '1h') =>
+  listConsumers(db, collects, period, START + minutes * MINUTE)[0]!;
+const bytes = (minutes: number) =>
+  ranking(minutes).items.map((item) => [item.hostname, item.downloadBytes, item.uploadBytes]);
+const stored = () =>
+  db.prepare('SELECT count(*) AS n FROM network_client_traffic').get() as { n: number };
+
+it('ranks the clients by what moved between readings, never by the running total', () => {
+  read(0, [
+    { n: 1, down: 5_000_000 },
+    { n: 2, down: 100 },
+  ]);
+  expect(ranking(0)).toMatchObject({ state: 'waiting', items: [] });
+  read(1, [
+    { n: 1, down: 5_000_100, up: 10 },
+    { n: 2, down: 900_100 },
+  ]);
+  read(2, [
+    { n: 1, down: 5_000_200, up: 20 },
+    { n: 2, down: 900_100 },
+  ]);
+  expect(ranking(2)).toMatchObject({ state: 'measured', clients: 2 });
+  expect(bytes(2)).toEqual([
+    ['synthetic-2', 900_000, 0],
+    ['synthetic-1', 200, 20],
+  ]);
+});
+
+it('counts nothing across a repeat, a reconnection, a smaller counter or a gap', () => {
+  read(0, [{ n: 1, down: 1000 }]);
+  read(1, [{ n: 1, down: 2000 }]);
+  read(1, [{ n: 1, down: 2000 }]);
+  // Connected for less than before: a new association whose counter already passed the old one.
+  read(2, [{ n: 1, down: 9000, connected: 20 }]);
+  read(3, [{ n: 1, down: 10 }]);
+  read(4, [{ n: 1, down: 20, connected: null }]);
+  read(8, [{ n: 1, down: 50_000 }]);
+  expect(bytes(8)).toEqual([['synthetic-1', 1000, 0]]);
+  read(9, [{ n: 1, down: 50_500 }]);
+  expect(bytes(9)).toEqual([['synthetic-1', 1500, 0]]);
+});
+
+it('adds one client across access points, without comparing the two counters', () => {
+  read(0, [{ n: 1, down: 1000 }]);
+  read(1, [{ n: 1, down: 1500 }]);
+  read(2, [{ n: 1, down: 90_000, ap: 'ap2' }]);
+  read(3, [{ n: 1, down: 90_200, ap: 'ap2' }]);
+  expect(bytes(3)).toEqual([['synthetic-1', 700, 0]]);
+});
+
+it('names a source without counters instead of ranking it as zero', () => {
+  const observedAt = START;
+  recordSightings(
+    db,
+    {
+      connectionId: id,
+      generation: 1,
+      observedAt,
+      intervalSeconds: 60,
+      sightings: [{ externalId: 'client-1', presence: true }],
+    },
+    observedAt,
+  );
+  db.prepare('UPDATE inventory_device_sources SET collection = ?').run(
+    JSON.stringify({
+      attemptedAt: observedAt,
+      failure: null,
+      reading: {
+        observedAt,
+        gaps: [],
+        connected: 1,
+        wired: 1,
+        wireless: 0,
+        unattributed: 0,
+        accessPoints: [],
+      },
+    }),
+  );
+  expect(ranking(0).state).toBe('unreported');
+});
+
+it('keeps only the period asked for and drops everything after a day', () => {
+  read(0, [{ n: 1, down: 0 }]);
+  read(1, [{ n: 1, down: 100 }]);
+  expect(ranking(90, '1h').items).toEqual([]);
+  expect(ranking(90, '24h').items).toHaveLength(1);
+  purgeSightings(db, START + DAY + 10 * MINUTE);
+  expect(stored().n).toBe(0);
+  expect(db.prepare('SELECT count(*) AS n FROM network_client_counters').get()).toEqual({ n: 0 });
+});
+
+it.each([
+  [
+    'consent is turned off',
+    () => setDeviceSource(db, collects, id, { individual: false, erase: false }),
+  ],
+  [
+    'the history is erased',
+    () => setDeviceSource(db, collects, id, { individual: true, erase: true }),
+  ],
+  ['the connection changes', () => resetDeviceSource(db, id)],
+  ['a database is restored', () => withdrawAllConsent(db)],
+  ['the connection is deleted', () => db.prepare('DELETE FROM integration_instances').run()],
+  ['the sightings go', () => db.prepare('DELETE FROM inventory_device_sightings').run()],
+])('removes the traffic when %s', (_label, remove) => {
+  read(0, [{ n: 1, down: 0 }]);
+  read(1, [{ n: 1, down: 100 }]);
+  expect(stored().n).toBe(1);
+  remove();
+  expect(stored().n).toBe(0);
+  expect(db.prepare('SELECT count(*) AS n FROM network_client_counters').get()).toEqual({ n: 0 });
+});
+
+it('stores nothing without consent', () => {
+  setDeviceSource(db, collects, id, { individual: false, erase: false });
+  read(0, [{ n: 1, down: 0 }]);
+  read(1, [{ n: 1, down: 100 }]);
+  expect(stored().n).toBe(0);
+  expect(ranking(1)).toMatchObject({ state: 'off', items: [] });
+});

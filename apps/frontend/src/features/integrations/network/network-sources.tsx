@@ -7,15 +7,23 @@ import { LoadingRegion } from '@/components/skeletons';
 import { useApiQuery } from '@/lib/server-state';
 import { formatDateTime, t } from '@/i18n';
 import { widgetStats } from '../connections/index';
+import { useCapableConnections } from './capable-connections';
+
+/** Speed Test Tracker writes some times without a zone; its default zone is UTC. */
+const ZONELESS = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u;
 
 /** The text of the test time; an unreadable or missing one is never replaced by the read time. */
 function testedAt(data: unknown) {
   // Only an answer that carries the field is a test result.
   if (!data || typeof data !== 'object' || !('testedAt' in data)) return null;
   const value = data.testedAt;
-  return typeof value === 'string' && !Number.isNaN(Date.parse(value))
-    ? t('network.speed.testedAt', { time: formatDateTime(value) })
-    : t('network.speed.testedAtUnknown');
+  const at =
+    typeof value === 'string'
+      ? Date.parse(ZONELESS.test(value) ? `${value.replace(' ', 'T')}Z` : value)
+      : Number.NaN;
+  return Number.isNaN(at)
+    ? t('network.speed.testedAtUnknown')
+    : t('network.speed.testedAt', { time: formatDateTime(at) });
 }
 
 /** The last answer of a connection; `failed` says a newer attempt did not work. */
@@ -120,16 +128,8 @@ const sections = {
 
 /** The connections whose integration declares what a section shows. */
 export function NetworkSources({ kind }: { kind: keyof typeof sections }) {
-  const list = useApiQuery(integrations.connections);
-  const catalog = useApiQuery(integrations.catalog);
-  const isError = list.isError || catalog.isError;
   const section = sections[kind];
-  const types = new Set(
-    catalog.data
-      ?.filter((entry) => entry.capabilities.includes(section.capability))
-      .map((entry) => entry.type),
-  );
-  const connections = catalog.data && list.data?.filter((connection) => types.has(connection.type));
+  const { connections, isError } = useCapableConnections(section.capability);
   return (
     <Card>
       <CardHeader>

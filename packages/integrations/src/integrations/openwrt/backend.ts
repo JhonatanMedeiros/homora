@@ -284,6 +284,16 @@ export function createOpenWrtAdapter(
         band: station.band,
         signalDbm: station.signalDbm,
         signalPercent: null,
+        // The access point counts from its side: what it sent is what the client downloaded.
+        ...(station.txBytes === null || station.rxBytes === null
+          ? {}
+          : {
+              traffic: {
+                downloadBytes: station.txBytes,
+                uploadBytes: station.rxBytes,
+                connectedSeconds: station.connectedSeconds,
+              },
+            }),
       });
     }
     // After the stations, so that a bound drops leases before connected clients.

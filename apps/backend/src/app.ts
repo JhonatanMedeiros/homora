@@ -32,6 +32,7 @@ import {
 } from './modules/capacity/index.js';
 import { registerIntegrationsModule } from './modules/integrations/index.js';
 import { registerIconsModule } from './modules/icons/index.js';
+import { registerTrafficModule } from './modules/traffic/index.js';
 import { createInventoryTransfer, registerInventoryModule } from './modules/inventory/index.js';
 import {
   registerKnowledgeModule,
@@ -242,6 +243,12 @@ export function createApp(
     collectsDevices: options.collectsDevices ?? connections.collectsNetworkClients,
     readNetworkClients: connections.networkClients,
     restored: options.alertRestoreMode,
+  });
+  registerTrafficModule(app, {
+    ...shared,
+    events: runtime.events,
+    collectsTraffic: connections.collectsNetworkCounters,
+    readNetworkCounters: connections.networkCounters,
   });
   registerPagesModule(app, {
     ...shared,

@@ -137,8 +137,9 @@ Homora writes to the disk in batches rather than on every save, which keeps the 
 
 A copy made with `bun run backup` withdraws the consent to collect
 [individual network devices](inventory.md#network-devices), and so does starting with
-`HOMORA_ALERT_RESTORE_MODE=true`. Devices and what was already collected stay; turn collection on again where you still
-want it. Copying the database files by hand keeps the consent as it was.
+`HOMORA_ALERT_RESTORE_MODE=true`. Devices and what was already collected stay, except traffic per client; turn
+collection on again where you still want it. [Interface traffic](inventory.md#traffic) names no client: it stays, and
+so does its recording. Copying the database files by hand keeps the consent as it was.
 
 ### Restore
 

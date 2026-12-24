@@ -1,25 +1,33 @@
 {
   "source": {
-    "kind": "hand-written minimal sample following the official OpenAPI schema of GET /api/v1/results/latest (a Result object, not wrapped in `data`)",
-    "docs": "https://docs.speedtest-tracker.dev/api/responses/results",
-    "note": "Docs read on 2026-11-12: Bearer token, the token needs the results:read ability, the 200 response is the Result schema itself. Not recorded from a live instance."
+    "kind": "hand-written minimal sample of GET /api/v1/results/latest: the ResultResource inside `data`, as sendResponse writes it",
+    "docs": "https://github.com/alexjustesen/speedtest-tracker/tree/v1.15.3",
+    "note": "ResultsController::latest and ApiController::sendResponse read on 2026-12-24 (v1.15.3, and v1.10.0 wraps the same way). The published OpenAPI schema shows the object unwrapped and does not match the code. Bearer token with the results:read ability. Not recorded from a live instance."
   },
   "body": {
-    "id": 1,
-    "service": "faker",
-    "ping": 12.345,
-    "download": 12345678,
-    "upload": 2345678,
-    "download_bits": 98765424,
-    "upload_bits": 18765424,
-    "download_bits_human": "98.77 Mbps",
-    "upload_bits_human": "18.77 Mbps",
-    "healthy": true,
-    "status": "completed",
-    "scheduled": true,
-    "comments": null,
-    "data": { "isp": "Example ISP", "interface": { "externalIp": "203.0.113.7" } },
-    "created_at": "2026-01-01T10:00:00Z",
-    "updated_at": "2026-01-01T10:00:00Z"
+    "data": {
+      "id": 1,
+      "service": "faker",
+      "ping": 12.345,
+      "download": 12345678,
+      "upload": 2345678,
+      "download_bits": 98765424,
+      "upload_bits": 18765424,
+      "download_bits_human": "98.77 Mbps",
+      "upload_bits_human": "18.77 Mbps",
+      "healthy": true,
+      "status": "completed",
+      "scheduled": true,
+      "comments": null,
+      "data": {
+        "isp": "Example ISP",
+        "interface": {
+          "externalIp": "203.0.113.7"
+        }
+      },
+      "created_at": "2026-01-01 10:00:00",
+      "updated_at": "2026-01-01 10:00:00"
+    },
+    "message": "ok"
   }
 }

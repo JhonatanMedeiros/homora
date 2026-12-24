@@ -18,6 +18,13 @@ function withdrawCollectionConsent(snapshot) {
     snapshot.exec('UPDATE inventory_device_sources SET collection=NULL');
 }
 
+/** Who used how much goes with the consent; the interface totals, which name nobody, stay. */
+function dropClientTraffic(snapshot) {
+  for (const table of ['network_client_traffic', 'network_client_counters'])
+    if (snapshot.prepare('SELECT 1 FROM sqlite_master WHERE type=? AND name=?').get('table', table))
+      snapshot.exec(`DELETE FROM ${table}`);
+}
+
 const [sourceArg, targetArg] = process.argv.slice(2);
 if (!sourceArg || !targetArg) {
   console.error('Usage: node scripts/backup.mjs <source-db> <target-file>');
@@ -55,6 +62,7 @@ if (!sourceArg || !targetArg) {
           )
           .run(String(Date.now()));
       withdrawCollectionConsent(snapshot);
+      dropClientTraffic(snapshot);
     } finally {
       snapshot.close();
     }

@@ -72,7 +72,12 @@ host calls it only for a connection with individual collection turned on; see
 [ADR 0075](decisions/0075-network-client-collection.md). A reading names the kinds of connection
 it cannot observe in `notObserved`, so their counts stay unknown instead of zero.
 `prepareNetworkCounters` returns one sample of interface byte counters; `compareNetworkCounters`
-turns two samples into bytes or a reason there are none.
+turns two samples into bytes per network device or a reason there are none. A client in a
+`NetworkClientsReading` may carry `traffic`: its byte totals and connected time, from the client's
+side.
+The optional `prepareSpeedtestHistory` hook returns `readSpeedtestHistory(query)`, one page of past
+tests read on demand and never stored by the host; see
+[ADR 0077](decisions/0077-network-traffic-history.md).
 A code registration for OpenWrt's ubus declares `ubusSession` and receives `context.ubus`, a
 transport that can send only the reads of `UbusReadCall`; see
 [ADR 0076](decisions/0076-ubus-read-transport.md). It is not a general POST capability.

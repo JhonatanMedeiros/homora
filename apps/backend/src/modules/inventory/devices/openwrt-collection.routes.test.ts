@@ -5,7 +5,12 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ResponseOf, integrations, networkWifiRoutes } from '@homora/contracts';
+import type {
+  ResponseOf,
+  integrations,
+  networkConsumerRoutes,
+  networkWifiRoutes,
+} from '@homora/contracts';
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import { compareNetworkCounters } from '@homora/integrations/backend';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -69,7 +74,7 @@ async function open() {
     rmSync(dir, { recursive: true, force: true });
     await router.close();
   };
-  return { router, database, vault, app, send, id, source, collect, close };
+  return { router, database, vault, app, headers, send, id, source, collect, close };
 }
 
 let lab: Awaited<ReturnType<typeof open>>;
@@ -139,6 +144,48 @@ it('collects only after consent, lists stations and keeps wired presence unknown
   expect(await lab.source()).toMatchObject({ individual: false, collection: null, records: 0 });
 });
 
+const consumersOf = async (on: Awaited<ReturnType<typeof open>>) =>
+  (
+    await on.send<ResponseOf<typeof networkConsumerRoutes.list>>(
+      'GET',
+      '/api/inventory/network-consumers?period=1h',
+    )
+  ).sources.find((item) => item.connectionId === on.id)!;
+
+it('ranks stations by what moved between two readings, only with consent', async () => {
+  expect(await consumersOf(lab)).toMatchObject({ state: 'off', items: [] });
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+  try {
+    await lab.collect();
+    expect(await consumersOf(lab)).toMatchObject({ state: 'waiting', items: [] });
+    vi.setSystemTime(Date.now() + 60_000);
+    Object.assign(lab.router.state.data.stations[0]!, {
+      connected_time: 3661,
+      rx: { bytes: 25_000 },
+      tx: { bytes: 580_000 },
+    });
+    await lab.send('PUT', `/api/inventory/network-sources/${lab.id}`, { individual: true });
+    const found = await vi.waitFor(async () => {
+      const source = await consumersOf(lab);
+      expect(source.state).toBe('measured');
+      return source;
+    });
+    expect(found).toMatchObject({
+      clients: 1,
+      items: [{ hostname: 'synthetic-phone', downloadBytes: 500_000, uploadBytes: 5000 }],
+    });
+    // Neither portable file carries usage history or anything the source saw.
+    await lab.send('PUT', `/api/network-traffic/sources/${lab.id}`, { recording: true });
+    for (const url of ['/api/config/export', '/api/inventory/transfer']) {
+      const file = await lab.app.inject({ method: 'GET', url, headers: lab.headers });
+      expect(file.statusCode, url).toBe(200);
+      expect(file.body, url).not.toMatch(/500000|downloadBytes|rxBytes|traffic|00:00:5e/i);
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('keeps the old reading and says the login was rejected after the password changes', async () => {
   await lab.collect();
   lab.router.state.users.set('homora', 'changed');
@@ -160,7 +207,7 @@ it('gives two counter samples that compare, and shows a restart between samples'
   const second = (await connections.networkCounters(lab.id))!;
   expect(compareNetworkCounters(first, second, 120_000)).toEqual([
     {
-      name: 'wan',
+      names: ['wan'],
       device: 'eth1',
       status: 'ok',
       rxBytes: 60_000,

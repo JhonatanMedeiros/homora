@@ -9,3 +9,4 @@ export * from './alert-schema.js';
 export * from './knowledge-schema.js';
 export * from './appearance-schema.js';
 export * from './inventory-schema.js';
+export * from './network-traffic-schema.js';

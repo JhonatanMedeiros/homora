@@ -7,7 +7,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { NetworkClientsReading } from '@homora/integrations/backend';
 import {
   DEVICE_LIMITS,
-  NETWORK_READ_FAILURES,
+  networkReadFailureOf,
   type NetworkReadFailure,
   type NetworkReadingGap,
 } from '@homora/shared';
@@ -18,6 +18,7 @@ import {
   saveReading,
   type ReadingReport,
 } from './collection-report.js';
+import { recordClientTraffic } from './client-traffic.js';
 import { recordSightings } from './sightings.js';
 
 /**
@@ -86,13 +87,6 @@ const sighting = (client: Client) => ({
   signalPercent: client.signalPercent,
 });
 
-/** Only the reason an adapter declares; an error's own text never leaves. */
-function failureOf(error: unknown): NetworkReadFailure | 'changed' {
-  const { code, networkFailure } = (error ?? {}) as { code?: unknown; networkFailure?: unknown };
-  if (code === 'integration-changed') return 'changed';
-  return NETWORK_READ_FAILURES.find((reason) => reason === networkFailure) ?? 'unavailable';
-}
-
 type Dependencies = {
   db: DatabaseSync;
   read: ReadNetworkClients;
@@ -111,7 +105,7 @@ export function createNetworkCollector({ db, read, onFailure, clock = Date.now }
     try {
       reading = await read(connectionId);
     } catch (error) {
-      const failure = failureOf(error);
+      const failure = networkReadFailureOf(error);
       if (stopped || failure === 'changed') return;
       saveFailure(db, connectionId, generation, failure, startedAt);
       onFailure(connectionId, failure);
@@ -135,6 +129,7 @@ export function createNetworkCollector({ db, read, onFailure, clock = Date.now }
       onFailure(connectionId, 'unavailable');
     }
     if (recorded.status !== 'stored') return;
+    recordClientTraffic(db, connectionId, generation, startedAt, clients);
     const extra: NetworkReadingGap[] = [];
     if (clients.length < reading.clients.length) extra.push('truncated');
     if (recorded.skipped > 0) extra.push('waiting-limit');

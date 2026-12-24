@@ -882,14 +882,14 @@ it('adds the connectivity reference flag without changing monitors, settings or 
       DROP TABLE inventory_stoppages;
       ${UNDO_DEVICES}
       DELETE FROM __drizzle_migrations WHERE id IN (
-        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 7
+        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 8
       );
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(7);
+      expect(upgraded.migrations.appliedNow).toBe(8);
       expect(
         db
           .prepare(
@@ -1000,7 +1000,7 @@ it('upgrades public monitors with opaque slugs while preserving data', async () 
       DROP INDEX monitors_public_slug_unique;
       ALTER TABLE monitors DROP COLUMN public_slug;
       ${UNDO_DEVICES}
-      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);`);
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 6);`);
     first.close();
     const upgraded = createDatabase(path);
     try {
@@ -1016,7 +1016,7 @@ it('upgrades public monitors with opaque slugs while preserving data', async () 
       });
       expect(rows[1]).toEqual({ id: 2, name: 'Private', is_public: 0, public_slug: null });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
-      expect(upgraded.migrations.appliedNow).toBe(5);
+      expect(upgraded.migrations.appliedNow).toBe(6);
     } finally {
       upgraded.close();
     }
@@ -1038,12 +1038,12 @@ it('adds review credentials without changing existing device tokens or monitors'
       INSERT INTO monitors(id,name) VALUES(1,'Existing');
       DROP TABLE device_review_tokens;
       ${UNDO_DEVICES}
-      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4);`);
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);`);
     previous.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(4);
+      expect(upgraded.migrations.appliedNow).toBe(5);
       expect(db.prepare('SELECT id,name,token_hash FROM device_tokens').all()).toEqual([
         { id: 'd1', name: 'Phone', token_hash: 'read-hash' },
       ]);

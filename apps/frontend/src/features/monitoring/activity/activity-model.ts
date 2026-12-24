@@ -97,6 +97,7 @@ const TITLES = new Set<string>([
   'inventory-import',
   'inventory-suggestion',
   'inventory-device',
+  'network-traffic',
   'expiry',
   'proposal-recreate',
   'proposal-refresh',

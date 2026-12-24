@@ -59,7 +59,18 @@ export function syntheticData() {
     uptime: 90_000,
     rx: 1_000_000,
     tx: 500_000,
-    stations: [{ mac: mac(1), signal: -55, inactive: 20, authorized: true }],
+    stations: [
+      {
+        mac: mac(1),
+        signal: -55,
+        inactive: 20,
+        authorized: true,
+        connected_time: 3600,
+        // The access point's side: it sent what the client downloaded.
+        rx: { bytes: 20_000 },
+        tx: { bytes: 80_000 },
+      },
+    ],
   };
 }
 

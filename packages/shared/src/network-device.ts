@@ -59,6 +59,16 @@ export const NETWORK_READ_FAILURES = [
 ] as const;
 export type NetworkReadFailure = (typeof NETWORK_READ_FAILURES)[number];
 
+/**
+ * Only the reason an adapter declares; an error's own text never leaves. `changed` is a connection
+ * edited while it was being read, whose answer is dropped.
+ */
+export function networkReadFailureOf(error: unknown): NetworkReadFailure | 'changed' {
+  const { code, networkFailure } = (error ?? {}) as { code?: unknown; networkFailure?: unknown };
+  if (code === 'integration-changed') return 'changed';
+  return NETWORK_READ_FAILURES.find((reason) => reason === networkFailure) ?? 'unavailable';
+}
+
 export const DEVICE_LIMITS = {
   macs: 8,
   /** Items one collection from a source may carry. */

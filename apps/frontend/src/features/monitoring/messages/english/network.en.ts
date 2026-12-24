@@ -48,8 +48,4 @@ export const en = {
   'network.topology.hint':
     'Physical links are not collected. The service map shows the hosts and dependencies you recorded.',
   'network.topology.open': 'Open the service map',
-  'network.traffic.title': 'Current traffic is not measured',
-  'network.traffic.hint':
-    'It needs counters from a gateway, which no connection provides yet. A speed test measures capacity at one moment and is not traffic.',
-  'network.traffic.open': 'See the last speed test',
 } as const;

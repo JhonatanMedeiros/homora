@@ -5,6 +5,11 @@ import { speedtestTrackerManifest } from './definition.js';
 import { createManifestAdapter } from '../../../test-support/integration-test-support.js';
 
 const speedtestToken = '1|speedtest-SECRET321';
+/** An answer shaped as the service writes it, with what a case changes. */
+const latest = (more: Record<string, unknown>) => ({
+  data: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1, ...more },
+  message: 'ok',
+});
 runAdapterContract({
   name: 'speedtest-tracker',
   create: (transport) => createManifestAdapter(speedtestTrackerManifest, transport),
@@ -29,40 +34,29 @@ runAdapterContract({
         download: '98.77 Mbps',
         upload: '18.77 Mbps',
         ping: 12.345,
-        testedAt: '2026-01-01T10:00:00Z',
+        testedAt: '2026-01-01 10:00:00',
       },
     },
     wrongShape: [
       { label: 'no fields', body: {} },
+      { label: 'numeric human text', body: latest({ download_bits_human: 1 }) },
       {
-        label: 'numeric human text',
-        body: { download_bits_human: 1, upload_bits_human: 'x', ping: 1 },
+        label: 'not wrapped in data',
+        body: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1 },
       },
-      {
-        label: 'wrapped in data',
-        body: { data: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1 } },
-      },
-      {
-        label: 'string ping',
-        body: { download_bits_human: 'a', upload_bits_human: 'b', ping: '1' },
-      },
+      { label: 'string ping', body: latest({ ping: '1' }) },
     ],
     oversized: [
-      {
-        label: 'long download text',
-        body: { download_bits_human: long, upload_bits_human: 'b', ping: 1 },
-      },
-      { label: 'huge ping', body: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1e9 } },
+      { label: 'long download text', body: latest({ download_bits_human: long }) },
+      { label: 'huge ping', body: latest({ ping: 1e9 }) },
     ],
-    echoSecret: (secret) => ({ download_bits_human: secret, upload_bits_human: 'b', ping: 1 }),
+    echoSecret: (secret) => latest({ download_bits_human: secret }),
   },
 });
 
 it('keeps the measurement when the test time cannot be read', async () => {
-  const body = {
-    ...(fixture('speedtest-tracker/results-latest.json') as object),
-    created_at: 1_767_261_600,
-  };
+  const answer = fixture('speedtest-tracker/results-latest.json') as { data: object };
+  const body = { ...answer, data: { ...answer.data, created_at: 1_767_261_600 } };
   const adapter = createManifestAdapter(speedtestTrackerManifest, async () => ({
     status: 200,
     body,

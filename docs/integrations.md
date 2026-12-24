@@ -266,15 +266,24 @@ credentials sent only over HTTPS (a plain-HTTP address cannot be used with a tok
 ### Speedtest Tracker
 
 - **Reads:** `GET /api/v1/results/latest` with `Authorization: Bearer <token>`; shows the last
-  download, upload and ping, plus `created_at` as the time the test ran when it is readable. Source:
+  download, upload and ping from `data`, plus `data.created_at` as the time the test ran when it is readable. Source:
   [API docs](https://docs.speedtest-tracker.dev/api/responses/results), read 2026-11-12.
+- **History:** **Network → Internet** reads `GET /api/v1/results` with `page[size]=25`,
+  `page[number]`, `sort=-created_at` and, for a period, `filter[start_at]`, when someone opens it.
+  Nothing is stored in Homora. Only the identifier, status, time, download, upload, ping and jitter
+  are read into the answer; the provider, server, result link and external IP address are not.
+  The same **Read Results** ability is enough. Checked against the 1.15.3 sources on 2026-12-24;
+  not run against a live instance.
+- **Times:** the history uses the zoned `data.timestamp`. A result without it has only `created_at`,
+  written without a zone in the instance's `APP_TIMEZONE`, which Homora reads as UTC (the default).
+  The period filter is sent in UTC too.
 - **Least privilege:** create the token at `/admin/api-tokens` with only the **Read Results** ability
   (`results:read`).
 - **Network:** your own instance; an HTTPS address is required. Use "allow private network" for a LAN
   address.
-- **Live validation checklist:** the response is the Result object itself (not wrapped in `data`); a
-  fresh install with no result yields the "no result yet" message; a token without the ability is
-  refused with the generic access message.
+- **Live validation checklist:** the Result arrives inside `data`, as the 1.10.0 and 1.15.3 sources
+  write it (the published schema shows it unwrapped); a fresh install with no result yields the
+  "no result yet" message; a token without the ability is refused with the generic access message.
 
 ### Portainer
 
@@ -651,6 +660,11 @@ every section fails, as a failed connection with a generic error. Other versions
   it cannot be interpreted, while a positive count is shown: a positive aggregate can only come
   from data being collected. This last rule is a design judgment, not verified behavior. Active, known,
   per-device and time-window client populations are never substituted.
+- **Traffic per client** uses `trafficDown`, `trafficUp` and `uptime` of the client list already read
+  with individual consent. TP-Link documents them from 6.2.0; earlier versions and the Pro
+  Controllers publish no such fields, and Homora then says the source reports no counter. The
+  documentation does not say over which window they accumulate, so Homora only uses the difference
+  between two readings of one association. Not verified on a Controller.
 - **Devices** are read 50 per page, at most 20 pages (1,000 devices), at most four requests in
   flight and 2 MB per response. They are grouped by the documented `type` values `ap`, `switch` and
   `gateway`; only a gateway was seen live, so access-point and switch mappings follow the
@@ -838,8 +852,10 @@ Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-t
   and model are in the router's answers and are discarded.
 - **Counters are totals since the interface or router started**, in bytes, never a speed. Logical
   interfaces that share a device (often `wan` and `wan6`) show the same counter: do not add them.
-  Homora can take samples and tell a restart or a counter reset apart from traffic; it stores no
-  history of them yet.
+- **Traffic history** is off until a person turns it on in **Network → Traffic**. Homora then reads
+  the counters once a minute and stores what each device moved between two comparable readings.
+  Stations also report their own byte counters, used for the top consumers only with individual
+  consent. See [traffic](user-guide/inventory.md#traffic).
 - **Individual clients** are off by default and collected only with
   [consent for the connection](user-guide/inventory.md#network-devices). A station associated and
   authorized is _connected_. **A DHCP lease is not presence**: a lease with no station is kept as

@@ -146,7 +146,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.turnOnNamed': 'Ligar coleta: {name}',
   'netdev.turnOnTitle': 'Coletar dispositivos individuais de {name}?',
   'netdev.turnOnHint':
-    'O Homora vai guardar os endereços, endereços MAC e nomes de host que esta conexão informar e, para clientes Wi-Fi, o ponto de acesso, a banda e o sinal. A lista de clientes é lida cerca de uma vez por minuto. O histórico que deixar de ser atual é descartado após 24 horas, exceto a última leitura de um dispositivo vinculado. Você pode desligar e apagar quando quiser.',
+    'O Homora vai guardar os endereços, endereços MAC e nomes de host que esta conexão informar e, para clientes Wi-Fi, o ponto de acesso, a banda, o sinal e quanto cada cliente trafegou, quando a conexão conta. A lista de clientes é lida cerca de uma vez por minuto. O histórico que deixar de ser atual é descartado após 24 horas, exceto a última leitura de um dispositivo vinculado. Você pode desligar e apagar quando quiser.',
   'netdev.turnOff': 'Desligar coleta',
   'netdev.turnOffNamed': 'Desligar coleta: {name}',
   'netdev.turnOffTitle': 'Parar de coletar de {name}?',

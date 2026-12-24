@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import {
   ACCESS_POINT_STATES,
+  CONSUMER_PERIODS,
   DEVICE_BANDS,
   DEVICE_CONFLICTS,
   DEVICE_LIMITS,
@@ -336,5 +337,43 @@ export const networkWifiRoutes = {
     path: '/api/inventory/network-wifi',
     access: 'session',
     response: z.object({ sources: z.array(wifiSourceSchema) }),
+  }),
+};
+
+/** One client's traffic in the period, from its source's counters. It includes local traffic. */
+export const consumerSchema = z.object({
+  id: z.number(),
+  hostname: z.string().nullable(),
+  mac: z.string().nullable(),
+  /** The record a person linked it to. */
+  device: inventoryRef.nullable(),
+  downloadBytes: count,
+  uploadBytes: count,
+});
+export type Consumer = z.output<typeof consumerSchema>;
+
+export const consumerSourceSchema = deviceSourceSchema.extend({
+  /**
+   * `off` has no consent; `waiting` has not measured a window yet; `unreported` answered without
+   * any counter.
+   */
+  state: z.enum(['off', 'waiting', 'unreported', 'measured']),
+  /** Clients measured in the period; `items` holds the largest of them. */
+  clients: count,
+  items: z.array(consumerSchema),
+});
+export type ConsumerSource = z.output<typeof consumerSourceSchema>;
+
+export const networkConsumerRoutes = {
+  list: defineRoute({
+    method: 'GET',
+    path: '/api/inventory/network-consumers',
+    access: 'session',
+    query: z.strictObject({ period: z.enum(CONSUMER_PERIODS) }),
+    invalid: 'invalid-query',
+    response: z.object({
+      period: z.enum(CONSUMER_PERIODS),
+      sources: z.array(consumerSourceSchema),
+    }),
   }),
 };

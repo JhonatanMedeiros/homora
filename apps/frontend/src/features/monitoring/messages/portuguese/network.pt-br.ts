@@ -49,8 +49,4 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.topology.hint':
     'Ligações físicas não são coletadas. O mapa de serviços mostra os hosts e as dependências que você registrou.',
   'network.topology.open': 'Abrir o mapa de serviços',
-  'network.traffic.title': 'O tráfego atual não é medido',
-  'network.traffic.hint':
-    'Exige contadores de um gateway, que nenhuma conexão fornece ainda. Um teste de velocidade mede a capacidade em um instante e não é tráfego.',
-  'network.traffic.open': 'Ver o último teste de velocidade',
 };

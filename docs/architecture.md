@@ -18,6 +18,9 @@ connections whose integration implements `prepareNetworkClients`
 ([ADR 0075](decisions/0075-network-client-collection.md)). OpenWrt is read over ubus by a host-owned
 POST transport with a closed list of reads
 ([ADR 0076](decisions/0076-ubus-read-transport.md)).
+Interface traffic of connections a person chose to record lives in `modules/traffic`, and traffic
+per consented client beside its sightings in `modules/inventory/devices`
+([ADR 0077](decisions/0077-network-traffic-history.md)).
 
 ## Packages
 
@@ -59,6 +62,7 @@ translations; see [ADR 0061](decisions/0061-module-subfolders.md) for the guard 
 | `modules/services/`      | Cards, groups, links, tags, dependencies, host suggestions and configuration import and export.                          |
 | `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts.  |
 | `modules/capacity/`      | Capacity series, collection, storage, thresholds, forecasting and delivery.                                              |
+| `modules/traffic/`       | Recording of network interface traffic, its retention and history.                                                       |
 | `modules/inventory/`     | Equipment and parts, racks, address plan, energy, diagrams, labels, CSV and transfer, limited agent reads and proposals. |
 | `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                       |
 | `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                           |

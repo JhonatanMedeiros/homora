@@ -137,6 +137,11 @@ export type OpenWrtStation = {
   authorized: boolean | null;
   signalDbm: number | null;
   inactiveMs: number;
+  /** Seconds since it associated; its byte counters start there. */
+  connectedSeconds: number | null;
+  /** Bytes the access point received from and sent to the station; null when not reported. */
+  rxBytes: number | null;
+  txBytes: number | null;
 };
 
 /** `iwinfo assoclist`: signal is in dBm, and zero means the driver did not report one. */
@@ -159,6 +164,9 @@ export function parseStations(data: unknown): {
             ? signal
             : null,
         inactiveMs: natural(entry.inactive) ?? Number.MAX_SAFE_INTEGER,
+        connectedSeconds: natural(entry.connected_time),
+        rxBytes: natural(optionalRecord(entry.rx)?.bytes),
+        txBytes: natural(optionalRecord(entry.tx)?.bytes),
       },
     ];
   });

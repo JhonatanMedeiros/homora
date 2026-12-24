@@ -68,6 +68,7 @@ export const backendModules = [
   'restore',
   'services',
   'telemetry',
+  'traffic',
   'weather',
 ];
 const moduleImports = [

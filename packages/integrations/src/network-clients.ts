@@ -16,6 +16,18 @@ export type NetworkClientReading = {
   band: '2.4' | '5' | '6' | null;
   signalDbm: number | null;
   signalPercent: number | null;
+  /**
+   * Bytes the source has counted for this client since it connected, from the client's side. Absent
+   * when the source does not count them. They include local traffic, not only the internet.
+   */
+  traffic?: NetworkClientTraffic;
+};
+
+export type NetworkClientTraffic = {
+  downloadBytes: number;
+  uploadBytes: number;
+  /** How long the client has been connected; null when the source does not say. */
+  connectedSeconds: number | null;
 };
 
 export type NetworkAccessPointReading = {

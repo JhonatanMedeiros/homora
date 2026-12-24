@@ -43,7 +43,39 @@ function setup(over: Record<string, UbusResult> = {}) {
   return { adapter: createOpenWrtAdapter(ubus, (code) => new Error(code)), calls };
 }
 
+/** An associated station as iwinfo lists it, with whatever counters a case gives it. */
+const counting = (mac: string, more: object) => ({
+  mac,
+  authorized: true,
+  connected_time: 30,
+  ...more,
+});
+
 describe('openwrt clients', () => {
+  it('reads a station counter from the client side and leaves out a station without one', async () => {
+    const { adapter } = setup({
+      'iwinfo assoclist phy0-ap0': {
+        status: 'ok',
+        data: {
+          results: [
+            counting('00:00:5E:00:53:01', { rx: { bytes: 7 }, tx: { bytes: 9 } }),
+            counting('00:00:5E:00:53:02', { rx: { bytes: 7 } }),
+            counting('00:00:5E:00:53:04', { rx: { bytes: -1 }, tx: { bytes: 2 ** 60 } }),
+          ],
+        },
+      },
+      'iwinfo assoclist phy1-ap0': { status: 'ok', data: { results: [] } },
+    });
+    const { clients } = await adapter.collectClients(config);
+    expect(clients.find((item) => item.mac === '00:00:5e:00:53:01')!.traffic).toEqual({
+      downloadBytes: 9,
+      uploadBytes: 7,
+      connectedSeconds: 30,
+    });
+    for (const mac of ['00:00:5e:00:53:02', '00:00:5e:00:53:04'])
+      expect(clients.find((item) => item.mac === mac)).not.toHaveProperty('traffic');
+  });
+
   it('lists stations by interface and keeps a lease as listed, not connected', async () => {
     const { adapter, calls } = setup();
     const reading = await adapter.collectClients(config);
@@ -65,6 +97,8 @@ describe('openwrt clients', () => {
         band: '5',
         signalDbm: -58,
         signalPercent: null,
+        // The fixture's counters are the access point's: what it sent is the client's download.
+        traffic: { downloadBytes: 1000, uploadBytes: 1000, connectedSeconds: 3600 },
       },
       expect.objectContaining({ id: '00:00:5e:00:53:02', hostname: null, signalDbm: -71 }),
       {

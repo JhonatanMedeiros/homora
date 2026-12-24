@@ -119,8 +119,41 @@ Os campos dependem da versão do Controller e do que a credencial pode ver. Cons
 [referência do Omada em inglês](/integrations#tp-link-omada-controller) e a
 [do OpenWrt](/integrations#openwrt), que também listam o que não foi verificado em equipamento real.
 
+O consentimento individual cobre também quanto cada cliente trafegou, quando a fonte conta isso
+(veja [Tráfego](#trafego)).
+
 **Remover.** Um dispositivo cadastrado aqui é excluído por inteiro, com suas anotações. Um equipamento que já estava no
 inventário perde só o perfil de rede e as leituras. Serviços e monitores ficam nos dois casos.
+
+## Tráfego
+
+**Rede → Tráfego** (`/network/traffic`) mostra quanto cada interface do seu roteador recebeu e enviou
+ao longo do tempo. Exige uma [conexão OpenWrt](/integrations#openwrt); as outras conexões ainda não
+informam contadores de interface.
+
+O registro fica **desligado** até você ligá-lo em uma conexão. A partir daí o Homora lê os contadores
+de bytes cerca de uma vez por minuto e guarda totais por minuto por 24 horas, a cada 5 minutos por 7
+dias e por hora por 90 dias. Nenhum cliente é identificado. Parar mantém o que foi registrado até
+expirar; **Apagar histórico** remove na hora. Excluir a conexão também remove.
+
+- Escolha a interface e o período: 1 hora, 24 horas, 7, 30 ou 90 dias. A interface WAN vem
+  selecionada: nela, recebido é download e enviado é upload. Interfaces que dividem um dispositivo,
+  como `wan` e `wan6`, são uma entrada só, porque contam os mesmos bytes.
+- As taxas são médias em Mbps sobre o tempo de fato medido; os totais são em bytes. Não são um teste
+  de velocidade.
+- Uma reinicialização, um contador que recomeçou, um dispositivo trocado ou mais de dois minutos e
+  meio entre leituras não soma nada. O gráfico mostra uma lacuna, que é desconhecido, e não zero.
+- Uma fonte nunca é somada a outra.
+
+**Maiores consumidores** lista, por conexão, os clientes que mais trafegaram na última hora ou nas
+últimas 24 horas. Exige a coleta individual ligada naquela conexão e uma fonte que conte por cliente:
+o OpenWrt para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais recente. Os números incluem
+o tráfego dentro da sua rede, portanto não são o consumo de internet. São guardados por 24 horas.
+Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run backup` não os leva.
+
+**Testes de velocidade.** **Rede → Internet** lista o histórico guardado pelo seu Speedtest Tracker,
+com velocidade (Mbps) e latência (ms) em gráficos separados, de 7, 30 ou 90 dias ou tudo. O Homora o
+lê quando você abre a página e não o guarda. Um teste que falhou não mostra valores.
 
 ## Energia
 

@@ -23,7 +23,7 @@ const compare = (current: NetworkCountersSample, previous = first) =>
 describe('two samples of interface counters', () => {
   it('gives bytes over a window, never a rate, and keeps a measured zero', () => {
     expect(compare(next())).toEqual({
-      name: 'wan',
+      names: ['wan'],
       device: 'eth1',
       status: 'ok',
       rxBytes: 3000,
@@ -41,10 +41,56 @@ describe('two samples of interface counters', () => {
     ['the uptime is unknown', next({}, { uptimeSeconds: null }), 'unverifiable'],
     ['the window is too long', next({}, { observedAt: first.observedAt + 121_000 }), 'gap'],
     ['the samples are out of order', next({}, { observedAt: first.observedAt }), 'gap'],
-    ['the interface is new', next({ name: 'wwan' }), 'new'],
+    ['the device is new', next({ name: 'wwan', device: 'usb0' }), 'new'],
   ])('gives no bytes when %s', (_label, current, status) => {
     const result = compare(current);
     expect(result).toMatchObject({ status });
     expect(result).not.toHaveProperty('rxBytes');
+  });
+});
+
+describe('logical interfaces that share one device', () => {
+  const wan6 = { ...wan, name: 'wan6', upSeconds: null };
+  const shared: NetworkCountersSample = { ...first, interfaces: [wan, wan6] };
+  const later = (wanUp: number, rxBytes: number): NetworkCountersSample => ({
+    observedAt: first.observedAt + 60_000,
+    uptimeSeconds: 2060,
+    interfaces: [
+      { ...wan, upSeconds: wanUp, rxBytes },
+      { ...wan6, rxBytes },
+    ],
+  });
+
+  it('counts the device once', () => {
+    expect(compareNetworkCounters(shared, later(1060, 8000), 120_000)).toEqual([
+      {
+        device: 'eth1',
+        names: ['wan', 'wan6'],
+        status: 'ok',
+        rxBytes: 3000,
+        txBytes: 0,
+        windowMs: 60_000,
+      },
+    ]);
+  });
+
+  it('discards the device when any of its interfaces saw a reset, whatever the order', () => {
+    // wan came up again and its counter already passed the old value; wan6, down, saw nothing.
+    const current = later(5, 9000);
+    const [ipv4, ipv6] = current.interfaces;
+    for (const interfaces of [
+      [ipv4!, ipv6!],
+      [ipv6!, ipv4!],
+    ]) {
+      const result = compareNetworkCounters(shared, { ...current, interfaces }, 120_000);
+      expect(result).toEqual([{ device: 'eth1', names: ['wan', 'wan6'], status: 'reset' }]);
+    }
+  });
+
+  it('discards the device when an interface that was down came up during the window', () => {
+    const down: NetworkCountersSample = { ...first, interfaces: [{ ...wan, upSeconds: null }] };
+    expect(compare(next({ upSeconds: 5, rxBytes: 9000 }), down)).toMatchObject({
+      status: 'reset',
+    });
   });
 });

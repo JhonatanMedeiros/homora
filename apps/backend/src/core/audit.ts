@@ -91,6 +91,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'inventory-import',
     'inventory-suggestion',
     'inventory-device',
+    'network-traffic',
   ],
   proposal: [
     'proposal',

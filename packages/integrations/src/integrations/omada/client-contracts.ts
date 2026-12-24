@@ -39,6 +39,16 @@ const text = (value: unknown, max: number) =>
         .trim()
         .slice(0, max) || null
     : null;
+const natural = (value: unknown) =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+/** `trafficDown` and `trafficUp` in bytes, `uptime` in seconds; published from 6.2.0. */
+function trafficOf(raw: Record<string, unknown>) {
+  const downloadBytes = natural(raw.trafficDown);
+  const uploadBytes = natural(raw.trafficUp);
+  return downloadBytes === null || uploadBytes === null
+    ? {}
+    : { traffic: { downloadBytes, uploadBytes, connectedSeconds: natural(raw.uptime) } };
+}
 const within = (value: unknown, min: number, max: number) =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
     ? value
@@ -77,6 +87,7 @@ export function parseClientRow(
       band: radio === null ? null : BANDS[radio]!,
       signalDbm: wireless ? within(raw.rssi, -127, 0) : null,
       signalPercent: wireless ? within(raw.signalLevel, 0, 100) : null,
+      ...trafficOf(raw),
     },
   };
 }

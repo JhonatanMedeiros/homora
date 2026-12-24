@@ -533,6 +533,13 @@
       "when": 1798136681944,
       "tag": "0075_complete_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1798142101392,
+      "tag": "0076_talented_carnage",
+      "breakpoints": true
     }
   ]
 }

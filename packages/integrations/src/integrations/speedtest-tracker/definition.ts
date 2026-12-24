@@ -24,16 +24,29 @@ export const speedtestTrackerManifest: IntegrationManifest = {
     },
   ],
   auth: { type: 'bearer' },
+  // Every answer of the v1 API is `{ data, message }`.
   requests: [{ id: 'latest', path: '/api/v1/results/latest' }],
   extract: [
-    { op: 'pick', out: 'download', path: ['download_bits_human'], type: 'string', maxLength: 40 },
-    { op: 'pick', out: 'upload', path: ['upload_bits_human'], type: 'string', maxLength: 40 },
-    { op: 'pick', out: 'ping', path: ['ping'], type: 'number', min: 0, max: 100000 },
+    {
+      op: 'pick',
+      out: 'download',
+      path: ['data', 'download_bits_human'],
+      type: 'string',
+      maxLength: 40,
+    },
+    {
+      op: 'pick',
+      out: 'upload',
+      path: ['data', 'upload_bits_human'],
+      type: 'string',
+      maxLength: 40,
+    },
+    { op: 'pick', out: 'ping', path: ['data', 'ping'], type: 'number', min: 0, max: 100000 },
     // When the test ran, which is not when Homora asked. Older answers may not say.
     {
       op: 'pick',
       out: 'testedAt',
-      path: ['created_at'],
+      path: ['data', 'created_at'],
       type: 'string',
       maxLength: 40,
       optional: true,

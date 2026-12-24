@@ -142,7 +142,7 @@ export const en = {
   'netdev.turnOnNamed': 'Turn on collection: {name}',
   'netdev.turnOnTitle': 'Collect individual devices from {name}?',
   'netdev.turnOnHint':
-    'Homora will keep addresses, MAC addresses and host names that this connection reports and, for Wi-Fi clients, the access point, band and signal. It reads the client list about once a minute. History that is no longer current is dropped after 24 hours, except the latest reading of a linked device. You can turn it off and erase it at any time.',
+    'Homora will keep addresses, MAC addresses and host names that this connection reports and, for Wi-Fi clients, the access point, band and signal, and how much data each client moved when the connection counts it. It reads the client list about once a minute. History that is no longer current is dropped after 24 hours, except the latest reading of a linked device. You can turn it off and erase it at any time.',
   'netdev.turnOff': 'Turn off collection',
   'netdev.turnOffNamed': 'Turn off collection: {name}',
   'netdev.turnOffTitle': 'Stop collecting from {name}?',

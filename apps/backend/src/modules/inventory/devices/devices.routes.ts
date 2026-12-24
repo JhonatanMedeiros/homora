@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
+  networkConsumerRoutes as consumers,
   networkDeviceRoutes as devices,
   networkSourceRoutes as sources,
   networkWifiRoutes as wifi,
@@ -8,6 +9,7 @@ import {
 import { registerRoute } from '../../../core/http/index.js';
 import type { PersonWriter } from '../../../core/person-writer.js';
 import { answer } from '../errors.js';
+import { listConsumers } from './consumer-views.js';
 import type { MonitorStates } from '../monitor-links.js';
 import { listDeviceSources, setDeviceSource, type Collects } from './device-sources.js';
 import { getDevice, listDevices } from './device-views.js';
@@ -129,6 +131,10 @@ export function registerDeviceRoutes(
     );
   registerRoute(app, sources.list, () => listDeviceSources(db, collects));
   registerRoute(app, wifi.list, () => listWifi(db, collects));
+  registerRoute(app, consumers.list, ({ query }) => ({
+    period: query.period,
+    sources: listConsumers(db, collects, query.period),
+  }));
   registerRoute(app, sources.set, ({ params, body, request, reply }) =>
     write(
       request,

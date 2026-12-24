@@ -22,9 +22,13 @@ export type NetworkCountersReading = {
 
 export type NetworkCountersSample = NetworkCountersReading & { observedAt: number };
 
-export type NetworkCounterDelta = { name: string; device: string } & (
+/**
+ * The difference between two samples of one device. Logical interfaces that share a device read the
+ * same counters, so there is one entry per device and never one to add to another.
+ */
+export type NetworkCounterDelta = { device: string; names: string[] } & (
   | { status: 'ok'; rxBytes: number; txBytes: number; windowMs: number }
-  /** `restarted`: the source rebooted. `reset`: the interface or its counter started again. */
+  /** `restarted`: the source rebooted. `reset`: an interface or its counter started again. */
   | { status: 'new' | 'device-changed' | 'restarted' | 'reset' | 'unverifiable' | 'gap' }
 );
 
@@ -32,12 +36,80 @@ export type NetworkCounterDelta = { name: string; device: string } & (
 const UPTIME_TOLERANCE_MS = 10_000;
 
 /** True when something that has been up for `seconds` cannot have been up at the earlier sample. */
-const startedSince = (seconds: number, before: number, elapsedMs: number) =>
+export const startedSince = (seconds: number, before: number, elapsedMs: number) =>
   seconds < before || (seconds - before) * 1000 < elapsedMs - UPTIME_TOLERANCE_MS;
 
+/** Whether this logical interface shows that its device's counters may have started again. */
+function cameUpAgain(
+  next: NetworkInterfaceCounters,
+  held: NetworkInterfaceCounters | undefined,
+  elapsedMs: number,
+) {
+  if (next.upSeconds === null) return false;
+  // Up for less than the window, it came up during it, whatever was known before.
+  if (next.upSeconds * 1000 < elapsedMs - UPTIME_TOLERANCE_MS) return true;
+  const before = held?.upSeconds ?? null;
+  return before !== null && startedSince(next.upSeconds, before, elapsedMs);
+}
+
+function byDevice(interfaces: readonly NetworkInterfaceCounters[]) {
+  const devices = new Map<string, NetworkInterfaceCounters[]>();
+  for (const item of interfaces) {
+    const held = devices.get(item.device);
+    if (held) held.push(item);
+    else devices.set(item.device, [item]);
+  }
+  return devices;
+}
+
+/** What one device moved in the window, or why that cannot be known. */
+function deltaOf(
+  device: string,
+  members: readonly NetworkInterfaceCounters[],
+  held: readonly NetworkInterfaceCounters[] | undefined,
+  known: ReadonlySet<string>,
+  uptime: { before: number | null; now: number | null },
+  windowMs: number,
+  maxGapMs: number,
+): NetworkCounterDelta {
+  const names = Array.from(members, (item) => item.name).sort();
+  const nothing = (status: Exclude<NetworkCounterDelta['status'], 'ok'>): NetworkCounterDelta => ({
+    device,
+    names,
+    status,
+  });
+  if (!held) return nothing(names.some((name) => known.has(name)) ? 'device-changed' : 'new');
+  if (windowMs <= 0 || windowMs > maxGapMs) return nothing('gap');
+  if (uptime.before === null || uptime.now === null) return nothing('unverifiable');
+  if (startedSince(uptime.now, uptime.before, windowMs)) return nothing('restarted');
+  // An interface that came up again may have a new device under the same name, counting from zero.
+  const reset = members.some((next) =>
+    cameUpAgain(
+      next,
+      held.find((item) => item.name === next.name),
+      windowMs,
+    ),
+  );
+  // Read at once from one device, the members agree; the highest is the strictest comparison.
+  const rxBefore = Math.max(...held.map((item) => item.rxBytes));
+  const txBefore = Math.max(...held.map((item) => item.txBytes));
+  const rxNow = Math.min(...members.map((item) => item.rxBytes));
+  const txNow = Math.min(...members.map((item) => item.txBytes));
+  if (reset || rxNow < rxBefore || txNow < txBefore) return nothing('reset');
+  return {
+    device,
+    names,
+    status: 'ok',
+    rxBytes: rxNow - rxBefore,
+    txBytes: txNow - txBefore,
+    windowMs,
+  };
+}
+
 /**
- * One entry per interface of the current sample. `maxGapMs` is the longest window the caller
- * accepts: a longer one says nothing about when the bytes moved.
+ * One entry per device of the current sample. `maxGapMs` is the longest window the caller accepts:
+ * a longer one says nothing about when the bytes moved. A reset seen on any interface of a device
+ * discards the whole device.
  */
 export function compareNetworkCounters(
   previous: NetworkCountersSample,
@@ -45,31 +117,10 @@ export function compareNetworkCounters(
   maxGapMs: number,
 ): NetworkCounterDelta[] {
   const windowMs = current.observedAt - previous.observedAt;
-  return current.interfaces.map((next): NetworkCounterDelta => {
-    const id = { name: next.name, device: next.device };
-    const held = previous.interfaces.find((item) => item.name === next.name);
-    if (!held) return { ...id, status: 'new' };
-    if (held.device !== next.device) return { ...id, status: 'device-changed' };
-    if (windowMs <= 0 || windowMs > maxGapMs) return { ...id, status: 'gap' };
-    if (previous.uptimeSeconds === null || current.uptimeSeconds === null)
-      return { ...id, status: 'unverifiable' };
-    if (startedSince(current.uptimeSeconds, previous.uptimeSeconds, windowMs))
-      return { ...id, status: 'restarted' };
-    // An interface that came up again may have a new device under the same name, counting from zero.
-    if (
-      (next.upSeconds !== null &&
-        held.upSeconds !== null &&
-        startedSince(next.upSeconds, held.upSeconds, windowMs)) ||
-      next.rxBytes < held.rxBytes ||
-      next.txBytes < held.txBytes
-    )
-      return { ...id, status: 'reset' };
-    return {
-      ...id,
-      status: 'ok',
-      rxBytes: next.rxBytes - held.rxBytes,
-      txBytes: next.txBytes - held.txBytes,
-      windowMs,
-    };
-  });
+  const before = byDevice(previous.interfaces);
+  const known = new Set(previous.interfaces.map((item) => item.name));
+  const uptime = { before: previous.uptimeSeconds, now: current.uptimeSeconds };
+  return Array.from(byDevice(current.interfaces), ([device, members]) =>
+    deltaOf(device, members, before.get(device), known, uptime, windowMs, maxGapMs),
+  );
 }

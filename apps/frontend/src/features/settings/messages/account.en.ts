@@ -450,6 +450,7 @@ export const en = {
   'activity.event.inventory-import': 'Inventory imported',
   'activity.event.inventory-suggestion': 'Inventory suggestion reviewed',
   'activity.event.inventory-device': 'Network device changed',
+  'activity.event.network-traffic': 'Network traffic history changed',
   'activity.event.expiry': 'Proposal expired',
   'activity.event.proposal-recreate': 'Proposal recreated',
   'activity.event.proposal-refresh': 'Proposal refreshed',

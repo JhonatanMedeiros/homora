@@ -4,6 +4,7 @@ import { ptBR as icons } from './icons.pt-br';
 import { ptBR as inventory } from './inventory.pt-br';
 import { ptBR as serviceForm } from './service-form.pt-br';
 import { ptBR as serviceLinks } from './service-links.pt-br';
+import { ptBR as traffic } from './traffic.pt-br';
 import { ptBR as transfer } from './transfer.pt-br';
 import { ptBR as wifi } from './wifi.pt-br';
 
@@ -14,6 +15,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...inventory,
   ...serviceForm,
   ...serviceLinks,
+  ...traffic,
   ...transfer,
   ...wifi,
 };

@@ -2,9 +2,17 @@
  * The appearance and later migrations, for upgrade tests that rebuild an older schema by undoing
  * the newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const LATER_MIGRATIONS = 6;
-/** The network device tables, which hang from the inventory and are dropped before it. */
+export const LATER_MIGRATIONS = 7;
+/** The traffic history tables, the newest migration. */
+export const UNDO_TRAFFIC = `
+  DROP TABLE network_client_counters;
+  DROP TABLE network_client_traffic;
+  DROP TABLE network_traffic_buckets;
+  DROP TABLE network_traffic_sources;
+`;
+/** The network device and traffic tables, which hang from the inventory and are dropped before it. */
 export const UNDO_DEVICES = `
+  ${UNDO_TRAFFIC}
   DROP TABLE inventory_device_sightings;
   DROP TABLE inventory_device_sources;
   DROP TABLE inventory_devices;

@@ -463,6 +463,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'activity.event.inventory-import': 'Inventário importado',
   'activity.event.inventory-suggestion': 'Sugestão de inventário revisada',
   'activity.event.inventory-device': 'Dispositivo de rede alterado',
+  'activity.event.network-traffic': 'Histórico de tráfego de rede alterado',
   'activity.event.expiry': 'Proposta expirada',
   'activity.event.proposal-recreate': 'Proposta recriada',
   'activity.event.proposal-refresh': 'Proposta atualizada',

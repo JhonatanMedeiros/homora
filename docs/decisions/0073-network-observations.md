@@ -3,7 +3,8 @@
 **Status:** Accepted. The backend has an internal reading contract and tests. No collector,
 database change, route or dashboard is enabled by this decision. Storage for individual devices,
 consent and the device screens came later, in [ADR 0074](0074-network-devices.md), and a collector
-of individual clients in [ADR 0075](0075-network-client-collection.md).
+of individual clients in [ADR 0075](0075-network-client-collection.md). Stored traffic and the measured
+cost of its retention came in [ADR 0077](0077-network-traffic-history.md).
 
 ## Context
 

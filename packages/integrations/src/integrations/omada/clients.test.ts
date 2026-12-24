@@ -236,6 +236,27 @@ describe('individual client collection', () => {
     expect(reading.gaps).toEqual([gap]);
   });
 
+  // `trafficDown`/`trafficUp` in bytes and `uptime` in seconds, as published from 6.2.0.
+  it('reads the byte counters where the version publishes them, and nothing where it does not', async () => {
+    const { collect, calls } = setup({
+      clients: grid([
+        row(1, { trafficDown: 9000, trafficUp: 0, uptime: 120 }),
+        row(2, { trafficDown: 9000 }),
+        row(3, { trafficDown: -1, trafficUp: 10, uptime: 5 }),
+        row(4, { trafficDown: 1, trafficUp: 2, uptime: 'long' }),
+      ]),
+    });
+    const { clients } = await collect();
+    expect(clients.map((client) => client.traffic)).toEqual([
+      { downloadBytes: 9000, uploadBytes: 0, connectedSeconds: 120 },
+      undefined,
+      undefined,
+      { downloadBytes: 1, uploadBytes: 2, connectedSeconds: null },
+    ]);
+    // Counters come in the list that was already read: no request per client.
+    expect(clientCalls(calls)).toHaveLength(1);
+  });
+
   it('keeps a measured zero, and asks about history only for an empty list', async () => {
     const empty = setup({ clients: grid([]) });
     await expect(empty.collect()).resolves.toMatchObject({ clients: [], gaps: [] });

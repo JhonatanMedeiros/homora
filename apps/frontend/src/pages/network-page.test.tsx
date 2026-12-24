@@ -83,12 +83,22 @@ it('keeps the healthy source when another one fails', async () => {
   expect(await screen.findByText('This connection did not answer.')).toBeTruthy();
 });
 
-it('marks the current view and says why traffic is not shown', async () => {
-  answer(base);
+it('marks the current view and says what traffic needs when no source has it', async () => {
+  answer({
+    ...base,
+    '/api/network-traffic/sources': { sources: [] },
+    '/api/inventory/network-consumers': { period: '24h', sources: [] },
+  });
   setLocale('pt-BR');
   show('traffic');
   expect(screen.getByRole('link', { name: 'Tráfego' }).getAttribute('aria-current')).toBe('page');
-  expect(screen.getByText('O tráfego atual não é medido')).toBeTruthy();
+  expect(await screen.findByText('Sem fonte para esta visão')).toBeTruthy();
+  expect(
+    await screen.findByText(/Nenhuma conexão aqui informa o tráfego por cliente/),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('link', { name: 'Histórico de testes de velocidade' }).getAttribute('href'),
+  ).toBe('/network/internet');
 });
 
 it('has a device view that works before any integration', async () => {

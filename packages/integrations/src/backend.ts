@@ -1,10 +1,12 @@
 import type { IntegrationDefinition } from './integration-manifest.js';
 import type { NetworkClientsReading } from './network-clients.js';
 import type { NetworkCountersReading } from './network-counters.js';
+import type { SpeedtestHistoryPage, SpeedtestHistoryQuery } from './speedtest-history.js';
 import type { UbusTransport } from './ubus.js';
 
 export type * from './network-clients.js';
 export * from './network-counters.js';
+export * from './speedtest-history.js';
 export type * from './ubus.js';
 
 /** Implementations are built into Homora; the host supplies the restricted GET transport. */
@@ -93,6 +95,10 @@ export type IntegrationRegistration = IntegrationMetadata & {
   prepareNetworkClients?: (context: IntegrationContext) => () => Promise<NetworkClientsReading>;
   /** One sample of the source's interface byte counters. It names no client. */
   prepareNetworkCounters?: (context: IntegrationContext) => () => Promise<NetworkCountersReading>;
+  /** One page of past speed tests, newest first, read from the service each time. */
+  prepareSpeedtestHistory?: (
+    context: IntegrationContext,
+  ) => (query: SpeedtestHistoryQuery) => Promise<SpeedtestHistoryPage>;
   /** Every monitored system, complete or not at all. Authenticated inventory suggestions only. */
   prepareSystems?: (context: IntegrationContext) => () => Promise<unknown>;
   /** Shape of the authenticated inventory capability, if the integration provides one. */
@@ -117,6 +123,7 @@ export function defineBackendIntegration(
     | 'prepareSystems'
     | 'prepareNetworkClients'
     | 'prepareNetworkCounters'
+    | 'prepareSpeedtestHistory'
     | 'prepareWidgetQuery'
     | 'retryDelaySeconds'
     | 'sessionAuth'
