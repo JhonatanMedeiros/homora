@@ -36,6 +36,7 @@ export * from './inventory.js';
 export * from './network-device.js';
 export * from './network-traffic.js';
 export * from './network-events.js';
+export * from './network-impact.js';
 export * from './network-topology.js';
 export * from './ip-address.js';
 export * from './energy.js';

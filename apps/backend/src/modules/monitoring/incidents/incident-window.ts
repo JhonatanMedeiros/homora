@@ -4,6 +4,7 @@
  */
 import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   heartbeats,
   measurementIncidents,
@@ -13,6 +14,20 @@ import {
   syncDatabase,
 } from '@homora/db';
 import type { Incident } from '@homora/shared';
+
+const HELD = "(IFNULL(json_extract(observation,'$.reason'),'')='connectivity-lost')";
+const whole = z.number().int().nonnegative();
+const tallyRows = z.array(
+  z.object({
+    monitorId: whole,
+    failed: whole,
+    answered: whole,
+    held: whole,
+    firstHeld: whole.nullable(),
+  }),
+);
+const heldRow = z.object({ since: whole.nullable() });
+const monitorRows = z.array(z.object({ monitorId: whole }));
 
 export type WindowedIncident = {
   incident: Incident;
@@ -97,4 +112,69 @@ export function measurementFailuresBetween(
       measured: row.measured,
       remote: row.sourceId !== null,
     }));
+}
+
+/** How the checks of one monitor went in a stretch of time. */
+export type CheckTally = {
+  failed: number;
+  answered: number;
+  held: number;
+  firstHeld: number | null;
+};
+
+const idList = (monitorIds: readonly number[]) => JSON.stringify(monitorIds);
+
+/** Only monitors with a check in the stretch are in the answer. */
+export function checksBetween(
+  db: DatabaseSync,
+  monitorIds: readonly number[],
+  from: number,
+  to: number,
+): Map<number, CheckTally> {
+  if (monitorIds.length === 0) return new Map();
+  const rows = tallyRows.parse(
+    db
+      .prepare(
+        `SELECT service_id AS monitorId,
+           SUM(status='unavailable') AS failed, SUM(status='available') AS answered,
+           SUM(${HELD}) AS held, MIN(CASE WHEN ${HELD} THEN observed_at END) AS firstHeld
+         FROM service_observation_history
+         WHERE service_id IN (SELECT value FROM json_each(?)) AND observed_at BETWEEN ? AND ?
+         GROUP BY service_id`,
+      )
+      .all(idList(monitorIds), from, to),
+  );
+  return new Map(rows.map(({ monitorId, ...tally }) => [monitorId, tally]));
+}
+
+/**
+ * Since when the latest checks of a monitor have been held because Homora had lost its own
+ * connectivity (ADR 0059). No incident records that, so it is read from the checks themselves.
+ */
+export function heldSince(db: DatabaseSync, monitorId: number): number | null {
+  return heldRow.parse(
+    db
+      .prepare(
+        `SELECT MIN(observed_at) AS since FROM service_observation_history
+         WHERE service_id=? AND observed_at > COALESCE((
+           SELECT MAX(observed_at) FROM service_observation_history
+           WHERE service_id=? AND NOT ${HELD}), -1)`,
+      )
+      .get(monitorId, monitorId),
+  ).since;
+}
+
+/** Monitors whose latest reading is a held one, which no open incident shows. */
+export function heldMonitors(db: DatabaseSync): number[] {
+  return monitorRows
+    .parse(
+      db
+        .prepare(
+          `SELECT service_id AS monitorId FROM service_observations
+           WHERE IFNULL(json_extract(CASE WHEN json_valid(observation) THEN observation END,
+             '$.reason'),'')='connectivity-lost'`,
+        )
+        .all(),
+    )
+    .map((row) => row.monitorId);
 }

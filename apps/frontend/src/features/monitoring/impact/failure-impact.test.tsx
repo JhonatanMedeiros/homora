@@ -1,0 +1,130 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ImpactReport } from '@homora/contracts';
+import { setLocale } from '@/i18n';
+import { queryClient } from '@/lib/server-state';
+import { FailureImpact } from './failure-impact';
+
+const empty: ImpactReport = {
+  generatedAt: 1,
+  incidentId: null,
+  failing: 0,
+  causes: [],
+  unexplained: [],
+  unexplainedTotal: 0,
+  unrelated: 0,
+  nodes: [],
+  gaps: ['unrecorded-relations'],
+};
+const node = (
+  key: string,
+  name: string,
+  more: Partial<ImpactReport['nodes'][number]> = {},
+): ImpactReport['nodes'][number] => ({
+  key,
+  type: 'service',
+  name,
+  state: 'down',
+  serviceId: null,
+  assetUid: null,
+  ...more,
+});
+const report: ImpactReport = {
+  ...empty,
+  failing: 2,
+  causes: [
+    {
+      id: 'equipment:equipment:a',
+      kind: 'equipment',
+      confidence: 'inferred',
+      strength: 'possible',
+      key: 'equipment:a',
+      host: [],
+      supporting: [{ code: 'failed-together', key: null, count: 2 }],
+      contrary: [{ code: 'indicator-answered', key: 'monitor:9', count: null }],
+      unknown: [{ code: 'link-undated', key: null, count: null }],
+      affected: [
+        {
+          key: 'monitor:1',
+          path: [{ relation: 'linked-to', key: 'equipment:a' }],
+          host: [{ relation: 'linked-to', key: 'equipment:a' }],
+        },
+      ],
+      affectedTotal: 2,
+    },
+  ],
+  unexplained: [{ key: 'monitor:2', path: [], host: [] }],
+  unexplainedTotal: 1,
+  nodes: [
+    node('equipment:a', 'Server', { type: 'equipment', assetUid: 'a' }),
+    node('monitor:1', 'Wiki', { serviceId: 1 }),
+    node('monitor:2', 'Lone probe', { type: 'probe', state: 'held' }),
+    node('monitor:9', 'Server ping', { type: 'probe', state: 'up' }),
+  ],
+};
+
+let body: ImpactReport | null;
+beforeEach(() => {
+  setLocale('en');
+  body = empty;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      body ? Response.json(body) : Response.json({ error: 'internal-error' }, { status: 500 }),
+    ),
+  );
+});
+afterEach(() => {
+  cleanup();
+  queryClient.clear();
+  vi.unstubAllGlobals();
+});
+
+const show = () =>
+  render(
+    <MemoryRouter>
+      <FailureImpact />
+    </MemoryRouter>,
+  );
+
+it('says that nothing is failing', async () => {
+  show();
+  expect(await screen.findByText('Nothing is failing right now.')).toBeTruthy();
+});
+
+it('does not report quiet while Homora cannot measure', async () => {
+  body = { ...empty, gaps: ['measurement-held'] };
+  show();
+  expect(await screen.findByText('No failure is confirmed.')).toBeTruthy();
+  expect(screen.getByText(/some failures are held back/)).toBeTruthy();
+  expect(screen.queryByText('Nothing is failing right now.')).toBeNull();
+});
+
+it('marks the cause as inferred and shows both sides, the way and what stays unexplained', async () => {
+  body = report;
+  show();
+  expect(await screen.findByText('Possible cause (inferred)')).toBeTruthy();
+  expect(screen.getByText('Equipment')).toBeTruthy();
+  expect(screen.getByText('2 things on it failed within minutes of each other.')).toBeTruthy();
+  expect(screen.getByText('Its availability indicator Server ping kept answering.')).toBeTruthy();
+  expect(screen.getByText(/has no start date/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Wiki' }).getAttribute('href')).toBe('/services/1');
+  expect(screen.getAllByRole('link', { name: 'Server' })[0]!.getAttribute('href')).toBe(
+    '/inventory/assets/a',
+  );
+  expect(screen.getByText('No recorded common cause: 1 failure')).toBeTruthy();
+  expect(screen.getByText('Not judged: connectivity lost')).toBeTruthy();
+  expect(screen.getByText(/changes no alert, incident or state/)).toBeTruthy();
+});
+
+it('offers to try again when the report cannot be read', async () => {
+  body = null;
+  setLocale('pt-BR');
+  show();
+  expect(await screen.findByText('Não foi possível ler o impacto das falhas.')).toBeTruthy();
+  body = empty;
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+  expect(await screen.findByText('Nada está falhando agora.')).toBeTruthy();
+});

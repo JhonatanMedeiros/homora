@@ -22,69 +22,81 @@ it('shows cited facts, a qualified hypothesis, missing data and proposed next st
     'fetch',
     vi.fn((url: string) =>
       Promise.resolve(
-        url === '/api/services'
-          ? new Response(JSON.stringify([service({ id: 1, name: 'Synthetic service' })]))
-          : new Response(
-              JSON.stringify({
-                incidentId: 1,
-                monitorId: 1,
-                from: at,
-                to: at,
-                truncated: false,
-                evidence: {
-                  version: 1,
-                  evaluatedAt: at,
-                  items: [
-                    {
-                      ...base,
-                      id: 'incident:1:opened',
-                      kind: 'fact',
-                      source: 'monitor-incident',
-                      observedAt: at,
-                      freshness: 'historical',
-                      confidence: 'confirmed',
-                      summary: 'event',
-                      attributes: { event: 'opened' },
-                    },
-                    {
-                      ...base,
-                      id: 'incident:2:overlap',
-                      kind: 'fact',
-                      source: 'monitor-incident',
-                      observedAt: at,
-                      freshness: 'historical',
-                      confidence: 'confirmed',
-                      summary: 'event',
-                      attributes: { event: 'overlap' },
-                    },
-                    {
-                      ...base,
-                      id: 'hypothesis:1',
-                      kind: 'hypothesis',
-                      source: 'temporal-correlation',
-                      observedAt: null,
-                      freshness: 'historical',
-                      confidence: 'inferred',
-                      summary: 'hypothesis',
-                      evidenceIds: ['incident:1:opened', 'incident:2:overlap'],
-                      attributes: { relatedIncidentId: 2, relatedMonitorId: 2, overlapCount: 2 },
-                    },
-                    {
-                      ...base,
-                      id: 'gap:1',
-                      kind: 'unknown',
-                      source: 'coverage-assessment',
-                      observedAt: null,
-                      freshness: 'unknown',
-                      confidence: 'unknown',
-                      summary: 'gap',
-                      missing: ['root-cause', 'complete-history', 'hypotheses-truncated'],
-                    },
-                  ],
-                },
-              }),
-              { status: 200 },
-            ),
+        url.startsWith('/api/inventory/impact')
+          ? Response.json({
+              generatedAt: 1,
+              incidentId: 1,
+              failing: 1,
+              causes: [],
+              unexplained: [],
+              unexplainedTotal: 0,
+              unrelated: 0,
+              nodes: [],
+              gaps: [],
+            })
+          : url === '/api/services'
+            ? new Response(JSON.stringify([service({ id: 1, name: 'Synthetic service' })]))
+            : new Response(
+                JSON.stringify({
+                  incidentId: 1,
+                  monitorId: 1,
+                  from: at,
+                  to: at,
+                  truncated: false,
+                  evidence: {
+                    version: 1,
+                    evaluatedAt: at,
+                    items: [
+                      {
+                        ...base,
+                        id: 'incident:1:opened',
+                        kind: 'fact',
+                        source: 'monitor-incident',
+                        observedAt: at,
+                        freshness: 'historical',
+                        confidence: 'confirmed',
+                        summary: 'event',
+                        attributes: { event: 'opened' },
+                      },
+                      {
+                        ...base,
+                        id: 'incident:2:overlap',
+                        kind: 'fact',
+                        source: 'monitor-incident',
+                        observedAt: at,
+                        freshness: 'historical',
+                        confidence: 'confirmed',
+                        summary: 'event',
+                        attributes: { event: 'overlap' },
+                      },
+                      {
+                        ...base,
+                        id: 'hypothesis:1',
+                        kind: 'hypothesis',
+                        source: 'temporal-correlation',
+                        observedAt: null,
+                        freshness: 'historical',
+                        confidence: 'inferred',
+                        summary: 'hypothesis',
+                        evidenceIds: ['incident:1:opened', 'incident:2:overlap'],
+                        attributes: { relatedIncidentId: 2, relatedMonitorId: 2, overlapCount: 2 },
+                      },
+                      {
+                        ...base,
+                        id: 'gap:1',
+                        kind: 'unknown',
+                        source: 'coverage-assessment',
+                        observedAt: null,
+                        freshness: 'unknown',
+                        confidence: 'unknown',
+                        summary: 'gap',
+                        missing: ['root-cause', 'complete-history', 'hypotheses-truncated'],
+                      },
+                    ],
+                  },
+                }),
+                { status: 200 },
+              ),
       ),
     ),
   );
@@ -92,6 +104,9 @@ it('shows cited facts, a qualified hypothesis, missing data and proposed next st
   const dialog = await screen.findByRole('dialog');
   expect((await within(dialog).findAllByText(/Synthetic service/)).length).toBeGreaterThan(0);
   expect(await within(dialog).findByText(/coincidência de horários|timing alone/i)).toBeTruthy();
+  expect(
+    await within(dialog).findByText(/não aponta uma causa|does not point to a cause/i),
+  ).toBeTruthy();
   expect(within(dialog).getByText(/2 incidentes compartilham|2 incidents share/i)).toBeTruthy();
   expect(
     within(dialog).getByText(/somente cinco hipóteses|only five overlap hypotheses/i),

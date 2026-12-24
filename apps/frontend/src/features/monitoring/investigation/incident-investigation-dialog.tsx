@@ -15,6 +15,7 @@ import { Skeleton } from '@homora/ui/skeleton';
 import { LoadingRegion } from '@/components/skeletons';
 import { formatDateTime, t } from '@/i18n';
 import { useMonitorNames } from './use-monitor-names';
+import { FailureImpact } from '@/features/monitoring/impact/index';
 
 function factText(item: EvidenceFact): string {
   if (item.source === 'monitor-check') {
@@ -144,6 +145,12 @@ export function IncidentInvestigationDialog({
                 })}
               </p>
             )}
+            <section aria-labelledby="investigation-impact" className="flex flex-col gap-2">
+              <h3 id="investigation-impact" className="font-semibold">
+                {t('impact.incidentTitle')}
+              </h3>
+              <FailureImpact incidentId={current.incidentId} onNavigate={onClose} />
+            </section>
             <section aria-labelledby="investigation-facts">
               <h3 id="investigation-facts" className="font-semibold">
                 {t('investigation.facts')}

@@ -1,4 +1,4 @@
-import { capacityEn, checksEn, networkEn } from './english/index';
+import { capacityEn, checksEn, impactEn, networkEn } from './english/index';
 import { en as alertCenter } from './alert-center.en';
 import { en as alertRules } from './alert-rules.en';
 import { en as serviceCards } from './service-cards.en';
@@ -20,6 +20,7 @@ export const en = {
   ...serviceDetail,
   ...incidents,
   ...probes,
+  ...impactEn,
   ...heartbeats,
   ...alertCenter,
   ...alertRules,

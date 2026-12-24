@@ -1,4 +1,4 @@
-import { capacityPtBr, checksPtBr, networkPtBr } from './portuguese/index';
+import { capacityPtBr, checksPtBr, impactPtBr, networkPtBr } from './portuguese/index';
 import { ptBR as alertCenter } from './alert-center.pt-br';
 import { ptBR as alertRules } from './alert-rules.pt-br';
 import type { en } from './en';
@@ -21,6 +21,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   ...serviceDetail,
   ...incidents,
   ...probes,
+  ...impactPtBr,
   ...heartbeats,
   ...alertCenter,
   ...alertRules,

@@ -44,7 +44,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const noImpact = {
+  generatedAt: 1,
+  incidentId: null,
+  failing: 0,
+  causes: [],
+  unexplained: [],
+  unexplainedTotal: 0,
+  unrelated: 0,
+  nodes: [],
+  gaps: [],
+};
+
 const base = {
+  '/api/inventory/impact': noImpact,
   '/api/widget-sources/monitoring/connectivity': { generatedAt: 1, items: [], total: 0 },
   '/api/widget-sources/monitoring/incidents': noIncidents,
   '/api/integrations/catalog': [
@@ -62,6 +75,7 @@ it('works with no integration and says how to add a reference', async () => {
   );
   expect(await screen.findByText(/No Omada or OpenWrt connection/)).toBeTruthy();
   expect(screen.getByText('No Speedtest Tracker connection.')).toBeTruthy();
+  expect(await screen.findByText('Nothing is failing right now.')).toBeTruthy();
 });
 
 it('keeps the healthy source when another one fails', async () => {

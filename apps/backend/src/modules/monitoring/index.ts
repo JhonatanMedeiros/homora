@@ -21,8 +21,12 @@ export { createObservationStore } from './observations.js';
 export { createRollupStore } from './rollup.js';
 export { createIncidentStore, type IncidentTransition } from './incidents/index.js';
 export {
+  checksBetween,
+  heldMonitors,
+  heldSince,
   incidentsBetween,
   measurementFailuresBetween,
+  type CheckTally,
   type WindowedIncident,
 } from './incidents/index.js';
 export { createIncidentUpdateStore } from './incident-updates.js';
@@ -46,6 +50,7 @@ export { serviceSignature } from './signature.js';
 export { createMonitoringTrustStore } from './trust/index.js';
 export {
   createMonitoringSource,
+  monitoringTargets,
   toMonitoringService,
   type MonitoringService,
 } from './service-source.js';

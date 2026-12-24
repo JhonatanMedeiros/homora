@@ -100,7 +100,7 @@ Por padrão, o Resumo começa com os fixados, as contagens por estado e o que pr
 Funciona sem nenhuma integração: mostra as sondas que você marcou como
 [referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline),
 separadas em destinos locais e externos, e os incidentes recentes. Os incidentes são todos os do
-Homora, não apenas os de rede.
+Homora, não apenas os de rede. Acima deles fica o [impacto das falhas](#impacto-das-falhas).
 
 Uma conexão Omada acrescenta as contagens de clientes e equipamentos, uma conexão OpenWrt acrescenta
 as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste com o horário em que ele rodou e, em **Internet**, o histórico. Cada fonte é lida
@@ -113,6 +113,38 @@ para uma conexão Omada ou OpenWrt em que você ligou a coleta individual. **Eve
 [o que mudou e quando](inventory.md#eventos-e-incidentes), ao lado dos incidentes do Homora. **Topologia** mostra
 [como as coisas estão ligadas](inventory.md#topologia). **Tráfego** mostra [o que as interfaces do seu roteador trafegaram](inventory.md#trafego), depois que você liga o
 registro, e os maiores consumidores. A página não existe no Playground.
+
+### Impacto das falhas
+
+**Impacto das falhas**, na Visão geral, e **Causas prováveis e impacto**, ao investigar um incidente,
+colocam o que está falhando ao lado do que você registrou. Funciona sem nenhuma integração. Toda causa é
+uma inferência e aparece como **provável** ou **possível**, com as evidências a favor, as contrárias, o
+que não se sabe, o que ela afeta e o caminho até o equipamento em que cada coisa roda.
+
+| Causa apontada                     | O que é preciso                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Internet ou rede local             | Uma [referência de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline) sem resposta. |
+| Equipamento                        | O indicador de disponibilidade falhou, ou dois ou mais serviços vinculados falharam em até 5 minutos.            |
+| Um serviço do qual outros dependem | Ele já estava falhando quando os serviços que dependem dele falharam.                                            |
+
+São lidas as dependências entre serviços, os serviços vinculados a registros do inventário, onde cada
+dispositivo roda e os vínculos virtuais e sem fio que você adicionou na [Topologia](inventory.md#topologia).
+Um vínculo sem fio só conta quando uma das pontas está identificada como ponto de acesso. Cabos não têm
+direção e não são usados, nem o que um controlador ou roteador apenas informa.
+
+Uma causa é **provável** quando algo a mostra diretamente e nada registrado a contradiz: nenhum vizinho
+continuou respondendo e nada sobre ela é desconhecido. Falhas sem relação registrada aparecem à parte.
+Uma referência ou um indicador sem verificação recente não é considerado, e uma referência que voltou a
+responder conta contra a causa de conexão para o que continua falhando. Em um incidente já encerrado,
+só valem as relações que existiam quando ele começou; um vínculo sem data de início é lido como está
+hoje, e a causa continua **possível**.
+
+Enquanto o Homora não consegue medir e retém as falhas, o relatório avisa em vez de dizer que nada está
+falhando.
+
+A tela só lê. Não silencia nem agrupa alertas, não encerra incidentes, não muda estados e não enxerga uma
+relação que ninguém registrou. São examinados até 200 monitores em falha, seguindo relações por até 8
+passos.
 
 Dois widgets de página mostram as mesmas fontes em outros lugares: **Referências de conectividade**
 e **Clientes da rede** (exige uma conexão Omada).

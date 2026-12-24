@@ -76,4 +76,5 @@ export * from './inventory-devices.js';
 export * from './inventory-topology.js';
 export * from './network-traffic.js';
 export * from './network-events.js';
+export * from './network-impact.js';
 export * from './telemetry.js';

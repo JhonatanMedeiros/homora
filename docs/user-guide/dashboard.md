@@ -108,7 +108,7 @@ By default, the Summary starts with pins, state counts and what needs attention.
 network. It works with no integration: it shows the probes you marked as
 [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), grouped into
 local and external destinations, and recent incidents. Incidents are all of Homora's, not only
-network ones.
+network ones. [Failure impact](#failure-impact) sits above them.
 
 An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
 each, and a Speedtest Tracker connection adds the
@@ -122,6 +122,37 @@ where you turned individual collection on. **Events** shows
 [how things are joined](inventory.md#topology). **Traffic** shows
 [what your router's interfaces moved](inventory.md#traffic), once you turn recording on, and the top consumers. The page
 does not exist in the Playground.
+
+### Failure impact
+
+**Failure impact** on the Overview, and **Likely causes and impact** when you investigate an incident, put
+what is failing beside what you recorded. It works with no integration. Every cause is an inference and
+is labelled **probable** or **possible**, with the evidence for it, the evidence against it, what is not
+known, what it affects and the way to the equipment each thing runs on.
+
+| Cause named                     | What it takes                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Internet or local network       | A [connectivity reference](services-and-monitoring.md#when-homora-itself-is-offline) that did not answer. |
+| Equipment                       | Its availability indicator failed, or two or more services linked to it failed within 5 minutes.          |
+| A service that others depend on | It was already failing when the services that depend on it failed.                                        |
+
+It reads service dependencies, the services linked to inventory records, what a device runs on, and the
+virtual and Wi-Fi links you added in [Topology](inventory.md#topology). A Wi-Fi link counts only when one end
+is identified as an access point. Cables have no direction and are not used, and neither is what a
+controller or router only reports.
+
+A cause is **probable** when something shows it directly and nothing recorded speaks against it: no
+neighbour kept answering, and nothing about it is unknown. Failures with no recorded tie are listed apart.
+A reference or indicator that has not been checked recently is not counted, and a reference that is answering
+again speaks against a connection cause for what is still failing. For an incident that is over,
+only relations that held when it began are used; a link with no start date is read as it is today, and the
+cause stays **possible**.
+
+While the header says **Cannot measure** and failures are held back, the report says so instead of
+reporting that nothing is failing.
+
+It only reads. It does not mute or group alerts, close incidents or change a state, and it cannot see a
+relation nobody recorded. Up to 200 failing monitors are examined and relations are followed 8 steps.
 
 Two page widgets show the same sources elsewhere: **Connectivity references** and **Network
 clients** (needs an Omada connection).

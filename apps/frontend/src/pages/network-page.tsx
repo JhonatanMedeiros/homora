@@ -11,6 +11,7 @@ import {
   WifiView,
 } from '@/features/catalog/inventory/index';
 import { NetworkSources, SpeedtestHistorySection } from '@/features/integrations/network/index';
+import { FailureImpactCard } from '@/features/monitoring/impact/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
@@ -48,6 +49,7 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
       <NetworkReferences />
       <NetworkSources kind="controller" />
       <NetworkSources kind="speed" />
+      <FailureImpactCard />
       <NetworkIncidents days={7} />
     </>
   );
