@@ -7,7 +7,7 @@ import {
   type Params,
   type RouteObject,
 } from 'react-router';
-import type { Tab } from '@/features/shell/app-nav';
+import { isNetworkSection, type Tab } from '@/features/shell/app-nav';
 import { isSettingsSection, settingsPath } from '@/features/settings/sections';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { TV_PATH } from '@/lib/tv-route';
@@ -26,6 +26,7 @@ import {
   InventoryRoute,
   KnowledgeRoute,
   MaintenanceRoute,
+  NetworkRoute,
   ProbesRoute,
   ServiceDetailRoute,
   ServicesRoute,
@@ -68,6 +69,12 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     handle: place('services', { detail: true, valid: hasId }),
   },
   { path: 'maintenance', element: <MaintenanceRoute />, handle: place('maintenance') },
+  { path: 'network', element: <NetworkRoute />, handle: place('network') },
+  {
+    path: 'network/:section',
+    element: <NetworkRoute />,
+    handle: place('network', { valid: (params) => isNetworkSection(params.section ?? '') }),
+  },
   { path: 'inventory', element: <InventoryRoute view="items" />, handle: inventory },
   {
     path: 'inventory/categories',

@@ -29,6 +29,16 @@ export const speedtestTrackerManifest: IntegrationManifest = {
     { op: 'pick', out: 'download', path: ['download_bits_human'], type: 'string', maxLength: 40 },
     { op: 'pick', out: 'upload', path: ['upload_bits_human'], type: 'string', maxLength: 40 },
     { op: 'pick', out: 'ping', path: ['ping'], type: 'number', min: 0, max: 100000 },
+    // When the test ran, which is not when Homora asked. Older answers may not say.
+    {
+      op: 'pick',
+      out: 'testedAt',
+      path: ['created_at'],
+      type: 'string',
+      maxLength: 40,
+      optional: true,
+      discardInvalid: true,
+    },
   ],
   display: {
     summary: { text: 'Download: {download} · Upload: {upload} · Ping: {ping} ms' },

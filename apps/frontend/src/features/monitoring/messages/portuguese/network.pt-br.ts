@@ -1,0 +1,60 @@
+import type { en } from '../english/network.en';
+
+export const ptBR: Record<keyof typeof en, string> = {
+  'network.title': 'Rede',
+  'network.description':
+    'O problema é a internet, a rede local ou um serviço? Cada dado informa de onde veio e quando.',
+  'network.sections': 'Visões de rede',
+  'network.tab.overview': 'Visão geral',
+  'network.tab.devices': 'Dispositivos',
+  'network.tab.topology': 'Topologia',
+  'network.tab.traffic': 'Tráfego',
+  'network.tab.internet': 'Internet',
+  'network.tab.wifi': 'Wi-Fi',
+  'network.tab.events': 'Eventos',
+  'network.references': 'Referências de conectividade',
+  'network.references.hint':
+    'Sondas que você marcou. Um destino sem resposta não prova que a operadora caiu, e um endereço local não é necessariamente o gateway.',
+  'network.references.public': 'Destinos externos',
+  'network.references.private': 'Destinos locais',
+  'network.references.noneOfKind': 'Nenhum marcado.',
+  'network.references.empty': 'Nenhuma referência de conectividade ainda',
+  'network.references.emptyHint':
+    'Edite uma sonda verificada pelo próprio Homora e marque-a como referência de conectividade. O Homora não adiciona destinos por conta própria.',
+  'network.references.openProbes': 'Abrir sondas',
+  'network.references.failed': 'Não foi possível ler as referências de conectividade.',
+  'network.references.more': 'Exibindo {shown} de {total} referências.',
+  'network.state.ok': 'Respondendo',
+  'network.state.degraded': 'Lenta',
+  'network.state.down': 'Sem resposta',
+  'network.state.maintenance': 'Manutenção',
+  'network.state.blocked': 'Bloqueada',
+  'network.state.unknown': 'Desconhecido',
+  'network.state.stale': 'Leitura antiga',
+  'network.latency': 'Tempo de resposta {latency} ms',
+  'network.checked': 'Verificada em {time}',
+  'network.never': 'Ainda não verificada',
+  'network.uptime': '{percent}% respondendo em 24 h, {measured} verificações medidas',
+  'network.uptimeMissing': 'Verificações insuficientes para um índice de 24 h ({measured} medidas)',
+  'network.unknownExcluded': '{count} desconhecidas, fora do cálculo',
+  'network.incidents': 'Incidentes recentes',
+  'network.incidents.hint':
+    'Incidentes do Homora de todos os monitores nos últimos {days} dias. Alertas do controlador são contados à parte.',
+  'network.incidents.empty': 'Nenhum incidente registrado neste período.',
+  'network.incidents.failed': 'Não foi possível ler os incidentes.',
+  'network.incidents.ongoing': 'Começou em {time}, ainda aberto',
+  'network.incidents.ended': 'De {start} até {end}',
+  'network.incidents.more': 'Incidentes mais antigos não aparecem aqui.',
+  'network.devices.title': 'Lista de dispositivos ainda indisponível',
+  'network.devices.hint':
+    'O Homora não coleta clientes individuais. Seus equipamentos e o plano de endereços continuam no inventário.',
+  'network.devices.open': 'Abrir inventário',
+  'network.topology.title': 'Topologia de rede ainda indisponível',
+  'network.topology.hint':
+    'Ligações físicas não são coletadas. O mapa de serviços mostra os hosts e as dependências que você registrou.',
+  'network.topology.open': 'Abrir o mapa de serviços',
+  'network.traffic.title': 'O tráfego atual não é medido',
+  'network.traffic.hint':
+    'Exige contadores de um gateway, que nenhuma conexão fornece ainda. Um teste de velocidade mede a capacidade em um instante e não é tráfego.',
+  'network.traffic.open': 'Ver o último teste de velocidade',
+};

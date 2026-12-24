@@ -1,4 +1,4 @@
-import { capacityPtBr, checksPtBr } from './portuguese/index';
+import { capacityPtBr, checksPtBr, networkPtBr } from './portuguese/index';
 import { ptBR as alertCenter } from './alert-center.pt-br';
 import { ptBR as alertRules } from './alert-rules.pt-br';
 import type { en } from './en';
@@ -13,6 +13,7 @@ import { ptBR as heartbeats } from './heartbeats';
 /** The text of the monitoring domain in Brazilian Portuguese, with exactly the English keys. */
 export const ptBR: Record<keyof typeof en, string> = {
   ...capacityPtBr,
+  ...networkPtBr,
   ...serviceCards,
   ...checksPtBr,
   ...uptimeStatus,

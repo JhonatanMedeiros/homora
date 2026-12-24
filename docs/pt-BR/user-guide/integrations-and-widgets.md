@@ -77,6 +77,18 @@ O widget de página **Validade dos certificados** lista cartões de serviço con
 
 Os filtros opcionais de páginas e grupos usam nomes para portabilidade. Se um nome selecionado for removido ou renomeado, edite o widget: a seleção não é ampliada automaticamente. Se a atualização falhar, o último resultado fica marcado como desatualizado. Selecione uma linha para abrir os detalhes do serviço.
 
+## Referências de conectividade
+
+As sondas marcadas como referências de conectividade, cada uma com destino local ou externo, estado,
+tempo de resposta e última verificação. Uma leitura antiga mantém o último estado e avisa que é
+antiga. Uma referência falhando não prova que o seu provedor caiu. São listadas até 20.
+
+## Clientes da rede
+
+Quantidade de clientes com e sem fio de uma conexão Omada. Zero aparece como zero; um valor que o
+controlador não informa não aparece como zero. A conexão é local a cada instalação e precisa ser
+selecionada novamente após a importação.
+
 ## Entidades do Home Assistant
 
 Adicione **Entidades do Home Assistant** como widget de página, escolha uma conexão salva do Home Assistant e informe de 1 a 8 IDs de entidade (um por linha). O widget atualiza a cada 30 segundos; o backend mantém por 15 segundos o resultado de cada combinação de conexão e seleção e faz um `GET /api/states/<entity_id>` fixo por ID, com no máximo duas requisições simultâneas. Somente o ID, o estado e o horário da última atualização são retornados; atributos, inclusive localização ou dados de câmera, não são enviados ao navegador. Uma resposta 404 ou outra falha aparece apenas na linha daquela entidade. O campo existente da conexão para o widget legado de uma entidade permanece igual. O token ainda pode ler tudo o que a conta do Home Assistant permite; escolher IDs limita as requisições, mas não reduz as permissões do token. A validação com serviço real está pendente.

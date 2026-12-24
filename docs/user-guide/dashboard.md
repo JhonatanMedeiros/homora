@@ -102,6 +102,24 @@ all of the width.
 
 By default, the Summary starts with pins, state counts and what needs attention. Choose a count to open Services on the current page with only that filter. **All** clears the filters. On a phone, tap the state with the × to clear it. Services hides the pinned row while you filter.
 
+## Network
+
+**Network**, in the sidebar (under **More** on a phone), gathers what Homora already knows about your
+network. It works with no integration: it shows the probes you marked as
+[connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), grouped into
+local and external destinations, and recent incidents. Incidents are all of Homora's, not only
+network ones.
+
+An Omada connection adds client and equipment counts, and a Speedtest Tracker connection adds the
+last test result with the time it ran. Each source is read on its own, so one that fails does not
+hide the others. A speed test is not the traffic on your connection at this moment.
+
+**Devices**, **Topology** and **Traffic** are not available yet and say so. Per access point
+clients, signal and band are not collected. The page does not exist in the Playground.
+
+Two page widgets show the same sources elsewhere: **Connectivity references** and **Network
+clients** (needs an Omada connection).
+
 ## Maintenance
 
 Open **Monitoring → Maintenance** (`/maintenance`), choose a service and press **Schedule maintenance**. Windows are listed under **Open now** and **Scheduled**, where you

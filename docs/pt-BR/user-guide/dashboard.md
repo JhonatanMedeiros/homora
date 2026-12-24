@@ -94,6 +94,25 @@ toda a largura.
 
 Por padrão, o Resumo começa com os fixados, as contagens por estado e o que precisa de atenção. Selecione uma contagem para abrir Serviços na página atual com apenas esse filtro. **Todos** limpa os filtros. No celular, toque no estado com o × para limpar a seleção. Em Serviços, os fixados saem do topo enquanto você filtra.
 
+## Rede
+
+**Rede**, na barra lateral (em **Mais** no celular), reúne o que o Homora já sabe sobre a sua rede.
+Funciona sem nenhuma integração: mostra as sondas que você marcou como
+[referências de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline),
+separadas em destinos locais e externos, e os incidentes recentes. Os incidentes são todos os do
+Homora, não apenas os de rede.
+
+Uma conexão Omada acrescenta as contagens de clientes e equipamentos, e uma conexão Speedtest
+Tracker acrescenta o resultado do último teste com o horário em que ele rodou. Cada fonte é lida
+separadamente, então a falha de uma não esconde as outras. Um teste de velocidade não é o tráfego da
+sua conexão neste momento.
+
+**Dispositivos**, **Topologia** e **Tráfego** ainda não estão disponíveis e informam isso. Clientes,
+sinal e banda por ponto de acesso não são coletados. A página não existe no Playground.
+
+Dois widgets de página mostram as mesmas fontes em outros lugares: **Referências de conectividade**
+e **Clientes da rede** (exige uma conexão Omada).
+
 ## Manutenção
 
 Em **Monitoramento → Manutenção** (`/maintenance`), escolha um serviço e clique em **Agendar manutenção**. As janelas aparecem como abertas agora ou agendadas, onde podem ser

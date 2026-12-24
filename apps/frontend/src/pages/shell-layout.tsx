@@ -43,6 +43,7 @@ export function ShellLayout({ place, onLogout, token, setToken }: Session & { pl
     browse,
     navigate,
     addService,
+    openMap: () => go('map'),
     focusRequest,
     clearFocusRequest: () => setFocusRequest(null),
     profile,

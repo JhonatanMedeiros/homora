@@ -266,8 +266,8 @@ credentials sent only over HTTPS (a plain-HTTP address cannot be used with a tok
 ### Speedtest Tracker
 
 - **Reads:** `GET /api/v1/results/latest` with `Authorization: Bearer <token>`; shows the last
-  download, upload and ping. Source: [API docs](https://docs.speedtest-tracker.dev/api/responses/results),
-  read 2026-11-12.
+  download, upload and ping, plus `created_at` as the time the test ran when it is readable. Source:
+  [API docs](https://docs.speedtest-tracker.dev/api/responses/results), read 2026-11-12.
 - **Least privilege:** create the token at `/admin/api-tokens` with only the **Read Results** ability
   (`results:read`).
 - **Network:** your own instance; an HTTPS address is required. Use "allow private network" for a LAN

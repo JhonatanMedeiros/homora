@@ -13,6 +13,7 @@ import { ApiError, api } from '@/lib/api-client';
 import {
   readAvailability,
   readCertificates,
+  readConnectivity,
   readLatency,
   readMaintenance,
   readProbes,
@@ -143,6 +144,7 @@ export function WidgetHost({
           readServiceTargets,
 
           readCertificates,
+          readConnectivity,
           readTargets,
           filterStatus,
         },

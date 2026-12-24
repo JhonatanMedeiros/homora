@@ -49,6 +49,8 @@ export type Extraction =
       max?: number;
       /** A missing or null value becomes null instead of an invalid response. */
       optional?: boolean;
+      /** With `optional`, an unreadable value becomes null too: for extras nothing depends on. */
+      discardInvalid?: boolean;
     }
   | { op: 'config'; out: string; key: string }
   | {

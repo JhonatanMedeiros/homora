@@ -89,8 +89,8 @@ export function extractManifestStep(
         return;
       }
       const value = typed(source, step.type, step);
-      if (value === undefined) fail();
-      out[step.out] = value as string | number | boolean;
+      if (value === undefined && !(step.optional && step.discardInvalid)) fail();
+      out[step.out] = value ?? null;
       return;
     }
     case 'count': {

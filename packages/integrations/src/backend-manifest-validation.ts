@@ -78,6 +78,7 @@ const extraction = z.discriminatedUnion('op', [
       min: z.number().finite().optional(),
       max: z.number().finite().optional(),
       optional: z.boolean().optional(),
+      discardInvalid: z.boolean().optional(),
     })
     .strict()
     .refine((value) => value.type !== 'string' || value.maxLength !== undefined, 'string bound')

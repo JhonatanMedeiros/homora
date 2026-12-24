@@ -18,6 +18,8 @@ export type ShellContext = {
   /** Moves within the shell, carrying the browse filters between the views that show cards. */
   navigate: (path: string, replace?: boolean, state?: unknown) => void;
   addService: () => void;
+  /** The map is an arrangement of Services, so only the shell can open it. */
+  openMap: () => void;
   focusRequest: FocusRequest | null;
   clearFocusRequest: () => void;
   profile: ReturnType<typeof useProfile>;

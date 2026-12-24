@@ -215,6 +215,18 @@ Shows when up to 5 domains expire, as **registration** expiry (RDAP), which is s
 warning period from 1 to 365 days. Lookups run from the backend, and a registry that does not answer is shown as
 unavailable.
 
+### Connectivity references
+
+The probes marked as connectivity references, each with local or external destination, state, latency
+and last check. An old reading keeps its last state and says it is old. One failing reference does not
+prove your provider is down. Up to 20 are listed.
+
+### Network clients
+
+Wireless and wired client counts from an Omada connection. A count of zero is shown as zero; a value
+the controller does not report is not. The connection is local to each installation and must be
+selected again after import.
+
 ### Home Assistant entities
 
 Add **Home Assistant entities** as a page widget, choose a saved Home Assistant connection, and enter

@@ -1,0 +1,22 @@
+export const en = {
+  'pageWidgets.widgetNetworkConnectivity': 'Connectivity references',
+  'pageWidgets.widgetNetworkConnectivityDesc': 'Probes you marked as local and external references',
+  'netConnectivity.loading': 'Loading connectivity references',
+  'netConnectivity.error': 'Could not load connectivity references.',
+  'netConnectivity.empty':
+    'No reference marked. Mark a probe as a connectivity reference to see it here.',
+  'netConnectivity.public': 'External',
+  'netConnectivity.private': 'Local',
+  'netConnectivity.ok': 'Answering',
+  'netConnectivity.degraded': 'Slow',
+  'netConnectivity.down': 'Not answering',
+  'netConnectivity.maintenance': 'Maintenance',
+  'netConnectivity.blocked': 'Blocked',
+  'netConnectivity.unknown': 'Unknown',
+  'netConnectivity.stale': 'Old reading',
+  'netConnectivity.latency': '{latency} ms',
+  'netConnectivity.checked': 'Checked {time}',
+  'netConnectivity.never': 'Not checked yet',
+  'netConnectivity.hint': 'One failing reference does not prove your provider is down.',
+  'netConnectivity.more': 'Showing {shown} of {total}',
+} as const;
