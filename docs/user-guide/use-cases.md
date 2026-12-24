@@ -12,7 +12,7 @@ Practical recipes for common homelab goals. Each one lists the steps and links t
 
 1. Add your services with **New service**, or import an existing supported configuration file from
    **Settings → Export and import** ([guide](import-export-backup.md)).
-2. Split them into **pages** (for example _Home_, _Media_, _Lab_) in **Settings → Home and pages**, and into
+2. Split them into **pages** (for example _Home_, _Media_, _Lab_) in **Settings → Pages**, and into
    **groups** by purpose.
 3. Give each card a brand icon: type the name and accept the suggested logo.
 4. Press `Ctrl K` (or `/`) from anywhere to jump to a service by name, group or host.
@@ -21,7 +21,7 @@ Practical recipes for common homelab goals. Each one lists the steps and links t
 
 **Goal:** a phone notification when a service goes down or comes back.
 
-1. In **Settings → Alerts**, add an **ntfy**, **Telegram** or **Discord** channel and press **Send test**.
+1. In **Settings → Channels and defaults**, add an **ntfy**, **Telegram** or **Discord** channel and press **Send test**.
 2. For flaky services, set **Failures before it counts as down** to 2 or 3 on the card's Monitoring tab, so a single
    blip stays quiet ([guide](services-and-monitoring.md#alerts-and-states)).
 3. For services that return 200 even when broken, use a **Keyword** or **JSON** check.

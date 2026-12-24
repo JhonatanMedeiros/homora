@@ -13,7 +13,7 @@ only what was chosen to be public. A native app had been left out of the first p
 
 ## Decision
 
-- **A third credential, with one use.** A person creates a device token under Settings › Devices. It is shown once, only
+- **A third credential, with one use.** A person creates a device token under Settings › Phone and watch. It is shown once, only
   its SHA-256 hash is stored, it can be revoked at any time, and at most 20 exist.
 - **Listed read routes only.** The token opens the paths named in the device contract. `GET /api/device/status` answers
   with service names, state, maintenance, last check, start of the open incident, latency, degraded state, groups,

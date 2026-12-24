@@ -5,7 +5,7 @@ import { solidPng } from '../support/images.js';
 
 // Every instance here has no agent, no Proxmox connection and no weather widget.
 
-const APPEARANCE = '/manage/settings/appearance';
+const APPEARANCE = '/manage/settings/visual';
 const SERVICES = '/services';
 
 /** What the document is painted with, read from the tokens every screen uses. */
@@ -41,7 +41,7 @@ test('an administrator shapes the look, gives a page its own and recovers from a
   await createAccount(page);
   await page.goto('/manage');
   await addService(page, { name: 'Media', url: 'https://media.homora.test', category: 'Home' });
-  await page.goto('/manage/settings/home');
+  await page.goto('/manage/settings/pages');
   await page.getByRole('textbox', { name: 'Page name' }).fill('Lab');
   await page.getByRole('button', { name: 'Add page' }).click();
   await expect(page.getByRole('textbox', { name: 'Page name' })).toHaveValue('');

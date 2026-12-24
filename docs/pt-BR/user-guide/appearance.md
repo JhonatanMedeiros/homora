@@ -1,12 +1,12 @@
 # Aparência e personalização
 
-O Homora oferece temas claro e escuro, idioma inglês ou português brasileiro e opções de personalização do dashboard. Algumas preferências pertencem ao navegador; outras são compartilhadas entre dispositivos.
+O Homora oferece temas claro e escuro, idioma inglês ou português brasileiro e opções de personalização do dashboard. O que este navegador guarda fica em **Conta → Como eu vejo**. A cor, o fundo e os temas, compartilhados por todos os dispositivos, ficam em **Configurações → Visual**.
 
 ![Configurações de aparência](../../screenshots/settings-appearance.png)
 
 Nas configurações, ajuste cores, imagem de fundo, transparência e CSS personalizado conforme necessário. Páginas e grupos ajudam a organizar o conteúdo; a barra superior e os atalhos também podem ser configurados.
 
-Em **Configurações → Aparência**, escolha o estilo **Clássico** ou **Linear**. O Linear usa cantos mais retos e superfícies mais planas nos temas claro e escuro. Essa escolha fica salva neste navegador.
+Em **Conta → Como eu vejo**, escolha o estilo **Clássico** ou **Linear**. O Linear usa cantos mais retos e superfícies mais planas nos temas claro e escuro. Essa escolha fica salva neste navegador.
 
 **Movimento** fica em **Padrão** (segue o aparelho) ou **Reduzido** (mostra o quadro final, sem animação), neste navegador. Ao entrar, a marca acende enquanto a sessão é verificada; em seguida o painel chega e as janelas decorativas do resumo acendem. Isso acontece uma vez por entrada nesta aba, e a Home pode ser usada assim que a sessão responde. As janelas não indicam se um serviço está no ar.
 
@@ -16,7 +16,7 @@ Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; 
 
 ## Data e hora
 
-**Configurações → Aparência → Data e hora** define como este navegador escreve as datas:
+**Conta → Como eu vejo** define como este navegador escreve as datas:
 
 - **Ordem da data:** **Automático** segue o idioma, ou escolha dia/mês/ano, mês/dia/ano ou ano-mês-dia. Os nomes dos
   meses continuam no idioma da interface.
@@ -32,7 +32,7 @@ e relógio seguem o aparelho, e as notificações não mudam.
 
 ![O Estúdio de temas com a prévia ao vivo](../../screenshots/theme-studio.png)
 
-Abra em **Configurações → Aparência** ou pela paleta de comandos (`Ctrl/⌘ K`, **Abrir o Estúdio de temas**). Ele edita a aparência compartilhada por todos os dispositivos, com prévia da sua página atual e de exemplos fictícios (grade cheia, widgets, um incidente e um estado vazio), no claro ou no escuro, comparando com o que está salvo.
+Abra em **Configurações → Visual** ou pela paleta de comandos (`Ctrl/⌘ K`, **Abrir o Estúdio de temas**). Ele edita a aparência compartilhada por todos os dispositivos, com prévia da sua página atual e de exemplos fictícios (grade cheia, widgets, um incidente e um estado vazio), no claro ou no escuro, comparando com o que está salvo.
 
 - **Cores:** destaque (predefinido ou HEX) e fundo da página (predefinido ou um gradiente de duas cores por tema).
 - **Superfícies e forma:** tom das superfícies, força das bordas, cantos e espaçamento. Cores de status, anéis de foco e o tamanho dos controles não mudam. O estilo Linear mantém os próprios cantos retos.
@@ -67,7 +67,7 @@ A aparência da página vale no Resumo, em Serviços e no Modo TV. Configuraçõ
 
 ## Papéis de parede e agenda
 
-**Configurações → Aparência → Papéis de parede e agenda** guarda uma biblioteca de imagens e troca o fundo sozinho. Adicione arquivos JPEG, PNG ou WebP (até 2 MB cada), dê nomes, reordene e veja onde cada um é usado. Uma imagem mostrada por uma aparência, tema, página ou agenda não pode ser excluída. O fundo que você já tinha está na biblioteca. O Estúdio de temas também escolhe dela.
+**Configurações → Visual → Papéis de parede e agenda** guarda uma biblioteca de imagens e troca o fundo sozinho. Adicione arquivos JPEG, PNG ou WebP (até 2 MB cada), dê nomes, reordene e veja onde cada um é usado. Uma imagem mostrada por uma aparência, tema, página ou agenda não pode ser excluída. O fundo que você já tinha está na biblioteca. O Estúdio de temas também escolhe dela.
 
 Uma agenda é uma lista ordenada de regras; **vale a primeira que se aplicar**. Há uma para a instalação e, se quiser, uma por página. Uma página sem agenda própria mantém a própria imagem, se tiver, e senão segue a instalação.
 
@@ -94,7 +94,7 @@ Se o CSS personalizado dificultar o acesso à interface, use o modo seguro descr
 
 ## Biblioteca de ícones
 
-**Configurações → Aparência → Biblioteca de ícones** guarda seus próprios ícones no servidor. Envie arquivos PNG, JPEG,
+**Configurações → Visual → Biblioteca de ícones** guarda seus próprios ícones no servidor. Envie arquivos PNG, JPEG,
 WebP ou SVG, um ou vários, ou um pacote ZIP. A mesma biblioteca abre pela busca de ícones de um cartão (**Enviar e
 gerenciar ícones**), e os ícones enviados aparecem ali em **Seus ícones**.
 

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { t } from '@/i18n';
 import type { KnowledgeViewName } from '@/features/monitoring/knowledge/index';
 import type { InventoryViewName } from '@/features/catalog/inventory/index';
@@ -33,6 +33,11 @@ const Agents = lazy(() =>
 );
 const AccountPage = lazy(() =>
   import('@/pages/account-page').then((module) => ({ default: module.AccountPage })),
+);
+const BrowserPreferences = lazy(() =>
+  import('@/features/settings/interface/index').then((module) => ({
+    default: module.BrowserPreferences,
+  })),
 );
 const ProbesPage = lazy(() =>
   import('@/pages/probes-page').then((module) => ({ default: module.ProbesPage })),
@@ -150,9 +155,29 @@ export function SettingsRoute() {
   );
 }
 
+const accountSection = (value: string | undefined) =>
+  value === 'protection' || value === 'access' || value === 'see' ? value : null;
+
 export function AccountRoute() {
   const { profile } = useShell();
+  const open = accountSection(useParams().section);
   if (isPlaygroundMode()) {
+    if (open === 'see') {
+      return (
+        <Section>
+          <section aria-label={t('account.section.see')} className="flex flex-col gap-6">
+            <Link
+              to="/account"
+              className="inline-flex min-h-11 w-fit items-center text-sm font-medium"
+            >
+              {t('account.title')}
+            </Link>
+            <h1 className="text-2xl font-semibold tracking-tight">{t('account.section.see')}</h1>
+            <BrowserPreferences />
+          </section>
+        </Section>
+      );
+    }
     return (
       <section aria-label={t('account.title')} className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t('account.title')}</h1>
@@ -161,6 +186,9 @@ export function AccountRoute() {
             ? `${profile.profile.name} (${profile.profile.email})`
             : t('account.description')}
         </p>
+        <Link to="/account/see" className="text-sm font-medium underline underline-offset-4">
+          {t('account.section.see')}
+        </Link>
       </section>
     );
   }
@@ -169,6 +197,7 @@ export function AccountRoute() {
       <AccountPage
         profile={profile.profile}
         failed={profile.failed}
+        section={open}
         onProfileChange={profile.setProfile}
       />
     </Section>

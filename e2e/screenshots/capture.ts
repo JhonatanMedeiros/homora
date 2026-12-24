@@ -261,8 +261,8 @@ await shot(browser, 'proposal-review-mobile', '/manage/agents', { phone: true })
 await shot(browser, 'account', '/account');
 await shot(browser, 'login', '/', { anonymous: true });
 await shot(browser, 'public-status', '/status', { anonymous: true, height: 1000 });
-await shot(browser, 'settings-appearance', '/manage/settings/appearance');
-await shot(browser, 'settings-home', '/manage/settings/home');
+await shot(browser, 'settings-appearance', '/manage/settings/visual');
+await shot(browser, 'settings-home', '/manage/settings/pages');
 await shot(browser, 'settings-alerts', '/manage/settings/alerts');
 await shot(browser, 'settings-backup', '/manage/settings/backup');
 await shot(browser, 'tv-picker', '/tv');
@@ -306,7 +306,7 @@ await shot(browser, 'inventory-rack', '/inventory/racks', {}, (page) =>
 await shot(browser, 'heartbeats', '/manage/heartbeats');
 await shot(browser, 'alert-center', '/manage/alerts');
 await shot(browser, 'knowledge', '/manage/knowledge');
-await shot(browser, 'theme-studio', '/manage/settings/appearance', {}, (page) =>
+await shot(browser, 'theme-studio', '/manage/settings/visual', {}, (page) =>
   click(page, 'Open Theme Studio'),
 );
 

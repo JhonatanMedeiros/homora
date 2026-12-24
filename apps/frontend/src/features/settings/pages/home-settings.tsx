@@ -7,8 +7,8 @@ import { PagesSettings } from './pages-settings';
 import { Segmented } from '../segmented';
 import { SettingRow, SettingsGroup } from '@/components/setting-row';
 
-/** How the dashboard lists services, and its pages. */
-export function HomeSettings({ onChanged }: { onChanged?: () => void | Promise<void> }) {
+/** How this browser lists services. Pages of the installation live on their own screen. */
+export function HomeViewSettings() {
   const {
     view,
     setView,
@@ -88,9 +88,15 @@ export function HomeSettings({ onChanged }: { onChanged?: () => void | Promise<v
           />
         </SettingRow>
       </SettingsGroup>
+    </div>
+  );
+}
 
+/** The installation's home pages, and whether the getting-started list is shown. */
+export function InstallationPages({ onChanged }: { onChanged?: () => void | Promise<void> }) {
+  return (
+    <div className="flex flex-col gap-8">
       <OnboardingSettings />
-
       <PagesSettings onChanged={onChanged} />
     </div>
   );

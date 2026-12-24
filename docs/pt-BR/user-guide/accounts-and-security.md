@@ -4,7 +4,7 @@ O Homora usa uma conta administradora local. O e-mail é usado para entrar e nã
 
 ## Proteja a conta
 
-Em **Conta**, altere sua senha e configure, se desejar, verificação em duas etapas com aplicativo autenticador ou passkeys. Guarde os códigos de recuperação em um local seguro. Passkeys dependem do domínio e de um contexto seguro, como HTTPS ou `localhost`; uma mudança de domínio pode exigir cadastrá-las novamente.
+Em **Conta**, altere sua senha e configure, se desejar, verificação em duas etapas com aplicativo autenticador ou passkeys. Em **Como eu vejo**, na mesma página, ficam o tema, o idioma, as datas, a disposição e os atalhos deste navegador. Guarde os códigos de recuperação em um local seguro. Passkeys dependem do domínio e de um contexto seguro, como HTTPS ou `localhost`; uma mudança de domínio pode exigir cadastrá-las novamente.
 
 A chave `.key` protege credenciais de conexões. O segredo de sessão, em `.session-secret` ou `HOMORA_SESSION_SECRET`, também protege os dados da autenticação em duas etapas. Ambos precisam ser preservados junto com o banco em um [backup protegido](import-export-backup.md).
 

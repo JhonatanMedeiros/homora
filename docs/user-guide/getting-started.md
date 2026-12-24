@@ -34,7 +34,7 @@ sign-in name; Homora never sends email. Tick **Keep me signed in** to stay signe
 
 ![Homora sign-in page](../screenshots/login.png)
 
-After signing in, the Home shows a **Getting started** checklist. Once the essential steps are done, the list starts collapsed. Select the title to open it. Each step is ticked when Homora sees it is done (a service exists, a notification channel is on, and so on), so an existing installation starts with what it already has. Optional steps, such as connecting Proxmox or pairing the phone app, offer **I don't use this**. Hide the list with **Hide**, and bring it back in **Settings → Home and pages → Getting started**. It also hides itself once every step is done or skipped.
+After signing in, the Home shows a **Getting started** checklist. Once the essential steps are done, the list starts collapsed. Select the title to open it. Each step is ticked when Homora sees it is done (a service exists, a notification channel is on, and so on), so an existing installation starts with what it already has. Optional steps, such as connecting Proxmox or pairing the phone app, offer **I don't use this**. Hide the list with **Hide**, and bring it back in **Settings → Pages → Getting started**. It also hides itself once every step is done or skipped.
 
 ## 3. Add your first service
 
@@ -81,7 +81,7 @@ Press `?` anywhere to see every keyboard shortcut.
 
 ## 5. Get alerted when something breaks
 
-1. Go to **Settings → Alerts** and add a channel: Telegram, ntfy, Discord or a webhook.
+1. Go to **Settings → Channels and defaults** and add a channel: Telegram, ntfy, Discord or a webhook.
 2. Press **Send test** to confirm the message arrives.
 3. Optionally, on a card's **Monitoring** tab, set how many failed checks open an incident, so a single blip does not wake you.
 

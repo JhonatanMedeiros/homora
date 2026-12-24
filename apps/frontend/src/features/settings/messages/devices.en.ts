@@ -1,6 +1,6 @@
 /** Text for the phone and watch settings. */
 export const en = {
-  'settings.section.devices': 'Devices',
+  'settings.section.devices': 'Phone and watch',
   'settings.section.devicesHint': 'Phone and watch apps that can read service status.',
   'devices.title': 'Phone and watch',
   'devices.hint':

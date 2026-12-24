@@ -254,24 +254,34 @@ it('lists the settings subpages and opens one from its own URL', async () => {
   window.history.replaceState(null, '', '/manage/settings');
   render(<App />);
   const nav = await screen.findByRole('navigation', { name: 'Configurações' });
+  expect(
+    within(nav)
+      .getByRole('link', { name: /Como eu vejo/ })
+      .getAttribute('href'),
+  ).toBe('/account/see');
   for (const name of [
-    /Aparência/,
-    /Início e páginas/,
-    /Barra superior e atalhos/,
-    /Alertas/,
+    /Visual/,
+    /Páginas/,
+    /Canais e padrões/,
     /Status público/,
     /Exportar e importar/,
   ])
-    expect(within(nav).getAllByRole('link', { name }).length).toBeGreaterThan(0);
+    expect(within(nav).getByRole('link', { name })).toBeTruthy();
+  // The wide pane shows Visual before a section is in the URL, without marking that row current.
+  expect(
+    within(nav)
+      .getByRole('link', { name: /Visual/ })
+      .getAttribute('aria-current'),
+  ).toBeNull();
   expect(within(nav).queryByRole('link', { name: /Descoberta Docker/ })).toBeNull();
-  fireEvent.click(within(nav).getAllByRole('link', { name: /Exportar e importar/ })[0]);
+  fireEvent.click(within(nav).getByRole('link', { name: /Exportar e importar/ }));
   expect(window.location.pathname).toBe('/manage/settings/backup');
   expect(await screen.findByRole('heading', { name: 'Exportar' })).toBeTruthy();
   expect(
     within(screen.getByRole('navigation', { name: 'Configurações' }))
-      .getAllByRole('link', { name: /Exportar e importar/ })
-      .some((link) => link.getAttribute('aria-current') === 'page'),
-  ).toBe(true);
+      .getByRole('link', { name: /Exportar e importar/ })
+      .getAttribute('aria-current'),
+  ).toBe('page');
 });
 
 it('keeps old settings links working', async () => {
@@ -399,6 +409,9 @@ it.each([
   ['/manage', '/manage/integrations'],
   ['/manage/services', '/services'],
   ['/manage/settings/monitoring', '/manage/settings/alerts'],
+  ['/manage/settings/appearance', '/manage/settings/visual'],
+  ['/manage/settings/home', '/manage/settings/pages'],
+  ['/manage/settings/topbar', '/account/see'],
 ])('keeps the old management link %s working', async (old, now) => {
   stubSignedIn();
   window.history.replaceState(null, '', old);

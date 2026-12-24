@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router';
 import { setLocale } from '@/i18n';
 import type { Profile } from '@/features/settings/account/account-model';
+import type { AccountSection } from '@/features/settings/sections';
 import { AccountPage } from './account-page';
 
 beforeEach(() => setLocale('en'));
@@ -77,21 +78,36 @@ function mockApi(passkeys: unknown[] = [passkey]) {
   return fetchMock;
 }
 
-function renderPage(onProfileChange = vi.fn<() => void>()) {
+function renderPage(onProfileChange = vi.fn<() => void>(), section: AccountSection | null = null) {
   render(
     <MemoryRouter>
-      <AccountPage profile={profile} failed={false} onProfileChange={onProfileChange} />
+      <AccountPage
+        profile={profile}
+        failed={false}
+        section={section}
+        onProfileChange={onProfileChange}
+      />
     </MemoryRouter>,
   );
   return onProfileChange;
 }
 
-it('summarises how protected the account is and offers the next step', async () => {
+it('opens on who you are, with protection and sign-ins one step away', () => {
   mockApi();
   renderPage();
-  expect(await screen.findByText('Account protection')).toBeTruthy();
   expect(screen.getByText('Ana Souza')).toBeTruthy();
   expect(screen.getByText('ana@homora.test')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Protection/ }).getAttribute('href')).toBe(
+    '/account/protection',
+  );
+  expect(screen.getByRole('link', { name: /How I see/ }).getAttribute('href')).toBe('/account/see');
+  expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+});
+
+it('summarises how protected the account is and offers the next step', async () => {
+  mockApi();
+  renderPage(vi.fn(), 'protection');
+  expect(await screen.findByText('Account protection')).toBeTruthy();
   // Password and one passkey are active, two-step verification is off.
   expect(screen.getByRole('img', { name: '2 of 3 protections active' })).toBeTruthy();
   expect(await screen.findByText('1 registered')).toBeTruthy();
@@ -100,7 +116,7 @@ it('summarises how protected the account is and offers the next step', async () 
 
 it('hides passkeys from the summary where they cannot be used and none exist', async () => {
   mockApi([]);
-  renderPage();
+  renderPage(vi.fn(), 'protection');
   expect(await screen.findByText('Account protection')).toBeTruthy();
   await waitFor(() =>
     expect(screen.getByRole('img', { name: '1 of 2 protections active' })).toBeTruthy(),
@@ -110,7 +126,7 @@ it('hides passkeys from the summary where they cannot be used and none exist', a
 
 it('opens each form in a dialog with its own title instead of a long page', async () => {
   mockApi();
-  renderPage();
+  renderPage(vi.fn(), 'protection');
   await screen.findByText('Account protection');
   expect(screen.queryByLabelText('Current password')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
@@ -137,7 +153,7 @@ it('starts two-step setup from the summary and keeps the dialog open while the Q
     if (url.startsWith('/api/activity')) return new Response(JSON.stringify(activity));
     return new Response('{}');
   });
-  renderPage();
+  renderPage(vi.fn(), 'protection');
   await screen.findByText('Account protection');
   const summary = screen
     .getByText('Account protection')
@@ -201,7 +217,7 @@ it('changes the sign-in email only after asking for the password', async () => {
 
 it('shows recent sign-ins with the failed attempts of the last day and a link to all activity', async () => {
   mockApi();
-  renderPage();
+  renderPage(vi.fn(), 'access');
   const section = (await screen.findByText('Recent sign-ins')).closest('section') as HTMLElement;
   expect(
     await within(section).findByText('1 failed sign-in attempt in the last 24 hours'),

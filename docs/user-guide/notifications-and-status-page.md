@@ -10,7 +10,7 @@ Push alerts to the channels you already use, and an optional read-only status pa
 
 ![Alert channels in Settings](../screenshots/settings-alerts.png)
 
-In **Settings → Alerts**, add a Telegram, ntfy, Discord or Slack channel, or an HTTPS webhook, and use **Send test** to verify
+In **Settings → Channels and defaults**, add a Telegram, ntfy, Discord or Slack channel, or an HTTPS webhook, and use **Send test** to verify
 delivery. A test sends a real message. Each channel shows its last successful send, last error and consecutive failed
 attempts.
 
@@ -23,7 +23,7 @@ attempts.
 
 ### Email
 
-Configure one SMTP server in **Settings → Alerts**, then add an email channel with one to five
+Configure one SMTP server in **Settings → Channels and defaults**, then add an email channel with one to five
 recipients. Save the server before sending a test email. Each email channel uses the shared server
 and its own language. STARTTLS or implicit TLS with a trusted certificate is required, including
 for a relay on a private network. Allow private-network access explicitly for a LAN relay; loopback
@@ -47,7 +47,7 @@ Protect the token and keep that URL out of shell history and logs.
 ### Slack
 
 1. In Slack, [create an incoming webhook](https://api.slack.com/messaging/webhooks): create or select an app, enable incoming webhooks, and add a webhook to your workspace. Choose the destination channel and authorize it.
-2. In **Settings → Alerts**, choose **Add Slack** and enter the incoming webhook URL. Save and use **Send test**.
+2. In **Settings → Channels and defaults**, choose **Add Slack** and enter the incoming webhook URL. Save and use **Send test**.
 
 The URL is a secret; Homora encrypts it and does not display it again. Slack destinations require HTTPS and cannot use private networks.
 
