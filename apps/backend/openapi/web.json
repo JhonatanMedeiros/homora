@@ -50644,6 +50644,7 @@
                                     "checks-held",
                                     "indicator-failed",
                                     "dependency-failed",
+                                    "dependency-failed-near",
                                     "failed-together"
                                   ]
                                 },
@@ -50715,6 +50716,7 @@
                                     "indicator-stale",
                                     "indicator-no-reading",
                                     "link-undated",
+                                    "order-unclear",
                                     "loop"
                                   ]
                                 },
@@ -50945,6 +50947,7 @@
                           "outside-retention",
                           "stale-failures",
                           "stale-references",
+                          "stale-checks",
                           "measurement-held",
                           "truncated"
                         ]

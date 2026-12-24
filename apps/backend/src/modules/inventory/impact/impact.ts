@@ -92,17 +92,19 @@ function monitorType(monitor: { card: number | null; heartbeat: number | null })
 /** The only fields a node has, so nothing else about a thing can travel with it. */
 function describeNodes(
   db: DatabaseSync,
-  keys: ReadonlySet<string>,
+  /** Each node with the moment its records are read at. */
+  keys: ReadonlyMap<string, number>,
   equipment: ReadonlyMap<string, Equipment>,
   input: ImpactInput,
   answered: ReadonlySet<string>,
 ): ImpactNode[] {
   const names = monitorNames(db);
   const stateOf = (key: string): ImpactNode['state'] => {
-    const indicator = input.indicators.get(key);
-    const failure = input.failures.get(indicator === undefined ? key : monitorKey(indicator));
+    const indicator = input.indicator(key, keys.get(key)!);
+    const read = indicator === undefined ? key : monitorKey(indicator.monitorId);
+    const failure = input.failures.get(read);
     if (failure) return failure.stale ? 'unknown' : failure.held ? 'held' : 'down';
-    return answered.has(indicator === undefined ? key : monitorKey(indicator)) ? 'up' : 'unknown';
+    return answered.has(read) ? 'up' : 'unknown';
   };
   const node = (key: string, rest: Pick<ImpactNode, 'type' | 'name'> & Partial<ImpactNode>) => ({
     key,
@@ -111,7 +113,7 @@ function describeNodes(
     assetUid: null,
     ...rest,
   });
-  return [...keys].flatMap((key): ImpactNode[] => {
+  return [...keys.keys()].flatMap((key): ImpactNode[] => {
     if (key === 'internet' || key === 'local-network') return [node(key, { type: key, name: '' })];
     const record = equipment.get(key);
     if (record) return [node(key, { type: 'equipment', name: record.name, assetUid: record.uid })];
@@ -139,7 +141,7 @@ export function readImpact(
       : incidentFailures(db, states, incidentId, now);
   if (!moment) return null;
   const { anchor, failures, explain, past } = moment;
-  const relations = readImpactRelations(db, past ? anchor!.start : null);
+  const relations = readImpactRelations(db, past);
   const graph = impactGraph(relations.edges);
   const paths = networkPaths(db);
   const current = states();
@@ -147,7 +149,9 @@ export function readImpact(
     failures,
     explain,
     graph,
-    indicators: relations.indicators,
+    indicator: relations.indicator,
+    // One incident is explained by the records of when it began; each failure now, by its own.
+    recordsAt: (effect) => anchor?.start ?? effect.start,
     references: paths.references,
     targets: paths.targets,
     stale: (id) => !past && (current.get(id)?.stale ?? true),
@@ -169,10 +173,14 @@ export function readImpact(
   const open = explain.filter((item) => !covered.has(item.key));
   const unexplained = anchor ? open.filter((item) => item.key === anchor.key) : open;
 
+  const recordsAt = (key: string) => input.recordsAt(input.failures.get(key)!);
+  /** A cause is described as of the first failure it explains. */
+  const causeAt = (cause: { affected: ReadonlyMap<string, unknown> }) =>
+    Math.min(...[...cause.affected.keys()].map((key) => recordsAt(key)));
   const entry = (key: string, path: ImpactEntry['path']): ImpactEntry => ({
     key,
     path,
-    host: graph.host(key),
+    host: graph.host(key, recordsAt(key)),
   });
   const shown: ImpactCause[] = causes.slice(0, IMPACT_LIMITS.causes).map((cause) => ({
     id: `${cause.kind}:${cause.key}`,
@@ -180,7 +188,7 @@ export function readImpact(
     confidence: 'inferred',
     strength: isProbable(cause) ? 'probable' : 'possible',
     key: cause.key,
-    host: graph.host(cause.key),
+    host: graph.host(cause.key, causeAt(cause)),
     supporting: cause.supporting,
     contrary: cause.contrary,
     unknown: cause.unknown,
@@ -191,25 +199,39 @@ export function readImpact(
   }));
   const listed = unexplained.slice(0, IMPACT_LIMITS.listed).map((item) => entry(item.key, []));
 
-  const used = new Set<string>();
+  const used = new Map<string, number>();
+  const mark = (key: string, at: number) => used.set(key, used.get(key) ?? at);
   const answered = new Set<string>();
-  for (const item of [...shown.flatMap((cause) => cause.affected), ...listed])
-    for (const step of [{ key: item.key }, ...item.path, ...item.host]) used.add(step.key);
-  for (const cause of shown) {
-    used.add(cause.key);
-    for (const step of cause.host) used.add(step.key);
+  const markEntry = (item: ImpactEntry) => {
+    for (const step of [{ key: item.key }, ...item.path, ...item.host])
+      mark(step.key, recordsAt(item.key));
+  };
+  for (const item of listed) markEntry(item);
+  causes.slice(0, IMPACT_LIMITS.causes).forEach((draft, index) => {
+    const cause = shown[index]!;
+    const at = causeAt(draft);
+    for (const item of cause.affected) markEntry(item);
+    mark(cause.key, at);
+    for (const step of cause.host) mark(step.key, at);
     for (const item of [...cause.supporting, ...cause.contrary, ...cause.unknown])
-      if (item.key) used.add(item.key);
+      if (item.key) mark(item.key, at);
     for (const item of cause.contrary) if (item.key) answered.add(item.key);
-  }
+  });
 
   const gaps: ImpactGap[] = ['unrecorded-relations'];
   if (paths.references.length === 0) gaps.push('no-references');
-  if (past) gaps.push('current-records');
+  // Marks, addresses and undated links are today's, for an incident still going too.
+  if (anchor || explain.length > 0) gaps.push('current-records');
   if (moment.unmeasured) gaps.push('measurement-held');
   if (anchor && anchor.start < now - RETENTION_MS) gaps.push('outside-retention');
   if (explain.some((item) => item.stale)) gaps.push('stale-failures');
   if (paths.references.some((item) => input.stale(item.monitorId))) gaps.push('stale-references');
+  // A check not read lately may hide a failure that opened no incident.
+  if (
+    !anchor &&
+    [...current].some(([id, state]) => state.stale && !moment.failures.has(monitorKey(id)))
+  )
+    gaps.push('stale-checks');
   if (
     moment.truncated ||
     causes.length > shown.length ||

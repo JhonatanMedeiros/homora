@@ -60,13 +60,10 @@ const bounded = (items: Failure[], anchor: Failure | null) => {
 };
 
 function incidentsOf(db: DatabaseSync, from: number, to: number) {
-  const rows = incidentsBetween(db, from, to, null, INCIDENTS_READ + 1);
+  const rows = incidentsBetween(db, from, to, null, INCIDENTS_READ + 1, 'automatic');
   return {
     truncated: rows.length > INCIDENTS_READ,
-    incidents: rows
-      .slice(0, INCIDENTS_READ)
-      .map((row) => row.incident)
-      .filter((incident) => incident.origin === 'automatic'),
+    incidents: rows.slice(0, INCIDENTS_READ).map((row) => row.incident),
   };
 }
 
@@ -78,9 +75,10 @@ export function currentFailures(db: DatabaseSync, states: MonitorStates, now: nu
   for (const row of incidents)
     if (row.endedAt === null)
       keep(found, failure(row.serviceId, row.startedAt, null, false, stale(row.serviceId)), now);
-  for (const id of heldMonitors(db)) {
-    // A held reading that is no longer current says nothing about now.
-    if (found.has(monitorKey(id)) || stale(id)) continue;
+  // A held reading that is no longer current says nothing about now.
+  const held = heldMonitors(db).filter((id) => !found.has(monitorKey(id)) && !stale(id));
+  // Since when is read from each one's history, so no more are read than are explained.
+  for (const id of held.slice(0, IMPACT_LIMITS.failures)) {
     const since = heldSince(db, id);
     if (since !== null) found.set(monitorKey(id), failure(id, since, null, true));
   }
@@ -90,7 +88,7 @@ export function currentFailures(db: DatabaseSync, states: MonitorStates, now: nu
     failures: found,
     explain: list.explain,
     past: false,
-    truncated: truncated || list.truncated,
+    truncated: truncated || held.length > IMPACT_LIMITS.failures || list.truncated,
     unmeasured: measurementFailuresBetween(db, now, now, null, 1).some(
       (item) => item.endedAt === null,
     ),

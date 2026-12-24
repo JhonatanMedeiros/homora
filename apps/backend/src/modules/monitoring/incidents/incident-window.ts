@@ -24,6 +24,8 @@ const tallyRows = z.array(
     answered: whole,
     held: whole,
     firstHeld: whole.nullable(),
+    lastFailed: whole.nullable(),
+    lastAnswered: whole.nullable(),
   }),
 );
 const heldRow = z.object({ since: whole.nullable() });
@@ -36,13 +38,14 @@ export type WindowedIncident = {
   isHeartbeat: boolean;
 };
 
-/** Newest first by start. Null `monitorIds` means every monitor. */
+/** Newest first by start. Null `monitorIds` means every monitor, and no `origin` both kinds. */
 export function incidentsBetween(
   db: DatabaseSync,
   from: number,
   to: number,
   monitorIds: number[] | null,
   limit: number,
+  origin?: Incident['origin'],
 ): WindowedIncident[] {
   return syncDatabase(db)
     .select({
@@ -60,6 +63,8 @@ export function incidentsBetween(
         lte(serviceIncidents.startedAt, to),
         or(isNull(serviceIncidents.endedAt), gte(serviceIncidents.endedAt, from)),
         monitorIds === null ? undefined : inArray(serviceIncidents.serviceId, monitorIds),
+        // Filtered before the limit, so the other kind never takes its places.
+        origin === undefined ? undefined : eq(serviceIncidents.origin, origin),
       ),
     )
     .orderBy(desc(serviceIncidents.startedAt), desc(serviceIncidents.id))
@@ -120,6 +125,8 @@ export type CheckTally = {
   answered: number;
   held: number;
   firstHeld: number | null;
+  lastFailed: number | null;
+  lastAnswered: number | null;
 };
 
 const idList = (monitorIds: readonly number[]) => JSON.stringify(monitorIds);
@@ -137,7 +144,9 @@ export function checksBetween(
       .prepare(
         `SELECT service_id AS monitorId,
            SUM(status='unavailable') AS failed, SUM(status='available') AS answered,
-           SUM(${HELD}) AS held, MIN(CASE WHEN ${HELD} THEN observed_at END) AS firstHeld
+           SUM(${HELD}) AS held, MIN(CASE WHEN ${HELD} THEN observed_at END) AS firstHeld,
+           MAX(CASE WHEN status='unavailable' THEN observed_at END) AS lastFailed,
+           MAX(CASE WHEN status='available' THEN observed_at END) AS lastAnswered
          FROM service_observation_history
          WHERE service_id IN (SELECT value FROM json_each(?)) AND observed_at BETWEEN ? AND ?
          GROUP BY service_id`,

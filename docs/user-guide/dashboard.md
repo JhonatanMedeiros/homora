@@ -143,13 +143,24 @@ controller or router only reports.
 
 A cause is **probable** when something shows it directly and nothing recorded speaks against it: no
 neighbour kept answering, and nothing about it is unknown. Failures with no recorded tie are listed apart.
-A reference or indicator that has not been checked recently is not counted, and a reference that is answering
-again speaks against a connection cause for what is still failing. For an incident that is over,
-only relations that held when it began are used; a link with no start date is read as it is today, and the
-cause stays **possible**.
 
-While the header says **Cannot measure** and failures are held back, the report says so instead of
-reporting that nothing is failing.
+Order matters. A dependency or indicator that had already recovered, or that answered a check after the
+other one failed, is not named, and neither is one that failed only after something between the two already
+had. One first seen failing up to 5 minutes later, with no check in between, stays **possible**, because
+checks are periodic.
+
+A relation counts only if you had recorded it when the failure began, whether the incident is open or over;
+on an incident that is still open, a relation you have removed since is not used either. What you record during
+an outage explains the next one, not this one. Links between a record and a monitor made before Homora dated
+them, and the choice of indicator made then, have no date: they are used, and the cause stays **possible**.
+Editing a device without changing what it runs on keeps the date of that relation.
+
+A reference or indicator that has not been checked recently is not counted. A reference that had answered
+again before the failures began is not counted either, and one that answered after they began, while
+everything was still failing, speaks against a connection cause.
+
+While the header says **Cannot measure** and failures are held back, or some checks are not recent, the
+report says no failure is confirmed instead of reporting that nothing is failing.
 
 It only reads. It does not mute or group alerts, close incidents or change a state, and it cannot see a
 relation nobody recorded. Up to 200 failing monitors are examined and relations are followed 8 steps.

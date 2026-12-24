@@ -102,6 +102,16 @@ it('does not report quiet while Homora cannot measure', async () => {
   expect(screen.queryByText('Nothing is failing right now.')).toBeNull();
 });
 
+it.each(['stale-checks', 'stale-references'] as const)(
+  'does not say nothing is failing with %s',
+  async (gap) => {
+    body = { ...empty, gaps: [gap] };
+    show();
+    expect(await screen.findByText('No failure is confirmed.')).toBeTruthy();
+    expect(screen.queryByText('Nothing is failing right now.')).toBeNull();
+  },
+);
+
 it('marks the cause as inferred and shows both sides, the way and what stays unexplained', async () => {
   body = report;
   show();

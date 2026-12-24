@@ -15,11 +15,13 @@ export function ImpactReportView({
 }) {
   const nodes = new Map(report.nodes.map((node) => [node.key, node]));
   const quiet = report.incidentId === null && report.failing === 0;
-  // Silence while Homora cannot measure is not good news.
-  const unmeasured = report.gaps.includes('measurement-held');
+  // Silence while Homora cannot measure, or has not looked lately, is not good news.
+  const unsure = (['measurement-held', 'stale-checks', 'stale-references'] as const).some((gap) =>
+    report.gaps.includes(gap),
+  );
   return (
     <div className="flex min-w-0 flex-col gap-3 text-sm">
-      {quiet && <p>{t(unmeasured ? 'impact.noneConfirmed' : 'impact.none')}</p>}
+      {quiet && <p>{t(unsure ? 'impact.noneConfirmed' : 'impact.none')}</p>}
       {!quiet && report.causes.length === 0 && <p>{t('impact.noCause')}</p>}
       {report.causes.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -37,7 +39,7 @@ export function ImpactReportView({
         </div>
       )}
       {report.unrelated > 0 && <p>{t('impact.unrelated', { count: report.unrelated })}</p>}
-      {!quiet || unmeasured || report.gaps.includes('stale-references') ? (
+      {!quiet || unsure ? (
         <div className="flex flex-col items-start gap-1 text-muted-foreground">
           <p className="font-medium">{t('impact.gaps')}</p>
           <ul className="m-0 list-disc pl-5">

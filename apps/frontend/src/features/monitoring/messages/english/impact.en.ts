@@ -52,6 +52,7 @@ export const en = {
     '{count} checks were held because connectivity references were down.',
   'impact.support.indicator-failed': '{name}, its availability indicator, failed.',
   'impact.support.dependency-failed': '{name} was already failing.',
+  'impact.support.dependency-failed-near': '{name} failed around the same time.',
   'impact.support.failed-together': '{count} things on it failed within minutes of each other.',
   'impact.support.failed-together_one': '{count} thing on it failed within minutes.',
   'impact.support.failed-together_other':
@@ -70,17 +71,21 @@ export const en = {
   'impact.unknown.indicator-no-reading': 'Its indicator {name} has no check from that moment.',
   'impact.unknown.link-undated':
     'A link used here has no start date: it is the record as it is today.',
+  'impact.unknown.order-unclear':
+    'Checks are periodic, so it cannot be told whether it was failing before everything it affects.',
   'impact.unknown.loop': 'These records form a loop, so which one failed first cannot be told.',
   'impact.gaps': 'What this cannot tell',
   'impact.gap.unrecorded-relations': 'Relations nobody recorded are not seen.',
   'impact.gap.no-references':
     'No probe is marked as a connectivity reference, so your connection cannot be judged.',
   'impact.gap.current-records':
-    'Reference marks, addresses and equipment links are read as they are today.',
+    'Reference marks, addresses and links with no date are read as they are today.',
   'impact.gap.outside-retention': 'Checks from that time are no longer kept.',
   'impact.gap.stale-failures': 'Some open incidents have not been checked recently.',
   'impact.gap.stale-references':
     'A connectivity reference has not been checked recently and was not weighed.',
+  'impact.gap.stale-checks':
+    'Some checks are not recent, so something may have failed since they were read.',
   'impact.gap.measurement-held':
     'Homora could not tell failed services from a failed measurement, so some failures are held back and not listed.',
   'impact.gap.truncated': 'Not everything is listed.',

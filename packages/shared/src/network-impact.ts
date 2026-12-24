@@ -40,6 +40,8 @@ export const IMPACT_SUPPORTS = [
   'checks-held',
   'indicator-failed',
   'dependency-failed',
+  // Also failing, but first seen after what rests on it.
+  'dependency-failed-near',
   'failed-together',
 ] as const;
 export type ImpactSupport = (typeof IMPACT_SUPPORTS)[number];
@@ -59,6 +61,7 @@ export const IMPACT_UNKNOWNS = [
   'indicator-stale',
   'indicator-no-reading',
   'link-undated',
+  'order-unclear',
   'loop',
 ] as const;
 export type ImpactUnknown = (typeof IMPACT_UNKNOWNS)[number];
@@ -71,6 +74,7 @@ export const IMPACT_GAPS = [
   'outside-retention',
   'stale-failures',
   'stale-references',
+  'stale-checks',
   'measurement-held',
   'truncated',
 ] as const;

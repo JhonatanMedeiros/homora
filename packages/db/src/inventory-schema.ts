@@ -215,6 +215,10 @@ export const inventoryMonitorLinks = sqliteTable(
       .notNull()
       .references(() => monitors.id, { onDelete: 'cascade' }),
     isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+    /** Null for a link stored before dates were kept: it shows nothing about the past. */
+    linkedAt: integer('linked_at'),
+    /** Since when it has been the availability indicator, on the same terms. */
+    primarySince: integer('primary_since'),
   },
   (table) => [
     primaryKey({ columns: [table.assetId, table.monitorId] }),
@@ -518,6 +522,8 @@ export const inventoryDevices = sqliteTable(
     macs: text('macs').notNull().default('[]'),
     /** The equipment a person confirmed this device runs on. */
     hostId: integer('host_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    /** Since when it has run there. Null before dates were kept, when only `updatedAt` bounds it. */
+    hostSince: integer('host_since'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },

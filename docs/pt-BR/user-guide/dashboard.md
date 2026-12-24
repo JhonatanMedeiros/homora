@@ -134,13 +134,24 @@ direção e não são usados, nem o que um controlador ou roteador apenas inform
 
 Uma causa é **provável** quando algo a mostra diretamente e nada registrado a contradiz: nenhum vizinho
 continuou respondendo e nada sobre ela é desconhecido. Falhas sem relação registrada aparecem à parte.
-Uma referência ou um indicador sem verificação recente não é considerado, e uma referência que voltou a
-responder conta contra a causa de conexão para o que continua falhando. Em um incidente já encerrado,
-só valem as relações que existiam quando ele começou; um vínculo sem data de início é lido como está
-hoje, e a causa continua **possível**.
 
-Enquanto o Homora não consegue medir e retém as falhas, o relatório avisa em vez de dizer que nada está
-falhando.
+A ordem importa. Uma dependência ou um indicador que já tinha se recuperado, ou que respondeu a uma
+verificação depois que o outro falhou, não é apontado, nem um que só falhou depois de algo no caminho entre
+os dois já estar falhando. Um visto falhando pela primeira vez até 5 minutos depois, sem nenhuma verificação
+nesse intervalo, continua **possível**, porque as verificações são periódicas.
+
+Uma relação só conta se você já a tinha registrado quando a falha começou, com o incidente aberto ou
+encerrado; em um incidente ainda aberto, também não é usada uma relação que você removeu depois. O que você
+registra durante uma queda explica a próxima, não esta. Vínculos entre um registro e um monitor feitos antes
+de o Homora datá-los, e a escolha do indicador feita naquela época, não têm data: são usados, e a causa
+continua **possível**. Editar um dispositivo sem mudar onde ele roda mantém a data dessa relação.
+
+Uma referência ou um indicador sem verificação recente não é considerado. Também não conta uma referência que
+já tinha voltado a responder antes de as falhas começarem, e uma que respondeu depois do começo, enquanto
+tudo ainda falhava, conta contra a causa de conexão.
+
+Enquanto o Homora não consegue medir e retém as falhas, ou quando há verificações que não são recentes, o
+relatório diz que nenhuma falha está confirmada em vez de dizer que nada está falhando.
 
 A tela só lê. Não silencia nem agrupa alertas, não encerra incidentes, não muda estados e não enxerga uma
 relação que ninguém registrou. São examinados até 200 monitores em falha, seguindo relações por até 8

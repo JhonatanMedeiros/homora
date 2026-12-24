@@ -3,6 +3,7 @@
  * references (ADR 0059). Without a reference that failed there is no such cause.
  */
 import { IMPACT_LIMITS } from '@homora/shared';
+import type { CheckTally } from '../../monitoring/index.js';
 import {
   answeredThroughout,
   draft,
@@ -35,13 +36,17 @@ export function connectivityCauses(input: ImpactInput): CauseDraft[] {
       const members = cluster.filter((item) => applies(input.targets.get(item.monitorId)!));
       if (members.length === 0) continue;
       const at = members[0]!.start;
-      const read = referenceReadings(input, ids, at);
+      const read = referenceReadings(input, ids, members, at);
       // No reference seen failing means no cause, however many services failed.
       if (read.failed.length === 0) continue;
       addMembers(cause, members);
       held += members.filter((item) => item.held).length;
       for (const id of read.failed) note(cause.supporting, 'reference-failed', monitorKey(id));
       for (const id of read.answered) note(cause.contrary, 'reference-answered', monitorKey(id));
+      // One that is back up is said to be answering again, below.
+      for (const id of read.later)
+        if (!read.failed.includes(id) || !input.answeringNow(id))
+          note(cause.contrary, 'reference-answered', monitorKey(id));
       for (const id of read.stale) note(cause.unknown, 'reference-stale', monitorKey(id));
       for (const id of read.silent) note(cause.unknown, 'reference-no-reading', monitorKey(id));
       const others = [...input.targets]
@@ -72,21 +77,42 @@ function addMembers(cause: CauseDraft, members: readonly Failure[]) {
     cause.affected.set(item.key, [{ relation: 'reached-through', key: cause.key }]);
 }
 
-function referenceReadings(input: ImpactInput, ids: readonly number[], at: number) {
+/** A failure the reference had answered since, before anything else failed, was already over. */
+const stillFailing = (tally: CheckTally | undefined) =>
+  tally !== undefined &&
+  tally.lastFailed !== null &&
+  (tally.lastAnswered === null || tally.lastAnswered < tally.lastFailed);
+
+function referenceReadings(
+  input: ImpactInput,
+  ids: readonly number[],
+  members: readonly Failure[],
+  at: number,
+) {
+  const window = IMPACT_LIMITS.togetherMs;
   const stale = ids.filter((id) => input.stale(id));
   const current = ids.filter((id) => !input.stale(id));
-  const tallies = input.checks(
-    current,
-    at - IMPACT_LIMITS.togetherMs,
-    at + IMPACT_LIMITS.togetherMs,
+  const before = input.checks(current, at - window, at);
+  const after = input.checks(current, at, at + window);
+  const failed = current.filter(
+    (id) => (after.get(id)?.failed ?? 0) > 0 || stillFailing(before.get(id)),
   );
+  // Also against it: an answer later on, while everything here was still failing.
+  const until = Math.min(
+    ...members.map((item) => (item.end === null ? Number.MAX_SAFE_INTEGER : item.end - window)),
+  );
+  const later =
+    until > at + window
+      ? input.checks(current, at + window + 1, until)
+      : new Map<number, CheckTally>();
   return {
     stale,
-    silent: current.filter((id) => !tallies.has(id)),
-    failed: current.filter((id) => (tallies.get(id)?.failed ?? 0) > 0),
+    failed,
+    silent: current.filter((id) => !after.has(id) && !failed.includes(id)),
     answered: current.filter((id) => {
-      const tally = tallies.get(id);
+      const tally = after.get(id);
       return tally !== undefined && tally.failed === 0 && tally.answered > 0;
     }),
+    later: current.filter((id) => (later.get(id)?.answered ?? 0) > 0),
   };
 }

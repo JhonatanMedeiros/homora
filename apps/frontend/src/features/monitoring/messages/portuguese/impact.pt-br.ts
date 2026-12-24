@@ -53,6 +53,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     '{count} verificações foram retidas porque as referências de conectividade falharam.',
   'impact.support.indicator-failed': '{name}, o indicador de disponibilidade, falhou.',
   'impact.support.dependency-failed': '{name} já estava falhando.',
+  'impact.support.dependency-failed-near': '{name} falhou por volta do mesmo momento.',
   'impact.support.failed-together': '{count} itens nele falharam com poucos minutos de diferença.',
   'impact.support.failed-together_one': '{count} item nele falhou em poucos minutos.',
   'impact.support.failed-together_other':
@@ -72,6 +73,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'impact.unknown.indicator-no-reading': 'O indicador {name} não tem verificação daquele momento.',
   'impact.unknown.link-undated':
     'Um vínculo usado aqui não tem data de início: é o registro como está hoje.',
+  'impact.unknown.order-unclear':
+    'As verificações são periódicas, então não dá para saber se já falhava antes de tudo o que afeta.',
   'impact.unknown.loop':
     'Estes registros formam um ciclo, então não dá para saber qual falhou primeiro.',
   'impact.gaps': 'O que isto não consegue dizer',
@@ -79,11 +82,13 @@ export const ptBR: Record<keyof typeof en, string> = {
   'impact.gap.no-references':
     'Nenhuma sonda está marcada como referência de conectividade, então não dá para avaliar sua conexão.',
   'impact.gap.current-records':
-    'Marcas de referência, endereços e vínculos com equipamentos são lidos como estão hoje.',
+    'Marcas de referência, endereços e vínculos sem data são lidos como estão hoje.',
   'impact.gap.outside-retention': 'As verificações daquela época não são mais guardadas.',
   'impact.gap.stale-failures': 'Alguns incidentes abertos não são verificados há algum tempo.',
   'impact.gap.stale-references':
     'Uma referência de conectividade não é verificada há algum tempo e não foi considerada.',
+  'impact.gap.stale-checks':
+    'Algumas verificações não são recentes, então algo pode ter falhado depois delas.',
   'impact.gap.measurement-held':
     'O Homora não conseguiu distinguir serviços em falha de uma falha na própria medição, então algumas falhas estão retidas e não aparecem.',
   'impact.gap.truncated': 'Nem tudo está listado.',

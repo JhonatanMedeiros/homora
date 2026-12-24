@@ -2,11 +2,12 @@
  * The failure impact report through the API: simulated outages written as the monitor writes
  * them, joined by records a person would make. No network is touched.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImpactCause, ImpactNode, ImpactReport } from '@homora/contracts';
 import { IMPACT_LIMITS } from '@homora/shared';
 import { inventoryApp, type InventoryApp } from '../../../test-support/inventory-app.js';
 import { createObservationStore, monitoringTargets } from '../../monitoring/index.js';
+import { writeProfile } from '../devices/index.js';
 
 const MINUTE = 60_000;
 
@@ -101,7 +102,18 @@ async function equipment(name: string) {
   };
   return { uid, id, key: `equipment:${uid}` };
 }
-const link = (asset: { id: number }, monitor: number, primary = false) =>
+const link = (asset: { id: number }, monitor: number, primary = false, since = 1000) =>
+  run(
+    `INSERT INTO inventory_monitor_links(asset_id,monitor_id,is_primary,linked_at,primary_since)
+     VALUES (?,?,?,?,?)`,
+    asset.id,
+    monitor,
+    primary ? 1 : 0,
+    ago(since),
+    primary ? ago(since) : null,
+  );
+/** A link as an older version stored it, with no date. */
+const undatedLink = (asset: { id: number }, monitor: number, primary = false) =>
   run(
     'INSERT INTO inventory_monitor_links(asset_id,monitor_id,is_primary) VALUES (?,?,?)',
     asset.id,
@@ -476,8 +488,8 @@ describe('one incident', () => {
     const server = await equipment('Server');
     const app = localService('App', 30);
     const database = localService('Database', 32);
-    link(server, indicator, true);
-    link(server, app);
+    undatedLink(server, indicator, true);
+    undatedLink(server, app);
     // Recorded after the incident began: it does not show what held then.
     dependency(app, database, 10);
     observe(120, [
@@ -586,6 +598,393 @@ describe('a large set', () => {
     }
     expect(report.unexplained.length).toBeLessThanOrEqual(IMPACT_LIMITS.listed);
     expect(report.gaps).toContain('truncated');
+  });
+});
+
+describe('an incident that is still open', () => {
+  it('does not use a relation recorded after the failure began', async () => {
+    const app = localService('App', 30);
+    const database = localService('Database', 32);
+    dependency(app, database, 10);
+    observe(60, [
+      [app, 'down'],
+      [database, 'down'],
+    ]);
+    observe(1, [
+      [app, 'down'],
+      [database, 'down'],
+    ]);
+    incident(database, 61);
+    const id = incident(app, 60);
+
+    expect((await impact(id)).causes).toEqual([]);
+    expect((await impact()).causes).toEqual([]);
+  });
+
+  it('never calls a link with no date probable, and says which records are today’s', async () => {
+    const indicator = probe('Host ping', 'http://192.168.77.2');
+    const server = await equipment('Server');
+    const app = localService('App', 30);
+    undatedLink(server, indicator, true);
+    undatedLink(server, app);
+    observe(5, [
+      [indicator, 'down'],
+      [app, 'down'],
+    ]);
+    observe(1, [
+      [indicator, 'down'],
+      [app, 'down'],
+    ]);
+    incident(indicator, 5);
+    const id = incident(app, 5);
+
+    for (const report of [await impact(id), await impact()]) {
+      const [cause] = report.causes;
+      expect(cause).toMatchObject({ key: server.key, strength: 'possible' });
+      expect(codes(cause!.unknown)).toEqual(['link-undated']);
+      expect(report.gaps).toContain('current-records');
+    }
+  });
+});
+
+const dependentPair = () => {
+  const app = localService('App', 30);
+  const database = localService('Database', 32);
+  dependency(app, database);
+  return { app, database };
+};
+
+describe('which failed first', () => {
+  it('never names a dependency that answered after this one failed', async () => {
+    const { app, database } = dependentPair();
+    observe(10, [
+      [app, 'down'],
+      [database, 'up'],
+    ]);
+    observe(8, [[database, 'up']]);
+    observe(6, [[database, 'down']]);
+    observe(1, [
+      [app, 'down'],
+      [database, 'down'],
+    ]);
+    incident(app, 10);
+    incident(database, 6);
+
+    const report = await impact();
+    expect(report.causes).toEqual([]);
+    expect(report.unexplained.map((item) => item.key).sort()).toEqual([key(app), key(database)]);
+  });
+
+  it('never skips past a dependency to one that failed after it', async () => {
+    const app = localService('App', 30);
+    const api = localService('Api', 31);
+    const database = localService('Database', 32);
+    dependency(app, api);
+    dependency(api, database);
+    observe(20, [
+      [api, 'down'],
+      [database, 'up'],
+      [app, 'up'],
+    ]);
+    observe(18, [[database, 'up']]);
+    observe(16, [[database, 'down']]);
+    observe(14, [[app, 'down']]);
+    observe(1, [
+      [app, 'down'],
+      [api, 'down'],
+      [database, 'down'],
+    ]);
+    incident(api, 20);
+    incident(database, 16);
+    incident(app, 14);
+
+    const report = await impact();
+    expect(report.causes.map((cause) => cause.key)).toEqual([key(api)]);
+    expect(affected(report.causes[0]!)).toEqual([key(app)]);
+    expect(report.unexplained.map((item) => item.key)).toEqual([key(database)]);
+  });
+
+  it('never names a dependency that had already recovered', async () => {
+    const { app, database } = dependentPair();
+    incident(database, 60, 34);
+    const id = incident(app, 30, 20);
+
+    expect((await impact(id)).causes).toEqual([]);
+  });
+
+  it('only calls it possible when no check says which came first', async () => {
+    const { app, database } = dependentPair();
+    observe(10, [[app, 'down']]);
+    observe(9, [[database, 'down']]);
+    observe(1, [
+      [app, 'down'],
+      [database, 'down'],
+    ]);
+    incident(app, 10);
+    incident(database, 9);
+
+    const [cause] = (await impact()).causes;
+    expect(cause).toMatchObject({ key: key(database), strength: 'possible' });
+    expect(codes(cause!.supporting)).toEqual(['dependency-failed-near']);
+    expect(codes(cause!.unknown)).toEqual(['order-unclear']);
+  });
+});
+
+const referenceAndSite = () => ({
+  reference: probe('Outside', 'https://reference.example.com', true),
+  site: publicService('Site'),
+});
+
+describe('a reference around the start', () => {
+  it('counts an answer after the start against it, whatever failed before', async () => {
+    const { reference, site } = referenceAndSite();
+    observe(34, [
+      [reference, 'down'],
+      [site, 'up'],
+    ]);
+    observe(30, [[site, 'down']]);
+    observe(29, [[reference, 'up']]);
+    observe(27, [[reference, 'up']]);
+    const id = incident(site, 30, 10);
+
+    const [cause] = (await impact(id)).causes;
+    expect(cause).toMatchObject({ kind: 'internet', strength: 'possible' });
+    expect(codes(cause!.contrary)).toEqual(['reference-answered']);
+  });
+
+  it('claims nothing when the reference had recovered by the start', async () => {
+    const { reference, site } = referenceAndSite();
+    observe(34, [
+      [reference, 'down'],
+      [site, 'up'],
+    ]);
+    observe(30, [
+      [reference, 'up'],
+      [site, 'down'],
+    ]);
+    observe(28, [[reference, 'up']]);
+    const id = incident(site, 30, 10);
+
+    expect((await impact(id)).causes).toEqual([]);
+  });
+
+  it('keeps an answer from the middle of the outage', async () => {
+    const { reference, site } = referenceAndSite();
+    observe(30, [
+      [reference, 'down'],
+      [site, 'down'],
+    ]);
+    observe(20, [[reference, 'up']]);
+    observe(1, [
+      [reference, 'down'],
+      [site, 'down'],
+    ]);
+    incident(site, 30);
+
+    const [cause] = (await impact()).causes;
+    expect(cause).toMatchObject({ kind: 'internet', strength: 'possible' });
+    expect(codes(cause!.contrary)).toEqual(['reference-answered']);
+  });
+});
+
+describe('checks that are out of date', () => {
+  it('says so even with no open incident', async () => {
+    const app = localService('App', 30);
+    observe(60, [[app, 'up']]);
+
+    const report = await impact();
+    expect(report.failing).toBe(0);
+    expect(report.gaps).toContain('stale-checks');
+  });
+});
+
+describe('bounds on what is read', () => {
+  it('reads the history of no more held monitors than it explains', async () => {
+    const many = IMPACT_LIMITS.failures + 60;
+    const ids = Array.from({ length: many }, (_, index) =>
+      probe(`Probe ${index}`, `http://192.168.78.${index % 250}`),
+    );
+    observe(
+      1,
+      ids.map((id) => [id, 'held']),
+    );
+    const prepare = vi.spyOn(lab.sqlite, 'prepare');
+
+    const report = await impact();
+    const reads = prepare.mock.calls.filter(([sql]) => sql.includes('AS since')).length;
+    prepare.mockRestore();
+    expect(reads).toBeLessThanOrEqual(IMPACT_LIMITS.failures);
+    expect(report.failing).toBe(IMPACT_LIMITS.failures);
+    expect(report.gaps).toContain('truncated');
+  });
+
+  it('does not let manual incidents crowd out an automatic one', async () => {
+    const app = localService('App', 30);
+    observe(1, [[app, 'down']]);
+    incident(app, 1000);
+    // One open report per monitor, so it takes as many monitors as there are incidents read.
+    for (let index = 0; index <= IMPACT_LIMITS.failures * 3; index++)
+      run(
+        "INSERT INTO service_incidents(service_id,started_at,reason,origin) VALUES (?,?,'manual','manual')",
+        probe(`Noisy ${index}`, `http://192.168.79.${index % 250}`),
+        ago(100),
+      );
+
+    const report = await impact();
+    expect(report.failing).toBe(1);
+  });
+});
+
+describe('where a device runs', () => {
+  it('keeps the host of a past incident after an unrelated edit', async () => {
+    const indicator = probe('Host ping', 'http://192.168.77.2');
+    const server = await equipment('Server');
+    const virtual = await equipment('Virtual machine');
+    const app = localService('App', 30);
+    link(server, indicator, true);
+    link(virtual, app);
+    const profile = { tags: [], linkType: 'unknown' as const, macs: [], hostUid: server.uid };
+    writeProfile(
+      lab.sqlite,
+      virtual.id,
+      { ...profile, icon: '' },
+      {
+        origin: 'equipment',
+        now: ago(1000),
+      },
+    );
+    writeProfile(
+      lab.sqlite,
+      virtual.id,
+      { ...profile, icon: 'lucide:server' },
+      { origin: 'equipment' },
+    );
+    incident(indicator, 30, 20);
+    const id = incident(app, 30, 20);
+
+    const [cause] = (await impact(id)).causes;
+    expect(cause).toMatchObject({ kind: 'equipment', key: server.key });
+  });
+});
+
+const saveLinks = (
+  asset: { uid: string; id: number },
+  links: { monitorId: number; primary: boolean }[],
+) => {
+  const { version } = lab.sqlite
+    .prepare('SELECT version FROM inventory_assets WHERE id=?')
+    .get(asset.id) as { version: number };
+  return lab.send('PUT', `/api/inventory/assets/${asset.uid}/monitors`, { version, links });
+};
+const linkDates = (assetId: number) =>
+  lab.sqlite
+    .prepare(
+      `SELECT monitor_id AS monitor, linked_at AS linked, primary_since AS chosen
+       FROM inventory_monitor_links WHERE asset_id=? ORDER BY monitor_id`,
+    )
+    .all(assetId);
+
+describe('the dates of what a person records', () => {
+  it('leaves out a link made after the failure began', async () => {
+    const indicator = probe('Host ping', 'http://192.168.77.2');
+    const server = await equipment('Server');
+    const app = localService('App', 30);
+    link(server, indicator, true);
+    observe(5, [
+      [indicator, 'down'],
+      [app, 'down'],
+    ]);
+    observe(1, [
+      [indicator, 'down'],
+      [app, 'down'],
+    ]);
+    incident(indicator, 5);
+    const id = incident(app, 5);
+    await saveLinks(server, [
+      { monitorId: indicator, primary: true },
+      { monitorId: app, primary: false },
+    ]);
+
+    expect((await impact(id)).causes).toEqual([]);
+    expect((await impact()).causes).toEqual([]);
+  });
+
+  it('keeps the date of what stays when the list is saved again', async () => {
+    const server = await equipment('Server');
+    const one = localService('One', 30);
+    const two = localService('Two', 31);
+    const three = localService('Three', 32);
+    link(server, one, true);
+    undatedLink(server, two);
+    const [first, second] = linkDates(server.id);
+
+    await saveLinks(server, [
+      { monitorId: one, primary: true },
+      { monitorId: two, primary: false },
+      { monitorId: three, primary: false },
+    ]);
+
+    expect(linkDates(server.id)).toEqual([
+      first,
+      second,
+      { monitor: three, linked: expect.any(Number), chosen: null },
+    ]);
+  });
+
+  it('does not take an indicator chosen afterwards for the one of that time', async () => {
+    const indicator = probe('Host ping', 'http://192.168.77.2');
+    const server = await equipment('Server');
+    const app = localService('App', 30);
+    const wiki = localService('Wiki', 31);
+    for (const id of [indicator, app, wiki]) link(server, id);
+    observe(5, [
+      [indicator, 'down'],
+      [app, 'down'],
+      [wiki, 'down'],
+    ]);
+    observe(1, [
+      [indicator, 'down'],
+      [app, 'down'],
+      [wiki, 'down'],
+    ]);
+    incident(indicator, 5);
+    const id = incident(app, 5);
+    incident(wiki, 5);
+    await saveLinks(server, [
+      { monitorId: indicator, primary: true },
+      { monitorId: app, primary: false },
+      { monitorId: wiki, primary: false },
+    ]);
+
+    const [cause] = (await impact(id)).causes;
+    expect(cause).toMatchObject({ key: server.key, strength: 'possible' });
+    expect(codes(cause!.supporting)).toEqual(['failed-together']);
+    expect(codes(cause!.unknown)).toEqual(['indicator-missing']);
+  });
+
+  it('dates a new host from when it is chosen', async () => {
+    const first = await equipment('First');
+    const second = await equipment('Second');
+    const virtual = await equipment('Virtual machine');
+    const since = () =>
+      lab.sqlite
+        .prepare('SELECT host_since AS since FROM inventory_devices WHERE asset_id=?')
+        .get(virtual.id);
+    const write = (hostUid: string | null, at: number) =>
+      writeProfile(
+        lab.sqlite,
+        virtual.id,
+        { icon: '', tags: [], linkType: 'unknown', macs: [], hostUid },
+        { origin: 'equipment', now: at },
+      );
+
+    write(first.uid, 100);
+    write(first.uid, 200);
+    expect(since()).toEqual({ since: 100 });
+    write(second.uid, 300);
+    expect(since()).toEqual({ since: 300 });
+    write(null, 400);
+    expect(since()).toEqual({ since: null });
   });
 });
 

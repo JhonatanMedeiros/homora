@@ -4,6 +4,7 @@ import { IMPACT_LIMITS, type ImpactCauseKind } from '@homora/shared';
 import type { CheckTally } from '../../monitoring/index.js';
 import type { ImpactGraph } from './impact-graph.js';
 import { monitorKey } from './impact-graph.js';
+import type { Indicator } from './impact-relations.js';
 
 export type Failure = {
   monitorId: number;
@@ -25,8 +26,10 @@ export type ImpactInput = {
   /** The ones to explain. */
   explain: readonly Failure[];
   graph: ImpactGraph;
-  /** The monitor a person chose to stand for each piece of equipment. */
-  indicators: ReadonlyMap<string, number>;
+  /** The monitor a person had chosen at `at` to stand for a piece of equipment. */
+  indicator: (key: string, at: number) => Indicator | undefined;
+  /** The moment whose records explain a failure: when it, or the incident asked about, began. */
+  recordsAt: (effect: Failure) => number;
   references: readonly Reference[];
   /** Monitors Homora checks itself, references aside, and whether each address is public. */
   targets: ReadonlyMap<number, boolean>;

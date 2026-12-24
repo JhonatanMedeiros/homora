@@ -45,6 +45,13 @@ function hostIdOf(db: DatabaseSync, uid: string | null, assetId: number) {
   return host.id;
 }
 
+/** Editing anything else does not move the device: an unchanged host keeps its date. */
+function hostSince(before: ReturnType<typeof deviceProfile>, hostId: number | null, now: number) {
+  if (hostId === null) return null;
+  // Before dates were kept, the last edit is the latest moment the host can have been set.
+  return before?.hostId === hostId ? (before.hostSince ?? before.updatedAt) : now;
+}
+
 export function writeProfile(
   db: DatabaseSync,
   assetId: number,
@@ -52,12 +59,14 @@ export function writeProfile(
   options: { origin: 'device' | 'equipment'; now?: number },
 ) {
   const now = options.now ?? Date.now();
+  const hostId = hostIdOf(db, input.hostUid, assetId);
   const values = {
     icon: input.icon,
     tags: JSON.stringify([...new Set(input.tags)]),
     linkType: input.linkType,
     macs: JSON.stringify([...new Set(input.macs)]),
-    hostId: hostIdOf(db, input.hostUid, assetId),
+    hostId,
+    hostSince: hostSince(deviceProfile(db, assetId), hostId, now),
     updatedAt: now,
   };
   syncDatabase(db)
