@@ -1,4 +1,3 @@
-import { t } from '@/i18n';
 import { AlertsSettings } from './notifications/index';
 import { DeviceSettings } from './devices/index';
 import { InstallationPages } from './pages';
@@ -9,21 +8,6 @@ import { TvSettings } from './tv/index';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
 export function SettingsPanel({
-  section,
-  onHomeChanged,
-}: {
-  section: SettingsSection;
-  onHomeChanged: () => void | Promise<void>;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <p className="text-sm text-muted-foreground">{t('settings.scope.installation')}</p>
-      <Section section={section} onHomeChanged={onHomeChanged} />
-    </div>
-  );
-}
-
-function Section({
   section,
   onHomeChanged,
 }: {

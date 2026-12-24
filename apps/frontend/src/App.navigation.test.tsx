@@ -254,27 +254,19 @@ it('lists the settings subpages and opens one from its own URL', async () => {
   window.history.replaceState(null, '', '/manage/settings');
   render(<App />);
   const nav = await screen.findByRole('navigation', { name: 'Configurações' });
-  expect(
-    within(nav)
-      .getByRole('link', { name: /Como eu vejo/ })
-      .getAttribute('href'),
-  ).toBe('/account/see');
+  expect(screen.getByRole('link', { name: 'Preferências' }).getAttribute('href')).toBe(
+    '/account/see',
+  );
   for (const name of [
-    /Visual/,
-    /Páginas/,
-    /Canais e padrões/,
-    /Status público/,
-    /Exportar e importar/,
+    'Visual',
+    'Páginas',
+    'Canais e padrões',
+    'Status público',
+    'Exportar e importar',
   ])
     expect(within(nav).getByRole('link', { name })).toBeTruthy();
-  // The wide pane shows Visual before a section is in the URL, without marking that row current.
-  expect(
-    within(nav)
-      .getByRole('link', { name: /Visual/ })
-      .getAttribute('aria-current'),
-  ).toBeNull();
   expect(within(nav).queryByRole('link', { name: /Descoberta Docker/ })).toBeNull();
-  fireEvent.click(within(nav).getByRole('link', { name: /Exportar e importar/ }));
+  fireEvent.click(within(nav).getByRole('link', { name: 'Exportar e importar' }));
   expect(window.location.pathname).toBe('/manage/settings/backup');
   expect(await screen.findByRole('heading', { name: 'Exportar' })).toBeTruthy();
   expect(

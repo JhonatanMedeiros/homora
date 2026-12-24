@@ -136,7 +136,6 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   'nav.more': 'Mais',
   'nav.moreSections': 'Mais seções',
-  'settings.group.browser': 'Neste navegador',
   'settings.group.house': 'A casa',
   'settings.group.alerts': 'Alertas',
   'settings.group.access': 'Quem acessa',

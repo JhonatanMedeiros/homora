@@ -18,6 +18,7 @@ export function AccountDialogs({
   direct,
   oidc,
   onClose,
+  onCloseAutoFocus,
   onProfileChange,
   onSessionsChanged,
   onPasskeyCount,
@@ -28,6 +29,7 @@ export function AccountDialogs({
   direct: boolean;
   oidc: ReturnType<typeof useOidcAccount>;
   onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
   onProfileChange: (profile: Profile) => void;
   onSessionsChanged: () => void;
   onPasskeyCount: (count: number) => void;
@@ -40,6 +42,7 @@ export function AccountDialogs({
       <ResponsiveDialog
         open={panel === 'profile'}
         onOpenChange={(shown) => !shown && close()}
+        onCloseAutoFocus={onCloseAutoFocus}
         title={t('account.profile')}
       >
         <ProfileForm embedded profile={profile} onChange={onProfileChange} onDone={close} />
@@ -47,6 +50,7 @@ export function AccountDialogs({
       <ResponsiveDialog
         open={panel === 'password'}
         onOpenChange={(shown) => !shown && close()}
+        onCloseAutoFocus={onCloseAutoFocus}
         title={t('account.password')}
       >
         <PasswordForm
@@ -60,6 +64,7 @@ export function AccountDialogs({
       <ResponsiveDialog
         open={panel === 'twoFactor'}
         onOpenChange={(shown) => !shown && close()}
+        onCloseAutoFocus={onCloseAutoFocus}
         title={t('account.twoFactor')}
         locked={locked}
       >
@@ -77,6 +82,7 @@ export function AccountDialogs({
       <ResponsiveDialog
         open={panel === 'passkeys'}
         onOpenChange={(shown) => !shown && close()}
+        onCloseAutoFocus={onCloseAutoFocus}
         title={t('account.passkeys')}
       >
         <PasskeysForm
@@ -91,6 +97,7 @@ export function AccountDialogs({
         <ResponsiveDialog
           open={panel === 'oidc'}
           onOpenChange={(shown) => !shown && close()}
+          onCloseAutoFocus={onCloseAutoFocus}
           title={t('account.oidc')}
           size="form"
         >

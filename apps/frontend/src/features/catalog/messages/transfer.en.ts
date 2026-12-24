@@ -183,7 +183,6 @@ export const en = {
   'settings.title': 'Settings',
   'nav.more': 'More',
   'nav.moreSections': 'More sections',
-  'settings.group.browser': 'In this browser',
   'settings.group.house': 'The home',
   'settings.group.alerts': 'Alerts',
   'settings.group.access': 'Who can open it',

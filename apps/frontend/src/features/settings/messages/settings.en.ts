@@ -28,7 +28,6 @@ export const en = {
   'appearance.discard': 'Discard',
   'settings.search': 'Search settings',
   'settings.searchEmpty': 'No settings match.',
-  'settings.scope.installation': 'On this installation.',
   'settings.scope.browser': 'Saved in this browser.',
   'settings.see.shared': 'Color, background and themes are in Settings.',
   'settings.ui.advanced': 'Advanced',

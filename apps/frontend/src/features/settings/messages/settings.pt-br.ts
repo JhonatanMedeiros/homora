@@ -30,7 +30,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'appearance.discard': 'Descartar',
   'settings.search': 'Buscar configurações',
   'settings.searchEmpty': 'Nenhuma configuração encontrada.',
-  'settings.scope.installation': 'Nesta instalação.',
   'settings.scope.browser': 'Salvo neste navegador.',
   'settings.see.shared': 'Cor, fundo e temas ficam em Configurações.',
   'settings.ui.advanced': 'Avançado',
