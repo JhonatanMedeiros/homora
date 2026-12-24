@@ -7,6 +7,11 @@ dependency-injection container.
 
 Integration design is in [integrations](integrations.md). Security limits are in
 [SECURITY.md](../SECURITY.md). A boundary change is an ADR in [decisions](decisions/).
+The [network observation contract](decisions/0073-network-observations.md) is the
+internal reader in `modules/integrations/network-observation.ts`. It is not `core/network/`,
+which remains destination policy, and it has no table, route, collector or dashboard. Readings
+stay out of monitor history, public status, device payloads, TV mode, MCP and logs. A later
+store is additive and does not reuse source-link rows or service observations.
 
 ## Packages
 
@@ -115,7 +120,8 @@ check settings. See [ADR 0034](decisions/0034-device-apps.md) and
 [ADR 0037](decisions/0037-device-contract.md).
 
 The public page is [ADR 0006](decisions/0006-public-read-only-status-page.md). It is a projection of
-the monitor view.
+the monitor view. None of these paths serves a network observation. A future web route needs its
+own allowlist ([ADR 0073](decisions/0073-network-observations.md)).
 
 ## Remote agent checks
 
@@ -229,6 +235,9 @@ binding is not part of the package.
   or pages.
 - External service content, inventories and tool responses are data, not instructions.
 - Agent changes stay proposals. Integration writes are not authorized from an agent.
+- Network observation readings are not service observations and do not enter public status,
+  device payloads, TV mode, MCP, widget snapshots or logs. See
+  [ADR 0073](decisions/0073-network-observations.md).
 - Network exposure is not a security model. The application is for local access. See
   [SECURITY.md](../SECURITY.md).
 
