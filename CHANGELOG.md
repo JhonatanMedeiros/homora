@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.14.0](https://github.com/JhonatanMedeiros/homora/compare/v0.13.0...v0.14.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* Development, CI and container builds use Bun and bun.lock. Reinstall dependencies with Bun 1.5.0 after removing pnpm node_modules directories. Android Gradle builds still use Node 24.
+
+### build
+
+* migrate Homora tooling and runtime to Bun 1.5 ([#647](https://github.com/JhonatanMedeiros/homora/issues/647)) ([f55ecca](https://github.com/JhonatanMedeiros/homora/commit/f55ecca8796f1dc7c159466b8474fa9e86f12ac0))
+
+
+### 🚀 New features
+
+* add date order, hour format and time zone preferences ([#663](https://github.com/JhonatanMedeiros/homora/issues/663)) ([88f790c](https://github.com/JhonatanMedeiros/homora/commit/88f790cce2a6f2d11af0ff0a7428247cd6b83b99))
+* add opt-in error reports to PostHog ([#652](https://github.com/JhonatanMedeiros/homora/issues/652)) ([ba14644](https://github.com/JhonatanMedeiros/homora/commit/ba1464413fcde84435eab302aa9317799ed1f3ca))
+* **clients:** refresh Android and Wear OS visual identity ([#664](https://github.com/JhonatanMedeiros/homora/issues/664)) ([c6797a4](https://github.com/JhonatanMedeiros/homora/commit/c6797a43ca8e1aab141550665057e05522934603))
+* **integrations:** add read-only Frigate camera status and events ([#658](https://github.com/JhonatanMedeiros/homora/issues/658)) ([ebe8de7](https://github.com/JhonatanMedeiros/homora/commit/ebe8de79ca4fc28b2cfe3248cd767b61a629e77e))
+* log one line per request with its client, device and id ([#620](https://github.com/JhonatanMedeiros/homora/issues/620)) ([23df8b3](https://github.com/JhonatanMedeiros/homora/commit/23df8b3864857e2954ed3438f118a150f069667a))
+* review supported agent proposals on the Android phone ([#662](https://github.com/JhonatanMedeiros/homora/issues/662)) ([9095492](https://github.com/JhonatanMedeiros/homora/commit/9095492a749192b34e37b460864e66644a1ce2ce))
+* **status:** add public status badges ([#656](https://github.com/JhonatanMedeiros/homora/issues/656)) ([54c7c28](https://github.com/JhonatanMedeiros/homora/commit/54c7c28fa4a2912789295c41fce2b9c49f6c11bf))
+
+
+### 🩹 Bug fixes
+
+* install the pinned Bun binary for Vercel docs ([#653](https://github.com/JhonatanMedeiros/homora/issues/653)) ([9fed34d](https://github.com/JhonatanMedeiros/homora/commit/9fed34ddb54f096a0c058deefae30960f1597ee4))
+* **integrations:** accept connection widgets in page-create proposals ([#661](https://github.com/JhonatanMedeiros/homora/issues/661)) ([5d260fb](https://github.com/JhonatanMedeiros/homora/commit/5d260fb082f58ce207814d792ee22e018cc1e501)), closes [#660](https://github.com/JhonatanMedeiros/homora/issues/660)
+* keep Coolify resource states readable in the widget ([#646](https://github.com/JhonatanMedeiros/homora/issues/646)) ([a84a91b](https://github.com/JhonatanMedeiros/homora/commit/a84a91b5dbc892d8310fa36f5988b23d646eb1f4))
+* **monitoring:** report ping as not checked when ICMP is not permitted ([#659](https://github.com/JhonatanMedeiros/homora/issues/659)) ([4fa0e67](https://github.com/JhonatanMedeiros/homora/commit/4fa0e67ab9fc937e7fccbd7fee1cba76631a6d0d))
+* **settings:** use shared time selects for the theme schedule and hide tab scrollbars ([#665](https://github.com/JhonatanMedeiros/homora/issues/665)) ([ac575ad](https://github.com/JhonatanMedeiros/homora/commit/ac575ad4aa2ece91b9f5910fb7225d9031bc2b0b))
+
+
+### ⏱️ Performance
+
+* compile the backend ahead of time in the container images ([#654](https://github.com/JhonatanMedeiros/homora/issues/654)) ([86a1fbb](https://github.com/JhonatanMedeiros/homora/commit/86a1fbb1553dc017380933727b211afb2c69240b))
+
+
+### 📝 Documentation
+
+* note that issue tracking moved to private planning ([#655](https://github.com/JhonatanMedeiros/homora/issues/655)) ([192a5dd](https://github.com/JhonatanMedeiros/homora/commit/192a5dd307fbb32b92c011a7f3ee06fca94ee98f))
+* record physical phone and watch validation ([#621](https://github.com/JhonatanMedeiros/homora/issues/621)) ([e93d3ba](https://github.com/JhonatanMedeiros/homora/commit/e93d3baa08d6b50476a692d16b78bcb3d6a6195c)), closes [#415](https://github.com/JhonatanMedeiros/homora/issues/415) [#417](https://github.com/JhonatanMedeiros/homora/issues/417)
+* retake the screenshots and script the capture ([#645](https://github.com/JhonatanMedeiros/homora/issues/645)) ([8bcaaaf](https://github.com/JhonatanMedeiros/homora/commit/8bcaaafba7edc828f02fa102d9eb9afce9f93132))
+
 ## [0.13.0](https://github.com/JhonatanMedeiros/homora/compare/v0.12.0...v0.13.0) (2026-12-18)
 
 
