@@ -97,12 +97,22 @@ Registros nunca são unidos nem vinculados porque um endereço, um nome ou um MA
 pertence a dois dispositivos, um dispositivo mantém as anotações quando o endereço muda, e um MAC privado ou aleatório é
 marcado como algo que pode mudar. As diferenças aparecem na ficha, em **Revise estas diferenças**, para você decidir.
 
-**Fontes.** Ainda não há coletor de dispositivos individuais: uma conexão Omada continua informando só contagens, e a
-tela diz que nada informa dispositivos individuais. O modelo de dados está pronto para um, e quando uma conexão puder
-coletar, ela começa **desligada**. Você liga por conexão, uma alteração na conexão desliga de novo, e você pode desligar
-e apagar o que foi coletado quando quiser. Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são
-vinculados até você dizer qual dispositivo são; itens sem vínculo e leituras substituídas são descartados após 24 horas.
-A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
+**Fontes.** Você não precisa de nenhuma. Uma conexão TP-Link Omada pode informar clientes individuais, por cabo e
+Wi-Fi, mas só depois que você ligar a coleta naquela conexão; ela vem desligada, e editar a conexão a desliga de novo.
+A partir daí o Homora lê a lista de clientes cerca de uma vez por minuto e guarda endereços, endereços MAC, nomes de
+host e, para clientes Wi-Fi, o ponto de acesso, a banda e o sinal. Você pode desligar e apagar o que foi coletado
+quando quiser. Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são vinculados até você dizer
+qual dispositivo são. Itens sem vínculo (no máximo 500 por conexão) e leituras substituídas são descartados após 24
+horas. A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
+
+**Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) agrupa por ponto de acesso os clientes Wi-Fi da última leitura, com a
+contagem por banda. Um cliente que não está nessa leitura não aparece, e o Homora não supõe se ele mudou de ponto, saiu
+ou se desconectou. Quando a leitura está incompleta, velha ou falhou, a tela informa: contagens que podem estar abaixo
+do real são marcadas com `≥`, e `—` significa que a fonte não deu uma resposta utilizável, o que não é zero.
+
+Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
+[referência do Omada em inglês](/integrations#tp-link-omada-controller), que também lista o que não foi verificado em um
+Controller real.
 
 **Remover.** Um dispositivo cadastrado aqui é excluído por inteiro, com suas anotações. Um equipamento que já estava no
 inventário perde só o perfil de rede e as leituras. Serviços e monitores ficam nos dois casos.

@@ -611,8 +611,10 @@ checks were performed; a detailed validation record is still pending.
 
 ### TP-Link Omada Controller
 
-**Validated live on a 6.3 Controller (record below).** The integration is a read-only summary of one
-site: clients, devices and unresolved alerts from the last 24 hours. It is built from the vendor's
+**The summary was validated live on a 6.3 Controller (record below); individual clients were not.**
+The integration is a read-only summary of one site: clients, devices and unresolved alerts from the
+last 24 hours, plus an [optional list of individual clients](#individual-clients-and-access-points)
+that is off by default. It is built from the vendor's
 Open API and from API-only tests a user reported on software Controllers **5.15.24.19** and
 **6.3.0.111** with a Viewer Client credential. The live record covers a one-site installation with a
 single gateway; access points, switches, disabled client history and failure paths were not
@@ -639,7 +641,7 @@ every section fails, as a failed connection with a generic error. Other versions
 
 - **Clients** come from `clientStat` of `GET /clients?page=1&pageSize=1`. Total, wired and Wi-Fi are
   site-wide in the tested environment; that is not a universal guarantee and was not compared with
-  the Controller interface. No individual client, name, MAC or address is read or kept.
+  the Controller interface. The summary reads and keeps no individual client, name, MAC or address.
 - **Client history.** On 6.3.0.111 the counts were zero until the Controller's client history and
   statistics collection was enabled. Homora reads `GET /controller/client/history-enable`:
   both switches on is _enabled_ (zero is a real zero), both off is _disabled_ (clients show `—` and
@@ -705,6 +707,74 @@ every section fails, as a failed connection with a generic error. Other versions
   and hourly paths returned 405 and 404), API-key mode, version and site-name display, `dashboard`
   endpoints, and any write.
 
+#### Individual clients and access points
+
+Off by default. It is turned on per connection in **Network → Devices**, and editing the connection
+turns it off ([ADR 0075](decisions/0075-network-client-collection.md)). Nothing below is requested
+before that. **Never run against a real Controller:** it is built from TP-Link's published schema and
+tested with hand-written synthetic data.
+
+While it is on, about once a minute Homora reads:
+
+- `GET /openapi/v1/{omadacId}/sites/{siteId}/clients?page=N&pageSize=100`, at most 10 pages, one at
+  a time;
+- `GET .../sites/{siteId}/devices`, for the names and states of the access points (the same bounded
+  read as the summary);
+- `GET /controller/client/history-enable`, only when the client list is empty.
+
+**Published versions** of the client list
+([TP-Link API documentation](https://omada-northbound-docs.tplinkcloud.com/models/software/6.3.0/network/getGridActiveClients),
+`getGridActiveClients`, read on 2026-12-24). The permission names are those the documentation states;
+it asks for one of the two.
+
+| Controller and version               | Response fields | `pageSize` | Stated permission                                             |
+| ------------------------------------ | --------------- | ---------- | ------------------------------------------------------------- |
+| OC200/OC300 5.13.0                   | Not published   | 1–100      | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.14.0                   | Published       | 1–100      | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.14.20 to 5.15.8        | Published       | 1–1000     | `CLIENTS_READ`, `DEVICES_READ`                                |
+| OC200/OC300 5.15.20 to 6.3.0         | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+| Software 6.2.0 to 6.3.0, cloud 6.3.0 | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+| Software 6.4.0 and 6.5.0, OC 6.4.0   | Published       | 1–1000     | Site Clients Page View Only, Site Devices Page View Only      |
+| Pro 1.3.0                            | Not published   | Unstated   | None stated                                                   |
+| Pro 1.9.x                            | Published       | 1–100      | Site Clients Manager View Only, Site Device Manager View Only |
+| Pro 1.10.26                          | Published       | 1–1000     | Site Clients Manager View Only, Site Device Manager View Only |
+
+**Fields used**, all optional to Homora. A missing or out-of-range value is left empty.
+
+| Field              | Meaning in the published schema              | Shown as                              |
+| ------------------ | -------------------------------------------- | ------------------------------------- |
+| `mac`              | Client MAC address                           | Identity; a row without it is skipped |
+| `name`, `hostName` | Alias; host or device name                   | Name (a MAC is not a name)            |
+| `ip`               | Client IP address                            | Address                               |
+| `active`           | Whether the client is online                 | Connected; absent is not counted      |
+| `wireless`         | `true` when connected to an access point     | Wired or Wi-Fi                        |
+| `apMac`, `apName`  | Access point, for wireless clients           | Access point                          |
+| `radioId`          | 0: 2.4 GHz, 1: 5 GHz-1, 2: 5 GHz-2, 3: 6 GHz | Band (both 5 GHz radios as 5)         |
+| `rssi`             | Signal strength in dBm                       | Signal                                |
+| `signalLevel`      | Signal strength in percent                   | Signal                                |
+
+From the device list, `mac`, `name`, `type` (`ap`) and `status` are used. The list also publishes
+SSID, channel, traffic, uptime and switch or gateway attachment; Homora does not read them.
+
+**Coverage.** The screens name each gap: more than 1,000 clients, a page that failed, a list that
+changed while it was read, unreadable rows, rows without `active`, an access point list that failed,
+an empty list while client history is off or unknown, and more than 500 unlinked readings. A first
+page that fails keeps the previous reading with its own time and shows one of: credential rejected,
+request refused (HTTP 403 or a non-zero `errorCode`), certificate, rate limit, site or unavailable.
+A reading older than two minutes is marked out of date. A client missing from a reading is not
+reported as moved or disconnected.
+
+**Not verified**, and to be checked on a real Controller:
+
+- whether the **Viewer** role carries the permissions above, on each version. No published document
+  read here maps the role to them. If the list is refused, the screen says so and the summary keeps
+  working;
+- whether the list holds only connected clients, and what it returns with client history off;
+- the `errorCode` for a missing permission;
+- 5.13.0 and Pro 1.3.0, which publish no response fields;
+- anything that only the Controller's own online documentation states. The parser tolerates absent
+  fields, and nothing was taken from it.
+
 **Live validation record (2026-12-03)**
 
 ```text
@@ -724,6 +794,7 @@ from the backend and the private CA is attached to the connection.
 ```
 
 Sources: [Omada Open API access guide](https://support.omadanetworks.com/sg/document/139218/),
+[API documentation by version](https://omada-northbound-docs.tplinkcloud.com/),
 [Open API reference](https://use1-omada-northbound.tplinkcloud.com/doc.html) and the
 [captured 6.2.10 specification](https://github.com/dfla-me/omada-mcp/tree/main/docs/openapi).
 

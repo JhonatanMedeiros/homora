@@ -96,12 +96,22 @@ Records are never merged or linked because an address, a name or a MAC address m
 belongs to two devices, a device keeps its notes when its address changes, and a private or random MAC address is marked
 as one that may change. Differences are listed on the sheet under **Review these differences** for you to decide.
 
-**Sources.** No collector for individual devices ships yet: an Omada connection still reports only counts, and the screen
-says that nothing reports individual devices. The data model is ready for one, and when a connection can collect, it
-starts **off**. You turn it on per connection, a change to the connection turns it off again, and you can turn it off and
-erase what it collected at any time. Devices, notes and services stay. Items a source sees are not linked until you say
-which device they are; unlinked items and replaced readings are dropped after 24 hours. The latest reading of a linked
-device is kept until you erase it, unlink it or remove the connection.
+**Sources.** You need none. A TP-Link Omada connection can report individual clients, wired and Wi-Fi, but only after
+you turn collection on for that connection; it is off by default and editing the connection turns it off again. Homora
+then reads the client list about once a minute and keeps addresses, MAC addresses, host names and, for Wi-Fi clients,
+the access point, band and signal. You can turn it off and erase what it collected at any time. Devices, notes and
+services stay. Items a source sees are not linked until you say which device they are. Unlinked items (at most 500 per
+connection) and replaced readings are dropped after 24 hours. The latest reading of a linked device is kept until you
+erase it, unlink it or remove the connection.
+
+**Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) groups the Wi-Fi clients of the latest reading by access point, with
+the count per band. A client that is not in that reading is not shown, and Homora does not guess whether it moved, left
+or disconnected. When a reading is incomplete, old or failed, the screen says so: counts that may be low are marked
+with `≥`, and `—` means the source gave no usable answer, which is not zero.
+
+The fields depend on the Controller version and on what the credential may see. See the
+[Omada reference](../integrations.md#tp-link-omada-controller), which also lists what has not been verified on a real
+Controller.
 
 **Removing.** A device registered here is deleted entirely, with its notes. Equipment that was already in the inventory
 only loses its network profile and readings. Services and probes stay in both cases.

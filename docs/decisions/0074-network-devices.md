@@ -1,8 +1,8 @@
 # ADR 0074: Network devices
 
 **Status:** Accepted. Registration by hand, the device screens and the storage for source readings
-are implemented. No collector for individual devices ships; consent cannot be turned on until a
-connection type can collect.
+are implemented. A collector came later, in [ADR 0075](0075-network-client-collection.md); consent
+can be turned on only for a connection type that can collect.
 
 ## Context
 

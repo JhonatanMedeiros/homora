@@ -86,6 +86,41 @@ export const en = {
   'netdev.eraseOneHint':
     'Deletes its readings and unlinks it from the sources. The device, its notes and services stay.',
   'netdev.erase': 'Erase',
+  'netdev.reading.accessPoint': 'Access point {name}',
+  'netdev.band': '{band} GHz',
+  'netdev.band.2.4': '2.4',
+  'netdev.band.5': '5',
+  'netdev.band.6': '6',
+  'netdev.signal.dbm': '{value} dBm',
+  'netdev.signal.percent': 'Signal {value}%',
+  'netdev.showMore': 'Show more ({count} left)',
+  'netdev.collection.waiting': 'Waiting for the first reading.',
+  'netdev.collection.read': 'Read {time}',
+  'netdev.collection.old': 'Out of date: last read {time}.',
+  'netdev.collection.failed': 'The attempt at {time} failed: {reason}',
+  'netdev.collection.failure.auth': 'the source rejected the credential.',
+  'netdev.collection.failure.refused':
+    'the source refused to list clients. Check that the role of the credential can view clients.',
+  'netdev.collection.failure.certificate': 'the certificate could not be verified.',
+  'netdev.collection.failure.rate-limited':
+    'the source is limiting requests. It will be tried again.',
+  'netdev.collection.failure.site': 'the site was not found or is not accessible.',
+  'netdev.collection.failure.unavailable': 'the source could not be read.',
+  'netdev.collection.partial': 'This reading is incomplete:',
+  'netdev.collection.gap.truncated': 'there are more clients than Homora reads at once.',
+  'netdev.collection.gap.page-failed': 'part of the list could not be read.',
+  'netdev.collection.gap.list-changed': 'the list changed while it was being read.',
+  'netdev.collection.gap.unreadable-items': 'some entries could not be understood.',
+  'netdev.collection.gap.presence-unknown':
+    'some entries do not say whether they are connected, so they are not counted.',
+  'netdev.collection.gap.access-points-unavailable':
+    'the access point list could not be read. One with no clients may be missing.',
+  'netdev.collection.gap.collection-disabled':
+    'client history is turned off in the source, so an empty list is not a zero.',
+  'netdev.collection.gap.collection-unknown':
+    'the source did not say whether it records clients, so an empty list is not a zero.',
+  'netdev.collection.gap.waiting-limit':
+    'only {limit} unlinked readings are kept. The counts include everyone, the lists do not.',
   'netdev.waiting': 'Seen by a source, not linked',
   'netdev.waitingHint':
     'Nothing here belongs to a device until you say so. Unlinked readings are dropped after 24 hours.',
@@ -102,7 +137,7 @@ export const en = {
   'netdev.turnOn': 'Turn on collection',
   'netdev.turnOnTitle': 'Collect individual devices from {name}?',
   'netdev.turnOnHint':
-    'Homora will keep addresses, MAC addresses and host names that this connection reports. History that is no longer current is dropped after 24 hours. You can turn it off and erase it at any time.',
+    'Homora will keep addresses, MAC addresses and host names that this connection reports and, for Wi-Fi clients, the access point, band and signal. It reads the client list about once a minute. History that is no longer current is dropped after 24 hours, except the latest reading of a linked device. You can turn it off and erase it at any time.',
   'netdev.turnOff': 'Turn off collection',
   'netdev.turnOffTitle': 'Stop collecting from {name}?',
   'netdev.turnOffHint': 'Devices, notes and services stay.',

@@ -66,6 +66,10 @@ never discovered or loaded dynamically at runtime.
 not grant network permissions: reads still use the injected transport and host destination policy.
 An inventory declares its `inventoryDomain` (`hosts` or `resources`) in its definition, so host
 workflows select the correct capability without checking an integration's identifier.
+The optional `prepareNetworkClients` hook returns `collectClients(config)`, a normalized reading of
+individual clients and access points with the gaps in its coverage (`NetworkClientsReading`). The
+host calls it only for a connection with individual collection turned on; see
+[ADR 0075](decisions/0075-network-client-collection.md).
 A built-in code registration may declare a `sessionAuth` profile. Declare the fixed login path,
 flat JSON body fields sourced from `secret`, `tokenId` or named public config, where the token
 comes from (`tokenFrom`: a JSON body path, or one named cookie, fixed or read from an optional

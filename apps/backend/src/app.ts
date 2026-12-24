@@ -75,7 +75,7 @@ export function createApp(
   options: {
     trustProxy?: boolean | string[];
     alertRestoreMode?: boolean;
-    /** Kinds of connection that report individual devices; none until a collector ships. */
+    /** Replaces which kinds of connection report individual devices; only tests set it. */
     collectsDevices?: (connectionType: string) => boolean;
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
@@ -239,7 +239,8 @@ export function createApp(
     ...shared,
     connections,
     events: runtime.events,
-    collectsDevices: options.collectsDevices,
+    collectsDevices: options.collectsDevices ?? connections.collectsNetworkClients,
+    readNetworkClients: connections.networkClients,
     restored: options.alertRestoreMode,
   });
   registerPagesModule(app, {

@@ -137,13 +137,14 @@ const emptyGroup = (): OmadaDeviceGroup => ({
   isolated: 0,
   unknown: 0,
 });
-const STATUS_KEYS = [
+export const STATUS_KEYS = [
   'disconnected',
   'connected',
   'pending',
   'heartbeatMissed',
   'isolated',
 ] as const;
+export type OmadaDeviceRow = { mac: string; type: string; status: unknown; name?: unknown };
 export const emptyDevices = (): OmadaDevices => ({
   ap: emptyGroup(),
   switch: emptyGroup(),
@@ -151,18 +152,21 @@ export const emptyDevices = (): OmadaDevices => ({
   other: 0,
 });
 
-/** Device MACs of one page, used only to detect duplicates, plus their type and raw status. */
+/**
+ * Device MACs of one page, used to detect duplicates, plus their type and raw status. The name is
+ * kept only by an individual collection, for its access points; a summary never returns it.
+ */
 export function parseDevicePage(
   body: unknown,
   page: number,
-): { totalRows: number; devices: { mac: string; type: string; status: unknown }[] } {
+): { totalRows: number; devices: OmadaDeviceRow[] } {
   const parsed = parsePage(body, page, DEVICE_PAGE_SIZE);
   const devices = parsed.rows.map((row) => {
     const device = record(row);
-    const { mac, type, status } = device;
+    const { mac, type, status, name } = device;
     if (typeof mac !== 'string' || mac.length === 0 || mac.length > 64) throw invalid();
     if (typeof type !== 'string' || type.length > 32) throw invalid();
-    return { mac: mac.toLowerCase(), type: type.toLowerCase(), status };
+    return { mac: mac.toLowerCase(), type: type.toLowerCase(), status, name };
   });
   return { totalRows: parsed.totalRows, devices };
 }

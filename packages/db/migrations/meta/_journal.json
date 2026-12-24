@@ -519,6 +519,13 @@
       "when": 1798133327675,
       "tag": "0073_minor_kat_farrell",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1798135418522,
+      "tag": "0074_curvy_vengeance",
+      "breakpoints": true
     }
   ]
 }

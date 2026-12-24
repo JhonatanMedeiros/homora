@@ -5,7 +5,7 @@ import type { EventBus } from '../../core/events.js';
 import { createPersonWriter } from '../../core/person-writer.js';
 import type { createAuth } from '../auth/index.js';
 import type { MonitorView } from '../monitoring/index.js';
-import { registerDevices, type Collects } from './devices/index.js';
+import { registerDevices, type Collects, type ReadNetworkClients } from './devices/index.js';
 import { registerDiagramRoutes } from './diagrams/index.js';
 import { registerEnergyRoutes } from './energy/index.js';
 import { registerIpamRoutes } from './network/index.js';
@@ -22,8 +22,10 @@ export type InventoryModuleDependencies = {
   audit: AuditLog;
   events: EventBus;
   connections: SuggestionConnections;
-  /** Which kinds of connection report individual devices; none does until a collector ships. */
+  /** Which kinds of connection report individual devices. */
   collectsDevices?: Collects;
+  /** Reads them; called only for a connection with consent. */
+  readNetworkClients?: ReadNetworkClients;
   /** The database came from a backup, so consent to collect is asked again. */
   restored?: boolean;
   monitorView: {
@@ -61,6 +63,7 @@ export function registerInventoryModule(app: FastifyInstance, deps: InventoryMod
     states,
     events: deps.events,
     collects: deps.collectsDevices ?? (() => false),
+    readClients: deps.readNetworkClients ?? (() => Promise.resolve(null)),
     restored: deps.restored ?? false,
   });
 }

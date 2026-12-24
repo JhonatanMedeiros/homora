@@ -4,7 +4,6 @@ export const en = {
   'network.controllers.hint':
     'Counts reported by an Omada connection. Clients are counted apart from access points, switches and gateways.',
   'network.controllers.empty': 'No Omada connection. The rest of this page works without one.',
-  'network.wifiLimit': 'Per access point clients, signal and band are not collected.',
   'network.speed': 'Last speed test',
   'network.speed.hint': 'Speed measured by a test, not the traffic on your connection now.',
   'network.speed.empty': 'No Speedtest Tracker connection.',

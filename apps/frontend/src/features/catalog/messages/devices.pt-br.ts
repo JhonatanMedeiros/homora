@@ -90,6 +90,41 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.eraseOneHint':
     'Apaga as leituras e desfaz o vínculo com as fontes. O dispositivo, as anotações e os serviços ficam.',
   'netdev.erase': 'Apagar',
+  'netdev.reading.accessPoint': 'Ponto de acesso {name}',
+  'netdev.band': '{band} GHz',
+  'netdev.band.2.4': '2,4',
+  'netdev.band.5': '5',
+  'netdev.band.6': '6',
+  'netdev.signal.dbm': '{value} dBm',
+  'netdev.signal.percent': 'Sinal {value}%',
+  'netdev.showMore': 'Mostrar mais (faltam {count})',
+  'netdev.collection.waiting': 'Aguardando a primeira leitura.',
+  'netdev.collection.read': 'Lido em {time}',
+  'netdev.collection.old': 'Dado vencido: última leitura em {time}.',
+  'netdev.collection.failed': 'A tentativa de {time} falhou: {reason}',
+  'netdev.collection.failure.auth': 'a origem recusou a credencial.',
+  'netdev.collection.failure.refused':
+    'a origem recusou listar os clientes. Confira se o papel da credencial pode ver clientes.',
+  'netdev.collection.failure.certificate': 'o certificado não pôde ser verificado.',
+  'netdev.collection.failure.rate-limited':
+    'a origem está limitando as requisições. Haverá nova tentativa.',
+  'netdev.collection.failure.site': 'o site não foi encontrado ou não está acessível.',
+  'netdev.collection.failure.unavailable': 'não foi possível ler a origem.',
+  'netdev.collection.partial': 'Esta leitura está incompleta:',
+  'netdev.collection.gap.truncated': 'há mais clientes do que o Homora lê de uma vez.',
+  'netdev.collection.gap.page-failed': 'parte da lista não pôde ser lida.',
+  'netdev.collection.gap.list-changed': 'a lista mudou durante a leitura.',
+  'netdev.collection.gap.unreadable-items': 'alguns itens não puderam ser interpretados.',
+  'netdev.collection.gap.presence-unknown':
+    'alguns itens não dizem se estão conectados e não são contados.',
+  'netdev.collection.gap.access-points-unavailable':
+    'a lista de pontos de acesso não pôde ser lida. Um sem clientes pode estar faltando.',
+  'netdev.collection.gap.collection-disabled':
+    'o histórico de clientes está desligado na origem, então uma lista vazia não é zero.',
+  'netdev.collection.gap.collection-unknown':
+    'a origem não informou se registra clientes, então uma lista vazia não é zero.',
+  'netdev.collection.gap.waiting-limit':
+    'só {limit} leituras sem vínculo são guardadas. As contagens incluem todos, as listas não.',
   'netdev.waiting': 'Visto por uma fonte, sem vínculo',
   'netdev.waitingHint':
     'Nada aqui pertence a um dispositivo até você dizer. Leituras sem vínculo são descartadas após 24 horas.',
@@ -106,7 +141,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.turnOn': 'Ligar coleta',
   'netdev.turnOnTitle': 'Coletar dispositivos individuais de {name}?',
   'netdev.turnOnHint':
-    'O Homora vai guardar os endereços, endereços MAC e nomes de host que esta conexão informar. O histórico que deixar de ser atual é descartado após 24 horas. Você pode desligar e apagar quando quiser.',
+    'O Homora vai guardar os endereços, endereços MAC e nomes de host que esta conexão informar e, para clientes Wi-Fi, o ponto de acesso, a banda e o sinal. A lista de clientes é lida cerca de uma vez por minuto. O histórico que deixar de ser atual é descartado após 24 horas, exceto a última leitura de um dispositivo vinculado. Você pode desligar e apagar quando quiser.',
   'netdev.turnOff': 'Desligar coleta',
   'netdev.turnOffTitle': 'Parar de coletar de {name}?',
   'netdev.turnOffHint': 'Dispositivos, anotações e serviços ficam.',

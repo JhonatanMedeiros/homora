@@ -5,7 +5,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.controllers.hint':
     'Contagens informadas por uma conexão Omada. Clientes são contados à parte de pontos de acesso, switches e gateways.',
   'network.controllers.empty': 'Nenhuma conexão Omada. O restante da página funciona sem ela.',
-  'network.wifiLimit': 'Clientes por ponto de acesso, sinal e banda não são coletados.',
   'network.speed': 'Último teste de velocidade',
   'network.speed.hint': 'Velocidade medida em um teste, não o tráfego da sua conexão agora.',
   'network.speed.empty': 'Nenhuma conexão com o Speedtest Tracker.',

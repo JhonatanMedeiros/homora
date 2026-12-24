@@ -1,4 +1,7 @@
 import type { IntegrationDefinition } from './integration-manifest.js';
+import type { NetworkClientsReading } from './network-clients.js';
+
+export type * from './network-clients.js';
 
 /** Implementations are built into Homora; the host supplies the restricted GET transport. */
 export interface IntegrationAdapter<Config, Data> {
@@ -72,6 +75,11 @@ export type IntegrationRegistration = IntegrationMetadata & {
   definition?: IntegrationDefinition;
   prepare?: (context: IntegrationContext) => () => Promise<unknown>;
   prepareInventory?: (context: IntegrationContext) => () => Promise<unknown>;
+  /**
+   * The individual clients of a network source, with a bounded number of reads. Declaring it says
+   * the connection type can collect; the host still asks only with that connection's consent.
+   */
+  prepareNetworkClients?: (context: IntegrationContext) => () => Promise<NetworkClientsReading>;
   /** Every monitored system, complete or not at all. Authenticated inventory suggestions only. */
   prepareSystems?: (context: IntegrationContext) => () => Promise<unknown>;
   /** Shape of the authenticated inventory capability, if the integration provides one. */
@@ -94,6 +102,7 @@ export function defineBackendIntegration(
     | 'prepareInventory'
     | 'prepareAddresses'
     | 'prepareSystems'
+    | 'prepareNetworkClients'
     | 'prepareWidgetQuery'
     | 'retryDelaySeconds'
     | 'sessionAuth'

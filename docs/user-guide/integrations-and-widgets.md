@@ -46,6 +46,8 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
 switches. Its Controller name must resolve from the Homora container and match the certificate (attach a private CA
 to the connection if needed), and client counts need client history enabled in the Controller.
+Optionally, and off by default, the same connection can list [individual clients and their access
+point](inventory.md#network-devices); that part has been tested with synthetic data only.
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report

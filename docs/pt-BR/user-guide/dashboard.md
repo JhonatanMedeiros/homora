@@ -108,8 +108,9 @@ separadamente, então a falha de uma não esconde as outras. Um teste de velocid
 sua conexão neste momento.
 
 **Dispositivos** lista os [dispositivos de rede](inventory.md#dispositivos-de-rede) que você cadastra, sem precisar de
-integração. **Topologia** abre o mapa de serviços existente e **Tráfego** informa que o tráfego atual não é medido.
-Clientes, sinal e banda por ponto de acesso não são coletados. A página não existe no Playground.
+integração. **Wi-Fi** mostra os [clientes por ponto de acesso](inventory.md#dispositivos-de-rede), com banda e sinal,
+para uma conexão Omada em que você ligou a coleta individual. **Topologia** abre o mapa de serviços existente e
+**Tráfego** informa que o tráfego atual não é medido. A página não existe no Playground.
 
 Dois widgets de página mostram as mesmas fontes em outros lugares: **Referências de conectividade**
 e **Clientes da rede** (exige uma conexão Omada).

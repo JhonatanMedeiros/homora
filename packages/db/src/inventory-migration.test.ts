@@ -133,12 +133,12 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
     DROP INDEX monitors_public_slug_unique;
     ALTER TABLE monitors DROP COLUMN public_slug;
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 6);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(5);
+  expect(upgraded.migrations.appliedNow).toBe(6);
   expect(
     db
       .prepare(
@@ -171,12 +171,12 @@ it('adds the network device tables to a filled inventory without changing its re
     INSERT INTO inventory_addresses(id,uid,network_id,subnet_id,address,address_key,asset_id,status,created_at,updated_at)
       VALUES(1,'a',1,1,'192.0.2.10','4:000000000000000000000000c000020a',1,'assigned',1,1);
     ${UNDO_DEVICES}
-    DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(upgraded.migrations.appliedNow).toBe(2);
   expect(db.prepare('SELECT name,notes,version FROM inventory_assets').all()).toEqual([
     { name: 'Office NAS', notes: 'Kept', version: 3 },
   ]);
@@ -190,6 +190,51 @@ it('adds the network device tables to a filled inventory without changing its re
     'inventory_device_sightings',
   ])
     expect(db.prepare(`SELECT count(*) AS n FROM ${table}`).get(), table).toEqual({ n: 0 });
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  upgraded.close();
+});
+
+it('adds the Wi-Fi columns to kept readings without changing them or the consent', () => {
+  const other = join(directory, 'collection.sqlite');
+  const first = createDatabase(other);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO integration_instances(id,type,name) VALUES(7,'omada','Controller');
+    INSERT INTO inventory_device_sources(connection_id,individual,generation,consented_at)
+      VALUES(7,1,3,100);
+    INSERT INTO inventory_device_sightings(id,connection_id,generation,external_id,mac,hostname,link_type,presence,first_seen_at,last_seen_at,valid_until)
+      VALUES(1,7,3,'00:00:5e:00:53:01','00:00:5e:00:53:01','phone','wifi',1,10,20,30);
+    ALTER TABLE inventory_device_sightings DROP COLUMN access_point_key;
+    ALTER TABLE inventory_device_sightings DROP COLUMN access_point_name;
+    ALTER TABLE inventory_device_sightings DROP COLUMN band;
+    ALTER TABLE inventory_device_sightings DROP COLUMN signal_dbm;
+    ALTER TABLE inventory_device_sightings DROP COLUMN signal_percent;
+    ALTER TABLE inventory_device_sources DROP COLUMN collection;
+    DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);
+  `);
+  first.close();
+  const upgraded = createDatabase(other);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(db.prepare('SELECT * FROM inventory_device_sources').all()).toEqual([
+    { connection_id: 7, individual: 1, generation: 3, consented_at: 100, collection: null },
+  ]);
+  expect(
+    db
+      .prepare(
+        'SELECT hostname,last_seen_at,access_point_key,access_point_name,band,signal_dbm,signal_percent FROM inventory_device_sightings',
+      )
+      .all(),
+  ).toEqual([
+    {
+      hostname: 'phone',
+      last_seen_at: 20,
+      access_point_key: null,
+      access_point_name: null,
+      band: null,
+      signal_dbm: null,
+      signal_percent: null,
+    },
+  ]);
   expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   upgraded.close();
 });

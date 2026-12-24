@@ -544,6 +544,11 @@ export const inventoryDeviceSources = sqliteTable('inventory_device_sources', {
   /** Raised when the connection changes, so earlier identities are not carried over. */
   generation: integer('generation').notNull().default(1),
   consentedAt: integer('consented_at'),
+  /**
+   * How the last collection went: times, coverage, access points and counts, never a client.
+   * JSON validated on read; cleared with consent, erasure and a change of the connection.
+   */
+  collection: text('collection'),
 });
 
 /**
@@ -573,6 +578,13 @@ export const inventoryDeviceSightings = sqliteTable(
       .default('unknown'),
     /** Whether the source saw it connected; a lease or a reservation says nothing about that. */
     presence: integer('presence', { mode: 'boolean' }).notNull(),
+    /** The source's own key and name of the access point a wireless client was on. */
+    accessPointKey: text('access_point_key'),
+    accessPointName: text('access_point_name'),
+    band: text('band', { enum: ['2.4', '5', '6'] }),
+    /** The latest signal of the interval; it moves on every reading and ends nothing. */
+    signalDbm: integer('signal_dbm'),
+    signalPercent: integer('signal_percent'),
     firstSeenAt: integer('first_seen_at').notNull(),
     lastSeenAt: integer('last_seen_at').notNull(),
     validUntil: integer('valid_until').notNull(),

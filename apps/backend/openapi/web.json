@@ -48698,6 +48698,44 @@
                           "presence": {
                             "type": "boolean"
                           },
+                          "accessPoint": {
+                            "type": ["string", "null"]
+                          },
+                          "band": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["5", "6", "2.4"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "signalDbm": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "signalPercent": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "firstSeenAt": {
                             "type": "integer",
                             "minimum": 0,
@@ -48740,6 +48778,10 @@
                           "hostname",
                           "linkType",
                           "presence",
+                          "accessPoint",
+                          "band",
+                          "signalDbm",
+                          "signalPercent",
                           "firstSeenAt",
                           "lastSeenAt",
                           "validUntil",
@@ -49418,6 +49460,164 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "collection": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "attemptedAt": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "failure": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "auth",
+                                          "refused",
+                                          "certificate",
+                                          "rate-limited",
+                                          "site",
+                                          "unavailable"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "reading": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "observedAt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "gaps": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "enum": [
+                                                "truncated",
+                                                "page-failed",
+                                                "list-changed",
+                                                "unreadable-items",
+                                                "presence-unknown",
+                                                "access-points-unavailable",
+                                                "collection-disabled",
+                                                "collection-unknown",
+                                                "waiting-limit"
+                                              ]
+                                            }
+                                          },
+                                          "connected": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "wired": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "wireless": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "unattributed": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "accessPoints": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "id": {
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "type": "string"
+                                                },
+                                                "state": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "connected",
+                                                    "disconnected",
+                                                    "pending",
+                                                    "heartbeat-missed",
+                                                    "isolated",
+                                                    "unknown"
+                                                  ]
+                                                },
+                                                "clients": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "5": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "6": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "2.4": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "unknown": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    }
+                                                  },
+                                                  "required": ["5", "6", "2.4", "unknown"],
+                                                  "additionalProperties": false
+                                                }
+                                              },
+                                              "required": ["id", "name", "state", "clients"],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "observedAt",
+                                          "gaps",
+                                          "connected",
+                                          "wired",
+                                          "wireless",
+                                          "unattributed",
+                                          "accessPoints"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "current": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["attemptedAt", "failure", "reading", "current"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -49426,7 +49626,8 @@
                           "provider",
                           "collects",
                           "individual",
-                          "records"
+                          "records",
+                          "collection"
                         ],
                         "additionalProperties": false
                       }
@@ -49491,6 +49692,44 @@
                           "presence": {
                             "type": "boolean"
                           },
+                          "accessPoint": {
+                            "type": ["string", "null"]
+                          },
+                          "band": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["5", "6", "2.4"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "signalDbm": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "signalPercent": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "firstSeenAt": {
                             "type": "integer",
                             "minimum": 0,
@@ -49533,6 +49772,10 @@
                           "hostname",
                           "linkType",
                           "presence",
+                          "accessPoint",
+                          "band",
+                          "signalDbm",
+                          "signalPercent",
                           "firstSeenAt",
                           "lastSeenAt",
                           "validUntil",
@@ -49634,6 +49877,369 @@
                     }
                   },
                   "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/network-wifi": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "connectionId": {
+                            "type": "number"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "collects": {
+                            "type": "boolean"
+                          },
+                          "individual": {
+                            "type": "boolean"
+                          },
+                          "records": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "collection": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "attemptedAt": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "failure": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "auth",
+                                          "refused",
+                                          "certificate",
+                                          "rate-limited",
+                                          "site",
+                                          "unavailable"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "reading": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "observedAt": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "gaps": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "enum": [
+                                                "truncated",
+                                                "page-failed",
+                                                "list-changed",
+                                                "unreadable-items",
+                                                "presence-unknown",
+                                                "access-points-unavailable",
+                                                "collection-disabled",
+                                                "collection-unknown",
+                                                "waiting-limit"
+                                              ]
+                                            }
+                                          },
+                                          "connected": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "wired": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "wireless": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "unattributed": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "accessPoints": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "id": {
+                                                  "type": "string"
+                                                },
+                                                "name": {
+                                                  "type": "string"
+                                                },
+                                                "state": {
+                                                  "type": "string",
+                                                  "enum": [
+                                                    "connected",
+                                                    "disconnected",
+                                                    "pending",
+                                                    "heartbeat-missed",
+                                                    "isolated",
+                                                    "unknown"
+                                                  ]
+                                                },
+                                                "clients": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "5": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "6": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "2.4": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    },
+                                                    "unknown": {
+                                                      "type": "integer",
+                                                      "minimum": 0,
+                                                      "maximum": 9007199254740991
+                                                    }
+                                                  },
+                                                  "required": ["5", "6", "2.4", "unknown"],
+                                                  "additionalProperties": false
+                                                }
+                                              },
+                                              "required": ["id", "name", "state", "clients"],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "observedAt",
+                                          "gaps",
+                                          "connected",
+                                          "wired",
+                                          "wireless",
+                                          "unattributed",
+                                          "accessPoints"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "current": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["attemptedAt", "failure", "reading", "current"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "clients": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "number"
+                                },
+                                "accessPointId": {
+                                  "type": ["string", "null"]
+                                },
+                                "hostname": {
+                                  "type": ["string", "null"]
+                                },
+                                "address": {
+                                  "type": ["string", "null"]
+                                },
+                                "mac": {
+                                  "type": ["string", "null"]
+                                },
+                                "band": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": ["5", "6", "2.4"]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "signalDbm": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "signalPercent": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "device": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "uid": {
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": ["uid", "name"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "accessPointId",
+                                "hostname",
+                                "address",
+                                "mac",
+                                "band",
+                                "signalDbm",
+                                "signalPercent",
+                                "device"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "connectionId",
+                          "name",
+                          "provider",
+                          "collects",
+                          "individual",
+                          "records",
+                          "collection",
+                          "clients"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["sources"],
                   "additionalProperties": false
                 }
               }

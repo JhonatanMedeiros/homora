@@ -23,6 +23,9 @@ type Vault = ReturnType<typeof createVault>;
 type Row = typeof integrationInstances.$inferSelect;
 const BACKOFF_MIN_MS = 60_000;
 const BACKOFF_MAX_MS = 900_000;
+/** Changes whenever what a connection points at or authenticates with changes. */
+const revisionOf = (row: Row) =>
+  JSON.stringify([row.type, row.publicConfig, row.secretRef, row.certificateRef]);
 
 export function createIntegrationConnections(
   db: Db,
@@ -164,12 +167,7 @@ export function createIntegrationConnections(
     if (!row) return null;
     const data = parseData(row);
     const keys = credentials(row);
-    const revision = JSON.stringify([
-      row.type,
-      row.publicConfig,
-      row.secretRef,
-      row.certificateRef,
-    ]);
+    const revision = revisionOf(row);
     return guarded(
       row,
       () => prepareAdapter(row.type, data, keys, false, row.id, revision)(),
@@ -191,8 +189,27 @@ export function createIntegrationConnections(
     onConnectionChanged(id);
   }
 
+  /** The session and backoff are shared with the other reads of the connection; no cache. */
+  async function networkClients(id: number) {
+    const row = await find(id);
+    const prepareRead = row && integrationRegistry.get(row.type)?.prepareNetworkClients;
+    if (!row || !prepareRead) return null;
+    // A paused connection is not asked, and the pause does not replace the reason it started.
+    if ((backoffs.get(row.id) ?? 0) > clock()) return null;
+    const revision = revisionOf(row);
+    const context = sessionContext(row.type, parseData(row), credentials(row), row.id, revision);
+    const reading = await guarded(row, () => prepareRead(context)());
+    const latest = await find(id);
+    if (!latest || revisionOf(latest) !== revision) throw new IntegrationInvalidatedError();
+    return reading;
+  }
+
   return {
     invalidateConnection,
+    networkClients,
+    /** Whether this version can collect individual clients from a kind of connection. */
+    collectsNetworkClients: (type: string) =>
+      integrationRegistry.get(type)?.prepareNetworkClients !== undefined,
     migrateLegacy,
     ...widgets,
     async listConnections() {
@@ -259,28 +276,14 @@ export function createIntegrationConnections(
       if (!row) return null;
       const data = parseData(row);
       const keys = credentials(row);
-      const revision = JSON.stringify([
-        row.type,
-        row.publicConfig,
-        row.secretRef,
-        row.certificateRef,
-      ]);
+      const revision = revisionOf(row);
       const query = integrationRegistry.prepareWidgetQuery(
         row.type,
         sessionContext(row.type, data, keys, row.id, revision),
       );
       const result = await guarded(row, () => query(operation, params));
       const latest = await find(id);
-      if (
-        !latest ||
-        JSON.stringify([
-          latest.type,
-          latest.publicConfig,
-          latest.secretRef,
-          latest.certificateRef,
-        ]) !== revision
-      )
-        throw new IntegrationInvalidatedError();
+      if (!latest || revisionOf(latest) !== revision) throw new IntegrationInvalidatedError();
       return result;
     },
     /**

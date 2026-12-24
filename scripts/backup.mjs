@@ -3,6 +3,21 @@ import { constants } from 'node:fs';
 import { access, chmod, copyFile, mkdir, open, readdir, rm, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
+/** A restored copy must be asked again before it collects individual devices. */
+function withdrawCollectionConsent(snapshot) {
+  const columns = new Set(
+    snapshot
+      .prepare("SELECT name FROM pragma_table_info('inventory_device_sources')")
+      .all()
+      .map((column) => column.name),
+  );
+  // Older databases have no such table, or no collection report to clear.
+  if (columns.size === 0) return;
+  snapshot.exec('UPDATE inventory_device_sources SET individual=0, consented_at=NULL');
+  if (columns.has('collection'))
+    snapshot.exec('UPDATE inventory_device_sources SET collection=NULL');
+}
+
 const [sourceArg, targetArg] = process.argv.slice(2);
 if (!sourceArg || !targetArg) {
   console.error('Usage: node scripts/backup.mjs <source-db> <target-file>');
@@ -39,15 +54,7 @@ if (!sourceArg || !targetArg) {
             "INSERT OR IGNORE INTO app_settings(key,value) VALUES('alert_backup_created_at',?)",
           )
           .run(String(Date.now()));
-      // A restored copy must be asked again before it collects individual devices.
-      if (
-        snapshot
-          .prepare(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='inventory_device_sources'",
-          )
-          .get()
-      )
-        snapshot.exec('UPDATE inventory_device_sources SET individual=0, consented_at=NULL');
+      withdrawCollectionConsent(snapshot);
     } finally {
       snapshot.close();
     }

@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import { ConfirmDialog } from '../confirm-dialog';
 import { Section } from '../section';
 import { useInventoryAction } from '../use-inventory';
+import { CollectionStatus } from './collection-status';
 
 function useSourceChange(source: DeviceSource) {
   return useInventoryAction((body: { individual: boolean; erase: boolean }) =>
@@ -17,7 +18,7 @@ function useSourceChange(source: DeviceSource) {
   );
 }
 
-function Consent({ source }: { source: DeviceSource }) {
+export function Consent({ source }: { source: DeviceSource }) {
   const change = useSourceChange(source);
   const [erase, setErase] = useState(false);
   const id = useId();
@@ -89,6 +90,9 @@ export function SourcesPanel({ sources }: { sources: readonly DeviceSource[] }) 
                     t('netdev.records', { count: source.records }),
                   ].join(' · ')}
                 </p>
+                {source.individual && source.collects ? (
+                  <CollectionStatus collection={source.collection} />
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Consent source={source} />

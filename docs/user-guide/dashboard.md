@@ -115,8 +115,9 @@ last test result with the time it ran. Each source is read on its own, so one th
 hide the others. A speed test is not the traffic on your connection at this moment.
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
-**Topology** opens the existing service map and **Traffic** says that current traffic is not measured. Per access point
-clients, signal and band are not collected. The page does not exist in the Playground.
+**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada connection
+where you turned individual collection on. **Topology** opens the existing service map and **Traffic** says that current
+traffic is not measured. The page does not exist in the Playground.
 
 Two page widgets show the same sources elsewhere: **Connectivity references** and **Network
 clients** (needs an Omada connection).

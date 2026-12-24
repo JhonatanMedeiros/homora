@@ -288,3 +288,27 @@ test('a copy never keeps consent to collect individual devices', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('a copy drops what the last collection found along with the consent', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-report-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec(`CREATE TABLE inventory_device_sources (
+        connection_id INTEGER PRIMARY KEY, individual INTEGER NOT NULL, consented_at INTEGER,
+        collection TEXT);
+      INSERT INTO inventory_device_sources VALUES (1, 1, 100, '{}');`);
+    db.close();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    const copy = new DatabaseSync(target, { readOnly: true });
+    const row = copy.prepare('SELECT individual, collection FROM inventory_device_sources').get();
+    copy.close();
+    assert.deepEqual({ ...row }, { individual: 0, collection: null });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

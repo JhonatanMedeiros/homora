@@ -1,6 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { networkDeviceRoutes as devices, networkSourceRoutes as sources } from '@homora/contracts';
+import {
+  networkDeviceRoutes as devices,
+  networkSourceRoutes as sources,
+  networkWifiRoutes as wifi,
+} from '@homora/contracts';
 import { registerRoute } from '../../../core/http/index.js';
 import type { PersonWriter } from '../../../core/person-writer.js';
 import { answer } from '../errors.js';
@@ -15,6 +19,7 @@ import {
   updateDevice,
 } from './device-writes.js';
 import { linkSighting, unlinkSighting } from './sightings.js';
+import { listWifi } from './wifi-views.js';
 
 const BODY = { bodyLimit: 100_000 };
 
@@ -23,11 +28,13 @@ export type DeviceRouteDependencies = {
   writer: PersonWriter;
   states: MonitorStates;
   collects: Collects;
+  /** Collection was just turned on for this connection. */
+  onConsent: (connectionId: number) => void;
 };
 
 export function registerDeviceRoutes(
   app: FastifyInstance,
-  { db, writer, states, collects }: DeviceRouteDependencies,
+  { db, writer, states, collects, onConsent }: DeviceRouteDependencies,
 ) {
   /** The audit names the record or connection, never an address or a hardware identifier. */
   const write = async <T>(
@@ -121,6 +128,7 @@ export function registerDeviceRoutes(
       ),
     );
   registerRoute(app, sources.list, () => listDeviceSources(db, collects));
+  registerRoute(app, wifi.list, () => listWifi(db, collects));
   registerRoute(app, sources.set, ({ params, body, request, reply }) =>
     write(
       request,
@@ -128,6 +136,7 @@ export function registerDeviceRoutes(
       () => params.id,
       () => {
         setDeviceSource(db, collects, Number(params.id), body);
+        if (body.individual) onConsent(Number(params.id));
         return ok;
       },
     ),

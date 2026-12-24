@@ -4,11 +4,15 @@
  */
 import { z } from 'zod';
 import {
+  ACCESS_POINT_STATES,
+  DEVICE_BANDS,
   DEVICE_CONFLICTS,
   DEVICE_LIMITS,
   DEVICE_LINK_TYPES,
   DEVICE_STATES,
   INVENTORY_LIMITS,
+  NETWORK_READ_FAILURES,
+  NETWORK_READING_GAPS,
   normalizeMac,
   normalizeTag,
   TAGS_MAX_PER_SERVICE,
@@ -110,6 +114,11 @@ export const sightingSchema = z.object({
   hostname: z.string().nullable(),
   linkType,
   presence: z.boolean(),
+  /** The access point's name as the source gave it, or its hardware address. */
+  accessPoint: z.string().nullable(),
+  band: z.enum(DEVICE_BANDS).nullable(),
+  signalDbm: z.number().int().nullable(),
+  signalPercent: z.number().int().nullable(),
   firstSeenAt: timestamp,
   lastSeenAt: timestamp,
   validUntil: timestamp,
@@ -152,6 +161,37 @@ export const networkDevicePageSchema = z.object({
 });
 export type NetworkDevicePage = z.output<typeof networkDevicePageSchema>;
 
+/** What one collection found: access points and counts, never a client. */
+export const networkReadingSchema = z.object({
+  observedAt: timestamp,
+  /** Why it does not cover every client; empty means complete. */
+  gaps: z.array(z.enum(NETWORK_READING_GAPS)),
+  connected: count,
+  wired: count,
+  wireless: count,
+  /** Wireless clients the source did not place on an access point. */
+  unattributed: count,
+  accessPoints: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      state: z.enum(ACCESS_POINT_STATES),
+      clients: z.object({ '2.4': count, '5': count, '6': count, unknown: count }),
+    }),
+  ),
+});
+export type NetworkReading = z.output<typeof networkReadingSchema>;
+
+export const deviceCollectionSchema = z.object({
+  attemptedAt: timestamp,
+  /** Why the last attempt gave nothing; the reading below is then an older one. */
+  failure: z.enum(NETWORK_READ_FAILURES).nullable(),
+  reading: networkReadingSchema.nullable(),
+  /** Whether the reading is still inside its validity. */
+  current: z.boolean(),
+});
+export type DeviceCollection = z.output<typeof deviceCollectionSchema>;
+
 export const deviceSourceSchema = sourceRef.extend({
   provider: z.string(),
   /** Whether this version of Homora can collect individual devices from this kind of connection. */
@@ -159,6 +199,8 @@ export const deviceSourceSchema = sourceRef.extend({
   individual: z.boolean(),
   /** Sightings held now, linked or not. */
   records: count,
+  /** Null while collection is off, and until the first attempt after it is turned on. */
+  collection: deviceCollectionSchema.nullable(),
 });
 export type DeviceSource = z.output<typeof deviceSourceSchema>;
 
@@ -266,5 +308,32 @@ export const networkSourceRoutes = {
       erase: z.boolean().default(false),
     }),
     response: okResponse,
+  }),
+};
+
+/** A wireless client of a source's last reading, for the Wi-Fi view. */
+export const wifiClientSchema = z.object({
+  id: z.number(),
+  accessPointId: z.string().nullable(),
+  hostname: z.string().nullable(),
+  address: z.string().nullable(),
+  mac: z.string().nullable(),
+  band: z.enum(DEVICE_BANDS).nullable(),
+  signalDbm: z.number().int().nullable(),
+  signalPercent: z.number().int().nullable(),
+  /** The record a person linked it to. */
+  device: inventoryRef.nullable(),
+});
+export type WifiClient = z.output<typeof wifiClientSchema>;
+
+export const wifiSourceSchema = deviceSourceSchema.extend({ clients: z.array(wifiClientSchema) });
+export type WifiSource = z.output<typeof wifiSourceSchema>;
+
+export const networkWifiRoutes = {
+  list: defineRoute({
+    method: 'GET',
+    path: '/api/inventory/network-wifi',
+    access: 'session',
+    response: z.object({ sources: z.array(wifiSourceSchema) }),
   }),
 };

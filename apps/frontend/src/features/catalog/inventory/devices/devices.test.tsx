@@ -36,6 +36,10 @@ const reading = {
   hostname: 'box',
   linkType: 'wifi',
   presence: true,
+  accessPoint: 'Synthetic AP',
+  band: '5',
+  signalDbm: -61,
+  signalPercent: 74,
   firstSeenAt: seenAt,
   lastSeenAt: seenAt,
   validUntil: seenAt + 60_000,
@@ -207,4 +211,21 @@ it('returns to the list after removing, though the device is read again meanwhil
   const confirm = await screen.findByRole('dialog');
   fireEvent.click(within(confirm).getByRole('button', { name: 'Remove device' }));
   expect(await screen.findByRole('button', { name: 'Add device' })).toBeTruthy();
+});
+
+it('shows unlinked readings a screenful at a time, with access point, band and signal', async () => {
+  serve({
+    unlinked: Array.from({ length: 25 }, (_, index) => ({
+      ...reading,
+      id: index + 1,
+      hostname: `client-${index + 1}`,
+      status: 'current' as const,
+    })),
+  });
+  show();
+  await screen.findByText('client-20');
+  expect(screen.queryByText('client-21')).toBeNull();
+  expect(screen.getAllByText(/Access point Synthetic AP · 5 GHz · -61 dBm/).length).toBe(20);
+  fireEvent.click(screen.getByRole('button', { name: 'Show more (5 left)' }));
+  expect(screen.getByText('client-25')).toBeTruthy();
 });

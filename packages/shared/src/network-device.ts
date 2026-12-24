@@ -17,6 +17,46 @@ export const DEVICE_CONFLICTS = [
 ] as const;
 export type DeviceConflict = (typeof DEVICE_CONFLICTS)[number];
 
+/** Radio band of a wireless client or an access point reading, in GHz. */
+export const DEVICE_BANDS = ['2.4', '5', '6'] as const;
+export type DeviceBand = (typeof DEVICE_BANDS)[number];
+
+export const ACCESS_POINT_STATES = [
+  'connected',
+  'disconnected',
+  'pending',
+  'heartbeat-missed',
+  'isolated',
+  'unknown',
+] as const;
+export type AccessPointState = (typeof ACCESS_POINT_STATES)[number];
+
+/** Why the last reading of a source does not cover every client. */
+export const NETWORK_READING_GAPS = [
+  'truncated',
+  'page-failed',
+  'list-changed',
+  'unreadable-items',
+  'presence-unknown',
+  'access-points-unavailable',
+  'collection-disabled',
+  'collection-unknown',
+  /** More unlinked readings than are kept: some clients are counted but not listed. */
+  'waiting-limit',
+] as const;
+export type NetworkReadingGap = (typeof NETWORK_READING_GAPS)[number];
+
+/** Why the last attempt to read a source's clients gave nothing. */
+export const NETWORK_READ_FAILURES = [
+  'auth',
+  'refused',
+  'certificate',
+  'rate-limited',
+  'site',
+  'unavailable',
+] as const;
+export type NetworkReadFailure = (typeof NETWORK_READ_FAILURES)[number];
+
 export const DEVICE_LIMITS = {
   macs: 8,
   /** Items one collection from a source may carry. */
@@ -26,6 +66,8 @@ export const DEVICE_LIMITS = {
   /** Identifiable history that is no longer current is dropped after this long. */
   historyMs: 24 * 60 * 60 * 1000,
   pageSize: 25,
+  /** How often a consented source is read; a reading stays current for twice this long. */
+  collectionSeconds: 60,
 } as const;
 
 /** Lower-case, colon-separated, or null when the text is not a 48-bit hardware address. */

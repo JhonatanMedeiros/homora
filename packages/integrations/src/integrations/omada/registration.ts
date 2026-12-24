@@ -8,6 +8,17 @@ import { omadaDefinition } from './definition.js';
 import { OmadaError, createOmadaAdapter } from './backend.js';
 
 export function createOmadaRegistration(inputError: InputErrorFactory) {
+  const configured = (context: IntegrationContext) => {
+    const adapter = createOmadaAdapter(transportFrom(context), inputError);
+    const config = adapter.validate({
+      url: String(context.publicConfig.url ?? ''),
+      omadacId: String(context.publicConfig.omadacId ?? ''),
+      siteId: String(context.publicConfig.siteId ?? ''),
+      tokenId: context.credentials.tokenId ?? '',
+      secret: context.credentials.secret ?? '',
+    });
+    return { adapter, config };
+  };
   return defineBackendIntegration(omadaDefinition, {
     /**
      * OAuth client-credentials exchange (Omada Open API). The wire values are fixed here: the
@@ -36,15 +47,12 @@ export function createOmadaRegistration(inputError: InputErrorFactory) {
       return error.kind === 'rate-limited' ? (error.retryAfterSeconds ?? 60) : null;
     },
     prepare(context: IntegrationContext) {
-      const adapter = createOmadaAdapter(transportFrom(context), inputError);
-      const config = adapter.validate({
-        url: String(context.publicConfig.url ?? ''),
-        omadacId: String(context.publicConfig.omadacId ?? ''),
-        siteId: String(context.publicConfig.siteId ?? ''),
-        tokenId: context.credentials.tokenId ?? '',
-        secret: context.credentials.secret ?? '',
-      });
+      const { adapter, config } = configured(context);
       return () => adapter.collect(config);
+    },
+    prepareNetworkClients(context: IntegrationContext) {
+      const { adapter, config } = configured(context);
+      return () => adapter.collectClients(config);
     },
   });
 }

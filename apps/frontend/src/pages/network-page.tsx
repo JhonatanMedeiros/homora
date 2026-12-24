@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
-import { DevicesView } from '@/features/catalog/inventory/index';
+import { DevicesView, WifiView } from '@/features/catalog/inventory/index';
 import { NetworkSources } from '@/features/integrations/network/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
@@ -25,8 +25,8 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
   if (section === 'wifi')
     return (
       <>
-        <p className="text-sm text-muted-foreground">{t('network.wifiLimit')}</p>
         <NetworkSources kind="controller" />
+        <WifiView />
       </>
     );
   if (section === 'events') return <NetworkIncidents days={30} />;

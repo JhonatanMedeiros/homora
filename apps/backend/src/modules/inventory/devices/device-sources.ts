@@ -10,6 +10,7 @@ import {
 } from '@homora/db';
 import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
+import { collectionView } from './collection-report.js';
 import { purgeSightings } from './sightings.js';
 import { readSightings, sightingView } from './sighting-status.js';
 
@@ -55,6 +56,7 @@ export function listDeviceSources(db: DatabaseSync, collects: Collects, now = Da
           collects: able,
           individual: policy?.individual ?? false,
           records: held,
+          collection: policy?.individual ? collectionView(policy.collection, now) : null,
         },
       ];
     });
@@ -83,7 +85,12 @@ export function setDeviceSource(
     // Turning collection off and erasing always work; turning it on needs something to collect.
     if (input.individual && !collects(connection.type))
       throw new InventoryError('inventory-invalid');
-    const values = { individual: input.individual, consentedAt: input.individual ? now : null };
+    const values = {
+      individual: input.individual,
+      consentedAt: input.individual ? now : null,
+      // What the last collection found goes with the consent and with an erasure.
+      ...(input.individual && !input.erase ? {} : { collection: null }),
+    };
     store
       .insert(sources)
       .values({ connectionId, ...values })
@@ -97,12 +104,20 @@ export function setDeviceSource(
 export function resetDeviceSource(db: DatabaseSync, connectionId: number) {
   syncDatabase(db)
     .update(sources)
-    .set({ individual: false, consentedAt: null, generation: sql`${sources.generation} + 1` })
+    .set({
+      individual: false,
+      consentedAt: null,
+      collection: null,
+      generation: sql`${sources.generation} + 1`,
+    })
     .where(eq(sources.connectionId, connectionId))
     .run();
 }
 
 /** A restored database never resumes collecting on the strength of an old answer. */
 export function withdrawAllConsent(db: DatabaseSync) {
-  syncDatabase(db).update(sources).set({ individual: false, consentedAt: null }).run();
+  syncDatabase(db)
+    .update(sources)
+    .set({ individual: false, consentedAt: null, collection: null })
+    .run();
 }

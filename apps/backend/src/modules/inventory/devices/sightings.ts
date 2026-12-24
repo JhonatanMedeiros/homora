@@ -14,6 +14,7 @@ import {
   syncDatabase,
 } from '@homora/db';
 import {
+  DEVICE_BANDS,
   DEVICE_LIMITS,
   DEVICE_LINK_TYPES,
   formatIp,
@@ -38,6 +39,11 @@ const sighting = z.strictObject({
   hostname: z.string().max(253).nullable().default(null),
   linkType: z.enum(DEVICE_LINK_TYPES).default('unknown'),
   presence: z.boolean(),
+  accessPointKey: z.string().min(1).max(64).nullable().default(null),
+  accessPointName: z.string().max(128).nullable().default(null),
+  band: z.enum(DEVICE_BANDS).nullable().default(null),
+  signalDbm: z.number().int().min(-127).max(0).nullable().default(null),
+  signalPercent: z.number().int().min(0).max(100).nullable().default(null),
 });
 const batchSchema = z.strictObject({
   connectionId: z.number().int().positive(),
@@ -84,6 +90,9 @@ function facts(db: DatabaseSync, reading: Reading) {
     hostname: reading.hostname?.replaceAll(/\p{Cc}/gu, '').trim() || null,
     linkType: reading.linkType,
     presence: reading.presence,
+    accessPointKey: reading.accessPointKey,
+    accessPointName: reading.accessPointName?.replaceAll(/\p{Cc}/gu, '').trim() || null,
+    band: reading.band,
   };
 }
 type Facts = ReturnType<typeof facts>;
@@ -123,6 +132,7 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
         )
         .get()?.n ?? 0;
     let stored = 0;
+    let skipped = 0;
     for (const reading of batch.sightings) {
       let held = store
         .select()
@@ -145,21 +155,27 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
       // Repeated or late batches confirm nothing.
       if (held && observedAt <= held.lastSeenAt) continue;
       const next = facts(db, reading);
+      // Signal moves on every reading: the interval keeps the latest one and is not split by it.
+      const signal = { signalDbm: reading.signalDbm, signalPercent: reading.signalPercent };
       const validUntil = observedAt + 2 * batch.intervalSeconds * 1000;
       if (held && unchanged(held, next)) {
         store
           .update(sightings)
-          .set({ lastSeenAt: observedAt, validUntil })
+          .set({ ...signal, lastSeenAt: observedAt, validUntil })
           .where(eq(sightings.id, held.id))
           .run();
       } else {
-        if (!held && waiting >= DEVICE_LIMITS.unlinked) continue;
+        if (!held && waiting >= DEVICE_LIMITS.unlinked) {
+          skipped += 1;
+          continue;
+        }
         if (held) end(held);
         else waiting += 1;
         store
           .insert(sightings)
           .values({
             ...next,
+            ...signal,
             connectionId,
             generation,
             externalId: reading.externalId,
@@ -172,7 +188,7 @@ export function recordSightings(db: DatabaseSync, input: SightingBatch, now = Da
       }
       stored += 1;
     }
-    return { status: 'stored', stored } as const;
+    return { status: 'stored', stored, skipped } as const;
   });
 }
 

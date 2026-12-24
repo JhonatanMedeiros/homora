@@ -36,25 +36,30 @@ export const queryKeyOf = <C extends RouteContract>(contract: C, where?: Where<C
   where?.query ?? null,
 ];
 
-export type ApiQueryOptions = {
+export type ApiQueryOptions<Data = unknown> = {
   enabled?: boolean;
-  /** Polls while the page is visible; a hidden tab waits and reads again when it comes back. */
-  refetchInterval?: number | false;
+  /**
+   * Polls while the page is visible; a hidden tab waits and reads again when it comes back. A
+   * function picks the pace from the last answer.
+   */
+  refetchInterval?: number | false | ((data: Data | undefined) => number);
 };
 
 /** Reads a GET route through the cache. */
 export function useApiQuery<C extends Read>(
   contract: C,
   where?: Where<C>,
-  options: ApiQueryOptions = {},
+  options: ApiQueryOptions<ResponseOf<C>> = {},
 ) {
-  const polled = typeof options.refetchInterval === 'number';
+  const { refetchInterval: interval } = options;
+  const polled = interval !== undefined && interval !== false;
   return useQuery<ResponseOf<C>>(
     {
       queryKey: queryKeyOf(contract, where),
       queryFn: ({ signal }) => api.request(contract, { ...where, signal } as RequestArgs<C>),
       enabled: options.enabled,
-      refetchInterval: options.refetchInterval,
+      refetchInterval:
+        typeof interval === 'function' ? (query) => interval(query.state.data) : interval,
       refetchOnWindowFocus: polled,
     },
     queryClient,
