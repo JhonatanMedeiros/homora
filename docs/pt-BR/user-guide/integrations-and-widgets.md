@@ -66,7 +66,7 @@ Para preparar o roteador (passos seus, como administrador; a matriz de versões 
      -addext 'subjectAltName=DNS:router.lan' -keyout uhttpd.key -out uhttpd.crt
    ```
 
-5. No Homora, adicione uma conexão **OpenWrt** com o endereço HTTPS sem caminho, o usuário e a senha, anexe `uhttpd.crt` (ou a sua CA) em _Avançado_ e permita a rede privada.
+5. No Homora, adicione uma conexão **OpenWrt** com o endereço HTTPS sem caminho, o usuário e a senha, anexe `uhttpd.crt` (ou a sua CA) em _Avançado_ e permita a rede privada. Com um certificado anexado, essa conexão confia somente nele, não nas autoridades públicas: anexe a raiz da sua CA, e nada se uma autoridade pública emitiu o certificado do roteador. Quando nada pode ser lido, o Homora diz se a lista de acesso recusou as leituras ou se o roteador não as tem (confira `rpcd-mod-iwinfo` e `rpcd-mod-luci`).
 
 Para retirar o acesso, apague o login ou troque a senha e rode `/etc/init.d/rpcd restart`; sem o reinício, o Homora para em até cinco minutos.
 

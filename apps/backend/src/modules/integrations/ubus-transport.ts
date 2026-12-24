@@ -36,8 +36,6 @@ const DEVICE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$/;
  * without this a removed or changed login would keep reading for as long as Homora kept asking.
  */
 export const UBUS_SESSION_MAX_MS = 300_000;
-/** A session younger than this was not lost by expiry or a restart: a refusal is the access list. */
-const RETRY_AGE_MS = 10_000;
 /** JSON-RPC errors of the router's web server. */
 const ACCESS_DENIED = -32002;
 const SESSION_NOT_FOUND = -32001;
@@ -117,8 +115,10 @@ export function createUbusTransport(
   profile: NonNullable<IntegrationRegistration['ubusSession']>,
   clock: () => number = Date.now,
 ): UbusTransport {
-  let session: { id: string; issued: number; expires: number } | undefined;
+  let session: { id: string; expires: number } | undefined;
   let pending: Promise<string> | undefined;
+  /** Calls a second session refused too, and until when that is taken as the access list. */
+  const refused = new Map<string, number>();
   let sequence = 0;
   const origin = new URL(data.url).origin;
   const policy = { origins: [origin], allowPrivate: data.allowPrivate };
@@ -130,6 +130,8 @@ export function createUbusTransport(
       // Every body carries the session or the password: never over plain HTTP.
       sensitiveBody: true,
       ca: credentials.ca,
+      // A public certificate for the router's name must not get the password.
+      exclusiveCa: true,
       maxBodyBytes,
     });
     if (response.status !== 200) throw new Error(`HTTP response ${response.status}.`);
@@ -161,8 +163,7 @@ export function createUbusTransport(
     )
       throw invalid();
     const lifetime = Math.min(expires * 1000, UBUS_SESSION_MAX_MS);
-    const issued = clock();
-    session = { id, issued, expires: issued + lifetime - Math.min(5000, lifetime * 0.1) };
+    session = { id, expires: clock() + lifetime - Math.min(5000, lifetime * 0.1) };
     return id;
   }
 
@@ -181,13 +182,21 @@ export function createUbusTransport(
       const id = await sessionId();
       return { id, reply: await send([id, object, method, args], maxBodyBytes) };
     };
+    const name = `${object} ${method}`;
     const first = await attempt();
     let { reply } = first;
     if ('error' in reply && (reply.error === ACCESS_DENIED || reply.error === SESSION_NOT_FOUND)) {
-      // The router answers the same for a lost session and a refused call: sign in once to tell.
-      if (session?.id === first.id && clock() - session.issued >= RETRY_AGE_MS) session = undefined;
-      if (session?.id !== first.id) ({ reply } = await attempt());
+      // The router answers the same for a lost session and a refused call: sign in again to tell,
+      // unless a second session already refused this call.
+      const known = reply.error === ACCESS_DENIED && (refused.get(name) ?? 0) > clock();
+      if (!known && session?.id === first.id) session = undefined;
+      if (session?.id !== first.id) {
+        ({ reply } = await attempt());
+        if ('error' in reply && reply.error === ACCESS_DENIED)
+          refused.set(name, clock() + UBUS_SESSION_MAX_MS);
+      }
     }
+    if (!('error' in reply)) refused.delete(name);
     return resultOf(reply);
   };
 }

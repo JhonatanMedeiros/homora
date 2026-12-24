@@ -29,7 +29,13 @@ import { openWrtDefinition } from './definition.js';
 
 export type OpenWrtConfig = { url: string; username: string; secret: string };
 
-export type OpenWrtErrorKind = 'auth' | 'certificate' | 'rate-limited' | 'refused' | 'unavailable';
+export type OpenWrtErrorKind =
+  | 'auth'
+  | 'certificate'
+  | 'rate-limited'
+  | 'refused'
+  | 'unsupported'
+  | 'unavailable';
 /** Fixed messages only: the router's text and transport errors never reach them. */
 const MESSAGES: Record<OpenWrtErrorKind, string> = {
   auth: 'OpenWrt rejected the login.',
@@ -37,6 +43,8 @@ const MESSAGES: Record<OpenWrtErrorKind, string> = {
     'The OpenWrt certificate could not be verified. Attach it or its CA to the connection and use a name listed in it.',
   'rate-limited': 'OpenWrt is limiting requests; try again later.',
   refused: 'The OpenWrt access list refused every read. Check the login and its ACL file.',
+  unsupported:
+    'The OpenWrt router does not have these reads. Check that rpcd-mod-iwinfo and rpcd-mod-luci are installed.',
   unavailable: 'Could not query OpenWrt.',
 };
 export class OpenWrtError extends Error {
@@ -73,11 +81,11 @@ const nameOf = (call: UbusReadCall) => `${call.object} ${call.method}`;
 /** A read that gave nothing usable, with why, without failing the reads around it. */
 type Read<T> = { value: T } | { value: null; reason: 'denied' | 'absent' | 'failed' };
 
-/** Nothing usable: a refusal is told apart from a router that answered with nonsense. */
+/** Nothing usable: nonsense first, then a refusal; only then is it what the router lacks. */
 function nothing(reads: Read<unknown>[]): OpenWrtError {
-  return new OpenWrtError(
-    reads.some((item) => 'reason' in item && item.reason === 'failed') ? 'unavailable' : 'refused',
-  );
+  const reasons = new Set(reads.map((item) => ('reason' in item ? item.reason : null)));
+  if (reasons.has('failed')) return new OpenWrtError('unavailable');
+  return new OpenWrtError(reasons.has('denied') ? 'refused' : 'unsupported');
 }
 
 function leasesByMac(leases: readonly OpenWrtLease[]) {
@@ -211,8 +219,10 @@ export function createOpenWrtAdapter(
    */
   async function wifi(gaps: Set<NetworkReadingGap>) {
     const devices = await read({ object: 'iwinfo', method: 'devices' }, parseWirelessDevices);
-    if (devices.value === null) return { observed: null, read: devices };
+    if (devices.value === null) return { observed: null, reads: [devices] };
     const { names, unreadable } = devices.value;
+    /** Why radios gave nothing, for when none of them gave anything. */
+    const reads: Read<unknown>[] = unreadable > 0 ? [{ value: null, reason: 'failed' }] : [];
     if (unreadable > 0) gaps.add('unreadable-items');
     if (names.length > MAX_WIRELESS) gaps.add('truncated');
     const points: NonNullable<NetworkClientsReading['accessPoints']> = [];
@@ -227,6 +237,7 @@ export function createOpenWrtAdapter(
         gaps.add('access-points-unavailable');
         gaps.add('page-failed');
         failed += 1;
+        reads.push(info);
         continue;
       }
       if (!info.value.accessPoint) continue;
@@ -238,6 +249,7 @@ export function createOpenWrtAdapter(
       if (list.value === null) {
         gaps.add('page-failed');
         failed += 1;
+        reads.push(list);
         continue;
       }
       readable += 1;
@@ -255,7 +267,7 @@ export function createOpenWrtAdapter(
     }
     return {
       observed: (failed > 0 || unreadable > 0) && readable === 0 ? null : { points, stations },
-      read: devices,
+      reads,
     };
   }
 
@@ -265,7 +277,7 @@ export function createOpenWrtAdapter(
     const gaps = new Set<NetworkReadingGap>();
     const radio = await wifi(gaps);
     const leases = await read({ object: 'luci-rpc', method: 'getDHCPLeases' }, parseLeases);
-    if (radio.observed === null && leases.value === null) throw nothing([radio.read, leases]);
+    if (radio.observed === null && leases.value === null) throw nothing([...radio.reads, leases]);
     if (radio.observed === null) gaps.add('access-points-unavailable');
     if (leases.value === null) gaps.add('leases-unavailable');
     const named = leasesByMac(leases.value ?? []);

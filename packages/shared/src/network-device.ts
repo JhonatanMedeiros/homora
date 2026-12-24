@@ -52,6 +52,7 @@ export type NetworkReadingGap = (typeof NETWORK_READING_GAPS)[number];
 export const NETWORK_READ_FAILURES = [
   'auth',
   'refused',
+  'unsupported',
   'certificate',
   'rate-limited',
   'site',

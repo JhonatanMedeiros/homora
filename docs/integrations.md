@@ -862,7 +862,8 @@ Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-t
   "listed, not seen connected". These reads cannot tell which wired devices are connected, so the
   wired count is unknown, never zero.
 - A call that is refused or missing shows as `—` and is named in the summary. Without
-  `rpcd-mod-luci` the clients have no names or addresses.
+  `rpcd-mod-luci` the clients have no names or addresses. When nothing can be read, Homora says
+  whether the access list refused the reads or the router does not have them.
 - Limits: 16 wireless interfaces, 1,024 stations, 2,000 leases per family, 64 logical interfaces and
   1 MB per answer. Passing a limit shows as an incomplete reading or an unread section.
 
@@ -924,6 +925,8 @@ These steps are done by you, as administrator. Homora only uses the result.
 5. In Homora, add an **OpenWrt** connection with the HTTPS address without a path, the username and
    the password, attach `uhttpd.crt` (or your CA) under _Advanced_ and allow the private network.
    The name must resolve from the Homora backend (see `compose.extra-hosts.yml`).
+   With a certificate attached, this connection trusts it alone, not the public authorities: attach
+   your CA's root, and nothing if a public authority issued the router's certificate.
 
 **Removing access.** Delete the login or change its password and run `/etc/init.d/rpcd restart` to
 end its sessions at once. Without the restart Homora stops within five minutes, the longest it keeps

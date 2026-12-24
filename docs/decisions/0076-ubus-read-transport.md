@@ -27,14 +27,17 @@ A second host-owned transport, narrower than the GET one.
    receives `context.ubus`. The path is fixed at `/ubus` on the connection's origin. There is no
    user-provided path, method, header or body.
 3. **Same network policy.** Requests go through the shared request function: the origin of the
-   connection only, resolved and pinned addresses, private networks by opt-in, verified TLS with the
-   connection's CA, no redirects, timeouts and size limits. Every body carries a credential, so plain
-   HTTP is refused. Errors are fixed words; the router's messages are never read.
+   connection only, resolved and pinned addresses, private networks by opt-in, verified TLS, no
+   redirects, timeouts and size limits. A CA attached to the connection is the only one trusted, so
+   a public certificate for the router's name cannot receive the password; without one the public
+   roots apply. Every body carries a credential, so plain HTTP is refused. Errors are fixed words;
+   the router's messages are never read.
 4. **Sessions.** One login at a time, kept in memory per connection revision. The router extends a
    session each time it is used, so Homora also ends it after at most five minutes: a removed or
    changed login stops working within that time even if the router is not restarted. An access
-   refusal and a lost session look the same (`-32002`), so a call on a session older than ten seconds
-   signs in once more before being reported as refused.
+   refusal and a lost session look the same (`-32002`), so a refused call signs in once more before
+   being reported as refused, however new the session is. A call the second session also refuses is
+   taken as the access list for up to five minutes and causes no other login.
 5. **Least privilege on the router.** The documented rpcd access list grants exactly these calls and
    no write, and a test keeps the two equal. Homora cannot verify what the login it is given may do;
    whatever that is, it sends only the listed reads.

@@ -3,6 +3,7 @@
  * can go, a removed login, a restarted router and answers that are not what they should be.
  */
 import { readFileSync } from 'node:fs';
+import tls from 'node:tls';
 import { compareNetworkCounters, type UbusReadCall } from '@homora/integrations/backend';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as networkPolicy from '@homora/checks';
@@ -161,6 +162,23 @@ describe('TLS and destination', () => {
     expect(router.state.exchanges).toEqual([]);
   });
 
+  it('trusts the attached CA alone, not the public roots beside it', async () => {
+    // The router's certificate joins the default store, standing for one a public CA issued.
+    const roots = tls.getCACertificates('default');
+    tls.setDefaultCACertificates([...roots, certificate.cert]);
+    try {
+      expect(await connect({ ca: null })(board)).toMatchObject({ status: 'ok' });
+      router.state.exchanges.length = 0;
+      const attached = makeRouterCertificate().cert;
+      expect((await failure(connect({ ca: attached })(board)))?.code).toBe(
+        'DEPTH_ZERO_SELF_SIGNED_CERT',
+      );
+      expect(router.state.exchanges).toEqual([]);
+    } finally {
+      tls.setDefaultCACertificates(roots);
+    }
+  });
+
   it('never sends the password over plain HTTP', async () => {
     const url = router.url.replace('https:', 'http:');
     await expect(connect({ url })(board)).rejects.toThrow('Credentials require an HTTPS');
@@ -209,6 +227,15 @@ describe('removed access and restarts', () => {
     expect(router.state.logins).toBe(2);
   });
 
+  it('signs in again when the session is lost right after the login', async () => {
+    const ubus = connect();
+    await ubus(board);
+    router.reboot();
+    now += 2_000;
+    expect(await ubus(board)).toMatchObject({ status: 'ok' });
+    expect(router.state.logins).toBe(2);
+  });
+
   it('reports a login removed with the router restarted', async () => {
     const ubus = connect();
     await ubus(board);
@@ -226,9 +253,36 @@ describe('removed access and restarts', () => {
     now += 60_000;
     expect(await ubus(assoclist)).toEqual({ status: 'denied' });
     expect(router.state.logins).toBe(2);
-    // A session this young was not lost: the refusal is the access list.
+    // A new session already refused it: that is the access list, and asks for no other login.
     expect(await ubus(assoclist)).toEqual({ status: 'denied' });
     expect(router.state.logins).toBe(2);
+    expect(await ubus(board)).toMatchObject({ status: 'ok' });
+  });
+
+  it('still notices a lost session on the reads beside a refused one', async () => {
+    const ubus = connect();
+    router.state.allowed.delete('system board');
+    router.state.allowed.delete('iwinfo devices');
+    const devices = { object: 'iwinfo', method: 'devices' } as const;
+    const info = { object: 'system', method: 'info' } as const;
+    expect(await ubus(board)).toEqual({ status: 'denied' });
+    expect(await ubus(devices)).toEqual({ status: 'denied' });
+    // One more login for each refused call, and none for asking them again.
+    expect(await ubus(board)).toEqual({ status: 'denied' });
+    expect(await ubus(devices)).toEqual({ status: 'denied' });
+    expect(router.state.logins).toBe(3);
+    router.reboot();
+    expect(await ubus(board)).toEqual({ status: 'denied' });
+    expect(await ubus(info)).toMatchObject({ status: 'ok' });
+    expect(router.state.logins).toBe(4);
+  });
+
+  it('asks again who was refused once the longest session has passed', async () => {
+    const ubus = connect();
+    router.state.allowed.delete('system board');
+    await ubus(board);
+    now += UBUS_SESSION_MAX_MS;
+    router.state.allowed.add('system board');
     expect(await ubus(board)).toMatchObject({ status: 'ok' });
   });
 

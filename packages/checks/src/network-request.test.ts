@@ -73,6 +73,37 @@ it.each([
     expect(options.rejectUnauthorized === false).toBe(expected);
   },
 );
+it.each([
+  ['beside the public roots by default', undefined, true],
+  ['alone when the caller asks for it', true, false],
+])('trusts an attached CA %s', async (_label, exclusiveCa, publicRoots) => {
+  vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
+    url: new URL('https://service.test/'),
+    address: { address: '10.0.0.4', family: 4 },
+  });
+  const req = Object.assign(new NodeEvents(), { destroy: vi.fn<() => void>() });
+  const res = Object.assign(new NodeEvents(), { statusCode: 200, destroy: vi.fn<() => void>() });
+  const spy = vi.spyOn(https, 'get').mockImplementation((...args: unknown[]) => {
+    queueMicrotask(() => {
+      (args[2] as (response: typeof res) => void)(res);
+      res.emit('end');
+      req.emit('close');
+    });
+    return req as unknown as ReturnType<typeof https.get>;
+  });
+  await getAuthorizedResponse(
+    'https://service.test/',
+    { origins: ['https://service.test'], allowPrivate: true },
+    { ca: 'test-ca', exclusiveCa },
+  );
+  const { ca, rejectUnauthorized } = spy.mock.calls[0][1] as {
+    ca?: string[];
+    rejectUnauthorized?: boolean;
+  };
+  expect(ca).toContain('test-ca');
+  expect(ca!.length > 1).toBe(publicRoots);
+  expect(rejectUnauthorized).toBeUndefined();
+});
 it('pins validated address and preserves original URL for Host and TLS', async () => {
   vi.spyOn(networkPolicy, 'authorizeDestination').mockResolvedValue({
     url: new URL('http://service.test/data'),

@@ -65,6 +65,8 @@ export type NetworkClientsReading = {
 export type NetworkReadFailure =
   | 'auth'
   | 'refused'
+  /** The source lacks what the reading needs, such as a package that is not installed. */
+  | 'unsupported'
   | 'certificate'
   | 'rate-limited'
   | 'site'

@@ -105,6 +105,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.collection.failure.auth': 'a origem recusou a credencial.',
   'netdev.collection.failure.refused':
     'a origem recusou listar os clientes. Confira o que a credencial tem permissão para ler.',
+  'netdev.collection.failure.unsupported':
+    'a origem não oferece essa leitura. Confira se os pacotes necessários estão instalados.',
   'netdev.collection.failure.certificate': 'o certificado não pôde ser verificado.',
   'netdev.collection.failure.rate-limited':
     'a origem está limitando as requisições. Haverá nova tentativa.',

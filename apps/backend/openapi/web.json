@@ -48304,6 +48304,7 @@
                                         "enum": [
                                           "auth",
                                           "refused",
+                                          "unsupported",
                                           "certificate",
                                           "rate-limited",
                                           "site",
@@ -50084,6 +50085,7 @@
                                         "enum": [
                                           "auth",
                                           "refused",
+                                          "unsupported",
                                           "certificate",
                                           "rate-limited",
                                           "site",
@@ -50654,6 +50656,7 @@
                                 "enum": [
                                   "auth",
                                   "refused",
+                                  "unsupported",
                                   "certificate",
                                   "rate-limited",
                                   "site",
@@ -51100,6 +51103,7 @@
                                         "enum": [
                                           "auth",
                                           "refused",
+                                          "unsupported",
                                           "certificate",
                                           "rate-limited",
                                           "site",

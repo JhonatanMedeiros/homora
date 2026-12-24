@@ -101,6 +101,8 @@ export const en = {
   'netdev.collection.failure.auth': 'the source rejected the credential.',
   'netdev.collection.failure.refused':
     'the source refused to list clients. Check what the credential is allowed to read.',
+  'netdev.collection.failure.unsupported':
+    'the source does not offer this reading. Check that the packages it needs are installed.',
   'netdev.collection.failure.certificate': 'the certificate could not be verified.',
   'netdev.collection.failure.rate-limited':
     'the source is limiting requests. It will be tried again.',

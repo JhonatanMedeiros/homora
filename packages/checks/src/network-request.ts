@@ -11,6 +11,8 @@ import {
 export type RequestOptions = {
   headers?: Readonly<Record<string, string>>;
   ca?: string;
+  /** Trust `ca` alone instead of adding it to the public roots. */
+  exclusiveCa?: boolean;
   /** Additional trust only when the authorized, pinned address is private. */
   privateCa?: string;
   /** Disable certificate verification only for explicitly opted-in private monitoring targets. */
@@ -146,6 +148,7 @@ export async function getAuthorizedResponse(
   const ca =
     options.ca ??
     (policy.allowPrivate && isPrivateDestination(address.address) ? options.privateCa : undefined);
+  const roots = options.ca && options.exclusiveCa ? [] : getCACertificates('default');
   const insecureTls =
     options.privateInsecureTls === true &&
     policy.allowPrivate &&
@@ -167,7 +170,7 @@ export async function getAuthorizedResponse(
                 'content-type': 'application/json',
                 'content-length': Buffer.byteLength(options.jsonBody),
               },
-        ...(ca && url.protocol === 'https:' ? { ca: [...getCACertificates('default'), ca] } : {}),
+        ...(ca && url.protocol === 'https:' ? { ca: [...roots, ca] } : {}),
         ...(insecureTls && url.protocol === 'https:' ? { rejectUnauthorized: false } : {}),
       },
       (res) => {

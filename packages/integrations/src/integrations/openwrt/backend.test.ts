@@ -231,6 +231,36 @@ describe('openwrt clients', () => {
     });
     await expect(adapter.collectClients(config)).rejects.toMatchObject({ kind: 'refused' });
   });
+
+  const missing: UbusResult = { status: 'absent' };
+  const gone = { 'iwinfo devices': missing, 'luci-rpc getDHCPLeases': missing };
+  const radios = (status: 'denied' | 'failed'): Record<string, UbusResult> => ({
+    'iwinfo assoclist phy0-ap0': { status },
+    'iwinfo assoclist phy1-ap0': { status },
+    'luci-rpc getDHCPLeases': missing,
+  });
+
+  it.each([
+    ['neither package is installed', gone, 'unsupported'],
+    [
+      'one is missing and the other refused',
+      { ...gone, 'iwinfo devices': { status: 'denied' } },
+      'refused',
+    ],
+    ['the stations are refused and leases missing', radios('denied'), 'refused'],
+    ['the stations fail and leases are missing', radios('failed'), 'unavailable'],
+    [
+      'no interface name can be read and leases are missing',
+      { 'iwinfo devices': ok({ devices: ['wlan0;reboot'] }), 'luci-rpc getDHCPLeases': missing },
+      'unavailable',
+    ],
+  ] as const)('tells why nothing was read when %s', async (_label, over, kind) => {
+    const { adapter } = setup(over);
+    await expect(adapter.collectClients(config)).rejects.toMatchObject({
+      kind,
+      networkFailure: kind,
+    });
+  });
 });
 
 describe('openwrt counters', () => {
@@ -252,9 +282,23 @@ describe('openwrt counters', () => {
     });
   });
 
+  it('blames no access list for reads the router does not have', async () => {
+    const absent: UbusResult = { status: 'absent' };
+    const { adapter } = setup({
+      'system info': absent,
+      'network.interface dump': absent,
+      'network.device status': absent,
+      'iwinfo devices': absent,
+    });
+    for (const read of [adapter.collect(config), adapter.collectCounters(config)])
+      await expect(read).rejects.toMatchObject({ kind: 'unsupported' });
+    await expect(adapter.collect(config)).rejects.toThrow(/rpcd-mod-iwinfo/);
+  });
+
   it.each([
     ['denied', 'refused'],
     ['failed', 'unavailable'],
+    ['absent', 'unsupported'],
   ] as const)('gives no sample when the counters read is %s', async (status, kind) => {
     const { adapter } = setup({ 'network.device status': { status } });
     await expect(adapter.collectCounters(config)).rejects.toMatchObject({ kind });
