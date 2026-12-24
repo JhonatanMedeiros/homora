@@ -6,7 +6,7 @@ import type { useStatusOverview } from '@/hooks/use-status-overview';
 import { t } from '@/i18n';
 
 type Input = {
-  data: ReturnType<typeof useServices>;
+  data: Pick<ReturnType<typeof useServices>, 'pin'>;
   attention: ReturnType<typeof useAcknowledgements>;
   overview: ReturnType<typeof useStatusOverview>;
 };

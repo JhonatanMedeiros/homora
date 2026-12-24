@@ -82,7 +82,15 @@ export function HomeRoute() {
 
 export function MaintenanceRoute() {
   const { data, navigate } = useShell();
-  return <MaintenancePage data={data} navigate={navigate} />;
+  const { state, key } = useLocation();
+  const serviceId: unknown = state?.serviceId;
+  return (
+    <MaintenancePage
+      data={data}
+      navigate={navigate}
+      request={typeof serviceId === 'number' ? { serviceId, key } : undefined}
+    />
+  );
 }
 
 /** The Services view; the new and edit routes open the card form over it. */

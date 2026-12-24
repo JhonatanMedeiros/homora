@@ -1,210 +1,139 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
-import { linkOpenTarget, type Service, type ServiceLink } from '@homora/shared';
-import { useAiSearchPreferences } from '@/hooks/use-ai-search-preferences';
-import { useWebSearchPreferences } from '@/hooks/use-web-search-preferences';
-import { buildSearchUrl, parseBang } from '@/lib/web-search';
-import { PaletteLinkItems, PaletteServiceItem } from './palette-service-items';
-import { copyPaletteServiceUrl } from './palette-copy';
+import type { Service, ServiceLink } from '@homora/shared';
 import { useRecentServices } from '../use-recent-services';
-import type { View } from '@/hooks/use-view-preferences';
 import { filterServices, parseQuery, sortServices, type PaletteSort } from './palette-search';
-import type { ServiceStatus } from '@/lib/services';
-import { openAddress } from '@/lib/service-links';
+import type { PaletteCommand } from './palette-commands';
+import { copyPaletteAddress, openLinkAddress, openServiceAddress } from './palette-open';
+import type { PalettePage, Props } from './palette-types';
+import { useEntityResults } from './use-entity-results';
+import { usePaletteCommands } from './use-palette-commands';
+import { useWebQuery } from './use-web-query';
 
-export type Props = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  services: Service[];
-  statuses: Record<number, ServiceStatus>;
-  blockedIds: Set<number>;
-  /** Opens the Services view arranged as the map. */
-  onShowMap: () => void;
-  onAddService: () => void;
-  onToggleTheme: () => void;
-  /** Navigates inside the app (read-only destinations; the palette never writes). */
-  onNavigate: (path: string) => void;
-  /** Closes the palette and scrolls to the service's card on the dashboard. */
-  onGoToCard: (service: Service) => void;
-  /** Name of the page a service's group is on; undefined with a single page. */
-  pageName?: (service: Service) => string | undefined;
-  view: View;
-  onViewChange: (view: View) => void;
-  showDescriptions: boolean;
-  onShowDescriptionsChange: (show: boolean) => void;
-  /** Shows the `g` + letter hints on the navigation rows. */
-  shortcutsEnabled?: boolean;
-};
-
-export const SORTS: {
-  id: PaletteSort;
-  label: 'palette.sortRelevance' | 'palette.sortName' | 'palette.sortStatus';
-}[] = [
-  { id: 'relevance', label: 'palette.sortRelevance' },
-  { id: 'name', label: 'palette.sortName' },
-  { id: 'status', label: 'palette.sortStatus' },
-];
-
-export const itemService = (value: string) => /^(?:service|recent)-(\d+)$/.exec(value)?.[1];
-
-/** Ctrl/Cmd K or the header button: find a service, jump to it or to a section, run a common action. */
+export type { PalettePage, Props };
 
 /** The state and actions of CommandPalette. */
-export function useCommandPalette({
-  open,
-  onOpenChange,
-  services,
-  statuses,
-  blockedIds,
-  onShowMap,
-  onAddService,
-  onToggleTheme,
-  onNavigate,
-  onGoToCard,
-  pageName,
-  view,
-  onViewChange,
-  showDescriptions,
-  onShowDescriptionsChange,
-  shortcutsEnabled = false,
-}: Props) {
+export function useCommandPalette(props: Props) {
+  const { open, onOpenChange, services, statuses, blockedIds } = props;
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<PaletteSort>('relevance');
   const [highlighted, setHighlighted] = useState('');
+  const [page, setPage] = useState<PalettePage | null>(null);
+  /** What was typed before entering a step, to bring it back. */
+  const rootSearch = useRef('');
   const { recent, remember } = useRecentServices();
-  const webSearch = useWebSearchPreferences();
-  const ai = useAiSearchPreferences();
   // The dialog paints before its rows: with hundreds of services, drawing both at once keeps the
   // key press waiting. All rows arrive together, so the first one is still the highlighted one.
   const listed = useDeferredValue(open, false);
 
   const parsed = useMemo(() => parseQuery(search), [search]);
   const visible = useMemo(
-    () => sortServices(filterServices(services, statuses, blockedIds, parsed), statuses, sort),
+    () =>
+      parsed.mode === 'all'
+        ? sortServices(filterServices(services, statuses, blockedIds, parsed), statuses, sort)
+        : [],
     [services, statuses, blockedIds, parsed, sort],
   );
-  const recentServices = useMemo(
-    () =>
-      recent
-        .map((id) => services.find((service) => service.id === id))
-        .filter((service): service is Service => Boolean(service)),
-    [recent, services],
-  );
-  // Recents are a shortcut for the empty palette; once the person types they are just noise.
-  const showRecent = !search.trim() && recentServices.length > 0;
+  const commands = usePaletteCommands(props);
   // With a status or group prefix the person is listing services, not looking for commands.
-  const showCommands = !parsed.filtered;
-  const firstDownService = useMemo(
-    () =>
-      services.find(
-        (item) => statuses[item.id]?.status === 'unavailable' && !blockedIds.has(item.id),
-      ) ?? null,
-    [services, statuses, blockedIds],
+  const showCommands = !parsed.filtered && parsed.mode !== 'inventory';
+  /** A typed query (or `>`) also reaches the commands the empty palette keeps out of the way. */
+  const searching = Boolean(parsed.text) || parsed.mode === 'commands';
+  // Recents are a shortcut for the empty palette; once the person types they are just noise.
+  const recentItems = search.trim()
+    ? []
+    : recent.flatMap<Service | PaletteCommand>((entry) => {
+        const found =
+          typeof entry === 'number'
+            ? services.find((service) => service.id === entry)
+            : commands.find((command) => `cmd:${command.id}` === entry);
+        return found ? [found] : [];
+      });
+
+  const entities = useEntityResults(
+    parsed.text,
+    parsed.filtered || parsed.mode === 'commands' || page ? 'none' : parsed.mode,
   );
-  const copyServiceUrl = (service: Service) => run(() => copyPaletteServiceUrl(service));
-
   // Only the free text the person typed: prefixes (status:, group:) never leave the browser.
-  const bang = webSearch.enabled ? parseBang(parsed.text) : null;
-  const searchUrl = bang
-    ? buildSearchUrl(bang.template, bang.text)
-    : webSearch.template
-      ? buildSearchUrl(webSearch.template, parsed.text)
-      : null;
+  const web = useWebQuery(parsed.mode === 'all' ? parsed.text : '');
 
+  const reset = () => {
+    setSearch('');
+    setHighlighted('');
+    setPage(null);
+  };
   const changeOpen = (next: boolean) => {
-    if (!next) {
-      setSearch('');
-      setHighlighted('');
-    }
+    if (!next) reset();
     onOpenChange(next);
   };
+  const enter = (next: PalettePage) => {
+    rootSearch.current = search;
+    setSearch('');
+    setHighlighted('');
+    setPage(next);
+  };
+  const back = () => {
+    setSearch(rootSearch.current);
+    setHighlighted('');
+    setPage(null);
+  };
   /** Set when a result closed the palette, as opposed to Escape or a click outside. */
-  const chosen = useRef(false);
+  const chosenRef = useRef(false);
   const run = (action: () => void) => {
-    chosen.current = true;
+    chosenRef.current = true;
     changeOpen(false);
     action();
+  };
+  const selectCommand = (command: PaletteCommand) => {
+    if (command.opens) return enter({ kind: 'list', list: command.opens });
+    run(() => {
+      if (command.id !== 'logout') remember(`cmd:${command.id}`);
+      command.run?.();
+    });
   };
   const openService = (service: Service) =>
     run(() => {
       remember(service.id);
-      openAddress(
-        service.url,
-        service.openTarget === 'same-tab' ? 'same-tab' : 'new-tab',
-        service.id,
-      );
+      openServiceAddress(service);
     });
   const openLink = (service: Service, link: ServiceLink) =>
     run(() => {
       remember(service.id);
-      openAddress(link.url, linkOpenTarget(service, link), service.id);
+      openLinkAddress(service, link);
     });
   const goToCard = (service: Service) =>
     run(() => {
       remember(service.id);
-      onGoToCard(service);
+      props.onGoToCard(service);
     });
-
-  const renderLinks = (service: Service) => (
-    <PaletteLinkItems
-      key={`links-${service.id}`}
-      service={service}
-      searching={Boolean(parsed.text)}
-      onOpen={openLink}
-    />
-  );
-
-  const renderService = (service: Service, prefix: 'service' | 'recent') => {
-    const state = statuses[service.id]?.status ?? 'unknown';
-    return (
-      <PaletteServiceItem
-        key={`${prefix}-${service.id}`}
-        service={service}
-        prefix={prefix}
-        state={state}
-        blocked={blockedIds.has(service.id) && state !== 'available'}
-        where={pageName?.(service)}
-        onOpen={openService}
-        onGoToCard={goToCard}
-      />
-    );
-  };
+  const copy = (url: string) => run(() => copyPaletteAddress(url));
 
   return {
-    open,
     listed,
-    onOpenChange,
-    services,
-    onShowMap,
-    onAddService,
-    onToggleTheme,
-    onNavigate,
-    view,
-    onViewChange,
-    showDescriptions,
-    onShowDescriptionsChange,
-    shortcutsEnabled,
     search,
     setSearch,
     sort,
     setSort,
     highlighted,
     setHighlighted,
-    webSearch,
-    ai,
+    page,
+    enter,
+    back,
+    reset,
     parsed,
     visible,
-    recentServices,
-    showRecent,
+    commands,
     showCommands,
-    firstDownService,
-    bang,
-    searchUrl,
+    searching,
+    recentItems,
+    entities,
+    ...web,
     changeOpen,
-    chosenRef: chosen,
+    chosenRef,
     run,
+    selectCommand,
+    openService,
+    openLink,
     goToCard,
-    copyServiceUrl,
-    renderLinks,
-    renderService,
+    copy,
   };
 }

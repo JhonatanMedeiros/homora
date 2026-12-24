@@ -10,6 +10,8 @@ export type ParsedQuery = {
   group: string | null;
   /** True when a recognised prefix with a value is present. */
   filtered: boolean;
+  /** `>` keeps only commands, `@` only inventory equipment. */
+  mode: 'all' | 'commands' | 'inventory';
 };
 
 const STATUS_ALIASES: Record<string, Availability> = {
@@ -30,7 +32,9 @@ const PREFIX = /(?:^|\s)(status|grupo|group):(?:"([^"]*)"|(\S*))/gi;
 export function parseQuery(input: string): ParsedQuery {
   let status: Availability | null = null;
   let group: string | null = null;
-  const text = input
+  const lead = input.trimStart()[0];
+  const mode = lead === '>' ? 'commands' : lead === '@' ? 'inventory' : 'all';
+  const text = (mode === 'all' ? input : input.trimStart().slice(1))
     .replaceAll(
       PREFIX,
       (match, key: string, quoted: string | undefined, bare: string | undefined) => {
@@ -50,12 +54,12 @@ export function parseQuery(input: string): ParsedQuery {
     )
     .replaceAll(/\s+/g, ' ')
     .trim();
-  return { text, status, group, filtered: status !== null || group !== null };
+  return { text, status, group, filtered: status !== null || group !== null, mode };
 }
 
-/** Name, group, description and host, the fields the search covers. */
+/** Name, alias, group, description and host, the fields the search covers. */
 export const searchFields = (service: Service) =>
-  `${service.name} ${service.category} ${service.description} ${hostOf(service.url)} ${service.url}`;
+  `${service.name} ${service.alias ?? ''} ${service.category} ${service.description} ${hostOf(service.url)} ${service.url}`;
 
 const fold = (value: string) => value.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 

@@ -11,10 +11,11 @@ import { t } from '@/i18n';
 type Props = {
   data: ReturnType<typeof useServices>;
   navigate: (path: string, replace?: boolean) => void;
+  request?: { serviceId: number; key: string };
 };
 
 /** Every maintenance window that is open or ahead, and the way to schedule one. */
-export function MaintenancePage({ data, navigate }: Props) {
+export function MaintenancePage({ data, navigate, request }: Props) {
   const { services } = data;
   const { windows, loaded, failed, reload } = useMaintenance();
   const clock = useNow();
@@ -33,7 +34,7 @@ export function MaintenancePage({ data, navigate }: Props) {
             <Button onClick={() => navigate('/manage/services/new')}>{t('nav.newService')}</Button>
           </div>
         ) : (
-          <MaintenanceScheduler services={services} onScheduled={reload} />
+          <MaintenanceScheduler services={services} onScheduled={reload} request={request} />
         )}
       </div>
       <MaintenanceWindows

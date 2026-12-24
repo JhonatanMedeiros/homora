@@ -320,12 +320,22 @@ Press `Ctrl K` (`⌘ K` on macOS) or `/` from anywhere.
 
 ![The command palette filtering services that are down](../screenshots/command-palette.png)
 
-- Type part of a name, group, description or host. Matching tolerates accents and missing letters.
+- Type part of a name, short link alias, group, description or host. Matching tolerates accents and missing letters.
 - Filter with prefixes: `status:down` (also `up`, `online`, `unknown`) and `group:Media` or `group:"Developer tools"`.
-  Combine them with text, such as `status:down plex`.
-- Sort by **Relevance**, **Name** or **Status**.
-- `Enter` opens the service; `Shift Enter` jumps to its card.
-- **Go to** lists settings pages and actions, such as Import / Export.
+  Combine them with text, such as `status:down plex`. Start with `>` to list only commands, or `@` to search only the
+  inventory. While the input is empty, the same filters are buttons under it.
+- Sort by **Relevance**, **Name** or **Status** from the menu under the input.
+- `Enter` opens the service; `Shift Enter` jumps to its card; `Alt Enter` copies its address. Services that are up show
+  their latest latency.
+- **Actions of a service:** press `→` or `Tab` on it, or use its `⋯` button, to open it in a new tab or in this one,
+  copy its address, see details and history, go to its card, edit it, schedule maintenance for it, pin it to the Home,
+  or acknowledge its outage. Pinning and acknowledging offer **Undo**; the palette never deletes. `Escape`,
+  `Backspace` on an empty input or **Back** returns to the search.
+- **Commands:** go to any screen or tool; change the view, theme, page or language; open the shortcut list or sign out.
+  Settings and account subsections appear as you type, also by related words such as "password" or "export".
+- From two characters on, it also finds inventory equipment, integrations, probes, heartbeats, agents, runbooks and
+  recorded solutions.
+- The empty palette lists the last five services and commands you used in this browser.
 - Extra addresses of a service show under it while you search.
 
 ### Web search (optional)
