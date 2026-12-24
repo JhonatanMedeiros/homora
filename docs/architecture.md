@@ -15,7 +15,9 @@ devices and their source readings live in `modules/inventory/devices`
 ([ADR 0074](decisions/0074-network-devices.md)), apart from source links and service
 observations. The same module runs the only collector of individual clients, for consented
 connections whose integration implements `prepareNetworkClients`
-([ADR 0075](decisions/0075-network-client-collection.md)).
+([ADR 0075](decisions/0075-network-client-collection.md)). OpenWrt is read over ubus by a host-owned
+POST transport with a closed list of reads
+([ADR 0076](decisions/0076-ubus-read-transport.md)).
 
 ## Packages
 

@@ -7,13 +7,18 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netwifi.loadError': 'Não foi possível ler os clientes por ponto de acesso.',
   'netwifi.noSourceTitle': 'Nenhuma origem para esta visão',
   'netwifi.noSource':
-    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada informa. O resumo acima e o restante de Rede funcionam sem ela.',
+    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada ou OpenWrt informa. O resumo acima e o restante de Rede funcionam sem ela.',
   'netwifi.addConnection': 'Gerenciar integrações',
   'netwifi.off':
     'A coleta individual está desligada. Ligue-a para ver os clientes por ponto de acesso, com banda e sinal.',
   'netwifi.manage': 'Ajustes da coleta',
   'netwifi.totals': '{connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
   'netwifi.totalsAtLeast': 'Ao menos {connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
+  'netwifi.wifiOnly':
+    'Conectados no Wi-Fi: {wireless}. Esta origem não enxerga quais aparelhos com cabo estão conectados.',
+  'netwifi.wifiOnlyAtLeast':
+    'Conectados no Wi-Fi: ao menos {wireless}. Esta origem não enxerga quais aparelhos com cabo estão conectados.',
+  'netwifi.noWifiData': 'Não foi possível ler o Wi-Fi desta origem, então nada é contado.',
   'netwifi.accessPoints': 'Pontos de acesso de {name}',
   'netwifi.noAccessPoints': 'A origem não informou nenhum ponto de acesso.',
   'netwifi.unattributed': 'Clientes Wi-Fi sem ponto de acesso informado: {count}',

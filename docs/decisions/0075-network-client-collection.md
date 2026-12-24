@@ -1,7 +1,8 @@
 # ADR 0075: Network client collection
 
-**Status:** Proposed; the SDK hook needs maintainer review. Implemented for TP-Link Omada and
-tested with synthetic data only. No real Controller was used.
+**Status:** Proposed; the SDK hook needs maintainer review. Implemented for TP-Link Omada and, with
+the transport of [ADR 0076](0076-ubus-read-transport.md), for OpenWrt; tested with synthetic data
+only. No real Controller or router was used.
 
 ## Context
 

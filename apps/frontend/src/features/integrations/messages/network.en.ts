@@ -1,9 +1,10 @@
 /** The controller and speed test sections of the Network page. */
 export const en = {
-  'network.controllers': 'Controller summary',
+  'network.controllers': 'Controller and router summary',
   'network.controllers.hint':
-    'Counts reported by an Omada connection. Clients are counted apart from access points, switches and gateways.',
-  'network.controllers.empty': 'No Omada connection. The rest of this page works without one.',
+    'What an Omada or OpenWrt connection reports. Omada counts clients apart from its equipment; OpenWrt shows interfaces and the bytes counted on each.',
+  'network.controllers.empty':
+    'No Omada or OpenWrt connection. The rest of this page works without one.',
   'network.speed': 'Last speed test',
   'network.speed.hint': 'Speed measured by a test, not the traffic on your connection now.',
   'network.speed.empty': 'No Speedtest Tracker connection.',

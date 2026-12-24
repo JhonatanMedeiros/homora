@@ -2,15 +2,9 @@
  * A stand-in for an Omada Controller on the tests' network: HTTPS with a certificate generated for
  * the run and never kept, and made-up sites, access points and clients.
  */
-import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { IMAGE, docker, runLabels, runNetwork } from './docker.js';
-
-const run = promisify(execFile);
+import { certificate } from './synthetic-certificate.js';
 
 export const OMADAC_ID = 'cccccccccccccccccccccccccccccccc';
 export const SITE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaa';
@@ -56,29 +50,6 @@ require('node:https')
   })
   .listen(8443);
 `;
-
-/** A self-signed certificate for the container's name, which the connection trusts as its CA. */
-async function certificate(host: string) {
-  const directory = await mkdtemp(join(tmpdir(), 'homora-e2e-tls-'));
-  try {
-    const key = join(directory, 'key.pem');
-    const cert = join(directory, 'cert.pem');
-    await run('openssl', [
-      ...'req -x509 -newkey rsa:2048 -nodes -days 2'.split(' '),
-      '-keyout',
-      key,
-      '-out',
-      cert,
-      '-subj',
-      `/CN=${host}`,
-      '-addext',
-      `subjectAltName=DNS:${host}`,
-    ]);
-    return { key: await readFile(key, 'utf8'), cert: await readFile(cert, 'utf8') };
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-}
 
 export async function startSyntheticOmada() {
   const host = `homora-e2e-omada-${randomUUID().slice(0, 8)}`;

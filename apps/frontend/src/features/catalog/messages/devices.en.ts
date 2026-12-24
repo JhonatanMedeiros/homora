@@ -100,7 +100,7 @@ export const en = {
   'netdev.collection.failed': 'The attempt at {time} failed: {reason}',
   'netdev.collection.failure.auth': 'the source rejected the credential.',
   'netdev.collection.failure.refused':
-    'the source refused to list clients. Check that the role of the credential can view clients.',
+    'the source refused to list clients. Check what the credential is allowed to read.',
   'netdev.collection.failure.certificate': 'the certificate could not be verified.',
   'netdev.collection.failure.rate-limited':
     'the source is limiting requests. It will be tried again.',
@@ -119,6 +119,8 @@ export const en = {
     'client history is turned off in the source, so an empty list is not a zero.',
   'netdev.collection.gap.collection-unknown':
     'the source did not say whether it records clients, so an empty list is not a zero.',
+  'netdev.collection.gap.leases-unavailable':
+    'the DHCP leases could not be read, so names and devices that are not on Wi-Fi are missing.',
   'netdev.collection.gap.waiting-limit':
     'only {limit} unlinked readings are kept. The counts include everyone, the lists do not.',
   'netdev.waiting': 'Seen by a source, not linked',

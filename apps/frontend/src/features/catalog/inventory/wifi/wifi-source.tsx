@@ -21,20 +21,28 @@ const UNCOUNTED = ['collection-disabled', 'collection-unknown'] as const;
 const has = (reading: NetworkReading, gaps: readonly NetworkReading['gaps'][number][]) =>
   reading.gaps.some((gap) => gaps.includes(gap));
 
+/** A source that cannot see wired devices says so instead of counting none. */
+function Totals({ reading, atLeast }: { reading: NetworkReading; atLeast: boolean }) {
+  const { connected, wired, wireless } = reading;
+  if (wireless === null) return null;
+  return (
+    <p className="text-sm">
+      {connected === null || wired === null
+        ? t(atLeast ? 'netwifi.wifiOnlyAtLeast' : 'netwifi.wifiOnly', { wireless })
+        : t(atLeast ? 'netwifi.totalsAtLeast' : 'netwifi.totals', { connected, wireless, wired })}
+    </p>
+  );
+}
+
 function Reading({ source, reading }: { source: WifiSource; reading: NetworkReading }) {
   const counted = !has(reading, UNCOUNTED);
   const atLeast = has(reading, PARTIAL);
+  // Nothing was read about Wi-Fi: no count and no claim that there is no access point.
+  if (reading.wireless === null)
+    return <p className="text-sm text-muted-foreground">{t('netwifi.noWifiData')}</p>;
   return (
     <>
-      {counted ? (
-        <p className="text-sm">
-          {t(atLeast ? 'netwifi.totalsAtLeast' : 'netwifi.totals', {
-            connected: reading.connected,
-            wireless: reading.wireless,
-            wired: reading.wired,
-          })}
-        </p>
-      ) : null}
+      {counted ? <Totals reading={reading} atLeast={atLeast} /> : null}
       {reading.accessPoints.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('netwifi.noAccessPoints')}</p>
       ) : (

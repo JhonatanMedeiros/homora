@@ -535,6 +535,7 @@ Notes / deviations: contract tests and hand-written fixtures only.
 | TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
 | Beszel            | code     | Implemented, unvalidated                                               | Readonly user, HTTPS                  |
 | Frigate           | code     | Implemented, unvalidated                                               | Viewer user, HTTPS                    |
+| OpenWrt           | code     | Implemented, unvalidated on a router                                   | Read-only rpcd login, HTTPS           |
 | TrueNAS           | —        | Skipped (see above)                                                    | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
@@ -797,6 +798,124 @@ Sources: [Omada Open API access guide](https://support.omadanetworks.com/sg/docu
 [API documentation by version](https://omada-northbound-docs.tplinkcloud.com/),
 [Open API reference](https://use1-omada-northbound.tplinkcloud.com/doc.html) and the
 [captured 6.2.10 specification](https://github.com/dfla-me/omada-mcp/tree/main/docs/openapi).
+
+### OpenWrt
+
+**Implemented, not validated on a router.** A read-only source for one OpenWrt router or access
+point over **ubus** through its own web server (`POST /ubus` on HTTPS). Homora needs no SSH, never
+scans the network and changes nothing on the router. It was built from the sources that OpenWrt
+25.12.7 is made of and tested against a synthetic router.
+
+**Version matrix**
+
+| OpenWrt                   | State                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 25.12.7                   | Sources read and synthetic tests. **Not run on hardware.**                                                     |
+| Later 25.12 releases      | Expected to work; not checked.                                                                                 |
+| 25.12.0 to 25.12.6        | **Do not use.** Their `/ubus` answers `list` without a login ([GHSA-788h-w5m4-j5xv][ubus-ghsa]).               |
+| 24.10 and older           | Not checked. The advisory does not say that 24.10 received the fix, so treat it as affected until you confirm. |
+| Snapshots from 2026-11-06 | The advisory lists them as fixed; not checked.                                                                 |
+
+[ubus-ghsa]: https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv
+
+**What is read**
+
+Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-transport.md)).
+
+| Call                     | Used for                                                | Needs             | Without consent |
+| ------------------------ | ------------------------------------------------------- | ----------------- | --------------- |
+| `system board`           | Release version                                         | —                 | Yes             |
+| `system info`            | Router uptime, to detect a restart                      | —                 | Yes             |
+| `network.interface dump` | Logical interfaces, up or down, their device and uptime | —                 | Yes             |
+| `network.device status`  | Bytes received and sent per device                      | —                 | Yes             |
+| `iwinfo devices`         | How many wireless interfaces exist                      | `rpcd-mod-iwinfo` | Yes             |
+| `iwinfo info`            | Access point mode, network name and frequency           | `rpcd-mod-iwinfo` | No              |
+| `iwinfo assoclist`       | Wireless stations: MAC address and signal in dBm        | `rpcd-mod-iwinfo` | No              |
+| `luci-rpc getDHCPLeases` | Address leases: MAC address, host name and address      | `rpcd-mod-luci`   | No              |
+
+- **The summary** names no client. Interface addresses, routes, neighbours, the router's host name
+  and model are in the router's answers and are discarded.
+- **Counters are totals since the interface or router started**, in bytes, never a speed. Logical
+  interfaces that share a device (often `wan` and `wan6`) show the same counter: do not add them.
+  Homora can take samples and tell a restart or a counter reset apart from traffic; it stores no
+  history of them yet.
+- **Individual clients** are off by default and collected only with
+  [consent for the connection](user-guide/inventory.md#network-devices). A station associated and
+  authorized is _connected_. **A DHCP lease is not presence**: a lease with no station is kept as
+  "listed, not seen connected". These reads cannot tell which wired devices are connected, so the
+  wired count is unknown, never zero.
+- A call that is refused or missing shows as `—` and is named in the summary. Without
+  `rpcd-mod-luci` the clients have no names or addresses.
+- Limits: 16 wireless interfaces, 1,024 stations, 2,000 leases per family, 64 logical interfaces and
+  1 MB per answer. Passing a limit shows as an incomplete reading or an unread section.
+
+**Set up the router**
+
+These steps are done by you, as administrator. Homora only uses the result.
+
+1. Run OpenWrt 25.12.7 or later with `uhttpd-mod-ubus`, `rpcd-mod-iwinfo` and `rpcd-mod-luci`.
+   An image with LuCI normally has them. If the router has no HTTPS listener, `luci-ssl` adds one.
+2. Create the access list `/usr/share/rpcd/acl.d/homora.json`. It grants reads only:
+
+   ```json
+   {
+     "homora": {
+       "description": "Read-only access for Homora",
+       "read": {
+         "ubus": {
+           "system": ["board", "info"],
+           "network.interface": ["dump"],
+           "network.device": ["status"],
+           "iwinfo": ["devices", "info", "assoclist"],
+           "luci-rpc": ["getDHCPLeases"]
+         }
+       }
+     }
+   }
+   ```
+
+   Do not add `file`, `uci`, `rc`, `scan` or any `write` entry. To never share client data, leave out
+   `info`, `assoclist` and `getDHCPLeases`. Add the file to `/etc/sysupgrade.conf`, or a firmware
+   upgrade removes it.
+
+3. Create a login that has only that list. `uhttpd -m` prints the password hash. **Never leave the
+   password option empty: rpcd then accepts any password.**
+
+   ```sh
+   uhttpd -m 'a-long-random-password'
+   uci add rpcd login
+   uci set rpcd.@login[-1].username='homora'
+   uci set rpcd.@login[-1].password='<the hash printed above>'
+   uci add_list rpcd.@login[-1].read='homora'
+   uci commit rpcd
+   /etc/init.d/rpcd restart
+   ```
+
+4. Give the router a certificate with the name you will type. The certificate OpenWrt generates by
+   itself is marked as not being an authority, so Homora does not accept it as a CA. Either use one
+   from your own CA or make a self-signed one on your computer (use `IP:192.168.1.1` instead of
+   `DNS:` if you connect by address):
+
+   ```sh
+   openssl req -x509 -newkey rsa:2048 -nodes -days 397 -subj '/CN=router.lan' \
+     -addext 'subjectAltName=DNS:router.lan' -keyout uhttpd.key -out uhttpd.crt
+   ```
+
+   Install them as `/etc/uhttpd.crt` and `/etc/uhttpd.key`, run `/etc/init.d/uhttpd restart` and keep
+   the key private. Keep `/ubus` unreachable from the WAN (the default firewall does).
+
+5. In Homora, add an **OpenWrt** connection with the HTTPS address without a path, the username and
+   the password, attach `uhttpd.crt` (or your CA) under _Advanced_ and allow the private network.
+   The name must resolve from the Homora backend (see `compose.extra-hosts.yml`).
+
+**Removing access.** Delete the login or change its password and run `/etc/init.d/rpcd restart` to
+end its sessions at once. Without the restart Homora stops within five minutes, the longest it keeps
+a session. Deleting or editing the connection in Homora also drops the session and the consent.
+
+**Not verified on a router:** every read above and the shape of its answer; the access list and
+login commands; the certificate on uhttpd; radios of each band and drivers that report no signal;
+VLAN, mesh and multi-link (MLO) interfaces; dnsmasq and odhcpd leases together; large routers and the
+load of one collection per minute.
 
 ## Home page widgets
 

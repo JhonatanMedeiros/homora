@@ -102,14 +102,14 @@ Funciona sem nenhuma integração: mostra as sondas que você marcou como
 separadas em destinos locais e externos, e os incidentes recentes. Os incidentes são todos os do
 Homora, não apenas os de rede.
 
-Uma conexão Omada acrescenta as contagens de clientes e equipamentos, e uma conexão Speedtest
-Tracker acrescenta o resultado do último teste com o horário em que ele rodou. Cada fonte é lida
+Uma conexão Omada acrescenta as contagens de clientes e equipamentos, uma conexão OpenWrt acrescenta
+as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste com o horário em que ele rodou. Cada fonte é lida
 separadamente, então a falha de uma não esconde as outras. Um teste de velocidade não é o tráfego da
 sua conexão neste momento.
 
 **Dispositivos** lista os [dispositivos de rede](inventory.md#dispositivos-de-rede) que você cadastra, sem precisar de
 integração. **Wi-Fi** mostra os [clientes por ponto de acesso](inventory.md#dispositivos-de-rede), com banda e sinal,
-para uma conexão Omada em que você ligou a coleta individual. **Topologia** abre o mapa de serviços existente e
+para uma conexão Omada ou OpenWrt em que você ligou a coleta individual. **Topologia** abre o mapa de serviços existente e
 **Tráfego** informa que o tráfego atual não é medido. A página não existe no Playground.
 
 Dois widgets de página mostram as mesmas fontes em outros lugares: **Referências de conectividade**

@@ -41,6 +41,8 @@ export const NETWORK_READING_GAPS = [
   'access-points-unavailable',
   'collection-disabled',
   'collection-unknown',
+  /** The source's address leases could not be read: names and unseen clients are missing. */
+  'leases-unavailable',
   /** More unlinked readings than are kept: some clients are counted but not listed. */
   'waiting-limit',
 ] as const;

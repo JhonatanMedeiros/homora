@@ -110,12 +110,13 @@ network. It works with no integration: it shows the probes you marked as
 local and external destinations, and recent incidents. Incidents are all of Homora's, not only
 network ones.
 
-An Omada connection adds client and equipment counts, and a Speedtest Tracker connection adds the
+An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
+each, and a Speedtest Tracker connection adds the
 last test result with the time it ran. Each source is read on its own, so one that fails does not
 hide the others. A speed test is not the traffic on your connection at this moment.
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
-**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada connection
+**Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection
 where you turned individual collection on. **Topology** opens the existing service map and **Traffic** says that current
 traffic is not measured. The page does not exist in the Playground.
 

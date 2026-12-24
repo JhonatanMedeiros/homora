@@ -132,6 +132,42 @@ it('keeps an old reading on screen and says why the newer attempt failed', async
   expect(screen.getByRole('heading', { name: 'Hall' })).toBeTruthy();
 });
 
+const collected = (more: Partial<NetworkReading>) => ({
+  attemptedAt: readAt,
+  failure: null,
+  current: true,
+  reading: { ...reading, ...more },
+});
+
+it('never counts wired devices a source cannot see, nor Wi-Fi it could not read', async () => {
+  serve([
+    source({ collection: collected({ connected: null, wired: null, wireless: 1 }) }),
+    source({
+      connectionId: 2,
+      name: 'Radios unread',
+      clients: [],
+      collection: collected({
+        gaps: ['access-points-unavailable'],
+        connected: null,
+        wired: null,
+        wireless: null,
+        accessPoints: [],
+      }),
+    }),
+  ]);
+  show();
+  expect(
+    await screen.findByText(
+      '1 connected on Wi-Fi. This source does not see which wired devices are connected.',
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText('Wi-Fi could not be read from this source, so nothing is counted.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/wired$/)).toBeNull();
+  expect(screen.queryByText('The source reported no access point.')).toBeNull();
+});
+
 it('marks partial counts as floors and uncounted ones with a dash', async () => {
   serve([
     source({

@@ -33,7 +33,8 @@ export type NetworkReadingGap =
   | 'presence-unknown'
   | 'access-points-unavailable'
   | 'collection-disabled'
-  | 'collection-unknown';
+  | 'collection-unknown'
+  | 'leases-unavailable';
 
 export type NetworkClientsReading = {
   clients: NetworkClientReading[];
@@ -41,6 +42,8 @@ export type NetworkClientsReading = {
   accessPoints: NetworkAccessPointReading[] | null;
   /** Empty means the reading is complete. */
   gaps: NetworkReadingGap[];
+  /** Kinds of connection this reading says nothing about: their count is unknown, not zero. */
+  notObserved?: ('wired' | 'wireless')[];
 };
 
 /**

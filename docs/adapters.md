@@ -69,7 +69,13 @@ workflows select the correct capability without checking an integration's identi
 The optional `prepareNetworkClients` hook returns `collectClients(config)`, a normalized reading of
 individual clients and access points with the gaps in its coverage (`NetworkClientsReading`). The
 host calls it only for a connection with individual collection turned on; see
-[ADR 0075](decisions/0075-network-client-collection.md).
+[ADR 0075](decisions/0075-network-client-collection.md). A reading names the kinds of connection
+it cannot observe in `notObserved`, so their counts stay unknown instead of zero.
+`prepareNetworkCounters` returns one sample of interface byte counters; `compareNetworkCounters`
+turns two samples into bytes or a reason there are none.
+A code registration for OpenWrt's ubus declares `ubusSession` and receives `context.ubus`, a
+transport that can send only the reads of `UbusReadCall`; see
+[ADR 0076](decisions/0076-ubus-read-transport.md). It is not a general POST capability.
 A built-in code registration may declare a `sessionAuth` profile. Declare the fixed login path,
 flat JSON body fields sourced from `secret`, `tokenId` or named public config, where the token
 comes from (`tokenFrom`: a JSON body path, or one named cookie, fixed or read from an optional

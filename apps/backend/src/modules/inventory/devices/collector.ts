@@ -59,12 +59,14 @@ function summarize(
 ): ReadingReport {
   const online = reading.clients.filter((client) => client.online);
   const wireless = online.filter((client) => client.linkType === 'wifi');
+  const observed = (kind: 'wired' | 'wireless', total: number) =>
+    reading.notObserved?.includes(kind) ? null : total;
   return {
     observedAt,
     gaps: [...new Set([...reading.gaps, ...extra])],
-    connected: online.length,
-    wired: online.filter((client) => client.linkType === 'wired').length,
-    wireless: wireless.length,
+    connected: reading.notObserved?.length ? null : online.length,
+    wired: observed('wired', online.filter((client) => client.linkType === 'wired').length),
+    wireless: observed('wireless', wireless.length),
     unattributed: wireless.filter((client) => !client.accessPoint).length,
     accessPoints: accessPoints(reading, wireless),
   };

@@ -166,9 +166,10 @@ export const networkReadingSchema = z.object({
   observedAt: timestamp,
   /** Why it does not cover every client; empty means complete. */
   gaps: z.array(z.enum(NETWORK_READING_GAPS)),
-  connected: count,
-  wired: count,
-  wireless: count,
+  /** Null when the source cannot tell: unknown, not zero. `connected` needs both of the others. */
+  connected: count.nullable(),
+  wired: count.nullable(),
+  wireless: count.nullable(),
   /** Wireless clients the source did not place on an access point. */
   unattributed: count,
   accessPoints: z.array(

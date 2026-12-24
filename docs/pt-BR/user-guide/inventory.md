@@ -106,14 +106,18 @@ qual dispositivo são. Itens sem vínculo (no máximo 500 por conexão) e leitur
 horas. A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
 Uma leitura desvinculada volta à lista de espera por mais 24 horas, por mais antiga que seja.
 
+Uma conexão OpenWrt também pode, com o mesmo consentimento. Ela informa as estações Wi-Fi dos próprios rádios e as
+concessões DHCP. Uma concessão sem estação fica como **Listado, sem presença confirmada**, e como o OpenWrt não diz quais
+aparelhos com cabo estão conectados, essa contagem é desconhecida, e não zero.
+
 **Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) agrupa por ponto de acesso os clientes Wi-Fi da última leitura, com a
 contagem por banda. Um cliente que não está nessa leitura não aparece, e o Homora não supõe se ele mudou de ponto, saiu
 ou se desconectou. Quando a leitura está incompleta, velha ou falhou, a tela informa: contagens que podem estar abaixo
 do real são marcadas com `≥`, e `—` significa que a fonte não deu uma resposta utilizável, o que não é zero.
 
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
-[referência do Omada em inglês](/integrations#tp-link-omada-controller), que também lista o que não foi verificado em um
-Controller real.
+[referência do Omada em inglês](/integrations#tp-link-omada-controller) e a
+[do OpenWrt](/integrations#openwrt), que também listam o que não foi verificado em equipamento real.
 
 **Remover.** Um dispositivo cadastrado aqui é excluído por inteiro, com suas anotações. Um equipamento que já estava no
 inventário perde só o perfil de rede e as leituras. Serviços e monitores ficam nos dois casos.

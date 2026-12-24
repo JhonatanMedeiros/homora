@@ -23,6 +23,53 @@ As integrações incluem Proxmox, Jellyfin, Home Assistant e outras. Proxmox, Up
 
 A integração **TP-Link Omada** mostra, para um site, os clientes (Wi-Fi e cabo), pontos de acesso, switches e gateways e os alertas não resolvidos das últimas 24 horas. Use uma credencial de Cliente com a função Viewer, o ID do Omada e o ID do site (informados manualmente). O endereço HTTPS do Controller deve ser um nome que resolva dentro do contêiner do Homora e conste no SAN do certificado; não há exceção para a verificação do nome. Para certificado autoassinado ou de CA privada, anexe o certificado da CA (PEM) à conexão; sem ela, ou com a errada, a conexão falha com um erro de certificado explícito. Se o nome só resolve na sua rede local, mapeie-o no contêiner com `compose.extra-hosts.yml` (`HOMORA_EXTRA_HOST=nome:endereço`), conforme o [guia de implantação em inglês](/user-guide/deployment). Se o histórico de clientes estiver desativado no Controller, os clientes aparecem como `—` em vez de zero. O histórico de métricas não está implementado. A integração foi validada com um Controller 6.3 em um site com um único gateway, sem pontos de acesso ou switches (2026-12-03); caminhos de falha e sites com mais dispositivos seguem pendentes. Opcionalmente, e desligada por padrão, a mesma conexão pode listar [clientes individuais e o ponto de acesso de cada um](inventory.md#dispositivos-de-rede); essa parte foi testada apenas com dados sintéticos. Veja a [referência em inglês](/integrations#tp-link-omada-controller).
 
+A integração **OpenWrt** (implementada, **não validada em um roteador**) lê um roteador ou ponto de acesso por ubus, em HTTPS (`POST /ubus`), sem SSH, sem varredura e sem alterar nada. O resumo mostra versão, tempo ligado, interfaces e os bytes recebidos e enviados em cada uma — totais desde o início, nunca uma velocidade. Com a coleta individual consentida, desligada por padrão, lista os clientes Wi-Fi e as concessões DHCP. **Uma concessão DHCP não confirma presença**, e as leituras não dizem quais aparelhos com cabo estão conectados, então essa contagem é desconhecida, nunca zero. Use o OpenWrt **25.12.7 ou posterior**: nas versões 25.12 anteriores, `/ubus` responde ao método `list` sem login ([GHSA-788h-w5m4-j5xv](https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv)); o 24.10 não foi verificado.
+
+Para preparar o roteador (passos seus, como administrador; a matriz de versões e os limites estão na [referência em inglês](/integrations#openwrt)):
+
+1. Tenha `uhttpd-mod-ubus`, `rpcd-mod-iwinfo` e `rpcd-mod-luci`, que uma imagem com LuCI normalmente traz. Sem HTTPS no roteador, instale `luci-ssl`.
+2. Crie `/usr/share/rpcd/acl.d/homora.json`, só com leituras, e inclua o arquivo em `/etc/sysupgrade.conf` para ele não se perder na atualização do firmware. Para nunca compartilhar dados de clientes, retire `info`, `assoclist` e `getDHCPLeases`:
+
+   ```json
+   {
+     "homora": {
+       "description": "Read-only access for Homora",
+       "read": {
+         "ubus": {
+           "system": ["board", "info"],
+           "network.interface": ["dump"],
+           "network.device": ["status"],
+           "iwinfo": ["devices", "info", "assoclist"],
+           "luci-rpc": ["getDHCPLeases"]
+         }
+       }
+     }
+   }
+   ```
+
+3. Crie um login que só tenha essa lista. `uhttpd -m` mostra o hash da senha. **Nunca deixe a opção de senha vazia: o rpcd passa a aceitar qualquer senha.**
+
+   ```sh
+   uhttpd -m 'uma-senha-longa-e-aleatoria'
+   uci add rpcd login
+   uci set rpcd.@login[-1].username='homora'
+   uci set rpcd.@login[-1].password='<o hash mostrado acima>'
+   uci add_list rpcd.@login[-1].read='homora'
+   uci commit rpcd
+   /etc/init.d/rpcd restart
+   ```
+
+4. Dê ao roteador um certificado com o nome que você vai digitar. O certificado que o OpenWrt gera sozinho não é marcado como autoridade, e o Homora não o aceita como CA. Use um da sua CA ou gere um autoassinado no seu computador (`IP:` no lugar de `DNS:` se conectar pelo endereço), instale como `/etc/uhttpd.crt` e `/etc/uhttpd.key` e rode `/etc/init.d/uhttpd restart`. Não exponha `/ubus` na WAN.
+
+   ```sh
+   openssl req -x509 -newkey rsa:2048 -nodes -days 397 -subj '/CN=router.lan' \
+     -addext 'subjectAltName=DNS:router.lan' -keyout uhttpd.key -out uhttpd.crt
+   ```
+
+5. No Homora, adicione uma conexão **OpenWrt** com o endereço HTTPS sem caminho, o usuário e a senha, anexe `uhttpd.crt` (ou a sua CA) em _Avançado_ e permita a rede privada.
+
+Para retirar o acesso, apague o login ou troque a senha e rode `/etc/init.d/rpcd restart`; sem o reinício, o Homora para em até cinco minutos.
+
 Para criar uma integração, siga o [guia do SDK em inglês](/adapters). Para contêineres, veja [descoberta Docker](docker-discovery.md).
 
 [Leia o guia completo de integrações e widgets em inglês](/user-guide/integrations-and-widgets).

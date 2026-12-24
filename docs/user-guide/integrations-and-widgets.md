@@ -41,6 +41,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Frigate**           | Cameras online, offline or disabled and event counts for 24 hours; no images or video                    | A `viewer` user and password, HTTPS           |
 | **Coolify**           | Applications and services; links them to cards and proposes cards for review                             | Token with `read` only, HTTPS                 |
 | **TP-Link Omada**     | One site: clients (Wi-Fi and wired), access points, switches and gateways, unresolved alerts in 24 hours | Client credential with the Viewer role, HTTPS |
+| **OpenWrt**           | One router: version, uptime, interfaces and the bytes counted on each                                    | A read-only rpcd login, HTTPS                 |
 
 ::: warning Check each one in your environment
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
@@ -48,6 +49,10 @@ switches. Its Controller name must resolve from the Homora container and match t
 to the connection if needed), and client counts need client history enabled in the Controller.
 Optionally, and off by default, the same connection can list [individual clients and their access
 point](inventory.md#network-devices); that part has been tested with synthetic data only.
+
+OpenWrt has **not been run on a router**: it was built from the OpenWrt 25.12.7 sources and tested with a synthetic
+one. Use 25.12.7 or later and follow the [router setup](../integrations.md#openwrt). With consent, off by default, it
+also lists Wi-Fi clients and DHCP leases; a lease is not presence.
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
 2026-12-03; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report

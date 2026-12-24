@@ -104,7 +104,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.collection.failed': 'A tentativa de {time} falhou: {reason}',
   'netdev.collection.failure.auth': 'a origem recusou a credencial.',
   'netdev.collection.failure.refused':
-    'a origem recusou listar os clientes. Confira se o papel da credencial pode ver clientes.',
+    'a origem recusou listar os clientes. Confira o que a credencial tem permissão para ler.',
   'netdev.collection.failure.certificate': 'o certificado não pôde ser verificado.',
   'netdev.collection.failure.rate-limited':
     'a origem está limitando as requisições. Haverá nova tentativa.',
@@ -123,6 +123,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'o histórico de clientes está desligado na origem, então uma lista vazia não é zero.',
   'netdev.collection.gap.collection-unknown':
     'a origem não informou se registra clientes, então uma lista vazia não é zero.',
+  'netdev.collection.gap.leases-unavailable':
+    'as concessões DHCP não puderam ser lidas, então faltam nomes e aparelhos que não estão no Wi-Fi.',
   'netdev.collection.gap.waiting-limit':
     'só {limit} leituras sem vínculo são guardadas. As contagens incluem todos, as listas não.',
   'netdev.waiting': 'Visto por uma fonte, sem vínculo',

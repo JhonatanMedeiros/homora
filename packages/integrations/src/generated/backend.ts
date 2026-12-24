@@ -15,6 +15,8 @@ import { beszelDefinition as definition6 } from '../integrations/beszel/definiti
 import { createBeszelRegistration as factory6 } from '../integrations/beszel/registration.js';
 import { frigateDefinition as definition7 } from '../integrations/frigate/definition.js';
 import { createFrigateRegistration as factory7 } from '../integrations/frigate/registration.js';
+import { openWrtDefinition as definition8 } from '../integrations/openwrt/definition.js';
+import { createOpenWrtRegistration as factory8 } from '../integrations/openwrt/registration.js';
 export const backendFactories = [
   { type: 'home-assistant', definition: definition0, create: factory0 },
   { type: 'coolify', definition: definition1, create: factory1 },
@@ -24,4 +26,5 @@ export const backendFactories = [
   { type: 'omada', definition: definition5, create: factory5 },
   { type: 'beszel', definition: definition6, create: factory6 },
   { type: 'frigate', definition: definition7, create: factory7 },
+  { type: 'openwrt', definition: definition8, create: factory8 },
 ];

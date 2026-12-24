@@ -105,14 +105,18 @@ connection) and replaced readings are dropped after 24 hours. The latest reading
 erase it, unlink it or remove the connection. A reading you unlink goes back to the waiting list for another 24 hours,
 however old it is.
 
+An OpenWrt connection can too, under the same consent. It reports the Wi-Fi stations of its own radios and the DHCP
+leases. A lease with no station is kept as **Listed, not seen connected**, and since OpenWrt does not say which wired
+devices are connected, that count is unknown rather than zero.
+
 **Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) groups the Wi-Fi clients of the latest reading by access point, with
 the count per band. A client that is not in that reading is not shown, and Homora does not guess whether it moved, left
 or disconnected. When a reading is incomplete, old or failed, the screen says so: counts that may be low are marked
 with `≥`, and `—` means the source gave no usable answer, which is not zero.
 
 The fields depend on the Controller version and on what the credential may see. See the
-[Omada reference](../integrations.md#tp-link-omada-controller), which also lists what has not been verified on a real
-Controller.
+[Omada reference](../integrations.md#tp-link-omada-controller) and the [OpenWrt reference](../integrations.md#openwrt),
+which also list what has not been verified on real equipment.
 
 **Removing.** A device registered here is deleted entirely, with its notes. Equipment that was already in the inventory
 only loses its network profile and readings. Services and probes stay in both cases.

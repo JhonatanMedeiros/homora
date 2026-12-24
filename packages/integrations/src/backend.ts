@@ -1,7 +1,11 @@
 import type { IntegrationDefinition } from './integration-manifest.js';
 import type { NetworkClientsReading } from './network-clients.js';
+import type { NetworkCountersReading } from './network-counters.js';
+import type { UbusTransport } from './ubus.js';
 
 export type * from './network-clients.js';
+export * from './network-counters.js';
+export type * from './ubus.js';
 
 /** Implementations are built into Homora; the host supplies the restricted GET transport. */
 export interface IntegrationAdapter<Config, Data> {
@@ -59,6 +63,8 @@ export type IntegrationContext = {
   publicConfig: Record<string, unknown>;
   credentials: { secret?: string; ca?: string; tokenId?: string };
   transport?: IntegrationTransport;
+  /** Only for a registration that declares `ubusSession`. */
+  ubus?: UbusTransport;
 };
 export type IntegrationWidgetQuery = (operation: string, params: unknown) => Promise<unknown>;
 export type InputErrorFactory = (
@@ -72,6 +78,11 @@ export function transportFrom(context: IntegrationContext): IntegrationTransport
 export type IntegrationRegistration = IntegrationMetadata & {
   /** Reviewed built-in session login profile; it does not authorize arbitrary POST requests. */
   sessionAuth?: SessionAuthProfile;
+  /**
+   * Reads over ubus, signed in by the host with the rpcd login named by this public field and the
+   * connection secret. It grants the closed set of `UbusReadCall` and nothing else (ADR 0076).
+   */
+  ubusSession?: { usernameKey: string };
   definition?: IntegrationDefinition;
   prepare?: (context: IntegrationContext) => () => Promise<unknown>;
   prepareInventory?: (context: IntegrationContext) => () => Promise<unknown>;
@@ -80,6 +91,8 @@ export type IntegrationRegistration = IntegrationMetadata & {
    * the connection type can collect; the host still asks only with that connection's consent.
    */
   prepareNetworkClients?: (context: IntegrationContext) => () => Promise<NetworkClientsReading>;
+  /** One sample of the source's interface byte counters. It names no client. */
+  prepareNetworkCounters?: (context: IntegrationContext) => () => Promise<NetworkCountersReading>;
   /** Every monitored system, complete or not at all. Authenticated inventory suggestions only. */
   prepareSystems?: (context: IntegrationContext) => () => Promise<unknown>;
   /** Shape of the authenticated inventory capability, if the integration provides one. */
@@ -103,9 +116,11 @@ export function defineBackendIntegration(
     | 'prepareAddresses'
     | 'prepareSystems'
     | 'prepareNetworkClients'
+    | 'prepareNetworkCounters'
     | 'prepareWidgetQuery'
     | 'retryDelaySeconds'
     | 'sessionAuth'
+    | 'ubusSession'
   >,
 ): IntegrationRegistration {
   if (definition.inventoryDomain && !hooks.prepareInventory)
