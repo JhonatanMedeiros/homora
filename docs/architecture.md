@@ -9,9 +9,11 @@ Integration design is in [integrations](integrations.md). Security limits are in
 [SECURITY.md](../SECURITY.md). A boundary change is an ADR in [decisions](decisions/).
 The [network observation contract](decisions/0073-network-observations.md) is the
 internal reader in `modules/integrations/network-observation.ts`. It is not `core/network/`,
-which remains destination policy, and it has no table, route, collector or dashboard. Readings
-stay out of monitor history, public status, device payloads, TV mode, MCP and logs. A later
-store is additive and does not reuse source-link rows or service observations.
+which remains destination policy, and it has no table, route or collector. Readings
+stay out of monitor history, public status, device payloads, TV mode, MCP and logs. Network
+devices and their source readings live in `modules/inventory/devices`
+([ADR 0074](decisions/0074-network-devices.md)), apart from source links and service
+observations.
 
 ## Packages
 

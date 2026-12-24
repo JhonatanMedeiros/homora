@@ -90,6 +90,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
     'inventory-diagram',
     'inventory-import',
     'inventory-suggestion',
+    'inventory-device',
   ],
   proposal: [
     'proposal',

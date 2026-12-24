@@ -44,10 +44,6 @@ export const en = {
   'network.incidents.ongoing': 'Started {time}, still open',
   'network.incidents.ended': 'From {start} to {end}',
   'network.incidents.more': 'Older incidents are not listed here.',
-  'network.devices.title': 'Device list not available yet',
-  'network.devices.hint':
-    'Homora does not collect individual clients. Your equipment and address plan stay in the inventory.',
-  'network.devices.open': 'Open inventory',
   'network.topology.title': 'Network topology not available yet',
   'network.topology.hint':
     'Physical links are not collected. The service map shows the hosts and dependencies you recorded.',

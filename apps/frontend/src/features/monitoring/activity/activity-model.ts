@@ -96,6 +96,7 @@ const TITLES = new Set<string>([
   'inventory-diagram',
   'inventory-import',
   'inventory-suggestion',
+  'inventory-device',
   'expiry',
   'proposal-recreate',
   'proposal-refresh',

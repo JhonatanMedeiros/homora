@@ -45,10 +45,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.incidents.ongoing': 'Começou em {time}, ainda aberto',
   'network.incidents.ended': 'De {start} até {end}',
   'network.incidents.more': 'Incidentes mais antigos não aparecem aqui.',
-  'network.devices.title': 'Lista de dispositivos ainda indisponível',
-  'network.devices.hint':
-    'O Homora não coleta clientes individuais. Seus equipamentos e o plano de endereços continuam no inventário.',
-  'network.devices.open': 'Abrir inventário',
   'network.topology.title': 'Topologia de rede ainda indisponível',
   'network.topology.hint':
     'Ligações físicas não são coletadas. O mapa de serviços mostra os hosts e as dependências que você registrou.',

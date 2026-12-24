@@ -91,6 +91,11 @@ na interface. Use a mesma configuração com `compose.release.yml` se esse for o
 restauração antes de depender do backup. O [guia completo em inglês](/user-guide/import-export-backup) contém os
 comandos para copiar o banco e as chaves de uma instalação Docker Compose.
 
+Uma cópia feita com `bun run backup` retira o consentimento para coletar
+[dispositivos de rede individuais](inventory.md#dispositivos-de-rede), e iniciar com `HOMORA_ALERT_RESTORE_MODE=true`
+também. Os dispositivos e o que já foi coletado ficam; ligue a coleta de novo onde ainda quiser. Copiar os arquivos do
+banco à mão mantém o consentimento como estava.
+
 ### Ensaiar uma restauração
 
 Antes de substituir qualquer coisa, verifique uma cópia de backup. Pela linha de comando, com as chaves ao lado da cópia:

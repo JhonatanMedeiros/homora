@@ -21,7 +21,8 @@ export { MAX_TRANSFER_CHARS, type ImportIssue, type ImportPlan, type IssueCode }
  * Summary of each page (`summaryLayouts`); version 8 adds portable capacity settings; version 10 adds runbooks
  * (`runbooks`); version 11 adds the physical inventory (`inventory`); version 12 names uploaded
  * icons by content (`upload-sha256:`); version 13 adds the periods records were out of use
- * (`inventory.stoppages`). Older versions remain readable; version 1 groups go to the first page.
+ * (`inventory.stoppages`); version 14 adds network device profiles (`inventory.devices`).
+ * Older versions remain readable; version 1 groups go to the first page.
  */
 export const TRANSFER_VERSION = 9;
 /** Only files that carry runbooks need it, so other exports stay readable by older releases. */
@@ -31,10 +32,12 @@ export const RUNBOOKS_TRANSFER_VERSION = 10;
  * refuse the stoppage periods it now carries rather than drop them.
  */
 export const INVENTORY_TRANSFER_VERSION = 13;
+/** Only an inventory that carries network devices needs it. */
+export const DEVICES_TRANSFER_VERSION = 14;
 /** Only files whose cards show uploaded icons need it. */
 export const ICONS_TRANSFER_VERSION = 12;
 export const READABLE_TRANSFER_VERSIONS: readonly unknown[] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
 ];
 export const MAX_GROUPS = 200;
 export const MAX_SERVICES = 1000;

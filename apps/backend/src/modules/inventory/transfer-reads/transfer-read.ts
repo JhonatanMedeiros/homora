@@ -7,6 +7,7 @@ import { storedSpecs } from '../assets/index.js';
 import { listCategories } from '../places/index.js';
 import { listLocations } from '../places/index.js';
 import { listRacks } from '../places/index.js';
+import { readDevices } from './transfer-read-devices.js';
 import { readDiagrams } from './transfer-read-diagrams.js';
 import { readRecords } from './transfer-read-records.js';
 
@@ -76,6 +77,7 @@ export function readInventory(db: DatabaseSync): InventorySection {
       locationUid,
     })),
     assets: readAssets(db),
+    ...readDevices(db),
     ...readRecords(db),
     diagrams: readDiagrams(db),
   };

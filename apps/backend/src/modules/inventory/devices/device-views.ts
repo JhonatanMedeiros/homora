@@ -1,0 +1,342 @@
+/**
+ * Network devices as screens read them. State and conflicts are worked out on each read from what
+ * a person typed, what a consented source currently says and the primary monitor; nothing here is
+ * stored, merged or inferred from an absence.
+ */
+import type { DatabaseSync } from 'node:sqlite';
+import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
+import type {
+  NetworkDevice,
+  NetworkDeviceDetail,
+  NetworkDevicePage,
+  NetworkDeviceQuery,
+} from '@homora/contracts';
+import {
+  inventoryAddresses,
+  inventoryAssets,
+  inventoryDeviceSightings,
+  inventoryDevices,
+  inventoryMonitorLinks,
+  inventoryNetworks,
+  monitors,
+  syncDatabase,
+} from '@homora/db';
+import {
+  DEVICE_LIMITS,
+  isRandomizedMac,
+  type DeviceConflict,
+  type DeviceState,
+} from '@homora/shared';
+import { z } from 'zod';
+import { InventoryError } from '../errors.js';
+import { assetRow } from '../lookups.js';
+import { assetMonitors, type MonitorState, type MonitorStates } from '../monitor-links.js';
+import { readSightings, sightingView, type HeldSighting } from './sighting-status.js';
+
+const devices = inventoryDevices;
+const assets = inventoryAssets;
+
+export const storedList = (text: string) => z.array(z.string()).parse(JSON.parse(text));
+
+type Recorded = { address: string; network: { uid: string; name: string } };
+type Primary = MonitorState & { name: string };
+
+function deviceRows(db: DatabaseSync) {
+  return syncDatabase(db)
+    .select({ profile: devices, asset: assets })
+    .from(devices)
+    .innerJoin(assets, eq(assets.id, devices.assetId))
+    .where(isNull(assets.archivedAt))
+    .orderBy(asc(assets.name), asc(assets.id))
+    .all();
+}
+type DeviceRow = ReturnType<typeof deviceRows>[number];
+
+/** Who says they hold each key; a key with two owners is a conflict. */
+type Claims = Map<string, Set<number>>;
+const claim = (map: Claims, key: string, id: number) =>
+  map.set(key, (map.get(key) ?? new Set()).add(id));
+const shared = (map: Claims, key: string) => (map.get(key)?.size ?? 0) > 1;
+
+const grouped = <T>(items: readonly T[], key: (item: T) => number) => {
+  const map = new Map<number, T[]>();
+  for (const item of items) map.set(key(item), [...(map.get(key(item)) ?? []), item]);
+  return map;
+};
+
+function recordedAddresses(db: DatabaseSync) {
+  const found = syncDatabase(db)
+    .select({
+      assetId: inventoryAddresses.assetId,
+      address: inventoryAddresses.address,
+      uid: inventoryNetworks.uid,
+      name: inventoryNetworks.name,
+    })
+    .from(inventoryAddresses)
+    .innerJoin(inventoryNetworks, eq(inventoryNetworks.id, inventoryAddresses.networkId))
+    .where(and(isNull(inventoryAddresses.releasedAt), isNotNull(inventoryAddresses.assetId)))
+    .all()
+    .map((row) => ({
+      assetId: row.assetId!,
+      address: row.address,
+      network: { uid: row.uid, name: row.name },
+    }));
+  return grouped(found, (item) => item.assetId);
+}
+
+function primaryMonitors(db: DatabaseSync, states: MonitorStates) {
+  const current = states();
+  const links = syncDatabase(db)
+    .select({
+      assetId: inventoryMonitorLinks.assetId,
+      monitorId: inventoryMonitorLinks.monitorId,
+      primary: inventoryMonitorLinks.isPrimary,
+      name: monitors.name,
+    })
+    .from(inventoryMonitorLinks)
+    .innerJoin(monitors, eq(monitors.id, inventoryMonitorLinks.monitorId))
+    .all();
+  const counts = new Map<number, number>();
+  const primaries = new Map<number, Primary>(
+    links.flatMap((link): [number, Primary][] => {
+      counts.set(link.assetId, (counts.get(link.assetId) ?? 0) + 1);
+      if (!link.primary) return [];
+      const state = current.get(link.monitorId);
+      return [
+        [
+          link.assetId,
+          {
+            name: link.name,
+            status: state?.status ?? 'unknown',
+            stale: state?.stale ?? false,
+            checkedAt: state?.checkedAt ?? null,
+          },
+        ],
+      ];
+    }),
+  );
+  return { counts, get: (assetId: number) => primaries.get(assetId) };
+}
+
+/** Everything the devices are read with, loaded once rather than per row. */
+function loadDevices(db: DatabaseSync, states: MonitorStates, now: number) {
+  const rows = deviceRows(db);
+  const sightings = readSightings(db, now, isNotNull(inventoryDeviceSightings.assetId));
+  const names = new Map(
+    syncDatabase(db)
+      .select({ id: assets.id, uid: assets.uid, name: assets.name })
+      .from(assets)
+      .all()
+      .map((row) => [row.id, { uid: row.uid, name: row.name }]),
+  );
+  const recorded = recordedAddresses(db);
+  const held = grouped(sightings, (item) => item.assetId!);
+  const monitorsOf = primaryMonitors(db, states);
+
+  // Which devices claim each address within one network, and each stable hardware address.
+  const addressOwners: Claims = new Map();
+  const macOwners: Claims = new Map();
+  for (const { profile } of rows) {
+    const id = profile.assetId;
+    for (const item of recorded.get(id) ?? [])
+      claim(addressOwners, `${item.network.uid}|${item.address}`, id);
+    for (const mac of storedList(profile.macs))
+      if (!isRandomizedMac(mac)) claim(macOwners, mac, id);
+    for (const item of held.get(id) ?? []) {
+      if (item.status === 'current' && item.network && item.address)
+        claim(addressOwners, `${item.network.uid}|${item.address}`, id);
+      if (item.status !== 'ended' && item.mac && !item.randomized) claim(macOwners, item.mac, id);
+    }
+  }
+  return { rows, names, recorded, held, monitorsOf, addressOwners, macOwners };
+}
+type Loaded = ReturnType<typeof loadDevices>;
+
+/** An interface two sources describe with different addresses, or one that differs from the plan. */
+function addressMismatch(recorded: readonly Recorded[], current: readonly HeldSighting[]) {
+  const planned = new Map<string, Set<string>>();
+  for (const item of recorded)
+    planned.set(item.network.uid, (planned.get(item.network.uid) ?? new Set()).add(item.address));
+  const reported = new Map<string, string>();
+  return current.some((item) => {
+    if (!item.network || !item.address) return false;
+    if (planned.get(item.network.uid)?.has(item.address) === false) return true;
+    if (!item.mac) return false;
+    const key = `${item.network.uid}|${item.mac}`;
+    const other = reported.get(key);
+    reported.set(key, item.address);
+    return other !== undefined && other !== item.address;
+  });
+}
+
+function deviceState(sightings: readonly HeldSighting[], primary: Primary | undefined) {
+  const present = sightings.some((item) => item.status === 'current' && item.presence);
+  const measured = primary && !primary.stale && primary.status !== 'unknown' ? primary : null;
+  let state: DeviceState = 'unknown';
+  let basis: NetworkDevice['stateBasis'] = null;
+  // A source that sees it and a check that cannot reach it disagree, so neither is believed.
+  const contradicted = present && measured?.status === 'unavailable';
+  if (present && !contradicted) [state, basis] = ['online', 'source'];
+  else if (!present && measured)
+    [state, basis] = [measured.status === 'available' ? 'online' : 'offline', 'monitor'];
+  else if (!contradicted && (primary?.stale || sightings.some((item) => item.status !== 'ended')))
+    state = 'stale';
+  return { state, stateBasis: basis, contradicted };
+}
+
+function lastSeen(sightings: readonly HeldSighting[], primary: Primary | undefined) {
+  // Sightings are ordered by when they were last seen.
+  let latest: HeldSighting | undefined;
+  for (const item of sightings) if (item.status !== 'ended') latest = item;
+  const checked = primary?.checkedAt ? Date.parse(primary.checkedAt) : Number.NaN;
+  if (primary && checked > (latest?.lastSeenAt ?? 0))
+    return { at: checked, origin: 'monitor' as const, name: primary.name };
+  return latest
+    ? { at: latest.lastSeenAt, origin: 'source' as const, name: latest.source.name }
+    : null;
+}
+
+const unique = <T>(items: readonly T[], key: (item: T) => string) => [
+  ...new Map(items.map((item) => [key(item), item])).values(),
+];
+
+function summarize(loaded: Loaded, { profile, asset }: DeviceRow): NetworkDevice {
+  const id = profile.assetId;
+  const sightings = loaded.held.get(id) ?? [];
+  const open = sightings.filter((item) => item.status !== 'ended');
+  const recorded = loaded.recorded.get(id) ?? [];
+  const primary = loaded.monitorsOf.get(id);
+  const { state, stateBasis, contradicted } = deviceState(sightings, primary);
+  const current = open.filter((item) => item.status === 'current');
+
+  const addresses = unique(
+    [
+      ...recorded.map((item) => ({
+        address: item.address,
+        network: item.network,
+        origin: 'typed' as const,
+      })),
+      ...open.flatMap((item) =>
+        item.address
+          ? [{ address: item.address, network: item.network, origin: 'observed' as const }]
+          : [],
+      ),
+    ],
+    (item) => `${item.origin}|${item.network?.uid}|${item.address}`,
+  );
+  const macs = unique(
+    [
+      ...storedList(profile.macs).map((mac) => ({
+        mac,
+        randomized: isRandomizedMac(mac),
+        origin: 'typed' as const,
+      })),
+      ...open.flatMap((item) =>
+        item.mac
+          ? [{ mac: item.mac, randomized: item.randomized, origin: 'observed' as const }]
+          : [],
+      ),
+    ],
+    (item) => `${item.origin}|${item.mac}`,
+  );
+
+  const found: [DeviceConflict, boolean][] = [
+    ['presence', contradicted],
+    [
+      'address-shared',
+      addresses.some(
+        (item) =>
+          item.network && shared(loaded.addressOwners, `${item.network.uid}|${item.address}`),
+      ),
+    ],
+    ['address-mismatch', addressMismatch(recorded, current)],
+    ['mac-shared', macs.some((item) => shared(loaded.macOwners, item.mac))],
+  ];
+
+  return {
+    uid: asset.uid,
+    name: asset.name,
+    icon: profile.icon,
+    tags: storedList(profile.tags),
+    linkType: profile.linkType,
+    state,
+    stateBasis,
+    conflicts: found.filter(([, present]) => present).map(([code]) => code),
+    addresses,
+    macs,
+    lastSeen: lastSeen(sightings, primary),
+    host: loaded.names.get(profile.hostId ?? 0) ?? null,
+    serviceCount: loaded.monitorsOf.counts.get(id) ?? 0,
+  };
+}
+
+function searchable(loaded: Loaded, row: DeviceRow, device: NetworkDevice) {
+  return [
+    device.name,
+    row.asset.notes,
+    row.asset.manufacturer,
+    row.asset.model,
+    device.host?.name ?? '',
+    ...device.tags,
+    ...device.addresses.map((item) => item.address),
+    ...device.macs.map((item) => item.mac),
+    ...(loaded.held.get(row.profile.assetId) ?? []).map((item) => item.hostname ?? ''),
+  ]
+    .join('\u0000')
+    .toLocaleLowerCase('en');
+}
+
+export function listDevices(
+  db: DatabaseSync,
+  states: MonitorStates,
+  query: NetworkDeviceQuery,
+  now = Date.now(),
+): NetworkDevicePage {
+  const read = loadDevices(db, states, now);
+  const wanted = query.q?.trim().toLocaleLowerCase('en');
+  const fromSource = (assetId: number) => {
+    const open = (read.held.get(assetId) ?? []).filter((item) => item.status !== 'ended');
+    if (query.source === 'manual') return open.length === 0;
+    return open.some((item) => item.source.connectionId === Number(query.source));
+  };
+  const found = read.rows.flatMap((row) => {
+    const device = summarize(read, row);
+    const matches =
+      (!query.state || device.state === query.state) &&
+      (!query.link || device.linkType === query.link) &&
+      (!query.source || fromSource(row.profile.assetId)) &&
+      (!wanted || searchable(read, row, device).includes(wanted));
+    return matches ? [device] : [];
+  });
+  const size = DEVICE_LIMITS.pageSize;
+  const page = Math.min(query.page ?? 1, Math.max(1, Math.ceil(found.length / size)));
+  return {
+    items: found.slice((page - 1) * size, page * size),
+    total: found.length,
+    registered: read.rows.length,
+    page,
+    pageSize: size,
+  };
+}
+
+export function getDevice(
+  db: DatabaseSync,
+  states: MonitorStates,
+  uid: string,
+  now = Date.now(),
+): NetworkDeviceDetail {
+  const asset = assetRow(db, uid);
+  const read = loadDevices(db, states, now);
+  const row = read.rows.find((item) => item.profile.assetId === asset.id);
+  if (!row) throw new InventoryError('inventory-not-found');
+  const history = (read.held.get(asset.id) ?? []).map((item) => sightingView(item));
+  history.reverse();
+  return {
+    ...summarize(read, row),
+    version: asset.version,
+    notes: asset.notes,
+    standalone: row.profile.origin === 'device',
+    services: assetMonitors(db, uid, states),
+    sightings: history,
+  };
+}

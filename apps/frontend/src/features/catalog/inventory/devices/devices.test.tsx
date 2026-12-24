@@ -1,0 +1,210 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { DeviceSighting, NetworkDevice, NetworkDeviceDetail } from '@homora/contracts';
+import { setLocale } from '@/i18n';
+import { queryClient } from '@/lib/server-state';
+import { DevicesView } from './devices-view';
+
+const seenAt = Date.parse('2026-01-01T10:00:00.000Z');
+const controller = { connectionId: 1, name: 'Synthetic controller' };
+
+const box = {
+  uid: 'synthetic-box-0001',
+  name: 'Office box',
+  icon: '',
+  tags: ['office'],
+  linkType: 'wired',
+  state: 'unknown',
+  stateBasis: null,
+  conflicts: [],
+  addresses: [{ address: '192.0.2.10', network: null, origin: 'typed' }],
+  macs: [],
+  lastSeen: null,
+  host: null,
+  serviceCount: 0,
+} satisfies NetworkDevice;
+
+const reading = {
+  id: 7,
+  source: controller,
+  network: null,
+  address: '192.0.2.44',
+  mac: null,
+  randomized: false,
+  hostname: 'box',
+  linkType: 'wifi',
+  presence: true,
+  firstSeenAt: seenAt,
+  lastSeenAt: seenAt,
+  validUntil: seenAt + 60_000,
+  endedAt: null,
+  status: 'expired',
+} satisfies DeviceSighting;
+
+const detail = {
+  ...box,
+  state: 'stale',
+  conflicts: ['address-mismatch'],
+  lastSeen: { at: seenAt, origin: 'source', name: controller.name },
+  version: 1,
+  notes: 'Under the desk',
+  standalone: true,
+  services: [],
+  sightings: [reading],
+} satisfies NetworkDeviceDetail;
+
+const category = {
+  uid: 'category-network',
+  key: 'network',
+  name: '',
+  kind: 'equipment',
+  fields: [],
+  assetCount: 1,
+  version: 1,
+};
+
+type Sent = { path: string; method: string };
+
+function serve(options: { sources?: unknown; unlinked?: DeviceSighting[] } = {}) {
+  const sent: (Sent & { body?: unknown })[] = [];
+  let removed = false;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string, init?: RequestInit) => {
+      const url = new URL(input, 'http://localhost');
+      const method = init?.method ?? 'GET';
+      sent.push({
+        path: `${url.pathname}${url.search}`,
+        method,
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+      });
+      if (url.pathname === '/api/inventory/categories')
+        return Response.json({ categories: [category] });
+      if (url.pathname === '/api/inventory/network-devices' && method === 'POST')
+        return Response.json({ uid: box.uid }, { status: 201 });
+      if (url.pathname === '/api/inventory/network-sources')
+        return Response.json({
+          sources: options.sources ?? [],
+          unlinked: options.unlinked ?? [],
+        });
+      if (url.pathname === '/api/inventory/network-devices') {
+        const items = url.searchParams.get('q') === 'nothing' ? [] : [box];
+        return Response.json({
+          items,
+          total: items.length,
+          registered: 1,
+          page: 1,
+          pageSize: 25,
+        });
+      }
+      if (url.pathname === `/api/inventory/network-devices/${box.uid}`) {
+        if (method === 'DELETE') {
+          removed = true;
+          return Response.json({ ok: true });
+        }
+        return removed
+          ? Response.json({ error: 'inventory-not-found' }, { status: 404 })
+          : Response.json(detail);
+      }
+      return Response.json({ error: 'internal-error' }, { status: 500 });
+    }),
+  );
+  return sent;
+}
+
+const show = (uid?: string, address = '/network/devices') =>
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <DevicesView uid={uid} />
+    </MemoryRouter>,
+  );
+
+beforeEach(() => {
+  setLocale('en');
+});
+afterEach(() => {
+  cleanup();
+  queryClient.clear();
+  vi.unstubAllGlobals();
+});
+
+it('lists devices with no controller and says that nothing reports them', async () => {
+  serve();
+  show();
+  const link = await screen.findByRole('link', { name: 'Office box' });
+  expect(link.getAttribute('href')).toBe(`/network/devices/${box.uid}`);
+  expect(screen.getByRole('button', { name: 'Add device' })).toBeTruthy();
+  expect(await screen.findByText(/No connected source reports individual devices/)).toBeTruthy();
+  expect(screen.queryByRole('checkbox')).toBeNull();
+});
+
+it('searches from the address bar and clears back to the whole list', async () => {
+  const sent = serve();
+  show();
+  await screen.findByRole('link', { name: 'Office box' });
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing' } });
+  expect(await screen.findByText('No device matches these filters.')).toBeTruthy();
+  expect(sent.some((call) => call.path.includes('q=nothing'))).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(await screen.findByRole('link', { name: 'Office box' })).toBeTruthy();
+});
+
+it('shows one device with its notes, what was last said and what disagrees', async () => {
+  serve();
+  show(box.uid);
+  expect(await screen.findByRole('heading', { name: 'Office box' })).toBeTruthy();
+  expect(screen.getByText('Under the desk')).toBeTruthy();
+  expect(screen.getAllByText(/Synthetic controller/).length).toBeGreaterThan(0);
+  // Once on the device and once on the reading: past its validity, never presented as present.
+  expect(screen.getAllByText('Out of date')).toHaveLength(2);
+  expect(screen.getByText(/That does not mean it is off/)).toBeTruthy();
+});
+
+it('registers a device by hand and refuses a mistyped hardware address', async () => {
+  const sent = serve();
+  show();
+  await screen.findByRole('link', { name: 'Office box' });
+  fireEvent.click(screen.getByRole('button', { name: 'Add device' }));
+  fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Printer' } });
+  const macs = screen.getByLabelText('MAC addresses');
+  fireEvent.change(macs, { target: { value: 'nope' } });
+  const save = screen.getByRole('button', { name: 'Save' });
+  expect(save.hasAttribute('disabled')).toBe(true);
+  expect(screen.getByText('Not a MAC address: nope')).toBeTruthy();
+  fireEvent.change(macs, { target: { value: '00:00:5E:00:53:01' } });
+  await waitFor(() => expect(save.hasAttribute('disabled')).toBe(false));
+  fireEvent.click(save);
+  await waitFor(() => expect(sent.some((call) => call.method === 'POST')).toBe(true));
+  expect(sent.find((call) => call.method === 'POST')?.body).toMatchObject({
+    name: 'Printer',
+    categoryUid: category.uid,
+    // Sent as typed; the server is what normalizes it.
+    macs: ['00:00:5E:00:53:01'],
+    hostUid: null,
+  });
+});
+
+it('speaks Portuguese', async () => {
+  setLocale('pt-BR');
+  serve();
+  show();
+  expect(await screen.findByRole('button', { name: 'Adicionar dispositivo' })).toBeTruthy();
+});
+
+it('returns to the list after removing, though the device is read again meanwhile', async () => {
+  serve();
+  render(
+    <MemoryRouter initialEntries={[`/network/devices/${box.uid}`]}>
+      <Routes>
+        <Route path="/network/devices" element={<DevicesView />} />
+        <Route path="/network/devices/:uid" element={<DevicesView uid={box.uid} />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove device' }));
+  const confirm = await screen.findByRole('dialog');
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Remove device' }));
+  expect(await screen.findByRole('button', { name: 'Add device' })).toBeTruthy();
+});

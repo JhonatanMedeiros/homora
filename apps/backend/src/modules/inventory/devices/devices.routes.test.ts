@@ -1,0 +1,539 @@
+/** Network devices through the API, fed by a synthetic source. No controller is contacted. */
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type {
+  DeviceSource,
+  NetworkDeviceDetail,
+  NetworkDevicePage,
+  DeviceSighting,
+} from '@homora/contracts';
+import { DEVICE_LIMITS } from '@homora/shared';
+import { inventoryApp, type InventoryApp } from '../../../test-support/inventory-app.js';
+import { createMcp } from '../../agents/mcp/index.js';
+import { getDevice } from './device-views.js';
+import { resetDeviceSource, withdrawAllConsent } from './device-sources.js';
+import { recordSightings, type SightingBatch } from './sightings.js';
+
+const SYNTHETIC = 'synthetic-controller';
+const PHONE_MAC = 'da:11:22:33:44:55';
+const NAS_MAC = '00:11:22:33:44:55';
+
+let lab: InventoryApp;
+beforeEach(async () => {
+  lab = await inventoryApp(':memory:', { collectsDevices: (type) => type === SYNTHETIC });
+});
+afterEach(() => lab.close());
+
+const connection = (name = 'Lab controller', type = SYNTHETIC) =>
+  Number(
+    lab.sqlite
+      .prepare('INSERT INTO integration_instances(type, name) VALUES (?, ?) RETURNING id')
+      .get(type, name)!.id,
+  );
+const consent = (id: number, individual = true, erase = false) =>
+  lab.call('PUT', `/api/inventory/network-sources/${id}`, { individual, erase });
+const network = async (name: string) => {
+  await lab.send('POST', '/api/inventory/networks', { name });
+  const uid = String(
+    lab.sqlite.prepare('SELECT uid FROM inventory_networks WHERE name = ?').get(name)!.uid,
+  );
+  await lab.send('POST', `/api/inventory/networks/${uid}/subnets`, {
+    name: `${name} LAN`,
+    cidr: '192.0.2.0/24',
+  });
+  const subnet = String(
+    lab.sqlite.prepare('SELECT uid FROM inventory_subnets WHERE name = ?').get(`${name} LAN`)!.uid,
+  );
+  return { uid, subnet };
+};
+const register = async (name: string, more: object = {}) =>
+  (
+    await lab.send<{ uid: string }>('POST', '/api/inventory/network-devices', {
+      name,
+      categoryUid: 'category-network',
+      ...more,
+    })
+  ).uid;
+const linkServices = async (uid: string, links: { monitorId: number; primary: boolean }[]) => {
+  const { version } = await lab.send<{ version: number }>('GET', `/api/inventory/assets/${uid}`);
+  await lab.send('PUT', `/api/inventory/assets/${uid}/monitors`, { version, links });
+};
+const list = (query = '') =>
+  lab.send<NetworkDevicePage>('GET', `/api/inventory/network-devices${query}`);
+const device = (uid: string) =>
+  lab.send<NetworkDeviceDetail>('GET', `/api/inventory/network-devices/${uid}`);
+const sources = () =>
+  lab.send<{ sources: DeviceSource[]; unlinked: DeviceSighting[] }>(
+    'GET',
+    '/api/inventory/network-sources',
+  );
+const held = (table = 'inventory_device_sightings') =>
+  Number(lab.sqlite.prepare(`SELECT count(*) AS n FROM ${table}`).get()!.n);
+
+type Item = SightingBatch['sightings'][number];
+const collect = (
+  connectionId: number,
+  items: Item[],
+  more: Partial<SightingBatch> = {},
+  now = Date.now(),
+) =>
+  recordSightings(
+    lab.sqlite,
+    {
+      connectionId,
+      generation: 1,
+      observedAt: now,
+      intervalSeconds: 60,
+      sightings: items,
+      ...more,
+    },
+    now,
+  );
+const item = (externalId: string, more: Partial<Item> = {}): Item => ({
+  externalId,
+  presence: true,
+  ...more,
+});
+const linkFirst = async (uid: string) => {
+  const [waiting] = (await sources()).unlinked;
+  await lab.send('POST', `/api/inventory/network-devices/${uid}/sightings/${waiting!.id}/link`);
+  return waiting!;
+};
+
+describe('without any controller', () => {
+  it('registers, searches and filters devices, with services and a confirmed host', async () => {
+    expect(await list()).toMatchObject({ items: [], total: 0, registered: 0 });
+    expect(await sources()).toEqual({ sources: [], unlinked: [] });
+
+    const server = await lab.asset('Rack server', 'category-server');
+    const monitorId = lab.service('Files', 'https://files.example.test');
+    const uid = await register('Media box', {
+      icon: 'lucide:server',
+      tags: ['Living Room'],
+      linkType: 'wired',
+      macs: [NAS_MAC.toUpperCase().replaceAll(':', '-')],
+      hostUid: server.uid,
+      notes: 'Behind the television',
+    });
+    await linkServices(uid, [{ monitorId, primary: true }]);
+    await register('Phone', { linkType: 'wifi', macs: [PHONE_MAC] });
+
+    expect(await device(uid)).toMatchObject({
+      name: 'Media box',
+      tags: ['living-room'],
+      notes: 'Behind the television',
+      standalone: true,
+      state: 'unknown',
+      stateBasis: null,
+      lastSeen: null,
+      host: { uid: server.uid, name: 'Rack server' },
+      macs: [{ mac: NAS_MAC, randomized: false, origin: 'typed' }],
+      services: [{ name: 'Files', primary: true }],
+      sightings: [],
+    });
+    expect((await device((await list('?q=phone')).items[0]!.uid)).macs[0]!.randomized).toBe(true);
+    for (const query of ['television', 'living-room', '00:11:22', 'rack server', 'media'])
+      expect((await list(`?q=${encodeURIComponent(query)}`)).items.map((d) => d.name)).toEqual([
+        'Media box',
+      ]);
+    expect((await list('?link=wifi')).items.map((d) => d.name)).toEqual(['Phone']);
+    expect((await list('?state=unknown&source=manual')).total).toBe(2);
+    expect(await list('?state=online')).toMatchObject({ total: 0, registered: 2 });
+  });
+
+  it('adopts equipment already in the inventory and keeps it when removed', async () => {
+    const nas = await lab.asset('Office NAS', 'category-nas', { serial: 'SN-1' });
+    await lab.send('POST', `/api/inventory/network-devices/${nas.uid}`, {});
+    expect(await device(nas.uid)).toMatchObject({ standalone: false, version: nas.version });
+    expect(held('inventory_assets')).toBe(1);
+    expect(
+      (await lab.call('POST', `/api/inventory/network-devices/${nas.uid}`, {})).statusCode,
+    ).toBe(409);
+    await lab.send('DELETE', `/api/inventory/network-devices/${nas.uid}`);
+    expect(await list()).toMatchObject({ registered: 0 });
+    expect(await lab.send('GET', `/api/inventory/assets/${nas.uid}`)).toMatchObject({
+      serial: 'SN-1',
+    });
+  });
+
+  it('deletes a registered device without touching its services or equipment host', async () => {
+    const server = await lab.asset('Host', 'category-server');
+    const monitorId = lab.service('Files', 'https://files.example.test');
+    const uid = await register('Guest', { hostUid: server.uid });
+    await linkServices(uid, [{ monitorId, primary: false }]);
+    await lab.send('DELETE', `/api/inventory/network-devices/${uid}`);
+    expect(held('inventory_assets')).toBe(1);
+    expect(held('services')).toBe(1);
+    expect(held('monitors')).toBe(1);
+  });
+
+  it('refuses a host that leads back, a component and a stale version', async () => {
+    const first = await register('A');
+    const second = await register('B', { hostUid: first });
+    const disk = await lab.asset('Disk', 'category-disk');
+    const edit = async (uid: string, more: object) =>
+      lab.call('PUT', `/api/inventory/network-devices/${uid}`, {
+        name: 'A',
+        version: (await device(uid)).version,
+        ...more,
+      });
+    expect((await edit(first, { hostUid: second })).json()).toMatchObject({
+      code: 'inventory-invalid',
+    });
+    expect((await edit(first, { hostUid: first })).json()).toMatchObject({
+      code: 'inventory-invalid',
+    });
+    expect((await edit(first, { hostUid: disk.uid })).json()).toMatchObject({
+      code: 'inventory-category-kind',
+    });
+    expect((await edit(first, { version: 99 })).statusCode).toBe(409);
+    expect((await edit(first, { macs: ['nonsense'] })).statusCode).toBe(400);
+  });
+});
+
+describe('identity', () => {
+  it('keeps two devices with one address in two networks apart', async () => {
+    const home = await network('Home');
+    const guests = await network('Guests');
+    const [first, second] = [await register('Printer'), await register('Camera')];
+    for (const [assetUid, subnetUid] of [
+      [first, home.subnet],
+      [second, guests.subnet],
+    ])
+      await lab.send('POST', '/api/inventory/addresses', {
+        subnetUid,
+        address: '192.0.2.10',
+        status: 'assigned',
+        assetUid,
+      });
+    const id = connection();
+    await consent(id);
+    collect(id, [item('a', { networkUid: guests.uid, address: '192.0.2.10' })]);
+    await linkFirst(second);
+    expect(await list()).toMatchObject({ total: 2 });
+    expect((await device(first)).conflicts).toEqual([]);
+    expect((await device(second)).conflicts).toEqual([]);
+
+    // The same address in the same network is reported, and still merges nothing.
+    collect(id, [item('b', { networkUid: home.uid, address: '192.0.2.10' })]);
+    const third = await register('Unknown box');
+    await linkFirst(third);
+    expect((await device(third)).conflicts).toContain('address-shared');
+    expect((await device(first)).conflicts).toContain('address-shared');
+    expect((await device(second)).conflicts).toEqual([]);
+    expect(await list()).toMatchObject({ total: 3 });
+  });
+
+  it('never links by name, address or hardware address', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('phone', { macs: [PHONE_MAC] });
+    const facts = { mac: PHONE_MAC, hostname: 'phone', address: '192.0.2.20' };
+    collect(id, [item('first', facts)]);
+    expect((await device(uid)).sightings).toEqual([]);
+    await linkFirst(uid);
+    // A rotated address arrives under a new source id: it waits for a person.
+    collect(id, [item('second', { ...facts, mac: 'ea:11:22:33:44:55' })]);
+    expect((await device(uid)).sightings).toHaveLength(1);
+    expect((await sources()).unlinked).toMatchObject([{ randomized: true, hostname: 'phone' }]);
+  });
+
+  it('keeps notes and the earlier interval when the address changes', async () => {
+    const home = await network('Home');
+    const id = connection();
+    await consent(id);
+    const uid = await register('Laptop', { notes: 'Borrowed charger' });
+    const start = Date.now() - 60_000;
+    const at = (address: string) => [item('laptop', { networkUid: home.uid, address })];
+    collect(id, at('192.0.2.30'), {}, start);
+    await linkFirst(uid);
+    collect(id, at('192.0.2.31'), {}, start + 30_000);
+    const detail = await device(uid);
+    expect(detail.notes).toBe('Borrowed charger');
+    expect(detail.sightings).toMatchObject([
+      { address: '192.0.2.31', status: 'current', endedAt: null },
+      { address: '192.0.2.30', status: 'ended', endedAt: start + 30_000 },
+    ]);
+    expect(detail.addresses).toEqual([
+      { address: '192.0.2.31', network: { uid: home.uid, name: 'Home' }, origin: 'observed' },
+    ]);
+  });
+
+  it('shows a source address that differs from the recorded one', async () => {
+    const home = await network('Home');
+    const uid = await register('NAS');
+    await lab.send('POST', '/api/inventory/addresses', {
+      subnetUid: home.subnet,
+      address: '192.0.2.10',
+      status: 'reserved',
+      assetUid: uid,
+    });
+    const id = connection();
+    await consent(id);
+    collect(id, [item('nas', { networkUid: home.uid, address: '192.0.2.99' })]);
+    await linkFirst(uid);
+    const detail = await device(uid);
+    expect(detail.conflicts).toEqual(['address-mismatch']);
+    expect(detail.addresses.map((a) => [a.origin, a.address])).toEqual([
+      ['typed', '192.0.2.10'],
+      ['observed', '192.0.2.99'],
+    ]);
+  });
+});
+
+describe('freshness and state', () => {
+  it('turns stale, never offline, when a source stops reporting', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Sensor');
+    const then = Date.now() - 10 * 60_000;
+    collect(id, [item('sensor')], {}, then);
+    await linkFirst(uid);
+    expect(await device(uid)).toMatchObject({
+      state: 'stale',
+      stateBasis: null,
+      lastSeen: { at: then, origin: 'source', name: 'Lab controller' },
+      sightings: [{ status: 'expired' }],
+    });
+    // A batch without the item says nothing about it.
+    collect(id, []);
+    expect((await device(uid)).state).toBe('stale');
+    collect(id, [item('sensor')]);
+    expect(await device(uid)).toMatchObject({ state: 'online', stateBasis: 'source' });
+    expect((await list('?state=online')).total).toBe(1);
+    expect((await list(`?source=${id}`)).total).toBe(1);
+  });
+
+  it('does not count a lease as presence, and ignores late and repeated batches', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Sensor');
+    const now = Date.now();
+    collect(id, [item('lease', { presence: false })], {}, now);
+    await linkFirst(uid);
+    expect(await device(uid)).toMatchObject({ state: 'stale', stateBasis: null });
+    collect(id, [item('lease', { presence: true })], { observedAt: now }, now);
+    collect(id, [item('lease', { presence: true })], { observedAt: now - 1000 }, now);
+    expect((await device(uid)).sightings).toMatchObject([{ presence: false }]);
+    expect(held()).toBe(1);
+  });
+
+  it('believes neither side when a source and the primary monitor disagree', async () => {
+    const id = connection();
+    await consent(id);
+    const monitorId = lab.service('Ping', 'https://box.example.test');
+    const uid = await register('Box');
+    await linkServices(uid, [{ monitorId, primary: true }]);
+    collect(id, [item('box')]);
+    await linkFirst(uid);
+    const down = () =>
+      new Map([[monitorId, { status: 'unavailable' as const, stale: false, checkedAt: null }]]);
+    expect(getDevice(lab.sqlite, down, uid)).toMatchObject({
+      state: 'unknown',
+      conflicts: ['presence'],
+    });
+    // Without a source the monitor alone decides.
+    await consent(id, false, true);
+    expect(getDevice(lab.sqlite, down, uid)).toMatchObject({
+      state: 'offline',
+      stateBasis: 'monitor',
+      conflicts: [],
+    });
+  });
+});
+
+describe('consent and history', () => {
+  it('stores nothing without consent and refuses it where nothing can be collected', async () => {
+    const id = connection();
+    const other = connection('Speed', 'speedtest-tracker');
+    expect(collect(id, [item('a')])).toEqual({ status: 'disabled' });
+    expect((await consent(other)).statusCode).toBe(400);
+    expect((await consent(999)).statusCode).toBe(404);
+    expect((await sources()).sources).toMatchObject([
+      { connectionId: id, collects: true, individual: false, records: 0 },
+    ]);
+    expect(held()).toBe(0);
+  });
+
+  it('refuses a malformed, duplicated or future batch whole', () => {
+    const id = connection();
+    const now = Date.now();
+    for (const [items, more] of [
+      [[item('a'), item('a')], {}],
+      [[item('a')], { observedAt: now + 600_000 }],
+      [[{ ...item('a'), surprise: true } as Item], {}],
+    ] as const)
+      expect(collect(id, [...items], more, now)).toEqual({ status: 'invalid' });
+  });
+
+  it('erases personal history on demand and keeps records and services', async () => {
+    const id = connection();
+    await consent(id);
+    const monitorId = lab.service('Files', 'https://files.example.test');
+    const uid = await register('Box');
+    await linkServices(uid, [{ monitorId, primary: true }]);
+    collect(id, [item('box', { mac: NAS_MAC }), item('visitor', { hostname: 'guest-phone' })]);
+    await linkFirst(uid);
+    await consent(id, false);
+    // Kept until erased, but no longer current and nothing new can be linked.
+    expect((await device(uid)).sightings).toMatchObject([{ status: 'paused' }]);
+    expect((await sources()).unlinked).toEqual([]);
+    expect(collect(id, [item('box')])).toEqual({ status: 'disabled' });
+    await consent(id, false, true);
+    expect(held()).toBe(0);
+    expect(held('inventory_assets')).toBe(1);
+    expect(held('services')).toBe(1);
+  });
+
+  it('erases one device, and unlinking ends the interval instead of rewriting it', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Box');
+    collect(id, [item('box')]);
+    const { id: sighting } = await linkFirst(uid);
+    await lab.send('POST', `/api/inventory/network-devices/${uid}/sightings/${sighting}/unlink`);
+    expect((await device(uid)).sightings).toMatchObject([{ status: 'ended' }]);
+    expect((await sources()).unlinked).toHaveLength(1);
+    await lab.send('DELETE', `/api/inventory/network-devices/${uid}/sightings`);
+    expect((await device(uid)).sightings).toEqual([]);
+    expect((await sources()).unlinked).toHaveLength(1);
+  });
+
+  it('drops old history and unseen visitors, and keeps the last reading of a device', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Box');
+    const old = Date.now() - DEVICE_LIMITS.historyMs - 60_000;
+    collect(id, [item('box', { address: '192.0.2.1' })], {}, old - 1000);
+    // Linked straight away: reading the waiting list would already have dropped so old an item.
+    const { id: sighting } = lab.sqlite.prepare('SELECT id FROM inventory_device_sightings').get()!;
+    await lab.send(
+      'POST',
+      `/api/inventory/network-devices/${uid}/sightings/${Number(sighting)}/link`,
+    );
+    collect(id, [item('box', { address: '192.0.2.2' }), item('visitor')], {}, old);
+    expect(held()).toBe(3);
+    await sources();
+    expect((await device(uid)).sightings).toMatchObject([{ address: '192.0.2.2' }]);
+    expect(held()).toBe(1);
+  });
+
+  it('asks again after the connection changes or the database is restored', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Box');
+    collect(id, [item('box')]);
+    await linkFirst(uid);
+    resetDeviceSource(lab.sqlite, id);
+    expect((await device(uid)).sightings).toMatchObject([{ status: 'paused' }]);
+    await consent(id);
+    // The old generation is refused, and the same id is a stranger in the new one.
+    expect(collect(id, [item('box')])).toEqual({ status: 'disabled' });
+    collect(id, [item('box')], { generation: 2 });
+    expect((await device(uid)).sightings).toMatchObject([{ status: 'ended' }]);
+    expect((await sources()).unlinked).toHaveLength(1);
+    withdrawAllConsent(lab.sqlite);
+    expect((await sources()).sources).toMatchObject([{ individual: false }]);
+  });
+
+  it('removes what was collected with the connection', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Box');
+    collect(id, [item('box')]);
+    await linkFirst(uid);
+    lab.sqlite.prepare('DELETE FROM integration_instances WHERE id = ?').run(id);
+    expect(held()).toBe(0);
+    expect(held('inventory_device_sources')).toBe(0);
+    expect(await device(uid)).toMatchObject({ name: 'Box', sightings: [] });
+  });
+});
+
+describe('privacy', () => {
+  it('keeps registered devices from agents, and identifiers from the audit', async () => {
+    const visible = await lab.asset('Office NAS');
+    await lab.send('POST', `/api/inventory/network-devices/${visible.uid}`, { macs: [NAS_MAC] });
+    const hidden = await register('Somebody phone', { macs: [PHONE_MAC] });
+    const created = await lab.send<{ token: string }>('POST', '/api/agents', {
+      name: 'bot',
+      scopes: ['inventory:read', 'inventory:propose'],
+    });
+    const client = new Client({ name: 'test', version: '1' });
+    const server = createMcp(lab.sqlite, { token: created.token });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([client.connect(a), server.connect(b)]);
+    const call = async (name: string, args: Record<string, unknown> = {}) => {
+      const answer = await client.callTool({ name, arguments: args });
+      return (answer.content as { text: string }[])[0]!.text;
+    };
+    const listed = await call('list_inventory');
+    expect(listed).toContain('Office NAS');
+    expect(listed).not.toContain('Somebody');
+    expect(listed).not.toContain(NAS_MAC);
+    for (const answer of [
+      await call('get_inventory_item', { ref: hidden }),
+      await call('propose_inventory_change', {
+        op: 'update',
+        assetUid: hidden,
+        record: { name: 'x' },
+      }),
+    ]) {
+      expect(answer).toContain('inventory-not-found');
+      expect(answer).not.toContain('Somebody');
+    }
+    await client.close();
+    await server.close();
+    const audit = JSON.stringify(lab.sqlite.prepare('SELECT * FROM audit_events').all());
+    expect(audit).toContain('inventory-device');
+    expect(audit).not.toContain(PHONE_MAC);
+    expect(audit).not.toContain('Somebody');
+  });
+
+  it('is for signed-in people only', async () => {
+    for (const url of ['/api/inventory/network-devices', '/api/inventory/network-sources'])
+      expect((await lab.app.inject({ method: 'GET', url })).statusCode).toBe(401);
+  });
+});
+
+describe('portable file', () => {
+  it('carries typed profiles only, and imports them into an empty installation', async () => {
+    const id = connection();
+    await consent(id);
+    const host = await lab.asset('Host', 'category-server');
+    const uid = await register('Box', { tags: ['lab'], macs: [NAS_MAC], hostUid: host.uid });
+    collect(id, [item('box', { mac: PHONE_MAC, hostname: 'collected-name' })]);
+    await linkFirst(uid);
+    const exported = await lab.call('GET', '/api/config/export?format=json&inventory=true');
+    const file = JSON.parse(exported.body);
+    expect(file.version).toBe(14);
+    expect(file.inventory.devices).toEqual([
+      {
+        assetUid: uid,
+        standalone: true,
+        icon: '',
+        tags: ['lab'],
+        linkType: 'unknown',
+        macs: [NAS_MAC],
+        hostUid: host.uid,
+      },
+    ]);
+    expect(exported.body).not.toContain(PHONE_MAC);
+    expect(exported.body).not.toContain('collected-name');
+
+    const target = await inventoryApp();
+    try {
+      await target.send('POST', '/api/config/import/apply', { content: exported.body });
+      expect(await target.send('GET', `/api/inventory/network-devices/${uid}`)).toMatchObject({
+        standalone: true,
+        host: { uid: host.uid },
+        sightings: [],
+      });
+      expect(
+        target.sqlite.prepare('SELECT count(*) AS n FROM inventory_device_sources').get(),
+      ).toEqual({ n: 0 });
+    } finally {
+      await target.close();
+    }
+  });
+});

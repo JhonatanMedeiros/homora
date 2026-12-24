@@ -5,6 +5,7 @@ import type { EventBus } from '../../core/events.js';
 import { createPersonWriter } from '../../core/person-writer.js';
 import type { createAuth } from '../auth/index.js';
 import type { MonitorView } from '../monitoring/index.js';
+import { registerDevices, type Collects } from './devices/index.js';
 import { registerDiagramRoutes } from './diagrams/index.js';
 import { registerEnergyRoutes } from './energy/index.js';
 import { registerIpamRoutes } from './network/index.js';
@@ -13,7 +14,6 @@ import { registerMonitorLinkRoutes, registerSuggestionRoutes } from './monitorin
 import { registerPlaceRoutes } from './places/index.js';
 import { registerRecordRoutes } from './records.routes.js';
 import type { SuggestionConnections } from './source-readings.js';
-import { markSourcesStale } from './sources.js';
 import { registerTransferRoutes } from './transfer.routes.js';
 
 export type InventoryModuleDependencies = {
@@ -22,6 +22,10 @@ export type InventoryModuleDependencies = {
   audit: AuditLog;
   events: EventBus;
   connections: SuggestionConnections;
+  /** Which kinds of connection report individual devices; none does until a collector ships. */
+  collectsDevices?: Collects;
+  /** The database came from a backup, so consent to collect is asked again. */
+  restored?: boolean;
   monitorView: {
     list: (options: { audience: 'rest' }) => { monitors: Pick<MonitorView, 'id' | 'state'>[] };
   };
@@ -50,8 +54,13 @@ export function registerInventoryModule(app: FastifyInstance, deps: InventoryMod
   registerEnergyRoutes(app, sqlite, writer);
   registerDiagramRoutes(app, sqlite, writer, states);
   registerMonitorLinkRoutes(app, sqlite, writer, states);
-  registerSuggestionRoutes(app, sqlite, writer, deps.connections);
-  deps.events.subscribe('connection.changed', ({ connectionId }) =>
-    markSourcesStale(sqlite, connectionId),
-  );
+  registerSuggestionRoutes(app, sqlite, writer, deps.connections, deps.events);
+  registerDevices(app, {
+    db: sqlite,
+    writer,
+    states,
+    events: deps.events,
+    collects: deps.collectsDevices ?? (() => false),
+    restored: deps.restored ?? false,
+  });
 }

@@ -1,0 +1,43 @@
+/** Vocabulary of the network devices kept in the inventory. */
+
+/** How a device reaches the network, as a person or a source says it. */
+export const DEVICE_LINK_TYPES = ['unknown', 'wired', 'wifi', 'virtual'] as const;
+export type DeviceLinkType = (typeof DEVICE_LINK_TYPES)[number];
+
+/** `stale` had evidence that is no longer current; `unknown` never had any. */
+export const DEVICE_STATES = ['online', 'offline', 'stale', 'unknown'] as const;
+export type DeviceState = (typeof DEVICE_STATES)[number];
+
+/** Disagreements shown for a person to judge. None of them ever merges two records. */
+export const DEVICE_CONFLICTS = [
+  'presence',
+  'address-shared',
+  'address-mismatch',
+  'mac-shared',
+] as const;
+export type DeviceConflict = (typeof DEVICE_CONFLICTS)[number];
+
+export const DEVICE_LIMITS = {
+  macs: 8,
+  /** Items one collection from a source may carry. */
+  batch: 1000,
+  /** Sightings of one connection waiting for a person to link them. */
+  unlinked: 500,
+  /** Identifiable history that is no longer current is dropped after this long. */
+  historyMs: 24 * 60 * 60 * 1000,
+  pageSize: 25,
+} as const;
+
+/** Lower-case, colon-separated, or null when the text is not a 48-bit hardware address. */
+export function normalizeMac(text: string): string | null {
+  const value = text.trim().toLowerCase();
+  if (!/^(?:[0-9a-f]{12}|[0-9a-f]{2}([:-])(?:[0-9a-f]{2}\1){4}[0-9a-f]{2})$/u.test(value))
+    return null;
+  return value.replaceAll(/[:-]/gu, '').match(/../gu)!.join(':');
+}
+
+/**
+ * A locally administered address, which phones and laptops rotate for privacy (and virtual
+ * machines are often given). It cannot say two sightings are the same device.
+ */
+export const isRandomizedMac = (mac: string) => (Number.parseInt(mac.slice(0, 2), 16) & 0b10) !== 0;

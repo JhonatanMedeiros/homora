@@ -46,9 +46,8 @@ const hasId = (params: Params) => routeId(params.id) !== null;
 const knowledge = place('knowledge');
 const knowledgeRecord = place('knowledge', { valid: hasId });
 const inventory = place('inventory');
-const inventoryRecord = place('inventory', {
-  valid: (params) => /^[A-Za-z0-9_-]{1,64}$/u.test(params.uid ?? ''),
-});
+const hasUid = (params: Params) => /^[A-Za-z0-9_-]{1,64}$/u.test(params.uid ?? '');
+const inventoryRecord = place('inventory', { valid: hasUid });
 
 /**
  * The pages inside the shell. The routes that show the same page sit at the same depth, so moving
@@ -70,6 +69,11 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
   },
   { path: 'maintenance', element: <MaintenanceRoute />, handle: place('maintenance') },
   { path: 'network', element: <NetworkRoute />, handle: place('network') },
+  {
+    path: 'network/devices/:uid',
+    element: <NetworkRoute />,
+    handle: place('network', { detail: true, valid: hasUid }),
+  },
   {
     path: 'network/:section',
     element: <NetworkRoute />,

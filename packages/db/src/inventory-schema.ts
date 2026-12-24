@@ -494,3 +494,96 @@ export const inventoryDiagramEdges = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.diagramId, table.edgeId] })],
 );
+
+/**
+ * What makes a piece of equipment a network device: a 1:1 extension of the record, so its name,
+ * notes, monitor links and planned addresses stay where the inventory already keeps them.
+ * Addresses never identify a device.
+ */
+export const inventoryDevices = sqliteTable(
+  'inventory_devices',
+  {
+    assetId: integer('asset_id')
+      .primaryKey()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    /** `device` was registered in Network and stays out of agent reads; `equipment` existed before. */
+    origin: text('origin', { enum: ['device', 'equipment'] }).notNull(),
+    icon: text('icon').notNull().default(''),
+    /** JSON array of normalized tags. */
+    tags: text('tags').notNull().default('[]'),
+    linkType: text('link_type', { enum: ['unknown', 'wired', 'wifi', 'virtual'] })
+      .notNull()
+      .default('unknown'),
+    /** JSON array of hardware addresses a person typed. */
+    macs: text('macs').notNull().default('[]'),
+    /** The equipment a person confirmed this device runs on. */
+    hostId: integer('host_id').references(() => inventoryAssets.id, { onDelete: 'set null' }),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [
+    index('inventory_devices_host_idx').on(table.hostId),
+    check('inventory_devices_origin', sql`${table.origin} IN ('device','equipment')`),
+    check(
+      'inventory_devices_link_type',
+      sql`${table.linkType} IN ('unknown','wired','wifi','virtual')`,
+    ),
+    check(
+      'inventory_devices_host',
+      sql`${table.hostId} IS NULL OR ${table.hostId} <> ${table.assetId}`,
+    ),
+  ],
+);
+
+/** A person's consent to collect individual devices from one connection; off without a row. */
+export const inventoryDeviceSources = sqliteTable('inventory_device_sources', {
+  connectionId: integer('connection_id')
+    .primaryKey()
+    .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+  individual: integer('individual', { mode: 'boolean' }).notNull().default(false),
+  /** Raised when the connection changes, so earlier identities are not carried over. */
+  generation: integer('generation').notNull().default(1),
+  consentedAt: integer('consented_at'),
+});
+
+/**
+ * What a source said about one of its items, over an interval. A person links a sighting to a
+ * record; only the source's own id carries that link forward, never an address, name or MAC.
+ */
+export const inventoryDeviceSightings = sqliteTable(
+  'inventory_device_sightings',
+  {
+    id: id(),
+    connectionId: integer('connection_id')
+      .notNull()
+      .references(() => integrationInstances.id, { onDelete: 'cascade' }),
+    generation: integer('generation').notNull(),
+    externalId: text('external_id').notNull(),
+    assetId: integer('asset_id').references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    /** The address plan context an address belongs to; the same address elsewhere is unrelated. */
+    networkId: integer('network_id').references(() => inventoryNetworks.id, {
+      onDelete: 'set null',
+    }),
+    address: text('address'),
+    addressKey: text('address_key'),
+    mac: text('mac'),
+    hostname: text('hostname'),
+    linkType: text('link_type', { enum: ['unknown', 'wired', 'wifi', 'virtual'] })
+      .notNull()
+      .default('unknown'),
+    /** Whether the source saw it connected; a lease or a reservation says nothing about that. */
+    presence: integer('presence', { mode: 'boolean' }).notNull(),
+    firstSeenAt: integer('first_seen_at').notNull(),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    validUntil: integer('valid_until').notNull(),
+    endedAt: integer('ended_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_device_sightings_identity_idx')
+      .on(table.connectionId, table.externalId)
+      .where(sql`${table.endedAt} IS NULL`),
+    index('inventory_device_sightings_asset_idx').on(table.assetId),
+    index('inventory_device_sightings_connection_idx').on(table.connectionId),
+    index('inventory_device_sightings_expiry_idx').on(table.endedAt, table.lastSeenAt),
+  ],
+);

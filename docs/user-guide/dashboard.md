@@ -114,7 +114,8 @@ An Omada connection adds client and equipment counts, and a Speedtest Tracker co
 last test result with the time it ran. Each source is read on its own, so one that fails does not
 hide the others. A speed test is not the traffic on your connection at this moment.
 
-**Devices**, **Topology** and **Traffic** are not available yet and say so. Per access point
+**Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
+**Topology** opens the existing service map and **Traffic** says that current traffic is not measured. Per access point
 clients, signal and band are not collected. The page does not exist in the Playground.
 
 Two page widgets show the same sources elsewhere: **Connectivity references** and **Network

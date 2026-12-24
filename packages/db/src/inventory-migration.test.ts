@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { createDatabase, getSqliteHandle } from './index.js';
-import { LATER_MIGRATIONS, UNDO_LATER } from './appearance-migrations.test-support.js';
+import {
+  LATER_MIGRATIONS,
+  UNDO_DEVICES,
+  UNDO_LATER,
+} from './appearance-migrations.test-support.js';
 import { INVENTORY_TABLES, UNDO_INVENTORY } from './inventory-rollback.js';
 
 let directory: string;
@@ -123,17 +127,18 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
       VALUES(1,'old','equipment',1,'Old NAS','retired',NULL,'2026-03-01',10,50),
             (2,'gone','equipment',1,'Gone','active',70,'2026-02-10',20,70),
             (3,'live','equipment',1,'Live','active',NULL,NULL,30,90);
+    ${UNDO_DEVICES}
     DROP TABLE inventory_stoppages;
     DROP TABLE device_review_tokens;
     DROP INDEX monitors_public_slug_unique;
     ALTER TABLE monitors DROP COLUMN public_slug;
     ALTER TABLE monitors DROP COLUMN connectivity_reference;
-    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4);
+    DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5);
   `);
   first.close();
   const upgraded = createDatabase(other);
   const db = getSqliteHandle(upgraded.db);
-  expect(upgraded.migrations.appliedNow).toBe(4);
+  expect(upgraded.migrations.appliedNow).toBe(5);
   expect(
     db
       .prepare(
@@ -149,6 +154,42 @@ it('opens a stoppage from ended_on for each record already out of use, and inven
     { ended_on: '2026-02-10' },
     { ended_on: null },
   ]);
+  expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  upgraded.close();
+});
+
+it('adds the network device tables to a filled inventory without changing its records', () => {
+  const other = join(directory, 'devices.sqlite');
+  const first = createDatabase(other);
+  getSqliteHandle(first.db).exec(`
+    INSERT INTO integration_instances(id,type,name) VALUES(7,'omada','Controller');
+    INSERT INTO inventory_assets(id,uid,kind,category_id,name,notes,version,created_at,updated_at)
+      VALUES(1,'nas','equipment',1,'Office NAS','Kept',3,10,50);
+    INSERT INTO inventory_networks(id,uid,name,created_at,updated_at) VALUES(1,'home','Home',1,1);
+    INSERT INTO inventory_subnets(id,uid,network_id,name,cidr,created_at,updated_at)
+      VALUES(1,'lan',1,'LAN','192.0.2.0/24',1,1);
+    INSERT INTO inventory_addresses(id,uid,network_id,subnet_id,address,address_key,asset_id,status,created_at,updated_at)
+      VALUES(1,'a',1,1,'192.0.2.10','4:000000000000000000000000c000020a',1,'assigned',1,1);
+    ${UNDO_DEVICES}
+    DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);
+  `);
+  first.close();
+  const upgraded = createDatabase(other);
+  const db = getSqliteHandle(upgraded.db);
+  expect(upgraded.migrations.appliedNow).toBe(1);
+  expect(db.prepare('SELECT name,notes,version FROM inventory_assets').all()).toEqual([
+    { name: 'Office NAS', notes: 'Kept', version: 3 },
+  ]);
+  expect(db.prepare('SELECT address,asset_id FROM inventory_addresses').all()).toEqual([
+    { address: '192.0.2.10', asset_id: 1 },
+  ]);
+  // Nothing becomes a network device and no connection starts collecting.
+  for (const table of [
+    'inventory_devices',
+    'inventory_device_sources',
+    'inventory_device_sightings',
+  ])
+    expect(db.prepare(`SELECT count(*) AS n FROM ${table}`).get(), table).toEqual({ n: 0 });
   expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
   upgraded.close();
 });

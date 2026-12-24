@@ -75,6 +75,38 @@ salvo. A validação usou dados sintéticos, não instalações reais de Proxmox
 dentro do seu contexto, então a mesma faixa pode existir em dois contextos. É um registro do seu plano: o Homora não
 sonda endereços, não configura DHCP e não muda monitores. Uma faixa sem registros não prova que está livre.
 
+## Dispositivos de rede
+
+**Rede → Dispositivos** (`/network/devices`) lista os celulares, computadores e outras coisas da sua rede. Funciona sem
+nenhuma integração: você cadastra cada um à mão ou parte de um equipamento que já está no inventário. Um dispositivo é um
+registro do inventário com um perfil de rede, então nome, anotações, serviços, monitores e endereços planejados são os
+mesmos que o inventário mostra, nunca uma segunda cópia.
+
+Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conexão (cabo, Wi-Fi ou virtual), endereços MAC
+e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Busque por nome, tag, endereço, MAC ou host e
+filtre por estado, tipo de conexão e fonte. Abra um dispositivo para ver sua ficha.
+
+| Estado           | Em que se baseia                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| **Online**       | Uma fonte conectada informa agora que ele está presente, ou sua verificação de disponibilidade responde. |
+| **Sem resposta** | A verificação de disponibilidade não responde e nenhuma fonte diz que ele está lá.                       |
+| **Dado vencido** | A última evidência não vale mais. Isso não significa que o dispositivo está desligado.                   |
+| **Desconhecido** | Nada o observa, ou uma fonte e a verificação de disponibilidade discordam.                               |
+
+Registros nunca são unidos nem vinculados porque um endereço, um nome ou um MAC coincide. O mesmo endereço em duas redes
+pertence a dois dispositivos, um dispositivo mantém as anotações quando o endereço muda, e um MAC privado ou aleatório é
+marcado como algo que pode mudar. As diferenças aparecem na ficha, em **Revise estas diferenças**, para você decidir.
+
+**Fontes.** Ainda não há coletor de dispositivos individuais: uma conexão Omada continua informando só contagens, e a
+tela diz que nada informa dispositivos individuais. O modelo de dados está pronto para um, e quando uma conexão puder
+coletar, ela começa **desligada**. Você liga por conexão, uma alteração na conexão desliga de novo, e você pode desligar
+e apagar o que foi coletado quando quiser. Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são
+vinculados até você dizer qual dispositivo são; itens sem vínculo e leituras substituídas são descartados após 24 horas.
+A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
+
+**Remover.** Um dispositivo cadastrado aqui é excluído por inteiro, com suas anotações. Um equipamento que já estava no
+inventário perde só o perfil de rede e as leituras. Serviços e monitores ficam nos dois casos.
+
 ## Energia
 
 **Energia** estima o consumo a partir dos watts e horas por dia que você informa, cada um a partir da sua data, e calcula
@@ -126,8 +158,10 @@ importação, registros já presentes ficam como estão, monitores só são vinc
 (monitores avulsos nunca são vinculados sozinhos) e as fontes externas precisam ser conectadas de novo. Um inventário
 grande demais para o limite de 1 MB não pode ser exportado assim.
 
-Arquivos com inventário usam a versão 13 do formato, recusada por versões anteriores; os demais não mudam. O arquivo
-leva os períodos fora de uso de cada registro, então as estimativas continuam iguais após uma importação.
+Arquivos com inventário usam a versão 13 do formato, ou a 14 quando há dispositivos de rede; versões anteriores recusam
+uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
+registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
+de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar.
 
 ## Atualização e retorno
 
@@ -139,5 +173,6 @@ do backup se perde.
 ## Agentes e privacidade
 
 Agentes não têm acesso a menos que você conceda `inventory:read` ou `inventory:propose`, e mesmo assim veem um resumo
-curto e não mudam nada sem sua aprovação. Veja [Agentes e MCP](agents-and-mcp.md#inventário-físico). O inventário não
+curto e não mudam nada sem sua aprovação. Dispositivos cadastrados em **Rede → Dispositivos** não aparecem para agentes,
+porque os nomes costumam identificar uma pessoa; um equipamento que só ganhou um perfil de rede continua como antes. Veja [Agentes e MCP](agents-and-mcp.md#inventário-físico). O inventário não
 aparece na página pública de status nem nas telas do celular, relógio ou TV.

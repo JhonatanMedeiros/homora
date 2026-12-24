@@ -259,3 +259,32 @@ test('a missing background picture is simply absent, and a readable one is copie
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+function readConsent(path) {
+  const open = new DatabaseSync(path, { readOnly: true });
+  const row = open.prepare('SELECT individual, consented_at FROM inventory_device_sources').get();
+  open.close();
+  return { ...row };
+}
+
+test('a copy never keeps consent to collect individual devices', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-consent-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const db = new DatabaseSync(source);
+    db.exec(`CREATE TABLE inventory_device_sources (
+        connection_id INTEGER PRIMARY KEY, individual INTEGER NOT NULL, consented_at INTEGER);
+      INSERT INTO inventory_device_sources VALUES (1, 1, 100);`);
+    db.close();
+    const backup = spawnSync(process.execPath, ['scripts/backup.mjs', source, target], {
+      encoding: 'utf8',
+    });
+    assert.equal(backup.status, 0, backup.stderr);
+    assert.deepEqual(readConsent(target), { individual: 0, consented_at: null });
+    // The running database is only read.
+    assert.deepEqual(readConsent(source), { individual: 1, consented_at: 100 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

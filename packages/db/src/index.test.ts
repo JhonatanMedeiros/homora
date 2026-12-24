@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createDatabase, getSqliteHandle, monitors, services } from './index.js';
-import { LATER_MIGRATIONS, UNDO_LATER } from './appearance-migrations.test-support.js';
+import {
+  LATER_MIGRATIONS,
+  UNDO_DEVICES,
+  UNDO_LATER,
+} from './appearance-migrations.test-support.js';
 import { UNDO_INVENTORY } from './inventory-rollback.js';
 
 /** Undoes the connectivity reference column, the newest migration (ADR 0059). */
@@ -876,15 +880,16 @@ it('adds the connectivity reference flag without changing monitors, settings or 
       DROP INDEX monitors_public_slug_unique;
       ALTER TABLE monitors DROP COLUMN public_slug;
       DROP TABLE inventory_stoppages;
+      ${UNDO_DEVICES}
       DELETE FROM __drizzle_migrations WHERE id IN (
-        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 4
+        SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5
       );
     `);
     first.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(4);
+      expect(upgraded.migrations.appliedNow).toBe(5);
       expect(
         db
           .prepare(
@@ -994,7 +999,8 @@ it('upgrades public monitors with opaque slugs while preserving data', async () 
       DROP TABLE device_review_tokens;
       DROP INDEX monitors_public_slug_unique;
       ALTER TABLE monitors DROP COLUMN public_slug;
-      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);`);
+      ${UNDO_DEVICES}
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3);`);
     first.close();
     const upgraded = createDatabase(path);
     try {
@@ -1010,7 +1016,7 @@ it('upgrades public monitors with opaque slugs while preserving data', async () 
       });
       expect(rows[1]).toEqual({ id: 2, name: 'Private', is_public: 0, public_slug: null });
       expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
-      expect(upgraded.migrations.appliedNow).toBe(2);
+      expect(upgraded.migrations.appliedNow).toBe(3);
     } finally {
       upgraded.close();
     }
@@ -1031,12 +1037,13 @@ it('adds review credentials without changing existing device tokens or monitors'
     old.exec(`INSERT INTO device_tokens(id,name,token_hash,created_at) VALUES('d1','Phone','read-hash',1);
       INSERT INTO monitors(id,name) VALUES(1,'Existing');
       DROP TABLE device_review_tokens;
-      DELETE FROM __drizzle_migrations WHERE id=(SELECT MAX(id) FROM __drizzle_migrations);`);
+      ${UNDO_DEVICES}
+      DELETE FROM __drizzle_migrations WHERE id IN (SELECT id FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 2);`);
     previous.close();
     const upgraded = createDatabase(path);
     try {
       const db = getSqliteHandle(upgraded.db);
-      expect(upgraded.migrations.appliedNow).toBe(1);
+      expect(upgraded.migrations.appliedNow).toBe(2);
       expect(db.prepare('SELECT id,name,token_hash FROM device_tokens').all()).toEqual([
         { id: 'd1', name: 'Phone', token_hash: 'read-hash' },
       ]);

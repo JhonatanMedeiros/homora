@@ -90,3 +90,21 @@ it('marks the current view and says why traffic is not shown', async () => {
   expect(screen.getByRole('link', { name: 'Tráfego' }).getAttribute('aria-current')).toBe('page');
   expect(screen.getByText('O tráfego atual não é medido')).toBeTruthy();
 });
+
+it('has a device view that works before any integration', async () => {
+  answer({
+    ...base,
+    '/api/inventory/network-devices': {
+      items: [],
+      total: 0,
+      registered: 0,
+      page: 1,
+      pageSize: 25,
+    },
+    '/api/inventory/network-sources': { sources: [], unlinked: [] },
+  });
+  show('devices');
+  expect(screen.getByRole('link', { name: 'Devices' }).getAttribute('aria-current')).toBe('page');
+  expect(await screen.findByText(/No devices yet/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Add device' })).toBeTruthy();
+});

@@ -1,7 +1,8 @@
 # ADR 0073: Network observations and individual collection
 
 **Status:** Accepted. The backend has an internal reading contract and tests. No collector,
-database change, route or dashboard is enabled by this decision.
+database change, route or dashboard is enabled by this decision. Storage for individual devices,
+consent and the device screens came later, in [ADR 0074](0074-network-devices.md).
 
 ## Context
 

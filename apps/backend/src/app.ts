@@ -75,6 +75,8 @@ export function createApp(
   options: {
     trustProxy?: boolean | string[];
     alertRestoreMode?: boolean;
+    /** Kinds of connection that report individual devices; none until a collector ships. */
+    collectsDevices?: (connectionType: string) => boolean;
     alertRetention?: import('./modules/notifications/index.js').AlertRetentionPolicy;
     apiPort?: number;
     backgroundPath?: string;
@@ -233,7 +235,13 @@ export function createApp(
   registerRestoreRoutes(app, { databasePath: options.databasePath });
   registerMonitoringModule(app, shared);
   registerKnowledgeModule(app, shared);
-  registerInventoryModule(app, { ...shared, connections, events: runtime.events });
+  registerInventoryModule(app, {
+    ...shared,
+    connections,
+    events: runtime.events,
+    collectsDevices: options.collectsDevices,
+    restored: options.alertRestoreMode,
+  });
   registerPagesModule(app, {
     ...shared,
     readDockerState: dockerState.read,

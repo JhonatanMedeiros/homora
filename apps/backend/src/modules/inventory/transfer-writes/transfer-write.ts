@@ -2,6 +2,7 @@
 import type { InventorySection } from '@homora/contracts';
 import type { ImportContext } from '../transfer-context.js';
 import { finishAssets, writeAssets } from './transfer-write-assets.js';
+import { writeDevices } from './transfer-write-devices.js';
 import { writeDiagrams } from './transfer-write-diagrams.js';
 import {
   writeEnergy,
@@ -53,6 +54,7 @@ export function writeSection(
   writeTariffs(context, section);
   writeEnergy(context, section);
   writeMonitorLinks(context, section, incoming);
+  writeDevices(context, section);
   finishAssets(context, section);
   writeDiagrams(context, section, { copy, incoming });
 }

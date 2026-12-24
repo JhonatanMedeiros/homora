@@ -127,11 +127,11 @@ export function ServiceDetailRoute() {
 }
 
 export function NetworkRoute() {
-  const { section } = useParams();
+  const { section, uid } = useParams();
   const { openMap } = useShell();
   return (
     <Section>
-      <NetworkPage section={section} onOpenMap={openMap} />
+      <NetworkPage section={section} deviceUid={uid} onOpenMap={openMap} />
     </Section>
   );
 }

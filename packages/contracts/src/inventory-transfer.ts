@@ -6,13 +6,13 @@
 import { z } from 'zod';
 import { INVENTORY_LIMITS } from '@homora/shared';
 import { dateOnly, inventoryUid, longText, requiredName, shortText } from './inventory-common.js';
+import { deviceProfileInput } from './inventory-devices.js';
 import { diagramEdge, diagramNodeInput } from './inventory-diagrams.js';
 import { consumptionInput, readingInput, tariffInput } from './inventory-energy.js';
 import { maintenanceInput } from './inventory-history.js';
 import { addressInput, networkInput, subnetInput, vlanInput } from './inventory-ipam.js';
 import { locationInput, rackInput } from './inventory-places.js';
 import { assetInputSchema, categoryInput } from './inventory.js';
-import { defineRoute } from './route.js';
 
 const list = <T extends z.ZodType>(item: T, limit: number) => z.array(item).max(limit).default([]);
 /** A generous cap on rows that hang from records; the file size limit is what bounds them. */
@@ -65,6 +65,11 @@ export const inventorySectionSchema = z.strictObject({
   locations: list(locationInput.extend({ uid: inventoryUid }), INVENTORY_LIMITS.locations),
   racks: list(rackInput.extend({ uid: inventoryUid }), INVENTORY_LIMITS.racks),
   assets: list(asset, INVENTORY_LIMITS.assets),
+  /** Network profiles, only as typed: nothing a source collected and no consent travels. */
+  devices: z
+    .array(deviceProfileInput.extend({ assetUid: inventoryUid, standalone: z.boolean() }))
+    .max(INVENTORY_LIMITS.assets)
+    .optional(),
   installations: list(installation, HISTORY),
   stoppages: list(stoppage, HISTORY),
   maintenance: list(maintenance, HISTORY),
@@ -113,19 +118,3 @@ export const inventorySectionSchema = z.strictObject({
   ),
 });
 export type InventorySection = z.output<typeof inventorySectionSchema>;
-
-export const inventoryTransferRoutes = {
-  /** What an export with the inventory would carry, before asking for it. */
-  summary: defineRoute({
-    method: 'GET',
-    path: '/api/inventory/transfer',
-    access: 'session',
-    response: z.object({
-      assets: z.number(),
-      diagrams: z.number(),
-      characters: z.number(),
-      /** The largest file an import reads. */
-      limit: z.number(),
-    }),
-  }),
-};

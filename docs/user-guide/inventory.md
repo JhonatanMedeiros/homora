@@ -74,6 +74,38 @@ stored. Real Proxmox and Beszel installations were not used to validate this; sy
 inside its network context, so the same range can exist in two contexts. It is a record of your plan: Homora never probes
 addresses, configures DHCP or changes monitors. A range with nothing recorded is not proof that it is free.
 
+## Network devices
+
+**Network → Devices** (`/network/devices`) lists the phones, computers and other things on your network. It works with
+no integration: you register each one by hand, or start from equipment that is already in the inventory. A device is an
+inventory record with a network profile, so its name, notes, services, probes and planned addresses are the same ones
+the inventory shows, never a second copy.
+
+A device can have an icon from the built-in set, tags, a connection type (wired, Wi-Fi or virtual), MAC addresses and a
+**host**. The host is something you confirm; Homora never guesses it. Search by name, tag, address, MAC or host, and
+filter by state, connection type and source. Open a device for its sheet.
+
+| State             | What it rests on                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| **Online**        | A connected source currently reports it as present, or its availability check answers. |
+| **Not answering** | Its availability check does not answer and no source says it is there.                 |
+| **Out of date**   | The last evidence is no longer current. That does not mean the device is off.          |
+| **Unknown**       | Nothing observes it, or a source and the availability check disagree.                  |
+
+Records are never merged or linked because an address, a name or a MAC address matches. The same address in two networks
+belongs to two devices, a device keeps its notes when its address changes, and a private or random MAC address is marked
+as one that may change. Differences are listed on the sheet under **Review these differences** for you to decide.
+
+**Sources.** No collector for individual devices ships yet: an Omada connection still reports only counts, and the screen
+says that nothing reports individual devices. The data model is ready for one, and when a connection can collect, it
+starts **off**. You turn it on per connection, a change to the connection turns it off again, and you can turn it off and
+erase what it collected at any time. Devices, notes and services stay. Items a source sees are not linked until you say
+which device they are; unlinked items and replaced readings are dropped after 24 hours. The latest reading of a linked
+device is kept until you erase it, unlink it or remove the connection.
+
+**Removing.** A device registered here is deleted entirely, with its notes. Equipment that was already in the inventory
+only loses its network profile and readings. Services and probes stay in both cases.
+
 ## Energy
 
 **Energy** estimates consumption from the watts and daily hours you enter, each applied from its date, and prices it with
@@ -123,8 +155,10 @@ present are left as they are, monitors are linked only when name and address bot
 own), and external sources have to be connected again. An inventory too large for the 1 MB file limit cannot be exported
 this way.
 
-Files with an inventory use format version 13, which older releases refuse; files without one are unchanged. The file
-carries the out-of-use periods of each record, so estimates stay the same after an import.
+Files with an inventory use format version 13, or 14 when it holds network devices; older releases refuse a version they
+do not know, and files without an inventory are unchanged. The file carries the out-of-use periods of each record, so
+estimates stay the same after an import. It carries what you typed about network devices, and never what a source
+collected or your consent to collect.
 
 ## Upgrade and rollback
 
@@ -136,5 +170,6 @@ after the backup is lost.
 ## Agents and privacy
 
 Agents have no access unless you grant `inventory:read` or `inventory:propose`, and even then they see a short summary
-and cannot change anything without your approval. See [Agents and MCP](agents-and-mcp.md#physical-inventory). The
+and cannot change anything without your approval. Devices registered in **Network → Devices** are not shown to agents at
+all, because their names often identify a person; equipment that only gained a network profile stays as it was. See [Agents and MCP](agents-and-mcp.md#physical-inventory). The
 inventory is not shown on the public status page or to the phone, watch or TV screens.

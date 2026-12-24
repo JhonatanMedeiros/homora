@@ -1,52 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
-import { Button } from '@homora/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@homora/ui/card';
 import { cn } from '@homora/ui/lib/utils';
 import { PageHeader } from '@/components/page-header';
+import { DevicesView } from '@/features/catalog/inventory/index';
 import { NetworkSources } from '@/features/integrations/network/index';
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
+import { TopologyCard, TrafficUnavailable } from './network-cards';
 
-/** A view that has no source yet says why, and points at what does exist. */
-function Unavailable({ view, to }: { view: 'devices' | 'topology' | 'traffic'; to: string }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle role="heading" aria-level={2}>
-          {t(`network.${view}.title`)}
-        </CardTitle>
-        <CardDescription>{t(`network.${view}.hint`)}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button asChild variant="outline" className="pointer-coarse:h-11">
-          <Link to={to}>{t(`network.${view}.open`)}</Link>
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
+type ViewProps = { section: NetworkSection; deviceUid?: string; onOpenMap: () => void };
 
-function View({ section, onOpenMap }: { section: NetworkSection; onOpenMap: () => void }) {
-  if (section === 'devices') return <Unavailable view="devices" to="/inventory" />;
-  if (section === 'traffic') return <Unavailable view="traffic" to="/network/internet" />;
-  if (section === 'topology')
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle role="heading" aria-level={2}>
-            {t('network.topology.title')}
-          </CardTitle>
-          <CardDescription>{t('network.topology.hint')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="outline" className="pointer-coarse:h-11" onClick={onOpenMap}>
-            {t('network.topology.open')}
-          </Button>
-        </CardContent>
-      </Card>
-    );
+function View({ section, deviceUid, onOpenMap }: ViewProps) {
+  if (section === 'devices') return <DevicesView uid={deviceUid} />;
+  if (section === 'traffic') return <TrafficUnavailable />;
+  if (section === 'topology') return <TopologyCard onOpenMap={onOpenMap} />;
   if (section === 'internet')
     return (
       <>
@@ -72,8 +40,11 @@ function View({ section, onOpenMap }: { section: NetworkSection; onOpenMap: () =
   );
 }
 
-export function NetworkPage({ section, onOpenMap }: { section?: string; onOpenMap: () => void }) {
-  const active = section && isNetworkSection(section) ? section : 'overview';
+type Props = { section?: string; deviceUid?: string; onOpenMap: () => void };
+
+export function NetworkPage({ section, deviceUid, onOpenMap }: Props) {
+  const fromPath = section && isNetworkSection(section) ? section : 'overview';
+  const active = deviceUid ? 'devices' : fromPath;
   // On a phone the later tabs start off screen.
   const tabs = useRef<HTMLUListElement>(null);
   useEffect(() => {
@@ -102,7 +73,7 @@ export function NetworkPage({ section, onOpenMap }: { section?: string; onOpenMa
           ))}
         </ul>
       </nav>
-      <View section={active} onOpenMap={onOpenMap} />
+      <View section={active} deviceUid={deviceUid} onOpenMap={onOpenMap} />
     </section>
   );
 }

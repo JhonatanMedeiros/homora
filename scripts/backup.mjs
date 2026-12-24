@@ -39,6 +39,15 @@ if (!sourceArg || !targetArg) {
             "INSERT OR IGNORE INTO app_settings(key,value) VALUES('alert_backup_created_at',?)",
           )
           .run(String(Date.now()));
+      // A restored copy must be asked again before it collects individual devices.
+      if (
+        snapshot
+          .prepare(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='inventory_device_sources'",
+          )
+          .get()
+      )
+        snapshot.exec('UPDATE inventory_device_sources SET individual=0, consented_at=NULL');
     } finally {
       snapshot.close();
     }
