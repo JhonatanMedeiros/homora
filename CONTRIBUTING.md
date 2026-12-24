@@ -89,6 +89,7 @@ Third-party skills:
 | `homora-migration`   | Change the database schema without losing data                   |
 | `homora-e2e`         | Add or debug the end-to-end tests                                |
 | `homora-ui-check`    | Check screens in both themes, widths and languages               |
+| `homora-verify`      | Run a behavior change and try to break it                        |
 | `homora-release`     | Prepare and verify a release (maintainers; invoke it explicitly) |
 
 In Claude Code, type `/homora-pr`, for example; in Codex, `$homora-pr`. With other agents, ask for the skill by name or

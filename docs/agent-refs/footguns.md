@@ -9,6 +9,9 @@ Mistakes that already cost time here. Add one when a failure was surprising and 
   pre-build is needed. `bun run build` and the Docker images use `tsconfig.build.json`, which drops
   that condition and compiles `dist`. A new package export needs both a `@homora/source` entry and
   its `dist` entries.
+- **A Vite config needs the condition too.** `resolve.conditions` covers only what Vite bundles; with
+  `--configLoader native` Bun resolves the config's own imports. The `dev` scripts therefore start Vite
+  with `bun --conditions=@homora/source`; `bun run vite` does not pass the flag on.
 
 ## Formatting and lint
 
