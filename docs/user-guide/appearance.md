@@ -13,7 +13,7 @@ description: 'Theme Studio, light and dark modes, colors, backgrounds, custom CS
 | **Per browser**           | The browser       | Light or dark mode, interface style, language, date and time, service layout, descriptions, uptime period, keyboard shortcuts. |
 | **Shared by all devices** | The Homora server | Accent, page background, surfaces, borders, corners, spacing, cards, background image and custom CSS.                          |
 
-Open **Account → How I see** for everything saved in this browser. Open **Settings → Visual** for the look
+Open **Account → Preferences** for everything saved in this browser. Open **Settings → Visual** for the look
 shared by every device.
 
 ## Theme and language
@@ -32,7 +32,7 @@ shared by every device.
 
 ## Date and time
 
-**Account → How I see** decides how this browser writes dates:
+**Account → Preferences** decides how this browser writes dates:
 
 - **Date order:** **Auto** follows the language, or choose day/month/year, month/day/year or year-month-day. Month
   names stay in the interface language.
@@ -199,13 +199,13 @@ If a stylesheet makes the interface unusable, turn it off **without losing the t
 ## Pages and the home layout
 
 Create, rename, reorder and delete pages in **Settings → Pages** (up to 12, unique names); keys `1` to `9`
-switch between them. Layout, descriptions and the uptime period are in **Account → How I see**, saved in this browser.
+switch between them. Layout, descriptions and the uptime period are in **Account → Preferences**, saved in this browser.
 
 ![Home and pages settings](../screenshots/settings-home.png)
 
 ## Top bar and shortcuts
 
-**Account → How I see** also holds:
+**Account → Preferences** also holds:
 
 - **Keyboard shortcuts:** turn single-key shortcuts on or off (`Ctrl/⌘ K` always works).
 - **Command palette:** optionally add "Search the web" (off by default; only the text you type is sent).
@@ -213,4 +213,4 @@ switch between them. Layout, descriptions and the uptime period are in **Account
 
 ## Search for any setting
 
-The **Search settings** box at the top of Settings finds a setting by name, including the ones on **Account → How I see**.
+The **Search settings** box at the top of Settings finds a setting by name, including the ones on **Account → Preferences**.

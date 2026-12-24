@@ -105,7 +105,7 @@ widgets appear as skipped in the import preview and must be recreated with a con
 
 ## The top bar
 
-Turn it on in **Account → How I see**. It shows the date, the time, and CPU, memory and disk usage from a
+Turn it on in **Account → Preferences**. It shows the date, the time, and CPU, memory and disk usage from a
 selected Proxmox connection. The clock can show seconds and follow another time zone. The
 choice is saved in the browser only.
 

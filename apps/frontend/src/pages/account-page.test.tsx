@@ -92,16 +92,18 @@ function renderPage(onProfileChange = vi.fn<() => void>(), section: AccountSecti
   return onProfileChange;
 }
 
-it('opens on who you are, with protection and sign-ins one step away', () => {
+it('opens on profile and security, with sign-ins and preferences one step away', () => {
   mockApi();
   renderPage();
   expect(screen.getByText('Ana Souza')).toBeTruthy();
   expect(screen.getByText('ana@homora.test')).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Protection/ }).getAttribute('href')).toBe(
-    '/account/protection',
+  expect(
+    screen.getByRole('link', { name: 'Profile and security' }).getAttribute('aria-current'),
+  ).toBe('page');
+  expect(screen.getByRole('link', { name: /Preferences/ }).getAttribute('href')).toBe(
+    '/account/see',
   );
-  expect(screen.getByRole('link', { name: /How I see/ }).getAttribute('href')).toBe('/account/see');
-  expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Change password' })).toBeTruthy();
 });
 
 it('summarises how protected the account is and offers the next step', async () => {

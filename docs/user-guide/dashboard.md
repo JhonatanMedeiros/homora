@@ -187,16 +187,16 @@ history and mark items as read; reading is independent of acknowledging or mutin
 
 Open **Display** to choose how cards look. The choice is saved in your browser; **Compact** is the default.
 
-| Choice          | What you get                                                                                                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Compact**     | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Account → How I see**). The `i` button opens the drawer. |
-| **List**        | A dense row per service. Best for many services.                                                                                                                                                               |
-| **Cards**       | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                |
-| **Status grid** | The densest view by group: icon, name and the state in words. See [High-density layouts](#high-density-layouts).                                                                                               |
-| **Table**       | One table of every service shown, sortable, with the columns you choose.                                                                                                                                       |
-| **Group**       | Cards organized by your groups (the default).                                                                                                                                                                  |
-| **Host**        | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                            |
-| **Map**         | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                     |
+| Choice          | What you get                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compact**     | A small tile per service: icon, name, host, state and a thin bar. Healthy groups can collapse, and problem groups and offline cards can come first (**Account → Preferences**). The `i` button opens the drawer. |
+| **List**        | A dense row per service. Best for many services.                                                                                                                                                                 |
+| **Cards**       | Larger cards with the description, the uptime bar and a **Details** link that opens the drawer.                                                                                                                  |
+| **Status grid** | The densest view by group: icon, name and the state in words. See [High-density layouts](#high-density-layouts).                                                                                                 |
+| **Table**       | One table of every service shown, sortable, with the columns you choose.                                                                                                                                         |
+| **Group**       | Cards organized by your groups (the default).                                                                                                                                                                    |
+| **Host**        | Cards organized by the machine or guest they run on, for services linked to a host.                                                                                                                              |
+| **Map**         | Hosts and the services running on them. See [linking a card to a host](services-and-monitoring.md#where-a-service-runs-and-what-it-needs).                                                                       |
 
 ### High-density layouts
 
@@ -289,7 +289,7 @@ dependencies in front of it) and read-only actions: **Open service**, **Open car
   **External**, leave the suggestions, and appear in the **Host** view too. **Move to Not linked** undoes it, and so
   does dropping a service on **External**.
 
-**Display** also sets descriptions and the uptime period (24 h, 7 d or 30 d), also in **Account → How I see**.
+**Display** also sets descriptions and the uptime period (24 h, 7 d or 30 d), also in **Account → Preferences**.
 
 ### Details drawer
 
@@ -330,7 +330,7 @@ Press `Ctrl K` (`⌘ K` on macOS) or `/` from anywhere.
 
 ### Web search (optional)
 
-Turn it on in **Account → How I see** to add "Search the web" to the palette. It is off by default.
+Turn it on in **Account → Preferences** to add "Search the web" to the palette. It is off by default.
 Nothing is sent until you choose it, and then only the text after the prefix goes to the engine.
 
 | Prefix  | Engine     | Prefix | Engine    |
@@ -344,13 +344,13 @@ For example, `!w jellyfin`. The selected engine is named in the action. Select t
 
 ### Ask an AI (optional)
 
-In **Account → How I see**, enable **Ask an AI** and choose a preferred service. When you type in the palette, the preferred service appears first, followed by the other available destinations: ChatGPT, Claude, v0 and Scira. Selecting one opens its website in a new tab with the free text in the URL; service and group filters are removed. No Homora data is added automatically. The preference is saved only in this browser.
+In **Account → Preferences**, enable **Ask an AI** and choose a preferred service. When you type in the palette, the preferred service appears first, followed by the other available destinations: ChatGPT, Claude, v0 and Scira. Selecting one opens its website in a new tab with the free text in the URL; service and group filters are removed. No Homora data is added automatically. The preference is saved only in this browser.
 
 The external service receives the text, and URLs may appear in browser history or other logs. Avoid entering secrets. Depending on the service and login state, you may need to sign in or submit the prefilled question yourself. This shortcut does not connect the AI to Homora or its MCP server.
 
 ## Keyboard shortcuts
 
-Press `?` to see the list in the app. Single-key shortcuts can be turned off in **Account → How I see**;
+Press `?` to see the list in the app. Single-key shortcuts can be turned off in **Account → Preferences**;
 `Ctrl`/`⌘ K` always works.
 
 | Keys         | Action                            |

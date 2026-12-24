@@ -1,48 +1,68 @@
+import {
+  Bell,
+  Download,
+  Globe,
+  Home,
+  Palette,
+  ShieldCheck,
+  Tv,
+  Watch,
+  type LucideIcon,
+} from 'lucide-react';
 import type { MessageKey } from '@/i18n';
 
 /** Subpages of Settings. Each one is a route of its own so it can be linked and reached from the palette. */
 export const settingsSections: {
   id: 'visual' | 'pages' | 'alerts' | 'public' | 'tv' | 'devices' | 'privacy' | 'backup';
+  icon: LucideIcon;
   title: MessageKey;
   description: MessageKey;
 }[] = [
   {
     id: 'visual',
+    icon: Palette,
     title: 'settings.section.visual',
     description: 'settings.section.visualHint',
   },
   {
     id: 'pages',
+    icon: Home,
     title: 'settings.section.pages',
     description: 'settings.section.pagesHint',
   },
   {
     id: 'alerts',
+    icon: Bell,
     title: 'settings.section.alerts',
     description: 'settings.section.alertsHint',
   },
   {
     id: 'devices',
+    icon: Watch,
     title: 'settings.section.devices',
     description: 'settings.section.devicesHint',
   },
   {
     id: 'public',
+    icon: Globe,
     title: 'settings.section.public',
     description: 'settings.section.publicHint',
   },
   {
     id: 'tv',
+    icon: Tv,
     title: 'settings.section.tv',
     description: 'settings.section.tvHint',
   },
   {
     id: 'privacy',
+    icon: ShieldCheck,
     title: 'settings.section.privacy',
     description: 'settings.section.privacyHint',
   },
   {
     id: 'backup',
+    icon: Download,
     title: 'settings.section.backup',
     description: 'settings.section.backupHint',
   },
@@ -50,7 +70,7 @@ export const settingsSections: {
 
 export type SettingsSection = (typeof settingsSections)[number]['id'];
 
-/** The installation list, in the order a phone reads it. Wide screens keep this list beside the page. */
+/** Installation sections in navigation order. */
 export const settingsGroups: {
   label: MessageKey;
   sections: SettingsSection[];
@@ -71,26 +91,18 @@ export const settingsPath = (section?: SettingsSection) =>
 export const accountSections: {
   id: 'protection' | 'access' | 'see';
   title: MessageKey;
-  description: MessageKey;
-  group: 'account' | 'browser';
 }[] = [
   {
     id: 'protection',
     title: 'account.section.protection',
-    description: 'account.section.protectionHint',
-    group: 'account',
   },
   {
     id: 'access',
     title: 'account.section.access',
-    description: 'account.section.accessHint',
-    group: 'account',
   },
   {
     id: 'see',
     title: 'account.section.see',
-    description: 'account.section.seeHint',
-    group: 'browser',
   },
 ];
 
