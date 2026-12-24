@@ -56,7 +56,7 @@ export function ShellSafeMode({ navigate }: { navigate: NavigateFunction }) {
   return (
     <SafeModeBanner
       onEdit={() => {
-        void navigate(settingsPath('appearance'), { state: { advanced: true } });
+        void navigate(settingsPath('visual'), { state: { advanced: true } });
         window.setTimeout(
           () => document.querySelector('#ui-css')?.scrollIntoView({ behavior: 'smooth' }),
           150,

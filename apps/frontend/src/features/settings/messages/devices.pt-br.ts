@@ -1,7 +1,7 @@
 import type { en } from './devices.en';
 
 export const ptBR: Record<keyof typeof en, string> = {
-  'settings.section.devices': 'Dispositivos',
+  'settings.section.devices': 'Celular e relógio',
   'settings.section.devicesHint': 'Apps de celular e relógio que podem ler o status dos serviços.',
   'devices.title': 'Celular e relógio',
   'devices.hint':

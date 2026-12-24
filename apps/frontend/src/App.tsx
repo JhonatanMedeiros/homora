@@ -3,7 +3,12 @@ import { isServiceAlias } from '@homora/shared';
 import { Fragment, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, matchRoutes } from 'react-router';
 import { t, useI18n } from '@/i18n';
-import { settingsPath, settingsSections } from '@/features/settings/sections';
+import {
+  accountPath,
+  accountSections,
+  settingsPath,
+  settingsSections,
+} from '@/features/settings/sections';
 import { useAuth } from '@/features/shell/auth/use-auth';
 import { AuthLoading } from '@/features/shell/auth/auth-loading';
 import { FormSelectLabelsProvider } from '@homora/ui/form-select';
@@ -44,6 +49,7 @@ const validPaths = [
   '/manage/agents',
   '/manage/activity',
   '/account',
+  ...accountSections.map((section) => accountPath(section.id)),
   '/manage/account',
   '/manage/settings',
   ...settingsSections.map((section) => settingsPath(section.id)),

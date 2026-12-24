@@ -1,6 +1,7 @@
 export * from './appearance-advanced-settings';
 export * from './appearance-entries';
 export * from './appearance-settings';
+export * from './browser-preferences';
 export * from './card-appearance-rows';
 export * from './date-time-settings-group';
 export * from './interface-settings';

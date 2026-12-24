@@ -79,7 +79,7 @@ arquivo junto com as chaves correspondentes. Aponte `HOMORA_DATABASE_PATH` para 
 identifica automaticamente um backup antigo; é necessário ativar esse modo na primeira inicialização.
 
 A pausa persiste entre reinícios. Remova `HOMORA_ALERT_RESTORE_MODE` (ou defina `false`) e reinicie antes de escolher,
-para evitar uma nova pausa em uma inicialização posterior. Em **Configurações → Alertas**, revise as quantidades de
+para evitar uma nova pausa em uma inicialização posterior. Em **Configurações → Canais e padrões**, revise as quantidades de
 entregas e acompanhamentos pendentes e escolha retomar ou descartar o trabalho restaurado. Retomar pode repetir
 notificações enviadas depois do backup; descartar cancela o trabalho pendente do backup, inclusive os alertas de capacidade (as quantidades também os listam). Novos alertas são preservados. Nenhuma notificação, alertas de capacidade incluídos, é enviada enquanto a pausa durar.
 Durante a pausa, testes de canal e entregas externas não são executados. O `bun run backup` atual registra a data de

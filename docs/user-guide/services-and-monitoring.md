@@ -132,7 +132,7 @@ Link the card to the **host** it runs on and record the services it **depends on
   card that opens a private address but is checked at a public one still shows that check's failures.
 - **Skip TLS verification for this service** is an exception for HTTP and TLS checks on permitted private addresses. It
   can let an attacker impersonate the service and may show an expired certificate as healthy, so the card displays **TLS
-  not verified**. Prefer installing your private CA in **Settings → Alerts**.
+  not verified**. Prefer installing your private CA in **Settings → Channels and defaults**.
 - **Show on the public status page** includes the service on the optional public page. See
   [Notifications and the public status page](notifications-and-status-page.md#public-status-page-optional-read-only).
 
@@ -214,7 +214,7 @@ there is one.
 
 ### Private TLS trust
 
-For private HTTPS origins, **Settings → Alerts** accepts a PEM or CRT bundle of up to ten valid certificates (64 KB).
+For private HTTPS origins, **Settings → Channels and defaults** accepts a PEM or CRT bundle of up to ten valid certificates (64 KB).
 It applies only to HTTP and TLS checks on private addresses, and certificate and hostname validation stay on. Uploading
 replaces the bundle. Trust and per-service TLS exceptions are not included in exports.
 
@@ -229,7 +229,7 @@ Every check resolves the address and pins it, so a name cannot be switched to a 
 
 - Loopback (`127.0.0.0/8`), link-local and other special ranges are **always blocked**.
 - Private LAN addresses are monitored only when **Allow monitoring on a private network** is on for that service.
-- **Settings → Alerts → New services allow private network** only sets the starting value of that checkbox in the
+- **Settings → Channels and defaults → New services allow private network** only sets the starting value of that checkbox in the
   new-service form.
 - A card whose destination is not authorized reads **Not monitored** and does not count as a failure: it opens no
   incident and sends no notification.

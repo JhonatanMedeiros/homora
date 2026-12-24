@@ -1,10 +1,10 @@
+import { t } from '@/i18n';
 import { AlertsSettings } from './notifications/index';
 import { DeviceSettings } from './devices/index';
-import { HomeSettings } from './pages/index';
+import { InstallationPages } from './pages';
 import { InterfaceSettings } from './interface/index';
 import { PrivacySettings } from './privacy/index';
 import type { SettingsSection } from './sections';
-import { TopBarSettings } from './interface/index';
 import { TvSettings } from './tv/index';
 
 /** The settings subpages that belong to this domain; the others are placed by the page. */
@@ -15,13 +15,26 @@ export function SettingsPanel({
   section: SettingsSection;
   onHomeChanged: () => void | Promise<void>;
 }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <p className="text-sm text-muted-foreground">{t('settings.scope.installation')}</p>
+      <Section section={section} onHomeChanged={onHomeChanged} />
+    </div>
+  );
+}
+
+function Section({
+  section,
+  onHomeChanged,
+}: {
+  section: SettingsSection;
+  onHomeChanged: () => void | Promise<void>;
+}) {
   switch (section) {
-    case 'appearance':
+    case 'visual':
       return <InterfaceSettings />;
-    case 'home':
-      return <HomeSettings onChanged={onHomeChanged} />;
-    case 'topbar':
-      return <TopBarSettings />;
+    case 'pages':
+      return <InstallationPages onChanged={onHomeChanged} />;
     case 'alerts':
       return <AlertsSettings />;
     case 'devices':

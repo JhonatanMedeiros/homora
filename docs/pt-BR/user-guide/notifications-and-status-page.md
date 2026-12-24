@@ -2,7 +2,7 @@
 
 ## Alertas
 
-Em **Configurações → Alertas**, adicione um canal compatível, como Telegram, ntfy, Discord, Slack ou webhook HTTPS, e envie uma mensagem de teste. Para Telegram, você precisará de um bot, seu token e o identificador numérico da conversa. Proteja esses dados.
+Em **Configurações → Canais e padrões**, adicione um canal compatível, como Telegram, ntfy, Discord, Slack ou webhook HTTPS, e envie uma mensagem de teste. Para Telegram, você precisará de um bot, seu token e o identificador numérico da conversa. Proteja esses dados.
 
 ![Canais de alerta](../../screenshots/settings-alerts.png)
 
@@ -91,7 +91,7 @@ reconhecimentos não são transferidos.
 ### Slack
 
 1. No Slack, [crie um webhook de entrada](https://api.slack.com/messaging/webhooks): crie ou selecione um aplicativo, habilite webhooks de entrada e adicione um ao workspace. Escolha o canal de destino e autorize.
-2. Em **Configurações → Alertas**, escolha **Adicionar Slack** e informe a URL do webhook de entrada. Salve e use **Enviar teste**.
+2. Em **Configurações → Canais e padrões**, escolha **Adicionar Slack** e informe a URL do webhook de entrada. Salve e use **Enviar teste**.
 
 A URL é um segredo; o Homora a criptografa e não a exibe novamente. Destinos do Slack exigem HTTPS e não podem usar redes privadas.
 
@@ -133,7 +133,7 @@ Para limites por cliente atrás de um proxy, configure os endereços de proxies 
 
 ## E-mail
 
-Em **Configurações → Alertas**, configure um servidor SMTP e adicione um canal de e-mail com um a
+Em **Configurações → Canais e padrões**, configure um servidor SMTP e adicione um canal de e-mail com um a
 cinco destinatários. Salve o servidor antes de enviar um teste. Os canais compartilham o servidor,
 mas cada um tem seu próprio idioma. STARTTLS ou TLS implícito com certificado confiável é obrigatório,
 inclusive para servidores na rede local. Autorize a rede privada para um relay local; endereços de

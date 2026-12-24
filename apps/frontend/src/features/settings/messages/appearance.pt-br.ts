@@ -3,7 +3,7 @@ import type { en } from './appearance.en';
 export const ptBR: Record<keyof typeof en, string> = {
   'appearance.title': 'Visual para todos os dispositivos',
   'appearance.intro':
-    'Salvo no servidor, então todo dispositivo e navegador mostra o mesmo visual. Tema e idioma acima continuam por navegador.',
+    'Salvo no servidor, então todo dispositivo mostra o mesmo visual. Tema, idioma e disposição deste navegador ficam na sua conta.',
   'appearance.accent': 'Cor de destaque',
   'appearance.accentHint': 'Usada em botões, anéis de foco e itens ativos.',
   'appearance.accent.ember': 'Brasa',
