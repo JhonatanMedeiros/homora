@@ -28,8 +28,20 @@ export type NetworkCountersSample = NetworkCountersReading & { observedAt: numbe
  */
 export type NetworkCounterDelta = { device: string; names: string[] } & (
   | { status: 'ok'; rxBytes: number; txBytes: number; windowMs: number }
-  /** `restarted`: the source rebooted. `reset`: an interface or its counter started again. */
-  | { status: 'new' | 'device-changed' | 'restarted' | 'reset' | 'unverifiable' | 'gap' }
+  /**
+   * `restarted`: the source rebooted. `uptime-mismatch`: it has been up longer than the window
+   * explains, so it may be another machine. `reset`: an interface or its counter started again.
+   */
+  | {
+      status:
+        | 'new'
+        | 'device-changed'
+        | 'restarted'
+        | 'uptime-mismatch'
+        | 'reset'
+        | 'unverifiable'
+        | 'gap';
+    }
 );
 
 /** Uptime is whole seconds and each sample takes a few requests to read. */
@@ -38,6 +50,14 @@ const UPTIME_TOLERANCE_MS = 10_000;
 /** True when something that has been up for `seconds` cannot have been up at the earlier sample. */
 export const startedSince = (seconds: number, before: number, elapsedMs: number) =>
   seconds < before || (seconds - before) * 1000 < elapsedMs - UPTIME_TOLERANCE_MS;
+
+/**
+ * True when the uptime advanced as much as the window: the same thing ran all along. One that
+ * advanced further is something else under the same identifiers, up since before.
+ */
+export const ranThrough = (seconds: number, before: number, elapsedMs: number) =>
+  !startedSince(seconds, before, elapsedMs) &&
+  (seconds - before) * 1000 <= elapsedMs + UPTIME_TOLERANCE_MS;
 
 /** Whether this logical interface shows that its device's counters may have started again. */
 function cameUpAgain(
@@ -81,7 +101,10 @@ function deltaOf(
   if (!held) return nothing(names.some((name) => known.has(name)) ? 'device-changed' : 'new');
   if (windowMs <= 0 || windowMs > maxGapMs) return nothing('gap');
   if (uptime.before === null || uptime.now === null) return nothing('unverifiable');
-  if (startedSince(uptime.now, uptime.before, windowMs)) return nothing('restarted');
+  if (!ranThrough(uptime.now, uptime.before, windowMs))
+    return nothing(
+      startedSince(uptime.now, uptime.before, windowMs) ? 'restarted' : 'uptime-mismatch',
+    );
   // An interface that came up again may have a new device under the same name, counting from zero.
   const reset = members.some((next) =>
     cameUpAgain(

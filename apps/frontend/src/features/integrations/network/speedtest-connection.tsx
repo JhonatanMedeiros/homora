@@ -22,6 +22,8 @@ export function SpeedtestConnection({ connection }: { connection: Connection }) 
     { refetchInterval: 60_000 },
   );
   const { name } = connection;
+  // The list got shorter since this page was offered: tests left the period.
+  if (data && data.page === page && page > data.lastPage) setPage(data.lastPage);
   return (
     <li className="flex min-w-0 flex-col gap-3 border-b pb-4 last:border-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">

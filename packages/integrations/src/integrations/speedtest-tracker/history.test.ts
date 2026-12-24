@@ -127,6 +127,30 @@ describe('speed test history', () => {
     });
   });
 
+  it('never offers more pages than its limit, whatever the service claims', async () => {
+    const huge = Number.MAX_SAFE_INTEGER;
+    const page = await setup({
+      status: 200,
+      body: { ...list, meta: { ...list.meta, last_page: huge, total: huge } },
+    }).read({ page: 1, since: null });
+    expect(page).toMatchObject({ lastPage: 400, total: 10_000 });
+  });
+
+  it('keeps only the tests of the period, and stops paging at the first older one', async () => {
+    // The service ignored the filter it was sent: newest first, so what follows is older still.
+    const page = await setup({
+      status: 200,
+      body: { ...list, meta: { ...list.meta, last_page: 90, total: 2231 } },
+    }).read({ page: 3, since: Date.UTC(2026, 2, 9) });
+    expect(page.results.map((result) => result.id)).toEqual([3, 2]);
+    expect(page).toMatchObject({ page: 3, lastPage: 3, total: 52 });
+  });
+
+  it('ends on the page before when a whole page is older than the period', async () => {
+    const page = await setup().read({ page: 2, since: Date.UTC(2026, 3, 1) });
+    expect(page).toEqual({ results: [], page: 2, lastPage: 1, total: 25 });
+  });
+
   it.each([
     ['401', { status: 401 }, 'auth'],
     ['403', { status: 403 }, 'auth'],

@@ -60,6 +60,8 @@ export const en = {
     'The last reading added nothing: the interface changed device.',
   'nettraffic.skipped.restarted':
     'The last reading added nothing: the router or the interface restarted.',
+  'nettraffic.skipped.uptime-mismatch':
+    'The last reading added nothing: the router’s uptime does not match the time since the one before. It may be another router.',
   'nettraffic.skipped.reset': 'The last reading added nothing: the counter started over.',
   'nettraffic.skipped.unverifiable':
     'The last reading added nothing: the source did not say how long it has been up.',

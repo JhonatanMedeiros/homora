@@ -9,6 +9,8 @@ import * as network from '../../../core/network/network-request.js';
 import { createVault } from '../../../core/vault.js';
 import { createTestSession } from '../../../test-support/test-auth.js';
 
+/** Inside every period the route can be asked for. */
+const tested = Math.floor(Date.now() / 1000) * 1000 - 60_000;
 let status = 200;
 let asked: URL[] = [];
 const body = {
@@ -20,7 +22,7 @@ const body = {
       download: 1_000_000,
       upload: 500_000,
       data: { isp: 'Example ISP', interface: { externalIp: '203.0.113.7' } },
-      created_at: '2026-03-10 09:00:00',
+      created_at: new Date(tested).toISOString().slice(0, 19).replace('T', ' '),
     },
   ],
   meta: { current_page: 1, last_page: 2, total: 26 },
@@ -80,7 +82,7 @@ it('answers one page without the provider or the address', async () => {
       {
         id: 7,
         status: 'completed',
-        at: Date.UTC(2026, 2, 10, 9),
+        at: tested,
         downloadBps: 8_000_000,
         uploadBps: 4_000_000,
         pingMs: 10,
@@ -101,6 +103,7 @@ it('answers a fixed error when the service refuses, and 404, 400 or 401 for bad 
   expect((await get('', 999)).statusCode).toBe(404);
   expect((await get('?days=365')).statusCode).toBe(400);
   expect((await get('?page=0')).statusCode).toBe(400);
+  expect((await get('?page=401')).statusCode).toBe(400);
   const anonymous = await app.inject({ method: 'GET', url: `/api/connections/${id}/speedtests` });
   expect(anonymous.statusCode).toBe(401);
   const uptime = await app.inject({

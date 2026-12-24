@@ -120,7 +120,9 @@ Os campos dependem da versão do Controller e do que a credencial pode ver. Cons
 [do OpenWrt](/integrations#openwrt), que também listam o que não foi verificado em equipamento real.
 
 O consentimento individual cobre também quanto cada cliente trafegou, quando a fonte conta isso
-(veja [Tráfego](#trafego)).
+(veja [Tráfego](#trafego)). Uma conexão que já estava com a coleta ligada antes disso existir não é
+perguntada de novo: ela passa a guardar esses volumes depois da atualização. Desligue a coleta nessa
+conexão se não quiser.
 
 **Remover.** Um dispositivo cadastrado aqui é excluído por inteiro, com suas anotações. Um equipamento que já estava no
 inventário perde só o perfil de rede e as leituras. Serviços e monitores ficam nos dois casos.
@@ -136,13 +138,17 @@ de bytes cerca de uma vez por minuto e guarda totais por minuto por 24 horas, a 
 dias e por hora por 90 dias. Nenhum cliente é identificado. Parar mantém o que foi registrado até
 expirar; **Apagar histórico** remove na hora. Excluir a conexão também remove.
 
+Editar uma conexão **não** apaga o histórico de tráfego dela. Se você apontá-la para outro roteador,
+ou outro roteador assumir o mesmo endereço, os dois aparecem no mesmo gráfico e nos mesmos totais,
+sem nada marcando onde um termina. Use **Apagar histórico** se não quiser os dois juntos.
+
 - Escolha a interface e o período: 1 hora, 24 horas, 7, 30 ou 90 dias. A interface WAN vem
   selecionada: nela, recebido é download e enviado é upload. Interfaces que dividem um dispositivo,
   como `wan` e `wan6`, são uma entrada só, porque contam os mesmos bytes.
 - As taxas são médias em Mbps sobre o tempo de fato medido; os totais são em bytes. Não são um teste
   de velocidade.
-- Uma reinicialização, um contador que recomeçou, um dispositivo trocado ou mais de dois minutos e
-  meio entre leituras não soma nada. O gráfico mostra uma lacuna, que é desconhecido, e não zero.
+- Uma reinicialização, outro roteador respondendo no mesmo endereço, um contador que recomeçou, um
+  dispositivo trocado ou mais de dois minutos e meio entre leituras não soma nada. O gráfico mostra uma lacuna, que é desconhecido, e não zero.
 - Uma fonte nunca é somada a outra.
 
 **Maiores consumidores** lista, por conexão, os clientes que mais trafegaram na última hora ou nas
@@ -152,7 +158,8 @@ o tráfego dentro da sua rede, portanto não são o consumo de internet. São gu
 Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run backup` não os leva.
 
 **Testes de velocidade.** **Rede → Internet** lista o histórico guardado pelo seu Speedtest Tracker,
-com velocidade (Mbps) e latência (ms) em gráficos separados, de 7, 30 ou 90 dias ou tudo. O Homora o
+com velocidade (Mbps) e latência (ms) em gráficos separados, de 7, 30 ou 90 dias ou tudo, até os
+10.000 testes mais recentes. O Homora o
 lê quando você abre a página e não o guarda. Um teste que falhou não mostra valores.
 
 ## Eventos e incidentes

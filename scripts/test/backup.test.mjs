@@ -349,3 +349,42 @@ test('a copy keeps interface totals and drops who used how much and who came and
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+/** How SQLite writes an integer of this size inside a record: eight bytes, big endian. */
+const stored = (value) => {
+  const bytes = Buffer.alloc(8);
+  bytes.writeBigInt64BE(value);
+  return bytes;
+};
+
+test('a copy holds no dropped traffic in its free pages, removed before or by the backup', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'homora-backup-pages-'));
+  try {
+    const source = join(dir, 'source.sqlite');
+    const target = join(dir, 'backup.sqlite');
+    const present = 0x0011223344556677n;
+    const erasedEarlier = 0x0066554433221100n;
+    const db = new DatabaseSync(source);
+    // What a build without secure deletion leaves behind.
+    db.exec(`PRAGMA secure_delete=OFF;
+      CREATE TABLE network_client_traffic(value INTEGER);
+      CREATE TABLE network_client_counters(value INTEGER);
+      CREATE TABLE items(name TEXT); INSERT INTO items VALUES ('Jellyfin');`);
+    db.prepare('INSERT INTO network_client_counters VALUES (?)').run(erasedEarlier);
+    db.exec('DELETE FROM network_client_counters');
+    db.prepare('INSERT INTO network_client_traffic VALUES (?)').run(present);
+    db.close();
+    const before = await readFile(source);
+    assert.ok(before.includes(stored(present)) && before.includes(stored(erasedEarlier)));
+    const result = run(source, target);
+    assert.equal(result.status, 0, result.stderr);
+    const copy = await readFile(target);
+    assert.equal(copy.includes(stored(present)), false, 'traffic dropped by the backup');
+    assert.equal(copy.includes(stored(erasedEarlier)), false, 'traffic erased before it');
+    const open = new DatabaseSync(target, { readOnly: true });
+    assert.equal(open.prepare('SELECT name FROM items').get().name, 'Jellyfin');
+    open.close();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

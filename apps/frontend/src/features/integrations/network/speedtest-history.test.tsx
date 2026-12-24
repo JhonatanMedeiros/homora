@@ -119,6 +119,30 @@ it('says when the period has no test or the history cannot be read', async () =>
   expect(await screen.findByText(/history could not be read/)).toBeTruthy();
 });
 
+it('goes back when the page asked for no longer exists', async () => {
+  serve({ history: { results: [result(1)], page: 1, lastPage: 2, total: 26 } });
+  show();
+  const next = await screen.findByRole('button', { name: 'Next' });
+  // By now the second page is older than the period.
+  const asked: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string) => {
+      const { search } = new URL(input, 'http://localhost');
+      asked.push(search);
+      return Response.json(
+        search.includes('page=2')
+          ? { results: [], page: 2, lastPage: 1, total: 25 }
+          : { results: [result(1)], page: 1, lastPage: 1, total: 1 },
+      );
+    }),
+  );
+  fireEvent.click(next);
+  await waitFor(() => expect(asked).toContain('?page=2&days=30'));
+  await waitFor(() => expect(screen.queryByText('No test in this period.')).toBeNull());
+  expect(await screen.findByRole('table')).toBeTruthy();
+});
+
 it('draws nothing without a speed-test connection', async () => {
   const sent = serve({ connections: [] });
   const { container } = show();

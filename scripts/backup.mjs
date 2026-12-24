@@ -69,6 +69,8 @@ if (!sourceArg || !targetArg) {
           .run(String(Date.now()));
       withdrawCollectionConsent(snapshot);
       dropCollectedHistory(snapshot);
+      // Deleted rows stay readable in free pages, those the running database left included.
+      snapshot.exec('VACUUM');
     } finally {
       snapshot.close();
     }

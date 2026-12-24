@@ -119,7 +119,9 @@ The fields depend on the Controller version and on what the credential may see. 
 which also list what has not been verified on real equipment.
 
 The individual consent also covers how much data each client moved, when the source counts it
-(see [Traffic](#traffic)).
+(see [Traffic](#traffic)). A connection whose collection was already on before this was added is not
+asked again: it starts keeping these volumes after the upgrade. Turn collection off for that
+connection if you do not want them.
 
 **Removing.** A device registered here is deleted entirely, with its notes. Equipment that was already in the inventory
 only loses its network profile and readings. Services and probes stay in both cases.
@@ -135,13 +137,17 @@ once a minute and keeps totals per minute for 24 hours, per 5 minutes for 7 days
 days. No client is identified. Stopping keeps what was recorded until it expires; **Erase history**
 removes it at once. Deleting the connection removes it too.
 
+Editing a connection does **not** erase its traffic history. If you point it at another router, or
+another router takes the same address, both appear in the same chart and totals, with nothing marking
+where one ends. Use **Erase history** if you do not want them together.
+
 - Choose the interface and the period: 1 hour, 24 hours, 7, 30 or 90 days. The WAN interface comes
   selected: there, received is download and sent is upload. Interfaces that share a device, such as
   `wan` and `wan6`, are one entry, because they count the same bytes.
 - Rates are averages in Mbps over the time actually measured; totals are in bytes. They are not a
   speed test.
-- A restart, a counter that started over, a changed device or more than two and a half minutes
-  between readings adds nothing. The chart shows a gap, which is unknown, not zero.
+- A restart, another router answering at the same address, a counter that started over, a changed
+  device or more than two and a half minutes between readings adds nothing. The chart shows a gap, which is unknown, not zero.
 - One source is never added to another.
 
 **Top consumers** lists, per connection, the clients that moved the most data in the last hour or 24
@@ -152,7 +158,8 @@ collection off or editing the connection removes them, and a backup made with `b
 does not carry them.
 
 **Speed tests.** **Network → Internet** lists the history kept by your Speedtest Tracker, with speed
-(Mbps) and latency (ms) charted apart, for 7, 30 or 90 days or all of it. Homora reads it when you
+(Mbps) and latency (ms) charted apart, for 7, 30 or 90 days or all of it, up to the newest 10,000
+tests. Homora reads it when you
 open the page and does not store it. A test that failed shows no values.
 
 ## Events and incidents

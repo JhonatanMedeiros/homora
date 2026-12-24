@@ -24,15 +24,26 @@ questions and must not be mixed.
   comparable readings is stored. A restart, a counter reset, a device change, a window longer than
   150 seconds or a source that cannot say how long it has been up adds nothing, and the reason is
   shown. A repeated reading changes nothing.
+- **The uptime must advance as much as the window**, within 10 seconds. One that advanced less is a
+  restart; one that advanced more is another machine under the same interface names, such as a
+  replacement router at the same address. The connected time of a client is held to the same rule.
+  No stable identifier of the machine is read, so a replacement that started within 10 seconds of
+  the one it replaced cannot be told apart.
 - **Traffic belongs to the device, not to the logical interface.** Interfaces sharing a device are
   counted once, and a reset seen on any of them discards the window of the whole device. At most 16
   devices per connection, WAN ones first.
 - **Each window is added to the three bucket sizes at once.** There is no roll-up job: expiry only
   deletes, in batches of 5,000 rows with a turn of the event loop between them. Buckets align to
   UTC, so a time zone changes only how they are labelled.
+- **Each period reads one size.** 1 and 24 hours read the minute buckets, 7 days the five-minute ones
+  (drawn in 15-minute points), 30 and 90 days the hourly ones.
 - **Unknown is not zero.** A bucket holds bytes and the time they were measured over. An average
   rate is bytes over measured time; a time with no bucket is a gap in the chart.
-- A connection edit keeps the history and compares nothing across it. A restored backup keeps the
+- A connection edit keeps the history and compares nothing across it. History belongs to the
+  connection and the device name, not to a router: if the connection is pointed at another router, or
+  another one takes its address, the traffic of both stays in one series, with nothing marking the
+  change, until it expires or is erased. Erasing on edit instead is open for maintainer review.
+- A restored backup keeps the
   history and the choice to record; the time it was not running is a gap. Deleting the connection
   deletes its history.
 
@@ -43,11 +54,14 @@ questions and must not be mixed.
   is the client's download) and the Omada client list (`trafficDown`, `trafficUp`, `uptime`,
   documented from 6.2.0). Neither needs a new request or permission.
 - It falls under the existing individual consent, as ADR 0073 lists client traffic there. The
-  consent text now says so.
+  consent text now says so. **A connection whose collection was already on is not asked again**: it
+  starts keeping client traffic with the first readings after the upgrade, although its consent was
+  given to a text that did not mention it. Requiring new consent is open for maintainer review.
 - A difference is stored only between two readings of one association: the connected time must be
   reported and consistent. It is kept in 5-minute buckets for at most 24 hours and is erased when
   consent is withdrawn or erased or the connection changes. `bun run backup` leaves it out of the
-  copy, and starting in restore mode erases it.
+  copy and rebuilds the copy (`VACUUM`), so it is not left in free pages either. Starting in restore
+  mode erases it.
 - It includes local traffic and is never presented as internet usage. Sources are never added
   together.
 
@@ -56,6 +70,8 @@ questions and must not be mixed.
 - **Read on demand and not stored.** Speedtest Tracker already keeps its history. A new optional
   registration hook, `prepareSpeedtestHistory`, reads one page of 25 results through the same
   restricted transport; the route is for the signed-in web interface only.
+- At most the newest 400 pages (10,000 tests) are offered, whatever the service claims to keep. The
+  period is asked of the service and checked again on what it answers.
 - Only the identifier, status, time, download, upload, ping and jitter leave the adapter. The
   provider, server, result link and external IP address are never read into a value.
 - Speed is in bit/s and latency in milliseconds, drawn apart. Only a completed test has values.

@@ -12,7 +12,7 @@ import {
   networkClientTraffic,
   syncDatabase,
 } from '@homora/db';
-import { startedSince, type NetworkClientsReading } from '@homora/integrations/backend';
+import { ranThrough, type NetworkClientsReading } from '@homora/integrations/backend';
 import { DEVICE_LIMITS, TRAFFIC_LIMITS } from '@homora/shared';
 import { atomically } from '../../../core/atomically.js';
 
@@ -33,7 +33,7 @@ function difference(held: Held, next: Counted, observedAt: number) {
   if (elapsed > MAX_GAP_MS) return null;
   // Without the connected time on both, a reconnection between them would go unnoticed.
   if (held.connectedSeconds === null || next.connectedSeconds === null) return null;
-  if (startedSince(next.connectedSeconds, held.connectedSeconds, elapsed)) return null;
+  if (!ranThrough(next.connectedSeconds, held.connectedSeconds, elapsed)) return null;
   const downloadBytes = next.downloadBytes - held.downloadBytes;
   const uploadBytes = next.uploadBytes - held.uploadBytes;
   return downloadBytes < 0 || uploadBytes < 0

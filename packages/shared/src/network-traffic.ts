@@ -23,7 +23,7 @@ export const TRAFFIC_VIEWS: Record<
 > = {
   '1h': { spanMs: HOUR_MS, bucketSeconds: 60, stepSeconds: 60 },
   '24h': { spanMs: DAY_MS, bucketSeconds: 60, stepSeconds: 900 },
-  '7d': { spanMs: 7 * DAY_MS, bucketSeconds: 3600, stepSeconds: 3600 },
+  '7d': { spanMs: 7 * DAY_MS, bucketSeconds: 300, stepSeconds: 900 },
   '30d': { spanMs: 30 * DAY_MS, bucketSeconds: 3600, stepSeconds: 6 * 3600 },
   '90d': { spanMs: 90 * DAY_MS, bucketSeconds: 3600, stepSeconds: 12 * 3600 },
 };
@@ -47,6 +47,7 @@ export const TRAFFIC_LIMITS = {
 export const TRAFFIC_SKIPS = [
   'device-changed',
   'restarted',
+  'uptime-mismatch',
   'reset',
   'unverifiable',
   'gap',
@@ -66,6 +67,9 @@ export const SPEEDTEST_STATUSES = [
   'unknown',
 ] as const;
 export type SpeedtestStatus = (typeof SPEEDTEST_STATUSES)[number];
+
+/** The newest pages of speed tests offered, whatever the service says it keeps. */
+export const SPEEDTEST_MAX_PAGES = 400;
 
 /** The period filter of the speed-test history, in days; without one, all the service keeps. */
 export const SPEEDTEST_DAYS = ['7', '30', '90'] as const;

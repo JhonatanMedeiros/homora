@@ -61,6 +61,8 @@ export const ptBR: Record<keyof typeof en, string> = {
     'A última leitura não somou nada: a interface mudou de dispositivo.',
   'nettraffic.skipped.restarted':
     'A última leitura não somou nada: o roteador ou a interface reiniciou.',
+  'nettraffic.skipped.uptime-mismatch':
+    'A última leitura não somou nada: o tempo ligado do roteador não bate com o tempo desde a anterior. Pode ser outro roteador.',
   'nettraffic.skipped.reset': 'A última leitura não somou nada: o contador recomeçou.',
   'nettraffic.skipped.unverifiable':
     'A última leitura não somou nada: a fonte não informou há quanto tempo está ligada.',

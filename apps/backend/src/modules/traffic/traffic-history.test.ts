@@ -117,6 +117,28 @@ it('adds nothing across a counter reset, a restart, a new device or a gap, and s
   expect(trafficHistory(db, id, 'eth2', '1h', START + 9 * MINUTE).rxBytes).toBe(500);
 });
 
+it('adds nothing when another router answers at the same address, then measures that one', () => {
+  record(0, 1_000_000, { uptime: 100_000 });
+  // Same names, larger counters, up for much longer than the minute that passed.
+  record(1, 50_000_000, { uptime: 2_000_000 });
+  expect(rows()).toEqual([]);
+  expect(skipped()).toBe('uptime-mismatch');
+  record(2, 50_000_600, { uptime: 2_000_060 });
+  expect(history(START + 2 * MINUTE).rxBytes).toBe(600);
+});
+
+it('draws the seven days from the five-minute buckets, so a gap inside an hour shows', () => {
+  record(0, 0);
+  for (let i = 1; i <= 15; i += 1) record(i, i * 10);
+  // Half an hour with no reading, then measured again within the same hour.
+  for (let i = 45; i <= 50; i += 1) record(i, i * 10);
+  const read = history(START + 50 * MINUTE, '7d');
+  expect(read.stepMs).toBe(15 * MINUTE);
+  expect(read.points).toHaveLength(7 * 96);
+  expect(read.points.slice(-3).map((point) => point.rxBytes)).toEqual([10, null, 50]);
+  expect(read.rxBytes).toBe(200);
+});
+
 it('compares nothing across a stop or an edited connection, and keeps what was recorded', () => {
   record(0, 1000);
   record(1, 2000);

@@ -35,6 +35,12 @@ describe('two samples of interface counters', () => {
   it.each([
     ['the router restarted', next({ rxBytes: 9000 }, { uptimeSeconds: 30 }), 'restarted'],
     ['a restart outran the old uptime', next({}, { uptimeSeconds: 2001 }), 'restarted'],
+    // Another router at the same address: up far longer than one window explains.
+    [
+      'the uptime jumped ahead',
+      next({ upSeconds: 2_000_000, rxBytes: 50_000_000 }, { uptimeSeconds: 2_000_000 }),
+      'uptime-mismatch',
+    ],
     ['a counter went back', next({ rxBytes: 10 }), 'reset'],
     ['the interface came up again', next({ upSeconds: 5, rxBytes: 9000 }), 'reset'],
     ['another device took the name', next({ device: 'eth2' }), 'device-changed'],

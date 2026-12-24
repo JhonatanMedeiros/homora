@@ -51126,6 +51126,7 @@
                                       "enum": [
                                         "device-changed",
                                         "restarted",
+                                        "uptime-mismatch",
                                         "reset",
                                         "unverifiable",
                                         "gap"

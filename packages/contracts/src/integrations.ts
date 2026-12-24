@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SPEEDTEST_DAYS, SPEEDTEST_STATUSES } from '@homora/shared';
+import { SPEEDTEST_DAYS, SPEEDTEST_MAX_PAGES, SPEEDTEST_STATUSES } from '@homora/shared';
 import { idParams, okResponse } from './common.js';
 import {
   catalogEntrySchema,
@@ -68,7 +68,7 @@ const speedtestQuery = z.strictObject({
   page: z
     .union([z.number(), z.string().regex(/^\d{1,5}$/u)])
     .transform(Number)
-    .pipe(z.number().int().positive())
+    .pipe(z.number().int().positive().max(SPEEDTEST_MAX_PAGES))
     .optional(),
   /** Only tests of this many last days; all the service keeps when absent. */
   days: z.enum(SPEEDTEST_DAYS).optional(),

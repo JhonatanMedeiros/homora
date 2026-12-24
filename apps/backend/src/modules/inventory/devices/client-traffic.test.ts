@@ -116,6 +116,15 @@ it('counts nothing across a repeat, a reconnection, a smaller counter or a gap',
   expect(bytes(9)).toEqual([['synthetic-1', 1500, 0]]);
 });
 
+it('counts nothing when the connected time jumps further than the window', () => {
+  read(0, [{ n: 1, down: 1000 }]);
+  // The same identifiers on another access point machine, associated for far longer.
+  read(1, [{ n: 1, down: 50_000_000, connected: 2_000_000 }]);
+  expect(stored().n).toBe(0);
+  read(2, [{ n: 1, down: 50_000_300, connected: 2_000_060 }]);
+  expect(bytes(2)).toEqual([['synthetic-1', 300, 0]]);
+});
+
 it('adds one client across access points, without comparing the two counters', () => {
   read(0, [{ n: 1, down: 1000 }]);
   read(1, [{ n: 1, down: 1500 }]);

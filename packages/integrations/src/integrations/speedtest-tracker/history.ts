@@ -4,7 +4,7 @@
  * the same in bits; `data.timestamp` carries its zone, while `created_at` has none and is stored in
  * the application's time zone, UTC unless `APP_TIMEZONE` says otherwise.
  */
-import { SPEEDTEST_STATUSES } from '@homora/shared';
+import { SPEEDTEST_MAX_PAGES, SPEEDTEST_STATUSES } from '@homora/shared';
 import type { IntegrationTransport } from '../../backend.js';
 import type { NetworkReadFailure } from '../../network-clients.js';
 import {
@@ -76,21 +76,46 @@ function resultOf(value: unknown): SpeedtestResult | null {
   };
 }
 
-function pageOf(body: unknown, page: number): SpeedtestHistoryPage {
+/** `since` is checked here too: the service is asked for the period, not trusted to keep to it. */
+function pageOf(body: unknown, page: number, since: number | null): SpeedtestHistoryPage {
   const top = record(body);
   const meta = record(top?.meta);
-  const lastPage = whole(meta?.last_page);
-  const total = whole(meta?.total);
+  const claimedPages = whole(meta?.last_page);
+  const claimedTotal = whole(meta?.total);
   if (!Array.isArray(top?.data) || top.data.length > HISTORY_PAGE_SIZE)
     throw new SpeedtestHistoryError('unavailable');
-  if (lastPage === null || total === null) throw new SpeedtestHistoryError('unavailable');
+  if (claimedPages === null || claimedTotal === null)
+    throw new SpeedtestHistoryError('unavailable');
   // A test queued while pages are turned moves the list by one; the same id is listed once.
   const results = new Map<number, SpeedtestResult>();
+  let older = false;
   for (const row of top.data) {
     const result = resultOf(row);
-    if (result) results.set(result.id, result);
+    if (!result) continue;
+    if (since !== null) {
+      // Without a time it cannot be placed in the period.
+      if (result.at === null) continue;
+      if (result.at < since) {
+        older = true;
+        continue;
+      }
+    }
+    results.set(result.id, result);
   }
-  return { results: [...results.values()], page, lastPage: Math.max(1, lastPage), total };
+  // Newest first: past a test older than the period there is nothing left of it.
+  const end = older
+    ? results.size > 0
+      ? page
+      : page - 1
+    : Math.min(claimedPages, SPEEDTEST_MAX_PAGES);
+  const lastPage = Math.max(1, end);
+  const counted = older ? (page - 1) * HISTORY_PAGE_SIZE + results.size : claimedTotal;
+  return {
+    results: [...results.values()],
+    page,
+    lastPage,
+    total: Math.min(counted, lastPage * HISTORY_PAGE_SIZE),
+  };
 }
 
 /** The connection URL may carry a path, where the application is published under one. */
@@ -121,5 +146,5 @@ export async function readSpeedtestHistory(
   if (response.status === 401 || response.status === 403) throw new SpeedtestHistoryError('auth');
   if (response.status === 429) throw new SpeedtestHistoryError('rate-limited');
   if (response.status !== 200) throw new SpeedtestHistoryError('unavailable');
-  return pageOf(response.body, page);
+  return pageOf(response.body, page, since);
 }
