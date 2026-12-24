@@ -1,4 +1,5 @@
-import { CapacitySettings } from '../capacity/index';
+import { Link } from 'react-router';
+import { t } from '@/i18n/index';
 import { MonitoringSettings } from '../monitoring/index';
 import { NotificationSettings } from './notification-settings';
 import { AlertRestore } from './alert-restore';
@@ -10,7 +11,11 @@ export function AlertsSettings() {
       <AlertRestore />
       <NotificationSettings />
       <MonitoringSettings />
-      <CapacitySettings />
+      <p className="text-sm text-muted-foreground">
+        <Link to="/manage/capacity" className="underline underline-offset-4">
+          {t('capacitySettings.moved')}
+        </Link>
+      </p>
     </div>
   );
 }

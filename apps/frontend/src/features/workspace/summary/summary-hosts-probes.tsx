@@ -13,7 +13,7 @@ export const renderCapacity: (drawing: Drawing) => SummaryView = ({
 }) => ({
   title: t('summaryWidgets.capacity'),
   absent: !hasCapacity,
-  node: <CapacitySummary onManage={() => navigate('/manage/settings/alerts')} />,
+  node: <CapacitySummary onManage={() => navigate('/manage/capacity')} />,
 });
 
 /** The hosts that run services, and the way to see one of them. */

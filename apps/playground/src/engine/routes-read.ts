@@ -356,6 +356,14 @@ function handleParameterizedGet(
     return jsonResponse({ windows: state.maintenance.filter((win) => win.serviceId === id) });
   }
 
+  // Capacity is simulated as current readings only: no history is made up.
+  if (matchPath('/api/capacity/series/:id/history', pathname))
+    return jsonResponse({ points: [], buckets: [], resolution: 'hour', truncated: false });
+  if (matchPath('/api/capacity/series/:id/forecast', pathname))
+    return jsonResponse({ status: 'unavailable', reason: 'insufficient' });
+  if (matchPath('/api/capacity/series/:id/maintenance-events', pathname))
+    return jsonResponse({ events: [] });
+
   match = matchPath('/api/connections/:id/data', pathname);
   if (match) {
     const id = parsePositiveId(match.id);

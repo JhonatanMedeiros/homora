@@ -23,25 +23,28 @@ test('configures capacity and a maintenance link, retaining both after restart',
     return response.status;
   });
   expect(sourceStatus).toBe(201);
-  await page.goto('/manage/settings/alerts');
-  const capacity = page.getByRole('region', { name: 'Capacity monitoring' });
-  await capacity.getByRole('combobox', { name: 'Source', exact: true }).click();
+  await page.goto('/manage/capacity');
+  await page.getByRole('button', { name: 'Add metric' }).click();
+  const panel = page.getByRole('dialog', { name: 'Add metric' });
+  await panel.getByRole('combobox', { name: 'Source', exact: true }).click();
   await page.getByRole('option', { name: 'Synthetic agent' }).click();
-  await capacity.getByRole('textbox', { name: 'Display name' }).fill('Synthetic memory');
-  await capacity.getByRole('button', { name: 'Add metric' }).click();
-  await expect(capacity.getByText('Synthetic memory', { exact: true })).toBeVisible();
-  await capacity.getByRole('button', { name: 'Alert rule' }).click();
-  await capacity.getByRole('button', { name: 'Save alert rule' }).click();
-  await capacity.getByRole('combobox', { name: 'Maintenance schedule' }).click();
+  await panel.getByRole('textbox', { name: 'Display name' }).fill('Synthetic memory');
+  await panel.getByRole('button', { name: 'Add metric' }).click();
+
+  const title = page.getByRole('heading', { name: 'Synthetic memory' });
+  await expect(title).toBeVisible();
+  const rule = page.getByRole('form', { name: 'Alert rule' });
+  await rule.getByRole('button', { name: 'Relaxed' }).click();
+  await rule.getByRole('button', { name: 'Save alert rule' }).click();
+  await expect(rule.getByText('Rule saved.')).toBeVisible();
+  const schedule = page.getByRole('combobox', { name: 'Maintenance schedule' });
+  await schedule.click();
   await page.getByRole('option', { name: 'Synthetic monitor' }).click();
-  await capacity.getByRole('button', { name: 'Save maintenance link' }).click();
-  await expect(capacity.getByRole('combobox', { name: 'Maintenance schedule' })).toHaveText(
-    'Synthetic monitor',
-  );
+  await page.getByRole('button', { name: 'Save maintenance link' }).click();
+  await expect(schedule).toHaveText('Synthetic monitor');
   await homora.restart();
   await page.reload();
-  await expect(capacity.getByText('Synthetic memory', { exact: true })).toBeVisible();
-  await expect(capacity.getByRole('combobox', { name: 'Maintenance schedule' })).toHaveText(
-    'Synthetic monitor',
-  );
+  await expect(title).toBeVisible();
+  await expect(rule.getByRole('spinbutton', { name: 'Critical at %' })).toHaveValue('95');
+  await expect(schedule).toHaveText('Synthetic monitor');
 });

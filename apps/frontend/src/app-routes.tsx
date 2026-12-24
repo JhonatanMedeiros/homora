@@ -18,6 +18,7 @@ import {
   AccountRoute,
   ActivityRoute,
   AlertCenterRoute,
+  CapacityRoute,
   AgentsRoute,
   HomeRoute,
   HeartbeatsRoute,
@@ -114,6 +115,12 @@ const shellRoutes: (RouteObject & { handle: Place })[] = [
     path: 'inventory/assets/:uid/edit',
     element: <InventoryRoute view="edit-asset" />,
     handle: inventoryRecord,
+  },
+  { path: 'manage/capacity', element: <CapacityRoute />, handle: place('capacity') },
+  {
+    path: 'manage/capacity/:id',
+    element: <CapacityRoute />,
+    handle: place('capacity'),
   },
   {
     path: 'manage/probes',
