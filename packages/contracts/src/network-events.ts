@@ -93,7 +93,7 @@ export type NetworkEventSource = z.output<typeof networkEventSourceSchema>;
 export const networkEventsSchema = z.object({
   from: timestamp,
   to: timestamp,
-  /** Newest first. */
+  /** By the latest moment each covers (`lastAt`, a gap's `until`), so what goes on comes first. */
   entries: z.array(networkEventEntrySchema),
   /** Older entries of the period were left out by the limit. */
   truncated: z.boolean(),

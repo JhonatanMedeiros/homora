@@ -4,7 +4,7 @@
  * a name or an absence.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { isNotNull, isNull } from 'drizzle-orm';
+import { and, isNotNull, isNull, type SQL } from 'drizzle-orm';
 import type { TopologyLink, TopologyNode } from '@homora/contracts';
 import { inventoryDeviceSightings, inventoryDeviceSources, syncDatabase } from '@homora/db';
 import type { AccessPointState, TopologyNodeStatus } from '@homora/shared';
@@ -36,6 +36,10 @@ type Reported = {
   unregistered: number;
 };
 
+/** Ended intervals say nothing about now, so they are not even read. */
+const openSightings = (db: DatabaseSync, now: number, where: SQL) =>
+  readSightings(db, now, and(isNull(inventoryDeviceSightings.endedAt), where));
+
 /** A sighting that says which access point, from a source that may still speak. */
 const onAccessPoint = (item: HeldSighting) =>
   item.accessPointKey !== null &&
@@ -63,7 +67,7 @@ function reportedAccessPoints(db: DatabaseSync, now: number) {
       });
   }
   // One only a client names, such as past the reading's own list.
-  for (const item of readSightings(db, now, isNotNull(inventoryDeviceSightings.accessPointKey))) {
+  for (const item of openSightings(db, now, isNotNull(inventoryDeviceSightings.accessPointKey))) {
     if (!onAccessPoint(item)) continue;
     const id = apKey(item.source.connectionId, item.accessPointKey!);
     const held = found.get(id) ?? {
@@ -75,7 +79,7 @@ function reportedAccessPoints(db: DatabaseSync, now: number) {
     };
     found.set(id, held);
   }
-  for (const item of readSightings(db, now, isNull(inventoryDeviceSightings.assetId)))
+  for (const item of openSightings(db, now, isNull(inventoryDeviceSightings.assetId)))
     if (item.status === 'current' && onAccessPoint(item)) {
       const point = found.get(apKey(item.source.connectionId, item.accessPointKey!));
       if (point) point.unregistered += 1;

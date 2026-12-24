@@ -186,5 +186,21 @@ it('speaks Portuguese', async () => {
   await screen.findByText(
     'synthetic-phone alternou entre Sala e Escritório, por último em Escritório',
   );
-  expect(screen.getByText(/3 mudanças, a última em/)).toBeTruthy();
+  expect(screen.getByText(/3 mudanças, a primeira em/)).toBeTruthy();
+});
+
+it('dates each row by the moment that places it in the list', async () => {
+  const flapping = change({
+    kind: 'intermittent',
+    changes: 3,
+    at: now - 40 * minute,
+    lastAt: now - minute,
+  });
+  serve(answer({ entries: [flapping, gap] }));
+  show();
+  await screen.findByText(/3 changes, the first at/);
+  const times = rows().map((row) => row.querySelector('time')!.dateTime);
+  expect(times).toEqual(
+    [now - minute, now - 20 * minute].map((time) => new Date(time).toISOString()),
+  );
 });

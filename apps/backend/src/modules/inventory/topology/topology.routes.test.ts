@@ -1,7 +1,7 @@
 /** The three topology views through the API, fed by synthetic sources. No network is touched. */
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImportPreview, Topology, TopologyLink } from '@homora/contracts';
 import { TOPOLOGY_LIMITS, type TopologyView } from '@homora/shared';
 import { inventoryApp, type InventoryApp } from '../../../test-support/inventory-app.js';
@@ -440,6 +440,40 @@ describe('with sources', () => {
     expect(nodeNamed(physical, 'Empty AP').status).toBe('stale');
   });
 });
+
+it.each(['physical', 'logical'] as const)(
+  'does not load the history of sightings to draw the %s view',
+  async (name) => {
+    const id = connection('Lab controller');
+    await consent(id);
+    const insert = lab.sqlite.prepare(
+      `INSERT INTO inventory_device_sightings(connection_id,generation,external_id,presence,
+         link_type,access_point_key,first_seen_at,last_seen_at,valid_until,ended_at)
+       VALUES(?,1,?,1,'wifi','ap-1',?,?,?,?)`,
+    );
+    const past = Date.now() - 60_000;
+    lab.sqlite.exec('BEGIN');
+    for (let index = 0; index < 500; index++)
+      insert.run(id, `past-${index}`, past, past, past, past);
+    lab.sqlite.exec('COMMIT');
+
+    let most = 0;
+    const prepare = lab.sqlite.prepare.bind(lab.sqlite);
+    const spy = vi.spyOn(lab.sqlite, 'prepare').mockImplementation((sql) => {
+      const statement = prepare(sql);
+      const all = statement.all.bind(statement);
+      statement.all = ((...params: []) => {
+        const rows = all(...params);
+        most = Math.max(most, rows.length);
+        return rows;
+      }) as typeof statement.all;
+      return statement;
+    });
+    await view(name);
+    spy.mockRestore();
+    expect(most).toBeLessThan(100);
+  },
+);
 
 it('tells agents nothing about links or registered devices, and audits no names', async () => {
   const a = await register('Private phone');

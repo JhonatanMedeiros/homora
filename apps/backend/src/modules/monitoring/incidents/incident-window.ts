@@ -3,7 +3,7 @@
  * beside other history. They are read where the monitor keeps them, never copied.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import {
   heartbeats,
   measurementIncidents,
@@ -58,19 +58,14 @@ export function incidentsBetween(
     }));
 }
 
-const failedMonitors = (text: string): number[] => {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return Array.isArray(parsed)
-      ? parsed.flatMap((item: unknown) => {
-          const id = (item as { id?: unknown } | null)?.id;
-          return typeof id === 'number' ? [id] : [];
-        })
-      : [];
-  } catch {
-    return [];
-  }
-};
+/** Whether the stored list names one of these monitors. Text of any other shape names none. */
+const namesOneOf = (monitorIds: number[]) =>
+  sql`EXISTS (SELECT 1 FROM json_each(
+    CASE WHEN json_valid(${measurementIncidents.monitors}) THEN ${measurementIncidents.monitors} ELSE '[]' END
+  ) AS failed WHERE ${inArray(
+    sql`CASE WHEN failed.type = 'object' THEN json_extract(failed.value, '$.id') END`,
+    monitorIds,
+  )})`;
 
 /** Periods in which checks could not tell a failed service from a failed measurer. */
 export function measurementFailuresBetween(
@@ -80,28 +75,26 @@ export function measurementFailuresBetween(
   monitorIds: number[] | null,
   limit: number,
 ) {
-  const rows = syncDatabase(db)
+  return syncDatabase(db)
     .select()
     .from(measurementIncidents)
     .where(
       and(
         lte(measurementIncidents.startedAt, to),
         or(isNull(measurementIncidents.endedAt), gte(measurementIncidents.endedAt, from)),
+        monitorIds === null ? undefined : namesOneOf(monitorIds),
       ),
     )
     .orderBy(desc(measurementIncidents.startedAt), desc(measurementIncidents.id))
+    .limit(limit)
     .all()
-    .filter(
-      (row) =>
-        monitorIds === null || failedMonitors(row.monitors).some((id) => monitorIds.includes(id)),
-    );
-  return rows.slice(0, limit).map((row) => ({
-    id: row.id,
-    startedAt: row.startedAt,
-    endedAt: row.endedAt,
-    reason: row.reason,
-    failing: row.failing,
-    measured: row.measured,
-    remote: row.sourceId !== null,
-  }));
+    .map((row) => ({
+      id: row.id,
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+      reason: row.reason,
+      failing: row.failing,
+      measured: row.measured,
+      remote: row.sourceId !== null,
+    }));
 }

@@ -181,7 +181,9 @@ investigation, like on the service page.
 Read it with these limits in mind:
 
 - A change happened **between** the two readings shown, about a minute apart. A client is only said
-  to be gone after two complete readings without it.
+  to be gone after two complete readings without it that still list its access point. If the access
+  point or radio drops out of the source's list, its clients stay unknown.
+- An entry is placed by the latest moment it covers, and a gap that is still open comes first.
 - A **gap** is a time with no readings, for example while Homora was stopped or a source could not be
   reached. What happened in it is unknown: nothing is recorded as disconnected.
 - **Incomplete** readings did not cover every client, so a missing client may still be connected.

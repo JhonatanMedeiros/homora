@@ -36,13 +36,17 @@ incidents and measurement failures are read where they are and are never copied.
 - A client is **no longer listed** only when two complete readings in a row leave it out. A reading
   with a gap concludes nothing from absence; missing address leases alone do not count as a gap for
   this. A list that drops to no clients at all, from more than one, is treated as incomplete. Clients
-  of an access point reported offline, isolated, pending or missing heartbeats stay unknown.
+  of an access point reported offline, isolated, pending or missing heartbeats stay unknown, and so
+  do those of an access point or radio the reading no longer lists. A source that names an access
+  point it never lists therefore records no departure from it.
 - A client is **connected** when it was known as not listed, or is new and the previous reading was
   complete.
 - A change of access point is evidence of its own and is recorded even from an incomplete reading.
   A change of band is not an event.
 - An opposite change within 10 minutes, or a move back and forth between the same two access points,
   is folded into the earlier event, which keeps the first and last time and the number of changes.
+  Nothing is folded across a link or unlink of the client, so erasing a device still removes what was
+  seen while it was linked.
 - A reading at or before the last one stored is ignored, so processing a batch again adds nothing.
 
 A single failed attempt between two readings is not a gap. Gaps less than 10 minutes apart are shown
@@ -63,8 +67,11 @@ development machine. No real hardware or large network was measured.
 
 ### Reading a time window
 
-The route returns events, coverage gaps, incidents and measurement failures of a period in one order.
-It states no cause and no relation between entries.
+The route returns events, coverage gaps, incidents and measurement failures of a period in one order:
+by the latest moment each covers, with gaps still open first, so that the page limit does not cut what
+is still going on. It states no cause and no relation between entries. Coverage is read from the
+asked period and the last reading before it, so short gaps that ended earlier are not counted into an
+entry of the period.
 
 A later view of a past instant has to answer "unknown" unless the instant is inside a reading
 stretch of the source. Inside one, the state of a client is what the latest event at or before the

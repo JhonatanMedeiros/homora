@@ -7,6 +7,7 @@ import { and, count, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import type { TopologyLinkInput } from '@homora/contracts';
 import {
   integrationInstances,
+  inventoryDeviceSightings,
   inventoryDeviceSources,
   inventorySubnets,
   inventoryTopologyLinks,
@@ -58,7 +59,7 @@ function requireReported(db: DatabaseSync, connectionId: number, key: string, no
     )
     .get();
   if (!policy) throw new InventoryError('inventory-invalid');
-  const sighted = readSightings(db, now).some(
+  const sighted = readSightings(db, now, isNull(inventoryDeviceSightings.endedAt)).some(
     (item) =>
       item.source.connectionId === connectionId &&
       item.accessPointKey === key &&

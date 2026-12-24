@@ -1,7 +1,8 @@
 /**
  * Turns consecutive readings of a source into changes. Only two readings close enough in time are
  * compared, so a stopped collector leaves a gap and never a wave of disconnections. A client that
- * is no longer listed counts as gone only when two complete readings in a row agree.
+ * is no longer listed counts as gone only when two complete readings in a row agree and still list
+ * the access point it was on.
  */
 import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
@@ -136,10 +137,27 @@ type Change = {
   since: number;
 };
 
-function recentEvent(db: DatabaseSync, id: number | null, at: number): EventRow | undefined {
+const recordOf = (db: DatabaseSync, sightingId: number | null) =>
+  sightingId === null
+    ? null
+    : (syncDatabase(db)
+        .select({ assetId: sightings.assetId })
+        .from(sightings)
+        .where(eq(sightings.id, sightingId))
+        .get()?.assetId ?? null);
+
+/**
+ * The event a change may be folded into. Folding moves the entry to the change's sighting, so never
+ * across a link or unlink: erasing a record must still reach what was seen while it was linked.
+ */
+function recentEvent(db: DatabaseSync, id: number | null, change: Change): EventRow | undefined {
   if (id === null) return undefined;
   const held = syncDatabase(db).select().from(events).where(eq(events.id, id)).get();
-  return held && at - held.lastAt <= FLAP_MS ? held : undefined;
+  return held &&
+    change.at - held.lastAt <= FLAP_MS &&
+    recordOf(db, held.sightingId) === recordOf(db, change.sightingId)
+    ? held
+    : undefined;
 }
 
 const insertEvent = (db: DatabaseSync, values: typeof events.$inferInsert) =>
@@ -153,7 +171,7 @@ function presenceChange(
   present: boolean,
   accessPoint?: { key: string; name: string | null },
 ) {
-  const held = recentEvent(db, previousId, change.at);
+  const held = recentEvent(db, previousId, change);
   const kinds: [NetworkEventKind, NetworkEventKind, NetworkEventKind] = accessPoint
     ? ['ap-online', 'ap-offline', 'ap-intermittent']
     : ['connected', 'left', 'intermittent'];
@@ -189,7 +207,7 @@ function roamChange(
   from: { key: string; name: string | null },
   to: { id: string; name: string | null },
 ) {
-  const held = recentEvent(db, previousId, change.at);
+  const held = recentEvent(db, previousId, change);
   const points = {
     fromAccessPointKey: from.key,
     fromAccessPointName: from.name,
@@ -265,14 +283,16 @@ function listedClient(step: Step, client: Client, sightingId: number, held: Stat
   const { db, reading, previousAt, knewAll } = step;
   const { connectionId, observedAt: at } = reading;
   const state = held ?? blankState(connectionId, 'client', client.id);
+  // A wireless client may be listed without its access point for a reading; a cabled one has none.
+  const kept = state.present && client.linkType !== 'wired';
   const next: State = {
     ...state,
     sightingId,
     present: true,
-    accessPointKey: client.accessPoint?.id ?? (state.present ? state.accessPointKey : null),
+    accessPointKey: client.accessPoint?.id ?? (kept ? state.accessPointKey : null),
     accessPointName: client.accessPoint
       ? client.accessPoint.name
-      : state.present
+      : kept
         ? state.accessPointName
         : null,
     seenAt: at,
@@ -308,7 +328,9 @@ function listedClient(step: Step, client: Client, sightingId: number, held: Stat
 function unlistedClient(step: Step, state: State, complete: boolean) {
   const { db, reading } = step;
   const point = reading.accessPoints?.find((item) => item.id === state.accessPointKey);
-  if (!complete || (point && UNREACHABLE.has(point.status))) {
+  // A radio or access point that dropped out of the list says as little as one reported cut off.
+  const silent = state.accessPointKey !== null && (!point || UNREACHABLE.has(point.status));
+  if (!complete || silent) {
     if (state.missedAt !== null) saveState(db, { ...state, missedAt: null });
     return;
   }

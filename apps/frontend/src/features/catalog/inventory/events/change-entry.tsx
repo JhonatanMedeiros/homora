@@ -46,7 +46,7 @@ export function ChangeEntry({ entry }: { entry: Change }) {
   const uid = entry.client?.deviceUid;
   return (
     <EntryRow
-      at={entry.at}
+      at={entry.lastAt}
       badge={t(`netevents.badge.${categoryOf(entry)}`)}
       variant={entry.kind === 'ap-offline' ? 'destructive' : 'secondary'}
       title={titleOf(entry)}
@@ -54,7 +54,7 @@ export function ChangeEntry({ entry }: { entry: Change }) {
         entry.changes > 1
           ? t('netevents.changes', {
               count: entry.changes,
-              time: formatShortDateTime(entry.lastAt),
+              time: formatShortDateTime(entry.at),
             })
           : t('netevents.between', {
               since: formatShortDateTime(entry.since),

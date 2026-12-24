@@ -21,7 +21,8 @@ export function GapEntry({ entry }: { entry: Gap }) {
   const unread = entry.kind === 'unread';
   return (
     <EntryRow
-      at={entry.at}
+      // A closed gap sits where it ended; an open one, on top, is dated by when it began.
+      at={entry.until ?? entry.at}
       badge={t(unread ? 'netevents.badge.gap' : 'netevents.badge.incomplete')}
       variant="outline"
       title={titleOf(entry)}

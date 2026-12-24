@@ -3,7 +3,7 @@
  * monitor's own incidents, in one order by time. Nothing here says that one caused another.
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, desc, eq, gte, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lt, max, min, or, type SQL } from 'drizzle-orm';
 import type {
   NetworkEventEntry,
   NetworkEvents,
@@ -56,7 +56,10 @@ const KINDS: Record<NetworkEventCategory, NetworkEventKind[]> = {
   connectivity: ['ap-offline', 'ap-online', 'ap-intermittent'],
 };
 
-/** The changes of the period, newest first. A client's are only served while they are kept. */
+/**
+ * The changes of the period, latest first, so that one still flapping stays on the first page. A
+ * client's are only served while they are kept.
+ */
 function changes(
   db: DatabaseSync,
   now: number,
@@ -86,7 +89,7 @@ function changes(
     .leftJoin(sightings, eq(sightings.id, events.sightingId))
     .leftJoin(inventoryAssets, eq(inventoryAssets.id, sightings.assetId))
     .where(and(...where))
-    .orderBy(desc(events.at), desc(events.id))
+    .orderBy(desc(events.lastAt), desc(events.id))
     .limit(limit)
     .all()
     .flatMap((row): NetworkEventEntry[] => {
@@ -177,6 +180,35 @@ function incomplete(rows: Period[], now: number): Stretch[] {
   );
 }
 
+/**
+ * The stretches that can speak about the period: those reaching it and, so that a gap coming into it
+ * keeps its start and reason, the last reading before it and what was attempted since. A source
+ * read every minute keeps thirty days of these, too many to load for a shorter period.
+ */
+function periodsReaching(db: DatabaseSync, connectionId: number, generation: number, from: number) {
+  const store = syncDatabase(db);
+  const held = and(eq(periods.connectionId, connectionId), eq(periods.generation, generation));
+  const before = store
+    .select({ end: max(periods.endAt) })
+    .from(periods)
+    .where(and(held, isNull(periods.failure), lt(periods.endAt, from)))
+    .get();
+  return {
+    since:
+      store
+        .select({ at: min(periods.startAt) })
+        .from(periods)
+        .where(held)
+        .get()?.at ?? null,
+    rows: store
+      .select()
+      .from(periods)
+      .where(and(held, gte(periods.endAt, before?.end ?? 0)))
+      .orderBy(periods.startAt, periods.id)
+      .all(),
+  };
+}
+
 function sourceHistory(db: DatabaseSync, collects: Collects, now: number, from: number) {
   const store = syncDatabase(db);
   const policies = new Map(
@@ -196,21 +228,11 @@ function sourceHistory(db: DatabaseSync, collects: Collects, now: number, from: 
     const policy = policies.get(connection.id);
     const consented = policy?.individual ?? false;
     if (!consented && !collects(connection.type)) continue;
-    const rows = consented
-      ? store
-          .select()
-          .from(periods)
-          .where(
-            and(
-              eq(periods.connectionId, connection.id),
-              eq(periods.generation, policy!.generation),
-            ),
-          )
-          .orderBy(periods.startAt, periods.id)
-          .all()
-      : [];
+    const { since, rows } = consented
+      ? periodsReaching(db, connection.id, policy!.generation, from)
+      : { since: null, rows: [] };
     const source = { connectionId: connection.id, name: connection.name };
-    listed.push({ ...source, consented, since: rows[0]?.startAt ?? null });
+    listed.push({ ...source, consented, since });
     for (const [kind, stretches] of [
       ['unread', unread(rows, now)],
       ['incomplete', incomplete(rows, now)],
@@ -292,6 +314,12 @@ function deviceId(db: DatabaseSync, uid: string) {
   return row.id;
 }
 
+/** The latest moment an entry speaks for, which is where it sits. A gap still open comes first. */
+function positionOf(entry: NetworkEventEntry) {
+  if (entry.type === 'change') return entry.lastAt;
+  return entry.type === 'gap' ? (entry.until ?? Number.MAX_SAFE_INTEGER) : entry.at;
+}
+
 export function listNetworkEvents(
   db: DatabaseSync,
   collects: Collects,
@@ -311,7 +339,7 @@ export function listNetworkEvents(
       ? monitoring(db, from, now, assetId, one)
       : []),
   ];
-  entries.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+  entries.sort((a, b) => positionOf(b) - positionOf(a) || a.id.localeCompare(b.id));
   return {
     from,
     to: now,

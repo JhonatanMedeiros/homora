@@ -182,7 +182,11 @@ atualizações e a investigação, como na página do serviço.
 Leia a lista com estes limites em mente:
 
 - Uma mudança aconteceu **entre** as duas leituras indicadas, com cerca de um minuto entre elas. Um
-  cliente só é dado como ausente depois de duas leituras completas sem ele.
+  cliente só é dado como ausente depois de duas leituras completas sem ele que ainda listem o ponto
+  de acesso dele. Se o ponto de acesso ou rádio sair da lista da fonte, os clientes dele ficam como
+  desconhecidos.
+- Cada entrada fica na posição do momento mais recente que ela cobre, e uma lacuna ainda aberta vem
+  primeiro.
 - Uma **lacuna** é um período sem leituras, por exemplo com o Homora parado ou uma fonte
   inalcançável. Não se sabe o que aconteceu nele: nada é registrado como desconectado.
 - Leituras **incompletas** não cobriram todos os clientes, então um cliente ausente ainda pode estar

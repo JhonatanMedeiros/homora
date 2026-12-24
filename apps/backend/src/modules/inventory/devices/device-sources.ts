@@ -1,6 +1,6 @@
 /** Consent to collect individual devices, one connection at a time, and what that collected. */
 import type { DatabaseSync } from 'node:sqlite';
-import { eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { DeviceSource } from '@homora/contracts';
 import {
   integrationInstances,
@@ -62,7 +62,7 @@ export function listDeviceSources(db: DatabaseSync, collects: Collects, now = Da
         },
       ];
     });
-  const unlinked = readSightings(db, now, isNull(sightings.assetId))
+  const unlinked = readSightings(db, now, and(isNull(sightings.assetId), isNull(sightings.endedAt)))
     .filter((item) => item.status === 'current' || item.status === 'expired')
     .map((item) => sightingView(item));
   unlinked.reverse();

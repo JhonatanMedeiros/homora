@@ -5,13 +5,13 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { NetworkClientsReading } from '@homora/integrations/backend';
 import type { NetworkEventEntry, NetworkEventsQuery } from '@homora/contracts';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createNetworkCollector } from './collector.js';
 import { resetDeviceSource, setDeviceSource, withdrawAllConsent } from './device-sources.js';
 import { adoptDevice, eraseDeviceHistory, removeDevice } from './device-writes.js';
 import { recordTransitions } from './event-recording.js';
 import { listNetworkEvents } from './event-views.js';
-import { linkSighting } from './sighting-links.js';
+import { linkSighting, unlinkSighting } from './sighting-links.js';
 import { purgeSightings } from './sightings.js';
 
 const MINUTE = 60_000;
@@ -61,10 +61,18 @@ const client = (name: string, ap = 'ap1', more: Partial<Client> = {}): Client =>
   signalPercent: null,
   ...more,
 });
+/** The access points a source lists, as `ap1` and so on, without a state of their own. */
+const listedPoints = (...ids: string[]) =>
+  ids.map((point) => ({ id: point, name: point.toUpperCase(), status: 'unknown' as const }));
 const reading = (
   clients: Client[],
   more: Partial<NetworkClientsReading> = {},
-): NetworkClientsReading => ({ clients, accessPoints: [], gaps: [], ...more });
+): NetworkClientsReading => ({
+  clients,
+  accessPoints: listedPoints('ap1', 'ap2', 'ap3'),
+  gaps: [],
+  ...more,
+});
 
 /** One collection `minutes` after the start. */
 async function at(minutes: number, value: NetworkClientsReading | Client[] | Error) {
@@ -412,4 +420,182 @@ it('stores nothing for a consent that was withdrawn while reading', async () => 
     gaps: [],
   });
   expect(stored()).toEqual([0, 0, 0]);
+});
+
+it('keeps clients unknown when their access point drops out of the reading', async () => {
+  const there = [client('phone', 'ap1'), client('laptop', 'ap1')];
+  const stays = client('tv', 'ap2');
+  await at(0, [...there, stays]);
+  for (const minute of [1, 2, 3])
+    await at(minute, reading([stays], { accessPoints: listedPoints('ap2') }));
+  expect(summary()).toEqual([]);
+  // Listed again and still without them: now the source can tell they are gone.
+  await at(4, [stays]);
+  await at(5, [stays]);
+  expect(entries('change')).toHaveLength(2);
+  expect(summary()).toEqual(
+    expect.arrayContaining([
+      ['left', 'laptop', 4],
+      ['left', 'phone', 4],
+    ]),
+  );
+});
+
+it('does not tie a client now on a cable to the access point it used', async () => {
+  const wired = client('laptop', 'ap1', { linkType: 'wired', accessPoint: null });
+  await at(0, [client('laptop', 'ap1'), tv]);
+  await at(1, [wired, tv]);
+  for (const minute of [2, 3])
+    await at(minute, reading([tv], { accessPoints: listedPoints('ap2') }));
+  // The television's own access point is not listed, so only the cabled client is concluded.
+  expect(summary()).toEqual([['left', 'laptop', 2]]);
+});
+
+const unfinished = (...clients: Client[]) => reading(clients, { gaps: ['page-failed'] });
+
+it('keeps an open gap on the first page, however many changes came after it began', async () => {
+  await at(0, [client('phone', 'ap1'), client('laptop', 'ap1')]);
+  await at(1, unfinished(client('phone', 'ap1'), client('laptop', 'ap1')));
+  await at(2, unfinished(client('phone', 'ap2'), client('laptop', 'ap1')));
+  await at(3, unfinished(client('phone', 'ap2'), client('laptop', 'ap2')));
+  expect(list({ limit: 2 }).entries).toMatchObject([
+    { type: 'gap', kind: 'incomplete', at: START + MINUTE, until: null },
+    { type: 'change', kind: 'roamed' },
+  ]);
+  expect(list({ limit: 2 }).truncated).toBe(true);
+});
+
+it('places a folded entry by its latest change, not by its first', async () => {
+  const cam = client('cam');
+  await at(0, [phone, laptop]);
+  await at(1, [phone]);
+  await at(2, [phone]);
+  await at(3, [phone, tv]);
+  await at(4, [phone, tv, cam]);
+  await at(5, [phone, tv, cam, laptop]);
+  expect(summary({ limit: 1 })).toEqual([['intermittent', 'laptop', 1]]);
+  expect(summary()).toEqual([
+    ['intermittent', 'laptop', 1],
+    ['connected', 'cam', 4],
+    ['connected', 'tv', 3],
+  ]);
+});
+
+it.each([
+  ['left', [phone]],
+  ['moved', [phone, client('laptop', 'ap2')]],
+] as const)(
+  'does not fold what was seen after an unlink into the device history (%s)',
+  async (_, after) => {
+    await at(0, [phone, client('laptop', 'ap2')]);
+    await at(1, [phone, laptop]);
+    await at(2, [phone]);
+    await at(3, [phone]);
+    await at(4, [phone, laptop]);
+    db.exec(`INSERT INTO inventory_assets(uid,kind,category_id,name,created_at,updated_at)
+      VALUES('asset-laptop','equipment',(SELECT id FROM inventory_categories LIMIT 1),'Laptop',1,1)`);
+    adoptDevice(db, 'asset-laptop', {
+      icon: '',
+      tags: [],
+      linkType: 'wifi',
+      macs: [],
+      hostUid: null,
+    });
+    const open = db
+      .prepare(
+        `SELECT id FROM inventory_device_sightings WHERE external_id='id-laptop' AND ended_at IS NULL`,
+      )
+      .get()!.id as number;
+    linkSighting(db, 'asset-laptop', open);
+    unlinkSighting(db, 'asset-laptop', open, now);
+    await at(5, [...after]);
+    await at(6, [...after]);
+    eraseDeviceHistory(db, 'asset-laptop');
+    // Only what was seen after the person said it is not that device is left.
+    for (const entry of entries('change'))
+      expect(entry).toMatchObject({ changes: 1, at: START + 5 * MINUTE });
+    expect(entries('change')).toHaveLength(1);
+  },
+);
+
+/** The most rows any one statement handed back while `act` ran. */
+function mostRowsRead(act: () => unknown) {
+  let most = 0;
+  const prepare = db.prepare.bind(db);
+  const spy = vi.spyOn(db, 'prepare').mockImplementation((sql) => {
+    const statement = prepare(sql);
+    const all = statement.all.bind(statement);
+    statement.all = ((...params: []) => {
+      const rows = all(...params);
+      most = Math.max(most, rows.length);
+      return rows;
+    }) as typeof statement.all;
+    return statement;
+  });
+  act();
+  spy.mockRestore();
+  return most;
+}
+
+/** A source read every minute for `days`, whose coverage changed at every reading. */
+function alternatingCoverage(days: number) {
+  const insert = db.prepare(
+    `INSERT INTO network_source_periods(connection_id,generation,start_at,end_at,partial)
+     VALUES(?,1,?,?,?)`,
+  );
+  db.exec('BEGIN');
+  for (let minute = days * 24 * 60; minute >= 0; minute--)
+    insert.run(id, now - minute * MINUTE, now - minute * MINUTE, minute % 2);
+  db.exec('COMMIT');
+}
+
+it('loads the source history of the period asked for, not all that is kept', () => {
+  now = START + 30 * DAY;
+  alternatingCoverage(29);
+  let found: ReturnType<typeof list> | undefined;
+  // One period a minute: a day of them, never the twenty-nine kept.
+  expect(mostRowsRead(() => (found = list({ period: '24h' })))).toBeLessThan(1500);
+  // The last reading was complete, so the incomplete stretch ends with the one before it.
+  expect(found!.entries).toMatchObject([{ type: 'gap', kind: 'incomplete', until: now - MINUTE }]);
+  expect(found!.sources).toMatchObject([{ since: now - 29 * DAY }]);
+});
+
+it('keeps the start and reason of a gap that began before the period', async () => {
+  await at(0, [phone]);
+  for (const minute of [3, 4])
+    await at(minute, Object.assign(new Error('synthetic'), { networkFailure: 'auth' }));
+  now = START + 3 * DAY;
+  expect(entries('gap')).toMatchObject([
+    { kind: 'unread', at: START, until: null, failure: 'auth' },
+  ]);
+  await at(3 * 24 * 60, [phone]);
+  expect(entries('gap')).toMatchObject([
+    { kind: 'unread', at: START, until: START + 3 * DAY, failure: 'auth' },
+  ]);
+});
+
+it('reads no more measurement failures than the page holds', () => {
+  const insert = db.prepare(
+    `INSERT INTO measurement_incidents(started_at,ended_at,reason,failing,measured,monitors)
+     VALUES(?,?,'timeout',4,5,?)`,
+  );
+  db.exec(`INSERT INTO inventory_assets(uid,kind,category_id,name,created_at,updated_at)
+    VALUES('asset-nas','equipment',(SELECT id FROM inventory_categories LIMIT 1),'NAS',1,1)`);
+  adoptDevice(db, 'asset-nas', { icon: '', tags: [], linkType: 'wired', macs: [], hostUid: null });
+  const monitor = Number(
+    db.prepare(`INSERT INTO monitors(name) VALUES('NAS probe') RETURNING id`).get()!.id,
+  );
+  db.prepare(
+    `INSERT INTO inventory_monitor_links(asset_id,monitor_id,is_primary)
+     VALUES((SELECT id FROM inventory_assets WHERE uid='asset-nas'),?,1)`,
+  ).run(monitor);
+  // Stored text is not trusted: unreadable, or another shape, names no monitor.
+  for (const text of ['not json', '{"id":1}', '["x",5,null]', `[{"id":"${monitor}"}]`])
+    insert.run(now - 2 * MINUTE, now - MINUTE, text);
+  for (let minute = 3; minute < 300; minute++)
+    insert.run(now - minute * MINUTE, now - (minute - 1) * MINUTE, '[{"id":999999}]');
+  insert.run(now - DAY / 2, now - DAY / 2 + MINUTE, JSON.stringify([{ id: monitor }]));
+  let found: ReturnType<typeof list> | undefined;
+  expect(mostRowsRead(() => (found = list({ device: 'asset-nas', limit: 5 })))).toBeLessThan(20);
+  expect(found!.entries).toMatchObject([{ type: 'measurement', at: now - DAY / 2 }]);
 });

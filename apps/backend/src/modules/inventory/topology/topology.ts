@@ -114,6 +114,7 @@ export function readTopology(
         syncDatabase(db)
           .select({ id: inventoryDeviceSightings.id, network: inventoryDeviceSightings.networkId })
           .from(inventoryDeviceSightings)
+          .where(isNull(inventoryDeviceSightings.endedAt))
           .all()
           .map((row) => [row.id, row.network]),
       );
