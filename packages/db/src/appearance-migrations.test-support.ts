@@ -2,9 +2,12 @@
  * The appearance and later migrations, for upgrade tests that rebuild an older schema by undoing
  * the newer ones: the tables to drop and how many rows of the migration journal go with them.
  */
-export const LATER_MIGRATIONS = 8;
-/** The network change tables, the newest migration. */
+export const LATER_MIGRATIONS = 9;
+/** The manual topology links, the newest migration. */
+export const UNDO_TOPOLOGY = `DROP TABLE inventory_topology_links;`;
+/** The network change tables and everything added after them. */
 export const UNDO_EVENTS = `
+  ${UNDO_TOPOLOGY}
   DROP TABLE network_events;
   DROP TABLE network_event_states;
   DROP TABLE network_source_periods;

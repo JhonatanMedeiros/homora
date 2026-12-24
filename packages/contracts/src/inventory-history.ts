@@ -116,6 +116,8 @@ export const deletionImpactSchema = z.object({
   addresses: z.array(z.string()),
   diagrams: z.array(z.string()),
   energy: z.number(),
+  /** Manual topology links that name it, ended ones included. */
+  topologyLinks: z.number(),
 });
 export type DeletionImpact = z.output<typeof deletionImpactSchema>;
 

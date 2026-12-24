@@ -601,3 +601,69 @@ export const inventoryDeviceSightings = sqliteTable(
     index('inventory_device_sightings_expiry_idx').on(table.endedAt, table.lastSeenAt),
   ],
 );
+
+/**
+ * A topology link a person recorded, over an interval: ending one keeps what was true until then.
+ * Exactly one target is set. Links the inventory already holds (a device's host, a planned
+ * address, a service dependency, a monitor link) are not repeated here.
+ */
+export const inventoryTopologyLinks = sqliteTable(
+  'inventory_topology_links',
+  {
+    id: id(),
+    assetId: integer('asset_id')
+      .notNull()
+      .references(() => inventoryAssets.id, { onDelete: 'cascade' }),
+    peerAssetId: integer('peer_asset_id').references(() => inventoryAssets.id, {
+      onDelete: 'cascade',
+    }),
+    subnetId: integer('subnet_id').references(() => inventorySubnets.id, { onDelete: 'cascade' }),
+    vlanId: integer('vlan_id').references(() => inventoryVlans.id, { onDelete: 'cascade' }),
+    /** With `accessPointKey`: the record is this access point of this connection. */
+    connectionId: integer('connection_id').references(() => integrationInstances.id, {
+      onDelete: 'cascade',
+    }),
+    accessPointKey: text('access_point_key'),
+    /** How two records are joined; null for the other targets. */
+    medium: text('medium', { enum: ['cable', 'wireless', 'virtual', 'other'] }),
+    label: text('label').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+    endedAt: integer('ended_at'),
+  },
+  (table) => [
+    uniqueIndex('inventory_topology_links_peer_idx')
+      .on(table.assetId, table.peerAssetId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_subnet_idx')
+      .on(table.assetId, table.subnetId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_vlan_idx')
+      .on(table.assetId, table.vlanId)
+      .where(sql`${table.endedAt} IS NULL`),
+    uniqueIndex('inventory_topology_links_access_point_idx')
+      .on(table.connectionId, table.accessPointKey)
+      .where(sql`${table.endedAt} IS NULL`),
+    index('inventory_topology_links_asset_idx').on(table.assetId),
+    index('inventory_topology_links_peer_asset_idx').on(table.peerAssetId),
+    check(
+      'inventory_topology_links_target',
+      sql`(${table.peerAssetId} IS NOT NULL) + (${table.subnetId} IS NOT NULL) + (${table.vlanId} IS NOT NULL) + (${table.accessPointKey} IS NOT NULL) = 1`,
+    ),
+    check(
+      'inventory_topology_links_access_point',
+      sql`(${table.accessPointKey} IS NULL) = (${table.connectionId} IS NULL)`,
+    ),
+    check(
+      'inventory_topology_links_medium',
+      sql`(${table.medium} IS NULL) = (${table.peerAssetId} IS NULL) AND (${table.medium} IS NULL OR ${table.medium} IN ('cable','wireless','virtual','other'))`,
+    ),
+    check(
+      'inventory_topology_links_self',
+      sql`${table.peerAssetId} IS NULL OR ${table.peerAssetId} <> ${table.assetId}`,
+    ),
+    check(
+      'inventory_topology_links_order',
+      sql`${table.endedAt} IS NULL OR ${table.endedAt} >= ${table.createdAt}`,
+    ),
+  ],
+);

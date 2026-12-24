@@ -192,6 +192,39 @@ Client changes are kept for 24 hours; access point changes and gaps for 30 days.
 off, erasing a source or a device, editing or deleting the connection removes them. Backups made with
 `bun run backup` leave them out, and portable exports never carry them.
 
+## Topology
+
+**Network → Topology** shows how things are joined, in three views. It works with no integration,
+Proxmox or Docker.
+
+- **Physical**: the cables and other links you add, the equipment a device runs on or hangs from,
+  and, with individual collection on, the access point each registered wireless client is on.
+- **Logical**: VLANs and subnets of the [address plan](#address-plan), the addresses you recorded,
+  records you add to a segment, and the subnet a source's address falls in.
+- **Services**: what depends on what, and which equipment each service is linked to. It can also
+  open the service map.
+
+Each link says where it comes from. A **confirmed** link was recorded by a person. An **observed**
+one is what a source reports, and a **derived** one is a subnet worked out from a reported address;
+neither is confirmed. In the diagram they are solid, dashed and dotted lines.
+
+Select a node to open its record. **Diagram** and **List** show the same links; the list also says
+since when each is known, ends links and is the one to use with a keyboard or a screen reader. Search
+narrows both, and a network with more than 150 items is listed until you narrow it.
+
+To add one, use **Add link** (physical and logical) or **Add dependency** (services). For an access
+point a source reports, **Which device is it?** joins it to your record; editing the connection ends
+that. **End link** keeps the link in **Ended links** with the time it held; **Erase** removes one
+added by mistake.
+
+Read it with these limits in mind:
+
+- It shows what holds **now**. It says nothing about how things were joined earlier.
+- An **out of date** link is the last thing a source said, not proof that it still holds.
+- Wired clients get no observed link, because no source reads switch ports. Add those yourself.
+- **Review** and conflict notes show disagreements. Homora keeps both sides and picks none.
+- Lines of an inventory [diagram](#diagrams) are only a drawing and do not appear here.
+
 ## Energy
 
 **Energy** estimates consumption from the watts and daily hours you enter, each applied from its date, and prices it with
@@ -241,7 +274,8 @@ present are left as they are, monitors are linked only when name and address bot
 own), and external sources have to be connected again. An inventory too large for the 1 MB file limit cannot be exported
 this way.
 
-Files with an inventory use format version 13, or 14 when it holds network devices; older releases refuse a version they
+Files with an inventory use format version 13, 14 when it holds network devices, or 15 when it holds manual
+[topology](#topology) links; older releases refuse a version they
 do not know, and files without an inventory are unchanged. The file carries the out-of-use periods of each record, so
 estimates stay the same after an import. It carries what you typed about network devices, and never what a source
 collected or your consent to collect. A record that is already here does not receive the network data in the file; the

@@ -6,6 +6,7 @@ import {
   DevicesView,
   NetworkEventsView,
   TopConsumers,
+  TopologyView,
   TrafficView,
   WifiView,
 } from '@/features/catalog/inventory/index';
@@ -13,7 +14,6 @@ import { NetworkSources, SpeedtestHistorySection } from '@/features/integrations
 import { NetworkIncidents, NetworkReferences } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
-import { TopologyCard } from './network-cards';
 
 type ViewProps = { section: NetworkSection; deviceUid?: string; onOpenMap: () => void };
 
@@ -26,7 +26,7 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
         <TopConsumers />
       </>
     );
-  if (section === 'topology') return <TopologyCard onOpenMap={onOpenMap} />;
+  if (section === 'topology') return <TopologyView onOpenMap={onOpenMap} />;
   if (section === 'internet')
     return (
       <>

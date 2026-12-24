@@ -51,6 +51,7 @@ const impact = {
   addresses: [],
   diagrams: [],
   energy: 0,
+  topologyLinks: 0,
 } satisfies DeletionImpact;
 
 afterEach(() => {

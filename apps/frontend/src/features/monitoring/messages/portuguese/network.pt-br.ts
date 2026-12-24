@@ -45,8 +45,4 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.incidents.ongoing': 'Começou em {time}, ainda aberto',
   'network.incidents.ended': 'De {start} até {end}',
   'network.incidents.more': 'Incidentes mais antigos não aparecem aqui.',
-  'network.topology.title': 'Topologia de rede ainda indisponível',
-  'network.topology.hint':
-    'Ligações físicas não são coletadas. O mapa de serviços mostra os hosts e as dependências que você registrou.',
-  'network.topology.open': 'Abrir o mapa de serviços',
 };

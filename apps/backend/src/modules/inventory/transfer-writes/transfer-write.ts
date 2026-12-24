@@ -4,6 +4,7 @@ import type { ImportContext } from '../transfer-context.js';
 import { finishAssets, writeAssets } from './transfer-write-assets.js';
 import { writeDevices } from './transfer-write-devices.js';
 import { writeDiagrams } from './transfer-write-diagrams.js';
+import { writeTopologyLinks } from './transfer-write-topology.js';
 import {
   writeEnergy,
   writeInstallations,
@@ -55,6 +56,8 @@ export function writeSection(
   writeEnergy(context, section);
   writeMonitorLinks(context, section, incoming);
   writeDevices(context, section);
+  // Before the archiving: a link joins records in use.
+  writeTopologyLinks(context, section);
   finishAssets(context, section);
   writeDiagrams(context, section, { copy, incoming });
 }

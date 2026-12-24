@@ -547,6 +547,13 @@
       "when": 1798145274029,
       "tag": "0077_brown_magneto",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1798147974846,
+      "tag": "0078_stale_zaran",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@
  * connection. It is written only when a person asks for it.
  */
 import { z } from 'zod';
-import { INVENTORY_LIMITS } from '@homora/shared';
+import { INVENTORY_LIMITS, TOPOLOGY_LIMITS, TOPOLOGY_MEDIA } from '@homora/shared';
 import { dateOnly, inventoryUid, longText, requiredName, shortText } from './inventory-common.js';
 import { deviceProfileInput } from './inventory-devices.js';
 import { diagramEdge, diagramNodeInput } from './inventory-diagrams.js';
@@ -69,6 +69,25 @@ export const inventorySectionSchema = z.strictObject({
   devices: z
     .array(deviceProfileInput.extend({ assetUid: inventoryUid, standalone: z.boolean() }))
     .max(INVENTORY_LIMITS.assets)
+    .optional(),
+  /** Manual topology links in force. Which record an access point is stays with its connection. */
+  links: z
+    .array(
+      z.strictObject({
+        assetUid: inventoryUid,
+        to: z.discriminatedUnion('type', [
+          z.strictObject({
+            type: z.literal('device'),
+            uid: inventoryUid,
+            medium: z.enum(TOPOLOGY_MEDIA),
+          }),
+          z.strictObject({ type: z.literal('subnet'), uid: inventoryUid }),
+          z.strictObject({ type: z.literal('vlan'), uid: inventoryUid }),
+        ]),
+        label: shortText,
+      }),
+    )
+    .max(TOPOLOGY_LIMITS.links)
     .optional(),
   installations: list(installation, HISTORY),
   stoppages: list(stoppage, HISTORY),

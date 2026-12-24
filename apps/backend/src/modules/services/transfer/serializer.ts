@@ -2,6 +2,7 @@ import { stringify } from 'yaml';
 import { PORTABLE_ICON, type Service } from '@homora/shared';
 import {
   DEVICES_TRANSFER_VERSION,
+  TOPOLOGY_TRANSFER_VERSION,
   ICONS_TRANSFER_VERSION,
   INVENTORY_TRANSFER_VERSION,
   RUNBOOKS_TRANSFER_VERSION,
@@ -13,6 +14,7 @@ import {
 
 /** The oldest format that can carry what was asked for. */
 function versionFor({ inventory, runbooks }: ExportedSettings, services: Service[]) {
+  if (inventory?.links) return TOPOLOGY_TRANSFER_VERSION;
   if (inventory) return inventory.devices ? DEVICES_TRANSFER_VERSION : INVENTORY_TRANSFER_VERSION;
   if (services.some((service) => PORTABLE_ICON.test(service.icon ?? ''))) {
     return ICONS_TRANSFER_VERSION;

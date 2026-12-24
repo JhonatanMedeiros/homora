@@ -212,6 +212,7 @@ export const en = {
     'Monitor and source links removed: {count}. Services and probes are not touched.',
   'inventory.deletion.energy': 'Consumption entries and readings deleted: {count}.',
   'inventory.deletion.diagrams': 'Diagrams that will show it as missing: {names}.',
+  'inventory.deletion.topology': 'Topology links deleted, history included: {count}.',
   'inventory.deletion.labels': 'Printed labels for it stop working.',
   'inventory.view.racks': 'Racks',
   'inventory.view.locations': 'Locations',

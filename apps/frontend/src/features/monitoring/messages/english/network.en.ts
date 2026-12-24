@@ -44,8 +44,4 @@ export const en = {
   'network.incidents.ongoing': 'Started {time}, still open',
   'network.incidents.ended': 'From {start} to {end}',
   'network.incidents.more': 'Older incidents are not listed here.',
-  'network.topology.title': 'Network topology not available yet',
-  'network.topology.hint':
-    'Physical links are not collected. The service map shows the hosts and dependencies you recorded.',
-  'network.topology.open': 'Open the service map',
 } as const;

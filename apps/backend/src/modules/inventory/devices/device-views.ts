@@ -305,6 +305,20 @@ function searchable(loaded: Loaded, row: DeviceRow, device: NetworkDevice) {
     .toLocaleLowerCase('en');
 }
 
+/** Every device with what its own views say of it, and the sightings behind that. */
+export function summarizeDevices(db: DatabaseSync, states: MonitorStates, now = Date.now()) {
+  const read = loadDevices(db, states, now);
+  return read.rows.map((row) => ({
+    assetId: row.profile.assetId,
+    hostId: row.profile.hostId,
+    /** The profile has been as it is at least since this. */
+    profileSince: row.profile.updatedAt,
+    device: summarize(read, row),
+    sightings: read.held.get(row.profile.assetId) ?? [],
+  }));
+}
+export type DeviceSummaryRow = ReturnType<typeof summarizeDevices>[number];
+
 export function listDevices(
   db: DatabaseSync,
   states: MonitorStates,

@@ -194,6 +194,44 @@ Mudanças de clientes são guardadas por 24 horas; as de pontos de acesso e as l
 Desligar a coleta, apagar uma fonte ou um dispositivo, editar ou excluir a conexão as remove.
 Backups feitos com `bun run backup` não as levam, e exportações portáteis nunca as incluem.
 
+## Topologia
+
+**Rede → Topologia** mostra como as coisas estão ligadas, em três visões. Funciona sem nenhuma
+integração, Proxmox ou Docker.
+
+- **Física**: os cabos e outros vínculos que você adiciona, o equipamento em que um dispositivo roda
+  ou ao qual está ligado e, com a coleta individual ligada, o ponto de acesso de cada cliente sem fio
+  cadastrado.
+- **Lógica**: VLANs e sub-redes do [plano de endereços](#plano-de-enderecos), os endereços que você
+  registrou, os registros que você adiciona a um segmento e a sub-rede em que cai o endereço
+  informado por uma fonte.
+- **Serviços**: o que depende de quê e a qual equipamento cada serviço está vinculado. Daqui também
+  se abre o mapa de serviços.
+
+Cada vínculo diz de onde vem. Um vínculo **confirmado** foi registrado por uma pessoa. Um
+**observado** é o que uma fonte informa, e um **deduzido** é uma sub-rede calculada a partir de um
+endereço informado; nenhum dos dois é confirmado. No diagrama eles são linhas contínuas, tracejadas e
+pontilhadas.
+
+Selecione um nó para abrir a ficha dele. **Diagrama** e **Lista** mostram os mesmos vínculos; a lista
+também diz desde quando cada um é conhecido, encerra vínculos e é a que se usa com teclado ou leitor
+de tela. A busca reduz as duas, e uma rede com mais de 150 itens fica em lista até você reduzi-la.
+
+Para adicionar, use **Adicionar vínculo** (física e lógica) ou **Adicionar dependência** (serviços).
+Num ponto de acesso informado por uma fonte, **Qual dispositivo é?** o liga ao seu registro; editar a
+conexão encerra isso. **Encerrar vínculo** mantém o vínculo em **Vínculos encerrados** com o período
+em que valeu; **Apagar** remove um adicionado por engano.
+
+Leia com estes limites em mente:
+
+- Mostra o que vale **agora**. Não diz nada sobre como as coisas estavam ligadas antes.
+- Um vínculo **vencido** é a última coisa que a fonte disse, não a prova de que ainda vale.
+- Clientes cabeados não ganham vínculo observado, porque nenhuma fonte lê portas de switch. Adicione
+  esses você.
+- **Revisar** e os avisos de conflito mostram divergências. O Homora mantém os dois lados e não
+  escolhe nenhum.
+- Linhas de um [diagrama](#diagramas) do inventário são só um desenho e não aparecem aqui.
+
 ## Energia
 
 **Energia** estima o consumo a partir dos watts e horas por dia que você informa, cada um a partir da sua data, e calcula
@@ -245,7 +283,8 @@ importação, registros já presentes ficam como estão, monitores só são vinc
 (monitores avulsos nunca são vinculados sozinhos) e as fontes externas precisam ser conectadas de novo. Um inventário
 grande demais para o limite de 1 MB não pode ser exportado assim.
 
-Arquivos com inventário usam a versão 13 do formato, ou a 14 quando há dispositivos de rede; versões anteriores recusam
+Arquivos com inventário usam a versão 13 do formato, 14 quando há dispositivos de rede ou 15 quando há vínculos
+manuais de [topologia](#topologia); versões anteriores recusam
 uma versão que não conhecem, e arquivos sem inventário não mudam. O arquivo leva os períodos fora de uso de cada
 registro, então as estimativas continuam iguais após uma importação. Ele leva o que você digitou sobre os dispositivos
 de rede e nunca o que uma fonte coletou nem o seu consentimento para coletar. Um registro que já existe aqui não recebe

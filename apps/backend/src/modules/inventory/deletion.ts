@@ -19,6 +19,7 @@ import {
   inventoryMonitorLinks,
   inventoryReadings,
   inventorySourceLinks,
+  inventoryTopologyLinks,
   syncDatabase,
 } from '@homora/db';
 import { atomically } from '../../core/atomically.js';
@@ -65,6 +66,17 @@ export function deletionImpact(db: DatabaseSync, uid: string): DeletionImpact {
     rack: held.rack?.name ?? null,
     addresses: held.addresses,
     diagrams: diagrams.map((diagram) => diagram.name),
+    topologyLinks: counted(
+      store
+        .select(n)
+        .from(inventoryTopologyLinks)
+        .where(
+          or(
+            eq(inventoryTopologyLinks.assetId, row.id),
+            eq(inventoryTopologyLinks.peerAssetId, row.id),
+          ),
+        ),
+    ),
     energy:
       counted(
         store.select(n).from(inventoryConsumption).where(eq(inventoryConsumption.assetId, row.id)),

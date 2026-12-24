@@ -15,7 +15,10 @@ const sightings = inventoryDeviceSightings;
 const sources = inventoryDeviceSources;
 
 /** A sighting with the record it is linked to, which no response carries. */
-export type HeldSighting = DeviceSighting & { assetId: number | null };
+export type HeldSighting = DeviceSighting & {
+  assetId: number | null;
+  accessPointKey: string | null;
+};
 
 /** A source that lost consent, or changed where it points, stops speaking at once. */
 function statusOf(
@@ -48,6 +51,7 @@ export function readSightings(db: DatabaseSync, now: number, where?: SQL): HeldS
     .map(({ row, connectionName, individual, generation, networkUid, networkName }) => ({
       id: row.id,
       assetId: row.assetId,
+      accessPointKey: row.accessPointKey,
       source: { connectionId: row.connectionId, name: connectionName },
       network: networkUid ? { uid: networkUid, name: networkName! } : null,
       address: row.address,

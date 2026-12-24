@@ -1,0 +1,219 @@
+/**
+ * What is joined to what: links a person recorded, the host of a device, and the access point a
+ * consented source currently puts a wireless client on. Nothing here is inferred from an address,
+ * a name or an absence.
+ */
+import type { DatabaseSync } from 'node:sqlite';
+import { isNotNull, isNull } from 'drizzle-orm';
+import type { TopologyLink, TopologyNode } from '@homora/contracts';
+import { inventoryDeviceSightings, inventoryDeviceSources, syncDatabase } from '@homora/db';
+import type { AccessPointState, TopologyNodeStatus } from '@homora/shared';
+import {
+  collectionView,
+  readSightings,
+  type DeviceSummaryRow,
+  type HeldSighting,
+} from '../devices/index.js';
+import { assetNode, bare, markLink, type Assets, type Graph } from './graph.js';
+import type { LinkRow } from './links.js';
+
+const apStatus: Record<AccessPointState, TopologyNodeStatus> = {
+  connected: 'online',
+  disconnected: 'offline',
+  pending: 'unknown',
+  'heartbeat-missed': 'unknown',
+  isolated: 'unknown',
+  unknown: 'unknown',
+};
+
+const apKey = (connectionId: number, key: string) => `${connectionId}:${key}`;
+
+type Reported = {
+  connectionId: number;
+  key: string;
+  name: string;
+  status: TopologyNodeStatus;
+  unregistered: number;
+};
+
+/** A sighting that says which access point, from a source that may still speak. */
+const onAccessPoint = (item: HeldSighting) =>
+  item.accessPointKey !== null &&
+  item.presence &&
+  item.linkType === 'wifi' &&
+  (item.status === 'current' || item.status === 'expired');
+
+/** Every access point the consented sources report, and how many unclaimed clients each has. */
+function reportedAccessPoints(db: DatabaseSync, now: number) {
+  const found = new Map<string, Reported>();
+  const consented = syncDatabase(db)
+    .select()
+    .from(inventoryDeviceSources)
+    .all()
+    .filter((row) => row.individual);
+  for (const { connectionId, collection } of consented) {
+    const view = collectionView(collection, now);
+    for (const point of view?.reading?.accessPoints ?? [])
+      found.set(apKey(connectionId, point.id), {
+        connectionId,
+        key: point.id,
+        name: point.name,
+        status: view!.current ? apStatus[point.state] : 'stale',
+        unregistered: 0,
+      });
+  }
+  // One only a client names, such as past the reading's own list.
+  for (const item of readSightings(db, now, isNotNull(inventoryDeviceSightings.accessPointKey))) {
+    if (!onAccessPoint(item)) continue;
+    const id = apKey(item.source.connectionId, item.accessPointKey!);
+    const held = found.get(id) ?? {
+      connectionId: item.source.connectionId,
+      key: item.accessPointKey!,
+      name: item.accessPoint ?? item.accessPointKey!,
+      status: 'unknown' as const,
+      unregistered: 0,
+    };
+    found.set(id, held);
+  }
+  for (const item of readSightings(db, now, isNull(inventoryDeviceSightings.assetId)))
+    if (item.status === 'current' && onAccessPoint(item)) {
+      const point = found.get(apKey(item.source.connectionId, item.accessPointKey!));
+      if (point) point.unregistered += 1;
+    }
+  return found;
+}
+
+/** Puts each reported access point on the graph, as the record a person said it is if any. */
+function placeAccessPoints(
+  graph: Graph,
+  db: DatabaseSync,
+  assets: Assets,
+  devices: ReadonlyMap<number, DeviceSummaryRow>,
+  rows: readonly LinkRow[],
+  now: number,
+) {
+  const identified = new Map(
+    rows.flatMap((row) =>
+      row.accessPointKey === null ? [] : [[apKey(row.connectionId!, row.accessPointKey), row]],
+    ),
+  );
+  const places = new Map<string, TopologyNode>();
+  for (const [id, point] of reportedAccessPoints(db, now)) {
+    const row = identified.get(id);
+    const accessPoint = { connectionId: point.connectionId, key: point.key, name: point.name };
+    const known = row && assetNode(graph, assets, devices, row.assetId);
+    const node =
+      known ??
+      graph.node(`ap:${id}`, () => ({
+        ...bare,
+        kind: 'access-point',
+        name: point.name,
+        status: point.status,
+        accessPoints: [],
+      }));
+    node.accessPoints.push({ ...accessPoint, linkId: known ? row.id : null });
+    node.unregistered += point.unregistered;
+    places.set(id, node);
+  }
+  return places;
+}
+
+export function physicalView(
+  graph: Graph,
+  db: DatabaseSync,
+  assets: Assets,
+  summaries: readonly DeviceSummaryRow[],
+  rows: readonly LinkRow[],
+  now: number,
+) {
+  const devices = new Map(summaries.map((item) => [item.assetId, item]));
+  const node = (id: number) => assetNode(graph, assets, devices, id);
+  for (const item of summaries) node(item.assetId);
+  const places = placeAccessPoints(graph, db, assets, devices, rows, now);
+
+  for (const row of rows) {
+    if (row.peerAssetId === null) continue;
+    const from = node(row.assetId);
+    const to = node(row.peerAssetId);
+    if (from && to)
+      graph.link({
+        id: `manual:${row.id}`,
+        from: from.id,
+        to: to.id,
+        kind: row.medium!,
+        origin: 'manual-link',
+        confirmation: 'confirmed',
+        since: row.createdAt,
+        label: row.label,
+        linkId: row.id,
+      });
+  }
+  for (const { assetId, hostId, profileSince } of summaries) {
+    if (hostId === null) continue;
+    const from = node(assetId);
+    const to = node(hostId);
+    if (from && to)
+      graph.link({
+        id: `host:${assetId}`,
+        from: from.id,
+        to: to.id,
+        kind: 'runs-on',
+        origin: 'device-host',
+        confirmation: 'confirmed',
+        since: profileSince,
+      });
+  }
+  for (const { assetId, sightings } of summaries) {
+    const from = node(assetId);
+    if (!from) continue;
+    for (const item of sightings.filter((held) => onAccessPoint(held))) {
+      const to = places.get(apKey(item.source.connectionId, item.accessPointKey!));
+      if (!to || to.id === from.id) continue;
+      graph.link({
+        id: `sighting:${item.id}`,
+        from: from.id,
+        to: to.id,
+        kind: 'wireless',
+        origin: 'source',
+        confirmation: 'observed',
+        source: item.source,
+        since: item.firstSeenAt,
+        seenAt: item.lastSeenAt,
+        validUntil: item.validUntil,
+        stale: item.status === 'expired',
+        band: item.band,
+      });
+    }
+  }
+  markDisagreements(graph);
+}
+
+/**
+ * A wireless client has one access point at a time, so two current answers disagree. A cable and
+ * an observed wireless link do not: a machine may have both.
+ */
+function markDisagreements(graph: Graph) {
+  const byFrom = new Map<string, TopologyLink[]>();
+  for (const link of graph.links) {
+    const list = byFrom.get(link.from);
+    if (list) list.push(link);
+    else byFrom.set(link.from, [link]);
+  }
+  for (const list of byFrom.values()) {
+    const seen = list.filter((link) => link.origin === 'source' && !link.stale);
+    if (new Set(seen.map((link) => link.to)).size > 1)
+      for (const link of seen) markLink(link, 'sources-disagree');
+    const recorded = list.filter(
+      (link) =>
+        link.origin === 'manual-link' &&
+        link.kind === 'wireless' &&
+        (graph.nodes.get(link.to)?.accessPoints.length ?? 0) > 0,
+    );
+    for (const link of recorded) {
+      const others = seen.filter((other) => other.to !== link.to);
+      if (others.length === 0) continue;
+      markLink(link, 'differs-from-record');
+      for (const other of others) markLink(other, 'differs-from-record');
+    }
+  }
+}

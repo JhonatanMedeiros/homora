@@ -118,7 +118,8 @@ hide the others. A speed test is not the traffic on your connection at this mome
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
 **Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection
 where you turned individual collection on. **Events** shows
-[what changed and when](inventory.md#events-and-incidents), beside Homora's incidents. **Topology** opens the existing service map. **Traffic** shows
+[what changed and when](inventory.md#events-and-incidents), beside Homora's incidents. **Topology** shows
+[how things are joined](inventory.md#topology). **Traffic** shows
 [what your router's interfaces moved](inventory.md#traffic), once you turn recording on, and the top consumers. The page
 does not exist in the Playground.
 
