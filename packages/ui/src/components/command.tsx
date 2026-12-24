@@ -34,6 +34,7 @@ function CommandDialog({
   showCloseButton = true,
   commandProps,
   onCloseAutoFocus,
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string;
@@ -44,6 +45,8 @@ function CommandDialog({
   commandProps?: React.ComponentProps<typeof Command>;
   /** Runs as the dialog closes; `preventDefault()` keeps the dialog from returning focus itself. */
   onCloseAutoFocus?: (event: Event) => void;
+  /** `preventDefault()` keeps Escape from closing, for a palette with steps to go back through. */
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }) {
   return (
     <Dialog {...props}>
@@ -55,6 +58,7 @@ function CommandDialog({
         className={cn('overflow-hidden p-0', className)}
         showCloseButton={showCloseButton}
         onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
       >
         <Command
           {...commandProps}

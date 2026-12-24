@@ -44,6 +44,11 @@ function setup(extra: Partial<React.ComponentProps<typeof CommandPalette>> = {})
     onToggleTheme: vi.fn<() => void>(),
     onNavigate: vi.fn<(path: string) => void>(),
     onGoToCard: vi.fn<(service: Service) => void>(),
+    onPin: vi.fn<(id: number, pinned: boolean) => Promise<boolean>>().mockResolvedValue(true),
+    onOpenHelp: vi.fn<() => void>(),
+    onLogout: vi.fn<() => void>(),
+    pages: [],
+    onSelectPage: vi.fn<(id: number) => void>(),
     view: 'list' as const,
     onViewChange: vi.fn<(view: View) => void>(),
     showDescriptions: true,
@@ -128,9 +133,12 @@ it('goes to the card with Shift+Enter on the highlighted service', () => {
 
 it('sorts with unavailable services first', () => {
   setup();
-  fireEvent.click(screen.getByRole('radio', { name: 'Status' }));
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Ordenar por: Relevância' }), {
+    key: 'Enter',
+  });
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Status' }));
   const names = screen
-    .getAllByRole('option')
+    .getAllByRole('option', { hidden: true })
     .map((option) => option.textContent ?? '')
     // oxlint-disable-next-line unicorn/prefer-array-find -- the assertion needs every matching name
     .filter((text) => /Wiki|Proxmox|Grafana/.test(text));
@@ -349,6 +357,11 @@ function Harness({ onNavigate = stay }: { onNavigate?: (path: string) => void })
         onToggleTheme={() => {}}
         onNavigate={onNavigate}
         onGoToCard={() => {}}
+        onPin={() => Promise.resolve(true)}
+        onOpenHelp={() => {}}
+        onLogout={() => {}}
+        pages={[]}
+        onSelectPage={() => {}}
         view="list"
         onViewChange={() => {}}
         showDescriptions

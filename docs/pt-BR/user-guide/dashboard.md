@@ -170,6 +170,28 @@ mudam o Modo TV nem os aplicativos de celular e relógio. Filtros, tags, favorit
 - O botão `i` de um serviço abre os mesmos detalhes; ao fechar, o foco volta para ele. Quando os estados não podem ser
   atualizados, os últimos conhecidos aparecem como **desatualizado**.
 
+## Paleta de comandos
+
+Pressione `Ctrl K` (`⌘ K` no macOS) ou `/` em qualquer tela.
+
+- Digite parte do nome, apelido do link curto, grupo, descrição ou host. A busca tolera acentos e letras faltando.
+- Filtre com prefixos: `status:down` (também `up`, `online`, `unknown`) e `grupo:Mídia` ou `grupo:"Ferramentas"`.
+  Comece com `>` para listar só comandos, ou `@` para buscar só no inventário. Com o campo vazio, esses filtros
+  aparecem como botões logo abaixo.
+- Ordene por **Relevância**, **Nome** ou **Status** no menu abaixo do campo.
+- `Enter` abre o serviço; `Shift Enter` vai ao cartão; `Alt Enter` copia o endereço. Serviços no ar mostram a última
+  latência.
+- **Ações de um serviço:** pressione `→` ou `Tab` sobre ele, ou use o botão `⋯`, para abrir em nova aba ou nesta,
+  copiar o endereço, ver detalhes e histórico, ir ao cartão, editar, agendar manutenção, fixar no Início ou reconhecer
+  a queda. Fixar e reconhecer oferecem **Desfazer**; a paleta nunca exclui. `Escape`, `Backspace` com o campo vazio ou
+  **Voltar** retornam à busca.
+- **Comandos:** ir a qualquer tela ou ferramenta; mudar visualização, tema, página ou idioma; ver os atalhos ou sair.
+  Subseções de Configurações e da Conta aparecem ao digitar, também por palavras relacionadas, como "senha" ou
+  "exportar".
+- A partir de dois caracteres, ela também encontra equipamentos do inventário, integrações, sondas, heartbeats,
+  agentes, runbooks e soluções registradas.
+- Com o campo vazio, são listados os cinco últimos serviços e comandos usados neste navegador.
+
 ## Busca na web e IA
 
 Em **Conta → Preferências**, ative separadamente **Busca na web** ou **Perguntar a uma IA**. Ambas vêm desativadas e as preferências ficam somente neste navegador. Ao digitar na paleta, escolha a ação com o nome do buscador ou serviço de IA para abrir uma nova aba. A IA preferida aparece primeiro; as opções são ChatGPT, Claude, v0 e Scira.

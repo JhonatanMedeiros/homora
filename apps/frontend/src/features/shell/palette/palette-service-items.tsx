@@ -1,5 +1,5 @@
 import { linkLabel, type Service, type ServiceLink } from '@homora/shared';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Ellipsis } from 'lucide-react';
 import { Button } from '@homora/ui/button';
 import { CommandItem } from '@homora/ui/command';
 import { cn } from '@homora/ui/lib/utils';
@@ -67,18 +67,22 @@ export function PaletteServiceItem({
   prefix,
   state,
   blocked,
+  latency,
   where,
   onOpen,
   onGoToCard,
+  onActions,
 }: {
   service: Service;
   prefix: 'service' | 'recent';
   state: ServiceStatus['status'] | 'unknown';
   blocked: boolean;
+  latency: number | null | undefined;
   /** The page the service is on, when there is more than one. */
   where: string | undefined;
   onOpen: (service: Service) => void;
   onGoToCard: (service: Service) => void;
+  onActions: (service: Service) => void;
 }) {
   return (
     <CommandItem
@@ -94,11 +98,18 @@ export function PaletteServiceItem({
           {service.category} · {hostOf(service.url)}
         </span>
       </span>
+      {state === 'available' && typeof latency === 'number' && (
+        <span className="shrink-0 font-mono text-xs text-muted-foreground max-sm:hidden">
+          {Math.round(latency)} ms
+        </span>
+      )}
       <StatusLight state={state} blocked={blocked} />
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
+        // On a phone the actions button is enough: it offers the card too.
+        className="max-sm:hidden pointer-coarse:size-11"
         tabIndex={-1}
         aria-label={t('palette.goToCard', { name: service.name })}
         title={t('palette.goToCard', { name: service.name })}
@@ -108,6 +119,21 @@ export function PaletteServiceItem({
         }}
       >
         <ArrowRight aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="pointer-coarse:size-11"
+        tabIndex={-1}
+        aria-label={t('palette.actionsFor', { name: service.name })}
+        title={t('palette.actionsFor', { name: service.name })}
+        onClick={(event) => {
+          event.stopPropagation();
+          onActions(service);
+        }}
+      >
+        <Ellipsis aria-hidden="true" />
       </Button>
     </CommandItem>
   );
