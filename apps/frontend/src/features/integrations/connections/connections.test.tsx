@@ -2,6 +2,7 @@ import { Toaster, toast } from 'sonner';
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { Connections } from '../connections-page';
 import type { IntegrationWidget } from '@homora/contracts';
 import { connection, integrationWidget } from '@/test-api-responses';
@@ -43,7 +44,7 @@ it('registers Home Assistant with explicit private network authorization', async
     },
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await pick(/Home Assistant/);
   fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Casa' } });
   fireEvent.change(screen.getByLabelText('URL do serviço'), {
@@ -77,7 +78,7 @@ it('creates a named Proxmox connection with its own credentials', async () => {
     }),
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await pick(/Proxmox/);
   fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Cluster principal' } });
   fireEvent.change(screen.getByLabelText('URL do serviço'), {
@@ -120,7 +121,7 @@ it('tests connection and displays sanitized API failure', async () => {
       };
     }),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const dialog = await openDetails('Mídia');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Testar conexão' }));
   expect(await screen.findByText('A conexão falhou.')).toBeTruthy();
@@ -167,7 +168,7 @@ it.each([
             },
     ),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const dialog = await openDetails('Teste');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Atualizar dados' }));
   expect(await screen.findByText((content) => content.includes(expected))).toBeTruthy();
@@ -185,7 +186,7 @@ it('allows retrying load when the API fails', async () => {
       };
     }),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   fireEvent.click(await screen.findByRole('button', { name: 'Tentar carregar novamente' }));
   expect(await screen.findByText('Nenhuma conexão cadastrada.')).toBeTruthy();
 });
@@ -226,7 +227,7 @@ it('creates, queries, and removes named widgets using linked connection', async 
     },
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await screen.findByRole('tab', { name: /Widgets/ });
   openWidgets();
   fireEvent.click(await screen.findByRole('button', { name: 'Novo widget' }));
@@ -293,7 +294,7 @@ it('offers Proxmox as widget source and queries aggregated numbers', async () =>
     },
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await screen.findByRole('tab', { name: /Widgets/ });
   openWidgets();
   fireEvent.click(await screen.findByRole('button', { name: 'Novo widget' }));
@@ -334,7 +335,7 @@ it('lists the types to connect with what each one reads, then opens its form wit
       return { ok: true, json: async () => [] };
     }),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   fireEvent.click((await screen.findAllByRole('button', { name: 'Adicionar conexão' }))[0]!);
   expect(await screen.findByText('O que você quer conectar?')).toBeTruthy();
   // Descriptions come from the built-in definitions, not from a request.
@@ -369,7 +370,7 @@ it('still lets you pick a type when the catalog cannot be loaded', async () => {
       json: async () => [],
     })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   fireEvent.click((await screen.findAllByRole('button', { name: 'Adicionar conexão' }))[0]!);
   expect(screen.getByRole('button', { name: /Jellyfin/ })).toBeTruthy();
 });
@@ -390,7 +391,7 @@ it('asks before removing a connection and removes it once confirmed', async () =
     },
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const dialog = await openDetails('Mídia');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Remover' }));
   expect(await screen.findByRole('dialog', { name: 'Remover Mídia?' })).toBeTruthy();
@@ -413,7 +414,7 @@ it('tells you to add a connection before creating widgets', async () => {
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => [] })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await screen.findByText('Nenhuma conexão cadastrada.');
   openWidgets();
   expect(
@@ -427,7 +428,7 @@ it('generates each form from its integration definition', async () => {
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => [] })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await pick(/Uptime Kuma/);
   expect(screen.getByLabelText('Identificador da página pública')).toBeTruthy();
   expect(screen.queryByLabelText('Senha')).toBeNull();
@@ -476,7 +477,7 @@ it('scopes a Proxmox connection to a node picked from its inventory, and can cle
       return { ok: true, json: async () => [] };
     }),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const details = await openDetails('Phobos');
   fireEvent.click(within(details).getByRole('button', { name: 'Editar' }));
   const picker = await screen.findByRole('combobox', { name: 'Nó' });
@@ -493,7 +494,7 @@ it('does not offer the node field while creating a Proxmox connection', async ()
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => [] })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await pick(/Proxmox/);
   expect(screen.getByLabelText('ID do token')).toBeTruthy();
   expect(screen.queryByLabelText('Nó')).toBeNull();
@@ -527,7 +528,7 @@ it('summarises the connections and shows why one failed on its card', async () =
       json: async () => (url === '/api/connections' ? [failing, working, untested] : []),
     })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await screen.findByRole('button', { name: 'Abrir Casa' });
   const summary = screen.getByText('Precisam de atenção').closest('div') as HTMLElement;
   expect(within(summary).getByText('1')).toBeTruthy();
@@ -547,7 +548,7 @@ it('offers to update the credentials of a rejected connection and focuses them',
       json: async () => (url === '/api/connections' ? [failing] : []),
     })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const dialog = await openDetails('Casa');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Atualizar credenciais' }));
   const secret = await within(dialog).findByLabelText('Token de acesso');
@@ -573,7 +574,7 @@ it('keeps the result of a test after reloading and shows it in the details', asy
     },
   );
   vi.stubGlobal('fetch', fetchMock);
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   const dialog = await openDetails('Mídia');
   expect(within(dialog).getByText(/Ainda não testada/)).toBeTruthy();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Testar conexão' }));
@@ -586,7 +587,7 @@ it('asks before discarding what was typed in a form', async () => {
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => [] })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   await pick(/Jellyfin/);
   fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Mídia' } });
   fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -603,7 +604,7 @@ it('searches the types by name or by what they read, and Enter opens the only ma
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => [] })),
   );
-  render(<Connections />);
+  render(<Connections />, { wrapper: MemoryRouter });
   fireEvent.click((await screen.findAllByRole('button', { name: 'Adicionar conexão' }))[0]!);
   const search = await screen.findByRole('searchbox', { name: 'Buscar integrações' });
   expect(document.activeElement).toBe(search);

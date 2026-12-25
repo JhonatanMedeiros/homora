@@ -14,6 +14,7 @@ import {
 import { ProbeLatencyStrip, ProbeList } from '@/features/monitoring/probes/index';
 import { useProbes } from '@/features/monitoring/probes/index';
 import { useUptime } from '@/features/monitoring/uptime/index';
+import { focusLinkedRow, useLinkedItem } from '@/hooks/use-linked-item';
 import { t } from '@/i18n';
 
 /** Manage › Probes: what Homora checks without a card in Services. */
@@ -23,6 +24,8 @@ export function ProbesPage({ related }: { related?: (probeId: number) => ReactNo
   const [draft, setDraft] = useState<ProbeDraft | null>(null);
   const [deleting, setDeleting] = useState<Probe | null>(null);
   const [incidentsOf, setIncidentsOf] = useState<Probe | null>(null);
+
+  useLinkedItem(probes !== null, (id) => focusLinkedRow(`[data-probe="${id}"]`));
 
   async function confirmDelete() {
     if (!deleting) return;

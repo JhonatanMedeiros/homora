@@ -18,6 +18,7 @@ export function ConnectionCard({
   const health = healthOf(item);
   return (
     <Card
+      data-connection={item.id}
       className={cn(
         'motion-card relative w-full min-w-0 gap-3 p-4 hover:border-ring',
         health === 'failed' && 'border-destructive/50',

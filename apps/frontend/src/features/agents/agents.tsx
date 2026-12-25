@@ -113,6 +113,7 @@ export function Agents({
           onCreate={createAgent}
           onRotate={rotateAgent}
           onRevoke={revokeAgent}
+          onLinked={() => setView('agents')}
         />
       </Tabs>
     </section>

@@ -46,13 +46,20 @@ const matching = <T>(items: T[] | undefined, text: string, words: (item: T) => s
 
 /** Everything that is not a service, read only once the person types a query. */
 export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'none') {
-  // The Playground simulates none of these lists.
-  const scope = isPlaygroundMode() ? 'none' : wanted;
+  // The Playground has no inventory, so a search for equipment alone has nothing to read there.
+  const playground = isPlaygroundMode();
+  const scope = playground && wanted === 'inventory' ? 'none' : wanted;
   const settled = useSettled(query);
   // Only for what is on the input now: the settled text lags behind it, also after it is cleared.
   const enabled = scope !== 'none' && settled === query && settled.length >= MIN_QUERY;
   const wide = { enabled: enabled && scope === 'all' };
-  const assets = useApiQuery(inventoryAssetRoutes.list, { query: { q: settled } }, { enabled });
+  const assets = useApiQuery(
+    inventoryAssetRoutes.list,
+    { query: { q: settled } },
+    {
+      enabled: enabled && !playground,
+    },
+  );
   const connections = useApiQuery(integrations.connections, undefined, wide);
   const probeList = useApiQuery(probes.list, undefined, wide);
   const heartbeatList = useApiQuery(heartbeatRoutes.list, undefined, wide);
@@ -65,6 +72,7 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
     return {
       groups: [] as EntityGroup[],
       searching: scope !== 'none' && query.length >= MIN_QUERY,
+      failed: false,
     };
 
   const inWide = scope === 'all';
@@ -90,7 +98,7 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
         id: `connection-${item.id}`,
         title: item.name,
         detail: item.url,
-        path: '/manage/integrations',
+        path: `/manage/integrations?item=${item.id}`,
       })),
     },
     {
@@ -104,7 +112,7 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
         id: `probe-${item.id}`,
         title: item.name,
         detail: item.address,
-        path: '/manage/probes',
+        path: `/manage/probes?item=${item.id}`,
       })),
     },
     {
@@ -115,7 +123,7 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
           id: `heartbeat-${item.id}`,
           title: item.name,
           detail: '',
-          path: '/manage/heartbeats',
+          path: `/manage/heartbeats?item=${item.id}`,
         }),
       ),
     },
@@ -128,7 +136,7 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
           id: `agent-${item.id}`,
           title: item.name,
           detail: '',
-          path: '/manage/agents',
+          path: `/manage/agents?item=${item.id}`,
         })),
     },
     {
@@ -152,19 +160,16 @@ export function useEntityResults(query: string, wanted: 'all' | 'inventory' | 'n
       })),
     },
   ];
-  const queries = [
-    assets,
-    connections,
-    probeList,
-    heartbeatList,
-    agentList,
-    runbookList,
-    resolutions,
-  ];
+  const wideQueries = inWide
+    ? [connections, probeList, heartbeatList, agentList, runbookList, resolutions]
+    : [];
+  const queries = playground ? wideQueries : [assets, ...wideQueries];
   return {
     groups: groups
       .filter((group) => group.results.length > 0)
       .map((group) => Object.assign(group, { results: group.results.slice(0, PER_KIND) })),
     searching: queries.some((item) => item.isFetching),
+    // What was read before stays listed when only its refresh fails.
+    failed: queries.some((item) => item.isError && !item.data),
   };
 }

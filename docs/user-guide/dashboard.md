@@ -321,7 +321,7 @@ Press `Ctrl K` (`⌘ K` on macOS) or `/` from anywhere.
 ![The command palette filtering services that are down](../screenshots/command-palette.png)
 
 - Type part of a name, short link alias, group, description or host. Matching tolerates accents and missing letters.
-- Filter with prefixes: `status:down` (also `up`, `online`, `unknown`) and `group:Media` or `group:"Developer tools"`.
+- Filter with prefixes: `status:down` (also `up`, `online`, `unknown`, and the Portuguese `fora`, `indisponível`, `disponível`) and `group:Media` or `group:"Developer tools"`.
   Combine them with text, such as `status:down plex`. Start with `>` to list only commands, or `@` to search only the
   inventory. While the input is empty, the same filters are buttons under it.
 - Sort by **Relevance**, **Name** or **Status** from the menu under the input.
@@ -334,7 +334,8 @@ Press `Ctrl K` (`⌘ K` on macOS) or `/` from anywhere.
 - **Commands:** go to any screen or tool; change the view, theme, page or language; open the shortcut list or sign out.
   Settings and account subsections appear as you type, also by related words such as "password" or "export".
 - From two characters on, it also finds inventory equipment, integrations, probes, heartbeats, agents, runbooks and
-  recorded solutions.
+  recorded solutions. An integration or an agent opens its details; a probe or a heartbeat is highlighted in its list.
+  If part of the search cannot be loaded, the palette says so.
 - The empty palette lists the last five services and commands you used in this browser.
 - Extra addresses of a service show under it while you search.
 

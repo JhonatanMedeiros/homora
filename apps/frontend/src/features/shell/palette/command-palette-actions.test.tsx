@@ -221,3 +221,36 @@ it('asks for more text after @ instead of saying nothing exists', () => {
   type('@');
   expect(screen.getByText('Type at least two characters to search the inventory.')).toBeTruthy();
 });
+
+const probe = {
+  id: 7,
+  name: 'Gateway',
+  address: 'http://10.0.0.1',
+  checkType: 'ping',
+  checkInterval: null,
+  expectedStatus: null,
+  checkMatch: null,
+  allowPrivate: false,
+  isPublic: false,
+  connectivityReference: false,
+  agent: null,
+};
+
+it('links a result to its own record, not just to the list', async () => {
+  stubApi({ '/api/probes': [probe] });
+  const props = setup();
+  type('gateway');
+  fireEvent.click(await screen.findByText('Gateway'));
+  expect(props.onNavigate).toHaveBeenCalledWith('/manage/probes?item=7');
+});
+
+it('says part of the search failed instead of saying nothing exists', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(() => Promise.resolve(new Response('{}', { status: 400 }))),
+  );
+  setup();
+  type('gateway');
+  expect(await screen.findByText('Some results could not be loaded.')).toBeTruthy();
+  expect(screen.queryByText('Nothing found.')).toBeNull();
+});

@@ -39,6 +39,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'palette.close': 'Fechar',
   'palette.stepPlaceholder': 'Escolha uma opção',
   'palette.searching': 'Buscando…',
+  'palette.searchFailed': 'Não foi possível carregar parte dos resultados.',
   'palette.actionsFor': 'Ações de {name}',
   'palette.openNewTab': 'Abrir em nova aba',
   'palette.openSameTab': 'Abrir nesta aba',
