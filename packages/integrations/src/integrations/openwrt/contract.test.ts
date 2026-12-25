@@ -203,3 +203,52 @@ describe('openwrt adapter contract', () => {
     expect(presentation.stats({ version: 1 })).toBeNull();
   });
 });
+
+describe('openwrt answers recorded from a virtual router', () => {
+  const recorded = fixture('openwrt/recorded.json') as Record<string, unknown>;
+  const router = () => setup((name) => ({ status: 'ok', data: recorded[name] }));
+
+  it('summarizes what OpenWrt 25.12.7 sent', async () => {
+    const summary = await router().adapter.collect(validConfig);
+    expect(summary).toMatchObject({
+      version: '25.12.7',
+      uptimeSeconds: 1479,
+      wirelessInterfaces: 1,
+      notRead: [],
+    });
+    expect(summary.interfaces?.map(({ name, device, rxBytes }) => [name, device, rxBytes])).toEqual(
+      [
+        ['lab', 'br-lab', 1024],
+        ['lan', 'br-lan', 1100711],
+        ['wan', 'eth1', 1620],
+        ['wan6', 'eth1', 1620],
+      ],
+    );
+  });
+
+  it('reads stations and both lease families', async () => {
+    const reading = await router().adapter.collectClients(validConfig);
+    expect(
+      reading.clients.map(({ hostname, linkType, online, band, signalDbm }) => [
+        hostname,
+        linkType,
+        online,
+        band,
+        signalDbm,
+      ]),
+    ).toEqual([
+      ['synthetic-phone', 'wifi', true, '2.4', -20],
+      ['synthetic-laptop', 'wifi', true, '2.4', -20],
+      // Wired here, but a lease does not say so.
+      ['synthetic-desktop', 'unknown', false, null, null],
+    ]);
+    // What the access point sent is what the station downloaded.
+    expect(reading.clients[0]?.traffic).toEqual({
+      downloadBytes: 62269,
+      uploadBytes: 64938,
+      connectedSeconds: 1344,
+    });
+    expect(reading.gaps).toEqual([]);
+    expect(reading.notObserved).toEqual(['wired']);
+  });
+});

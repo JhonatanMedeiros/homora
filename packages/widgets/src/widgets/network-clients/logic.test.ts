@@ -14,6 +14,7 @@ describe('client counts', () => {
   it.each([
     ['collection-disabled', 'disabled'],
     ['collection-unknown', 'unconfirmed'],
+    ['not-reported', 'unreported'],
     ['failed', 'failed'],
   ])('reports %s as %s and never as zero', (reason, status) => {
     expect(readClientCounts({ clients: null, unavailable: { clients: reason } })).toEqual({

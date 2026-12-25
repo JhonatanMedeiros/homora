@@ -1,8 +1,9 @@
 # ADR 0077: Network traffic and speed-test history
 
 **Status:** Accepted, including the SDK hook `prepareSpeedtestHistory` and the scope of the
-individual consent. Implemented and tested with synthetic data only. No real router, Controller or
-Speedtest Tracker was used.
+individual consent. Implemented and tested with synthetic data. On 2026-12-25 traffic recording also
+ran against a virtual OpenWrt and the speed-test history against Speedtest Tracker 1.15.3 with inserted results; no
+hardware was used.
 
 ## Context
 

@@ -213,8 +213,12 @@ const manifestSchema = z
           .object({
             id: z.string().regex(keyName),
             path: z.string().max(300),
+            // One bracketed part, as in `filter[status]`: keys are literals of built-in manifests.
             query: z
-              .record(z.string().regex(/^[A-Za-z0-9_-]{1,40}$/), z.string().max(100))
+              .record(
+                z.string().regex(/^[A-Za-z0-9_-]{1,40}(?:\[[A-Za-z0-9_-]{1,20}\])?$/),
+                z.string().max(100),
+              )
               .optional(),
             expectStatus: z.number().int().min(200).max(299).optional(),
             maxBodyBytes: z.number().int().min(1024).max(2_000_000).optional(),

@@ -1,0 +1,133 @@
+{
+  "source": {
+    "kind": "recorded from a virtual Omada Controller 6.4.0.53 on 2026-12-25; no hardware",
+    "docs": "https://use1-omada-northbound.tplinkcloud.com/doc.html",
+    "note": "Replies of an Omada Network Application 6.4.0.53 (official Linux installer in an isolated container) to a client with the Viewer role, for a site with no device and no client. Client history was turned on for this capture; a new install reports both switches false. Tokens, identifiers, the site name, region and time zone were replaced."
+  },
+  "body": {
+    "login": {
+      "errorCode": 0,
+      "msg": "Open API Get Access Token successfully.",
+      "result": {
+        "accessToken": "AT-SYNTHETIC",
+        "tokenType": "bearer",
+        "expiresIn": 7200,
+        "refreshToken": "RT-SYNTHETIC"
+      }
+    },
+    "sites": {
+      "errorCode": 0,
+      "msg": "Success.",
+      "result": {
+        "totalRows": 1,
+        "currentPage": 1,
+        "currentSize": 50,
+        "data": [
+          {
+            "siteId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "Synthetic site",
+            "region": "Synthetic",
+            "timeZone": "UTC",
+            "scenario": "General",
+            "type": 0,
+            "supportES": true,
+            "supportL2": true,
+            "primary": false
+          }
+        ]
+      }
+    },
+    "devices": {
+      "errorCode": 0,
+      "msg": "Success.",
+      "result": {
+        "totalRows": 0,
+        "currentPage": 1,
+        "currentSize": 50,
+        "data": []
+      }
+    },
+    "clients": {
+      "errorCode": 0,
+      "msg": "Success.",
+      "result": {
+        "totalRows": 0,
+        "currentPage": 1,
+        "currentSize": 1,
+        "data": [],
+        "clientStat": {
+          "total": 0,
+          "wireless": 0,
+          "wired": 0,
+          "numOffline": 0,
+          "num2g": 0,
+          "num5g": 0,
+          "num6g": 0,
+          "numUser": 0,
+          "numGuest": 0,
+          "ipc": 0,
+          "numWirelessUser": 0,
+          "numWirelessGuest": 0,
+          "num2gUser": 0,
+          "num5gUser": 0,
+          "num6gUser": 0,
+          "num2gGuest": 0,
+          "num5gGuest": 0,
+          "num6gGuest": 0,
+          "poor": 0,
+          "fair": 0,
+          "noData": 0,
+          "good": 0,
+          "disconnected": 0
+        },
+        "clientTypeStat": {
+          "total": 0,
+          "mobile": 0,
+          "office": 0,
+          "camera": 0,
+          "audioVideo": 0,
+          "smartHome": 0,
+          "network": 0,
+          "other": 0
+        }
+      }
+    },
+    "history-enable": {
+      "errorCode": 0,
+      "msg": "Success.",
+      "result": {
+        "clientsDataEnable": true,
+        "clientStatEnable": true
+      }
+    },
+    "alerts": {
+      "errorCode": 0,
+      "msg": "Success.",
+      "result": {
+        "totalRows": 0,
+        "currentPage": 1,
+        "currentSize": 10,
+        "data": [],
+        "alertLogStat": {
+          "totalLogNum": 0,
+          "unResolvedLogNum": 0,
+          "resolvedLogNum": 0,
+          "systemLogNum": 0,
+          "deviceLogNum": 0
+        }
+      }
+    },
+    "wrong-secret": {
+      "errorCode": -44106,
+      "msg": "The Client Id Or Client Secret is Invalid."
+    },
+    "dead-token": {
+      "errorCode": -44112,
+      "msg": "The Access Token has expired."
+    },
+    "other-site": {
+      "errorCode": -1505,
+      "msg": "The current user does not have permissions to access this site."
+    }
+  }
+}

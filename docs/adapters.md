@@ -90,7 +90,9 @@ header, an enumerated authorization format (`AccessToken=<token>`) or, for a coo
 cookie. Only the named cookie is read, only from the login response, and the session is kept in
 memory; see [ADR 0071](decisions/0071-integration-session-cookie.md). A login may also declare fixed
 query parameters (`loginQuery`, bounded, never credentials) and an exact success code in the
-response (`successCode`, for services that answer HTTP 200 with an error code); see
+response (`successCode`, for services that answer HTTP 200 with an error code) and, at that same
+path, the codes of a revoked token and of a rate-limited login (`replyCodes`): the host signs in
+again and repeats a revoked read once, and reports a limited login as such; see
 [ADR 0028](decisions/0028-session-auth-client-credentials.md).
 Provide a bounded fallback lifetime if the response has no lifetime. These are reviewed source definitions, not user-provided rules. Mark
 identity fields in the definition so a change requires a new secret. Configure bounded retry

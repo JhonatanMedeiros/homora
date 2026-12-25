@@ -42,6 +42,12 @@ export type SessionAuthProfile = {
   validPath?: readonly string[];
   /** The login response must hold exactly this integer at the path (for example `errorCode: 0`). */
   successCode?: { path: readonly string[]; value: number };
+  /**
+   * Other codes an HTTP 200 reply carries at the `successCode` path. `revoked`: the token stopped
+   * being accepted, so sign in again and repeat the read once. `rateLimited`: the login was refused
+   * for its pace, not for the credential.
+   */
+  replyCodes?: { revoked?: readonly number[]; rateLimited?: number };
   /** Used when the API does not return a lifetime. */
   defaultValiditySeconds?: number;
   tokenFormat: 'base64' | 'printable';
@@ -58,6 +64,8 @@ export type IntegrationTransport = (request: {
   origin: string;
   path: string;
   authorization?: string;
+  /** For a service that answers a browser page, not an error status, to a request without it. */
+  accept?: 'application/json';
   apiKey?: string;
   maxBodyBytes?: number;
 }) => Promise<{ status: number; body: unknown; retryAfterSeconds?: number }>;

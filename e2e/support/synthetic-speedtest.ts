@@ -39,13 +39,14 @@ const results = [
 ];
 require('node:https')
   .createServer({ key: process.env.TLS_KEY, cert: process.env.TLS_CERT }, (request, response) => {
-    const path = request.url.split('?')[0];
+    const { pathname: path, searchParams: query } = new URL(request.url, 'https://speedtest');
+    const status = query.get('filter[status]');
+    const listed = results.filter((item) => !status || item.status === status);
+    const data = listed.slice(0, Number(query.get('page[size]')) || 25);
     const body =
-      path === '/api/v1/results/latest'
-        ? { data: results[1] }
-        : path === '/api/v1/results'
-          ? { data: results, meta: { current_page: 1, last_page: 1, per_page: 25, total: 2 } }
-          : null;
+      path === '/api/v1/results'
+        ? { data, meta: { current_page: 1, last_page: 1, per_page: 25, total: listed.length } }
+        : null;
     if (request.headers.authorization !== 'Bearer synthetic-token')
       return response.writeHead(401).end();
     if (!body) return response.writeHead(404).end();

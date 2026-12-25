@@ -22,7 +22,7 @@ export type OmadaDevices = {
   other: number;
 };
 export type OmadaUnavailable = {
-  clients?: 'collection-disabled' | 'collection-unknown' | 'failed';
+  clients?: 'collection-disabled' | 'collection-unknown' | 'not-reported' | 'failed';
   devices?: 'incomplete' | 'failed';
   alerts?: 'failed';
 };
@@ -42,8 +42,17 @@ export const ALERT_PAGE_SIZE = 10;
 export const ALERT_WINDOW_HOURS = 24;
 export const SITE_PAGE_SIZE = 50;
 export const SITE_MAX_PAGES = 20;
-/** The Controller's `errorCode` values observed for an invalid credential or authorization header. */
-export const AUTH_ERROR_CODES: readonly number[] = [-44106, -44112];
+/**
+ * The token stopped being accepted before its time. The access guide gives -44113 for a changed
+ * role or site, but Controller 6.4.0 answers -44112, its "expired" code, to a token revoked by a
+ * changed role or site, a deleted application or its own restart.
+ */
+export const TOKEN_EXPIRED_CODE = -44112;
+export const TOKEN_REVOKED_CODE = -44113;
+/** Too many requests, answered with HTTP 200 as well as, or instead of, 429. */
+export const RATE_LIMIT_CODE = -7132;
+/** The `errorCode` values of an invalid credential, token or authorization header. */
+export const AUTH_ERROR_CODES: readonly number[] = [-44106, TOKEN_EXPIRED_CODE, TOKEN_REVOKED_CODE];
 
 export class OmadaInvalid extends Error {
   constructor() {
@@ -101,13 +110,17 @@ export function parseSiteIds(body: unknown, page: number): { totalRows: number; 
   return { totalRows: parsed.totalRows, ids };
 }
 
+/** Null when the Controller gives no counts for the site: unknown, never zero. */
 export function parseClients(
   body: unknown,
   pageSize = 1,
-): { total: number; wired: number; wireless: number } {
+): { total: number; wired: number; wireless: number } | null {
   const result = successResult(body);
   if (!Array.isArray(result.data) || result.data.length > pageSize) throw invalid();
+  // The published schema marks neither the object nor its fields as required.
+  if (result.clientStat === undefined || result.clientStat === null) return null;
   const stat = record(result.clientStat);
+  if ([stat.total, stat.wired, stat.wireless].some((value) => value === undefined)) return null;
   const total = count(stat.total);
   const wired = count(stat.wired);
   const wireless = count(stat.wireless);

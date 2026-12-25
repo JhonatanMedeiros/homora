@@ -258,32 +258,43 @@ are currently used by Homora; consult the guide above for active functionality.
 Most integrations below are **implemented, unvalidated**: they pass the adapter contract harness
 (`packages/integrations/src/adapter-contract.test.ts`) against fixtures that follow the vendor's published API
 documentation or source, and have not been tried against a live service. Tailscale and Cloudflare are
-validated live (record above). The fixtures say which. Fill in the
+validated live (record above), and Speedtest Tracker ran as real software with inserted results (below). The fixtures say which. Fill in the
 [live validation template](adapters.md#live-validation-template) before calling another one validated.
 All use the shared transport: GET only, destination policy, TLS validation, a 2 MB response cap, and
 credentials sent only over HTTPS (a plain-HTTP address cannot be used with a token).
 
 ### Speedtest Tracker
 
-- **Reads:** `GET /api/v1/results/latest` with `Authorization: Bearer <token>`; shows the last
-  download, upload and ping from `data`, plus `data.created_at` as the time the test ran when it is readable. Source:
-  [API docs](https://docs.speedtest-tracker.dev/api/responses/results), read 2026-11-12.
+- **Reads:** `GET /api/v1/results?filter[status]=completed&sort=-created_at&page[size]=1` with
+  `Authorization: Bearer <token>` and `Accept: application/json`; shows the download, upload and ping
+  of the newest **completed** test and the time it ran. A newer test that failed or is still running
+  does not empty the widget; the history shows its state. Without `Accept`, the service answers a
+  wrong token with a redirect to its login page instead of `401`. Source:
+  [1.15.3 sources](https://github.com/alexjustesen/speedtest-tracker/tree/v1.15.3); the list accepts
+  the status filter since 1.10.0.
 - **History:** **Network → Internet** reads `GET /api/v1/results` with `page[size]=25`,
   `page[number]`, `sort=-created_at` and, for a period, `filter[start_at]`, when someone opens it.
   Nothing is stored in Homora. Only the identifier, status, time, download, upload, ping and jitter
   are read into the answer; the provider, server, result link and external IP address are not.
-  The same **Read Results** ability is enough. Checked against the 1.15.3 sources on 2026-12-24;
-  not run against a live instance.
-- **Times:** the history uses the zoned `data.timestamp`. A result without it has only `created_at`,
-  written without a zone in the instance's `APP_TIMEZONE`, which Homora reads as UTC (the default).
-  The period filter is sent in UTC too.
+  The same **Read Results** ability is enough.
+- **Times:** a completed result carries a zoned `data.timestamp`. A running or failed one has only
+  `created_at`, written without a zone in the instance's `APP_TIMEZONE`, which Homora reads as UTC.
+  With another `APP_TIMEZONE`, those two states are shown off by that offset. Speedtest Tracker needs
+  `APP_TIMEZONE` only when the database is not in UTC; use `DISPLAY_TIMEZONE` for its own screens.
+  The service compares `filter[start_at]` with those zoneless values, so Homora asks for 12 hours
+  more and keeps only what really falls in the period.
+- **A measured zero** is shown as zero. The service omits its formatted speed for it, and Homora
+  writes it.
 - **Least privilege:** create the token at `/admin/api-tokens` with only the **Read Results** ability
   (`results:read`).
 - **Network:** your own instance; an HTTPS address is required. Use "allow private network" for a LAN
   address.
-- **Live validation checklist:** the Result arrives inside `data`, as the 1.10.0 and 1.15.3 sources
-  write it (the published schema shows it unwrapped); a fresh install with no result yields the
-  "no result yet" message; a token without the ability is refused with the generic access message.
+- **Validated on 2026-12-25 with real software, no hardware:** Speedtest Tracker 1.15.3 in a container
+  without internet access, HTTPS with a private CA, results inserted by a script (no speed test was
+  run): connection, widget, history and paging; running, failed and zero results; instances in UTC,
+  America/Sao_Paulo and Asia/Tokyo; `403` for a token without the ability, `401` for a wrong one and
+  `429` after the limit of 60 requests a minute. Not covered: versions before 1.15.3 (sources read
+  only) and results produced by real tests.
 
 ### Portainer
 
@@ -526,26 +537,26 @@ Notes / deviations: contract tests and hand-written fixtures only.
 
 ## Integration status
 
-| Integration       | Kind     | Status                                                                 | Needs                                 |
-| ----------------- | -------- | ---------------------------------------------------------------------- | ------------------------------------- |
-| Proxmox VE        | code     | Validated live on 9.3.1 (2026-12-03); optional node scope              | Read-only API token, HTTPS            |
-| Jellyfin          | manifest | Implemented, unvalidated                                               | Public info endpoint, no credentials  |
-| Home Assistant    | manifest | Implemented, unvalidated                                               | Long-lived token, HTTPS               |
-| Uptime Kuma       | manifest | Validated live on 2.5.6 (2026-12-03)                                   | A published status page               |
-| AdGuard Home      | manifest | Implemented, unvalidated                                               | Basic auth user, HTTPS                |
-| Speedtest Tracker | manifest | Implemented, unvalidated                                               | Token with Read Results, HTTPS        |
-| Portainer         | manifest | Implemented, unvalidated                                               | Access token, HTTPS                   |
-| NetBird           | manifest | Implemented, unvalidated                                               | Personal access token, HTTPS          |
-| Tailscale         | manifest | Validated live (API, 2026-12-03)                                       | API access token, HTTPS               |
-| Cloudflare        | manifest | Validated live (API, 2026-12-03)                                       | Token with Zone Read, HTTPS           |
-| Healthchecks      | manifest | Implemented, unvalidated                                               | Read-only project API key, HTTPS      |
-| Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)     | Token with `read` only, HTTPS         |
-| Pi-hole v6        | code     | Partially validated (user reports it works)                            | Application password, HTTPS           |
-| TP-Link Omada     | code     | Validated live on a 6.3 Controller (2026-12-03); one gateway-only site | Client credential, Viewer role, HTTPS |
-| Beszel            | code     | Implemented, unvalidated                                               | Readonly user, HTTPS                  |
-| Frigate           | code     | Implemented, unvalidated                                               | Viewer user, HTTPS                    |
-| OpenWrt           | code     | Implemented, unvalidated on a router                                   | Read-only rpcd login, HTTPS           |
-| TrueNAS           | —        | Skipped (see above)                                                    | —                                     |
+| Integration       | Kind     | Status                                                                                              | Needs                                 |
+| ----------------- | -------- | --------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Proxmox VE        | code     | Validated live on 9.3.1 (2026-12-03); optional node scope                                           | Read-only API token, HTTPS            |
+| Jellyfin          | manifest | Implemented, unvalidated                                                                            | Public info endpoint, no credentials  |
+| Home Assistant    | manifest | Implemented, unvalidated                                                                            | Long-lived token, HTTPS               |
+| Uptime Kuma       | manifest | Validated live on 2.5.6 (2026-12-03)                                                                | A published status page               |
+| AdGuard Home      | manifest | Implemented, unvalidated                                                                            | Basic auth user, HTTPS                |
+| Speedtest Tracker | manifest | Validated with a virtual 1.15.3, inserted results (2026-12-25)                                      | Token with Read Results, HTTPS        |
+| Portainer         | manifest | Implemented, unvalidated                                                                            | Access token, HTTPS                   |
+| NetBird           | manifest | Implemented, unvalidated                                                                            | Personal access token, HTTPS          |
+| Tailscale         | manifest | Validated live (API, 2026-12-03)                                                                    | API access token, HTTPS               |
+| Cloudflare        | manifest | Validated live (API, 2026-12-03)                                                                    | Token with Zone Read, HTTPS           |
+| Healthchecks      | manifest | Implemented, unvalidated                                                                            | Read-only project API key, HTTPS      |
+| Coolify           | code     | Validated live on v4.7.5 (inventory, links, discovery; 2026-12-03)                                  | Token with `read` only, HTTPS         |
+| Pi-hole v6        | code     | Partially validated (user reports it works)                                                         | Application password, HTTPS           |
+| TP-Link Omada     | code     | Validated live on 6.3, one gateway-only site (2026-12-03); virtual 6.4 without devices (2026-12-25) | Client credential, Viewer role, HTTPS |
+| Beszel            | code     | Implemented, unvalidated                                                                            | Readonly user, HTTPS                  |
+| Frigate           | code     | Implemented, unvalidated                                                                            | Viewer user, HTTPS                    |
+| OpenWrt           | code     | Validated with a virtual 25.12.7 router (2026-12-25); not on hardware                               | Read-only rpcd login, HTTPS           |
+| TrueNAS           | —        | Skipped (see above)                                                                                 | —                                     |
 
 "Unvalidated" means no one has tried it against a live service yet. Adding one is documented in
 [adapters](adapters.md); the manifest vocabulary and its limits are in
@@ -628,7 +639,26 @@ that is off by default. It is built from the vendor's
 Open API and from API-only tests a user reported on software Controllers **5.15.24.19** and
 **6.3.0.111** with a Viewer Client credential. The live record covers a one-site installation with a
 single gateway; access points, switches, disabled client history and failure paths were not
-exercised. Fixtures are synthetic and hand-written from the captured 6.2.10 specification.
+exercised there. Fixtures are hand-written from the captured 6.2.10 specification, plus replies
+recorded from the virtual Controller described below.
+
+**Virtual Controller, 2026-12-25 (software only, no network hardware).** The official 6.4.0.53 Linux
+installer ran in an isolated container with a local account, a private-CA certificate, one site with
+no device and no client, and a Client credential with the Viewer role:
+
+- the sites, devices, clients and alerts reads succeeded with that role; `clientStat` was present with
+  zeros;
+- both history switches are **off on a new install**. Settings → History Data Retention → _Data Trend
+  Retention_ turns on `clientStatEnable` only; that interface has no control for `clientsDataEnable`,
+  so Homora sees a mixed, _unknown_ state. Whether the counts are right with the switches off could not
+  be checked without clients;
+- a token no longer accepted answered `-44112` in every case tried (changed role, changed site
+  privilege, deleted application, Controller restart), never `-44113`;
+- a wrong secret answered `-44106`, a site without privilege `-1505`, a write `-1007`;
+- no rate limit appeared (1,500 reads in 3 seconds and 200 logins), so `-7132` is covered by tests
+  only.
+
+Not covered: access points, switches, gateways, clients, alerts with entries and other versions.
 
 **Compatibility, from evidence only**
 
@@ -652,6 +682,7 @@ every section fails, as a failed connection with a generic error. Other versions
 - **Clients** come from `clientStat` of `GET /clients?page=1&pageSize=1`. Total, wired and Wi-Fi are
   site-wide in the tested environment; that is not a universal guarantee and was not compared with
   the Controller interface. The summary reads and keeps no individual client, name, MAC or address.
+- A site answered without `clientStat` shows its clients as `—` (not reported), never zero.
 - **Client history.** On 6.3.0.111 the counts were zero until the Controller's client history and
   statistics collection was enabled. Homora reads `GET /controller/client/history-enable`:
   both switches on is _enabled_ (zero is a real zero), both off is _disabled_ (clients show `—` and
@@ -682,7 +713,8 @@ every section fails, as a failed connection with a generic error. Other versions
 **Setup**
 
 1. In the Controller, create an Open API application of type _Client_ with the **Viewer** role,
-   limited to the site you want (Settings, Platform Integration, Open API). Note the Omada ID, Client
+   limited to the site you want (Settings, Platform Integration, Open API; on 6.4 the _Client_ mode
+   offers the roles Admin, Super Admin and Viewer). Note the Omada ID, Client
    ID and Client secret. The Viewer role is enough for the sites list and the reads above; API access
    to the documentation pages was not available with this token.
 2. Find the Site ID (for example from the Open API documentation or a site list call). The
@@ -693,8 +725,10 @@ every section fails, as a failed connection with a generic error. Other versions
 4. **Certificate and name.** TLS chain _and hostname_ verification stay on. A private CA can be
    pasted in the connection. The address must be a **name that resolves inside the Homora backend
    container and appears in the certificate's SAN**; an IP address fails when the certificate has
-   only DNS names. For a self-signed or private-CA certificate, attach the CA certificate (PEM) to the
-   connection: it is used for the token request and for every read. Without it, or with the wrong
+   only DNS names. The certificate a software Controller creates for itself (seen on 6.4.0.53) is not
+   a CA certificate, and Homora refuses it as one (_Invalid CA certificate_): install on the Controller
+   a certificate issued by your own CA, or by a public one. For a private CA, attach the CA certificate
+   (PEM) to the connection: it is used for the token request and for every read. Without it, or with the wrong
    one, the connection fails with a certificate error that asks for the CA. If the name only
    resolves on your LAN, map it inside the backend container with `compose.extra-hosts.yml`
    (`HOMORA_EXTRA_HOST=name:address docker compose -f compose.yml -f compose.extra-hosts.yml up -d`),
@@ -706,9 +740,11 @@ every section fails, as a failed connection with a generic error. Other versions
 
 - Authentication: `POST /openapi/authorize/token?grant_type=client_credentials`, fixed by the
   registration ([ADR 0028](decisions/0028-session-auth-client-credentials.md)); the token lives in
-  memory per connection, is renewed on expiry or once after a 401, and the refresh token is
-  discarded. `errorCode` is checked on HTTP 200 as well: `-44106` and `-44112` are shown as rejected
-  credentials (automatic reads then pause 60 seconds), `429` honors `Retry-After`.
+  memory per connection, is renewed on expiry, or once when a read answers `401`, `-44112` or
+  `-44113`, and the refresh token is discarded. `errorCode` is checked on HTTP 200 as well: `-44106`,
+  `-44112` and `-44113` that remain after that retry are shown as rejected credentials (automatic reads
+  then pause 60 seconds); `429`, which honors `Retry-After`, and `-7132` are rate limits, on the login
+  and on reads.
 - Partial results. After login and the site check succeed, clients, devices and alerts fail
   independently and appear as `—`. Credential, certificate, rate-limit and site errors fail the
   whole connection. If every section fails the observation fails and is not cached.
@@ -726,8 +762,9 @@ every section fails, as a failed connection with a generic error. Other versions
 
 Off by default. It is turned on per connection in **Network → Devices**, and editing the connection
 turns it off ([ADR 0075](decisions/0075-network-client-collection.md)). Nothing below is requested
-before that. **Never run against a real Controller:** it is built from TP-Link's published schema and
-tested with hand-written synthetic data.
+before that. **Never run against a Controller with clients:** on the virtual 6.4.0.53, with an empty
+site, consent, collection and screens worked. Client rows are built from TP-Link's published schema
+and tested with hand-written synthetic data.
 
 While it is on, about once a minute Homora reads:
 
@@ -782,11 +819,12 @@ reported as moved or disconnected.
 
 **Not verified**, and to be checked on a real Controller:
 
-- whether the **Viewer** role carries the permissions above, on each version. No published document
-  read here maps the role to them. If the list is refused, the screen says so and the summary keeps
-  working;
-- whether the list holds only connected clients, and what it returns with client history off;
-- the `errorCode` for a missing permission;
+- whether the **Viewer** role carries the permissions above, on each version. On the virtual 6.4.0.53
+  it listed an empty site's clients and devices. If the list is refused, the screen says so and the
+  summary keeps working;
+- whether the list holds only connected clients, and what it returns with client history off and
+  clients present;
+- the `errorCode` for a missing page permission;
 - 5.13.0 and Pro 1.3.0, which publish no response fields;
 - anything that only the Controller's own online documentation states. The parser tolerates absent
   fields, and nothing was taken from it.
@@ -816,16 +854,18 @@ Sources: [Omada Open API access guide](https://support.omadanetworks.com/sg/docu
 
 ### OpenWrt
 
-**Implemented, not validated on a router.** A read-only source for one OpenWrt router or access
+**Validated with a virtual router, not on hardware.** A read-only source for one OpenWrt router or access
 point over **ubus** through its own web server (`POST /ubus` on HTTPS). Homora needs no SSH, never
 scans the network and changes nothing on the router. It was built from the sources that OpenWrt
-25.12.7 is made of and tested against a synthetic router.
+25.12.7 is made of, and on 2026-12-25 it was run against the official 25.12.7 x86/64 image in QEMU
+with simulated radios (`mac80211_hwsim`), two Wi-Fi stations and one wired client, using the read-only
+login below.
 
 **Version matrix**
 
 | OpenWrt                   | State                                                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 25.12.7                   | Sources read and synthetic tests. **Not run on hardware.**                                                     |
+| 25.12.7                   | Validated with a virtual x86/64 router (2026-12-25). **Not run on hardware.**                                  |
 | Later 25.12 releases      | Expected to work; not checked.                                                                                 |
 | 25.12.0 to 25.12.6        | **Do not use.** Their `/ubus` answers `list` without a login ([GHSA-788h-w5m4-j5xv][ubus-ghsa]).               |
 | 24.10 and older           | Not checked. The advisory does not say that 24.10 received the fix, so treat it as affected until you confirm. |
@@ -862,8 +902,9 @@ Homora can send these calls and no others ([ADR 0076](decisions/0076-ubus-read-t
   "listed, not seen connected". These reads cannot tell which wired devices are connected, so the
   wired count is unknown, never zero.
 - A call that is refused or missing shows as `—` and is named in the summary. Without
-  `rpcd-mod-luci` the clients have no names or addresses. When nothing can be read, Homora says
-  whether the access list refused the reads or the router does not have them.
+  `rpcd-mod-luci` the clients have no names or addresses. When nothing can be read, the connection
+  fails; the server log says whether the access list refused the reads or the router does not have
+  them, and with individual collection on, the Network screens say it too.
 - Limits: 16 wireless interfaces, 1,024 stations, 2,000 leases per family, 64 logical interfaces and
   1 MB per answer. Passing a limit shows as an incomplete reading or an unread section.
 
@@ -892,9 +933,9 @@ These steps are done by you, as administrator. Homora only uses the result.
    }
    ```
 
-   Do not add `file`, `uci`, `rc`, `scan` or any `write` entry. To never share client data, leave out
-   `info`, `assoclist` and `getDHCPLeases`. Add the file to `/etc/sysupgrade.conf`, or a firmware
-   upgrade removes it.
+   Do not add `file`, `uci`, `rc`, `scan` or any `write` entry. To never share client data, leave
+   `"iwinfo": ["devices"]` and remove the `luci-rpc` line; `info` under `system` stays. Add the file to
+   `/etc/sysupgrade.conf`, or a firmware upgrade removes it.
 
 3. Create a login that has only that list. `uhttpd -m` prints the password hash. **Never leave the
    password option empty: rpcd then accepts any password.**
@@ -932,10 +973,17 @@ These steps are done by you, as administrator. Homora only uses the result.
 end its sessions at once. Without the restart Homora stops within five minutes, the longest it keeps
 a session. Deleting or editing the connection in Homora also drops the session and the consent.
 
-**Not verified on a router:** every read above and the shape of its answer; the access list and
-login commands; the certificate on uhttpd; radios of each band and drivers that report no signal;
-VLAN, mesh and multi-link (MLO) interfaces; dnsmasq and odhcpd leases together; large routers and the
-load of one collection per minute.
+If the access list refused every read and you then fix it and restart `rpcd`, Homora can take up to
+five minutes to read again: it remembers a call refused twice for that long.
+
+**What the virtual router showed:** every read above with the access list and login commands as
+written; the summary, clients, DHCPv4 and DHCPv6 leases and the screens; traffic recording equal to the
+router's counters; a self-signed certificate made with the command above accepted and the router's own
+one refused; each refused, missing, wrong-password and wrong-CA case reported as such.
+
+**Not verified, to be checked on hardware:** real radios and drivers (including ones that report no
+signal), 5 and 6 GHz, other architectures, switch ports, VLAN, mesh and multi-link (MLO) interfaces,
+large routers and the load of one collection per minute.
 
 ## Home page widgets
 

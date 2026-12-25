@@ -1,6 +1,6 @@
 export type ClientCounts =
   | { status: 'counted'; total: number; wired: number; wireless: number }
-  | { status: 'disabled' | 'unconfirmed' | 'failed' };
+  | { status: 'disabled' | 'unconfirmed' | 'unreported' | 'failed' };
 
 const count = (value: unknown) =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -17,6 +17,7 @@ export function readClientCounts(data: unknown): ClientCounts | null {
     const reason = record(summary.unavailable)?.clients;
     if (reason === 'collection-disabled') return { status: 'disabled' };
     if (reason === 'collection-unknown') return { status: 'unconfirmed' };
+    if (reason === 'not-reported') return { status: 'unreported' };
     return { status: 'failed' };
   }
   const clients = record(summary.clients);

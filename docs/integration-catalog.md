@@ -31,7 +31,8 @@ The authoritative status, version details and validation evidence are in
 `packages/integrations/src/integrations/<type>`. This snapshot does not replace those sources.
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada have live validation
 evidence; Pi-hole has a user report only and the rest are unvalidated on a live service. Fixtures
-and successful compilation do not prove compatibility.
+and successful compilation do not prove compatibility. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7
+also ran as real software in a virtual setup (2026-12-25), without hardware.
 
 | Integration       | Current read-only slice                                                 | Potential follow-up, subject to assessment                                                                          | Widget link |
 | ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |

@@ -11,6 +11,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netClients.wired': 'Com fio',
   'netClients.disabled': 'A coleta de histórico de clientes está desativada no controlador.',
   'netClients.unconfirmed': 'O controlador não confirmou que coleta o histórico de clientes.',
+  'netClients.unreported': 'O controlador não informou a contagem de clientes deste site.',
   'netClients.failed': 'O controlador não respondeu sobre os clientes.',
   'netClients.stale': 'Leitura antiga. A conexão não está respondendo.',
 };

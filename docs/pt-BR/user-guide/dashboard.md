@@ -118,7 +118,7 @@ Um número que nenhuma fonte informa aparece como **—** ou diz o motivo, nunca
 pôde ser atualizada, a tela avisa que ela pode estar desatualizada.
 
 Uma conexão Omada acrescenta as contagens de clientes e equipamentos, uma conexão OpenWrt acrescenta
-as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste com o horário em que ele rodou; a aba
+as interfaces e os bytes contados em cada uma, e uma conexão Speedtest Tracker acrescenta o resultado do último teste concluído com o horário em que ele rodou; a aba
 **Internet** mostra o [histórico e as medianas](inventory.md#trafego). Cada fonte é lida separadamente, então a falha de
 uma não esconde as outras. Um teste de velocidade não é o tráfego da
 sua conexão neste momento.

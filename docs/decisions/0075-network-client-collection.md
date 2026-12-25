@@ -1,8 +1,8 @@
 # ADR 0075: Network client collection
 
 **Status:** Accepted, including the SDK hook. Implemented for TP-Link Omada and, with the transport
-of [ADR 0076](0076-ubus-read-transport.md), for OpenWrt; tested with synthetic data only. No real
-Controller or router was used.
+of [ADR 0076](0076-ubus-read-transport.md), for OpenWrt; tested with synthetic data. On 2026-12-25 also
+run against a virtual OpenWrt and a virtual Omada Controller with no clients; no hardware was used.
 
 ## Context
 

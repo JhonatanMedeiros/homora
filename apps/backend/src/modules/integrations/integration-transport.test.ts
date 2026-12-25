@@ -233,6 +233,17 @@ describe('integration session transport', () => {
   });
 });
 
+describe('accepted response type', () => {
+  it('is sent only when an integration asks for it', async () => {
+    const send = vi.spyOn(network, 'getAuthorizedResponse').mockResolvedValue(summary);
+    const transport = createIntegrationTransport(data, credentials);
+    await transport({ ...request, accept: 'application/json' });
+    await transport(request);
+    expect(send.mock.calls[0]?.[2]?.headers).toEqual({ accept: 'application/json' });
+    expect(send.mock.calls[1]?.[2]?.headers).toEqual({});
+  });
+});
+
 describe('integration session transport with a fixed query and a response code', () => {
   // Synthetic second profile: a nested result, a numeric success code, a fixed login query and an
   // enumerated authorization format. It shows the contract is generic; it names no real service.
@@ -404,6 +415,96 @@ describe('integration session transport with a fixed query and a response code',
       }),
     );
     expect(send).not.toHaveBeenCalled();
+  });
+  describe('reply codes', () => {
+    const coded = { ...codeProfile, replyCodes: { revoked: [-44113], rateLimited: -7132 } };
+    const revoked = { status: 200, body: '{"errorCode":-44113}' };
+
+    it('signs in again once when the token was revoked, and repeats the read', async () => {
+      const send = vi
+        .spyOn(network, 'getAuthorizedResponse')
+        .mockResolvedValueOnce(codeLogin())
+        .mockResolvedValueOnce(revoked)
+        .mockResolvedValueOnce(codeLogin({}, 'tok-2'))
+        .mockResolvedValue(summary);
+      const transport = make(coded);
+      expect((await transport(request)).body).toEqual(JSON.parse(summary.body));
+      expect(send).toHaveBeenCalledTimes(4);
+      expect(send.mock.calls[3]?.[2]?.headers).toEqual({ authorization: 'AccessToken=tok-2' });
+    });
+    it('does not loop when the new token is refused too, and drops it', async () => {
+      const send = vi
+        .spyOn(network, 'getAuthorizedResponse')
+        .mockResolvedValueOnce(codeLogin())
+        .mockResolvedValueOnce(revoked)
+        .mockResolvedValueOnce(codeLogin({}, 'tok-2'))
+        .mockResolvedValueOnce(revoked)
+        .mockResolvedValueOnce(codeLogin({}, 'tok-3'))
+        .mockResolvedValue(summary);
+      const transport = make(coded);
+      expect((await transport(request)).body).toEqual({ errorCode: -44113 });
+      expect(send).toHaveBeenCalledTimes(4);
+      await transport(request);
+      expect(send.mock.calls[5]?.[2]?.headers).toEqual({ authorization: 'AccessToken=tok-3' });
+    });
+    it('shares one new login among the reads that were refused together', async () => {
+      let logins = 0;
+      vi.spyOn(network, 'getAuthorizedResponse').mockImplementation(
+        async (url, _policy, options) => {
+          if (String(url).includes('/auth/token')) return codeLogin({}, `tok-${++logins}`);
+          return options?.headers?.authorization === 'AccessToken=tok-1' ? revoked : summary;
+        },
+      );
+      const transport = make(coded);
+      await Promise.all([transport(request), transport(request), transport(request)]);
+      expect(logins).toBe(2);
+    });
+    it('takes any of the listed codes as a revoked token', async () => {
+      const send = vi
+        .spyOn(network, 'getAuthorizedResponse')
+        .mockResolvedValueOnce(codeLogin())
+        .mockResolvedValueOnce({ status: 200, body: '{"errorCode":-44112}' })
+        .mockResolvedValueOnce(codeLogin())
+        .mockResolvedValueOnce({ status: 200, body: '{"errorCode":0}' });
+      const both = { ...coded, replyCodes: { revoked: [-44112, -44113] } };
+      expect((await make(both)(request)).body).toEqual({ errorCode: 0 });
+      expect(send).toHaveBeenCalledTimes(4);
+    });
+    it('leaves every other code to the adapter', async () => {
+      const send = vi
+        .spyOn(network, 'getAuthorizedResponse')
+        .mockResolvedValueOnce(codeLogin())
+        .mockResolvedValueOnce({ status: 200, body: '{"errorCode":-1505}' });
+      expect((await make(coded)(request)).body).toEqual({ errorCode: -1505 });
+      expect(send).toHaveBeenCalledTimes(2);
+    });
+    it.each([
+      ['the code on HTTP 200', codeLogin({ errorCode: -7132 })],
+      ['HTTP 429', { status: 429, body: '' }],
+    ])('tells a login limited by %s from a rejected credential', async (_label, reply) => {
+      vi.spyOn(network, 'getAuthorizedResponse').mockResolvedValueOnce(reply);
+      await expect(make(coded)(request)).rejects.toThrow(
+        'Integration authentication rate limited.',
+      );
+    });
+    it('refuses codes that have no place to be read from or that mean success', async () => {
+      const send = vi.spyOn(network, 'getAuthorizedResponse');
+      const bad = [
+        { ...coded, successCode: undefined },
+        { ...coded, replyCodes: { revoked: [0] } },
+        { ...coded, replyCodes: { revoked: ['-44113'] } },
+        { ...coded, replyCodes: { revoked: -44113 } },
+        { ...coded, replyCodes: { revoked: [] } },
+        { ...coded, replyCodes: { other: 1 } },
+        { ...coded, replyCodes: [] },
+      ];
+      await Promise.all(
+        bad.map(async (candidate) => {
+          await expect(make(candidate)(request)).rejects.toThrow('authentication unavailable');
+        }),
+      );
+      expect(send).not.toHaveBeenCalled();
+    });
   });
   it('does not widen the Pi-hole profile: no query, no code, same wire format', async () => {
     const send = vi

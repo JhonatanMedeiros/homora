@@ -4,6 +4,7 @@ import {
   type IntegrationContext,
   type InputErrorFactory,
 } from '../../backend.js';
+import { RATE_LIMIT_CODE, TOKEN_EXPIRED_CODE, TOKEN_REVOKED_CODE } from './contracts.js';
 import { omadaDefinition } from './definition.js';
 import { OmadaError, createOmadaAdapter } from './backend.js';
 
@@ -23,8 +24,9 @@ export function createOmadaRegistration(inputError: InputErrorFactory) {
     /**
      * OAuth client-credentials exchange (Omada Open API). The wire values are fixed here: the
      * host validates them and the user cannot change the path, query, body keys or header format.
-     * The refresh token in the response is never read. Errors on reads are not treated as
-     * expiry: the same code was observed for a wrongly formatted header.
+     * The refresh token in the response is never read. A read that says the token is no longer
+     * accepted signs in again once; -44112 is also what a wrongly formatted header gets, but this
+     * header's format is fixed here, so one repeat is all that could cost.
      */
     sessionAuth: {
       loginPath: '/openapi/authorize/token',
@@ -35,6 +37,10 @@ export function createOmadaRegistration(inputError: InputErrorFactory) {
         client_secret: { source: 'secret' },
       },
       successCode: { path: ['errorCode'], value: 0 },
+      replyCodes: {
+        revoked: [TOKEN_EXPIRED_CODE, TOKEN_REVOKED_CODE],
+        rateLimited: RATE_LIMIT_CODE,
+      },
       tokenFrom: { type: 'body', path: ['result', 'accessToken'] },
       validityPath: ['result', 'expiresIn'],
       tokenFormat: 'printable',

@@ -221,7 +221,8 @@ Proxmox VE · Jellyfin · Home Assistant · Uptime Kuma · AdGuard Home · Pi-ho
 NetBird · Tailscale · Cloudflare · Healthchecks · Coolify · TP-Link Omada · OpenWrt · Beszel · Frigate
 
 All are **read-only**. Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and TP-Link Omada are validated
-against live installations; the others were validated with mocks and documented sample responses. See the
+against live installations; the others were validated with mocks and documented sample responses, and Speedtest Tracker and
+OpenWrt also ran as real software in a virtual setup, without hardware. See the
 [integration reference](docs/integrations.md#integration-status) for each one's status and
 [how to write one](docs/adapters.md) for another service.
 

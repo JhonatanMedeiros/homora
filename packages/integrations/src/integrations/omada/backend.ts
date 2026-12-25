@@ -21,6 +21,7 @@ import {
   DEVICE_MAX_PAGES,
   DEVICE_PAGE_SIZE,
   OMADA_ID_PATTERN,
+  RATE_LIMIT_CODE,
   SITE_MAX_PAGES,
   SITE_PAGE_SIZE,
   OmadaInvalid,
@@ -94,6 +95,7 @@ function transportError(error: unknown): OmadaError {
   if (typeof code === 'string' && CERTIFICATE_CODES.test(code))
     return new OmadaError('certificate');
   const message = error instanceof Error ? error.message : '';
+  if (message === 'Integration authentication rate limited.') return new OmadaError('rate-limited');
   if (message.startsWith('Integration authentication')) return new OmadaError('auth');
   return new OmadaError('unavailable');
 }
@@ -156,9 +158,11 @@ export function createOmadaAdapter(
     if (response.status === 429) throw new OmadaError('rate-limited', response.retryAfterSeconds);
     if (response.status === 403) throw new OmadaError('refused');
     if (response.status !== 200) throw new OmadaError('unavailable');
-    // HTTP 200 can still carry an error: -44112 is not treated as expiry, only as a rejection.
+    // HTTP 200 can still carry an error.
     try {
       const { errorCode } = parseEnvelope(response.body);
+      if (errorCode === RATE_LIMIT_CODE)
+        throw new OmadaError('rate-limited', response.retryAfterSeconds);
       if (AUTH_ERROR_CODES.includes(errorCode)) throw new OmadaError('auth');
     } catch (error) {
       if (error instanceof OmadaError) throw error;
@@ -376,8 +380,8 @@ export function createOmadaAdapter(
       if (clients instanceof OmadaError) unavailable.clients = 'failed';
       else if (state === 'disabled') unavailable.clients = 'collection-disabled';
       // Without a readable switch a zero is ambiguous; a positive count shows data is collected.
-      else if (state === 'unknown' && clients.total === 0)
-        unavailable.clients = 'collection-unknown';
+      else if (state === 'unknown' && !clients?.total) unavailable.clients = 'collection-unknown';
+      else if (clients === null) unavailable.clients = 'not-reported';
       else clientData = clients;
       let deviceData: OmadaSummary['devices'] = null;
       if (deviceResult instanceof OmadaError)

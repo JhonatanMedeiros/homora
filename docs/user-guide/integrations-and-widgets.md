@@ -31,7 +31,7 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 | **Uptime Kuma**       | The latest heartbeat of each monitor on a published status page                                          | A published status page                       |
 | **AdGuard Home**      | Whether it is running and protection is on, and its version                                              | Basic-auth user, HTTPS                        |
 | **Pi-hole (v6)**      | DNS queries, blocked queries and percentage, domains on the blocklist, protection state                  | Application password, HTTPS                   |
-| **Speedtest Tracker** | The latest download, upload and ping                                                                     | Token with _Read Results_, HTTPS              |
+| **Speedtest Tracker** | Download, upload and ping of the last completed test                                                     | Token with _Read Results_, HTTPS              |
 | **Portainer**         | How many environments exist and how many are up or down                                                  | Access token, HTTPS                           |
 | **NetBird**           | How many peers exist and how many are connected                                                          | Personal access token, HTTPS                  |
 | **Tailscale**         | Devices, how many are connected and how many have an update available                                    | API access token, HTTPS                       |
@@ -45,17 +45,20 @@ Want to see every integration and widget first? Browse the [widget gallery](widg
 
 ::: warning Check each one in your environment
 TP-Link Omada was validated through Homora on a 6.3 Controller with a single gateway and no access points or
-switches. Its Controller name must resolve from the Homora container and match the certificate (attach a private CA
-to the connection if needed), and client counts need client history enabled in the Controller.
+switches, and run against a virtual 6.4 Controller with no devices. Its Controller name must resolve from the Homora
+container and match the certificate. The certificate a software Controller creates for itself is not accepted as a CA:
+install one issued by your own CA or a public one, and attach a private CA to the connection. Client counts need client
+history enabled in the Controller.
 Optionally, and off by default, the same connection can list [individual clients and their access
-point](inventory.md#network-devices); that part has been tested with synthetic data only.
+point](inventory.md#network-devices); client rows have been tested with synthetic data only.
 
-OpenWrt has **not been run on a router**: it was built from the OpenWrt 25.12.7 sources and tested with a synthetic
-one. Use 25.12.7 or later and follow the [router setup](../integrations.md#openwrt). With consent, off by default, it
+OpenWrt has **not been run on router hardware**: it was validated with a virtual 25.12.7 router with simulated Wi-Fi
+(2026-12-25). Use 25.12.7 or later and follow the [router setup](../integrations.md#openwrt). With consent, off by default, it
 also lists Wi-Fi clients and DHCP leases; a lease is not presence.
 
 Proxmox VE, Uptime Kuma, Coolify, Cloudflare, Tailscale and Omada were validated against live installations on
-2026-12-03; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report
+2026-12-03. Speedtest Tracker 1.15.3 and OpenWrt 25.12.7 ran as real software in a virtual setup on 2026-12-25,
+without hardware; the other integrations were validated with mocks and sample responses, and Pi-hole has a user report
 only. Verify each connection in your environment. Exact limits and status are in the
 [integration reference](../integrations.md#integration-status).
 :::

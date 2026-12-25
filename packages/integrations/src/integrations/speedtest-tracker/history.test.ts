@@ -70,19 +70,42 @@ describe('speed test history', () => {
     expect(JSON.stringify(page)).not.toMatch(/Example|203\.0|198\.51|192\.0|00:00:5e|https:/i);
   });
 
+  it('reads a recorded page: every state, with a measurement only where the test made one', async () => {
+    const page = await setup({
+      status: 200,
+      body: fixture('speedtest-tracker/results-recorded.json'),
+    }).read({ page: 1, since: null });
+    expect(page).toMatchObject({ lastPage: 1, total: 8 });
+    expect(page.results.map(({ status, downloadBps }) => [status, downloadBps])).toEqual([
+      ['running', null],
+      ['failed', null],
+      ['completed', 104_000_000],
+      ['skipped', null],
+      ['completed', 100_000_000],
+      ['completed', 92_000_000],
+      ['completed', 96_000_000],
+      ['completed', 88_000_000],
+    ]);
+    // A completed test says its zone; a failed one has only `created_at`, which is read as UTC.
+    expect(page.results[2]!.at).toBe(Date.parse('2026-12-24T13:52:58Z'));
+    expect(page.results[1]!.at).toBe(Date.parse('2026-12-25T08:52:58Z'));
+  });
+
   it('asks for one page, newest first, under the path the application is published on', async () => {
     const { read, transport } = setup(undefined, 'https://home.example.test/speed/');
     await read({ page: 2, since: Date.UTC(2026, 2, 3, 15, 30) });
-    const { url, authorization, origin } = requested(transport);
+    const { url, authorization, accept, origin } = requested(transport);
     expect(origin).toBe('https://home.example.test');
     expect(url.pathname).toBe('/speed/api/v1/results');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       'page[size]': '25',
       'page[number]': '2',
       sort: '-created_at',
-      'filter[start_at]': '2026-03-03 15:30:00',
+      // Twelve hours earlier than the period: the service may keep its times that far behind UTC.
+      'filter[start_at]': '2026-03-03 03:30:00',
     });
     expect(authorization).toBe(`Bearer ${token}`);
+    expect(accept).toBe('application/json');
     expect(url.href).not.toContain('SECRET');
   });
 

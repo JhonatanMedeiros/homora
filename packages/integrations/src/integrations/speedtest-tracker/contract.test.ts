@@ -6,9 +6,8 @@ import { createManifestAdapter } from '../../../test-support/integration-test-su
 
 const speedtestToken = '1|speedtest-SECRET321';
 /** An answer shaped as the service writes it, with what a case changes. */
-const latest = (more: Record<string, unknown>) => ({
-  data: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1, ...more },
-  message: 'ok',
+const newest = (more: Record<string, unknown>) => ({
+  data: [{ download_bits_human: 'a', upload_bits_human: 'b', ping: 1, ...more }],
 });
 runAdapterContract({
   name: 'speedtest-tracker',
@@ -29,34 +28,34 @@ runAdapterContract({
   ],
   fixtures: {
     valid: {
-      body: fixture('speedtest-tracker/results-latest.json'),
+      body: fixture('speedtest-tracker/results-newest-completed.json'),
       expected: {
-        download: '98.77 Mbps',
-        upload: '18.77 Mbps',
-        ping: 12.345,
-        testedAt: '2026-01-01 10:00:00',
+        download: '104.00 Mbps',
+        upload: '20.80 Mbps',
+        ping: 11.25,
+        testedAt: '2026-12-24 10:52:58',
       },
     },
     wrongShape: [
       { label: 'no fields', body: {} },
-      { label: 'numeric human text', body: latest({ download_bits_human: 1 }) },
+      { label: 'numeric human text', body: newest({ download_bits_human: 1 }) },
       {
-        label: 'not wrapped in data',
+        label: 'not a list',
         body: { download_bits_human: 'a', upload_bits_human: 'b', ping: 1 },
       },
-      { label: 'string ping', body: latest({ ping: '1' }) },
+      { label: 'string ping', body: newest({ ping: '1' }) },
     ],
     oversized: [
-      { label: 'long download text', body: latest({ download_bits_human: long }) },
-      { label: 'huge ping', body: latest({ ping: 1e9 }) },
+      { label: 'long download text', body: newest({ download_bits_human: long }) },
+      { label: 'huge ping', body: newest({ ping: 1e9 }) },
     ],
-    echoSecret: (secret) => latest({ download_bits_human: secret }),
+    echoSecret: (secret) => newest({ download_bits_human: secret }),
   },
 });
 
 it('keeps the measurement when the test time cannot be read', async () => {
-  const answer = fixture('speedtest-tracker/results-latest.json') as { data: object };
-  const body = { ...answer, data: { ...answer.data, created_at: 1_767_261_600 } };
+  const answer = fixture('speedtest-tracker/results-newest-completed.json') as { data: object[] };
+  const body = { ...answer, data: [{ ...answer.data[0], created_at: 1_767_261_600 }] };
   const adapter = createManifestAdapter(speedtestTrackerManifest, async () => ({
     status: 200,
     body,
@@ -65,5 +64,5 @@ it('keeps the measurement when the test time cannot be read', async () => {
     url: 'https://speedtest.example.test',
     secret: speedtestToken,
   });
-  expect(data).toMatchObject({ download: '98.77 Mbps', testedAt: null });
+  expect(data).toMatchObject({ download: '104.00 Mbps', testedAt: null });
 });

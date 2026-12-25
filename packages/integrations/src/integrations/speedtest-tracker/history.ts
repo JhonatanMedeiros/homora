@@ -15,6 +15,8 @@ import {
 } from '../../speedtest-history.js';
 
 export const HISTORY_PAGE_SIZE = 25;
+/** Without it a wrong token is answered with a redirect to the sign-in page instead of 401. */
+export const ACCEPT = 'application/json';
 /** A result carries the full test payload, which is mostly fields that are not read. */
 const MAX_BODY_BYTES = 1_000_000;
 
@@ -28,7 +30,7 @@ export class SpeedtestHistoryError extends Error {
   }
 }
 
-const record = (value: unknown): Record<string, unknown> | null =>
+export const record = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
@@ -37,8 +39,13 @@ const within = (value: unknown, max: number): number | null =>
 const whole = (value: unknown): number | null =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 
-const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
+export const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
 const ZONELESS = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+/**
+ * The service compares the period with `created_at` in its own `APP_TIMEZONE`, which may be up to
+ * 12 h behind UTC: ask for that much more, and drop here what is older than the period.
+ */
+const ZONE_SLACK_MS = 12 * 3_600_000;
 
 /** Unix milliseconds of a time that states its zone, or of the zoneless form read as UTC. */
 function timeOf(value: unknown): number | null {
@@ -131,13 +138,17 @@ export async function readSpeedtestHistory(
     sort: '-created_at',
   });
   if (since !== null)
-    query.set('filter[start_at]', new Date(since).toISOString().slice(0, 19).replace('T', ' '));
+    query.set(
+      'filter[start_at]',
+      new Date(Math.max(0, since - ZONE_SLACK_MS)).toISOString().slice(0, 19).replace('T', ' '),
+    );
   let response;
   try {
     response = await transport({
       origin: url.origin,
       path: `${url.pathname.replace(/\/+$/, '')}/api/v1/results?${query}`,
       authorization: `Bearer ${connection.token}`,
+      accept: ACCEPT,
       maxBodyBytes: MAX_BODY_BYTES,
     });
   } catch {

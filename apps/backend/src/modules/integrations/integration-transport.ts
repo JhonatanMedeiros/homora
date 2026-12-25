@@ -41,6 +41,22 @@ function validSuccessCode(code: unknown): boolean {
   );
 }
 
+const loginRateLimited = () => new Error('Integration authentication rate limited.');
+
+/** Extra codes are read where the success code is, so they need one, and never equal it. */
+function validReplyCodes(codes: unknown, success: unknown): boolean {
+  if (codes === undefined) return true;
+  if (!codes || typeof codes !== 'object' || Array.isArray(codes)) return false;
+  const path = (success as { path?: readonly string[] } | undefined)?.path;
+  const value = (success as { value?: unknown } | undefined)?.value;
+  const { revoked, rateLimited, ...other } = codes as Record<string, unknown>;
+  if (path === undefined || Object.keys(other).length > 0) return false;
+  if (revoked !== undefined && (!Array.isArray(revoked) || revoked.length === 0)) return false;
+  return [...((revoked as unknown[] | undefined) ?? []), rateLimited]
+    .filter((code) => code !== undefined)
+    .every((code) => code !== value && validSuccessCode({ path, value: code }));
+}
+
 export function createIntegrationTransport(
   data: ConnectionData,
   credentials: Credentials,
@@ -107,6 +123,7 @@ export function createIntegrationTransport(
       p.loginPath.length > 256 ||
       !validLoginQuery(p.loginQuery) ||
       !validSuccessCode(p.successCode) ||
+      !validReplyCodes(p.replyCodes, p.successCode) ||
       !p.body ||
       typeof p.body !== 'object' ||
       Array.isArray(p.body) ||
@@ -164,6 +181,8 @@ export function createIntegrationTransport(
           ? { captureCookie: cookieName(profile.tokenFrom.name) }
           : {}),
       });
+      const limited = profile.replyCodes?.rateLimited;
+      if (result.status === 429 && limited !== undefined) throw loginRateLimited();
       if (result.status !== 200) throw new Error('Integration authentication failed.');
       // A cookie login may answer with an empty body; parse only when the profile reads from it.
       let parsed: unknown;
@@ -178,6 +197,8 @@ export function createIntegrationTransport(
         } catch {
           throw new Error('Integration authentication failed.');
         }
+      if (limited !== undefined && readPath(parsed, profile.successCode!.path) === limited)
+        throw loginRateLimited();
       const token =
         profile.tokenFrom.type === 'body'
           ? readPath(parsed, profile.tokenFrom.path)
@@ -219,6 +240,7 @@ export function createIntegrationTransport(
         headers: {
           ...(request.authorization ? { authorization: request.authorization } : {}),
           ...(request.apiKey ? { 'x-api-key': request.apiKey } : {}),
+          ...(request.accept ? { accept: request.accept } : {}),
           ...(sid && sessionAuth?.sendAs.type === 'header'
             ? { [sessionAuth.sendAs.name]: sid }
             : {}),
@@ -237,14 +259,25 @@ export function createIntegrationTransport(
           ? { maxBodyBytes: request.maxBodyBytes ?? defaultMaxBodyBytes }
           : {}),
       });
+    /** HTTP 401, or a 200 whose code says the token is gone. */
+    const refused = (reply: Awaited<ReturnType<typeof send>>) => {
+      if (reply.status === 401) return true;
+      const codes: readonly unknown[] | undefined = sessionAuth?.replyCodes?.revoked;
+      if (codes === undefined || reply.status !== 200) return false;
+      try {
+        return codes.includes(readPath(JSON.parse(reply.body), sessionAuth!.successCode!.path));
+      } catch {
+        return false;
+      }
+    };
     let sid = sessionAuth ? await login() : undefined;
     let response = await send(sid);
-    if (sessionAuth && response.status === 401) {
+    if (sessionAuth && refused(response)) {
       if (session?.id === sid) session = undefined;
       sid = await login();
       response = await send(sid);
     }
-    if (response.status === 401 && session?.id === sid) session = undefined;
+    if (refused(response) && session?.id === sid) session = undefined;
     if (
       sessionAuth?.refreshOnSuccess &&
       response.status >= 200 &&

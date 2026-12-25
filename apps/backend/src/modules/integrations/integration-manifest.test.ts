@@ -38,6 +38,8 @@ describe('manifest schema', () => {
     ['placeholder for an unknown field', (m) => void (m.requests[0]!.path = '/x/{nope}')],
     ['dot segments in a path', (m) => void (m.requests[0]!.path = '/a/../b')],
     ['query string inside the path', (m) => void (m.requests[0]!.path = '/a?x=1')],
+    ['query key that opens another parameter', (m) => void (m.requests[0]!.query = { 'a&b': '1' })],
+    ['query key with a nested bracket', (m) => void (m.requests[0]!.query = { 'a[b][c]': '1' })],
     ['fragment in the path', (m) => void (m.requests[0]!.path = '/a#x')],
     ['expression-like template', (m) => void (m.requests[0]!.path = '/a/{slug.length}')],
     [

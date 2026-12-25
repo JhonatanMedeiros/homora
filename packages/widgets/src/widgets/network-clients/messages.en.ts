@@ -10,6 +10,7 @@ export const en = {
   'netClients.wired': 'Wired',
   'netClients.disabled': 'Client history collection is turned off in the controller.',
   'netClients.unconfirmed': 'The controller did not confirm that it collects client history.',
+  'netClients.unreported': 'The controller did not report client counts for this site.',
   'netClients.failed': 'The controller did not answer for clients.',
   'netClients.stale': 'Old reading. The connection is not answering.',
 } as const;
