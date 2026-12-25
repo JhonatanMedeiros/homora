@@ -12,7 +12,7 @@ Em **Conta → Preferências**, escolha o estilo **Clássico** ou **Linear**. O 
 
 ## Claro e escuro
 
-Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; é o padrão) ou **Por horário**, com os horários em que o claro e o escuro começam. O horário usa o relógio e o fuso do navegador, acompanha o horário de verão e se atualiza quando o computador volta da suspensão. O botão de contraste troca manualmente: no modo Sistema, até o dispositivo mudar; no modo Por horário, até a próxima troca programada.
+Cada navegador escolhe **Claro**, **Escuro**, **Sistema** (segue o dispositivo; é o padrão) ou **Por horário**, com os horários em que o claro e o escuro começam. O horário usa o relógio e o fuso do navegador, acompanha o horário de verão e se atualiza quando o computador volta da suspensão. O botão de contraste troca manualmente: no modo Sistema, até o dispositivo mudar; no modo Por horário, até a próxima troca programada. No modo Por horário, o atalho informa quando o tema temporário termina e confirma a troca com um aviso breve. Use o atalho de novo para voltar à programação antes da hora. As Preferências mostram o tema temporário enquanto ele estiver ativo.
 
 ## Data e hora
 

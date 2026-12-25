@@ -97,6 +97,17 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+const scheduledOverrideUntil = () =>
+  currentMode() === 'schedule' ? (currentOverride()?.until ?? null) : null;
+const scheduledChange = () =>
+  currentMode() === 'schedule' ? nextSwitch(currentSchedule(), new Date()) : null;
+
+export function useScheduledTheme() {
+  const overrideUntil = useSyncExternalStore(subscribe, scheduledOverrideUntil);
+  const nextChange = useSyncExternalStore(subscribe, scheduledChange);
+  return { overrideUntil, nextChange };
+}
+
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => 'dark' as Theme);
   const mode = useSyncExternalStore(subscribe, currentMode, () => 'system' as ThemeMode);
@@ -131,6 +142,7 @@ export function useTheme() {
     if (next === base) removeStorage(OVERRIDE_KEY);
     else writeStorage(OVERRIDE_KEY, JSON.stringify({ theme: next, base, until }));
     apply();
+    if (active === 'schedule') return { theme: currentTheme(), until: scheduledOverrideUntil() };
   }, [setMode]);
   return {
     theme,

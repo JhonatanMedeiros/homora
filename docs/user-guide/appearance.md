@@ -22,7 +22,9 @@ shared by every device.
   which light and dark start. Scheduled switching uses the clock and time zone of the browser, follows daylight
   saving, and catches up after the computer sleeps. The contrast button at the end of the rail (in the account menu
   on a phone) switches by hand: in System mode until the device changes, in Scheduled mode until the next scheduled
-  switch.
+  switch. In Scheduled mode, the shortcut shows when the temporary theme ends and confirms the change with a brief
+  notification. Use the shortcut again to resume the schedule early. Preferences shows the temporary theme while it
+  is active.
 - **Interface style:** Classic or Linear. Linear uses straighter corners and flatter surfaces in either theme; the choice is saved in this browser.
 - **Motion:** **Default** follows the device. **Reduced** shows the resting frame of motion in this browser. Signing in lights the mark while the session is checked, then the frame arrives and the decorative windows on the summary light. That plays once each sign-in in this tab. The home is usable as soon as the session answers. Those windows are decoration and do not show whether a service is up.
 - **Language:** English or Portuguese (Brazil), following your browser by default.
