@@ -1,25 +1,41 @@
 /** Wi-Fi per access point, on the Network page. */
 export const en = {
-  'netwifi.title': 'Clients per access point',
   'netwifi.hint':
     'Read from each source you allow, about once a minute. A client missing from the latest reading is not shown, and nothing is assumed about where it went.',
   'netwifi.loadError': 'Clients per access point could not be read.',
   'netwifi.noSourceTitle': 'No source for this view',
   'netwifi.noSource':
-    'No connection here reports clients per access point. An Omada or OpenWrt connection can. The summary above and the rest of Network work without one.',
+    'No connection here reports clients per access point. An Omada or OpenWrt connection can. The rest of Network works without one.',
   'netwifi.addConnection': 'Manage integrations',
   'netwifi.off':
     'Individual collection is off. Turn it on to see clients per access point, with their band and signal.',
   'netwifi.manage': 'Collection settings',
-  'netwifi.totals': '{connected} connected, {wireless} on Wi-Fi, {wired} wired',
-  'netwifi.totals_one': '{connected} connected, {wireless} on Wi-Fi, {wired} wired',
-  'netwifi.totalsAtLeast': 'At least {connected} connected, {wireless} on Wi-Fi, {wired} wired',
-  'netwifi.totalsAtLeast_one': 'At least {connected} connected, {wireless} on Wi-Fi, {wired} wired',
-  'netwifi.wifiOnly':
-    '{wireless} connected on Wi-Fi. This source does not see which wired devices are connected.',
-  'netwifi.wifiOnlyAtLeast':
-    'At least {wireless} connected on Wi-Fi. This source does not see which wired devices are connected.',
   'netwifi.noWifiData': 'Wi-Fi could not be read from this source, so nothing is counted.',
+  'netwifi.stale': 'Old reading: the last attempt to read it failed.',
+  'netwifi.wiredUnseen': 'Wired devices are not visible to this source.',
+  'netwifi.wiredTotal': '{wired} wired · {connected} in all',
+  'netwifi.uncounted': 'Not counted in this reading.',
+  'netwifi.pointsStat': 'Access points',
+  'netwifi.pointsOf': '{connected} of {total}',
+  'netwifi.disconnected': '{count} disconnected',
+  'netwifi.disconnected_one': '{count} disconnected',
+  'netwifi.otherState': '{count} in another state',
+  'netwifi.allConnected': 'All connected.',
+  'netwifi.weakStat': 'With weak signal',
+  'netwifi.weakDetail': '{dbm} dBm or weaker',
+  'netwifi.noDbm': '{count} without a signal in dBm',
+  'netwifi.signalUnreported': 'Signal not reported in dBm.',
+  'netwifi.bands': 'Clients per band',
+  'netwifi.good': 'Good',
+  'netwifi.fair': 'Fair',
+  'netwifi.weak': 'Weak',
+  'netwifi.listed': '{listed} of {total} clients listed',
+  'netwifi.notConnectedUnread': 'No client reading. Not connected does not mean zero.',
+  'netwifi.thresholds':
+    'Signal: good above {good} dBm, fair from {good} to {fair}, weak at {weak} or weaker.',
+  'netwifi.collection': 'Individual collection',
+  'netwifi.collectionOn': 'On',
+  'netwifi.collectionOff': 'Off',
   'netwifi.accessPoints': 'Access points of {name}',
   'netwifi.noAccessPoints': 'The source reported no access point.',
   'netwifi.accessPointsUnread':

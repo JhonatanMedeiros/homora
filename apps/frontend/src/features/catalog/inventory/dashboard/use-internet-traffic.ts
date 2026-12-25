@@ -1,10 +1,6 @@
-import { networkTrafficRoutes, type TrafficDevice, type TrafficSource } from '@homora/contracts';
+import { networkTrafficRoutes, type TrafficSource } from '@homora/contracts';
 import { useApiQuery } from '@/lib/server-state';
-
-/** OpenWrt interfaces are named freely: only `wan` and its numbered or backup siblings are one. */
-const WAN = /^wan(?:b|[_-]?\d+)?$/iu;
-
-export const isWan = (device: TrafficDevice) => device.names.some((name) => WAN.test(name));
+import { isWan } from '../traffic/index';
 
 const reading = (source: TrafficSource) => source.recording && source.failure === null;
 

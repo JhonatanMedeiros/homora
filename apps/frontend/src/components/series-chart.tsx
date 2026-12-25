@@ -7,7 +7,12 @@ import { Disclosure } from '@homora/ui/disclosure';
 import { cn } from '@homora/ui/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@homora/ui/table';
 
-export type Series = { name: string; values: readonly (number | null)[] };
+export type Series = {
+  name: string;
+  values: readonly (number | null)[];
+  /** The token it is drawn in, where the default by position would contradict the screen. */
+  tone?: keyof typeof TONES;
+};
 
 type Props = {
   /** Names the plot for assistive technology. */
@@ -24,11 +29,23 @@ type Props = {
   table?: { label: string; time: string };
 };
 
+const TONES = {
+  info: 'text-info',
+  accent: 'text-accent-text',
+  ink: 'text-foreground',
+  muted: 'text-muted-foreground',
+} as const;
+
 /** The second series is also dashed, so the two differ without color. */
 const STYLES = [
-  { color: 'text-info', dash: undefined },
-  { color: 'text-accent-text', dash: '6 4' },
+  { tone: 'info', dash: undefined },
+  { tone: 'accent', dash: '6 4' },
 ] as const;
+
+const styleOf = (series: Series, index: number) => {
+  const style = STYLES[index % STYLES.length]!;
+  return { color: TONES[series.tone ?? style.tone], dash: style.dash };
+};
 
 /** Points drawn one by one, so that sparse series do not look continuous. */
 const MARKED_POINTS = 30;
@@ -102,7 +119,7 @@ function Plot({ props, max, active }: { props: Props; max: number; active: numbe
         const points = item.values.map((value, position) =>
           value === null ? null : { x: x(times[position]!), y: 100 - (value / max) * 100 },
         );
-        const style = STYLES[index % STYLES.length]!;
+        const style = styleOf(item, index);
         const pointed = active === null ? null : points[active];
         return (
           <g key={item.name} className={style.color}>
@@ -140,7 +157,7 @@ function Legend({ series }: { series: readonly Series[] }) {
           <svg
             aria-hidden="true"
             viewBox="0 0 24 2"
-            className={cn('h-0.5 w-6', STYLES[index % STYLES.length]!.color)}
+            className={cn('h-0.5 w-6', styleOf(item, index).color)}
           >
             <line
               x1="0"
@@ -149,7 +166,7 @@ function Legend({ series }: { series: readonly Series[] }) {
               y2="1"
               stroke="currentColor"
               strokeWidth="2"
-              strokeDasharray={STYLES[index % STYLES.length]!.dash}
+              strokeDasharray={styleOf(item, index).dash}
             />
           </svg>
           {item.name}

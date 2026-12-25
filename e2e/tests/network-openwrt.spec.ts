@@ -29,7 +29,7 @@ test('reads a synthetic router over ubus, with a lease never counted as presence
     await page.getByRole('button', { name: 'Turn on collection' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Turn on collection' }).click();
 
-    await expect(page.getByText(/^1 connected on Wi-Fi\./u)).toBeVisible();
+    await expect(page.getByText('Wired devices are not visible to this source.')).toBeVisible();
     await page.getByRole('button', { name: 'Clients of Synthetic net (phy0-ap0) (1)' }).click();
     await expect(page.getByText(/5 GHz · -58 dBm · 192\.0\.2\.21/u)).toBeVisible();
 

@@ -1,5 +1,6 @@
 /** What a reading lets a screen say: the Wi-Fi tab and the overview go by the same rule. */
-import type { NetworkReading } from '@homora/contracts';
+import type { NetworkReading, WifiClient } from '@homora/contracts';
+import { WEAK_SIGNAL_DBM } from '@homora/shared';
 import { t } from '@/i18n';
 
 /** Gaps after which a count is a floor rather than a total. */
@@ -20,6 +21,29 @@ export const countsOf = (reading: NetworkReading) => ({
   counted: !has(reading, UNCOUNTED),
   atLeast: has(reading, PARTIAL),
 });
+
+/** At this or weaker a signal is no longer good; `WEAK_SIGNAL_DBM` is where it becomes weak. */
+export const FAIR_SIGNAL_DBM = -60;
+
+/** Listed clients by signal. One that states no dBm is in none of the bands, not in the good one. */
+export function signalBands(clients: readonly Pick<WifiClient, 'signalDbm'>[]) {
+  const bands = { good: 0, fair: 0, weak: 0, unmeasured: 0 };
+  for (const { signalDbm } of clients) {
+    if (signalDbm === null) bands.unmeasured += 1;
+    else if (signalDbm <= WEAK_SIGNAL_DBM) bands.weak += 1;
+    else if (signalDbm <= FAIR_SIGNAL_DBM) bands.fair += 1;
+    else bands.good += 1;
+  }
+  return { ...bands, measured: clients.length - bands.unmeasured };
+}
+
+/** The thresholds the signal figures go by, said once for the whole list. */
+export const signalThresholds = () =>
+  t('netwifi.thresholds', {
+    good: FAIR_SIGNAL_DBM,
+    fair: WEAK_SIGNAL_DBM + 1,
+    weak: WEAK_SIGNAL_DBM,
+  });
 
 /** Why a reading lists no access point. */
 export function noAccessPointText(reading: NetworkReading) {

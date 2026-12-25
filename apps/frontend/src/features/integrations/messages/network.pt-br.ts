@@ -17,6 +17,9 @@ export const ptBR: Record<keyof typeof en, string> = {
   'network.sourceStale': 'Leitura antiga: a última tentativa falhou.',
   'network.sourceFailed': 'Esta conexão não respondeu.',
   'network.sourceInvalid': 'Esta conexão respondeu em um formato inesperado.',
+  'network.alerts': 'Alertas não resolvidos',
+  'network.alerts.window': 'nas últimas {hours} h',
+  'network.alerts.unread': 'O controlador não os informou.',
   'network.connectionsFailed': 'Não foi possível listar as conexões.',
   'network.addConnection': 'Gerenciar integrações',
 };

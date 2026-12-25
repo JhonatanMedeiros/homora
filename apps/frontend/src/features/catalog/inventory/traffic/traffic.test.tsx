@@ -75,6 +75,8 @@ function serve(answers: Answers) {
 
 const show = (view = <TrafficView />) => render(<MemoryRouter>{view}</MemoryRouter>);
 const figure = (label: string) => screen.getByText(label).nextElementSibling!.textContent;
+const detail = (label: string) =>
+  screen.getByText(label).nextElementSibling!.nextElementSibling!.textContent;
 
 beforeEach(() => {
   setLocale('en');
@@ -92,12 +94,23 @@ it('reads the WAN interface first and keeps a gap apart from a measured zero', a
   expect(sent.find((call) => call.path === '/api/network-traffic')!.search).toContain(
     'device=eth1',
   );
-  expect(figure('Received in total')).toBe('7.5 MB');
-  expect(figure('Sent in total')).toBe('0 B');
-  expect(figure('Average sent')).toBe('0 Mbps');
-  // The missing minute breaks each line instead of joining across it.
-  expect(chart.querySelectorAll('polyline')).toHaveLength(0);
-  expect(screen.getByText(/not counted as zero/)).toBeTruthy();
+  expect(figure('Received in the period')).toBe('7.5 MB');
+  expect(detail('Received in the period')).toBe('0 B sent');
+  // Rounded down: two of three minutes are 66%, and the hole is counted and timed.
+  expect(figure('Part of the period measured')).toBe('66%');
+  expect(detail('Part of the period measured')).toBe(
+    '1 stretch without a measurement, 1 min in all.',
+  );
+  // The last minute measured moved nothing: a zero, with its time.
+  await waitFor(() => expect(figure('Received, last measured minute')).toBe('0 Mbps'));
+  expect(detail('Received, last measured minute')).toMatch(/^at /);
+  expect(screen.getByText('Highest 1 min average: 1 Mbps received, 0 Mbps sent.')).toBeTruthy();
+  expect(
+    screen.getByText(/Over the measured time, 0\.5 Mbps received and 0 Mbps sent/),
+  ).toBeTruthy();
+  // The missing minute is a shaded column with no bar in it.
+  expect(chart.querySelectorAll('rect.fill-muted')).toHaveLength(1);
+  expect(chart.querySelectorAll('rect.fill-accent-text')).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: 'Show the rates as a table' }));
   const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
   expect(rows.map((row) => within(row).getAllByRole('cell')[1]!.textContent)).toEqual([
@@ -107,6 +120,22 @@ it('reads the WAN interface first and keeps a gap apart from a measured zero', a
   ]);
 });
 
+it('does not say there was no gap when a shorter one left the period incomplete', async () => {
+  const points = history.points.map((value) => ({
+    ...value,
+    rxBytes: 0,
+    txBytes: 0,
+    coveredMs: minute / 2,
+  }));
+  serve({ sources: [source()], history: { ...history, points, coveredMs: 1.5 * minute } });
+  show();
+  await screen.findByRole('img', { name: /received and sent rate/i });
+  expect(figure('Part of the period measured')).toBe('50%');
+  expect(detail('Part of the period measured')).toBe(
+    'No 1 min step is wholly without a measurement.',
+  );
+});
+
 it('asks for the chosen period and says when nothing was measured', async () => {
   const sent = serve({
     sources: [source()],
@@ -114,6 +143,7 @@ it('asks for the chosen period and says when nothing was measured', async () => 
   });
   show();
   expect(await screen.findByText(/Nothing was measured in this period/)).toBeTruthy();
+  expect(screen.queryByText('Received in the period')).toBeNull();
   fireEvent.click(screen.getByRole('radio', { name: '7 d' }));
   await waitFor(() => expect(sent.some((call) => call.search.includes('period=7d'))).toBe(true));
 });
@@ -152,6 +182,37 @@ it('says when a reading failed, is old or added nothing', async () => {
   expect(screen.getByText(/the counter started over/)).toBeTruthy();
   expect(screen.getByText(/Out of date/)).toBeTruthy();
   expect(await screen.findByText('The traffic history could not be read.')).toBeTruthy();
+});
+
+it('keeps what goes between the figures and the recording while the sources are unread', async () => {
+  serve({});
+  show(
+    <TrafficView>
+      <p>Below the figures</p>
+    </TrafficView>,
+  );
+  expect(screen.getByText('Below the figures')).toBeTruthy();
+  expect(await screen.findByText('Traffic sources could not be read.')).toBeTruthy();
+});
+
+it('offers to stop and to erase a recorded source, and says it is on', async () => {
+  serve({ sources: [source()], history });
+  show();
+  expect(await screen.findByText('Recording is on.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Stop recording: Synthetic router' })).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: 'Erase traffic history: Synthetic router' }),
+  ).toBeTruthy();
+});
+
+it('says that nothing was measured in the last hour rather than showing an old rate', async () => {
+  serve({
+    sources: [source()],
+    history: { ...history, points: [{ ...history.points[1]! }] },
+  });
+  show();
+  await waitFor(() => expect(figure('Sent, last measured minute')).toBe('—'));
+  expect(detail('Sent, last measured minute')).toBe('Nothing measured in the last hour.');
 });
 
 it('explains what traffic needs when no source can report it', async () => {

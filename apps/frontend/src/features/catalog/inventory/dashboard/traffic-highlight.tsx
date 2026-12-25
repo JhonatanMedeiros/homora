@@ -1,22 +1,13 @@
 /** The last hour of the internet interface, when a source records one. */
 import { Link } from 'react-router';
-import {
-  networkTrafficRoutes,
-  type TrafficDevice,
-  type TrafficPoint,
-  type TrafficSource,
-} from '@homora/contracts';
+import { networkTrafficRoutes, type TrafficDevice, type TrafficSource } from '@homora/contracts';
 import { Card, CardContent, CardHeader, CardTitle } from '@homora/ui/card';
 import { TRAFFIC_LIMITS } from '@homora/shared';
 import { formatMbps } from '@/lib/data-units';
 import { useApiQuery } from '@/lib/server-state';
 import { formatTime, t } from '@/i18n';
 import { Loaded } from '../section';
-import { TrafficBars, type Minute } from './traffic-bars';
-import { isWan } from './use-internet-traffic';
-
-const rate = (bytes: number | null, point: TrafficPoint) =>
-  bytes === null || point.coveredMs <= 0 ? null : (bytes * 8_000) / point.coveredMs;
+import { barsOf, isWan, latestOf, TrafficBars } from '../traffic/index';
 
 export function TrafficHighlight({
   source,
@@ -58,21 +49,13 @@ export function TrafficHighlight({
           </p>
         ) : null}
         <Loaded query={history} failure={t('nettraffic.historyError')}>
-          {({ points, stepMs, to }) => {
-            // The minute under way has nothing yet, which is not a hole in the history.
-            const minutes: Minute[] = points
-              .filter((point) => point.coveredMs > 0 || point.at + stepMs <= to)
-              .map((point) => ({
-                at: point.at,
-                down: rate(point.rxBytes, point),
-                up: rate(point.txBytes, point),
-              }));
-            let latest: Minute | undefined;
-            for (const minute of minutes) if (minute.down !== null) latest = minute;
+          {(data) => {
+            const bars = barsOf(data);
+            const latest = latestOf(bars);
             if (!latest)
               return <p className="text-sm text-muted-foreground">{t('nettraffic.nothing')}</p>;
             // An old last value is named as such rather than shown as the traffic of now.
-            const old = to - latest.at > TRAFFIC_LIMITS.maxGapSeconds * 1000;
+            const old = data.to - latest.at > TRAFFIC_LIMITS.maxGapSeconds * 1000;
             return (
               <>
                 <p className="m-0 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono tabular-nums">
@@ -92,7 +75,16 @@ export function TrafficHighlight({
                     })}
                   </span>
                 </p>
-                <TrafficBars minutes={minutes} />
+                <TrafficBars
+                  bars={bars}
+                  formatAt={formatTime}
+                  label={t('netdash.chartLabel', {
+                    down: formatMbps(Math.max(0, ...bars.map((bar) => bar.down ?? 0))),
+                    up: formatMbps(Math.max(0, ...bars.map((bar) => bar.up ?? 0))),
+                    count: bars.filter((bar) => bar.down === null).length,
+                  })}
+                  tableLabel={t('netdash.table')}
+                />
               </>
             );
           }}

@@ -10,24 +10,37 @@ import { t } from '@/i18n';
 import { CollectionStatus, Consent, devicePath, sourcePollMs } from '../devices/index';
 import { Loaded, Section } from '../section';
 
-function Item({ consumer }: { consumer: Consumer }) {
+const moved = (consumer: Consumer) => consumer.downloadBytes + consumer.uploadBytes;
+
+/** The bar compares with the largest of the same source, which comes first. */
+function Item({ consumer, max }: { consumer: Consumer; max: number }) {
   const name = consumer.hostname ?? consumer.mac ?? t('netdev.unnamed');
+  const down = formatBytes(consumer.downloadBytes);
+  const up = formatBytes(consumer.uploadBytes);
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-      <span className="min-w-0 break-words">
-        {consumer.device ? (
-          <Link className="underline underline-offset-4" to={devicePath(consumer.device.uid)}>
-            {consumer.device.name}
-          </Link>
-        ) : (
-          name
-        )}
-      </span>
-      <span className="text-sm text-muted-foreground tabular-nums">
-        {t('netconsumers.amounts', {
-          down: formatBytes(consumer.downloadBytes),
-          up: formatBytes(consumer.uploadBytes),
-        })}
+    <li className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="min-w-0 break-words">
+          {consumer.device ? (
+            <Link className="underline underline-offset-4" to={devicePath(consumer.device.uid)}>
+              {consumer.device.name}
+            </Link>
+          ) : (
+            name
+          )}
+        </span>
+        <span className="font-mono text-xs tabular-nums">
+          <span aria-hidden="true">
+            ↓ {down} <span className="text-muted-foreground">↑ {up}</span>
+          </span>
+          <span className="sr-only">{t('netconsumers.amounts', { down, up })}</span>
+        </span>
+      </div>
+      <span aria-hidden="true" className="h-1.5 rounded-full bg-muted">
+        <span
+          className="block h-1.5 rounded-full bg-accent-text"
+          style={{ width: `${max === 0 ? 0 : (moved(consumer) / max) * 100}%` }}
+        />
       </span>
     </li>
   );
@@ -47,10 +60,14 @@ function Source({ source }: { source: ConsumerSource }) {
         <>
           <ol
             aria-label={t('netconsumers.list', { name: source.name })}
-            className="m-0 flex list-none flex-col divide-y p-0"
+            className="m-0 flex list-none flex-col gap-3 p-0 text-sm"
           >
             {source.items.map((consumer) => (
-              <Item key={consumer.id} consumer={consumer} />
+              <Item
+                key={consumer.id}
+                consumer={consumer}
+                max={Math.max(...source.items.map((item) => moved(item)))}
+              />
             ))}
           </ol>
           {source.clients > source.items.length ? (

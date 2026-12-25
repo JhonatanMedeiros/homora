@@ -133,10 +133,15 @@ Uma conexão OpenWrt também pode, com o mesmo consentimento. Ela informa as est
 concessões DHCP. Uma concessão sem estação fica como **Listado, sem presença confirmada**, e como o OpenWrt não diz quais
 aparelhos com cabo estão conectados, essa contagem é desconhecida, e não zero.
 
-**Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) agrupa por ponto de acesso os clientes Wi-Fi da última leitura, com a
-contagem por banda. Um cliente que não está nessa leitura não aparece, e o Homora não supõe se ele mudou de ponto, saiu
-ou se desconectou. Quando a leitura está incompleta, velha ou falhou, a tela informa: contagens que podem estar abaixo
-do real são marcadas com `≥`, e `—` significa que a fonte não deu uma resposta utilizável, o que não é zero.
+**Wi-Fi.** **Rede → Wi-Fi** (`/network/wifi`) mostra, para cada conexão com a coleta ligada, os clientes Wi-Fi, os
+pontos de acesso, os sinais fracos e, no Omada, os alertas não resolvidos do controlador nas últimas 24 horas. Cada ponto
+de acesso traz os clientes por banda e por sinal: **bom** acima de -60 dBm, **regular** de -60 a -69, **fraco** em
+-70 dBm ou pior. Um cliente cujo sinal a fonte informa só em porcentagem, ou não informa, não entra em nenhum dos três.
+Um ponto de acesso que não está conectado e não lista ninguém mostra `—`, e não zero. Abaixo ficam o que cada conexão
+informa sobre os equipamentos e o botão que liga ou desliga a coleta. Um cliente que não está na última leitura não
+aparece, e o Homora não supõe se ele mudou de ponto, saiu ou se desconectou. Quando a leitura está incompleta, velha ou
+falhou, a tela informa: contagens que podem estar abaixo do real são marcadas com `≥`, e `—` significa que a fonte não
+deu uma resposta utilizável, o que não é zero.
 
 Os campos dependem da versão do Controller e do que a credencial pode ver. Consulte a
 [referência do Omada em inglês](/integrations#tp-link-omada-controller) e a
@@ -165,13 +170,18 @@ Editar uma conexão **não** apaga o histórico de tráfego dela. Se você apont
 ou outro roteador assumir o mesmo endereço, os dois aparecem no mesmo gráfico e nos mesmos totais,
 sem nada marcando onde um termina. Use **Apagar histórico** se não quiser os dois juntos.
 
+- Acima do gráfico ficam as taxas do último minuto medido na última hora, com o horário, o que o
+  período recebeu e enviou e quanto do período foi medido, com o número e a duração dos trechos que
+  não foram. No gráfico, o recebido fica acima do eixo e o enviado abaixo, cada barra é a média de um
+  passo (de um minuto a 12 horas, conforme o período) e uma faixa sombreada não foi medida.
+  **Mostrar as taxas em tabela** traz os mesmos valores.
 - Escolha a interface e o período: 1 hora, 24 horas, 7, 30 ou 90 dias. A interface WAN vem
   selecionada: nela, recebido é download e enviado é upload. Interfaces que dividem um dispositivo,
   como `wan` e `wan6`, são uma entrada só, porque contam os mesmos bytes.
 - As taxas são médias em Mbps sobre o tempo de fato medido; os totais são em bytes. Não são um teste
   de velocidade.
 - Uma reinicialização, outro roteador respondendo no mesmo endereço, um contador que recomeçou, um
-  dispositivo trocado ou mais de dois minutos e meio entre leituras não soma nada. O gráfico mostra uma lacuna, que é desconhecido, e não zero.
+  dispositivo trocado ou mais de dois minutos e meio entre leituras não soma nada. Esse tempo é desconhecido, e não zero: a parte medida o deixa de fora, e um passo sem nenhuma medição fica sombreado no gráfico.
 - Uma fonte nunca é somada a outra.
 
 **Maiores consumidores** lista, por conexão, os clientes que mais trafegaram na última hora ou nas
@@ -180,10 +190,17 @@ o OpenWrt para as suas estações Wi-Fi, ou um Controller Omada 6.2 ou mais rece
 o tráfego dentro da sua rede, portanto não são o consumo de internet. São guardados por 24 horas.
 Desligar a coleta ou editar a conexão os remove, e um backup feito com `bun run backup` não os leva.
 
-**Testes de velocidade.** **Rede → Internet** lista o histórico guardado pelo seu Speedtest Tracker,
-com velocidade (Mbps) e latência (ms) em gráficos separados, de 7, 30 ou 90 dias ou tudo, até os
-10.000 testes mais recentes. O Homora o
-lê quando você abre a página e não o guarda. Um teste que falhou não mostra valores.
+**Internet.** **Rede → Internet** mostra um cartão para cada
+[referência de conectividade](services-and-monitoring.md#quando-o-proprio-homora-fica-offline), as externas primeiro, com
+o que ela responde agora e uma barra para cada meia hora das últimas 24. Uma barra cinza não teve verificação com
+resultado, o que não é uma resposta. As barras podem ser lidas com o ponteiro ou com as setas do teclado.
+
+**Testes de velocidade.** A mesma aba lê o histórico guardado pelo seu Speedtest Tracker, de 7, 30 ou 90 dias ou tudo,
+até os 10.000 testes mais recentes. Ela mostra download, upload e ping do último teste concluído, cada um com a mediana
+do período, quando o último teste rodou, velocidade (Mbps) e latência (ms) em gráficos separados e a lista dos testes. A
+mediana é calculada sobre todos os testes concluídos do período; acima de 200 testes o Homora não lê todos, não informa
+mediana e desenha só a página listada. O Homora lê o histórico quando você abre a página e não o guarda. Um teste que
+falhou não mostra valores.
 
 ## Eventos e incidentes
 

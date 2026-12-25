@@ -127,8 +127,8 @@ the screen says it may be out of date.
 
 An Omada connection adds client and equipment counts, an OpenWrt connection adds its interfaces and the bytes counted on
 each, and a Speedtest Tracker connection adds the
-last test result with the time it ran, and on **Internet** its history. Each source is read on its own, so one that fails does not
-hide the others. A speed test is not the traffic on your connection at this moment.
+last test result with the time it ran; the **Internet** tab shows its [history and medians](inventory.md#traffic). Each
+source is read on its own, so one that fails does not hide the others. A speed test is not the traffic on your connection at this moment.
 
 **Devices** lists the [network devices](inventory.md#network-devices) you register, with no integration needed.
 **Wi-Fi** shows [clients per access point](inventory.md#network-devices), with band and signal, for an Omada or OpenWrt connection

@@ -16,6 +16,9 @@ export const en = {
   'network.sourceStale': 'Old reading: the last attempt failed.',
   'network.sourceFailed': 'This connection did not answer.',
   'network.sourceInvalid': 'This connection answered in an unexpected format.',
+  'network.alerts': 'Unresolved alerts',
+  'network.alerts.window': 'in the last {hours} h',
+  'network.alerts.unread': 'The controller did not give them.',
   'network.connectionsFailed': 'Connections could not be listed.',
   'network.addConnection': 'Manage integrations',
 } as const;

@@ -10,8 +10,12 @@ import {
   TrafficView,
   WifiView,
 } from '@/features/catalog/inventory/index';
-import { NetworkSources, SpeedtestHistorySection } from '@/features/integrations/network/index';
-import { NetworkReferences } from '@/features/monitoring/network/index';
+import {
+  ControllerAlerts,
+  NetworkSources,
+  SpeedtestHistorySection,
+} from '@/features/integrations/network/index';
+import { ReferenceCards } from '@/features/monitoring/network/index';
 import { isNetworkSection, networkSections, type NetworkSection } from '@/features/shell/app-nav';
 import { t } from '@/i18n';
 import { NetworkOverview } from './network-overview';
@@ -22,26 +26,23 @@ function View({ section, deviceUid, onOpenMap }: ViewProps) {
   if (section === 'devices') return <DevicesView uid={deviceUid} />;
   if (section === 'traffic')
     return (
-      <>
-        <TrafficView />
+      <TrafficView>
         <TopConsumers />
-      </>
+      </TrafficView>
     );
   if (section === 'topology') return <TopologyView onOpenMap={onOpenMap} />;
   if (section === 'internet')
     return (
       <>
-        <NetworkReferences />
-        <NetworkSources kind="speed" />
+        <ReferenceCards />
         <SpeedtestHistorySection />
       </>
     );
   if (section === 'wifi')
     return (
-      <>
-        <NetworkSources kind="controller" />
-        <WifiView />
-      </>
+      <WifiView figure={(source) => <ControllerAlerts connectionId={source.connectionId} />}>
+        <NetworkSources kind="controller" dense />
+      </WifiView>
     );
   if (section === 'events') return <NetworkEventsView />;
   return <NetworkOverview />;

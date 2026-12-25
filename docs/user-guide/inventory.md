@@ -130,10 +130,14 @@ An OpenWrt connection can too, under the same consent. It reports the Wi-Fi stat
 leases. A lease with no station is kept as **Listed, not seen connected**, and since OpenWrt does not say which wired
 devices are connected, that count is unknown rather than zero.
 
-**Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) groups the Wi-Fi clients of the latest reading by access point, with
-the count per band. A client that is not in that reading is not shown, and Homora does not guess whether it moved, left
-or disconnected. When a reading is incomplete, old or failed, the screen says so: counts that may be low are marked
-with `≥`, and `—` means the source gave no usable answer, which is not zero.
+**Wi-Fi.** **Network → Wi-Fi** (`/network/wifi`) shows, for each connection with collection on, its Wi-Fi clients, access
+points, weak signals and, for Omada, the controller's unresolved alerts of the last 24 hours. Each access point has its
+clients per band and by signal: **good** above -60 dBm, **fair** from -60 to -69, **weak** at -70 dBm or weaker. A client
+whose signal the source states only as a percentage, or not at all, is in none of the three. An access point that is not
+connected and lists nobody shows `—`, not zero. What each connection reports about its equipment, and the switch that
+turns collection on or off, are below. A client that is not in the latest reading is not shown, and Homora does not guess
+whether it moved, left or disconnected. When a reading is incomplete, old or failed, the screen says so: counts that may
+be low are marked with `≥`, and `—` means the source gave no usable answer, which is not zero.
 
 The fields depend on the Controller version and on what the credential may see. See the
 [Omada reference](../integrations.md#tp-link-omada-controller) and the [OpenWrt reference](../integrations.md#openwrt),
@@ -162,13 +166,18 @@ Editing a connection does **not** erase its traffic history. If you point it at 
 another router takes the same address, both appear in the same chart and totals, with nothing marking
 where one ends. Use **Erase history** if you do not want them together.
 
+- Above the chart are the rates of the last minute measured in the past hour, with its time, what the
+  period received and sent, and how much of the period was measured, with the number and length of
+  the stretches that were not. In the chart, received is above the axis and sent below it, each bar is
+  the average of one step (one minute to 12 hours, by period), and a shaded column was not measured.
+  **Show the rates as a table** has the same values.
 - Choose the interface and the period: 1 hour, 24 hours, 7, 30 or 90 days. The WAN interface comes
   selected: there, received is download and sent is upload. Interfaces that share a device, such as
   `wan` and `wan6`, are one entry, because they count the same bytes.
 - Rates are averages in Mbps over the time actually measured; totals are in bytes. They are not a
   speed test.
 - A restart, another router answering at the same address, a counter that started over, a changed
-  device or more than two and a half minutes between readings adds nothing. The chart shows a gap, which is unknown, not zero.
+  device or more than two and a half minutes between readings adds nothing. That time is unknown, not zero: the measured share leaves it out, and a step with nothing measured is shaded in the chart.
 - One source is never added to another.
 
 **Top consumers** lists, per connection, the clients that moved the most data in the last hour or 24
@@ -178,10 +187,17 @@ traffic inside your network, so they are not internet usage. They are kept for 2
 collection off or editing the connection removes them, and a backup made with `bun run backup`
 does not carry them.
 
-**Speed tests.** **Network → Internet** lists the history kept by your Speedtest Tracker, with speed
-(Mbps) and latency (ms) charted apart, for 7, 30 or 90 days or all of it, up to the newest 10,000
-tests. Homora reads it when you
-open the page and does not store it. A test that failed shows no values.
+**Internet.** **Network → Internet** shows one card for each
+[connectivity reference](services-and-monitoring.md#when-homora-itself-is-offline), external ones first, with what it
+answers now and a bar for each half hour of the last 24. A grey bar had no check with a result, which is not an answer.
+The bars can be read with the pointer or the arrow keys.
+
+**Speed tests.** The same tab reads the history kept by your Speedtest Tracker, for 7, 30 or 90 days or all of it, up to
+the newest 10,000 tests. It shows download, upload and ping of the latest completed test, each with the median of the
+period, when the last test ran, speed (Mbps) and latency (ms) charted apart, and the list of tests. The median is taken
+over every completed test of the period; past 200 tests Homora does not read them all, gives no median and charts only
+the page listed. Homora reads the history when you open the page and does not store it. A test that failed shows no
+values.
 
 ## Events and incidents
 

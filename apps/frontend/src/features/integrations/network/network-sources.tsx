@@ -10,7 +10,7 @@ import { useCapableConnections } from './capable-connections';
 import { SourceReading } from './source-reading';
 
 /** One connection, read on its own so that a failure leaves the others on screen. */
-function Source({ connection }: { connection: Connection }) {
+function Source({ connection, dense }: { connection: Connection; dense: boolean }) {
   const { data, isError } = useApiQuery(
     integrations.data,
     { params: { id: connection.id } },
@@ -19,7 +19,9 @@ function Source({ connection }: { connection: Connection }) {
   return (
     <li className="flex min-w-0 flex-col gap-2 border-b pb-4 last:border-0 last:pb-0">
       <h3 className="font-medium break-words">{connection.name}</h3>
-      {data ? <SourceReading type={connection.type} reading={data} failed={isError} /> : null}
+      {data ? (
+        <SourceReading type={connection.type} reading={data} failed={isError} dense={dense} />
+      ) : null}
       {!data && isError && (
         <p role="alert" className="text-sm">
           {t('network.sourceFailed')}
@@ -34,7 +36,15 @@ function Source({ connection }: { connection: Connection }) {
   );
 }
 
-function SourceList({ connections, empty }: { connections: Connection[]; empty: string }) {
+function SourceList({
+  connections,
+  empty,
+  dense,
+}: {
+  connections: Connection[];
+  empty: string;
+  dense: boolean;
+}) {
   if (connections.length === 0)
     return (
       <div className="flex flex-col items-start gap-2">
@@ -47,7 +57,7 @@ function SourceList({ connections, empty }: { connections: Connection[]; empty: 
   return (
     <ul className="flex flex-col gap-4">
       {connections.map((connection) => (
-        <Source key={connection.id} connection={connection} />
+        <Source key={connection.id} connection={connection} dense={dense} />
       ))}
     </ul>
   );
@@ -69,7 +79,13 @@ const sections = {
 } as const;
 
 /** The connections whose integration declares what a section shows. */
-export function NetworkSources({ kind }: { kind: keyof typeof sections }) {
+export function NetworkSources({
+  kind,
+  dense = false,
+}: {
+  kind: keyof typeof sections;
+  dense?: boolean;
+}) {
   const section = sections[kind];
   const { connections, isError } = useCapableConnections(section.capability);
   return (
@@ -82,7 +98,9 @@ export function NetworkSources({ kind }: { kind: keyof typeof sections }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {isError && <p role="alert">{t('network.connectionsFailed')}</p>}
-        {connections ? <SourceList connections={connections} empty={t(section.empty)} /> : null}
+        {connections ? (
+          <SourceList connections={connections} empty={t(section.empty)} dense={dense} />
+        ) : null}
         {!connections && !isError && (
           <LoadingRegion label={t('common.loading')}>
             <Skeleton className="h-16 w-full" />

@@ -1,27 +1,42 @@
 import type { en } from './wifi.en';
 
 export const ptBR: Record<keyof typeof en, string> = {
-  'netwifi.title': 'Clientes por ponto de acesso',
   'netwifi.hint':
     'Lido de cada origem que você autorizar, cerca de uma vez por minuto. Um cliente ausente da última leitura não aparece, e nada é presumido sobre onde ele foi parar.',
   'netwifi.loadError': 'Não foi possível ler os clientes por ponto de acesso.',
   'netwifi.noSourceTitle': 'Nenhuma origem para esta visão',
   'netwifi.noSource':
-    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada ou OpenWrt informa. O resumo acima e o restante de Rede funcionam sem ela.',
+    'Nenhuma conexão daqui informa clientes por ponto de acesso. Uma conexão Omada ou OpenWrt informa. O restante de Rede funciona sem ela.',
   'netwifi.addConnection': 'Gerenciar integrações',
   'netwifi.off':
     'A coleta individual está desligada. Ligue-a para ver os clientes por ponto de acesso, com banda e sinal.',
   'netwifi.manage': 'Ajustes da coleta',
-  'netwifi.totals': '{connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
-  'netwifi.totals_one': '{connected} conectado, {wireless} no Wi-Fi, {wired} no cabo',
-  'netwifi.totalsAtLeast': 'Ao menos {connected} conectados, {wireless} no Wi-Fi, {wired} no cabo',
-  'netwifi.totalsAtLeast_one':
-    'Ao menos {connected} conectado, {wireless} no Wi-Fi, {wired} no cabo',
-  'netwifi.wifiOnly':
-    'Conectados no Wi-Fi: {wireless}. Esta origem não enxerga quais aparelhos com cabo estão conectados.',
-  'netwifi.wifiOnlyAtLeast':
-    'Conectados no Wi-Fi: ao menos {wireless}. Esta origem não enxerga quais aparelhos com cabo estão conectados.',
   'netwifi.noWifiData': 'Não foi possível ler o Wi-Fi desta origem, então nada é contado.',
+  'netwifi.stale': 'Leitura antiga: a última tentativa de leitura falhou.',
+  'netwifi.wiredUnseen': 'Esta origem não enxerga aparelhos no cabo.',
+  'netwifi.wiredTotal': '{wired} no cabo · {connected} no total',
+  'netwifi.uncounted': 'Não contado nesta leitura.',
+  'netwifi.pointsStat': 'Pontos de acesso',
+  'netwifi.pointsOf': '{connected} de {total}',
+  'netwifi.disconnected': '{count} desconectados',
+  'netwifi.disconnected_one': '{count} desconectado',
+  'netwifi.otherState': '{count} em outro estado',
+  'netwifi.allConnected': 'Todos conectados.',
+  'netwifi.weakStat': 'Com sinal fraco',
+  'netwifi.weakDetail': '{dbm} dBm ou pior',
+  'netwifi.noDbm': '{count} sem sinal em dBm',
+  'netwifi.signalUnreported': 'Sinal não informado em dBm.',
+  'netwifi.bands': 'Clientes por banda',
+  'netwifi.good': 'Bom',
+  'netwifi.fair': 'Regular',
+  'netwifi.weak': 'Fraco',
+  'netwifi.listed': '{listed} de {total} clientes listados',
+  'netwifi.notConnectedUnread': 'Sem leitura de clientes. Não conectado não significa zero.',
+  'netwifi.thresholds':
+    'Sinal: bom acima de {good} dBm, regular de {good} a {fair}, fraco em {weak} ou pior.',
+  'netwifi.collection': 'Coleta individual',
+  'netwifi.collectionOn': 'Ligada',
+  'netwifi.collectionOff': 'Desligada',
   'netwifi.accessPoints': 'Pontos de acesso de {name}',
   'netwifi.noAccessPoints': 'A origem não informou nenhum ponto de acesso.',
   'netwifi.accessPointsUnread':

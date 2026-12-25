@@ -1,11 +1,13 @@
-/** An access point: clients per band, and who they were in the last reading. */
+/** An access point: clients, their bands and signal, and who they were in the last reading. */
 import { Link } from 'react-router';
+import { Wifi } from 'lucide-react';
 import type { NetworkReading, WifiClient } from '@homora/contracts';
-import { Badge } from '@homora/ui/badge';
-import { Disclosure } from '@homora/ui/disclosure';
 import { DEVICE_BANDS } from '@homora/shared';
+import { Disclosure } from '@homora/ui/disclosure';
+import { cn } from '@homora/ui/lib/utils';
 import { t } from '@/i18n';
 import { bandName, devicePath, signalText } from '../devices/index';
+import { signalBands } from './reading-counts';
 
 type AccessPoint = NetworkReading['accessPoints'][number];
 
@@ -37,6 +39,91 @@ function Client({ client }: { client: WifiClient }) {
   );
 }
 
+const BAND_COLOR = {
+  '2.4': 'bg-info',
+  '5': 'bg-accent-text',
+  '6': 'bg-foreground/60',
+  unknown: 'bg-muted-foreground/40',
+} as const;
+
+type Count = (count: number) => string;
+
+function Bands({ clients, show }: { clients: AccessPoint['clients']; show: Count }) {
+  const bands = [...DEVICE_BANDS, ...(clients.unknown > 0 ? (['unknown'] as const) : [])];
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div aria-hidden="true" className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted">
+        {bands.map((band) =>
+          clients[band] > 0 ? (
+            <span key={band} className={BAND_COLOR[band]} style={{ flexGrow: clients[band] }} />
+          ) : null,
+        )}
+      </div>
+      <ul
+        aria-label={t('netwifi.bands')}
+        className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-xs"
+      >
+        {bands.map((band) => (
+          <li key={band} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={cn('size-2.5 rounded-xs', BAND_COLOR[band])} />
+            {band === 'unknown' ? t('netwifi.unknownBand') : bandName(band)}
+            <span className="font-mono tabular-nums">{show(clients[band])}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Signal({
+  clients,
+  total,
+  atLeast,
+}: {
+  clients: readonly WifiClient[];
+  total: number;
+  atLeast: boolean;
+}) {
+  const bands = signalBands(clients);
+  if (bands.measured === 0)
+    return <p className="text-sm text-muted-foreground">{t('netwifi.signalUnreported')}</p>;
+  // Clients the reading counted and did not list may be in any band.
+  const show: Count = (count) =>
+    atLeast || clients.length < total ? t('netwifi.atLeast', { count }) : String(count);
+  const figures = [
+    ['netwifi.good', bands.good],
+    ['netwifi.fair', bands.fair],
+    ['netwifi.weak', bands.weak],
+  ] as const;
+  return (
+    <div className="flex flex-col gap-1">
+      <dl className="m-0 grid grid-cols-3 gap-2">
+        {figures.map(([label, count]) => (
+          <div key={label} className="min-w-0">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {label === 'netwifi.weak' && count > 0 ? (
+                <span aria-hidden="true" className="size-2 rounded-full bg-warning" />
+              ) : null}
+              {t(label)}
+            </dt>
+            <dd className="m-0 font-mono tabular-nums">{show(count)}</dd>
+          </div>
+        ))}
+      </dl>
+      {bands.unmeasured > 0 || clients.length < total ? (
+        <p className="text-xs text-muted-foreground">
+          {[
+            bands.unmeasured > 0 ? t('netwifi.noDbm', { count: bands.unmeasured }) : '',
+            clients.length < total ? t('netwifi.listed', { listed: clients.length, total }) : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 type Props = {
   point: AccessPoint;
   clients: readonly WifiClient[];
@@ -47,33 +134,38 @@ type Props = {
 
 export function AccessPointCard({ point, clients, counted, atLeast }: Props) {
   const total = Object.values(point.clients).reduce((sum, count) => sum + count, 0);
-  const show = (count: number) => {
-    if (!counted) return '—';
-    return atLeast ? t('netwifi.atLeast', { count }) : String(count);
-  };
-  const figures = [
-    [t('netwifi.wifiClients'), total],
-    ...DEVICE_BANDS.map((band) => [bandName(band), point.clients[band]] as const),
-    ...(point.clients.unknown > 0
-      ? [[t('netwifi.unknownBand'), point.clients.unknown] as const]
-      : []),
-  ] as const;
+  // Off the network with nothing listed, there was nobody to ask: that is not a zero.
+  const unread = point.state !== 'connected' && total === 0;
+  const show: Count = (count) => (atLeast ? t('netwifi.atLeast', { count }) : String(count));
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-lg border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="min-w-0 font-medium break-words">{point.name}</h3>
-        <Badge variant={point.state === 'connected' ? 'secondary' : 'outline'}>
-          {t(`netwifi.state.${point.state}`)}
-        </Badge>
-      </div>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {figures.map(([label, count]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="font-mono text-lg break-words tabular-nums">{show(count)}</dd>
+    <li className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted"
+          >
+            <Wifi className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="m-0 font-medium break-words">{point.name}</h3>
+            <p className="m-0 text-xs text-muted-foreground">{t(`netwifi.state.${point.state}`)}</p>
           </div>
-        ))}
-      </dl>
+        </div>
+        <p className="m-0 shrink-0 text-right">
+          <span className="block font-mono text-2xl font-semibold tabular-nums">
+            {counted && !unread ? show(total) : '—'}
+          </span>
+          <span className="block text-xs text-muted-foreground">{t('netwifi.wifiClients')}</span>
+        </p>
+      </div>
+      {unread ? (
+        <p className="rounded-lg border border-dashed p-2 text-xs text-muted-foreground">
+          {t('netwifi.notConnectedUnread')}
+        </p>
+      ) : null}
+      {counted && !unread ? <Bands clients={point.clients} show={show} /> : null}
+      {counted && total > 0 ? <Signal clients={clients} total={total} atLeast={atLeast} /> : null}
       {clients.length > 0 ? (
         <Disclosure label={t('netwifi.show', { name: point.name, count: clients.length })}>
           <ul className="flex flex-col divide-y">

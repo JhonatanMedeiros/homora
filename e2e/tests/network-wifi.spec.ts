@@ -32,7 +32,7 @@ test('collects from a synthetic controller only after consent, per access point'
     await page.getByRole('button', { name: 'Turn on collection' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Turn on collection' }).click();
 
-    await expect(page.getByText('3 connected, 2 on Wi-Fi, 1 wired')).toBeVisible();
+    await expect(page.getByText('1 wired · 3 in all')).toBeVisible();
     const points = page.getByRole('list', { name: 'Access points of Synthetic controller' });
     await expect(points.getByRole('heading', { name: 'Synthetic AP shed' })).toBeVisible();
     await page.getByRole('button', { name: 'Clients of Synthetic AP hall (2)' }).click();
