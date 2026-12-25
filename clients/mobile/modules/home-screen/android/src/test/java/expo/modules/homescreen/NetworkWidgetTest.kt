@@ -70,10 +70,29 @@ class NetworkWidgetTest {
         assertEquals(NetworkSummary(null), read("null"))
         assertEquals(
             listOf(NetworkEntry(NetworkKind.EXTERNAL, NetworkState.UNKNOWN, 1, 1)),
-            read(
-                """[{"kind":"external","state":"superb","total":1,"answering":1},{"kind":"orbital"}]""",
-            )?.links,
+            read("""[{"kind":"external","state":"superb","total":1,"answering":1}]""")?.links,
         )
+    }
+
+    /** Part of a list would read as the whole summary. */
+    @Test
+    fun asksForAnUpdateRatherThanShowPartOfASummary() {
+        val good = """{"kind":"external","state":"ok","total":1,"answering":1}"""
+        for (bad in listOf(
+            """{"kind":"orbital"}""",
+            """{"kind":"local","state":"ok"}""",
+            """{"kind":"local","state":"ok","total":1.9,"answering":1}""",
+            """{"kind":"local","state":"ok","total":"1","answering":1}""",
+            """{"kind":"local","state":"ok","total":1,"answering":2}""",
+            """{"kind":"local","state":"ok","total":-1,"answering":-1}""",
+            good,
+            "7",
+        )) {
+            val stored = """{"pairing":"a","services":[],"receivedAt":$NOW,"network":[$good,$bad]}"""
+            val read = parseSnapshot(stored)
+            assertEquals(bad, NetworkSummary(null), read?.network)
+            assertEquals(bad, Notice.NETWORK_UNSUPPORTED, show(read).notice)
+        }
     }
 
     @Test

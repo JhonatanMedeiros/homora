@@ -27,3 +27,12 @@ export function networkState(link: DeviceNetworkLink, cached: boolean) {
     return { tone: 'unknown', word: 'networkOldCheck' } as const;
   return STATES[link.state];
 }
+
+/** What is written under the state. A count reads as now, so a saved answer keeps only what is dated. */
+export function networkFacts(link: DeviceNetworkLink, cached: boolean) {
+  return {
+    count: cached ? null : { answering: link.answering, total: link.total },
+    checkedAt: link.checkedAt,
+    downSince: cached ? null : link.downSince,
+  };
+}

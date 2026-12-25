@@ -6,7 +6,11 @@
 export const DEVICE_NETWORK_KINDS = ['external', 'local'] as const;
 export type DeviceNetworkKind = (typeof DEVICE_NETWORK_KINDS)[number];
 
-/** `attention`: some references fail or answer slowly. `down`: every one of them fails. */
+/**
+ * `ok`: every reference outside maintenance just answered well. `attention`: some fail or answer
+ * slowly. `down`: every one of them fails. `unknown`: none is known to fail, but some have no
+ * current answer.
+ */
 export const DEVICE_NETWORK_STATES = ['ok', 'attention', 'down', 'maintenance', 'unknown'] as const;
 export type DeviceNetworkState = (typeof DEVICE_NETWORK_STATES)[number];
 

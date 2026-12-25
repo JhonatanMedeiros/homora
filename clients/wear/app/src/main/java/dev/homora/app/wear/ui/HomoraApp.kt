@@ -28,12 +28,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val POLL_MS = 30_000L
-private const val LIST = 0
-/** Service ids are positive. */
-private const val NETWORK = -1
 
 @Composable
-fun HomoraApp(opened: Int? = null, openNetwork: Boolean = false, networkRequests: Int = 0) {
+fun HomoraApp(opened: Int? = null, openNetwork: Boolean = false, tap: TileTap? = null) {
     val context = LocalContext.current
     val repository = remember { Repository(context) }
     // Changes whenever the connection changes, so that everything is read again.
@@ -54,13 +51,13 @@ fun HomoraApp(opened: Int? = null, openNetwork: Boolean = false, networkRequests
         snapshot = repository.snapshot()
         chosen = repository.favorites()
         hiddenByPhone = repository.hiddenByPhone()
-        shown = LIST
+        shown = screenAfterChange(shown, connected)
         version++
         updateSurfaces(context)
     }
 
-    LaunchedEffect(networkRequests) {
-        if (networkRequests > 0) shown = NETWORK
+    LaunchedEffect(tap) {
+        tap?.let { shown = it.screen }
     }
 
     // Polls only while the app is on screen.

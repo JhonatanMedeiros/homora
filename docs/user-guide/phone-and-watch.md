@@ -6,8 +6,8 @@ are not in any store: you install their APK files yourself.
 
 | App                        | Shows                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------- |
-| Phone (Android)            | Service cards that open each service, four home screen widgets and shortcuts |
-| Watch (Wear OS 3 or newer) | Service list, a tile and four watch face complications                       |
+| Phone (Android)            | Service cards that open each service, five home screen widgets and shortcuts |
+| Watch (Wear OS 3 or newer) | Service list, two tiles and four watch face complications                    |
 
 ## Before you start
 
@@ -186,24 +186,24 @@ change one there, the favorites are the services pinned in the web. Swipe right 
 If you mark probes as [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline), the phone, a widget and a watch tile show
 whether they answer, added up as **External** (a public address) and **Local** (an address of your network):
 
-| State         | Meaning                                              |
-| ------------- | ---------------------------------------------------- |
-| Answering     | The references answer                                |
-| Attention     | Some fail or answer slowly                           |
-| Not answering | Every reference of that kind fails                   |
-| Maintenance   | They are all in a maintenance window                 |
-| Unknown       | No current answer; **Old check** when one is overdue |
+| State         | Meaning                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| Answering     | Every reference not in maintenance answers                                               |
+| Attention     | Some fail or answer slowly                                                               |
+| Not answering | Every reference of that kind fails                                                       |
+| Maintenance   | They are all in a maintenance window                                                     |
+| Unknown       | A current answer is missing and none is known to fail; **Old check** when one is overdue |
 
 The device receives how many references there are, how many answer and when they were checked: no probe name, address,
 IP or MAC, and nothing of the inventory or of network clients. There is therefore nothing for discreet mode to hide.
 One failing reference does not prove your provider is down.
 
 - **Phone:** **Home** shows the summary once a reference is marked; touch it for the detail, with the time of the last
-  check and since when a kind has not answered. A saved answer is shown as **Old data**.
+  check and since when a kind has not answered. A saved answer is shown as **Old data**, without how many answer.
 - **Widget:** add **Homora network**. It opens the detail, shows no state once its data is more than an hour old or the
   server cannot be reached, and has nothing to configure.
 - **Watch:** add the **Homora network** tile. It shows no state with data older than 20 minutes or after a failed read.
-  Touch it, or **Network** in the watch app, for the detail.
+  Touch it, or **Network** in the watch app, for the detail, which also leaves the count out of a saved answer.
 
 A server without this summary leaves the phone's **Home** as before; the widget, the tile and the detail ask you to
 update the server. Apps from before the summary keep working with a newer server and ignore it.

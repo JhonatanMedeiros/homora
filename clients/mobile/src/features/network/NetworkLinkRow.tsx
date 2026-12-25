@@ -4,18 +4,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatTime, t } from '../../i18n/i18n';
 import { StatusPill } from '../../ui/StatusPill';
 import { useStyles } from '../../ui/theme';
-import { NETWORK_KIND_LABELS, networkState } from './summary';
+import { NETWORK_KIND_LABELS, networkFacts, networkState } from './summary';
 
-/** One kind of reference: its state, how many answer and when they were checked. */
+/** One kind of reference: its state, how many answer while current and when they were checked. */
 export function NetworkLinkRow({ link, cached }: { link: DeviceNetworkLink; cached: boolean }) {
   const styles = useStyles(makeStyles);
   const { tone, word } = networkState(link, cached);
+  const { count, checkedAt, downSince } = networkFacts(link, cached);
   const lines = [
-    t('networkAnswering', { answering: link.answering, total: link.total }),
-    link.checkedAt
-      ? t('networkChecked', { time: formatTime(link.checkedAt) })
-      : t('networkNeverChecked'),
-    !cached && link.downSince ? t('networkDownSince', { time: formatTime(link.downSince) }) : null,
+    count ? t('networkAnswering', count) : null,
+    checkedAt ? t('networkChecked', { time: formatTime(checkedAt) }) : t('networkNeverChecked'),
+    downSince ? t('networkDownSince', { time: formatTime(downSince) }) : null,
   ];
   return (
     <View style={styles.row}>

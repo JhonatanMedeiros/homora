@@ -301,6 +301,7 @@ describe('network summary', () => {
       { links: [{ ...networkLink(), total: -1 }] },
       { links: [{ ...networkLink(), checkedAt: 'soon' }] },
       { links: [networkLink(), networkLink(), networkLink()] },
+      { links: [networkLink(), networkLink()] },
     ]) {
       const status = readWithNetwork(network);
       expect(status?.services).toHaveLength(current().services.length);

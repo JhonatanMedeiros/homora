@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.homora.app.wear.data.Repository
 
@@ -13,12 +13,12 @@ import dev.homora.app.wear.data.Repository
 const val EXTRA_SERVICE = "dev.homora.app.wear.SERVICE"
 const val EXTRA_PAIRING = "dev.homora.app.wear.PAIRING"
 
-/** The network tile opens the app on the network summary. */
+/** Set by both tiles: true opens the app on the network summary, false on the list. */
 const val EXTRA_NETWORK = "dev.homora.app.wear.NETWORK"
 
 class MainActivity : ComponentActivity() {
-    /** Counts the taps on the network tile that reached an app already open. */
-    private var networkRequests by mutableIntStateOf(0)
+    /** The last tap on a tile that reached this activity; not saved, so it is followed once. */
+    private var tap by mutableStateOf<TileTap?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,11 +26,12 @@ class MainActivity : ComponentActivity() {
             it > 0 && intent.getStringExtra(EXTRA_PAIRING) == Repository(this).pairing()
         }
         val network = intent.getBooleanExtra(EXTRA_NETWORK, false)
-        setContent { HomoraApp(service, network, networkRequests) }
+        setContent { HomoraApp(service, network, tap) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_NETWORK, false)) networkRequests++
+        val network = intent.getBooleanExtra(EXTRA_NETWORK, false).takeIf { intent.hasExtra(EXTRA_NETWORK) }
+        tappedScreen(network)?.let { tap = TileTap(it, (tap?.order ?: 0) + 1) }
     }
 }

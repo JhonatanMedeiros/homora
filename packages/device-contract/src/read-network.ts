@@ -47,7 +47,7 @@ export function readNetwork(value: unknown): DeviceNetwork | undefined {
   const links: DeviceNetworkLink[] = [];
   for (const entry of value.links) {
     const link = readLink(entry);
-    if (!link) return undefined;
+    if (!link || links.some((other) => other.kind === link.kind)) return undefined;
     links.push(link);
   }
   return { links };

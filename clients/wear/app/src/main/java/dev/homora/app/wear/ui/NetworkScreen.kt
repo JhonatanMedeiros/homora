@@ -1,5 +1,6 @@
 package dev.homora.app.wear.ui
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +25,7 @@ import dev.homora.app.wear.R
 import dev.homora.app.wear.data.NetworkLink
 import dev.homora.app.wear.data.NetworkState
 import dev.homora.app.wear.data.Snapshot
+import dev.homora.app.wear.data.facts
 import dev.homora.app.wear.kindString
 import dev.homora.app.wear.stateString
 import java.time.Instant
@@ -46,7 +49,7 @@ fun NetworkScreen(snapshot: Snapshot) {
                 links.isEmpty() -> item { Note(stringResource(R.string.network_unset)) }
                 else -> {
                     links.forEach { link -> item { LinkCard(link, cached) } }
-                    item { Note(stringResource(R.string.updated, time(snapshot.receivedAt))) }
+                    item { Note(stringResource(R.string.updated, moment(snapshot.receivedAt))) }
                     item { Note(stringResource(R.string.network_hint)) }
                 }
             }
@@ -85,15 +88,25 @@ private fun LinkCard(link: NetworkLink, cached: Boolean) {
             color = link.color(cached),
             style = MaterialTheme.typography.labelMedium,
         )
-        Detail(stringResource(R.string.network_answering, link.answering, link.total))
-        val checked = millis(link.checkedAt)
+        val facts = link.facts(cached)
+        facts.count?.let { (answering, total) ->
+            Detail(stringResource(R.string.network_answering, answering, total))
+        }
+        val checked = millis(facts.checkedAt)
         Detail(
             if (checked == null) stringResource(R.string.network_never)
-            else stringResource(R.string.network_checked, time(checked)),
+            else stringResource(R.string.network_checked, moment(checked)),
         )
-        val since = millis(link.downSince)
-        if (!cached && since != null) Detail(stringResource(R.string.network_down_since, time(since)))
+        val since = millis(facts.downSince)
+        if (since != null) Detail(stringResource(R.string.network_down_since, moment(since)))
     }
+}
+
+/** With the date once it is not from today: a saved answer may be from any day. */
+@Composable
+private fun moment(millis: Long): String {
+    val date = if (DateUtils.isToday(millis)) 0 else DateUtils.FORMAT_SHOW_DATE
+    return DateUtils.formatDateTime(LocalContext.current, millis, DateUtils.FORMAT_SHOW_TIME or date)
 }
 
 @Composable

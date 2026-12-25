@@ -4,10 +4,10 @@ O Homora tem dois apps Android pequenos para acompanhar serviços. O relógio e 
 são somente leitura; o celular também pode revisar propostas compatíveis quando recebe uma
 credencial separada. Eles não estão em nenhuma loja: você mesmo instala os arquivos APK.
 
-| App                              | Mostra                                                   |
-| -------------------------------- | -------------------------------------------------------- |
-| Celular (Android)                | Cards que abrem cada serviço, quatro widgets e atalhos   |
-| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, um bloco (tile) e quatro complicações |
+| App                              | Mostra                                                       |
+| -------------------------------- | ------------------------------------------------------------ |
+| Celular (Android)                | Cards que abrem cada serviço, cinco widgets e atalhos        |
+| Relógio (Wear OS 3 ou mais novo) | Lista de serviços, dois blocos (tiles) e quatro complicações |
 
 ## Antes de começar
 
@@ -189,24 +189,24 @@ Se você marcar sondas como [referências de conectividade](services-and-monitor
 do relógio mostram se elas respondem, somadas em **Externa** (um endereço público) e **Local** (um endereço da sua
 rede):
 
-| Estado       | Significado                                                    |
-| ------------ | -------------------------------------------------------------- |
-| Respondendo  | As referências respondem                                       |
-| Atenção      | Algumas falham ou respondem devagar                            |
-| Sem resposta | Todas as referências daquele tipo falham                       |
-| Manutenção   | Todas estão em uma janela de manutenção                        |
-| Desconhecido | Sem resposta atual; **Checagem antiga** quando há uma atrasada |
+| Estado       | Significado                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Respondendo  | Toda referência fora de manutenção responde                                                      |
+| Atenção      | Algumas falham ou respondem devagar                                                              |
+| Sem resposta | Todas as referências daquele tipo falham                                                         |
+| Manutenção   | Todas estão em uma janela de manutenção                                                          |
+| Desconhecido | Falta uma resposta atual e nenhuma falha é conhecida; **Checagem antiga** quando há uma atrasada |
 
 O aparelho recebe quantas referências existem, quantas respondem e quando foram verificadas: nenhum nome de sonda,
 endereço, IP ou MAC, e nada do inventário nem de clientes da rede. Por isso não há nada para o modo discreto esconder.
 Uma referência sem resposta não prova que a operadora caiu.
 
 - **Celular:** **Início** mostra o resumo quando há uma referência marcada; toque nele para o detalhe, com o horário da
-  última verificação e desde quando um tipo está sem resposta. Uma resposta salva aparece como **Dados antigos**.
+  última verificação e desde quando um tipo está sem resposta. Uma resposta salva aparece como **Dados antigos**, sem dizer quantas respondem.
 - **Widget:** adicione **Rede do Homora**. Ele abre o detalhe, não mostra estado quando os dados têm mais de uma hora ou
   o servidor não pode ser acessado e não tem o que configurar.
 - **Relógio:** adicione o bloco **Rede do Homora**. Ele não mostra estado com dados de mais de 20 minutos ou depois de
-  uma leitura com falha. Toque nele, ou em **Rede** no app do relógio, para o detalhe.
+  uma leitura com falha. Toque nele, ou em **Rede** no app do relógio, para o detalhe, que também não mostra a contagem de uma resposta salva.
 
 Um servidor sem esse resumo deixa o **Início** do celular como antes; o widget, o bloco e o detalhe pedem para
 atualizar o servidor. Apps anteriores ao resumo continuam funcionando com um servidor novo e o ignoram.

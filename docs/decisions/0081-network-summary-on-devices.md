@@ -21,8 +21,9 @@ carried around and shown on surfaces anyone nearby can read, and
   `GET /api/device/status` are additions to version 1 of the contract. No new route or permission:
   every device token receives it. An older app ignores it. The field is absent on an older server and
   has no links when no reference was marked, so an app can tell the two apart.
-- **Only current answers are evidence.** A kind is `down` only when every reference of it fails now;
-  an old, held or missing answer is never healthy. The apps show no state once their own answer is
+- **Only current answers are evidence.** A kind is `down` only when every reference of it fails now,
+  and `ok` only when every one outside maintenance answered well now; an old, held or missing answer
+  is never healthy. The apps show no state once their own answer is
   old or the latest read failed, as they already do for numbers.
 - **Surfaces.** A card and a detail screen on the phone, a new home-screen widget and a new watch
   tile. Both are opt-in, so widgets and tiles already placed do not change.

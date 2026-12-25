@@ -1,12 +1,14 @@
 package dev.homora.app.wear
 
 import dev.homora.app.wear.data.Failure
+import dev.homora.app.wear.data.NetworkFacts
 import dev.homora.app.wear.data.NetworkGlance
 import dev.homora.app.wear.data.NetworkKind
 import dev.homora.app.wear.data.NetworkLink
 import dev.homora.app.wear.data.NetworkState
 import dev.homora.app.wear.data.Snapshot
 import dev.homora.app.wear.data.Status
+import dev.homora.app.wear.data.facts
 import dev.homora.app.wear.data.networkGlance
 import dev.homora.app.wear.data.parseStatus
 import dev.homora.app.wear.data.readNetwork
@@ -43,12 +45,36 @@ class NetworkTest {
         fun read(links: String) = readNetwork(JSONObject("""{"network":{"links":$links}}"""))
         assertEquals(
             NetworkState.UNKNOWN,
-            read("""[{"kind":"local","state":"superb","total":1,"answering":1}]""")!!.single().state,
+            read("""[{"kind":"local","state":"superb","total":1,"answering":1,"checkedAt":null,"downSince":null}]""")!!.single().state,
         )
         assertEquals(emptyList<NetworkLink>(), read("[]"))
-        assertNull(read("""[{"kind":"orbital","state":"ok","total":1,"answering":1}]"""))
-        assertNull(read("""[{"kind":"local","state":"ok","total":1,"answering":2}]"""))
+        assertNull(read("""[{"kind":"orbital","state":"ok","total":1,"answering":1,"checkedAt":null,"downSince":null}]"""))
+        assertNull(read("""[{"kind":"local","state":"ok","total":1,"answering":2,"checkedAt":null,"downSince":null}]"""))
         assertNull(readNetwork(JSONObject("{}")))
+    }
+
+    @Test
+    fun dropsWhatTheContractDrops() {
+        fun read(vararg links: String) =
+            readNetwork(JSONObject("""{"network":{"links":[${links.joinToString(",")}]}}"""))
+        val fields = mapOf(
+            "kind" to "\"external\"", "state" to "\"ok\"", "total" to "1", "answering" to "1",
+            "checkedAt" to "\"2026-01-01T00:00:00.000Z\"", "downSince" to "null", "stale" to "false",
+        )
+        fun link(name: String? = null, value: String? = null) = fields.toMutableMap().apply {
+            if (name != null) if (value == null) remove(name) else put(name, value)
+        }.entries.joinToString(",", "{", "}") { "\"${it.key}\":${it.value}" }
+
+        assertEquals(1, read(link())!!.size)
+        assertEquals(1, read(link("total", "1.0"))!!.size)
+        for ((name, value) in listOf(
+            "total" to "1.9", "total" to "\"1\"", "answering" to "1.2", "answering" to "\"1\"",
+            "checkedAt" to "\"soon\"", "checkedAt" to "5", "checkedAt" to "\"\"", "checkedAt" to null,
+            "downSince" to "\"soon\"", "downSince" to null,
+        ))
+            assertNull("$name=$value", read(link(name, value)))
+        assertNull(read(link(), link()))
+        assertEquals(false, read(link("stale", "\"true\""))!!.single().stale)
     }
 
     @Test
@@ -72,6 +98,16 @@ class NetworkTest {
             NetworkGlance.NoData(null, Failure.UNAUTHORIZED),
             glance(Snapshot(null, 0, Failure.UNAUTHORIZED)),
         )
+    }
+
+    @Test
+    fun statesNoCountInThePresentOnceTheAnswerIsSaved() {
+        val link = NetworkLink(
+            NetworkKind.LOCAL, NetworkState.DOWN, total = 2, answering = 0,
+            checkedAt = "2026-01-01T00:00:00Z", downSince = "2026-01-01T00:00:00Z",
+        )
+        assertEquals(NetworkFacts(0 to 2, link.checkedAt, link.downSince), link.facts(cached = false))
+        assertEquals(NetworkFacts(null, link.checkedAt, null), link.facts(cached = true))
     }
 
     @Test

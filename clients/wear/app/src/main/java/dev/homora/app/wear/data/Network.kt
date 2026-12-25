@@ -1,5 +1,6 @@
 package dev.homora.app.wear.data
 
+import java.time.Instant
 import org.json.JSONObject
 
 /** The network summary of `GET /api/device/status`: counts only, with no name or address. */
@@ -25,15 +26,16 @@ data class NetworkLink(
 fun readNetwork(root: JSONObject): List<NetworkLink>? {
     val values = root.optJSONObject("network")?.optJSONArray("links") ?: return null
     if (values.length() > NetworkKind.entries.size) return null
-    return (0 until values.length()).map { readLink(values.optJSONObject(it)) ?: return null }
+    val links = (0 until values.length()).map { readLink(values.optJSONObject(it)) ?: return null }
+    return links.takeIf { it.distinctBy(NetworkLink::kind).size == it.size }
 }
 
 private fun readLink(item: JSONObject?): NetworkLink? {
     if (item == null) return null
     val kind = NetworkKind.entries.firstOrNull { it.name.lowercase() == item.optString("kind") } ?: return null
-    val total = item.optInt("total", -1)
-    val answering = item.optInt("answering", -1)
-    if (total < 0 || answering < 0 || answering > total) return null
+    val total = item.count("total") ?: return null
+    val answering = item.count("answering") ?: return null
+    if (answering > total || !item.hasTime("checkedAt") || !item.hasTime("downSince")) return null
     return NetworkLink(
         kind = kind,
         // Whatever cannot be read is unknown, never healthy.
@@ -43,11 +45,34 @@ private fun readLink(item: JSONObject?): NetworkLink? {
         answering = answering,
         checkedAt = item.time("checkedAt"),
         downSince = item.time("downSince"),
-        stale = item.optBoolean("stale"),
+        stale = item.opt("stale") == true,
     )
 }
 
-private fun JSONObject.time(key: String) = if (isNull(key)) null else optString(key).ifEmpty { null }
+/** A whole number written as one, unlike `optInt`, which cuts 1.9 and reads text. */
+private fun JSONObject.count(key: String): Int? = (opt(key) as? Number)?.toDouble()
+    ?.takeIf { it >= 0 && it <= Int.MAX_VALUE && it % 1 == 0.0 }
+    ?.toInt()
+
+/** Present, and either null or a moment the screen can show. */
+private fun JSONObject.hasTime(key: String): Boolean {
+    if (!has(key)) return false
+    if (isNull(key)) return true
+    val text = opt(key) as? String ?: return false
+    return runCatching { Instant.parse(text) }.isSuccess
+}
+
+private fun JSONObject.time(key: String) = if (isNull(key)) null else getString(key)
+
+/** What the detail writes under the state. */
+data class NetworkFacts(val count: Pair<Int, Int>?, val checkedAt: String?, val downSince: String?)
+
+/** A count reads as now, so a saved answer keeps only what is dated. */
+fun NetworkLink.facts(cached: Boolean) = NetworkFacts(
+    (answering to total).takeUnless { cached },
+    checkedAt,
+    downSince.takeUnless { cached },
+)
 
 private val SEVERITY = listOf(
     NetworkState.DOWN,

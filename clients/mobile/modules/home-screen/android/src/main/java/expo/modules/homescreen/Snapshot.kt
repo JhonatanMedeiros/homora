@@ -77,21 +77,36 @@ fun readGroups(array: JSONArray): List<GroupEntry> =
 
 fun readFailure(value: String?): Failure? = enumOf<Failure>(value)
 
-private fun readNetworkEntry(item: JSONObject): NetworkEntry? = enumOf<NetworkKind>(item.optString("kind"))
-    ?.let { kind ->
-        NetworkEntry(
-            kind = kind,
-            state = enumOf<NetworkState>(item.optString("state")) ?: NetworkState.UNKNOWN,
-            total = item.getInt("total"),
-            answering = item.getInt("answering"),
-            stale = item.optBoolean("stale"),
-        )
-    }
+/** Null when the entry cannot be read as the contract reads it. */
+private fun readNetworkEntry(item: JSONObject?): NetworkEntry? {
+    if (item == null) return null
+    val kind = enumOf<NetworkKind>(item.optString("kind")) ?: return null
+    val total = item.count("total") ?: return null
+    val answering = item.count("answering") ?: return null
+    if (answering > total) return null
+    return NetworkEntry(
+        kind = kind,
+        state = enumOf<NetworkState>(item.optString("state")) ?: NetworkState.UNKNOWN,
+        total = total,
+        answering = answering,
+        stale = item.optBoolean("stale"),
+    )
+}
+
+private fun JSONObject.count(key: String): Int? = (opt(key) as? Number)?.toDouble()
+    ?.takeIf { it >= 0 && it <= Int.MAX_VALUE && it % 1 == 0.0 }
+    ?.toInt()
+
+/** Null unless every entry can be read: part of a list would read as the whole summary. */
+private fun readNetworkEntries(array: JSONArray): List<NetworkEntry>? {
+    val links = (0 until array.length()).map { readNetworkEntry(array.optJSONObject(it)) ?: return null }
+    return links.takeIf { it.distinctBy(NetworkEntry::kind).size == it.size }
+}
 
 /** Reads the `network` field of what the app publishes and of what is stored. */
 fun readNetworkSummary(root: JSONObject): NetworkSummary? =
     if (!root.has("network")) null
-    else NetworkSummary(root.optJSONArray("network")?.map(::readNetworkEntry)?.filterNotNull())
+    else NetworkSummary(root.optJSONArray("network")?.let(::readNetworkEntries))
 
 private fun NetworkSummary.toJson(): Any = links?.let { list ->
     JSONArray(

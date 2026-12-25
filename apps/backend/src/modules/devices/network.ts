@@ -18,15 +18,20 @@ export type ReferenceSample = {
 
 const iso = (value: number | null) => (value === null ? null : new Date(value).toISOString());
 
+const isCurrent = (sample: ReferenceSample) => !sample.stale && sample.checkedAt !== null;
+
 /** Only a current answer is evidence; a reference under maintenance is not expected to give one. */
 function stateOf(samples: readonly ReferenceSample[]): DeviceNetworkState {
   const expected = samples.filter((sample) => sample.state !== 'maintenance');
   if (expected.length === 0) return 'maintenance';
-  const current = expected.filter((sample) => !sample.stale && sample.checkedAt !== null);
+  const current = expected.filter((sample) => isCurrent(sample));
   const down = current.filter((sample) => sample.state === 'down').length;
   if (down === expected.length) return 'down';
   if (down > 0 || current.some((sample) => sample.state === 'degraded')) return 'attention';
-  return current.some((sample) => sample.state === 'ok') ? 'ok' : 'unknown';
+  // A reference without a current answer keeps the others from speaking for the whole kind.
+  const allAnswered =
+    current.length === expected.length && current.every((sample) => sample.state === 'ok');
+  return allAnswered ? 'ok' : 'unknown';
 }
 
 /** The moment the last of them stopped answering, when every incident says when it started. */
@@ -45,7 +50,7 @@ function link(kind: DeviceNetworkKind, samples: readonly ReferenceSample[]): Dev
     state,
     total: samples.length,
     answering: samples.filter(
-      (sample) => !sample.stale && (sample.state === 'ok' || sample.state === 'degraded'),
+      (sample) => isCurrent(sample) && (sample.state === 'ok' || sample.state === 'degraded'),
     ).length,
     checkedAt: iso(checks.length > 0 ? Math.max(...checks) : null),
     downSince: state === 'down' ? iso(allDownSince(samples)) : null,

@@ -47,6 +47,20 @@ describe('device network summary', () => {
     expect(only(sample({ stale: true }))).toMatchObject({ answering: 0, stale: true });
   });
 
+  it('does not say a kind answers while one of its references has no current answer', () => {
+    for (const change of [
+      { stale: true },
+      { checkedAt: null },
+      { state: 'unknown' as const },
+      { state: 'blocked' as const },
+    ])
+      expect(only(sample(), sample(change))).toMatchObject({
+        state: 'unknown',
+        total: 2,
+        answering: 1,
+      });
+  });
+
   it('counts a slow answer as answering, and leaves maintenance out of the judgement', () => {
     expect(only(sample({ state: 'degraded' }))).toMatchObject({
       state: 'attention',

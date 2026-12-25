@@ -22,12 +22,15 @@ const val WARN = 0xFFF3CD52.toInt()
 const val WARN_SOFT = 0xFF3B2D08.toInt()
 const val CARD = 0xFF211C18.toInt()
 
-/** A tap anywhere on a tile opens the app, on the network summary when [network] is set. */
+/**
+ * A tap anywhere on a tile opens the app, on the network summary when [network] is set and on the
+ * list otherwise. Both say which, so that an app already open moves there.
+ */
 fun Context.openTile(network: Boolean = false): ModifiersBuilders.Clickable {
     val activity = ActionBuilders.AndroidActivity.Builder()
         .setPackageName(packageName)
         .setClassName(MainActivity::class.java.name)
-    if (network) activity.addKeyToExtraMapping(EXTRA_NETWORK, ActionBuilders.booleanExtra(true))
+    activity.addKeyToExtraMapping(EXTRA_NETWORK, ActionBuilders.booleanExtra(network))
     return ModifiersBuilders.Clickable.Builder()
         .setId("open")
         .setOnClick(ActionBuilders.LaunchAction.Builder().setAndroidActivity(activity.build()).build())
