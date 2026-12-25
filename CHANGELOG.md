@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.15.0](https://github.com/JhonatanMedeiros/homora/compare/v0.14.0...v0.15.0) (2026-12-25)
+
+
+### 🚀 New features
+
+* **capacity:** give capacity its own page and explain invalid alert rules ([#668](https://github.com/JhonatanMedeiros/homora/issues/668)) ([6b842c7](https://github.com/JhonatanMedeiros/homora/commit/6b842c737fa98128ce3ffbce9ace98fdfea71f91))
+* **palette:** act on services, search everything and reach every screen ([#672](https://github.com/JhonatanMedeiros/homora/issues/672)) ([0f8fc21](https://github.com/JhonatanMedeiros/homora/commit/0f8fc21185156d49bf60bdccbbda889a7ceaedbf))
+* **palette:** open the chosen record and report a failed search ([#674](https://github.com/JhonatanMedeiros/homora/issues/674)) ([174528b](https://github.com/JhonatanMedeiros/homora/commit/174528b7b2e86dd62c2fc2037f93afe28362a424))
+* **settings:** move browser preferences onto the account ([#670](https://github.com/JhonatanMedeiros/homora/issues/670)) ([2c5842f](https://github.com/JhonatanMedeiros/homora/commit/2c5842f45fc2e34c354ef5101e82284c5c5a1b7b))
+* show feature maturity badges ([#677](https://github.com/JhonatanMedeiros/homora/issues/677)) ([0d47859](https://github.com/JhonatanMedeiros/homora/commit/0d47859a3a5607439b2d2d876a3d7944c53718b0))
+
+
+### 🩹 Bug fixes
+
+* **settings:** simplify account and settings navigation ([#671](https://github.com/JhonatanMedeiros/homora/issues/671)) ([92e47dc](https://github.com/JhonatanMedeiros/homora/commit/92e47dcce2dd94fd527458f192c04dcfc2e985be))
+* start the dev servers on a checkout with no built packages ([#669](https://github.com/JhonatanMedeiros/homora/issues/669)) ([af5ecc3](https://github.com/JhonatanMedeiros/homora/commit/af5ecc345d3b78037e8b82ad4d5bd109fec47caf))
+* **theme:** explain temporary scheduled theme switches ([#676](https://github.com/JhonatanMedeiros/homora/issues/676)) ([5162014](https://github.com/JhonatanMedeiros/homora/commit/5162014e0d4940a1297a4769e788f2f524a6512c))
+
+
+### 📝 Documentation
+
+* update the release process to match the workflows ([#673](https://github.com/JhonatanMedeiros/homora/issues/673)) ([160c2e1](https://github.com/JhonatanMedeiros/homora/commit/160c2e13b7f14b6e3a9c49062d86c13f30cd5a25))
+
 ## [0.14.0](https://github.com/JhonatanMedeiros/homora/compare/v0.13.0...v0.14.0) (2026-12-24)
 
 
