@@ -38,7 +38,7 @@ export function AccountMenu({
   expanded = false,
 }: Props) {
   const [releasesOpen, setReleasesOpen] = useState(false);
-  const { toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
+  const { themeLabel, toggleTheme, feed, installedTag, updateAvailable } = useAccountMenu();
   const playground = isPlaygroundMode();
   return (
     <>
@@ -73,7 +73,7 @@ export function AccountMenu({
             <Tv /> {t('tv.title')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={toggleTheme}>
-            <Contrast /> {t('theme.toggle')}
+            <Contrast /> {themeLabel}
           </DropdownMenuItem>
           {!playground && (
             <DropdownMenuItem onSelect={() => setReleasesOpen(true)}>

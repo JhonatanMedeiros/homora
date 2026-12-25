@@ -140,6 +140,12 @@ export const formatShortDateTime = (value: Date | string | number) =>
 export const formatTime = (value: Date | string | number) =>
   dates().format(value, { timeStyle: 'short' });
 
+/** A scheduled time follows the browser clock, even when event times use another zone. */
+export const formatBrowserTime = (value: number) =>
+  createDateTime(getLocale(), { ...readDatePreferences(), timeZone: '' }).format(value, {
+    timeStyle: 'short',
+  });
+
 /** "3 minutes ago" for past instants; coarse on purpose (minutes, hours, days). */
 export function formatAgo(value: Date | string | number, now = Date.now()) {
   const seconds = Math.max(0, Math.round((now - new Date(value).getTime()) / 1000));

@@ -2,12 +2,13 @@ import { THEME_MODES, type ThemeMode } from '@/lib/theme-mode';
 import { FormSelect, FormSelectOption } from '@/components/form-select';
 import { SettingRow } from '@/components/setting-row';
 import { TimeSelect } from '@/components/time-select';
-import { useTheme } from '@/hooks/use-theme';
-import { t, type MessageKey } from '@/i18n/index';
+import { useScheduledTheme, useTheme } from '@/hooks/use-theme';
+import { formatBrowserTime, t, type MessageKey } from '@/i18n/index';
 
 /** Light or dark in this browser: fixed, following the system, or at chosen times. */
 export function ThemeModeSettings() {
-  const { mode, schedule, setMode, setSchedule } = useTheme();
+  const { theme: activeTheme, mode, schedule, setMode, setSchedule } = useTheme();
+  const { overrideUntil } = useScheduledTheme();
   const change = (theme: 'light' | 'dark', time: string) => {
     const next = { ...schedule, [theme]: time };
     // A repeated time is kept out until it describes two periods.
@@ -18,7 +19,18 @@ export function ThemeModeSettings() {
       <SettingRow
         htmlFor="theme-mode"
         label={t('settings.ui.theme')}
-        description={t(`theme.hint.${mode}` as MessageKey)}
+        description={
+          <>
+            {t(`theme.hint.${mode}` as MessageKey)}
+            {overrideUntil !== null && (
+              <span className="mt-1 block font-medium text-foreground">
+                {t(`theme.shortcut.${activeTheme}Active`, {
+                  time: formatBrowserTime(overrideUntil),
+                })}
+              </span>
+            )}
+          </>
+        }
       >
         <FormSelect
           id="theme-mode"
