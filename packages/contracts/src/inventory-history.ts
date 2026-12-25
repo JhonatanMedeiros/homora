@@ -79,6 +79,8 @@ export const retirementPreviewSchema = z.object({
   parts: z.array(z.string()),
   /** Manual topology links in force, which archiving ends. */
   topologyLinks: z.number(),
+  /** Source readings linked to it now, which archiving unlinks. */
+  sourceReadings: z.number(),
 });
 export type RetirementPreview = z.output<typeof retirementPreviewSchema>;
 
@@ -135,6 +137,8 @@ export const inventoryChoices = defineRoute({
       inventoryRef.extend({
         kind: z.enum(['equipment', 'component']),
         installed: z.boolean(),
+        /** Already registered as a network device. */
+        device: z.boolean(),
       }),
     ),
   }),

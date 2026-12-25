@@ -14,10 +14,12 @@ export function ProfileFields({
   draft,
   set,
   uid,
+  host,
 }: {
   draft: DeviceDraft;
   set: SetDraft;
   uid?: string;
+  host?: { uid: string; name: string } | null;
 }) {
   const id = useId();
   const wrong = invalidMac(draft);
@@ -46,7 +48,12 @@ export function ProfileFields({
             : t('netdev.macsInvalid', { value: wrong })}
         </FieldDescription>
       </Field>
-      <HostField value={draft.hostUid} uid={uid} onChange={(hostUid) => set('hostUid', hostUid)} />
+      <HostField
+        value={draft.hostUid}
+        uid={uid}
+        current={host}
+        onChange={(hostUid) => set('hostUid', hostUid)}
+      />
     </FieldGroup>
   );
 }

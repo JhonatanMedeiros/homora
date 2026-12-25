@@ -8,14 +8,19 @@ import { useChoices } from '../use-choices';
 export function HostField({
   value,
   uid,
+  current,
   onChange,
 }: {
   value: string;
   uid: string | undefined;
+  /** The host already recorded, which is not among the choices once it is archived. */
+  current?: { uid: string; name: string } | null;
   onChange: (hostUid: string) => void;
 }) {
   const id = useId();
-  const hosts = useChoices().filter((item) => item.kind === 'equipment' && item.uid !== uid);
+  const choices = useChoices().filter((item) => item.kind === 'equipment' && item.uid !== uid);
+  const hosts =
+    current && !choices.some((item) => item.uid === current.uid) ? [current, ...choices] : choices;
   return (
     <Field>
       <FieldLabel htmlFor={id}>{t('netdev.host')}</FieldLabel>

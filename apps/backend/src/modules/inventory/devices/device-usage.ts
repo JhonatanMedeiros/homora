@@ -19,12 +19,29 @@ const traffic = networkClientTraffic;
 const BUCKET_MS = TRAFFIC_LIMITS.clientBucketSeconds * 1000;
 
 type Block = { downloadBytes: number; uploadBytes: number; coveredMs: number };
-type Source = { connectionId: number; name: string; blocks: Map<number, Block> };
+/** By block and then by the source's own client. */
+type Source = { connectionId: number; name: string; blocks: Map<number, Map<string, Block>> };
 
-const bitsPerSecond = (bytes: number, coveredMs: number) => Math.round((bytes * 8_000) / coveredMs);
+/**
+ * Clients of one record measured in the same block, such as its cable and its Wi-Fi, ran side by
+ * side: their rates add up and their time does not.
+ */
+function together(clients: Iterable<Block>) {
+  const sum = { downloadBytes: 0, uploadBytes: 0, coveredMs: 0, downloadBps: 0, uploadBps: 0 };
+  for (const { downloadBytes, uploadBytes, coveredMs } of clients) {
+    sum.downloadBytes += downloadBytes;
+    sum.uploadBytes += uploadBytes;
+    sum.coveredMs = Math.max(sum.coveredMs, coveredMs);
+    // A stored block always covers some time: only a later reading makes one.
+    sum.downloadBps += (downloadBytes * 8_000) / coveredMs;
+    sum.uploadBps += (uploadBytes * 8_000) / coveredMs;
+  }
+  return sum;
+}
 
 /** `current` is the start of the block being filled. */
-function usageOf({ connectionId, name, blocks }: Source, current: number): DeviceUsage {
+function usageOf({ connectionId, name, blocks: held }: Source, current: number): DeviceUsage {
+  const blocks = new Map([...held].map(([start, clients]) => [start, together(clients.values())]));
   const total = { downloadBytes: 0, uploadBytes: 0, coveredMs: 0 };
   for (const block of blocks.values()) {
     total.downloadBytes += block.downloadBytes;
@@ -32,24 +49,20 @@ function usageOf({ connectionId, name, blocks }: Source, current: number): Devic
     total.coveredMs += block.coveredMs;
   }
   // The block being filled may have nothing yet, so the one before it still counts as latest.
-  const at = [current, current - BUCKET_MS].find(
-    (start) => (blocks.get(start)?.coveredMs ?? 0) > 0,
-  );
+  const at = [current, current - BUCKET_MS].find((start) => blocks.has(start));
   const latest = at === undefined ? undefined : blocks.get(at)!;
   return {
     source: { connectionId, name },
     rate: latest
       ? {
-          downloadBps: bitsPerSecond(latest.downloadBytes, latest.coveredMs),
-          uploadBps: bitsPerSecond(latest.uploadBytes, latest.coveredMs),
+          downloadBps: Math.round(latest.downloadBps),
+          uploadBps: Math.round(latest.uploadBps),
           at: at!,
         }
       : null,
     hour: Array.from({ length: DEVICE_USAGE_POINTS }, (_, index) => {
       const block = blocks.get(current - (DEVICE_USAGE_POINTS - 1 - index) * BUCKET_MS);
-      return block && block.coveredMs > 0
-        ? bitsPerSecond(block.downloadBytes + block.uploadBytes, block.coveredMs)
-        : null;
+      return block ? Math.round(block.downloadBps + block.uploadBps) : null;
     }),
     dayDownloadBytes: total.downloadBytes,
     dayUploadBytes: total.uploadBytes,
@@ -72,6 +85,7 @@ export function deviceUsage(
       assetId: sightings.assetId,
       connectionId: sightings.connectionId,
       name: integrationInstances.name,
+      externalId: sightings.externalId,
       startAt: traffic.startAt,
       downloadBytes: traffic.downloadBytes,
       uploadBytes: traffic.uploadBytes,
@@ -94,12 +108,14 @@ export function deviceUsage(
     const source = sources.get(row.connectionId) ?? {
       connectionId: row.connectionId,
       name: row.name,
-      blocks: new Map<number, Block>(),
+      blocks: new Map<number, Map<string, Block>>(),
     };
     sources.set(row.connectionId, source);
-    // A record has several sightings of one source after a change of address or access point.
-    const held = source.blocks.get(row.startAt);
-    source.blocks.set(row.startAt, {
+    const clients = source.blocks.get(row.startAt) ?? new Map<string, Block>();
+    source.blocks.set(row.startAt, clients);
+    // One client has several sightings after a change of address or access point.
+    const held = clients.get(row.externalId);
+    clients.set(row.externalId, {
       downloadBytes: (held?.downloadBytes ?? 0) + row.downloadBytes,
       uploadBytes: (held?.uploadBytes ?? 0) + row.uploadBytes,
       coveredMs: (held?.coveredMs ?? 0) + row.coveredMs,

@@ -39,10 +39,11 @@ next one. Homora lists due and overdue reviews in Inventory but sends no reminde
 ## Archive, retire and delete
 
 - **Retire** keeps the item listed as no longer in use.
-- **Archive** takes it out of the lists and keeps its history. Its rack units, place in another item and IP addresses are
-  released and its [topology](#topology) links are ended, as the confirmation shows. Parts installed in it stay in it.
-  **Restore** offers to take back what is still free; nothing is reclaimed on its own, and ended links are not offered
-  back.
+- **Archive** takes it out of the lists and keeps its history. Its rack units, place in another item and IP addresses
+  are released, its [topology](#topology) links are ended and the readings network sources linked to it are unlinked, as
+  the confirmation shows. Parts installed in it stay in it. **Restore** offers to take back what is still free; nothing
+  is reclaimed on its own, and ended links are not offered back. Unlinked readings are not linked again: do it on the
+  device after restoring.
 - **Delete permanently** cannot be undone. Installed parts must be removed first. Histories that named the item keep its
   name without a link, diagrams show it as missing and printed labels stop working.
 
@@ -78,12 +79,13 @@ addresses, configures DHCP or changes monitors. A range with nothing recorded is
 ## Network devices
 
 **Network → Devices** (`/network/devices`) lists the phones, computers and other things on your network. It works with
-no integration: you register each one by hand, or start from equipment that is already in the inventory. A device is an
-inventory record with a network profile, so its name, notes, services, probes and planned addresses are the same ones
-the inventory shows, never a second copy.
+no integration: you register each one by hand, or start from equipment that is already in the inventory and is not a
+device yet. A device is an inventory record with a network profile, so its name, notes, services, probes and planned
+addresses are the same ones the inventory shows, never a second copy.
 
 A device can have an icon from the built-in set, tags, a connection type (wired, Wi-Fi or virtual), MAC addresses and a
-**host**. The host is something you confirm; Homora never guesses it. Open a device for its sheet.
+**host**. The host is something you confirm; Homora never guesses it. A host you archive later stays on the device, and
+editing the device keeps it. Open a device for its sheet.
 
 In the list, on the topology map and in **Top consumers**, the icon you chose comes first. Without one, Homora draws
 what the record says it is: an access point you identified in [Topology](#topology), or the **Server**, **Mini PC**,
@@ -94,10 +96,12 @@ Search by name, tag, address, MAC or host. The quick filters **All**, **Online**
 **Attention** show how many devices each holds; **More filters** has state, connection type and source. A device needs
 **Attention** when it does not answer, has a difference to review or reports a signal of -70 dBm or weaker.
 
-The table shows where each device is connected, its signal, its rate, the last hour and the volume of the last 24
-hours. On a phone it keeps the device, its rate and the 24-hour volume. **—** means no source reports the value, which is not zero.
-Rates are averages of a five-minute block, not live. Rate and volume need individual collection and a source that
-counts per client, and include local traffic.
+The table shows where each device is connected, its signal, its rate, the last hour and the volume of the last 24 hours.
+On a phone it keeps the device, its rate and the 24-hour volume. **—** means no source reports the value, which is not
+zero. Rates are averages of a five-minute block, not live. When two clients linked to one device are measured in the
+same block, such as a laptop on its cable and on Wi-Fi, their rates are added; a block where it only switched from one
+to the other can therefore read higher than it was. Rate and volume need individual collection and a source that counts
+per client, and include local traffic.
 
 | State             | What it rests on                                                                                                                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -123,8 +127,8 @@ then reads the client list about once a minute and keeps addresses, MAC addresse
 the access point, band and signal. You can turn it off and erase what it collected at any time. Devices, notes and
 services stay. Items a source sees are not linked until you say which device they are. Unlinked items (at most 500 per
 connection) and replaced readings are dropped after 24 hours. The latest reading of a linked device is kept until you
-erase it, unlink it or remove the connection. A reading you unlink goes back to the waiting list for another 24 hours,
-however old it is.
+erase it, unlink it, archive the device or remove the connection. A reading unlinked by you or by archiving goes back to
+the waiting list for another 24 hours, however old it is.
 
 An OpenWrt connection can too, under the same consent. It reports the Wi-Fi stations of its own radios and the DHCP
 leases. A lease with no station is kept as **Listed, not seen connected**, and since OpenWrt does not say which wired

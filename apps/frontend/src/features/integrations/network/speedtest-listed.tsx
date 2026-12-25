@@ -66,7 +66,14 @@ export function SpeedtestListed({
             />
           ) : null}
           {data && (expanded || page > 1) ? (
-            <Pager page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
+            <Pager
+              page={page}
+              pageSize={PAGE_SIZE}
+              // Read whole, the period counts itself: a service that ignores the date filter
+              // still announces its whole history on the pages before the period ends.
+              total={tests.complete ? tests.results.length : data.total}
+              onPage={setPage}
+            />
           ) : null}
         </CardContent>
       </Card>

@@ -105,6 +105,25 @@ const linkFirst = async (uid: string) => {
   return waiting!;
 };
 
+const archive = async (uid: string) => {
+  const { version } = await lab.send<{ version: number }>('GET', `/api/inventory/assets/${uid}`);
+  await lab.send('POST', `/api/inventory/assets/${uid}/retirement`, {
+    version,
+    mode: 'archive',
+    on: new Date().toISOString().slice(0, 10),
+  });
+};
+const restore = async (uid: string) => {
+  const { version } = await lab.send<{ version: number }>('GET', `/api/inventory/assets/${uid}`);
+  await lab.send('POST', `/api/inventory/assets/${uid}/restore`, {
+    version,
+    on: new Date().toISOString().slice(0, 10),
+    rack: false,
+    host: false,
+    addresses: [],
+  });
+};
+
 describe('quick filters and attention', () => {
   it('counts what each filter lists, by the typed or reported connection, and says why', async () => {
     const source = connection();
@@ -722,6 +741,73 @@ describe('consent and history', () => {
     await lab.send('DELETE', `/api/inventory/network-devices/${uid}/sightings`);
     expect((await device(uid)).sightings).toEqual([]);
     expect((await sources()).unlinked).toHaveLength(1);
+  });
+
+  it('unlinks the readings of an archived device, so none is kept out of reach', async () => {
+    const id = connection();
+    await consent(id);
+    const uid = await register('Laptop', { tags: ['desk'] });
+    const laptop = item('laptop', {
+      hostname: 'laptop',
+      linkType: 'wifi',
+      accessPointKey: 'ap-1',
+    });
+    collect(id, [laptop], {}, Date.now() - 1000);
+    await linkFirst(uid);
+    expect(await lab.send('GET', `/api/inventory/assets/${uid}/retirement`)).toMatchObject({
+      sourceReadings: 1,
+    });
+
+    await archive(uid);
+    // Still read, and now in the waiting list, where a person can link or drop it.
+    collect(id, [laptop]);
+    expect((await sources()).unlinked).toMatchObject([{ hostname: 'laptop', status: 'current' }]);
+    expect(
+      lab.sqlite
+        .prepare('SELECT asset_id FROM inventory_device_sightings WHERE ended_at IS NULL')
+        .all(),
+    ).toEqual([{ asset_id: null }]);
+    const topology = await lab.send<Topology>('GET', '/api/inventory/topology?view=physical');
+    expect(topology.nodes.map((node) => node.name)).not.toContain('Laptop');
+
+    await restore(uid);
+    // The record, its profile and the ended interval are back; the link is the person's to redo.
+    expect(await device(uid)).toMatchObject({
+      tags: ['desk'],
+      sightings: [{ hostname: 'laptop', status: 'ended' }],
+    });
+    await linkFirst(uid);
+    expect((await device(uid)).sightings.map((sighting) => sighting.status)).toContain('current');
+  });
+
+  it('keeps an archived host on a device that already had it, and lets nobody choose it', async () => {
+    const host = await register('Host');
+    const guest = await register('Guest', { hostUid: host });
+    const other = await register('Other');
+    await archive(host);
+    const edit = async (uid: string, name: string) =>
+      lab.call('PUT', `/api/inventory/network-devices/${uid}`, {
+        name,
+        hostUid: host,
+        version: (await device(uid)).version,
+      });
+
+    expect((await edit(guest, 'Renamed guest')).statusCode).toBe(200);
+    expect(await device(guest)).toMatchObject({ name: 'Renamed guest', host: { uid: host } });
+    expect((await edit(other, 'Other')).json()).toMatchObject({ code: 'inventory-archived' });
+  });
+
+  it('says which choices are already devices', async () => {
+    await lab.asset('Office NAS', 'category-nas');
+    await register('Box');
+    const { assets } = await lab.send<{ assets: { name: string; device: boolean }[] }>(
+      'GET',
+      '/api/inventory/choices',
+    );
+    expect(assets.map((asset) => [asset.name, asset.device])).toEqual([
+      ['Box', true],
+      ['Office NAS', false],
+    ]);
   });
 
   it('drops old history and unseen visitors, and keeps the last reading of a device', async () => {

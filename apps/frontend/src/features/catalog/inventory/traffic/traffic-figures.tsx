@@ -1,5 +1,6 @@
 /** The last measured minute, the period's totals and how much of the period was measured. */
 import { networkTrafficRoutes, type TrafficDevice, type TrafficHistory } from '@homora/contracts';
+import { DetailsSkeleton } from '@/components/skeletons';
 import { StatCard } from '@/components/stat-card';
 import { formatBytes, formatMbps } from '@/lib/data-units';
 import { formatDuration } from '@/lib/failure-text';
@@ -15,10 +16,18 @@ function LastMinute({ connectionId, device }: { connectionId: number; device: Tr
     { refetchInterval: 30_000 },
   );
   const latest = hour.data && latestOf(barsOf(hour.data));
+  if (!hour.data && !hour.isError)
+    return ['nettraffic.lastDown', 'nettraffic.lastUp'].map((key) => (
+      <DetailsSkeleton
+        key={key}
+        label={t('common.loading')}
+        className="rounded-xl border bg-card p-3"
+      />
+    ));
   const detail = () => {
     if (latest) return t('nettraffic.at', { time: formatTime(latest.at) });
     if (hour.data) return t('nettraffic.noLast');
-    return t(hour.isError ? 'nettraffic.lastFailed' : 'common.loading');
+    return t('nettraffic.lastFailed');
   };
   const note = latest && hour.isError ? `${detail()} · ${t('netdash.old')}` : detail();
   return (

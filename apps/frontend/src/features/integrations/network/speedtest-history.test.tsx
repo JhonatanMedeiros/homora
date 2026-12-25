@@ -6,6 +6,7 @@ import type { SpeedtestHistory } from '@homora/contracts';
 import { setLocale } from '@/i18n';
 import { queryClient } from '@/lib/server-state';
 import { NetworkSources } from './network-sources';
+import { SpeedStat } from './speed-stat';
 import { SpeedtestHistorySection } from './speedtest-history';
 
 const result = (
@@ -193,6 +194,9 @@ it('reads a short period whole when the first page still counts the whole histor
   await waitFor(() =>
     expect(total('Download')).toEqual(['40 Mbps', 'period median 20.5 Mbps (40 tests)']),
   );
+  // The list counts the period it read, not the history the first page announced.
+  fireEvent.click(screen.getByRole('button', { name: 'Show all 25' }));
+  expect(screen.getByText('Page 1 of 2')).toBeTruthy();
 });
 
 it('shows the speeds of the last finished test and the state of the newest one', async () => {
@@ -266,6 +270,23 @@ it('says how to add a speed-test connection when there is none', async () => {
   expect(await screen.findByText('No Speedtest Tracker connection.')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Manage integrations' })).toBeTruthy();
   expect(sent.some((path) => path.includes('speedtests'))).toBe(false);
+});
+
+it.each([
+  ['the connections', ''],
+  ['the latest test', '/data'],
+])('loads the speed figure behind a skeleton while %s are read', async (_, held) => {
+  serve({});
+  const base = globalThis.fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: string) =>
+      input.endsWith(held) ? new Promise<Response>(() => {}) : base(input),
+    ),
+  );
+  show(<SpeedStat />);
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Loading...'));
+  expect(screen.queryByText('—')).toBeNull();
 });
 
 it('reads a test time without a zone as UTC', async () => {

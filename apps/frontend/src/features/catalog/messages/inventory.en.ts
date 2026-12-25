@@ -199,6 +199,12 @@ export const en = {
     '{count} topology link is ended. Restoring does not bring it back.',
   'inventory.retire.endsLinks_other':
     '{count} topology links are ended. Restoring does not bring them back.',
+  'inventory.retire.unlinksReadings':
+    '{count} source readings are unlinked and wait to be linked again. Restoring does not link them.',
+  'inventory.retire.unlinksReadings_one':
+    '{count} source reading is unlinked and waits to be linked again. Restoring does not link it.',
+  'inventory.retire.unlinksReadings_other':
+    '{count} source readings are unlinked and wait to be linked again. Restoring does not link them.',
   'inventory.retire.nothingHeld': 'It holds no rack units, addresses or place in another item.',
   'inventory.restore.action': 'Restore',
   'inventory.restore.hint':

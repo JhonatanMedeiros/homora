@@ -6,6 +6,7 @@ import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { NetworkClientsReading } from '@homora/integrations/backend';
 import type { NetworkEventEntry, NetworkEventsQuery } from '@homora/contracts';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { retireAsset } from '../history/index.js';
 import { createNetworkCollector } from './collector.js';
 import { resetDeviceSource, setDeviceSource, withdrawAllConsent } from './device-sources.js';
 import { adoptDevice, eraseDeviceHistory, removeDevice } from './device-writes.js';
@@ -402,6 +403,29 @@ it.each([
   await history();
   act();
   expect(stored()).toEqual([0, 0, 0]);
+});
+
+it('names no archived record, though its ended interval is still linked', async () => {
+  await at(0, [phone]);
+  await at(1, [phone, laptop]);
+  db.exec(`INSERT INTO inventory_assets(uid,kind,category_id,name,created_at,updated_at)
+    VALUES('asset-laptop','equipment',(SELECT id FROM inventory_categories LIMIT 1),'My laptop',1,1)`);
+  adoptDevice(db, 'asset-laptop', {
+    icon: '',
+    tags: [],
+    linkType: 'wifi',
+    macs: [],
+    hostUid: null,
+  });
+  const sighting = db
+    .prepare("SELECT id FROM inventory_device_sightings WHERE external_id = 'id-laptop'")
+    .get()!;
+  linkSighting(db, 'asset-laptop', Number(sighting.id));
+  expect(entries('change')[0]!.client).toEqual({ name: 'My laptop', deviceUid: 'asset-laptop' });
+
+  retireAsset(db, 'asset-laptop', { version: 1, mode: 'archive', on: '2026-03-10' });
+
+  expect(entries('change')[0]!.client).toEqual({ name: 'laptop', deviceUid: null });
 });
 
 it('removes the changes of an erased or removed device, without announcing it again', async () => {

@@ -60,6 +60,12 @@ const KINDS: Record<NetworkEventCategory, NetworkEventKind[]> = {
   internet: [],
 };
 
+/** An archived record has no sheet to lead to; the client is named by what the source said. */
+const listedRecord = and(
+  eq(inventoryAssets.id, inventoryDeviceSightings.assetId),
+  isNull(inventoryAssets.archivedAt),
+);
+
 /**
  * The changes of the period, latest first, so that one still flapping stays on the first page. A
  * client's are only served while they are kept.
@@ -91,7 +97,7 @@ function changes(
     .from(events)
     .innerJoin(integrationInstances, eq(integrationInstances.id, events.connectionId))
     .leftJoin(sightings, eq(sightings.id, events.sightingId))
-    .leftJoin(inventoryAssets, eq(inventoryAssets.id, sightings.assetId))
+    .leftJoin(inventoryAssets, listedRecord)
     .where(and(...where))
     .orderBy(desc(events.lastAt), desc(events.id))
     .limit(limit)

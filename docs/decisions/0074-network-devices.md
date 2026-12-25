@@ -47,7 +47,7 @@ monitor links, and [ADR 0073](0073-network-observations.md) sets the rules for i
 - **Retention.** Ended intervals and unlinked items unseen for 24 hours are deleted. The latest
   open interval of a linked device is kept, so its sheet can say when it was last observed. This is
   the one exception to the 24-hour limit of ADR 0073, and a person can erase it at any time.
-  Unlinking it starts 24 hours in the waiting list, counted from the unlink, so it can be linked to
+  Archiving the record unlinks its open intervals in the same transaction, because its sheet can no longer be opened to erase or unlink them. Unlinking it starts 24 hours in the waiting list, counted from the unlink, so it can be linked to
   the right device; the observation keeps its own time.
 - **Privacy.** A record registered as a device is not listed, read or proposed on over MCP.
   Equipment that only gained a profile stays visible as before. Audit entries name a record or a

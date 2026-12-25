@@ -7,7 +7,8 @@ import { useChoices } from '../use-choices';
 /** Equipment already in the inventory can become a device without a second record. */
 export function StartFrom({ value, onChange }: { value: string; onChange: (uid: string) => void }) {
   const id = useId();
-  const equipment = useChoices().filter((item) => item.kind === 'equipment');
+  // A record that is already a device would only be refused on saving.
+  const equipment = useChoices().filter((item) => item.kind === 'equipment' && !item.device);
   return (
     <Field>
       <FieldLabel htmlFor={id}>{t('netdev.startFrom')}</FieldLabel>

@@ -5,6 +5,7 @@ import { inventoryDeviceSightings, inventoryDeviceSources, syncDatabase } from '
 import { atomically } from '../../../core/atomically.js';
 import { InventoryError } from '../errors.js';
 import { assetRow } from '../lookups.js';
+import { unlinkRow } from '../sighting-intervals.js';
 import { deviceProfile } from './device-writes.js';
 
 const sightings = inventoryDeviceSightings;
@@ -47,18 +48,11 @@ export function linkSighting(db: DatabaseSync, uid: string, id: number) {
   });
 }
 
-/** Ends the interval the item belonged to the device; it waits, unlinked, to be judged again. */
 export function unlinkSighting(db: DatabaseSync, uid: string, id: number, now = Date.now()) {
   atomically(db, () => {
     const asset = device(db, uid);
     const row = openRow(db, id);
     if (row.assetId !== asset.id) throw new InventoryError('inventory-not-found');
-    const store = syncDatabase(db);
-    store.update(sightings).set({ endedAt: now }).where(eq(sightings.id, id)).run();
-    const { id: _, assetId: __, endedAt: ___, ...rest } = row;
-    store
-      .insert(sightings)
-      .values({ ...rest, firstSeenAt: row.lastSeenAt, unlinkedAt: now })
-      .run();
+    unlinkRow(db, row, now);
   });
 }

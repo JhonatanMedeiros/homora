@@ -1,6 +1,6 @@
 /** Who moved the most, one consented source at a time. Sources are never added together. */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, sql } from 'drizzle-orm';
 import type { Consumer, ConsumerSource, DeviceSource } from '@homora/contracts';
 import {
   inventoryAssets,
@@ -31,6 +31,12 @@ function reportsCounters(db: DatabaseSync, connectionId: number) {
   );
 }
 
+/** An archived record has no sheet to lead to; its ended intervals still hold its traffic. */
+const listedRecord = and(
+  eq(inventoryAssets.id, inventoryDeviceSightings.assetId),
+  isNull(inventoryAssets.archivedAt),
+);
+
 /** One entry per client of the source, named by what was last seen of it. */
 function measured(db: DatabaseSync, connectionId: number, from: number): Consumer[] {
   const types = deviceTypes(db);
@@ -52,7 +58,7 @@ function measured(db: DatabaseSync, connectionId: number, from: number): Consume
     })
     .from(traffic)
     .innerJoin(sightings, eq(sightings.id, traffic.sightingId))
-    .leftJoin(inventoryAssets, eq(inventoryAssets.id, sightings.assetId))
+    .leftJoin(inventoryAssets, listedRecord)
     .leftJoin(inventoryDevices, eq(inventoryDevices.assetId, sightings.assetId))
     .where(and(eq(sightings.connectionId, connectionId), gte(traffic.startAt, from)))
     .groupBy(sightings.externalId)

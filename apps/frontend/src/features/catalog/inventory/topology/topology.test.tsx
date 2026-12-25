@@ -133,8 +133,14 @@ function serve(answers: Partial<Record<Topology['view'], Topology | null>>) {
       if (pathname === '/api/inventory/choices')
         return Response.json({
           assets: [
-            { uid: 'uid-desk', name: 'Desk', kind: 'equipment', installed: false },
-            { uid: 'uid-switch', name: 'Switch', kind: 'equipment', installed: false },
+            { uid: 'uid-desk', name: 'Desk', kind: 'equipment', installed: false, device: false },
+            {
+              uid: 'uid-switch',
+              name: 'Switch',
+              kind: 'equipment',
+              installed: false,
+              device: false,
+            },
           ],
           locations: [],
           racks: [],

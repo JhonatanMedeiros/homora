@@ -31530,9 +31530,12 @@
                           },
                           "installed": {
                             "type": "boolean"
+                          },
+                          "device": {
+                            "type": "boolean"
                           }
                         },
-                        "required": ["uid", "name", "kind", "installed"],
+                        "required": ["uid", "name", "kind", "installed", "device"],
                         "additionalProperties": false
                       }
                     }
@@ -35103,9 +35106,19 @@
                     },
                     "topologyLinks": {
                       "type": "number"
+                    },
+                    "sourceReadings": {
+                      "type": "number"
                     }
                   },
-                  "required": ["installedIn", "rack", "addresses", "parts", "topologyLinks"],
+                  "required": [
+                    "installedIn",
+                    "rack",
+                    "addresses",
+                    "parts",
+                    "topologyLinks",
+                    "sourceReadings"
+                  ],
                   "additionalProperties": false
                 }
               }

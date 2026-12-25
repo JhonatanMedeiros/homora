@@ -1,4 +1,5 @@
 import { formatAgo, t } from '@/i18n';
+import { DetailsSkeleton } from '@/components/skeletons';
 import { StatCard } from '@/components/stat-card';
 import { internetStateText, useInternetStatus } from './internet-status';
 
@@ -13,8 +14,12 @@ const DOTS = {
 export function InternetStat() {
   const { status, isError } = useInternetStatus();
   const latest = status?.latest;
+  if (!status && !isError)
+    return (
+      <DetailsSkeleton label={t('common.loading')} className="rounded-xl border bg-card p-3" />
+    );
   const detail = () => {
-    if (!status) return t(isError ? 'network.references.failed' : 'common.loading');
+    if (!status) return t('network.references.failed');
     if (status.state === 'none') return t('network.internet.noReference');
     if (!latest) return t('network.internet.noCurrent');
     return [

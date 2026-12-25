@@ -120,6 +120,22 @@ it('reads the WAN interface first and keeps a gap apart from a measured zero', a
   ]);
 });
 
+it('loads the last measured minute behind a skeleton, not a dash', async () => {
+  serve({ sources: [source()], history });
+  const base = globalThis.fetch;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: string) =>
+      input.includes('period=1h') ? new Promise<Response>(() => {}) : base(input),
+    ),
+  );
+  show();
+  await screen.findByText('Received in the period');
+  // One for each direction.
+  expect(screen.getAllByRole('status')).toHaveLength(2);
+  expect(screen.queryByText('Received, last measured minute')).toBeNull();
+});
+
 it('does not say there was no gap when a shorter one left the period incomplete', async () => {
   const points = history.points.map((value) => ({
     ...value,

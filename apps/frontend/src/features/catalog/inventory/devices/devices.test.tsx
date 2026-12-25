@@ -99,6 +99,7 @@ function serve(
     unlinked?: DeviceSighting[];
     device?: NetworkDeviceDetail;
     list?: ListedDevice;
+    choices?: object[];
   } = {},
 ) {
   const sent: (Sent & { body?: unknown })[] = [];
@@ -113,6 +114,8 @@ function serve(
         method,
         body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
       });
+      if (url.pathname === '/api/inventory/choices')
+        return Response.json({ assets: options.choices ?? [] });
       if (url.pathname === '/api/inventory/categories')
         return Response.json({ categories: [category] });
       if (url.pathname === '/api/inventory/network-devices' && method === 'POST')
@@ -257,6 +260,54 @@ it('registers a device by hand and refuses a mistyped hardware address', async (
     macs: ['00:00:5E:00:53:01'],
     hostUid: null,
   });
+});
+
+const choice = (name: string, device: boolean) => ({
+  uid: `uid-${name}`,
+  name,
+  kind: 'equipment',
+  installed: false,
+  device,
+});
+/** Opens the list of a field, reads it and closes it again. */
+async function optionsOf(label: string) {
+  fireEvent.keyDown(screen.getByLabelText(label), { key: 'ArrowDown' });
+  const options = (await screen.findAllByRole('option')).map((option) => option.textContent);
+  fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+  return options;
+}
+
+it('offers to start only from equipment that is not a device yet', async () => {
+  const sent = serve({ choices: [choice('Old switch', false), choice('Known switch', true)] });
+  show();
+  await screen.findByRole('link', { name: 'Office box' });
+  fireEvent.click(screen.getByRole('button', { name: 'Add device' }));
+  await screen.findByLabelText('Start from');
+  await waitFor(() => expect(sent.some((call) => call.path.endsWith('/choices'))).toBe(true));
+  await waitFor(async () =>
+    expect(await optionsOf('Start from')).toEqual(['A new device', 'Old switch']),
+  );
+  // A device can still be the host of another.
+  expect(await optionsOf('Host')).toContain('Known switch');
+});
+
+it('keeps showing the recorded host after it was archived', async () => {
+  const sent = serve({
+    device: { ...detail, host: { uid: 'uid-gone', name: 'Archived server' } },
+    // Archived records are not among the choices.
+    choices: [choice('Other server', false)],
+  });
+  show(box.uid);
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+  await waitFor(() => expect(screen.getByLabelText('Host').textContent).toBe('Archived server'));
+  expect(await optionsOf('Host')).toEqual(['None', 'Archived server', 'Other server']);
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() =>
+    expect(sent.find((call) => call.method === 'PUT')?.body).toMatchObject({
+      hostUid: 'uid-gone',
+    }),
+  );
 });
 
 it('speaks Portuguese', async () => {

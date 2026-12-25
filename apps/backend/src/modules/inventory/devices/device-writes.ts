@@ -31,7 +31,9 @@ export const deviceProfile = (db: DatabaseSync, assetId: number) =>
 function hostIdOf(db: DatabaseSync, uid: string | null, assetId: number) {
   if (!uid) return null;
   const host = assetRow(db, uid);
-  if (host.archivedAt !== null) throw new InventoryError('inventory-archived');
+  // A host archived since it was recorded may stay: saving the device again is not choosing it.
+  if (host.archivedAt !== null && deviceProfile(db, assetId)?.hostId !== host.id)
+    throw new InventoryError('inventory-archived');
   if (host.kind !== 'equipment') throw new InventoryError('inventory-category-kind');
   const seen = new Set<number>();
   for (

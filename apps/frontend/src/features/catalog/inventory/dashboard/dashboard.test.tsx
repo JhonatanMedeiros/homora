@@ -178,3 +178,20 @@ it('counts as failing only what is confirmed, and says how much is not', async (
   expect(await screen.findByText('2 failures not confirmed')).toBeTruthy();
   expect(screen.queryByText(/failing check/)).toBeNull();
 });
+
+it.each([
+  ['devices', DevicesStat],
+  ['attention', AttentionStat],
+])('loads the %s figure behind a skeleton, not a dash', (_, Figure) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>(() => {})),
+  );
+  render(
+    <MemoryRouter>
+      <Figure />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('status').textContent).toBe('Loading...');
+  expect(screen.queryByText('—')).toBeNull();
+});

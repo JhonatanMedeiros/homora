@@ -1,10 +1,15 @@
 /** How many devices answer now and which need a look, from the same list the Devices view shows. */
 import { networkDeviceRoutes, networkImpactRoutes } from '@homora/contracts';
+import { DetailsSkeleton } from '@/components/skeletons';
 import { StatCard } from '@/components/stat-card';
 import { useApiQuery } from '@/lib/server-state';
 import { t } from '@/i18n';
 
 const NAMED = 2;
+
+const loading = () => (
+  <DetailsSkeleton label={t('common.loading')} className="rounded-xl border bg-card p-3" />
+);
 
 const useDevices = () =>
   useApiQuery(networkDeviceRoutes.list, { query: {} }, { refetchInterval: 30_000 });
@@ -12,8 +17,9 @@ const useDevices = () =>
 export function DevicesStat() {
   const { data, isError } = useDevices();
   const registered = data?.registered ?? 0;
+  if (!data && !isError) return loading();
   const detail = () => {
-    if (!data) return t(isError ? 'netdev.loadError' : 'common.loading');
+    if (!data) return t('netdev.loadError');
     if (registered === 0) return t('netdash.noDevices');
     const { online, onlineWifi, onlineWired, observed, all } = data.counts;
     // Virtual links, and ones nobody informed, are online too: the parts add up to the figure.
@@ -59,8 +65,9 @@ export function AttentionStat() {
   const failing = (impact.data?.failing ?? 0) - unconfirmed;
   const offline = data?.attention.some((item) => item.reasons.includes('offline'));
   const names = data?.attention.slice(0, NAMED).map((item) => item.name) ?? [];
+  if (!data && !isError) return loading();
   const detail = () => {
-    if (!data) return t(isError ? 'netdev.loadError' : 'common.loading');
+    if (!data) return t('netdev.loadError');
     const shown = names.join(', ') + (devices > NAMED ? ` +${devices - NAMED}` : '');
     return (
       [

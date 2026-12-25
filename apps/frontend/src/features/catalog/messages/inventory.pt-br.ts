@@ -202,6 +202,12 @@ export const ptBR: Record<keyof typeof en, string> = {
     '{count} vínculo de topologia é encerrado. Restaurar não o traz de volta.',
   'inventory.retire.endsLinks_other':
     '{count} vínculos de topologia são encerrados. Restaurar não os traz de volta.',
+  'inventory.retire.unlinksReadings':
+    '{count} leituras de fontes são desvinculadas e voltam a aguardar vínculo. Restaurar não as vincula.',
+  'inventory.retire.unlinksReadings_one':
+    '{count} leitura de fonte é desvinculada e volta a aguardar vínculo. Restaurar não a vincula.',
+  'inventory.retire.unlinksReadings_other':
+    '{count} leituras de fontes são desvinculadas e voltam a aguardar vínculo. Restaurar não as vincula.',
   'inventory.retire.nothingHeld':
     'Ele não ocupa unidades de rack, endereços nem posição em outro item.',
   'inventory.restore.action': 'Restaurar',

@@ -58,7 +58,7 @@ export function DeviceForm({ device, sighting, onSaved, onDone }: Props) {
           withCategory={device === undefined}
         />
       )}
-      <ProfileFields draft={draft} set={set} uid={device?.uid ?? from} />
+      <ProfileFields draft={draft} set={set} uid={device?.uid ?? from} host={device?.host} />
       <FormFooter
         error={save.error}
         pending={save.isPending}

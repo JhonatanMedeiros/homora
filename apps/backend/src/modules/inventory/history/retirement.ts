@@ -2,7 +2,8 @@
  * Archiving or retiring a record frees what it physically holds: its rack units, its addresses and,
  * for an installed part, its place in the device. Parts installed in it stay. Restoring offers back
  * only what is still free; nothing reassigned since is reclaimed. Archiving also ends its topology
- * links, which a person records again; a retired record stays in the topology with them.
+ * links and unlinks its source readings, which a person links again; a retired record stays listed
+ * with both.
  */
 import type { DatabaseSync } from 'node:sqlite';
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
@@ -31,6 +32,7 @@ import {
 } from './installations.js';
 import { assetRow, requireVersion, type AssetRow } from '../lookups.js';
 import { rackRange } from '../rack-space.js';
+import { countRecordSightings, unlinkRecordSightings } from '../sighting-intervals.js';
 import { countRecordLinks, endRecordLinks } from '../topology-intervals.js';
 
 const places = inventoryPlacements;
@@ -87,6 +89,7 @@ export function retirementPreview(db: DatabaseSync, uid: string): RetirementPrev
     addresses: heldAddresses(db, row.id).map((address) => address.address),
     parts: parts.map((part) => part.name),
     topologyLinks: countRecordLinks(db, row.id),
+    sourceReadings: countRecordSightings(db, row.id),
   };
 }
 
@@ -115,7 +118,10 @@ export function retireAsset(db: DatabaseSync, uid: string, input: RetireInput) {
       .set({ releasedAt: now })
       .where(and(eq(addresses.assetId, row.id), isNull(addresses.releasedAt)))
       .run();
-    if (input.mode === 'archive') endRecordLinks(db, row.id, now);
+    if (input.mode === 'archive') {
+      endRecordLinks(db, row.id, now);
+      unlinkRecordSightings(db, row.id, now);
+    }
     store
       .update(inventoryAssets)
       .set({

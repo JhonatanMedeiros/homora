@@ -2,6 +2,7 @@
 import { createDatabase, getSqliteHandle } from '@homora/db';
 import type { NetworkClientsReading } from '@homora/integrations/backend';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { retireAsset } from '../history/index.js';
 import { recordClientTraffic } from './client-traffic.js';
 import { listConsumers } from './consumer-views.js';
 import { deviceUsage } from './device-usage.js';
@@ -233,6 +234,38 @@ it('gives a record its latest rate, the last hour with gaps, and the day it meas
   const later = deviceUsage(db, [record], START + 20 * MINUTE).get(record)!;
   expect(later.rate).toBeNull();
   expect(later.dayDownloadBytes).toBe(750_000);
+});
+
+it('adds the rates of two clients of one record measured at once, and not their time', () => {
+  const record = asset();
+  // A laptop on its cable and on Wi-Fi at the same time: two clients of one source.
+  read(0, [
+    { n: 1, down: 0 },
+    { n: 2, down: 0 },
+  ]);
+  link(record);
+  read(1, [
+    { n: 1, down: 60_000_000 },
+    { n: 2, down: 60_000_000, up: 750_000 },
+  ]);
+  const usage = deviceUsage(db, [record], START + 2 * MINUTE).get(record)!;
+  expect(usage.rate).toEqual({ downloadBps: 16_000_000, uploadBps: 100_000, at: START });
+  expect(usage.hour.at(-1)).toBe(16_100_000);
+  expect([usage.dayDownloadBytes, usage.dayCoveredMs]).toEqual([120_000_000, MINUTE]);
+});
+
+it('ranks the traffic of an archived record without leading to it', () => {
+  const record = asset();
+  read(0, [{ n: 1, down: 0 }]);
+  link(record);
+  read(1, [{ n: 1, down: 500 }]);
+  expect(ranking(1).items[0]!.device).toMatchObject({ uid: 'synthetic-record-1' });
+
+  retireAsset(db, 'synthetic-record-1', { version: 1, mode: 'archive', on: '2026-03-10' });
+
+  expect(ranking(2).items).toMatchObject([
+    { hostname: 'synthetic-1', device: null, downloadBytes: 500 },
+  ]);
 });
 
 it('keeps no usage for a record once consent is withdrawn', () => {

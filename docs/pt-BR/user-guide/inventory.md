@@ -40,9 +40,10 @@ próxima. O Homora lista as revisões próximas e atrasadas no Inventário, mas 
 
 - **Aposentar** mantém o item na lista como fora de uso.
 - **Arquivar** tira o item das listas e preserva o histórico. As unidades de rack, a posição dentro de outro item e os
-  endereços IP são liberados e os vínculos de [topologia](#topologia) são encerrados, como a confirmação mostra. As peças
-  instaladas nele continuam nele. **Restaurar** oferece retomar o que ainda estiver livre; nada é retomado sozinho, e os
-  vínculos encerrados não são oferecidos de volta.
+  endereços IP são liberados, os vínculos de [topologia](#topologia) são encerrados e as leituras de fontes de rede
+  vinculadas a ele são desvinculadas, como a confirmação mostra. As peças instaladas nele continuam nele. **Restaurar**
+  oferece retomar o que ainda estiver livre; nada é retomado sozinho, e os vínculos encerrados não são oferecidos de
+  volta. As leituras desvinculadas não são vinculadas de novo: faça isso no dispositivo depois de restaurar.
 - **Excluir permanentemente** não tem volta. Antes é preciso remover as peças instaladas. Históricos que citavam o item
   mantêm o nome sem link, diagramas o mostram como ausente e as etiquetas impressas deixam de funcionar.
 
@@ -79,12 +80,13 @@ sonda endereços, não configura DHCP e não muda monitores. Uma faixa sem regis
 ## Dispositivos de rede
 
 **Rede → Dispositivos** (`/network/devices`) lista os celulares, computadores e outras coisas da sua rede. Funciona sem
-nenhuma integração: você cadastra cada um à mão ou parte de um equipamento que já está no inventário. Um dispositivo é um
-registro do inventário com um perfil de rede, então nome, anotações, serviços, monitores e endereços planejados são os
-mesmos que o inventário mostra, nunca uma segunda cópia.
+nenhuma integração: você cadastra cada um à mão ou parte de um equipamento que já está no inventário e ainda não é
+dispositivo. Um dispositivo é um registro do inventário com um perfil de rede, então nome, anotações, serviços,
+monitores e endereços planejados são os mesmos que o inventário mostra, nunca uma segunda cópia.
 
 Um dispositivo pode ter um ícone do conjunto incluído, tags, um tipo de conexão (cabo, Wi-Fi ou virtual), endereços MAC
-e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Abra um dispositivo para ver sua ficha.
+e um **host**. O host é algo que você confirma; o Homora nunca adivinha. Um host arquivado depois continua no
+dispositivo, e editar o dispositivo o mantém. Abra um dispositivo para ver sua ficha.
 
 Na lista, no mapa da topologia e em **Maiores consumidores**, o ícone que você escolheu vem primeiro. Sem ele, o Homora
 desenha o que o cadastro diz que aquilo é: um ponto de acesso que você identificou na [Topologia](#topologia), ou a
@@ -97,10 +99,12 @@ Busque por nome, tag, endereço, MAC ou host. Os filtros rápidos **Todos**, **O
 dispositivo precisa de **Atenção** quando não responde, tem uma diferença para revisar ou informa sinal de -70 dBm ou
 pior.
 
-A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa, a última hora e o volume das últimas 24 horas.
-No celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que nenhuma fonte informa o valor, o que não é
-zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo. Taxa e volume exigem a coleta individual e
-uma fonte que conte por cliente, e incluem o tráfego local.
+A tabela mostra onde cada dispositivo está conectado, o sinal, a taxa, a última hora e o volume das últimas 24 horas. No
+celular ficam o dispositivo, a taxa e o volume de 24 horas. **—** significa que nenhuma fonte informa o valor, o que não
+é zero. As taxas são médias de um bloco de cinco minutos, não são ao vivo. Quando dois clientes vinculados a um
+dispositivo são medidos no mesmo bloco, como um notebook no cabo e no Wi-Fi, as taxas são somadas; por isso um bloco em
+que ele só passou de um para o outro pode marcar mais do que foi. Taxa e volume exigem a coleta individual e uma fonte
+que conte por cliente, e incluem o tráfego local.
 
 | Estado           | Em que se baseia                                                                                                                                                                                      |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,14 +124,15 @@ Registros nunca são unidos nem vinculados porque um endereço, um nome ou um MA
 pertence a dois dispositivos, um dispositivo mantém as anotações quando o endereço muda, e um MAC privado ou aleatório é
 marcado como algo que pode mudar. As diferenças aparecem na ficha, em **Revise estas diferenças**, para você decidir.
 
-**Fontes.** Você não precisa de nenhuma. Uma conexão TP-Link Omada pode informar clientes individuais, por cabo e
-Wi-Fi, mas só depois que você ligar a coleta naquela conexão; ela vem desligada, e editar a conexão a desliga de novo.
-A partir daí o Homora lê a lista de clientes cerca de uma vez por minuto e guarda endereços, endereços MAC, nomes de
-host e, para clientes Wi-Fi, o ponto de acesso, a banda e o sinal. Você pode desligar e apagar o que foi coletado
-quando quiser. Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são vinculados até você dizer
-qual dispositivo são. Itens sem vínculo (no máximo 500 por conexão) e leituras substituídas são descartados após 24
-horas. A leitura mais recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la ou remover a conexão.
-Uma leitura desvinculada volta à lista de espera por mais 24 horas, por mais antiga que seja.
+**Fontes.** Você não precisa de nenhuma. Uma conexão TP-Link Omada pode informar clientes individuais, por cabo e Wi-Fi,
+mas só depois que você ligar a coleta naquela conexão; ela vem desligada, e editar a conexão a desliga de novo. A partir
+daí o Homora lê a lista de clientes cerca de uma vez por minuto e guarda endereços, endereços MAC, nomes de host e, para
+clientes Wi-Fi, o ponto de acesso, a banda e o sinal. Você pode desligar e apagar o que foi coletado quando quiser.
+Dispositivos, anotações e serviços ficam. Itens vistos por uma fonte não são vinculados até você dizer qual dispositivo
+são. Itens sem vínculo (no máximo 500 por conexão) e leituras substituídas são descartados após 24 horas. A leitura mais
+recente de um dispositivo vinculado fica até você apagá-la, desvinculá-la, arquivar o dispositivo ou remover a conexão.
+Uma leitura desvinculada, por você ou pelo arquivamento, volta à lista de espera por mais 24 horas, por mais antiga que
+seja.
 
 Uma conexão OpenWrt também pode, com o mesmo consentimento. Ela informa as estações Wi-Fi dos próprios rádios e as
 concessões DHCP. Uma concessão sem estação fica como **Listado, sem presença confirmada**, e como o OpenWrt não diz quais

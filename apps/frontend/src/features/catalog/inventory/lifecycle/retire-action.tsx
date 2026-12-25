@@ -21,6 +21,10 @@ function Effects({ preview, archiving }: { preview: RetirementPreview; archiving
     archiving &&
       preview.topologyLinks > 0 &&
       t('inventory.retire.endsLinks', { count: preview.topologyLinks }),
+    // A retired device stays listed, so its readings stay with it.
+    archiving &&
+      preview.sourceReadings > 0 &&
+      t('inventory.retire.unlinksReadings', { count: preview.sourceReadings }),
   ].filter((line): line is string => Boolean(line));
   return (
     <ul className="list-disc pl-5 text-sm">
