@@ -94,7 +94,15 @@ it('creates an ntfy channel with an optional token and a Discord channel without
       ok: true,
       json: async () => channel({ id: 2, name: 'Team', type: 'discord' }),
     })
-    .mockResolvedValue({ ok: true, json: async () => [] });
+    .mockResolvedValueOnce({ ok: true, json: async () => [] })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => channel({ id: 3, name: 'Slack alerts', type: 'slack' }),
+    })
+    .mockResolvedValue({
+      ok: true,
+      json: async () => [channel({ id: 3, name: 'Slack alerts', type: 'slack' })],
+    });
   stubNotificationFetch(fetchMock);
   render(<NotificationSettings />);
   await screen.findByText('No ntfy channels configured.');
@@ -110,6 +118,7 @@ it('creates an ntfy channel with an optional token and a Discord channel without
   expect(fetchMock.mock.calls[1][1].body).toContain('https://ntfy.sh/homora');
   expect(fetchMock.mock.calls[1][1].body).toContain('"locale":"en"');
 
+  await waitFor(() => expect(screen.queryByLabelText('Access token (optional)')).toBeNull());
   fireEvent.click(screen.getByRole('button', { name: 'Add Discord' }));
   expect(screen.queryByLabelText('Access token (optional)')).toBeNull();
   fireEvent.change(screen.getByLabelText('Channel name'), { target: { value: 'Team' } });
@@ -118,13 +127,15 @@ it('creates an ntfy channel with an optional token and a Discord channel without
   });
   fireEvent.click(screen.getByRole('button', { name: 'Save channel' }));
   await waitFor(() => expect(fetchMock.mock.calls[3][1].body).toContain('"type":"discord"'));
+  await waitFor(() => expect(screen.queryByLabelText('Discord webhook URL')).toBeNull());
   fireEvent.click(screen.getByRole('button', { name: 'Add Slack' }));
-  fireEvent.change(screen.getByLabelText('Channel name'), { target: { value: 'Slack' } });
+  fireEvent.change(screen.getByLabelText('Channel name'), { target: { value: 'Slack alerts' } });
   fireEvent.change(screen.getByLabelText('Slack incoming webhook URL'), {
     target: { value: 'https://hooks.slack.com/services/T/B/example' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Save channel' }));
-  await waitFor(() => expect(fetchMock.mock.calls[5][1].body).toContain('"type":"slack"'));
+  expect(await screen.findByText('Slack alerts')).toBeTruthy();
+  expect(fetchMock.mock.calls[5][1].body).toContain('"type":"slack"');
 });
 
 afterEach(() => {
