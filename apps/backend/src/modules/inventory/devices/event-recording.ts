@@ -68,7 +68,12 @@ export function purgeNetworkEvents(db: DatabaseSync, now = Date.now()) {
     .where(and(isNotNull(events.sightingId), lt(events.lastAt, identifiable)))
     .run();
   store.delete(events).where(lt(events.lastAt, sourceHistory)).run();
-  store.delete(states).where(lt(states.seenAt, identifiable)).run();
+  // A client's state names it; an access point's lasts as long as the changes it is compared for.
+  store
+    .delete(states)
+    .where(and(eq(states.subject, 'client'), lt(states.seenAt, identifiable)))
+    .run();
+  store.delete(states).where(lt(states.seenAt, sourceHistory)).run();
   store.delete(periods).where(lt(periods.endAt, sourceHistory)).run();
 }
 

@@ -107,8 +107,9 @@ proposta. As três ferramentas só leem o que o Homora já gravou; nenhuma colet
   última tentativa falhou e quantos pontos de acesso estão online, offline ou desconhecidos.
 - `get_network_trends`: verificações das referências respondidas, com falha e não julgadas, e tráfego gravado das
   interfaces em bytes, em `24h` (padrão), `7d`, `30d` ou `90d`. Um `connectionId` opcional limita o tráfego a uma fonte.
-- `get_network_impact`: as causas prováveis do que está falhando agora, ou em torno de um `incidentId`, com as evidências
-  a favor e contra cada uma. Toda causa é uma inferência.
+- `get_network_impact`: o que pode estar causando o que falha agora, ou em torno de um `incidentId`, com as evidências
+  a favor e contra cada causa. Toda causa é uma inferência, marcada como `probable` (provável) ou apenas `possible`
+  (possível); um relatório pode não trazer nenhuma provável, ou nenhuma causa.
 
 As respostas **não levam nomes**: nem endereço IP ou MAC, hostname, cliente, SSID, nome de interface, ponto de acesso,
 serviço ou equipamento. Um monitor aparece como `monitorId` e um equipamento como `assetRef`; o agente só descobre o que

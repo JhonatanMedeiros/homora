@@ -351,6 +351,38 @@ it('keeps client changes for a day and source history for thirty', async () => {
   expect(stored()).toEqual([0, 0, 0]);
 });
 
+it('compares an access point for as long as its changes are kept, and a client for a day', async () => {
+  await at(0, reading([phone, client('tv', 'ap2')], points('connected')));
+  await at(1, reading([phone], points('disconnected')));
+  // A day and an hour of readings that do not list it, close enough to stay comparable.
+  for (let minute = 3; minute <= 25 * 60; minute += 2)
+    await at(minute, reading([phone], { accessPoints: listedPoints('ap1') }));
+  purgeSightings(db, now);
+  expect(
+    db
+      .prepare(
+        `SELECT count(*) AS n FROM network_event_states WHERE subject='client' AND seen_at < ?`,
+      )
+      .get(now - DAY)!.n,
+  ).toBe(0);
+  await at(25 * 60 + 1, reading([phone], points('connected')));
+  expect(summary({ period: '7d' })).toEqual([
+    ['ap-online', 'AP2', 25 * 60 + 1],
+    ['ap-offline', 'AP2', 1],
+  ]);
+  purgeSightings(db, now + 31 * DAY);
+  expect(stored()).toEqual([0, 0, 0]);
+});
+
+it('keeps the history when consent cannot be withdrawn with it', async () => {
+  await history();
+  const before = stored();
+  db.exec(`CREATE TRIGGER refuse_withdrawal BEFORE UPDATE ON inventory_device_sources
+    BEGIN SELECT RAISE(ABORT, 'refused'); END`);
+  expect(() => resetDeviceSource(db, id)).toThrow('refused');
+  expect(stored()).toEqual(before);
+});
+
 it.each([
   [
     'consent is withdrawn',

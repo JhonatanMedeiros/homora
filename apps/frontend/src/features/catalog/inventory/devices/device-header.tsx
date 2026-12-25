@@ -8,8 +8,13 @@ import { DeviceBadges } from './device-badges';
 import { DeviceDialog } from './device-dialog';
 import { RemoveDevice } from './remove-device';
 
-const basis = (device: NetworkDeviceDetail) =>
-  t(`netdev.basis.${device.stateBasis ?? (device.state === 'stale' ? 'stale' : 'unknown')}`);
+/** Why the state is what it is; an unknown one asks for an indicator only when none is linked. */
+function basis(device: NetworkDeviceDetail) {
+  if (device.stateBasis) return t(`netdev.basis.${device.stateBasis}`);
+  if (device.state === 'stale') return t('netdev.basis.stale');
+  const linked = device.services.some((monitor) => monitor.primary);
+  return t(linked ? 'netdev.basis.unsettled' : 'netdev.basis.unknown');
+}
 
 export function DeviceHeader({ device }: { device: NetworkDeviceDetail }) {
   return (

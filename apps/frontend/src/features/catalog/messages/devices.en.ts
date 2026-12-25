@@ -51,6 +51,7 @@ export const en = {
   'netdev.basis.stale': 'The last evidence is no longer current. That does not mean it is off.',
   'netdev.basis.unknown':
     'Nothing shows whether this device is on. Link a probe and mark it as the availability indicator.',
+  'netdev.basis.unsettled': 'The availability indicator does not settle whether this device is on.',
   'netdev.conflict.presence':
     'A source sees this device, but its availability check does not answer. The state stays unknown.',
   'netdev.conflict.address-shared':

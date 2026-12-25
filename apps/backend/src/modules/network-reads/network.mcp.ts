@@ -84,7 +84,7 @@ export function registerMcpNetworkTools(server: McpServer, context: Context) {
     'get_network_impact',
     {
       scopes: ['network:read'],
-      description: `Likely causes of what is failing now, or around one incident, with the evidence for and against. Every cause is an inference.${NO_NAMES}`,
+      description: `What may be causing the current failures, or one incident, with the evidence for and against. Every cause is an inference, marked probable or only possible.${NO_NAMES}`,
       inputSchema: { incidentId: z.number().int().positive().safe().optional() },
       annotations: reads,
     },

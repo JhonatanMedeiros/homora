@@ -152,8 +152,10 @@ checks are periodic.
 A relation counts only if you had recorded it when the failure began, whether the incident is open or over;
 on an incident that is still open, a relation you have removed since is not used either. What you record during
 an outage explains the next one, not this one. Links between a record and a monitor made before Homora dated
-them, and the choice of indicator made then, have no date: they are used, and the cause stays **possible**.
-Editing a device without changing what it runs on keeps the date of that relation.
+them, and the choice of indicator made then, have no date. They are used for what is failing now and for an incident
+still open, where the cause stays **possible**, and not for an incident that is over, because nothing shows they were
+there then. Saving the list again does not date them; to date one from now on, unlink the monitor, save, and link it
+again. Editing a device without changing what it runs on keeps the date of that relation.
 
 A reference or indicator that has not been checked recently is not counted. A reference that had answered
 again before the failures began is not counted either, and one that answered after they began, while

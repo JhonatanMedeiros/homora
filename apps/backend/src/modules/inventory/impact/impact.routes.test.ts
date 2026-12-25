@@ -483,13 +483,13 @@ describe('when Homora cannot measure', () => {
 });
 
 describe('one incident', () => {
-  it('uses only what held then and says the undated records are today’s', async () => {
+  it('uses only what held then', async () => {
     const indicator = probe('Host ping', 'http://192.168.77.2');
     const server = await equipment('Server');
     const app = localService('App', 30);
     const database = localService('Database', 32);
-    undatedLink(server, indicator, true);
-    undatedLink(server, app);
+    link(server, indicator, true);
+    link(server, app);
     // Recorded after the incident began: it does not show what held then.
     dependency(app, database, 10);
     observe(120, [
@@ -510,13 +510,35 @@ describe('one incident', () => {
     expect(report.incidentId).toBe(id);
     expect(report.causes).toHaveLength(1);
     const [cause] = report.causes;
-    expect(cause).toMatchObject({ kind: 'equipment', key: server.key, strength: 'possible' });
-    expect(codes(cause!.unknown)).toEqual(['link-undated']);
+    expect(cause).toMatchObject({ kind: 'equipment', key: server.key, strength: 'probable' });
     expect(affected(cause!)).toEqual([key(app)]);
     expect(report.unrelated).toBe(1);
     expect(report.gaps).toContain('current-records');
     // What is over is not reported as failing now.
     expect((await impact()).failing).toBe(0);
+  });
+
+  it('does not take a link with no date for one that held during a past incident', async () => {
+    const indicator = probe('Host ping', 'http://192.168.77.2');
+    const server = await equipment('Server');
+    const app = localService('App', 30);
+    undatedLink(server, indicator, true);
+    undatedLink(server, app);
+    for (const minutes of [120, 5, 1])
+      observe(minutes, [
+        [indicator, 'down'],
+        [app, 'down'],
+      ]);
+    incident(indicator, 120, 100);
+    const past = incident(app, 119, 100);
+    incident(indicator, 5);
+    incident(app, 5);
+
+    const report = await impact(past);
+    expect(report.causes).toEqual([]);
+    expect(report.unexplained.map((item) => item.key)).toEqual([key(app)]);
+    // What is failing now still reads the records as they are.
+    expect((await impact()).causes[0]).toMatchObject({ key: server.key, strength: 'possible' });
   });
 
   it('includes the checks held around it and leaves unrelated causes out', async () => {

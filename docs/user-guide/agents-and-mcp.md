@@ -213,8 +213,9 @@ three tools only read what Homora already stored; none collects, probes or chang
   are online, offline or unknown.
 - `get_network_trends`: answered, failed and unjudged reference checks, and recorded interface traffic in bytes, over
   `24h` (default), `7d`, `30d` or `90d`. An optional `connectionId` limits the traffic to one source.
-- `get_network_impact`: the likely causes of what is failing now, or around one `incidentId`, with the evidence for and
-  against each. Every cause is an inference.
+- `get_network_impact`: what may be causing what is failing now, or around one `incidentId`, with the evidence for and
+  against each cause. Every cause is an inference, marked `probable` or only `possible`; a report may hold none that is
+  probable, or no cause at all.
 
 Answers carry **no names**: no IP or MAC address, hostname, client, SSID, interface, access point, service or equipment
 name. A monitor appears as `monitorId` and a piece of equipment as `assetRef`; the agent learns what they are only with

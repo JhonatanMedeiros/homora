@@ -82,7 +82,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'impact.gap.no-references':
     'Nenhuma sonda está marcada como referência de conectividade, então não dá para avaliar sua conexão.',
   'impact.gap.current-records':
-    'Marcas de referência, endereços e vínculos sem data são lidos como estão hoje.',
+    'Marcas de referência e endereços são lidos como estão hoje. Um vínculo sem data só conta enquanto a falha continua.',
   'impact.gap.outside-retention': 'As verificações daquela época não são mais guardadas.',
   'impact.gap.stale-failures': 'Alguns incidentes abertos não são verificados há algum tempo.',
   'impact.gap.stale-references':

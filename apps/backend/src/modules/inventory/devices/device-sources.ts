@@ -109,18 +109,21 @@ export function setDeviceSource(
 
 /** An edited connection may point somewhere else: consent is asked again, identities do not carry. */
 export function resetDeviceSource(db: DatabaseSync, connectionId: number) {
-  eraseClientTraffic(db, connectionId);
-  eraseNetworkEvents(db, connectionId);
-  syncDatabase(db)
-    .update(sources)
-    .set({
-      individual: false,
-      consentedAt: null,
-      collection: null,
-      generation: sql`${sources.generation} + 1`,
-    })
-    .where(eq(sources.connectionId, connectionId))
-    .run();
+  // One decision: stopped halfway, the old consent must not outlive what it collected.
+  atomically(db, () => {
+    eraseClientTraffic(db, connectionId);
+    eraseNetworkEvents(db, connectionId);
+    syncDatabase(db)
+      .update(sources)
+      .set({
+        individual: false,
+        consentedAt: null,
+        collection: null,
+        generation: sql`${sources.generation} + 1`,
+      })
+      .where(eq(sources.connectionId, connectionId))
+      .run();
+  });
 }
 
 /** A restored database never resumes collecting on the strength of an old answer. */

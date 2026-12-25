@@ -1,7 +1,7 @@
 # ADR 0080: Failure impact with evidence
 
-**Status:** Proposed; the rules that name a cause, and using undated links for past incidents, need
-maintainer review. Implemented and tested with synthetic data only.
+**Status:** Proposed; the rules that name a cause need maintainer review. Implemented and tested with
+synthetic data only.
 
 ## Context
 
@@ -60,9 +60,12 @@ applies to open and closed incidents alike. For one still open, a relation remov
 
 Links between a record and a monitor, and the choice of indicator, are dated from this version on
 (`linked_at`, `primary_since`), and so is hosting (`host_since`), so that editing anything else about a
-device does not move it. Older rows keep no date and are not backfilled. Leaving them out would drop
-the way to the equipment for existing installations, so they are used, marked undated, and the cause
-stays possible. An older hosting row is bounded by the last edit of the profile. A portable file
+device does not move it. Older rows keep no date and are not backfilled.
+[ADR 0073](0073-network-observations.md) says not to infer past validity from current links, so an
+undated row only says how things are now: it is used for what is failing now and for an incident still
+open, marked undated, and the cause stays possible. It is not used for an incident that is over. Leaving
+it out everywhere would drop the way to the equipment for existing installations; the price of this
+rule is that such a cause is no longer named once the incident ends. An older hosting row is bounded by the last edit of the profile. A portable file
 carries no dates: what it brings is dated at import.
 
 Reference marks and addresses are read as they are now, and the report says so.

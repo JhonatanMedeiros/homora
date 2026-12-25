@@ -79,7 +79,7 @@ export const en = {
   'impact.gap.no-references':
     'No probe is marked as a connectivity reference, so your connection cannot be judged.',
   'impact.gap.current-records':
-    'Reference marks, addresses and links with no date are read as they are today.',
+    'Reference marks and addresses are read as they are today. A link with no date counts only while the failure is still going.',
   'impact.gap.outside-retention': 'Checks from that time are no longer kept.',
   'impact.gap.stale-failures': 'Some open incidents have not been checked recently.',
   'impact.gap.stale-references':

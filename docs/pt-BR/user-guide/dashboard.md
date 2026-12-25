@@ -143,8 +143,10 @@ nesse intervalo, continua **possível**, porque as verificações são periódic
 Uma relação só conta se você já a tinha registrado quando a falha começou, com o incidente aberto ou
 encerrado; em um incidente ainda aberto, também não é usada uma relação que você removeu depois. O que você
 registra durante uma queda explica a próxima, não esta. Vínculos entre um registro e um monitor feitos antes
-de o Homora datá-los, e a escolha do indicador feita naquela época, não têm data: são usados, e a causa
-continua **possível**. Editar um dispositivo sem mudar onde ele roda mantém a data dessa relação.
+de o Homora datá-los, e a escolha do indicador feita naquela época, não têm data. Eles são usados para o que está
+falhando agora e para um incidente ainda aberto, onde a causa continua **possível**, e não para um incidente encerrado,
+porque nada mostra que já existiam naquele momento. Salvar a lista de novo não os data; para datar um a partir de agora,
+desvincule o monitor, salve e vincule de novo. Editar um dispositivo sem mudar onde ele roda mantém a data dessa relação.
 
 Uma referência ou um indicador sem verificação recente não é considerado. Também não conta uma referência que
 já tinha voltado a responder antes de as falhas começarem, e uma que respondeu depois do começo, enquanto

@@ -21,13 +21,14 @@ type Holds = ImpactEdge['holds'];
 
 /**
  * For an incident that is over, what held at the moment is used even if it ended later. For one
- * still going, a relation ended since was taken back by a person. Null `since` keeps no date.
+ * still going, a relation ended since was taken back by a person. Null `since` keeps no date, so
+ * it says how things are and nothing about an incident that is over (ADR 0073).
  */
 const holding =
   (past: boolean) =>
   (since: number | null, until: number | null = null): Holds =>
   (at) =>
-    (since === null || since <= at) && (until === null || (past && until > at));
+    (since === null ? !past : since <= at) && (until === null || (past && until > at));
 
 export function readImpactRelations(db: DatabaseSync, past: boolean) {
   const store = syncDatabase(db);

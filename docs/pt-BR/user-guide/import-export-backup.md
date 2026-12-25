@@ -93,9 +93,12 @@ comandos para copiar o banco e as chaves de uma instalação Docker Compose.
 
 Uma cópia feita com `bun run backup` retira o consentimento para coletar
 [dispositivos de rede individuais](inventory.md#dispositivos-de-rede), e iniciar com `HOMORA_ALERT_RESTORE_MODE=true`
-também. Os dispositivos e o que já foi coletado ficam, menos o tráfego por cliente; ligue a coleta de novo onde ainda
-quiser. O [tráfego das interfaces](inventory.md#trafego) não identifica cliente: ele fica, e o registro também. Copiar os arquivos do
-banco à mão mantém o consentimento como estava.
+também. A cópia não leva o tráfego por cliente nem o [histórico de eventos da rede](inventory.md#eventos-e-incidentes)
+inteiro: o que entrou e saiu, as mudanças de ponto de acesso e as lacunas. O modo de restauração apaga o mesmo do banco
+restaurado. Os dispositivos ficam, com o endereço MAC, o hostname, o endereço e o ponto de acesso registrados por último,
+assim como os perfis e os seus vínculos de topologia. Ligue a coleta de novo onde ainda quiser. O
+[tráfego das interfaces](inventory.md#trafego) não identifica cliente: ele fica, e o registro também. Copiar os arquivos do
+banco à mão mantém o consentimento e o histórico como estavam.
 
 ### Ensaiar uma restauração
 

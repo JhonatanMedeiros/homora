@@ -56,7 +56,8 @@ as one entry, while the stored stretches stay exact.
 
 Events of a client are kept 24 hours, as identifiable history
 ([ADR 0073](0073-network-observations.md)). Events of access points and coverage name no client and
-are kept 30 days. Client rows hang from a sighting, so erasing or removing a device and deleting a
+are kept 30 days. The state a reading is compared with lasts as long as what it can produce: 24 hours
+for a client, which it names, and 30 days for an access point. Client rows hang from a sighting, so erasing or removing a device and deleting a
 connection remove them; after an erasure the next reading is a new starting point. Turning
 collection off, erasing a source, editing the connection and a restored copy remove all three
 records of that connection, and `bun run backup` leaves them out. Portable files carry none of them.

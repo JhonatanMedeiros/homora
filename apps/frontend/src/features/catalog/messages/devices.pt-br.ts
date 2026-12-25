@@ -54,6 +54,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'netdev.basis.stale': 'A última evidência venceu. Isso não significa que está desligado.',
   'netdev.basis.unknown':
     'Nada mostra se este dispositivo está ligado. Ligue uma sonda e marque-a como indicador de disponibilidade.',
+  'netdev.basis.unsettled':
+    'O indicador de disponibilidade não permite afirmar se este dispositivo está ligado.',
   'netdev.conflict.presence':
     'Uma fonte vê este dispositivo, mas a verificação de disponibilidade não responde. O estado fica desconhecido.',
   'netdev.conflict.address-shared':

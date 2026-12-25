@@ -71,7 +71,9 @@ const category = {
 
 type Sent = { path: string; method: string };
 
-function serve(options: { sources?: unknown; unlinked?: DeviceSighting[] } = {}) {
+function serve(
+  options: { sources?: unknown; unlinked?: DeviceSighting[]; device?: NetworkDeviceDetail } = {},
+) {
   const sent: (Sent & { body?: unknown })[] = [];
   let removed = false;
   vi.stubGlobal(
@@ -110,7 +112,7 @@ function serve(options: { sources?: unknown; unlinked?: DeviceSighting[] } = {})
         }
         return removed
           ? Response.json({ error: 'inventory-not-found' }, { status: 404 })
-          : Response.json(detail);
+          : Response.json(options.device ?? detail);
       }
       return Response.json({ error: 'internal-error' }, { status: 500 });
     }),
@@ -164,6 +166,33 @@ it('shows one device with its notes, what was last said and what disagrees', asy
   // Once on the device and once on the reading: past its validity, never presented as present.
   expect(screen.getAllByText('Out of date')).toHaveLength(2);
   expect(screen.getByText(/That does not mean it is off/)).toBeTruthy();
+});
+
+it.each([
+  ['a source and the indicator disagree', ['presence'] as const],
+  ['the indicator has no current answer', [] as const],
+])('does not ask to link an indicator already linked when %s', async (_, conflicts) => {
+  serve({
+    device: {
+      ...detail,
+      state: 'unknown',
+      conflicts: [...conflicts],
+      services: [
+        {
+          monitorId: 3,
+          name: 'Synthetic check',
+          kind: 'service',
+          primary: true,
+          status: 'unavailable',
+          stale: false,
+          checkedAt: '2026-01-01T10:00:00.000Z',
+        },
+      ],
+    },
+  });
+  show(box.uid);
+  expect(await screen.findByText(/The availability indicator does not settle/)).toBeTruthy();
+  expect(screen.queryByText(/Link a probe/)).toBeNull();
 });
 
 it('registers a device by hand and refuses a mistyped hardware address', async () => {

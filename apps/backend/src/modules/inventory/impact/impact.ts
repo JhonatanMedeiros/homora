@@ -220,7 +220,7 @@ export function readImpact(
 
   const gaps: ImpactGap[] = ['unrecorded-relations'];
   if (paths.references.length === 0) gaps.push('no-references');
-  // Marks, addresses and undated links are today's, for an incident still going too.
+  // Marks and addresses are today's, and so are the undated links a live failure is read with.
   if (anchor || explain.length > 0) gaps.push('current-records');
   if (moment.unmeasured) gaps.push('measurement-held');
   if (anchor && anchor.start < now - RETENTION_MS) gaps.push('outside-retention');
