@@ -20,6 +20,20 @@ Revise cada sugestão, ajuste nome, grupo e endereço quando necessário e confi
 
 É possível criar fontes remotas e usar o agente de descoberta opcional em hosts confiáveis. O token é exibido uma vez e deve ser protegido; revogar uma fonte invalida seu token. O acesso ao Docker deve usar a configuração restrita documentada, com HTTPS e validação de certificado para conexões remotas.
 
+O agente é publicado no GHCR como uma imagem multiarquitetura (`linux/amd64` e `linux/arm64`) em `ghcr.io/jhonatanmedeiros/homora-discovery-agent:latest` (ou com uma tag de release fixa, como `:<versão>`):
+
+```bash
+docker run -d --name homora-discovery-agent --restart unless-stopped \
+  --user "$(id -u):$(id -g)" --group-add "$(stat -c '%g' /var/run/docker.sock)" \
+  -e HOMORA_AGENT_ORIGIN=https://homora.example.home \
+  -e HOMORA_AGENT_TOKEN_FILE=/run/secrets/homora-token \
+  -v /path/to/protected-token:/run/secrets/homora-token:ro \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  ghcr.io/jhonatanmedeiros/homora-discovery-agent:latest
+```
+
+Todas as variáveis de ambiente e a opção de compilação local estão no [guia em inglês](/user-guide/docker-discovery).
+
 ### Verificações a partir da rede do agente
 
 O agente também pode fazer verificações a partir da própria rede, para serviços que o Homora não alcança diretamente, como

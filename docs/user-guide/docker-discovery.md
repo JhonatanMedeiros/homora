@@ -42,11 +42,17 @@ and export container filesystems (`GET /containers/{id}/export`), potentially ex
 Start the restricted proxy with the override:
 
 ```bash
+# Published image (from a repository checkout)
+docker compose -f compose.release.yml -f compose.docker-discovery.yml up -d
+
+# Or when building from source
 docker compose -f compose.yml -f compose.docker-discovery.yml up -d --build
 ```
 
 This starts `tecnativa/docker-socket-proxy` (container GET endpoints only, no published port) and sets
-`HOMORA_DOCKER_HOST=http://docker-proxy:2375` on the backend.
+`HOMORA_DOCKER_HOST=http://docker-proxy:2375` on the backend. If you use a standalone `compose.yml` without cloning the
+repository, copy the `docker-proxy` service and `HOMORA_DOCKER_HOST` environment variable from
+`compose.docker-discovery.yml` into your Compose file.
 
 ### Coolify or another single-Compose platform
 
@@ -110,11 +116,9 @@ shown once, and you generate a replacement if you lose it. Homora stores only a 
 
 ### Run the agent
 
-On each trusted Docker host, build the agent from this checkout:
-
-```bash
-docker build --target discovery-agent -t homora-discovery-agent:local .
-```
+The discovery agent is published to GHCR as a multi-architecture image (`linux/amd64` and `linux/arm64`):
+`ghcr.io/jhonatanmedeiros/homora-discovery-agent:latest` (pin a release tag such as `:<version>` when reproducibility
+matters).
 
 Put the token in a protected file readable by the account that runs the agent, which also needs access to the Docker
 socket. For example, on Linux (substitute your own paths and Homora's HTTPS origin):
@@ -126,8 +130,12 @@ docker run -d --name homora-discovery-agent --restart unless-stopped \
   -e HOMORA_AGENT_TOKEN_FILE=/run/secrets/homora-token \
   -v /path/to/protected-token:/run/secrets/homora-token:ro \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  homora-discovery-agent:local
+  ghcr.io/jhonatanmedeiros/homora-discovery-agent:latest
 ```
+
+To build the agent locally from a repository checkout instead, run
+`docker build --target discovery-agent -t homora-discovery-agent:local .` and use `homora-discovery-agent:local` as the
+image name.
 
 | Variable                     | Purpose                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -200,7 +208,7 @@ docker run -d --name homora-remote-checks --restart unless-stopped \
   -e HOMORA_AGENT_CHECKS_FILE=/etc/homora/checks.json \
   -v /path/to/protected-token:/run/secrets/homora-token:ro \
   -v /path/to/checks.json:/etc/homora/checks.json:ro \
-  homora-discovery-agent:local
+  ghcr.io/jhonatanmedeiros/homora-discovery-agent:latest
 ```
 
 | Variable                      | Purpose                                                                                |

@@ -12,38 +12,30 @@ itself. [Deployment scenarios](#deployment-scenarios) lists what was tested; it 
 
 ## Install with Docker
 
-Requirements: Docker with Compose.
-
-```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
-```
-
-Open <http://localhost:8080> and create the administrator account (see [Getting started](getting-started.md)). The port is
-bound to `127.0.0.1` and your data lives in the `homora-data` volume. Change the bind address with `HOMORA_BIND_IP`
-(for example `0.0.0.0`) only when a reverse proxy on the same private network terminates HTTPS.
-
-### Map a LAN-only name
-
-An appliance with a certificate name that only your LAN resolves (for example a TP-Link Omada Controller) may not
-resolve from the backend container. Map it with `HOMORA_EXTRA_HOST`, using the same `name:address` form as
-`extra_hosts`:
-
-```bash
-HOMORA_EXTRA_HOST=controller.example.lan:192.0.2.10 docker compose up -d --build
-```
-
-`compose.yml` reads the variable directly, so platforms that run a single compose file can set it in their environment
-and redeploy. `compose.extra-hosts.yml` remains available for deployments that prefer a separate override file.
-
-Certificate verification stays on: the name must appear in the certificate, and a private CA is attached to the
-connection.
+Requirements: Docker (with Compose recommended).
 
 ### Run the release image
 
-Release images (amd64 and arm64, base images pinned by digest) are published to GHCR, so you can run Homora without
-building it:
+Release images (`linux/amd64` and `linux/arm64`, base images pinned by digest) are published to GHCR, so you can run
+Homora without cloning or building the repository.
+
+Save this `compose.yml` and run `docker compose up -d`:
+
+```yaml
+services:
+  backend:
+    image: ghcr.io/jhonatanmedeiros/homora:latest
+    ports:
+      - '${HOMORA_BIND_IP:-127.0.0.1}:8080:8080'
+    volumes:
+      - homora-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  homora-data:
+```
+
+Or run the image directly with `docker run`:
 
 ```bash
 docker run -d \
@@ -54,22 +46,56 @@ docker run -d \
   ghcr.io/jhonatanmedeiros/homora:latest
 ```
 
-Or use Compose with the published image:
+From a repository checkout, you can also use the full `compose.release.yml` (which exposes all supported environment
+variables) with a pinned version:
 
 ```bash
 HOMORA_VERSION=<version> docker compose -f compose.release.yml up -d
 ```
 
+Open <http://localhost:8080> and create the administrator account (see [Getting started](getting-started.md)).
+
 - The image contains the web interface and backend and keeps the API on container loopback.
-- The volume holds the database and its encryption and session keys. For a host directory, make it writable by the
-  container's unprivileged user (UID 1000) and never public.
-- The optional remote Docker discovery agent is a separate image.
+- The port is bound to `127.0.0.1` by default. Change the bind address with `HOMORA_BIND_IP` (for example `0.0.0.0`)
+  only when a reverse proxy on the same private network terminates HTTPS.
+- The `homora-data` volume holds the database and its encryption and session keys. For a host directory, make it
+  writable by the container's unprivileged user (UID 1000) and never public.
+- Stable releases publish exact (`<version>`), minor, and `latest` tags; `latest` moves, so pin an explicit version
+  when reproducibility matters.
+- The optional remote Docker discovery agent is published separately as
+  `ghcr.io/jhonatanmedeiros/homora-discovery-agent` (see [Docker discovery](docker-discovery.md#remote-docker-agents)).
+
+### Build from source
+
+To build the image locally instead of pulling from GHCR:
+
+```bash
+git clone https://github.com/JhonatanMedeiros/homora.git
+cd homora
+docker compose up -d --build
+```
+
+### Map a LAN-only name
+
+An appliance with a certificate name that only your LAN resolves (for example a TP-Link Omada Controller) may not
+resolve from the backend container. Add an `extra_hosts:` entry to your Compose file, or when using the repository's
+`compose.yml`, set `HOMORA_EXTRA_HOST` using the same `name:address` form:
+
+```bash
+HOMORA_EXTRA_HOST=controller.example.lan:192.0.2.10 docker compose up -d --build
+```
+
+`compose.yml` reads the variable directly, so platforms that run a single compose file can set it in their environment
+and redeploy. `compose.extra-hosts.yml` remains available as an override file (for example with `compose.release.yml`).
+
+Certificate verification stays on: the name must appear in the certificate, and a private CA is attached to the
+connection.
 
 ## Deployment scenarios
 
 | Scenario                                        | How                                                                                                                                    | Status                                                                 |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| This machine only                               | `docker compose up -d --build`; the port stays on `127.0.0.1`.                                                                         | Default and best tested.                                               |
+| This machine only                               | `docker compose up -d` (or `--build` from source); the port stays on `127.0.0.1`.                                                      | Default and best tested.                                               |
 | Private network, plain HTTP                     | Not supported by design: only `localhost` may use HTTP, so changes made from other machines over HTTP are refused by the origin check. | Use the HTTPS proxy below.                                             |
 | HTTPS reverse proxy on the same private network | See below.                                                                                                                             | Validated once with a local nginx proxy and a self-signed certificate. |
 | Public internet                                 | Not supported.                                                                                                                         | Do not do this.                                                        |
@@ -101,9 +127,13 @@ prefer an explicit list of trusted proxies, and ensure they safely set `X-Forwar
 ## Upgrade
 
 1. Back up first (see [Backup and restore](import-export-backup.md#backup-and-restore)).
-2. Update your checkout (`git pull`) or choose the new `HOMORA_VERSION`.
-3. Run `docker compose up -d --build`, or for the release image
-   `docker compose -f compose.release.yml pull && docker compose -f compose.release.yml up -d`.
+2. Update the image tag in your `compose.yml` (or set the new `HOMORA_VERSION` with `compose.release.yml`). If you build
+   from source, run `git pull`.
+3. Pull and recreate the container:
+   - With a standalone `compose.yml`: `docker compose pull && docker compose up -d`.
+   - With `compose.release.yml`:
+     `HOMORA_VERSION=<version> docker compose -f compose.release.yml pull && HOMORA_VERSION=<version> docker compose -f compose.release.yml up -d`.
+   - From a source checkout: `docker compose up -d --build`.
 
 The `homora-data` volume is preserved and migrations run on startup inside a transaction. There is no automated
 downgrade: if a migration fails, keep the original volume and restore a backup into a working copy. To roll back after an

@@ -52,13 +52,16 @@ features:
 
 ## Funcionando em dois minutos
 
+Execute a imagem multiarquitetura publicada (`linux/amd64` e `linux/arm64`) sem clonar o repositório:
+
 ```bash
-git clone https://github.com/JhonatanMedeiros/homora.git
-cd homora
-docker compose up -d --build
+docker run -d --name homora --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v homora-data:/app/data \
+  ghcr.io/jhonatanmedeiros/homora:latest
 ```
 
-Depois acesse <http://localhost:8080> e crie a conta administradora. [Veja o passo a passo](user-guide/getting-started.md).
+Depois acesse <http://localhost:8080> e crie a conta administradora. Prefere Docker Compose ou quer fixar uma versão?
+[Veja o passo a passo](user-guide/getting-started.md) ou leia [Instalação e atualizações](user-guide/deployment.md).
 
 </section>
 
