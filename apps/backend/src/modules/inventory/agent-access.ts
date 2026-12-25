@@ -1,6 +1,6 @@
 /** What an agent identity may see of the inventory, read from its current scopes. */
 import type { DatabaseSync } from 'node:sqlite';
-import { and, eq, isNull, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull, notInArray } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   agentIdentities,
@@ -45,3 +45,20 @@ export const agentVisible = (db: DatabaseSync) =>
       .from(inventoryDevices)
       .where(eq(inventoryDevices.origin, 'device')),
   );
+
+/** Of these references, the ones an agent with inventory access could open. */
+export function agentVisibleRefs(db: DatabaseSync, refs: readonly string[]): ReadonlySet<string> {
+  if (refs.length === 0) return new Set();
+  const rows = syncDatabase(db)
+    .select({ uid: inventoryAssets.uid })
+    .from(inventoryAssets)
+    .where(
+      and(
+        inArray(inventoryAssets.uid, [...refs]),
+        isNull(inventoryAssets.archivedAt),
+        agentVisible(db),
+      ),
+    )
+    .all();
+  return new Set(rows.map((row) => row.uid));
+}

@@ -6,3 +6,4 @@ export { deviceStatus } from './status.js';
 export { registerDeviceRoutes } from './devices.routes.js';
 export { registerDevicesModule } from './devices.module.js';
 export { createDeviceReviewStore } from './review-credentials.js';
+export { connectivityReferences, readDeviceNetwork } from './network-references.js';

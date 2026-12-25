@@ -280,4 +280,7 @@ export const en = {
   'scope.inventory:propose': 'Propose inventory records',
   'scope.inventory:propose.hint':
     'Suggests new records, basic changes and monitor links; a person approves each one. Changing and linking also need “read a summary of the inventory”.',
+  'scope.network:read': 'Read network availability and impact',
+  'scope.network:read.hint':
+    'Sees whether connectivity answers, how sources are being read, interface traffic totals and likely failure causes. Never addresses, host, client or network names.',
 } as const;

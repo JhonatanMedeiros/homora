@@ -73,6 +73,7 @@ translations; see [ADR 0061](decisions/0061-module-subfolders.md) for the guard 
 | `modules/knowledge/`     | Recorded solutions, incident similarity, runbooks, checklist runs, insights and their MCP, proposal and transfer parts.  |
 | `modules/capacity/`      | Capacity series, collection, storage, thresholds, forecasting and delivery.                                              |
 | `modules/traffic/`       | Recording of network interface traffic, its retention and history.                                                       |
+| `modules/network-reads/` | Network availability, trends and impact for agents, read from the modules that own each.                                 |
 | `modules/inventory/`     | Equipment and parts, racks, address plan, energy, diagrams, labels, CSV and transfer, limited agent reads and proposals. |
 | `modules/pages/`         | Home pages, page widgets, the Summary arrangement and bounded readers for internal widget sources.                       |
 | `modules/auth/`          | The administrator account, sessions, two-step verification, passkeys and OIDC.                                           |

@@ -61,6 +61,7 @@ export const backendModules = [
   'inventory',
   'knowledge',
   'monitoring',
+  'network-reads',
   'notifications',
   'onboarding',
   'pages',

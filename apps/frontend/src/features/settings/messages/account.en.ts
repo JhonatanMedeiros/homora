@@ -465,6 +465,7 @@ export const en = {
   'activity.event.docker-state-enable': 'Docker container state turned on',
   'activity.event.docker-state-disable': 'Docker container state turned off',
   'activity.event.rest-read': 'REST API read',
+  'activity.event.network-read': 'Network read by an agent',
   'activity.event.agent-check-accept': 'Remote agent check added as a monitor',
   'activity.event.agent-issue': 'Agent identity created',
   'activity.event.agent-revoke': 'Agent revoked',

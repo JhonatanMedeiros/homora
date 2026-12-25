@@ -106,6 +106,7 @@ const ACTIONS_BY_KIND: Record<AuditKind, readonly string[]> = {
   ],
   agent: [
     'rest-read',
+    'network-read',
     'agent-issue',
     'agent-create',
     'agent-update-scopes',

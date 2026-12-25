@@ -74,7 +74,8 @@ said. No more held histories are read than failures are examined, and manual inc
 before the incident limit applies. Loops end at a visited set.
 
 The route is for the signed-in web interface only. It carries no address or hardware identifier and
-is not added to MCP, public status, device routes, TV mode, widgets or notifications. It writes
+is not added to public status, device routes, TV mode, widgets or notifications. Agents get a
+narrower projection of it, without names, under [ADR 0082](0082-network-queries-for-agents.md). It writes
 nothing: no alert is muted or grouped and no incident or state changes.
 
 ### A later device view

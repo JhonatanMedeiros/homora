@@ -130,6 +130,7 @@ client and system user and grant minimum scopes. There are no infrastructure act
 | `knowledge:read`                           | All private knowledge: see [Knowledge and runbooks](#knowledge-and-runbooks)                                                           |
 | `knowledge:propose`                        | `propose_runbook`: a new runbook or revision, always reviewed by you                                                                   |
 | `inventory:read`, `inventory:propose`      | See [Physical inventory](#physical-inventory)                                                                                          |
+| `network:read`                             | See [Network](#network)                                                                                                                |
 | `organization:propose`                     | Propose pages, card tags, favorites and resource links                                                                                 |
 | `notifications:read`                       | Read notification channel metadata without credentials                                                                                 |
 | `agents:read`, `audit:read`                | Agent identities and paginated audit events, respectively                                                                              |
@@ -199,6 +200,31 @@ profile includes the scope, and an agent cannot grant it through a proposal.
 each changed text beside the current one as plain source, and the linked monitors. Approval is always manual, even with
 **Apply without review** on; a proposal based on an outdated runbook, or whose agent was revoked or lost the scope, is not
 applied. Agents cannot write solutions, run checklists or execute anything.
+
+### Network
+
+`network:read` lets an agent ask whether your network works, how it went and what a failure takes with it. It is opt-in:
+existing tokens do not gain it, no ready-made profile includes it, and an agent cannot grant it through a proposal. All
+three tools only read what Homora already stored; none collects, probes or changes anything.
+
+- `get_network_availability`: whether your
+  [connectivity references](services-and-monitoring.md#when-homora-itself-is-offline) answer (external and local) and, for each network source, when
+  it was last read, whether that reading is current and complete, why the last attempt failed and how many access points
+  are online, offline or unknown.
+- `get_network_trends`: answered, failed and unjudged reference checks, and recorded interface traffic in bytes, over
+  `24h` (default), `7d`, `30d` or `90d`. An optional `connectionId` limits the traffic to one source.
+- `get_network_impact`: the likely causes of what is failing now, or around one `incidentId`, with the evidence for and
+  against each. Every cause is an inference.
+
+Answers carry **no names**: no IP or MAC address, hostname, client, SSID, interface, access point, service or equipment
+name. A monitor appears as `monitorId` and a piece of equipment as `assetRef`; the agent learns what they are only with
+the scope that already lists them (`services:read`, `probes:read` or `inventory:read`). Records registered as network
+devices get no reference at all. Nothing about individual clients is returned, not even a count.
+
+`null` means unknown and `0` is a measured zero. One answer holds at most 20 sources, 8 traffic series of 45 points and,
+for impact, 5 causes with 15 affected monitors each; `truncated` says when something was left out. Each answered read is
+listed in **Activity** with the agent's name and the tool. See
+[ADR 0082](../decisions/0082-network-queries-for-agents.md).
 
 ### Physical inventory
 

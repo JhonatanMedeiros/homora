@@ -478,6 +478,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'activity.event.docker-state-enable': 'Estado dos containers Docker ligado',
   'activity.event.docker-state-disable': 'Estado dos containers Docker desligado',
   'activity.event.rest-read': 'Leitura pela API REST',
+  'activity.event.network-read': 'Leitura de rede por um agente',
   'activity.event.agent-check-accept': 'Verificação de agente remoto adicionada como monitor',
   'activity.event.agent-issue': 'Identidade de agente criada',
   'activity.event.agent-revoke': 'Agente revogado',

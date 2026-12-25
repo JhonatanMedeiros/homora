@@ -6,3 +6,4 @@ export { collectionView } from './collection-report.js';
 export { readSightings, type HeldSighting } from './sighting-status.js';
 export { recordSightings, type SightingBatch } from './sightings.js';
 export type { ReadNetworkClients } from './collector.js';
+export { readSourceCoverage } from './source-coverage.js';
