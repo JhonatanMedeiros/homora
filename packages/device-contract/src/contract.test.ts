@@ -275,3 +275,36 @@ it('reads an optional heartbeat summary without exposing extra fields', () => {
   expect(status?.features).toContain('heartbeats');
   expect(parseDeviceStatus(fixture('status-v0.8'))?.heartbeats).toBeUndefined();
 });
+
+const networkLink = () => current().network!.links[0]!;
+const readWithNetwork = (network: unknown) => parseDeviceStatus({ ...current(), network });
+
+describe('network summary', () => {
+  it('is absent on an older server, and empty when no reference was marked', () => {
+    expect(parseDeviceStatus(fixture('status-v0.8'))).not.toHaveProperty('network');
+    expect(readWithNetwork({ links: [] })?.network).toEqual({ links: [] });
+  });
+
+  it('reads a state it does not know as unknown, and keeps no extra field', () => {
+    const status = readWithNetwork({
+      links: [{ ...networkLink(), state: 'superb', name: 'router', address: 'x' }],
+    });
+    expect(status?.network?.links).toEqual([{ ...networkLink(), state: 'unknown' }]);
+  });
+
+  it('drops a summary it cannot read whole, without losing the status', () => {
+    for (const network of [
+      null,
+      {},
+      { links: [networkLink(), { ...networkLink(), kind: 'orbital' }] },
+      { links: [{ ...networkLink(), answering: networkLink().total + 1 }] },
+      { links: [{ ...networkLink(), total: -1 }] },
+      { links: [{ ...networkLink(), checkedAt: 'soon' }] },
+      { links: [networkLink(), networkLink(), networkLink()] },
+    ]) {
+      const status = readWithNetwork(network);
+      expect(status?.services).toHaveLength(current().services.length);
+      expect(status).not.toHaveProperty('network');
+    }
+  });
+});

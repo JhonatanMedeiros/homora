@@ -11,3 +11,5 @@ class HomoraSummaryProvider : HomoraWidgetProvider(Kind.SUMMARY)
 class HomoraCompactProvider : HomoraWidgetProvider(Kind.COMPACT)
 
 class HomoraSingleServiceProvider : HomoraWidgetProvider(Kind.SINGLE)
+
+class HomoraNetworkProvider : HomoraWidgetProvider(Kind.NETWORK)

@@ -45,6 +45,7 @@ fun ServiceList(
     favorites: Set<Int>,
     list: TransformingLazyColumnState,
     onShow: (Service) -> Unit,
+    onNetwork: () -> Unit,
     onRefresh: () -> Unit,
     hidden: Boolean,
     hiddenByPhone: Boolean,
@@ -64,6 +65,13 @@ fun ServiceList(
             } else {
                 item {
                     if (status.total == 0) Note(stringResource(R.string.no_services)) else SummaryRing(status)
+                }
+                if (!status.network.isNullOrEmpty()) {
+                    item {
+                        FilledTonalButton(onClick = onNetwork, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.network))
+                        }
+                    }
                 }
                 if (status.servicesTruncated) {
                     item { Note(stringResource(R.string.services_truncated, status.services.size, status.total)) }

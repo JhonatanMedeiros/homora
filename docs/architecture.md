@@ -28,7 +28,9 @@ those records, the address plan and the service dependencies; `modules/inventory
 only the links a person adds ([ADR 0079](decisions/0079-network-topology.md)). The failure impact
 report is computed in `modules/inventory/impact` from incidents, held checks and the recorded
 relations, stores nothing and changes no monitoring state
-([ADR 0080](decisions/0080-failure-impact.md)).
+([ADR 0080](decisions/0080-failure-impact.md)). Phone and watch
+apps receive the connectivity references only as counts and times by kind
+([ADR 0081](decisions/0081-network-summary-on-devices.md)).
 
 ## Packages
 

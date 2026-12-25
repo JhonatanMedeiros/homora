@@ -7,6 +7,7 @@ import {
   type DeviceHeartbeat,
   type DeviceStatus,
   type DeviceCapacity,
+  type DeviceNetwork,
 } from '@homora/device-contract';
 import {
   isDegraded,
@@ -34,6 +35,7 @@ export type DeviceStatusSources = {
   /** Whether any source of hosts or containers is set up. */
   hosts: boolean;
   capacity?: DeviceCapacity;
+  network?: DeviceNetwork;
   services: readonly Card[];
   groups: readonly { id: number; name: string; position: number; pageId: number | null }[];
   /** In the order of the web. */
@@ -167,8 +169,11 @@ export function deviceStatus(sources: DeviceStatusSources, now: number = Date.no
           ? sources.heartbeats !== undefined
           : feature === 'capacity'
             ? (sources.capacity?.items.length ?? 0) > 0
-            : true,
+            : feature === 'network'
+              ? sources.network !== undefined
+              : true,
     ),
+    ...(sources.network ? { network: sources.network } : {}),
     ...(sources.capacity?.items.length ? { capacity: sources.capacity } : {}),
     summary: {
       total: rows.length,

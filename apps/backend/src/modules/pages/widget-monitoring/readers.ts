@@ -12,6 +12,7 @@ import {
 import {
   certificateReading,
   createMonitorView,
+  isCheckStale,
   isConnectivityReference,
   referenceKind,
   resolveCheckTarget,
@@ -87,9 +88,6 @@ const attemptOf = (value: string | null | undefined) => {
   const parsed = value ? Date.parse(value) : NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 };
-const isStale = (checkInterval: number | null, lastAttempt: number | null, now: number) =>
-  lastAttempt !== null &&
-  now - lastAttempt > Math.max(120_000, (checkInterval ?? CHECK_INTERVAL_DEFAULT) * 2_000);
 
 /** Each reader owns its cache and validates its complete response before returning it. */
 export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencies) {
@@ -267,7 +265,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
         isService: store.isService(match.id),
         state,
         lastAttempt,
-        stale: isStale(match.checkInterval ?? null, lastAttempt, now),
+        stale: isCheckStale(match.checkInterval ?? null, lastAttempt, now),
         uptimePct: summary.uptimePct,
         checks: summary.checks,
         upChecks,
@@ -381,7 +379,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
       const outdated =
         target.check?.checkType === 'heartbeat'
           ? false
-          : isStale(target.check?.checkInterval ?? null, lastAttempt, now);
+          : isCheckStale(target.check?.checkInterval ?? null, lastAttempt, now);
       if (outdated) stale++;
       if (kind !== 'problems') continue;
       if (state === 'unknown' || state === 'blocked') unmeasured++;
@@ -452,7 +450,7 @@ export function createWidgetMonitoring(dependencies: WidgetMonitoringDependencie
           name: match.name,
           kind: referenceKind(address),
           state: stateOf(view, store.degradedThreshold(match.id)),
-          stale: isStale(match.checkInterval ?? null, lastAttempt, now),
+          stale: isCheckStale(match.checkInterval ?? null, lastAttempt, now),
           lastAttempt,
           latencyMs: view.state.latencyMs,
           uptimePct: uptime.uptimePct,

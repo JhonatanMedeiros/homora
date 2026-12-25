@@ -15,6 +15,8 @@ data class Snapshot(
     val receivedAt: Long,
     /** Why the latest attempt failed, if it did. */
     val failure: Failure?,
+    /** Null until an answer was read by a version of the app that knows the summary. */
+    val network: NetworkSummary? = null,
 ) {
     fun service(id: Int) = services?.firstOrNull { it.id == id }
 }
@@ -34,6 +36,22 @@ data class ServiceEntry(
 )
 
 data class GroupEntry(val id: Int, val name: String)
+
+/** [links] is null when the server sends no summary, and empty when no reference was marked. */
+data class NetworkSummary(val links: List<NetworkEntry>?)
+
+enum class NetworkKind { EXTERNAL, LOCAL }
+
+enum class NetworkState { OK, ATTENTION, DOWN, MAINTENANCE, UNKNOWN }
+
+/** One kind of connectivity reference, added up: no name or address exists for it. */
+data class NetworkEntry(
+    val kind: NetworkKind,
+    val state: NetworkState,
+    val total: Int,
+    val answering: Int,
+    val stale: Boolean = false,
+)
 
 private fun <T> JSONArray.map(read: (JSONObject) -> T): List<T> =
     (0 until length()).map { read(getJSONObject(it)) }
@@ -59,6 +77,35 @@ fun readGroups(array: JSONArray): List<GroupEntry> =
 
 fun readFailure(value: String?): Failure? = enumOf<Failure>(value)
 
+private fun readNetworkEntry(item: JSONObject): NetworkEntry? = enumOf<NetworkKind>(item.optString("kind"))
+    ?.let { kind ->
+        NetworkEntry(
+            kind = kind,
+            state = enumOf<NetworkState>(item.optString("state")) ?: NetworkState.UNKNOWN,
+            total = item.getInt("total"),
+            answering = item.getInt("answering"),
+            stale = item.optBoolean("stale"),
+        )
+    }
+
+/** Reads the `network` field of what the app publishes and of what is stored. */
+fun readNetworkSummary(root: JSONObject): NetworkSummary? =
+    if (!root.has("network")) null
+    else NetworkSummary(root.optJSONArray("network")?.map(::readNetworkEntry)?.filterNotNull())
+
+private fun NetworkSummary.toJson(): Any = links?.let { list ->
+    JSONArray(
+        list.map {
+            JSONObject()
+                .put("kind", it.kind.name)
+                .put("state", it.state.name)
+                .put("total", it.total)
+                .put("answering", it.answering)
+                .put("stale", it.stale)
+        },
+    )
+} ?: JSONObject.NULL
+
 fun Snapshot.toJson(): String = JSONObject()
     .put("pairing", pairing)
     .put("updatedAt", updatedAt)
@@ -82,6 +129,7 @@ fun Snapshot.toJson(): String = JSONObject()
         },
     )
     .put("groups", JSONArray(groups.map { JSONObject().put("id", it.id).put("name", it.name) }))
+    .apply { network?.let { put("network", it.toJson()) } }
     .toString()
 
 /** Null when the stored text cannot be used: a damaged file counts as no data. */
@@ -94,5 +142,6 @@ fun parseSnapshot(text: String?): Snapshot? = runCatching {
         updatedAt = if (root.isNull("updatedAt")) null else root.getLong("updatedAt"),
         receivedAt = root.optLong("receivedAt"),
         failure = if (root.isNull("failure")) null else readFailure(root.getString("failure")),
+        network = readNetworkSummary(root),
     )
 }.getOrNull()

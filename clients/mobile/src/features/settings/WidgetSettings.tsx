@@ -6,7 +6,13 @@ import { useServer } from '../../data/ServerProvider';
 import { t } from '../../i18n/i18n';
 import { Button } from '../../ui/components';
 import { useStyles } from '../../ui/theme';
-import { KIND_LABELS, readPlaced, selectionText, type PlacedWidget } from '../widgets/placed';
+import {
+  isConfigurable,
+  KIND_LABELS,
+  readPlaced,
+  selectionText,
+  type PlacedWidget,
+} from '../widgets/placed';
 import { SettingsSection } from './SettingsSection';
 
 function placedWidgets(): PlacedWidget[] {
@@ -44,12 +50,14 @@ export function WidgetSettings() {
               <Text style={styles.text}>{name}</Text>
               <Text style={styles.muted}>{selectionText(widget, status, t)}</Text>
             </View>
-            <Button
-              variant="outline"
-              label={t('configure')}
-              accessibilityLabel={t('configureNamed', { name })}
-              onPress={() => homeScreen?.configure(widget.id)}
-            />
+            {isConfigurable(widget.kind) ? (
+              <Button
+                variant="outline"
+                label={t('configure')}
+                accessibilityLabel={t('configureNamed', { name })}
+                onPress={() => homeScreen?.configure(widget.id)}
+              />
+            ) : null}
           </View>
         );
       })}

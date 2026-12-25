@@ -16846,7 +16846,8 @@
                           "incidents",
                           "hosts",
                           "capacity",
-                          "heartbeats"
+                          "heartbeats",
+                          "network"
                         ]
                       }
                     },
@@ -16949,6 +16950,54 @@
                         }
                       },
                       "required": ["items", "truncated"],
+                      "additionalProperties": false
+                    },
+                    "network": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["external", "local"]
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": ["ok", "attention", "down", "maintenance", "unknown"]
+                              },
+                              "total": {
+                                "type": "number"
+                              },
+                              "answering": {
+                                "type": "number"
+                              },
+                              "checkedAt": {
+                                "type": ["string", "null"]
+                              },
+                              "downSince": {
+                                "type": ["string", "null"]
+                              },
+                              "stale": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "state",
+                              "total",
+                              "answering",
+                              "checkedAt",
+                              "downSince",
+                              "stale"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["links"],
                       "additionalProperties": false
                     },
                     "heartbeats": {

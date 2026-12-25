@@ -59,6 +59,8 @@ data class Status(
     val servicesTruncated: Boolean = false,
     /** Older servers say nothing about slowness, which is not the same as nothing being slow. */
     val reportsDegraded: Boolean = false,
+    /** Null on an older server; empty when no connectivity reference was marked. */
+    val network: List<NetworkLink>? = null,
 )
 
 data class Connection(val url: String, val token: String)
@@ -108,6 +110,7 @@ fun parseStatus(text: String): Status? =
                 }
             },
             capacity = readCapacity(root),
+            network = readNetwork(root),
             reportsDegraded = services.length() > 0 &&
                 (0 until services.length()).all { services.getJSONObject(it).has("degraded") },
             features = root.optJSONArray("features").let { features ->
